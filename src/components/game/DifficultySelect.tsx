@@ -3,13 +3,15 @@ import { Button } from '@/components/ui/button';
 interface DifficultySelectProps {
   player1Name: string;
   player2Name: string;
+  isSinglePlayer: boolean;
   onSelectDifficulty: (difficulty: 'easy' | 'medium' | 'hard') => void;
   unlockedLevels: { easy: boolean; medium: boolean; hard: boolean };
 }
 
 const DifficultySelect = ({ 
   player1Name, 
-  player2Name, 
+  player2Name,
+  isSinglePlayer,
   onSelectDifficulty,
   unlockedLevels 
 }: DifficultySelectProps) => {
@@ -54,15 +56,23 @@ const DifficultySelect = ({
           Choose Your Challenge!
         </h2>
         
-        <div className="flex justify-center gap-4 mb-8">
-          <span className="player-badge player1 text-sm">
-            🦁 {player1Name}
-          </span>
-          <span className="text-kid-lg font-bold text-muted-foreground">vs</span>
-          <span className="player-badge player2 text-sm">
-            🦊 {player2Name}
-          </span>
-        </div>
+        {isSinglePlayer ? (
+          <div className="flex justify-center gap-2 mb-8">
+            <span className="player-badge player1 text-sm">
+              🦁 {player1Name}
+            </span>
+          </div>
+        ) : (
+          <div className="flex justify-center gap-4 mb-8">
+            <span className="player-badge player1 text-sm">
+              🦁 {player1Name}
+            </span>
+            <span className="text-kid-lg font-bold text-muted-foreground">vs</span>
+            <span className="player-badge player2 text-sm">
+              🦊 {player2Name}
+            </span>
+          </div>
+        )}
 
         <div className="grid gap-4 md:gap-6">
           {difficulties.map((diff, index) => (

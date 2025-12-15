@@ -5,6 +5,7 @@ interface ScoreBoardProps {
   player2Score: number;
   currentRound: number;
   totalRounds: number;
+  isSinglePlayer: boolean;
 }
 
 const ScoreBoard = ({
@@ -14,8 +15,36 @@ const ScoreBoard = ({
   player2Score,
   currentRound,
   totalRounds,
+  isSinglePlayer,
 }: ScoreBoardProps) => {
   const maxScore = Math.max(player1Score, player2Score, 1);
+
+  if (isSinglePlayer) {
+    return (
+      <div className="fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-sm border-b-4 border-border shadow-kid p-4 no-print">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">🦁</span>
+              <span className="font-bold text-player1 text-kid-base">{player1Name}</span>
+            </div>
+            
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground font-semibold">Question</p>
+              <p className="text-kid-xl font-black text-foreground">
+                {currentRound}/{totalRounds}
+              </p>
+            </div>
+            
+            <div className="text-right">
+              <p className="text-sm text-muted-foreground font-semibold">Score</p>
+              <p className="text-kid-xl font-black text-player1">{player1Score}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-sm border-b-4 border-border shadow-kid p-4 no-print">

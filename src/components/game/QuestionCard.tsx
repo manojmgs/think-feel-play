@@ -164,11 +164,25 @@ const QuestionCard = ({
             <p className="text-kid-lg font-bold">
               {isCorrect ? 'Great job!' : 'Good try!'}
             </p>
-            <p className="text-kid-base text-muted-foreground mt-2">
-              {selectedAnswer !== null 
-                ? question.options[selectedAnswer].feedback 
-                : "Time's up! Think faster next time!"}
-            </p>
+            
+            {/* Show correct answer explanation when wrong */}
+            {!isCorrect && (
+              <div className="mt-3 p-4 bg-success/10 rounded-2xl border-2 border-success/30">
+                <p className="text-kid-sm font-bold text-success mb-1">
+                  ✨ The best answer was: {question.options.find(o => o.isCorrect)?.emoji} {question.options.find(o => o.isCorrect)?.text}
+                </p>
+                <p className="text-kid-base text-foreground">
+                  {question.options.find(o => o.isCorrect)?.feedback}
+                </p>
+              </div>
+            )}
+            
+            {isCorrect && (
+              <p className="text-kid-base text-muted-foreground mt-2">
+                {question.options[selectedAnswer!].feedback}
+              </p>
+            )}
+            
             {isCorrect && timeLeft > 0 && (
               <p className="text-kid-sm font-bold text-success mt-2">
                 +{Math.floor(timeLeft * 10)} bonus points for speed! ⚡

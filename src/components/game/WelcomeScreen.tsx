@@ -2,18 +2,22 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface WelcomeScreenProps {
-  onStartGame: (player1Name: string, player2Name: string) => void;
+  onStartGame: (player1Name: string, player2Name: string | null, isSinglePlayer: boolean) => void;
 }
 
 const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
   const [player1Name, setPlayer1Name] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
-  const [showPlayers, setShowPlayers] = useState(false);
+  const [playerMode, setPlayerMode] = useState<'select' | '1p' | '2p' | null>(null);
 
   const handleStart = () => {
     const p1 = player1Name.trim() || 'Player 1';
-    const p2 = player2Name.trim() || 'Player 2';
-    onStartGame(p1, p2);
+    if (playerMode === '1p') {
+      onStartGame(p1, null, true);
+    } else {
+      const p2 = player2Name.trim() || 'Player 2';
+      onStartGame(p1, p2, false);
+    }
   };
 
   return (
@@ -36,14 +40,55 @@ const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
           A fun game for 2 players! Answer questions about feelings and smart thinking to win points!
         </p>
 
-        {!showPlayers ? (
-          <Button
-            onClick={() => setShowPlayers(true)}
-            className="text-kid-lg py-8 px-12 rounded-3xl bg-gradient-fun hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg"
-          >
-            <span className="mr-3">🎮</span>
-            Start Playing!
-          </Button>
+        {!playerMode ? (
+          <div className="grid md:grid-cols-2 gap-4">
+            <Button
+              onClick={() => setPlayerMode('1p')}
+              className="py-8 px-8 rounded-3xl bg-gradient-fun hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg flex flex-col items-center gap-2"
+            >
+              <span className="text-4xl">🦁</span>
+              <span className="text-kid-lg">1 Player</span>
+            </Button>
+            <Button
+              onClick={() => setPlayerMode('2p')}
+              className="py-8 px-8 rounded-3xl bg-gradient-calm hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg flex flex-col items-center gap-2"
+            >
+              <span className="text-4xl">🦁🦊</span>
+              <span className="text-kid-lg">2 Players</span>
+            </Button>
+          </div>
+        ) : playerMode === '1p' ? (
+          <div className="fade-in space-y-6">
+            <div className="space-y-2 max-w-sm mx-auto">
+              <label className="player-badge player1 text-kid-sm">
+                <span>🦁</span> Your Name
+              </label>
+              <input
+                type="text"
+                placeholder="Enter name..."
+                value={player1Name}
+                onChange={(e) => setPlayer1Name(e.target.value)}
+                className="w-full px-6 py-4 text-kid-base rounded-2xl border-4 border-player1/30 focus:border-player1 outline-none transition-colors bg-background"
+                maxLength={12}
+              />
+            </div>
+            
+            <Button
+              onClick={handleStart}
+              className="w-full text-kid-lg py-8 rounded-3xl bg-gradient-fun hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg"
+            >
+              <span className="mr-3">🚀</span>
+              Let's Play!
+            </Button>
+            
+            <Button
+              onClick={() => setPlayerMode(null)}
+              variant="ghost"
+              className="text-muted-foreground"
+            >
+              ← Back
+            </Button>
+          </div>
         ) : (
           <div className="fade-in space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
@@ -82,6 +127,14 @@ const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
             >
               <span className="mr-3">🚀</span>
               Let's Play!
+            </Button>
+            
+            <Button
+              onClick={() => setPlayerMode(null)}
+              variant="ghost"
+              className="text-muted-foreground"
+            >
+              ← Back
             </Button>
           </div>
         )}

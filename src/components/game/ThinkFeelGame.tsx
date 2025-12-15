@@ -29,6 +29,7 @@ const TIME_LIMITS = {
 
 const ThinkFeelGame = () => {
   const [gamePhase, setGamePhase] = useState<GamePhase>('welcome');
+  const [isSinglePlayer, setIsSinglePlayer] = useState(false);
   const [player1Name, setPlayer1Name] = useState('Player 1');
   const [player2Name, setPlayer2Name] = useState('Player 2');
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
@@ -70,17 +71,19 @@ const ThinkFeelGame = () => {
     });
   }, []);
 
-  const handleStartGame = useCallback((p1: string, p2: string) => {
+  const handleStartGame = useCallback((p1: string, p2: string | null, singlePlayer: boolean) => {
+    setIsSinglePlayer(singlePlayer);
     setPlayer1Name(p1);
-    setPlayer2Name(p2);
+    setPlayer2Name(p2 || 'Player 2');
     setPlayer1Stats((prev) => ({ ...prev, name: p1 }));
-    setPlayer2Stats((prev) => ({ ...prev, name: p2 }));
+    setPlayer2Stats((prev) => ({ ...prev, name: p2 || 'Player 2' }));
     setGamePhase('difficulty');
   }, []);
 
   const handleSelectDifficulty = useCallback((diff: 'easy' | 'medium' | 'hard') => {
     setDifficulty(diff);
-    const gameQuestions = getRandomQuestions(diff, QUESTIONS_PER_GAME * 2);
+    const questionCount = isSinglePlayer ? QUESTIONS_PER_GAME : QUESTIONS_PER_GAME * 2;
+    const gameQuestions = getRandomQuestions(diff, questionCount);
     setQuestions(gameQuestions);
     setCurrentQuestionIndex(0);
     setCurrentPlayer(1);
@@ -97,7 +100,7 @@ const ThinkFeelGame = () => {
       skills: { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
     });
     setGamePhase('playing');
-  }, [player1Name, player2Name]);
+  }, [player1Name, player2Name, isSinglePlayer]);
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number) => {
     const question = questions[currentQuestionIndex];
@@ -123,16 +126,12 @@ const ThinkFeelGame = () => {
 
     // Move to next question or switch player
     setTimeout(() => {
-      if (currentPlayer === 1) {
-        // Player 2's turn with same question
-        setCurrentPlayer(2);
-      } else {
-        // Both players answered, move to next question
+      if (isSinglePlayer) {
+        // Single player - just move to next question
         if (currentQuestionIndex < QUESTIONS_PER_GAME - 1) {
           setCurrentQuestionIndex((prev) => prev + 1);
-          setCurrentPlayer(1);
         } else {
-          // Game over - check for level unlock
+          // Game over
           if (difficulty === 'easy') {
             unlockLevel('medium');
           } else if (difficulty === 'medium') {
@@ -140,9 +139,29 @@ const ThinkFeelGame = () => {
           }
           setGamePhase('results');
         }
+      } else {
+        // Two player mode
+        if (currentPlayer === 1) {
+          // Player 2's turn with same question
+          setCurrentPlayer(2);
+        } else {
+          // Both players answered, move to next question
+          if (currentQuestionIndex < QUESTIONS_PER_GAME - 1) {
+            setCurrentQuestionIndex((prev) => prev + 1);
+            setCurrentPlayer(1);
+          } else {
+            // Game over - check for level unlock
+            if (difficulty === 'easy') {
+              unlockLevel('medium');
+            } else if (difficulty === 'medium') {
+              unlockLevel('hard');
+            }
+            setGamePhase('results');
+          }
+        }
       }
     }, 500);
-  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel]);
+  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer]);
 
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
@@ -166,6 +185,7 @@ const ThinkFeelGame = () => {
           player2Score={player2Stats.score}
           currentRound={currentQuestionIndex + 1}
           totalRounds={QUESTIONS_PER_GAME}
+          isSinglePlayer={isSinglePlayer}
         />
       )}
 
@@ -178,6 +198,7 @@ const ThinkFeelGame = () => {
           <DifficultySelect
             player1Name={player1Name}
             player2Name={player2Name}
+            isSinglePlayer={isSinglePlayer}
             onSelectDifficulty={handleSelectDifficulty}
             unlockedLevels={unlockedLevels}
           />
@@ -204,6 +225,7 @@ const ThinkFeelGame = () => {
             onPlayAgain={handlePlayAgain}
             onChangeDifficulty={handleChangeDifficulty}
             onGoHome={handleGoHome}
+            isSinglePlayer={isSinglePlayer}
           />
         )}
       </div>
