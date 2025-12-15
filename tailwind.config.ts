@@ -7,12 +7,15 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: "1.5rem",
       screens: {
-        "2xl": "1400px",
+        "2xl": "1200px",
       },
     },
     extend: {
+      fontFamily: {
+        nunito: ['Nunito', 'sans-serif'],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
@@ -39,6 +42,14 @@ export default {
           DEFAULT: "hsl(var(--accent))",
           foreground: "hsl(var(--accent-foreground))",
         },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+        },
         popover: {
           DEFAULT: "hsl(var(--popover))",
           foreground: "hsl(var(--popover-foreground))",
@@ -46,6 +57,14 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        player1: {
+          DEFAULT: "hsl(var(--player1))",
+          foreground: "hsl(var(--player1-foreground))",
+        },
+        player2: {
+          DEFAULT: "hsl(var(--player2))",
+          foreground: "hsl(var(--player2-foreground))",
         },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
@@ -62,28 +81,47 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        "3xl": "1.5rem",
+        "4xl": "2rem",
+      },
+      fontSize: {
+        "kid-sm": ["1.125rem", { lineHeight: "1.5" }],
+        "kid-base": ["1.25rem", { lineHeight: "1.5" }],
+        "kid-lg": ["1.5rem", { lineHeight: "1.4" }],
+        "kid-xl": ["2rem", { lineHeight: "1.3" }],
+        "kid-2xl": ["2.5rem", { lineHeight: "1.2" }],
+        "kid-3xl": ["3rem", { lineHeight: "1.1" }],
+        "kid-4xl": ["4rem", { lineHeight: "1.1" }],
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "bounce-soft": {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+        "scale-pop": {
+          "0%": { transform: "scale(0.8)", opacity: "0" },
+          "50%": { transform: "scale(1.05)" },
+          "100%": { transform: "scale(1)", opacity: "1" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "bounce-soft": "bounce-soft 2s ease-in-out infinite",
+        "scale-pop": "scale-pop 0.4s ease-out forwards",
+      },
+      boxShadow: {
+        "kid": "0 8px 24px -8px hsl(var(--primary) / 0.25)",
+        "kid-lg": "0 12px 40px -12px hsl(var(--primary) / 0.3)",
+        "kid-glow": "0 0 30px hsl(var(--primary) / 0.4)",
       },
     },
   },

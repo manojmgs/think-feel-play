@@ -1,0 +1,169 @@
+import { Button } from '@/components/ui/button';
+
+interface PlayerStats {
+  name: string;
+  score: number;
+  correctAnswers: number;
+  skills: {
+    emotion: number;
+    logic: number;
+    empathy: number;
+    'problem-solving': number;
+  };
+}
+
+interface GameResultsProps {
+  player1Stats: PlayerStats;
+  player2Stats: PlayerStats;
+  difficulty: 'easy' | 'medium' | 'hard';
+  onPlayAgain: () => void;
+  onChangeDifficulty: () => void;
+  onGoHome: () => void;
+}
+
+const GameResults = ({
+  player1Stats,
+  player2Stats,
+  difficulty,
+  onPlayAgain,
+  onChangeDifficulty,
+  onGoHome,
+}: GameResultsProps) => {
+  const winner = player1Stats.score > player2Stats.score 
+    ? player1Stats 
+    : player2Stats.score > player1Stats.score 
+      ? player2Stats 
+      : null;
+  
+  const isTie = player1Stats.score === player2Stats.score;
+  const isPlayer1Winner = winner?.name === player1Stats.name;
+
+  const skillLabels = {
+    emotion: '❤️ Feelings',
+    logic: '🧮 Logic',
+    empathy: '🤝 Kindness',
+    'problem-solving': '💡 Problem Solving',
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 pt-20">
+      <div className="game-card max-w-3xl w-full text-center slide-up">
+        {/* Winner announcement */}
+        <div className="mb-8">
+          {isTie ? (
+            <>
+              <span className="text-7xl emoji-bounce inline-block">🤝</span>
+              <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
+                It's a Tie!
+              </h2>
+              <p className="text-kid-lg text-muted-foreground">
+                Both players are amazing thinkers!
+              </p>
+            </>
+          ) : (
+            <>
+              <span className="text-7xl emoji-bounce inline-block">🏆</span>
+              <h2 className="text-kid-2xl md:text-kid-3xl font-black mt-4">
+                <span className={isPlayer1Winner ? 'text-player1' : 'text-player2'}>
+                  {winner?.name}
+                </span>
+                {' '}Wins!
+              </h2>
+              <p className="text-kid-lg text-muted-foreground">
+                Amazing thinking, champion! 🌟
+              </p>
+            </>
+          )}
+        </div>
+
+        {/* Score comparison */}
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
+          {[player1Stats, player2Stats].map((player, idx) => (
+            <div
+              key={idx}
+              className={`
+                p-6 rounded-3xl border-4
+                ${idx === 0 ? 'border-player1/30 bg-player1/5' : 'border-player2/30 bg-player2/5'}
+                ${winner?.name === player.name ? 'ring-4 ring-warning' : ''}
+              `}
+            >
+              <div className="text-4xl mb-3">{idx === 0 ? '🦁' : '🦊'}</div>
+              <h3 className={`text-kid-lg font-black ${idx === 0 ? 'text-player1' : 'text-player2'}`}>
+                {player.name}
+              </h3>
+              <p className="text-kid-2xl font-black text-foreground">
+                {player.score} points
+              </p>
+              <p className="text-kid-sm text-muted-foreground">
+                {player.correctAnswers} correct answers
+              </p>
+              
+              {/* Skill breakdown */}
+              <div className="mt-4 space-y-2 text-left">
+                {Object.entries(player.skills).map(([skill, count]) => (
+                  count > 0 && (
+                    <div key={skill} className="flex justify-between text-sm">
+                      <span>{skillLabels[skill as keyof typeof skillLabels]}</span>
+                      <span className="font-bold">+{count}</span>
+                    </div>
+                  )
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Difficulty badge */}
+        <div className="mb-8">
+          <span className={`
+            inline-block px-6 py-2 rounded-full font-bold text-kid-sm
+            ${difficulty === 'easy' ? 'bg-success/20 text-success' : 
+              difficulty === 'medium' ? 'bg-warning/20 text-warning-foreground' : 
+              'bg-primary/20 text-primary'}
+          `}>
+            {difficulty === 'easy' ? '🌱 Beginner' : 
+             difficulty === 'medium' ? '⭐ Smart' : 
+             '🏆 Master'} Thinker Level
+          </span>
+        </div>
+
+        {/* Encouragement */}
+        <div className="bg-muted/50 rounded-3xl p-6 mb-8">
+          <p className="text-kid-lg font-bold text-foreground">
+            🌈 Great job, both of you!
+          </p>
+          <p className="text-kid-base text-muted-foreground mt-2">
+            Every question helps you become a better thinker and friend.
+            Keep playing and learning together!
+          </p>
+        </div>
+
+        {/* Action buttons */}
+        <div className="grid gap-4 md:grid-cols-3">
+          <Button
+            onClick={onPlayAgain}
+            className="py-6 text-kid-base rounded-2xl bg-gradient-fun hover:opacity-90"
+          >
+            🔄 Play Again
+          </Button>
+          <Button
+            onClick={onChangeDifficulty}
+            variant="outline"
+            className="py-6 text-kid-base rounded-2xl border-4"
+          >
+            🎯 Change Level
+          </Button>
+          <Button
+            onClick={onGoHome}
+            variant="outline"
+            className="py-6 text-kid-base rounded-2xl border-4"
+          >
+            🏠 Home
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default GameResults;

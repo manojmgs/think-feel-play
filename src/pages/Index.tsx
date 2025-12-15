@@ -1,13 +1,22 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Helmet } from 'react-helmet-async';
+import ThinkFeelGame from '@/components/game/ThinkFeelGame';
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
-    </div>
+    <>
+      <Helmet>
+        <title>Think & Feel Challenge - Educational Game for Kids</title>
+        <meta 
+          name="description" 
+          content="A fun 2-player educational game for children ages 6-8. Build critical thinking and emotional intelligence through playful challenges!" 
+        />
+        <meta name="keywords" content="kids game, educational, emotional intelligence, critical thinking, multiplayer" />
+      </Helmet>
+      
+      <main className="min-h-screen">
+        <ThinkFeelGame />
+      </main>
+    </>
   );
 };
 

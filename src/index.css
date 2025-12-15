@@ -1,96 +1,93 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Playful, kid-friendly color palette */
+    --background: 40 100% 97%;
+    --foreground: 25 30% 25%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 25 30% 25%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 25 30% 25%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Warm coral/orange - energetic and friendly */
+    --primary: 15 90% 60%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Soft sky blue - calm thinking */
+    --secondary: 200 85% 70%;
+    --secondary-foreground: 200 80% 20%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* Muted cream */
+    --muted: 40 40% 92%;
+    --muted-foreground: 25 20% 50%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* Bright teal accent */
+    --accent: 170 70% 50%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* Success green */
+    --success: 140 70% 45%;
+    --success-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    /* Warning yellow */
+    --warning: 45 100% 55%;
+    --warning-foreground: 30 50% 20%;
 
-    --radius: 0.5rem;
+    /* Error coral-red */
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 0 0% 100%;
 
-    --sidebar-background: 0 0% 98%;
+    --border: 30 30% 88%;
+    --input: 30 30% 88%;
+    --ring: 15 90% 60%;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --radius: 1.25rem;
 
-    --sidebar-primary: 240 5.9% 10%;
+    /* Player colors */
+    --player1: 340 80% 60%;
+    --player1-foreground: 0 0% 100%;
+    --player2: 200 85% 55%;
+    --player2-foreground: 0 0% 100%;
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    /* Game specific */
+    --timer-bar: 140 70% 50%;
+    --timer-warning: 45 100% 55%;
+    --timer-danger: 0 75% 60%;
 
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Gradients */
+    --gradient-fun: linear-gradient(135deg, hsl(15 90% 60%), hsl(340 80% 60%));
+    --gradient-calm: linear-gradient(135deg, hsl(200 85% 70%), hsl(170 70% 50%));
+    --gradient-success: linear-gradient(135deg, hsl(140 70% 45%), hsl(170 70% 50%));
+    --gradient-hero: linear-gradient(180deg, hsl(40 100% 97%) 0%, hsl(30 60% 94%) 100%);
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 25 30% 10%;
+    --foreground: 40 30% 95%;
+    --card: 25 25% 15%;
+    --card-foreground: 40 30% 95%;
+    --popover: 25 25% 15%;
+    --popover-foreground: 40 30% 95%;
+    --primary: 15 90% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 200 70% 45%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 25 20% 20%;
+    --muted-foreground: 30 20% 60%;
+    --accent: 170 70% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 25 20% 25%;
+    --input: 25 20% 25%;
+    --ring: 15 90% 60%;
   }
 }
 
@@ -100,6 +97,157 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-nunito antialiased;
+    background: var(--gradient-hero);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-extrabold tracking-tight;
+  }
+}
+
+@layer components {
+  .game-card {
+    @apply bg-card rounded-3xl shadow-xl border-4 border-border p-6 md:p-8;
+    box-shadow: 0 8px 32px -8px hsl(var(--primary) / 0.2),
+                0 4px 16px -4px hsl(var(--foreground) / 0.1);
+  }
+
+  .player-badge {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-full font-bold text-lg;
+  }
+
+  .player-badge.player1 {
+    background: hsl(var(--player1));
+    color: hsl(var(--player1-foreground));
+  }
+
+  .player-badge.player2 {
+    background: hsl(var(--player2));
+    color: hsl(var(--player2-foreground));
+  }
+
+  .answer-btn {
+    @apply w-full py-5 px-6 text-xl md:text-2xl font-bold rounded-2xl transition-all duration-200;
+    @apply border-4 hover:scale-105 active:scale-95;
+    @apply focus:outline-none focus:ring-4 focus:ring-primary/30;
+  }
+
+  .answer-btn:disabled {
+    @apply opacity-60 cursor-not-allowed hover:scale-100;
+  }
+
+  .timer-bar {
+    @apply h-4 rounded-full transition-all duration-100;
+    background: hsl(var(--timer-bar));
+  }
+
+  .timer-bar.warning {
+    background: hsl(var(--timer-warning));
+  }
+
+  .timer-bar.danger {
+    background: hsl(var(--timer-danger));
+    animation: pulse-danger 0.5s ease-in-out infinite;
+  }
+
+  .emoji-bounce {
+    animation: emoji-bounce 1s ease-in-out infinite;
+  }
+
+  .confetti-pop {
+    animation: confetti-pop 0.6s ease-out forwards;
+  }
+
+  .slide-up {
+    animation: slide-up 0.5s ease-out forwards;
+  }
+
+  .fade-in {
+    animation: fade-in 0.4s ease-out forwards;
+  }
+
+  .wiggle {
+    animation: wiggle 0.5s ease-in-out;
+  }
+
+  .glow-pulse {
+    animation: glow-pulse 2s ease-in-out infinite;
+  }
+}
+
+@layer utilities {
+  .text-gradient-fun {
+    background: var(--gradient-fun);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-gradient-fun {
+    background: var(--gradient-fun);
+  }
+
+  .bg-gradient-calm {
+    background: var(--gradient-calm);
+  }
+
+  .bg-gradient-success {
+    background: var(--gradient-success);
+  }
+}
+
+@keyframes emoji-bounce {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
+
+@keyframes confetti-pop {
+  0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+  50% { transform: scale(1.2) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+
+@keyframes pulse-danger {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.5); }
+}
+
+/* Print-friendly styles */
+@media print {
+  body {
+    background: white !important;
+  }
+  
+  .game-card {
+    box-shadow: none !important;
+    border: 2px solid #333 !important;
+    page-break-inside: avoid;
+  }
+  
+  .no-print {
+    display: none !important;
   }
 }
