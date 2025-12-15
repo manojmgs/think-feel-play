@@ -19,6 +19,7 @@ interface GameResultsProps {
   onPlayAgain: () => void;
   onChangeDifficulty: () => void;
   onGoHome: () => void;
+  isSinglePlayer: boolean;
 }
 
 const GameResults = ({
@@ -28,6 +29,7 @@ const GameResults = ({
   onPlayAgain,
   onChangeDifficulty,
   onGoHome,
+  isSinglePlayer,
 }: GameResultsProps) => {
   const winner = player1Stats.score > player2Stats.score 
     ? player1Stats 
@@ -35,7 +37,7 @@ const GameResults = ({
       ? player2Stats 
       : null;
   
-  const isTie = player1Stats.score === player2Stats.score;
+  const isTie = !isSinglePlayer && player1Stats.score === player2Stats.score;
   const isPlayer1Winner = winner?.name === player1Stats.name;
 
   const skillLabels = {
@@ -48,9 +50,19 @@ const GameResults = ({
   return (
     <div className="min-h-screen flex items-center justify-center p-4 pt-20">
       <div className="game-card max-w-3xl w-full text-center slide-up">
-        {/* Winner announcement */}
+        {/* Winner/Result announcement */}
         <div className="mb-8">
-          {isTie ? (
+          {isSinglePlayer ? (
+            <>
+              <span className="text-7xl emoji-bounce inline-block">🌟</span>
+              <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
+                Great Job, {player1Stats.name}!
+              </h2>
+              <p className="text-kid-lg text-muted-foreground">
+                You scored <span className="font-black text-player1">{player1Stats.score}</span> points!
+              </p>
+            </>
+          ) : isTie ? (
             <>
               <span className="text-7xl emoji-bounce inline-block">🤝</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
@@ -76,31 +88,20 @@ const GameResults = ({
           )}
         </div>
 
-        {/* Score comparison */}
-        <div className="grid md:grid-cols-2 gap-6 mb-8">
-          {[player1Stats, player2Stats].map((player, idx) => (
-            <div
-              key={idx}
-              className={`
-                p-6 rounded-3xl border-4
-                ${idx === 0 ? 'border-player1/30 bg-player1/5' : 'border-player2/30 bg-player2/5'}
-                ${winner?.name === player.name ? 'ring-4 ring-warning' : ''}
-              `}
-            >
-              <div className="text-4xl mb-3">{idx === 0 ? '🦁' : '🦊'}</div>
-              <h3 className={`text-kid-lg font-black ${idx === 0 ? 'text-player1' : 'text-player2'}`}>
-                {player.name}
-              </h3>
-              <p className="text-kid-2xl font-black text-foreground">
-                {player.score} points
-              </p>
+        {/* Score display */}
+        {isSinglePlayer ? (
+          <div className="mb-8">
+            <div className="p-6 rounded-3xl border-4 border-player1/30 bg-player1/5 max-w-md mx-auto">
+              <div className="text-4xl mb-3">🦁</div>
+              <h3 className="text-kid-lg font-black text-player1">{player1Stats.name}</h3>
+              <p className="text-kid-2xl font-black text-foreground">{player1Stats.score} points</p>
               <p className="text-kid-sm text-muted-foreground">
-                {player.correctAnswers} correct answers
+                {player1Stats.correctAnswers} correct answers
               </p>
               
               {/* Skill breakdown */}
               <div className="mt-4 space-y-2 text-left">
-                {Object.entries(player.skills).map(([skill, count]) => (
+                {Object.entries(player1Stats.skills).map(([skill, count]) => (
                   count > 0 && (
                     <div key={skill} className="flex justify-between text-sm">
                       <span>{skillLabels[skill as keyof typeof skillLabels]}</span>
@@ -110,8 +111,44 @@ const GameResults = ({
                 ))}
               </div>
             </div>
-          ))}
-        </div>
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+            {[player1Stats, player2Stats].map((player, idx) => (
+              <div
+                key={idx}
+                className={`
+                  p-6 rounded-3xl border-4
+                  ${idx === 0 ? 'border-player1/30 bg-player1/5' : 'border-player2/30 bg-player2/5'}
+                  ${winner?.name === player.name ? 'ring-4 ring-warning' : ''}
+                `}
+              >
+                <div className="text-4xl mb-3">{idx === 0 ? '🦁' : '🦊'}</div>
+                <h3 className={`text-kid-lg font-black ${idx === 0 ? 'text-player1' : 'text-player2'}`}>
+                  {player.name}
+                </h3>
+                <p className="text-kid-2xl font-black text-foreground">
+                  {player.score} points
+                </p>
+                <p className="text-kid-sm text-muted-foreground">
+                  {player.correctAnswers} correct answers
+                </p>
+                
+                {/* Skill breakdown */}
+                <div className="mt-4 space-y-2 text-left">
+                  {Object.entries(player.skills).map(([skill, count]) => (
+                    count > 0 && (
+                      <div key={skill} className="flex justify-between text-sm">
+                        <span>{skillLabels[skill as keyof typeof skillLabels]}</span>
+                        <span className="font-bold">+{count}</span>
+                      </div>
+                    )
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Difficulty badge */}
         <div className="mb-8">
