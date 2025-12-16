@@ -6,7 +6,7 @@ interface QuestionCardProps {
   currentPlayer: 1 | 2;
   playerName: string;
   timeLimit: number;
-  onAnswer: (correct: boolean, timeLeft: number) => void;
+  onAnswer: (correct: boolean, timeLeft: number, selectedIndex: number | null) => void;
   questionNumber: number;
   totalQuestions: number;
 }
@@ -55,8 +55,8 @@ const QuestionCard = ({
     setShowFeedback(true);
     setIsCorrect(false);
     setTimeout(() => {
-      onAnswer(false, 0);
-    }, 2000);
+      onAnswer(false, 0, null);
+    }, 3000);
   };
 
   const handleSelectAnswer = (index: number) => {
@@ -68,8 +68,8 @@ const QuestionCard = ({
     setShowFeedback(true);
 
     setTimeout(() => {
-      onAnswer(correct, timeLeft);
-    }, 2500);
+      onAnswer(correct, timeLeft, index);
+    }, 3000);
   };
 
   const getButtonStyle = (index: number, option: typeof question.options[0]) => {
@@ -96,6 +96,9 @@ const QuestionCard = ({
 
     return 'opacity-50 ' + baseColors[index];
   };
+
+  const correctOption = question.options.find(o => o.isCorrect);
+  const selectedOption = selectedAnswer !== null ? question.options[selectedAnswer] : null;
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
@@ -152,39 +155,62 @@ const QuestionCard = ({
           ))}
         </div>
 
-        {/* Feedback */}
+        {/* Enhanced Feedback */}
         {showFeedback && (
           <div className={`
-            mt-6 p-6 rounded-3xl text-center fade-in
+            mt-6 p-6 rounded-3xl fade-in
             ${isCorrect ? 'bg-success/20' : 'bg-warning/20'}
           `}>
-            <div className="text-5xl mb-3">
-              {isCorrect ? '🎉' : '💡'}
+            <div className="text-center mb-4">
+              <div className="text-5xl mb-3">
+                {isCorrect ? '🎉' : '💡'}
+              </div>
+              <p className="text-kid-lg font-bold">
+                {isCorrect ? 'Great job!' : 'Good try! Let\'s learn!'}
+              </p>
             </div>
-            <p className="text-kid-lg font-bold">
-              {isCorrect ? 'Great job!' : 'Good try!'}
-            </p>
             
-            {/* Show correct answer explanation when wrong */}
-            {!isCorrect && (
-              <div className="mt-3 p-4 bg-success/10 rounded-2xl border-2 border-success/30">
-                <p className="text-kid-sm font-bold text-success mb-1">
-                  ✨ The best answer was: {question.options.find(o => o.isCorrect)?.emoji} {question.options.find(o => o.isCorrect)?.text}
-                </p>
+            {/* Correct answer explanation */}
+            <div className="p-4 bg-success/10 rounded-2xl border-2 border-success/30 mb-4">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="text-3xl">{correctOption?.emoji}</span>
+                <div>
+                  <p className="text-kid-sm font-bold text-success">✨ Best Answer:</p>
+                  <p className="text-kid-base font-bold">{correctOption?.text}</p>
+                </div>
+              </div>
+              <p className="text-kid-base text-foreground">
+                {correctOption?.feedback}
+              </p>
+            </div>
+
+            {/* Why wrong answer was incorrect */}
+            {!isCorrect && selectedOption && (
+              <div className="p-4 bg-warning/10 rounded-2xl border-2 border-warning/30">
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="text-3xl">{selectedOption.emoji}</span>
+                  <div>
+                    <p className="text-kid-sm font-bold text-warning">Your answer:</p>
+                    <p className="text-kid-base font-bold">{selectedOption.text}</p>
+                  </div>
+                </div>
                 <p className="text-kid-base text-foreground">
-                  {question.options.find(o => o.isCorrect)?.feedback}
+                  {selectedOption.wrongReason || selectedOption.feedback}
+                </p>
+              </div>
+            )}
+
+            {/* Time ran out */}
+            {!isCorrect && !selectedOption && (
+              <div className="p-4 bg-muted rounded-2xl border-2 border-muted-foreground/20">
+                <p className="text-kid-base text-muted-foreground">
+                  ⏱️ Time ran out! That's okay - now you know the answer!
                 </p>
               </div>
             )}
             
-            {isCorrect && (
-              <p className="text-kid-base text-muted-foreground mt-2">
-                {question.options[selectedAnswer!].feedback}
-              </p>
-            )}
-            
             {isCorrect && timeLeft > 0 && (
-              <p className="text-kid-sm font-bold text-success mt-2">
+              <p className="text-center text-kid-sm font-bold text-success mt-4">
                 +{Math.floor(timeLeft * 10)} bonus points for speed! ⚡
               </p>
             )}
