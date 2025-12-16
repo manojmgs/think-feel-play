@@ -4,9 +4,12 @@ import DifficultySelect from './DifficultySelect';
 import QuestionCard from './QuestionCard';
 import ScoreBoard from './ScoreBoard';
 import GameResults from './GameResults';
-import { getRandomQuestions, Question } from '@/data/questions';
+import RoundReview from './RoundReview';
+import AdminLogin from '../admin/AdminLogin';
+import AdminPanel from '../admin/AdminPanel';
+import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
 
-type GamePhase = 'welcome' | 'difficulty' | 'playing' | 'results';
+type GamePhase = 'welcome' | 'difficulty' | 'playing' | 'review' | 'results' | 'admin-login' | 'admin';
 
 interface PlayerStats {
   name: string;
@@ -20,12 +23,12 @@ interface PlayerStats {
   };
 }
 
-const QUESTIONS_PER_GAME = 5;
-const TIME_LIMITS = {
-  easy: 30,
-  medium: 20,
-  hard: 15,
-};
+interface PlayerAnswer {
+  questionIndex: number;
+  selectedOptionIndex: number | null;
+  correct: boolean;
+  timeLeft: number;
+}
 
 const ThinkFeelGame = () => {
   const [gamePhase, setGamePhase] = useState<GamePhase>('welcome');
@@ -36,6 +39,9 @@ const ThinkFeelGame = () => {
   const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [gameSettings, setGameSettings] = useState<GameSettings>(getStoredSettings());
+  const [player1Answers, setPlayer1Answers] = useState<PlayerAnswer[]>([]);
+  const [player2Answers, setPlayer2Answers] = useState<PlayerAnswer[]>([]);
   const [player1Stats, setPlayer1Stats] = useState<PlayerStats>({
     name: 'Player 1',
     score: 0,
@@ -53,6 +59,21 @@ const ThinkFeelGame = () => {
     medium: true,
     hard: true,
   });
+
+  // Check for admin URL parameter
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('admin') === 'true') {
+      setGamePhase('admin-login');
+    }
+  }, []);
+
+  // Reload settings when returning from admin
+  useEffect(() => {
+    if (gamePhase === 'welcome') {
+      setGameSettings(getStoredSettings());
+    }
+  }, [gamePhase]);
 
   // Load unlocked levels from localStorage
   useEffect(() => {
@@ -81,12 +102,16 @@ const ThinkFeelGame = () => {
   }, []);
 
   const handleSelectDifficulty = useCallback((diff: 'easy' | 'medium' | 'hard') => {
+    const settings = getStoredSettings();
+    setGameSettings(settings);
     setDifficulty(diff);
-    const questionCount = isSinglePlayer ? QUESTIONS_PER_GAME : QUESTIONS_PER_GAME * 2;
+    const questionCount = isSinglePlayer ? settings.questionsPerRound : settings.questionsPerRound * 2;
     const gameQuestions = getRandomQuestions(diff, questionCount);
     setQuestions(gameQuestions);
     setCurrentQuestionIndex(0);
     setCurrentPlayer(1);
+    setPlayer1Answers([]);
+    setPlayer2Answers([]);
     setPlayer1Stats({
       name: player1Name,
       score: 0,
@@ -102,7 +127,7 @@ const ThinkFeelGame = () => {
     setGamePhase('playing');
   }, [player1Name, player2Name, isSinglePlayer]);
 
-  const handleAnswer = useCallback((correct: boolean, timeLeft: number) => {
+  const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
     const basePoints = correct ? 100 : 0;
     const bonusPoints = correct ? Math.floor(timeLeft * 10) : 0;
@@ -118,26 +143,35 @@ const ThinkFeelGame = () => {
       },
     });
 
+    const newAnswer: PlayerAnswer = {
+      questionIndex: currentQuestionIndex,
+      selectedOptionIndex: selectedIndex,
+      correct,
+      timeLeft,
+    };
+
     if (currentPlayer === 1) {
       setPlayer1Stats(updateStats);
+      setPlayer1Answers(prev => [...prev, newAnswer]);
     } else {
       setPlayer2Stats(updateStats);
+      setPlayer2Answers(prev => [...prev, newAnswer]);
     }
 
     // Move to next question or switch player
     setTimeout(() => {
       if (isSinglePlayer) {
         // Single player - just move to next question
-        if (currentQuestionIndex < QUESTIONS_PER_GAME - 1) {
+        if (currentQuestionIndex < gameSettings.questionsPerRound - 1) {
           setCurrentQuestionIndex((prev) => prev + 1);
         } else {
-          // Game over
+          // Game over - show review
           if (difficulty === 'easy') {
             unlockLevel('medium');
           } else if (difficulty === 'medium') {
             unlockLevel('hard');
           }
-          setGamePhase('results');
+          setGamePhase('review');
         }
       } else {
         // Two player mode
@@ -146,7 +180,7 @@ const ThinkFeelGame = () => {
           setCurrentPlayer(2);
         } else {
           // Both players answered, move to next question
-          if (currentQuestionIndex < QUESTIONS_PER_GAME - 1) {
+          if (currentQuestionIndex < gameSettings.questionsPerRound - 1) {
             setCurrentQuestionIndex((prev) => prev + 1);
             setCurrentPlayer(1);
           } else {
@@ -156,12 +190,16 @@ const ThinkFeelGame = () => {
             } else if (difficulty === 'medium') {
               unlockLevel('hard');
             }
-            setGamePhase('results');
+            setGamePhase('review');
           }
         }
       }
     }, 500);
-  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer]);
+  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound]);
+
+  const handleContinueFromReview = useCallback(() => {
+    setGamePhase('results');
+  }, []);
 
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
@@ -175,6 +213,30 @@ const ThinkFeelGame = () => {
     setGamePhase('welcome');
   }, []);
 
+  const handleAdminLogin = useCallback(() => {
+    setGamePhase('admin');
+  }, []);
+
+  const handleAdminLogout = useCallback(() => {
+    // Remove admin param from URL
+    window.history.replaceState({}, '', window.location.pathname);
+    setGamePhase('welcome');
+  }, []);
+
+  const handleAdminBack = useCallback(() => {
+    window.history.replaceState({}, '', window.location.pathname);
+    setGamePhase('welcome');
+  }, []);
+
+  // Admin screens
+  if (gamePhase === 'admin-login') {
+    return <AdminLogin onLogin={handleAdminLogin} onBack={handleAdminBack} />;
+  }
+
+  if (gamePhase === 'admin') {
+    return <AdminPanel onLogout={handleAdminLogout} />;
+  }
+
   return (
     <>
       {gamePhase === 'playing' && (
@@ -184,14 +246,17 @@ const ThinkFeelGame = () => {
           player1Score={player1Stats.score}
           player2Score={player2Stats.score}
           currentRound={currentQuestionIndex + 1}
-          totalRounds={QUESTIONS_PER_GAME}
+          totalRounds={gameSettings.questionsPerRound}
           isSinglePlayer={isSinglePlayer}
         />
       )}
 
       <div className={gamePhase === 'playing' ? 'pt-24' : ''}>
         {gamePhase === 'welcome' && (
-          <WelcomeScreen onStartGame={handleStartGame} />
+          <WelcomeScreen 
+            onStartGame={handleStartGame} 
+            multiplayerEnabled={gameSettings.multiplayerEnabled}
+          />
         )}
 
         {gamePhase === 'difficulty' && (
@@ -210,10 +275,19 @@ const ThinkFeelGame = () => {
             question={questions[currentQuestionIndex]}
             currentPlayer={currentPlayer}
             playerName={currentPlayer === 1 ? player1Name : player2Name}
-            timeLimit={TIME_LIMITS[difficulty]}
+            timeLimit={gameSettings.timeLimits[difficulty]}
             onAnswer={handleAnswer}
             questionNumber={currentQuestionIndex + 1}
-            totalQuestions={QUESTIONS_PER_GAME}
+            totalQuestions={gameSettings.questionsPerRound}
+          />
+        )}
+
+        {gamePhase === 'review' && (
+          <RoundReview
+            questions={questions.slice(0, gameSettings.questionsPerRound)}
+            playerAnswers={player1Answers}
+            playerName={player1Name}
+            onContinue={handleContinueFromReview}
           />
         )}
 
