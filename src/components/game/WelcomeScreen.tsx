@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button';
 
 interface WelcomeScreenProps {
   onStartGame: (player1Name: string, player2Name: string | null, isSinglePlayer: boolean) => void;
+  multiplayerEnabled?: boolean;
 }
 
-const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
+const WelcomeScreen = ({ onStartGame, multiplayerEnabled = true }: WelcomeScreenProps) => {
   const [player1Name, setPlayer1Name] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
   const [playerMode, setPlayerMode] = useState<'select' | '1p' | '2p' | null>(null);
@@ -41,7 +42,7 @@ const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
         </p>
 
         {!playerMode ? (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className={`grid gap-4 ${multiplayerEnabled ? 'md:grid-cols-2' : ''}`}>
             <Button
               onClick={() => setPlayerMode('1p')}
               className="py-8 px-8 rounded-3xl bg-gradient-fun hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg flex flex-col items-center gap-2"
@@ -49,13 +50,15 @@ const WelcomeScreen = ({ onStartGame }: WelcomeScreenProps) => {
               <span className="text-4xl">🦁</span>
               <span className="text-kid-lg">1 Player</span>
             </Button>
-            <Button
-              onClick={() => setPlayerMode('2p')}
-              className="py-8 px-8 rounded-3xl bg-gradient-calm hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg flex flex-col items-center gap-2"
-            >
-              <span className="text-4xl">🦁🦊</span>
-              <span className="text-kid-lg">2 Players</span>
-            </Button>
+            {multiplayerEnabled && (
+              <Button
+                onClick={() => setPlayerMode('2p')}
+                className="py-8 px-8 rounded-3xl bg-gradient-calm hover:opacity-90 transition-all hover:scale-105 shadow-kid-lg flex flex-col items-center gap-2"
+              >
+                <span className="text-4xl">🦁🦊</span>
+                <span className="text-kid-lg">2 Players</span>
+              </Button>
+            )}
           </div>
         ) : playerMode === '1p' ? (
           <div className="fade-in space-y-6">
