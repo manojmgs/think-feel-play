@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Question } from '@/data/questions';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
 
 interface QuestionCardProps {
   question: Question;
@@ -24,6 +25,7 @@ const QuestionCard = ({
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const { playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
 
   const timerPercent = (timeLeft / timeLimit) * 100;
   const timerClass = timerPercent > 50 ? '' : timerPercent > 20 ? 'warning' : 'danger';
@@ -44,6 +46,10 @@ const QuestionCard = ({
           handleTimeUp();
           return 0;
         }
+        // Play warning sound at 5 seconds
+        if (prev === 6) {
+          playTimerWarning();
+        }
         return prev - 1;
       });
     }, 1000);
@@ -52,6 +58,7 @@ const QuestionCard = ({
   }, [question, showFeedback]);
 
   const handleTimeUp = () => {
+    playTimeUp();
     setShowFeedback(true);
     setIsCorrect(false);
     setTimeout(() => {
@@ -62,10 +69,20 @@ const QuestionCard = ({
   const handleSelectAnswer = (index: number) => {
     if (selectedAnswer !== null || showFeedback) return;
     
+    playClick();
     setSelectedAnswer(index);
     const correct = question.options[index].isCorrect;
     setIsCorrect(correct);
     setShowFeedback(true);
+
+    // Play sound after a short delay for better effect
+    setTimeout(() => {
+      if (correct) {
+        playCorrect();
+      } else {
+        playWrong();
+      }
+    }, 200);
 
     setTimeout(() => {
       onAnswer(correct, timeLeft, index);
@@ -166,7 +183,7 @@ const QuestionCard = ({
                 {isCorrect ? '🎉' : '💡'}
               </div>
               <p className="text-kid-lg font-bold">
-                {isCorrect ? 'Great job!' : 'Good try! Let\'s learn!'}
+                {isCorrect ? 'Great job!' : "Good try! Let's learn!"}
               </p>
             </div>
             
@@ -204,7 +221,7 @@ const QuestionCard = ({
             {!isCorrect && !selectedOption && (
               <div className="p-4 bg-muted rounded-2xl border-2 border-muted-foreground/20">
                 <p className="text-kid-base text-muted-foreground">
-                  ⏱️ Time ran out! That's okay - now you know the answer!
+                  ⏱️ Time ran out! That is okay - now you know the answer!
                 </p>
               </div>
             )}

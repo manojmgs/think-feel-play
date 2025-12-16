@@ -3,7 +3,7 @@ export interface QuestionOption {
   emoji: string;
   isCorrect: boolean;
   feedback: string;
-  wrongReason?: string; // Why this answer is wrong (for incorrect options)
+  wrongReason?: string;
 }
 
 export interface Question {
@@ -36,7 +36,7 @@ export const defaultGameSettings: GameSettings = {
 };
 
 export const defaultQuestions: Question[] = [
-  // EASY QUESTIONS
+  // ==================== EASY QUESTIONS ====================
   {
     id: 'easy-1',
     story: '🧸 Tommy lost his favorite teddy bear at the park.',
@@ -102,8 +102,73 @@ export const defaultQuestions: Question[] = [
     skill: 'emotion',
     difficulty: 'easy',
   },
+  {
+    id: 'easy-6',
+    story: '🌈 After the rain stops, a beautiful rainbow appears in the sky.',
+    question: 'What makes a rainbow appear?',
+    options: [
+      { text: 'Magic paint', emoji: '🎨', isCorrect: false, feedback: 'Rainbows are made by nature, not paint!', wrongReason: 'Rainbows are not painted. They happen when sunlight shines through water drops in the air.' },
+      { text: 'Sun and rain together', emoji: '☀️', isCorrect: true, feedback: 'Correct! Sunlight shining through raindrops makes a rainbow!' },
+      { text: 'Clouds', emoji: '☁️', isCorrect: false, feedback: 'Clouds hold rain, but something else makes colors.', wrongReason: 'Clouds carry rain but do not make the colors. We need sunlight to create rainbow colors!' },
+      { text: 'Wind', emoji: '💨', isCorrect: false, feedback: 'Wind blows things but does not make colors.', wrongReason: 'Wind moves air around but cannot create colors. Rainbows need both sunlight and water drops.' },
+    ],
+    skill: 'logic',
+    difficulty: 'easy',
+  },
+  {
+    id: 'easy-7',
+    story: '🧹 Mom asks you to help clean your room.',
+    question: 'What is the best thing to do?',
+    options: [
+      { text: 'Hide under the bed', emoji: '🙈', isCorrect: false, feedback: 'Hiding does not help anyone.', wrongReason: 'Hiding does not make the mess go away. Mom still needs help and you will have to clean later anyway!' },
+      { text: 'Say okay and help', emoji: '👍', isCorrect: true, feedback: 'Great choice! Helping makes things easier for everyone!' },
+      { text: 'Say no and walk away', emoji: '🚶', isCorrect: false, feedback: 'That is not being helpful.', wrongReason: 'Saying no to help is not kind. We should help our family because they help us too!' },
+      { text: 'Cry loudly', emoji: '😭', isCorrect: false, feedback: 'Crying does not clean the room.', wrongReason: 'Crying will not make the cleaning go away. It is better to help and finish quickly so you can play!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'easy',
+  },
+  {
+    id: 'easy-8',
+    story: '🍦 Your little sister drops her ice cream cone on the ground.',
+    question: 'How does she probably feel?',
+    options: [
+      { text: 'Proud', emoji: '🏆', isCorrect: false, feedback: 'Dropping ice cream is not something to be proud of.', wrongReason: 'We feel proud when we do something good. Dropping ice cream is an accident that makes us sad.' },
+      { text: 'Upset', emoji: '😢', isCorrect: true, feedback: 'Yes! Losing a yummy treat would make anyone upset.' },
+      { text: 'Sleepy', emoji: '😴', isCorrect: false, feedback: 'Dropping ice cream has nothing to do with sleep.', wrongReason: 'Being sleepy is about being tired. Losing a treat makes us feel sad and disappointed.' },
+      { text: 'Brave', emoji: '💪', isCorrect: false, feedback: 'Being brave is about facing scary things.', wrongReason: 'Bravery is about facing fears. Dropping ice cream makes us feel sad, not brave.' },
+    ],
+    skill: 'emotion',
+    difficulty: 'easy',
+  },
+  {
+    id: 'easy-9',
+    story: '🎒 You see your friend forgot their lunchbox at home.',
+    question: 'What would be a nice thing to do?',
+    options: [
+      { text: 'Laugh at them', emoji: '😂', isCorrect: false, feedback: 'Laughing would hurt their feelings.', wrongReason: 'Laughing at someone who forgot something is mean. Everyone forgets things sometimes!' },
+      { text: 'Share your lunch', emoji: '🥪', isCorrect: true, feedback: 'Wonderful! Sharing shows you care about your friend!' },
+      { text: 'Eat extra loudly', emoji: '🍽️', isCorrect: false, feedback: 'That would make them feel worse.', wrongReason: 'Eating loudly in front of someone with no food is unkind. It would make them feel sad and left out.' },
+      { text: 'Tell everyone', emoji: '📢', isCorrect: false, feedback: 'Telling everyone might embarrass them.', wrongReason: 'Telling everyone about your friend forgetting something could embarrass them. Help instead!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'easy',
+  },
+  {
+    id: 'easy-10',
+    story: '🌙 It is bedtime but you want to keep playing.',
+    question: 'What should you do?',
+    options: [
+      { text: 'Scream and refuse', emoji: '😤', isCorrect: false, feedback: 'Screaming will not change bedtime.', wrongReason: 'Screaming upsets everyone and does not help. Sleep helps you grow strong and have energy to play tomorrow!' },
+      { text: 'Go to bed nicely', emoji: '😴', isCorrect: true, feedback: 'Good thinking! Sleep helps you grow and feel great tomorrow!' },
+      { text: 'Hide your toys', emoji: '🙈', isCorrect: false, feedback: 'Hiding toys does not change bedtime.', wrongReason: 'Hiding toys does not mean you can stay up. It just makes the morning messy!' },
+      { text: 'Run around the house', emoji: '🏃', isCorrect: false, feedback: 'Running makes it harder to fall asleep.', wrongReason: 'Running around makes you more awake, not sleepy. It also upsets your parents.' },
+    ],
+    skill: 'problem-solving',
+    difficulty: 'easy',
+  },
 
-  // MEDIUM QUESTIONS
+  // ==================== MEDIUM QUESTIONS ====================
   {
     id: 'medium-1',
     story: "🏫 During art class, Lisa accidentally spilled paint on Ben's drawing.",
@@ -169,8 +234,73 @@ export const defaultQuestions: Question[] = [
     skill: 'logic',
     difficulty: 'medium',
   },
+  {
+    id: 'medium-6',
+    story: '🎪 At the fair, your friend is too scared to go on a ride.',
+    question: 'What should you do?',
+    options: [
+      { text: 'Make fun of them', emoji: '😂', isCorrect: false, feedback: 'Making fun of fears is not kind.', wrongReason: 'Everyone is scared of different things. Making fun of your friend would hurt their feelings and is not being a good friend.' },
+      { text: 'Respect their feelings and do something else together', emoji: '💚', isCorrect: true, feedback: 'Great empathy! Good friends respect each other\'s feelings.' },
+      { text: 'Leave them alone', emoji: '👋', isCorrect: false, feedback: 'Leaving a scared friend alone is not supportive.', wrongReason: 'A scared friend needs support, not to be left alone. You can find something fun to do together.' },
+      { text: 'Force them to go', emoji: '💪', isCorrect: false, feedback: 'Forcing someone does not help their fear.', wrongReason: 'Forcing someone to face their fear can make it worse and is not respectful of their feelings.' },
+    ],
+    skill: 'empathy',
+    difficulty: 'medium',
+  },
+  {
+    id: 'medium-7',
+    story: '🏠 You broke a vase while playing ball inside.',
+    question: 'What is the right thing to do?',
+    options: [
+      { text: 'Hide the pieces', emoji: '🙈', isCorrect: false, feedback: 'Hiding it does not fix the problem.', wrongReason: 'Hiding broken pieces is dangerous and dishonest. Someone could get hurt and the truth will come out anyway.' },
+      { text: 'Tell mom or dad and say sorry', emoji: '🗣️', isCorrect: true, feedback: 'Honest! Telling the truth and apologizing is always best.' },
+      { text: 'Blame the dog', emoji: '🐕', isCorrect: false, feedback: 'Blaming others for your mistakes is lying.', wrongReason: 'Blaming an innocent pet is unfair and dishonest. The dog could get in trouble for something you did!' },
+      { text: 'Pretend you don\'t know', emoji: '🤷', isCorrect: false, feedback: 'Pretending is like lying.', wrongReason: 'Pretending you do not know is lying. Being honest shows you are trustworthy and responsible.' },
+    ],
+    skill: 'problem-solving',
+    difficulty: 'medium',
+  },
+  {
+    id: 'medium-8',
+    story: '👕 Your classmate is wearing the same shirt as you.',
+    question: 'What would be a nice thing to say?',
+    options: [
+      { text: 'Tell them to change', emoji: '😤', isCorrect: false, feedback: 'They have every right to wear their shirt.', wrongReason: 'You cannot tell others what to wear. That would be bossy and hurt their feelings.' },
+      { text: '"Cool! We\'re shirt twins today!"', emoji: '👯', isCorrect: true, feedback: 'Fun attitude! Matching can be something to smile about!' },
+      { text: 'Ignore them all day', emoji: '🙄', isCorrect: false, feedback: 'Ignoring is not a kind response.', wrongReason: 'Ignoring someone because of their clothes is unkind. Matching clothes can be fun!' },
+      { text: 'Tell everyone they copied you', emoji: '📢', isCorrect: false, feedback: 'They probably just have the same taste.', wrongReason: 'Accusing someone of copying is not fair. They probably bought their shirt before they even met you!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'medium',
+  },
+  {
+    id: 'medium-9',
+    story: '📺 It\'s your turn to pick the TV show, but your sister wants something different.',
+    question: 'What is a fair solution?',
+    options: [
+      { text: 'Yell until you get your way', emoji: '😤', isCorrect: false, feedback: 'Yelling is not fair or kind.', wrongReason: 'Yelling does not solve problems. It just makes everyone upset and ruins TV time for everyone.' },
+      { text: 'Take turns - you pick now, she picks next', emoji: '🤝', isCorrect: true, feedback: 'Fair! Taking turns makes everyone happy!' },
+      { text: 'Turn off the TV', emoji: '📵', isCorrect: false, feedback: 'Then no one gets to watch.', wrongReason: 'Turning off the TV means no one has fun. Finding a way to share is better!' },
+      { text: 'Tell mom to decide', emoji: '👩', isCorrect: false, feedback: 'You can try to solve this together first.', wrongReason: 'While asking a grownup can help, learning to share and take turns on your own is an important skill!' },
+    ],
+    skill: 'problem-solving',
+    difficulty: 'medium',
+  },
+  {
+    id: 'medium-10',
+    story: '🎁 You got a toy you already have for your birthday.',
+    question: 'What is the polite thing to do?',
+    options: [
+      { text: 'Say you hate it', emoji: '😠', isCorrect: false, feedback: 'That would hurt the gift-giver\'s feelings.', wrongReason: 'Saying you hate a gift is very hurtful. The person tried to make you happy!' },
+      { text: 'Say thank you nicely', emoji: '🙏', isCorrect: true, feedback: 'Kind and polite! We appreciate the thought behind gifts.' },
+      { text: 'Throw it away', emoji: '🗑️', isCorrect: false, feedback: 'That wastes a perfectly good toy.', wrongReason: 'Throwing away a gift is wasteful and disrespectful. You could give it to someone who needs it!' },
+      { text: 'Cry loudly', emoji: '😭', isCorrect: false, feedback: 'Crying would make everyone feel bad.', wrongReason: 'Crying about a gift makes the giver feel terrible. They wanted to make you happy!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'medium',
+  },
 
-  // HARD QUESTIONS
+  // ==================== HARD QUESTIONS ====================
   {
     id: 'hard-1',
     story: '🎁 You have one cookie left. Both your friend and little sister want it.',
@@ -232,6 +362,71 @@ export const defaultQuestions: Question[] = [
       { text: 'Kindly ask to play together', emoji: '💬', isCorrect: true, feedback: 'Perfect! Using words to express feelings is the best way!' },
       { text: 'Go home without saying anything', emoji: '🚶', isCorrect: false, feedback: 'Try talking first before leaving.', wrongReason: 'Leaving without saying why does not solve the problem. Your friend might not even realize they were ignoring you!' },
       { text: 'Start yelling', emoji: '📢', isCorrect: false, feedback: 'Yelling might make things worse.', wrongReason: 'Yelling will make your friend upset and will not help. Speaking calmly works much better!' },
+    ],
+    skill: 'problem-solving',
+    difficulty: 'hard',
+  },
+  {
+    id: 'hard-6',
+    story: '🎭 You see a kid being mean to another kid at the playground.',
+    question: 'What should you do?',
+    options: [
+      { text: 'Join in the teasing', emoji: '😈', isCorrect: false, feedback: 'Joining mean behavior is never right.', wrongReason: 'Joining in makes you a bully too. Think about how the other kid feels!' },
+      { text: 'Tell an adult or help the kid', emoji: '🦸', isCorrect: true, feedback: 'Brave! Standing up for others is heroic!' },
+      { text: 'Walk away and ignore it', emoji: '🚶', isCorrect: false, feedback: 'Ignoring bullying lets it continue.', wrongReason: 'Walking away means the bullying continues. You can help by telling an adult or being kind to the kid being bullied.' },
+      { text: 'Record it on a phone', emoji: '📱', isCorrect: false, feedback: 'Recording does not help the situation.', wrongReason: 'Recording someone being bullied does not help them. It could even make them feel worse!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'hard',
+  },
+  {
+    id: 'hard-7',
+    story: '⏰ You have homework to do but your favorite show is starting.',
+    question: 'What is the most responsible choice?',
+    options: [
+      { text: 'Skip homework and watch TV', emoji: '📺', isCorrect: false, feedback: 'Homework is important for learning.', wrongReason: 'Skipping homework means you might not learn important things and could get in trouble at school.' },
+      { text: 'Do homework first, watch later', emoji: '📚', isCorrect: true, feedback: 'Responsible choice! Work first, then fun is sweeter!' },
+      { text: 'Do half of each', emoji: '🤔', isCorrect: false, feedback: 'Splitting focus means neither gets done well.', wrongReason: 'Doing both at once means you will not focus well on either. Better to finish one thing at a time!' },
+      { text: 'Ask someone else to do homework', emoji: '👫', isCorrect: false, feedback: 'Your homework helps YOU learn.', wrongReason: 'Having someone else do your homework is cheating. You will not learn anything and could get in big trouble!' },
+    ],
+    skill: 'problem-solving',
+    difficulty: 'hard',
+  },
+  {
+    id: 'hard-8',
+    story: '🎂 You forgot your best friend\'s birthday.',
+    question: 'What should you do?',
+    options: [
+      { text: 'Pretend you remembered', emoji: '🎭', isCorrect: false, feedback: 'Pretending is like lying.', wrongReason: 'Pretending you remembered when you did not is dishonest. Your friend will probably know you are not being truthful.' },
+      { text: 'Apologize and celebrate late', emoji: '🎉', isCorrect: true, feedback: 'Honest and thoughtful! Late is better than never!' },
+      { text: 'Say birthdays are not important', emoji: '🤷', isCorrect: false, feedback: 'That would hurt your friend\'s feelings.', wrongReason: 'Saying birthdays do not matter dismisses your friend\'s feelings. To them, it is special!' },
+      { text: 'Avoid your friend', emoji: '🙈', isCorrect: false, feedback: 'Avoiding does not fix anything.', wrongReason: 'Avoiding your friend will hurt them even more. They will wonder why you are not talking to them!' },
+    ],
+    skill: 'empathy',
+    difficulty: 'hard',
+  },
+  {
+    id: 'hard-9',
+    story: '🧮 A store gives you extra change by mistake.',
+    question: 'What is the honest thing to do?',
+    options: [
+      { text: 'Keep it quietly', emoji: '🤫', isCorrect: false, feedback: 'Keeping extra money is like taking something that is not yours.', wrongReason: 'The extra money is not yours. Keeping it is like stealing, even if it was their mistake.' },
+      { text: 'Return the extra money', emoji: '💰', isCorrect: true, feedback: 'Honest and kind! The cashier will be grateful!' },
+      { text: 'Ask for even more', emoji: '🤑', isCorrect: false, feedback: 'That would be taking advantage.', wrongReason: 'Asking for more when you know it is wrong is greedy and dishonest.' },
+      { text: 'Run away quickly', emoji: '🏃', isCorrect: false, feedback: 'Running away does not make it right.', wrongReason: 'Running away shows you know it was wrong. Being honest is always the right choice!' },
+    ],
+    skill: 'logic',
+    difficulty: 'hard',
+  },
+  {
+    id: 'hard-10',
+    story: '🤔 Two friends want you to play with them at the same time, but in different places.',
+    question: 'How can you handle this fairly?',
+    options: [
+      { text: 'Choose one and ignore the other', emoji: '👆', isCorrect: false, feedback: 'Ignoring a friend would hurt their feelings.', wrongReason: 'Completely ignoring one friend will make them feel left out and sad. Both friends matter!' },
+      { text: 'Suggest all three play together', emoji: '👫', isCorrect: true, feedback: 'Creative solution! Including everyone is great!' },
+      { text: 'Go home instead', emoji: '🏠', isCorrect: false, feedback: 'Then no one gets to play with you.', wrongReason: 'Going home means you miss out on fun and both friends are disappointed. There are better solutions!' },
+      { text: 'Get angry at both', emoji: '😤', isCorrect: false, feedback: 'They both just want to play with you!', wrongReason: 'Both friends care about you! Getting angry at them for wanting to play is unfair.' },
     ],
     skill: 'problem-solving',
     difficulty: 'hard',
