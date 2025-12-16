@@ -8,6 +8,9 @@ import RoundReview from './RoundReview';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { Button } from '@/components/ui/button';
+import { Volume2, VolumeX } from 'lucide-react';
 
 type GamePhase = 'welcome' | 'difficulty' | 'playing' | 'review' | 'results' | 'admin-login' | 'admin';
 
@@ -59,6 +62,8 @@ const ThinkFeelGame = () => {
     medium: true,
     hard: true,
   });
+  
+  const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
 
   // Check for admin URL parameter
   useEffect(() => {
@@ -124,8 +129,9 @@ const ThinkFeelGame = () => {
       correctAnswers: 0,
       skills: { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
     });
+    playGameStart();
     setGamePhase('playing');
-  }, [player1Name, player2Name, isSinglePlayer]);
+  }, [player1Name, player2Name, isSinglePlayer, playGameStart]);
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
@@ -198,8 +204,9 @@ const ThinkFeelGame = () => {
   }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound]);
 
   const handleContinueFromReview = useCallback(() => {
+    playVictory();
     setGamePhase('results');
-  }, []);
+  }, [playVictory]);
 
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
@@ -228,6 +235,19 @@ const ThinkFeelGame = () => {
     setGamePhase('welcome');
   }, []);
 
+  // Sound toggle button component
+  const SoundToggle = () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={toggleSound}
+      className="fixed top-4 right-4 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md"
+      title={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
+    >
+      {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+    </Button>
+  );
+
   // Admin screens
   if (gamePhase === 'admin-login') {
     return <AdminLogin onLogin={handleAdminLogin} onBack={handleAdminBack} />;
@@ -239,6 +259,8 @@ const ThinkFeelGame = () => {
 
   return (
     <>
+      <SoundToggle />
+      
       {gamePhase === 'playing' && (
         <ScoreBoard
           player1Name={player1Name}
