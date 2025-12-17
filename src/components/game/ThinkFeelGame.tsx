@@ -5,14 +5,18 @@ import QuestionCard from './QuestionCard';
 import ScoreBoard from './ScoreBoard';
 import GameResults from './GameResults';
 import RoundReview from './RoundReview';
+import PlayerProfile from './PlayerProfile';
+import Leaderboard from './Leaderboard';
+import SkillAnalysis from './SkillAnalysis';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import { Button } from '@/components/ui/button';
 import { Volume2, VolumeX } from 'lucide-react';
 
-type GamePhase = 'welcome' | 'difficulty' | 'playing' | 'review' | 'results' | 'admin-login' | 'admin';
+type GamePhase = 'profile' | 'welcome' | 'difficulty' | 'playing' | 'review' | 'results' | 'leaderboard' | 'skills' | 'admin-login' | 'admin';
 
 interface PlayerStats {
   name: string;
@@ -33,8 +37,15 @@ interface PlayerAnswer {
   timeLeft: number;
 }
 
+interface SkillTotals {
+  emotion: number;
+  logic: number;
+  empathy: number;
+  'problem-solving': number;
+}
+
 const ThinkFeelGame = () => {
-  const [gamePhase, setGamePhase] = useState<GamePhase>('welcome');
+  const [gamePhase, setGamePhase] = useState<GamePhase>('profile');
   const [isSinglePlayer, setIsSinglePlayer] = useState(false);
   const [player1Name, setPlayer1Name] = useState('Player 1');
   const [player2Name, setPlayer2Name] = useState('Player 2');
@@ -45,6 +56,7 @@ const ThinkFeelGame = () => {
   const [gameSettings, setGameSettings] = useState<GameSettings>(getStoredSettings());
   const [player1Answers, setPlayer1Answers] = useState<PlayerAnswer[]>([]);
   const [player2Answers, setPlayer2Answers] = useState<PlayerAnswer[]>([]);
+  const [skillTotals, setSkillTotals] = useState<SkillTotals>({ emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 });
   const [player1Stats, setPlayer1Stats] = useState<PlayerStats>({
     name: 'Player 1',
     score: 0,
@@ -64,6 +76,17 @@ const ThinkFeelGame = () => {
   });
   
   const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
+  const {
+    profiles,
+    currentProfile,
+    avatars,
+    createProfile,
+    selectProfile,
+    saveGameSession,
+    getLeaderboard,
+    getSkillAnalysis,
+    getDeviceProfiles,
+  } = usePlayerProfile();
 
   // Check for admin URL parameter
   useEffect(() => {
@@ -97,6 +120,23 @@ const ThinkFeelGame = () => {
     });
   }, []);
 
+  const handleProfileSelect = useCallback((profile: PlayerProfileType) => {
+    selectProfile(profile);
+    setPlayer1Name(profile.name);
+    setGamePhase('welcome');
+  }, [selectProfile]);
+
+  const handleCreateProfile = useCallback((name: string, avatar: string) => {
+    const profile = createProfile(name, avatar);
+    setPlayer1Name(profile.name);
+    setGamePhase('welcome');
+  }, [createProfile]);
+
+  const handleContinueAsGuest = useCallback(() => {
+    setPlayer1Name('Guest');
+    setGamePhase('welcome');
+  }, []);
+
   const handleStartGame = useCallback((p1: string, p2: string | null, singlePlayer: boolean) => {
     setIsSinglePlayer(singlePlayer);
     setPlayer1Name(p1);
@@ -117,6 +157,14 @@ const ThinkFeelGame = () => {
     setCurrentPlayer(1);
     setPlayer1Answers([]);
     setPlayer2Answers([]);
+    
+    // Calculate skill totals for this round
+    const totals: SkillTotals = { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 };
+    gameQuestions.slice(0, settings.questionsPerRound).forEach(q => {
+      totals[q.skill]++;
+    });
+    setSkillTotals(totals);
+    
     setPlayer1Stats({
       name: player1Name,
       score: 0,
@@ -205,8 +253,23 @@ const ThinkFeelGame = () => {
 
   const handleContinueFromReview = useCallback(() => {
     playVictory();
+    
+    // Save game session if player has a profile
+    if (currentProfile) {
+      saveGameSession({
+        playerId: currentProfile.id,
+        playerName: currentProfile.name,
+        difficulty,
+        score: player1Stats.score,
+        correctAnswers: player1Stats.correctAnswers,
+        totalQuestions: gameSettings.questionsPerRound,
+        skills: player1Stats.skills,
+        skillTotals,
+      });
+    }
+    
     setGamePhase('results');
-  }, [playVictory]);
+  }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals]);
 
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
@@ -218,6 +281,14 @@ const ThinkFeelGame = () => {
 
   const handleGoHome = useCallback(() => {
     setGamePhase('welcome');
+  }, []);
+
+  const handleShowLeaderboard = useCallback(() => {
+    setGamePhase('leaderboard');
+  }, []);
+
+  const handleShowSkills = useCallback(() => {
+    setGamePhase('skills');
   }, []);
 
   const handleAdminLogin = useCallback(() => {
@@ -274,10 +345,25 @@ const ThinkFeelGame = () => {
       )}
 
       <div className={gamePhase === 'playing' ? 'pt-24' : ''}>
+        {gamePhase === 'profile' && (
+          <PlayerProfile
+            profiles={getDeviceProfiles()}
+            avatars={avatars}
+            onCreateProfile={handleCreateProfile}
+            onSelectProfile={handleProfileSelect}
+            onContinueAsGuest={handleContinueAsGuest}
+          />
+        )}
+
         {gamePhase === 'welcome' && (
           <WelcomeScreen 
             onStartGame={handleStartGame} 
             multiplayerEnabled={gameSettings.multiplayerEnabled}
+            playerName={currentProfile?.name || player1Name}
+            playerAvatar={currentProfile?.avatar}
+            onShowLeaderboard={handleShowLeaderboard}
+            onShowSkills={currentProfile ? handleShowSkills : undefined}
+            onSwitchProfile={() => setGamePhase('profile')}
           />
         )}
 
@@ -322,6 +408,23 @@ const ThinkFeelGame = () => {
             onChangeDifficulty={handleChangeDifficulty}
             onGoHome={handleGoHome}
             isSinglePlayer={isSinglePlayer}
+          />
+        )}
+
+        {gamePhase === 'leaderboard' && (
+          <Leaderboard
+            leaderboard={getLeaderboard()}
+            currentPlayerId={currentProfile?.id}
+            onClose={handleGoHome}
+            getLeaderboard={getLeaderboard}
+          />
+        )}
+
+        {gamePhase === 'skills' && currentProfile && (
+          <SkillAnalysis
+            playerName={currentProfile.name}
+            data={getSkillAnalysis(currentProfile.id)}
+            onClose={handleGoHome}
           />
         )}
       </div>
