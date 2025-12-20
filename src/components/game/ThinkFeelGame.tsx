@@ -8,15 +8,33 @@ import RoundReview from './RoundReview';
 import PlayerProfile from './PlayerProfile';
 import Leaderboard from './Leaderboard';
 import SkillAnalysis from './SkillAnalysis';
+import GameModeSelect from './GameModeSelect';
+import UnifiedDifficultySelect from './UnifiedDifficultySelect';
+import SpanishSudokuGame from './SpanishSudokuGame';
+import SudokuResults from './SudokuResults';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
+import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import { Button } from '@/components/ui/button';
 import { Volume2, VolumeX } from 'lucide-react';
 
-type GamePhase = 'profile' | 'welcome' | 'difficulty' | 'playing' | 'review' | 'results' | 'leaderboard' | 'skills' | 'admin-login' | 'admin';
+type GamePhase = 
+  | 'profile' 
+  | 'mode-select'
+  | 'welcome' 
+  | 'difficulty' 
+  | 'playing' 
+  | 'review' 
+  | 'results' 
+  | 'leaderboard' 
+  | 'skills' 
+  | 'admin-login' 
+  | 'admin'
+  | 'sudoku-playing'
+  | 'sudoku-results';
 
 interface PlayerStats {
   name: string;
@@ -46,10 +64,11 @@ interface SkillTotals {
 
 const ThinkFeelGame = () => {
   const [gamePhase, setGamePhase] = useState<GamePhase>('profile');
+  const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [isSinglePlayer, setIsSinglePlayer] = useState(false);
   const [player1Name, setPlayer1Name] = useState('Player 1');
   const [player2Name, setPlayer2Name] = useState('Player 2');
-  const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('easy');
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
   const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -69,11 +88,17 @@ const ThinkFeelGame = () => {
     correctAnswers: 0,
     skills: { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
   });
-  const [unlockedLevels, setUnlockedLevels] = useState({
+  const [unlockedLevels, setUnlockedLevels] = useState<Record<DifficultyLevel, boolean>>({
     easy: true,
     medium: true,
     hard: true,
+    expert: true,
   });
+
+  // Sudoku state
+  const [sudokuScore, setSudokuScore] = useState(0);
+  const [sudokuCorrect, setSudokuCorrect] = useState(0);
+  const [sudokuTotal, setSudokuTotal] = useState(0);
   
   const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
   const {
@@ -98,7 +123,7 @@ const ThinkFeelGame = () => {
 
   // Reload settings when returning from admin
   useEffect(() => {
-    if (gamePhase === 'welcome') {
+    if (gamePhase === 'mode-select') {
       setGameSettings(getStoredSettings());
     }
   }, [gamePhase]);
@@ -112,7 +137,7 @@ const ThinkFeelGame = () => {
   }, []);
 
   // Save unlocked levels to localStorage
-  const unlockLevel = useCallback((level: 'medium' | 'hard') => {
+  const unlockLevel = useCallback((level: DifficultyLevel) => {
     setUnlockedLevels((prev) => {
       const updated = { ...prev, [level]: true };
       localStorage.setItem('thinkfeel_unlocked', JSON.stringify(updated));
@@ -123,18 +148,29 @@ const ThinkFeelGame = () => {
   const handleProfileSelect = useCallback((profile: PlayerProfileType) => {
     selectProfile(profile);
     setPlayer1Name(profile.name);
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
   }, [selectProfile]);
 
   const handleCreateProfile = useCallback((name: string, avatar: string) => {
     const profile = createProfile(name, avatar);
     setPlayer1Name(profile.name);
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
   }, [createProfile]);
 
   const handleContinueAsGuest = useCallback(() => {
     setPlayer1Name('Guest');
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
+  }, []);
+
+  const handleSelectGameMode = useCallback((mode: GameModeId) => {
+    setCurrentGameMode(mode);
+    if (mode === 'think-feel') {
+      setGamePhase('welcome');
+    } else {
+      // For other modes, go directly to difficulty select
+      setIsSinglePlayer(true);
+      setGamePhase('difficulty');
+    }
   }, []);
 
   const handleStartGame = useCallback((p1: string, p2: string | null, singlePlayer: boolean) => {
@@ -146,12 +182,23 @@ const ThinkFeelGame = () => {
     setGamePhase('difficulty');
   }, []);
 
-  const handleSelectDifficulty = useCallback((diff: 'easy' | 'medium' | 'hard') => {
+  const handleSelectDifficulty = useCallback((diff: DifficultyLevel) => {
+    setDifficulty(diff);
+    
+    if (currentGameMode === 'spanish-sudoku') {
+      playGameStart();
+      setGamePhase('sudoku-playing');
+      return;
+    }
+
+    // Think & Feel game setup
     const settings = getStoredSettings();
     setGameSettings(settings);
-    setDifficulty(diff);
+    
+    // Map new difficulty levels to old ones for question fetching
+    const questionDifficulty = diff === 'expert' ? 'hard' : diff as 'easy' | 'medium' | 'hard';
     const questionCount = isSinglePlayer ? settings.questionsPerRound : settings.questionsPerRound * 2;
-    const gameQuestions = getRandomQuestions(diff, questionCount);
+    const gameQuestions = getRandomQuestions(questionDifficulty, questionCount);
     setQuestions(gameQuestions);
     setCurrentQuestionIndex(0);
     setCurrentPlayer(1);
@@ -179,7 +226,7 @@ const ThinkFeelGame = () => {
     });
     playGameStart();
     setGamePhase('playing');
-  }, [player1Name, player2Name, isSinglePlayer, playGameStart]);
+  }, [currentGameMode, player1Name, player2Name, isSinglePlayer, playGameStart]);
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
@@ -224,6 +271,8 @@ const ThinkFeelGame = () => {
             unlockLevel('medium');
           } else if (difficulty === 'medium') {
             unlockLevel('hard');
+          } else if (difficulty === 'hard') {
+            unlockLevel('expert');
           }
           setGamePhase('review');
         }
@@ -243,6 +292,8 @@ const ThinkFeelGame = () => {
               unlockLevel('medium');
             } else if (difficulty === 'medium') {
               unlockLevel('hard');
+            } else if (difficulty === 'hard') {
+              unlockLevel('expert');
             }
             setGamePhase('review');
           }
@@ -259,7 +310,7 @@ const ThinkFeelGame = () => {
       saveGameSession({
         playerId: currentProfile.id,
         playerName: currentProfile.name,
-        difficulty,
+        difficulty: difficulty as 'easy' | 'medium' | 'hard',
         score: player1Stats.score,
         correctAnswers: player1Stats.correctAnswers,
         totalQuestions: gameSettings.questionsPerRound,
@@ -271,6 +322,13 @@ const ThinkFeelGame = () => {
     setGamePhase('results');
   }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals]);
 
+  const handleSudokuComplete = useCallback((score: number, correct: number, total: number) => {
+    setSudokuScore(score);
+    setSudokuCorrect(correct);
+    setSudokuTotal(total);
+    setGamePhase('sudoku-results');
+  }, []);
+
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
   }, [difficulty, handleSelectDifficulty]);
@@ -280,7 +338,11 @@ const ThinkFeelGame = () => {
   }, []);
 
   const handleGoHome = useCallback(() => {
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
+  }, []);
+
+  const handleBackToModeSelect = useCallback(() => {
+    setGamePhase('mode-select');
   }, []);
 
   const handleShowLeaderboard = useCallback(() => {
@@ -298,13 +360,21 @@ const ThinkFeelGame = () => {
   const handleAdminLogout = useCallback(() => {
     // Remove admin param from URL
     window.history.replaceState({}, '', window.location.pathname);
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
   }, []);
 
   const handleAdminBack = useCallback(() => {
     window.history.replaceState({}, '', window.location.pathname);
-    setGamePhase('welcome');
+    setGamePhase('mode-select');
   }, []);
+
+  // Get time limit based on difficulty
+  const getTimeLimit = () => {
+    if (currentGameMode === 'think-feel') {
+      return thinkFeelTimeLimits[difficulty];
+    }
+    return gameSettings.timeLimits[difficulty as 'easy' | 'medium' | 'hard'] || 30;
+  };
 
   // Sound toggle button component
   const SoundToggle = () => (
@@ -312,7 +382,7 @@ const ThinkFeelGame = () => {
       variant="ghost"
       size="icon"
       onClick={toggleSound}
-      className="fixed top-4 right-4 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md"
+      className="fixed top-4 right-4 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md min-h-[48px] min-w-[48px]"
       title={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
     >
       {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
@@ -355,6 +425,17 @@ const ThinkFeelGame = () => {
           />
         )}
 
+        {gamePhase === 'mode-select' && (
+          <GameModeSelect
+            playerName={currentProfile?.name || player1Name}
+            playerAvatar={currentProfile?.avatar}
+            onSelectMode={handleSelectGameMode}
+            onSwitchProfile={() => setGamePhase('profile')}
+            onShowLeaderboard={handleShowLeaderboard}
+            onShowSkills={currentProfile ? handleShowSkills : undefined}
+          />
+        )}
+
         {gamePhase === 'welcome' && (
           <WelcomeScreen 
             onStartGame={handleStartGame} 
@@ -368,11 +449,13 @@ const ThinkFeelGame = () => {
         )}
 
         {gamePhase === 'difficulty' && (
-          <DifficultySelect
-            player1Name={player1Name}
+          <UnifiedDifficultySelect
+            gameMode={currentGameMode}
+            playerName={player1Name}
             player2Name={player2Name}
             isSinglePlayer={isSinglePlayer}
             onSelectDifficulty={handleSelectDifficulty}
+            onBack={handleBackToModeSelect}
             unlockedLevels={unlockedLevels}
           />
         )}
@@ -383,7 +466,7 @@ const ThinkFeelGame = () => {
             question={questions[currentQuestionIndex]}
             currentPlayer={currentPlayer}
             playerName={currentPlayer === 1 ? player1Name : player2Name}
-            timeLimit={gameSettings.timeLimits[difficulty]}
+            timeLimit={getTimeLimit()}
             onAnswer={handleAnswer}
             questionNumber={currentQuestionIndex + 1}
             totalQuestions={gameSettings.questionsPerRound}
@@ -403,11 +486,33 @@ const ThinkFeelGame = () => {
           <GameResults
             player1Stats={player1Stats}
             player2Stats={player2Stats}
-            difficulty={difficulty}
+            difficulty={difficulty as 'easy' | 'medium' | 'hard'}
             onPlayAgain={handlePlayAgain}
             onChangeDifficulty={handleChangeDifficulty}
             onGoHome={handleGoHome}
             isSinglePlayer={isSinglePlayer}
+          />
+        )}
+
+        {gamePhase === 'sudoku-playing' && (
+          <SpanishSudokuGame
+            difficulty={difficulty}
+            playerName={player1Name}
+            onComplete={handleSudokuComplete}
+            onQuit={handleGoHome}
+          />
+        )}
+
+        {gamePhase === 'sudoku-results' && (
+          <SudokuResults
+            playerName={player1Name}
+            score={sudokuScore}
+            correctAnswers={sudokuCorrect}
+            totalCells={sudokuTotal}
+            difficulty={difficulty}
+            onPlayAgain={handlePlayAgain}
+            onChangeDifficulty={handleChangeDifficulty}
+            onGoHome={handleGoHome}
           />
         )}
 
