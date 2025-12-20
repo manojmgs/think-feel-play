@@ -96,6 +96,29 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
     });
   }, [enabled, playTone]);
 
+  const playHint = useCallback(() => {
+    if (!enabled) return;
+    // Soft hint chime
+    playTone(880, 0.1, 'sine', 0.15);
+    setTimeout(() => playTone(1100, 0.15, 'sine', 0.12), 80);
+  }, [enabled, playTone]);
+
+  const playTransition = useCallback(() => {
+    if (!enabled) return;
+    // Smooth transition swoosh
+    playTone(400, 0.15, 'sine', 0.1);
+    setTimeout(() => playTone(600, 0.1, 'sine', 0.08), 50);
+  }, [enabled, playTone]);
+
+  const playLevelUp = useCallback(() => {
+    if (!enabled) return;
+    // Level up celebration
+    const notes = [523.25, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+    notes.forEach((freq, i) => {
+      setTimeout(() => playTone(freq, 0.15, 'sine', 0.18), i * 80);
+    });
+  }, [enabled, playTone]);
+
   const toggleSound = useCallback(() => {
     setEnabled(prev => !prev);
   }, []);
@@ -110,5 +133,8 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
     playTimeUp,
     playGameStart,
     playVictory,
+    playHint,
+    playTransition,
+    playLevelUp,
   };
 };
