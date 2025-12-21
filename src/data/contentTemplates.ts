@@ -8,7 +8,7 @@
 // ============================================
 // GAME MODES - Add new modes here
 // ============================================
-export type GameModeId = 'think-feel' | 'spanish-sudoku';
+export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego';
 
 export interface GameMode {
   id: GameModeId;
@@ -38,6 +38,15 @@ export const gameModes: GameMode[] = [
     emoji: '🇪🇸🧩',
     description: 'Learn Spanish vocabulary through fun Sudoku puzzles!',
     color: 'bg-gradient-calm',
+    available: true,
+  },
+  {
+    id: 'lego',
+    title: 'LEGO Builder',
+    subtitle: 'Build & Create',
+    emoji: '🧱',
+    description: 'Build amazing creations with LEGO blocks!',
+    color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
     available: true,
   },
 ];

@@ -12,10 +12,14 @@ import GameModeSelect from './GameModeSelect';
 import UnifiedDifficultySelect from './UnifiedDifficultySelect';
 import SpanishSudokuGame from './SpanishSudokuGame';
 import SudokuResults from './SudokuResults';
+import LegoCategorySelect from './lego/LegoCategorySelect';
+import LegoGameList from './lego/LegoGameList';
+import LegoBuilder from './lego/LegoBuilder';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
 import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
+import { LegoCategory, LegoGame } from '@/data/legoContent';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import { Button } from '@/components/ui/button';
@@ -34,7 +38,10 @@ type GamePhase =
   | 'admin-login' 
   | 'admin'
   | 'sudoku-playing'
-  | 'sudoku-results';
+  | 'sudoku-results'
+  | 'lego-category'
+  | 'lego-games'
+  | 'lego-playing';
 
 interface PlayerStats {
   name: string;
@@ -99,6 +106,10 @@ const ThinkFeelGame = () => {
   const [sudokuScore, setSudokuScore] = useState(0);
   const [sudokuCorrect, setSudokuCorrect] = useState(0);
   const [sudokuTotal, setSudokuTotal] = useState(0);
+
+  // LEGO state
+  const [selectedLegoCategory, setSelectedLegoCategory] = useState<LegoCategory | null>(null);
+  const [selectedLegoGame, setSelectedLegoGame] = useState<LegoGame | null>(null);
   
   const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
   const {
@@ -166,11 +177,24 @@ const ThinkFeelGame = () => {
     setCurrentGameMode(mode);
     if (mode === 'think-feel') {
       setGamePhase('welcome');
+    } else if (mode === 'lego') {
+      setGamePhase('lego-category');
     } else {
       // For other modes, go directly to difficulty select
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
     }
+  }, []);
+
+  // LEGO handlers
+  const handleSelectLegoCategory = useCallback((category: LegoCategory) => {
+    setSelectedLegoCategory(category);
+    setGamePhase('lego-games');
+  }, []);
+
+  const handleSelectLegoGame = useCallback((game: LegoGame) => {
+    setSelectedLegoGame(game);
+    setGamePhase('lego-playing');
   }, []);
 
   const handleStartGame = useCallback((p1: string, p2: string | null, singlePlayer: boolean) => {
@@ -530,6 +554,30 @@ const ThinkFeelGame = () => {
             playerName={currentProfile.name}
             data={getSkillAnalysis(currentProfile.id)}
             onClose={handleGoHome}
+          />
+        )}
+
+        {/* LEGO Module */}
+        {gamePhase === 'lego-category' && (
+          <LegoCategorySelect
+            onSelectCategory={handleSelectLegoCategory}
+            onBack={handleGoHome}
+          />
+        )}
+
+        {gamePhase === 'lego-games' && selectedLegoCategory && (
+          <LegoGameList
+            category={selectedLegoCategory}
+            onSelectGame={handleSelectLegoGame}
+            onBack={() => setGamePhase('lego-category')}
+          />
+        )}
+
+        {gamePhase === 'lego-playing' && selectedLegoGame && (
+          <LegoBuilder
+            game={selectedLegoGame}
+            onComplete={handleGoHome}
+            onQuit={handleGoHome}
           />
         )}
       </div>
