@@ -32,25 +32,35 @@ export const legoCategories: LegoCategory[] = [
 ];
 
 // ============================================
-// LEGO GAMES
+// LEGO BLOCKS
 // ============================================
+export type BlockType = 'foundation' | 'wall' | 'column' | 'arch' | 'balcony' | 'roof' | 'tower' | 'character' | 'decoration';
+
 export interface LegoBlock {
   id: string;
-  type: 'foundation' | 'wall' | 'column' | 'arch' | 'balcony' | 'roof' | 'tower' | 'character' | 'decoration';
+  type: BlockType;
   emoji: string;
   width: number;  // Grid units
   height: number; // Grid units
   color: string;
   level: number;  // Which level this block appears in
+  // Placement rules
+  validPositions: { x: number; y: number }[]; // Where this block can be placed
+  requiredBlocks?: string[]; // Block IDs that must be placed before this one
+  order?: number; // Optional order within level (lower = place first)
 }
 
 export interface LegoLevel {
   level: number;
   name: string;
+  nameEs: string; // Spanish name
   description: string;
+  descriptionEs: string; // Spanish description
   emoji: string;
+  hint: string; // Visual hint for the child
   blocks: LegoBlock[];
-  targetPositions: { blockId: string; x: number; y: number }[];
+  autoSnapEnabled: boolean; // Whether blocks snap automatically on level
+  showHighlights: boolean; // Whether to show target positions
 }
 
 export interface LegoGame {
@@ -79,99 +89,344 @@ export const legoGames: LegoGame[] = [
     emoji: '🧜‍♀️',
     description: 'Build a beautiful underwater palace for Ariel!',
     thumbnail: '🏰',
-    gridWidth: 6,
-    gridHeight: 8,
+    gridWidth: 8,
+    gridHeight: 10,
     available: true,
     levels: [
-      // Level 1: Foundation
+      // ═══════════════════════════════════════
+      // Level 1: Base / Foundation
+      // ═══════════════════════════════════════
       {
         level: 1,
-        name: 'Base',
+        name: 'Foundation',
+        nameEs: 'Base del Palacio',
         description: 'Place the foundation blocks',
+        descriptionEs: 'Coloca los bloques de base',
         emoji: '🧱',
+        hint: '👇 Drag blocks to the bottom!',
+        autoSnapEnabled: true,
+        showHighlights: true,
         blocks: [
-          { id: 'base-1', type: 'foundation', emoji: '🟦', width: 2, height: 1, color: 'bg-blue-400', level: 1 },
-          { id: 'base-2', type: 'foundation', emoji: '🟦', width: 2, height: 1, color: 'bg-blue-400', level: 1 },
-          { id: 'base-3', type: 'foundation', emoji: '🟦', width: 2, height: 1, color: 'bg-blue-400', level: 1 },
-        ],
-        targetPositions: [
-          { blockId: 'base-1', x: 0, y: 7 },
-          { blockId: 'base-2', x: 2, y: 7 },
-          { blockId: 'base-3', x: 4, y: 7 },
+          { 
+            id: 'base-left', 
+            type: 'foundation', 
+            emoji: '🟦', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-blue-400', 
+            level: 1,
+            validPositions: [{ x: 1, y: 9 }],
+            order: 1
+          },
+          { 
+            id: 'base-center', 
+            type: 'foundation', 
+            emoji: '🟦', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-blue-500', 
+            level: 1,
+            validPositions: [{ x: 3, y: 9 }],
+            order: 2
+          },
+          { 
+            id: 'base-right', 
+            type: 'foundation', 
+            emoji: '🟦', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-blue-400', 
+            level: 1,
+            validPositions: [{ x: 5, y: 9 }],
+            order: 3
+          },
         ],
       },
+      // ═══════════════════════════════════════
       // Level 2: Walls and Columns
+      // ═══════════════════════════════════════
       {
         level: 2,
-        name: 'Walls',
-        description: 'Add walls and columns',
+        name: 'Columns & Walls',
+        nameEs: 'Columnas y Paredes',
+        description: 'Build the structure',
+        descriptionEs: 'Construye la estructura',
         emoji: '🏛️',
+        hint: '⬆️ Build upward!',
+        autoSnapEnabled: true,
+        showHighlights: true,
         blocks: [
-          { id: 'wall-1', type: 'wall', emoji: '🟪', width: 1, height: 2, color: 'bg-purple-300', level: 2 },
-          { id: 'wall-2', type: 'wall', emoji: '🟪', width: 1, height: 2, color: 'bg-purple-300', level: 2 },
-          { id: 'column-1', type: 'column', emoji: '🏛️', width: 1, height: 3, color: 'bg-pink-200', level: 2 },
-          { id: 'column-2', type: 'column', emoji: '🏛️', width: 1, height: 3, color: 'bg-pink-200', level: 2 },
-        ],
-        targetPositions: [
-          { blockId: 'wall-1', x: 0, y: 5 },
-          { blockId: 'wall-2', x: 5, y: 5 },
-          { blockId: 'column-1', x: 1, y: 4 },
-          { blockId: 'column-2', x: 4, y: 4 },
+          { 
+            id: 'column-left', 
+            type: 'column', 
+            emoji: '🏛️', 
+            width: 1, 
+            height: 3, 
+            color: 'bg-pink-200', 
+            level: 2,
+            validPositions: [{ x: 1, y: 6 }],
+            requiredBlocks: ['base-left'],
+            order: 1
+          },
+          { 
+            id: 'column-right', 
+            type: 'column', 
+            emoji: '🏛️', 
+            width: 1, 
+            height: 3, 
+            color: 'bg-pink-200', 
+            level: 2,
+            validPositions: [{ x: 6, y: 6 }],
+            requiredBlocks: ['base-right'],
+            order: 2
+          },
+          { 
+            id: 'wall-left', 
+            type: 'wall', 
+            emoji: '🟪', 
+            width: 1, 
+            height: 2, 
+            color: 'bg-purple-300', 
+            level: 2,
+            validPositions: [{ x: 2, y: 7 }],
+            requiredBlocks: ['column-left'],
+            order: 3
+          },
+          { 
+            id: 'wall-right', 
+            type: 'wall', 
+            emoji: '🟪', 
+            width: 1, 
+            height: 2, 
+            color: 'bg-purple-300', 
+            level: 2,
+            validPositions: [{ x: 5, y: 7 }],
+            requiredBlocks: ['column-right'],
+            order: 4
+          },
+          { 
+            id: 'wall-center', 
+            type: 'wall', 
+            emoji: '🟪', 
+            width: 2, 
+            height: 2, 
+            color: 'bg-purple-400', 
+            level: 2,
+            validPositions: [{ x: 3, y: 7 }],
+            order: 5
+          },
         ],
       },
+      // ═══════════════════════════════════════
       // Level 3: Arches and Balconies
+      // ═══════════════════════════════════════
       {
         level: 3,
         name: 'Arches',
-        description: 'Add beautiful arches and balconies',
+        nameEs: 'Arcos y Balcones',
+        description: 'Add arches between columns',
+        descriptionEs: 'Añade arcos entre columnas',
         emoji: '🌉',
+        hint: '🌈 Connect the columns!',
+        autoSnapEnabled: false,
+        showHighlights: true,
         blocks: [
-          { id: 'arch-1', type: 'arch', emoji: '🌈', width: 2, height: 1, color: 'bg-pink-400', level: 3 },
-          { id: 'balcony-1', type: 'balcony', emoji: '🪟', width: 2, height: 1, color: 'bg-cyan-300', level: 3 },
-          { id: 'balcony-2', type: 'balcony', emoji: '🪟', width: 2, height: 1, color: 'bg-cyan-300', level: 3 },
-        ],
-        targetPositions: [
-          { blockId: 'arch-1', x: 2, y: 3 },
-          { blockId: 'balcony-1', x: 0, y: 3 },
-          { blockId: 'balcony-2', x: 4, y: 3 },
+          { 
+            id: 'arch-main', 
+            type: 'arch', 
+            emoji: '🌈', 
+            width: 4, 
+            height: 1, 
+            color: 'bg-pink-400', 
+            level: 3,
+            validPositions: [{ x: 2, y: 5 }],
+            requiredBlocks: ['column-left', 'column-right'],
+            order: 1
+          },
+          { 
+            id: 'balcony-left', 
+            type: 'balcony', 
+            emoji: '🪟', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-cyan-300', 
+            level: 3,
+            validPositions: [{ x: 1, y: 5 }],
+            requiredBlocks: ['arch-main'],
+            order: 2
+          },
+          { 
+            id: 'balcony-right', 
+            type: 'balcony', 
+            emoji: '🪟', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-cyan-300', 
+            level: 3,
+            validPositions: [{ x: 6, y: 5 }],
+            requiredBlocks: ['arch-main'],
+            order: 3
+          },
         ],
       },
+      // ═══════════════════════════════════════
       // Level 4: Roofs and Towers
+      // ═══════════════════════════════════════
       {
         level: 4,
         name: 'Roofs',
-        description: 'Top it off with roofs and towers',
+        nameEs: 'Techos y Torres',
+        description: 'Top it off!',
+        descriptionEs: '¡Termina la parte superior!',
         emoji: '🗼',
+        hint: '🔺 Add the roof!',
+        autoSnapEnabled: false,
+        showHighlights: true,
         blocks: [
-          { id: 'roof-1', type: 'roof', emoji: '🔺', width: 4, height: 1, color: 'bg-purple-500', level: 4 },
-          { id: 'tower-1', type: 'tower', emoji: '🗼', width: 1, height: 2, color: 'bg-pink-500', level: 4 },
-          { id: 'tower-2', type: 'tower', emoji: '🗼', width: 1, height: 2, color: 'bg-pink-500', level: 4 },
-        ],
-        targetPositions: [
-          { blockId: 'roof-1', x: 1, y: 2 },
-          { blockId: 'tower-1', x: 0, y: 1 },
-          { blockId: 'tower-2', x: 5, y: 1 },
+          { 
+            id: 'tower-left', 
+            type: 'tower', 
+            emoji: '🗼', 
+            width: 1, 
+            height: 2, 
+            color: 'bg-pink-500', 
+            level: 4,
+            validPositions: [{ x: 1, y: 3 }],
+            requiredBlocks: ['balcony-left'],
+            order: 1
+          },
+          { 
+            id: 'tower-right', 
+            type: 'tower', 
+            emoji: '🗼', 
+            width: 1, 
+            height: 2, 
+            color: 'bg-pink-500', 
+            level: 4,
+            validPositions: [{ x: 6, y: 3 }],
+            requiredBlocks: ['balcony-right'],
+            order: 2
+          },
+          { 
+            id: 'roof-main', 
+            type: 'roof', 
+            emoji: '🔺', 
+            width: 4, 
+            height: 1, 
+            color: 'bg-purple-500', 
+            level: 4,
+            validPositions: [{ x: 2, y: 4 }],
+            requiredBlocks: ['arch-main'],
+            order: 3
+          },
+          { 
+            id: 'roof-peak', 
+            type: 'roof', 
+            emoji: '⛩️', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-purple-600', 
+            level: 4,
+            validPositions: [{ x: 3, y: 3 }],
+            requiredBlocks: ['roof-main'],
+            order: 4
+          },
         ],
       },
+      // ═══════════════════════════════════════
       // Level 5: Characters and Decorations
+      // ═══════════════════════════════════════
       {
         level: 5,
         name: 'Decorate',
-        description: 'Add Ariel and magical decorations',
+        nameEs: 'Ariel y Decoración',
+        description: 'Add Ariel and decorations!',
+        descriptionEs: '¡Añade a Ariel y decoraciones!',
         emoji: '✨',
+        hint: '🧜‍♀️ Add the magic!',
+        autoSnapEnabled: false,
+        showHighlights: false, // Creative freedom!
         blocks: [
-          { id: 'ariel', type: 'character', emoji: '🧜‍♀️', width: 1, height: 1, color: 'bg-teal-400', level: 5 },
-          { id: 'flounder', type: 'character', emoji: '🐠', width: 1, height: 1, color: 'bg-yellow-400', level: 5 },
-          { id: 'star-1', type: 'decoration', emoji: '⭐', width: 1, height: 1, color: 'bg-yellow-300', level: 5 },
-          { id: 'star-2', type: 'decoration', emoji: '⭐', width: 1, height: 1, color: 'bg-yellow-300', level: 5 },
-          { id: 'shell', type: 'decoration', emoji: '🐚', width: 1, height: 1, color: 'bg-pink-300', level: 5 },
-        ],
-        targetPositions: [
-          { blockId: 'ariel', x: 2, y: 6 },
-          { blockId: 'flounder', x: 3, y: 6 },
-          { blockId: 'star-1', x: 0, y: 0 },
-          { blockId: 'star-2', x: 5, y: 0 },
-          { blockId: 'shell', x: 3, y: 2 },
+          { 
+            id: 'ariel', 
+            type: 'character', 
+            emoji: '🧜‍♀️', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-teal-400', 
+            level: 5,
+            validPositions: [
+              { x: 3, y: 8 }, { x: 4, y: 8 }, 
+              { x: 3, y: 6 }, { x: 4, y: 6 }
+            ],
+            order: 1
+          },
+          { 
+            id: 'flounder', 
+            type: 'character', 
+            emoji: '🐠', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-yellow-400', 
+            level: 5,
+            validPositions: [
+              { x: 2, y: 8 }, { x: 5, y: 8 },
+              { x: 2, y: 6 }, { x: 5, y: 6 }
+            ],
+            order: 2
+          },
+          { 
+            id: 'star-left', 
+            type: 'decoration', 
+            emoji: '⭐', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-yellow-300', 
+            level: 5,
+            validPositions: [
+              { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }
+            ],
+            order: 3
+          },
+          { 
+            id: 'star-right', 
+            type: 'decoration', 
+            emoji: '⭐', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-yellow-300', 
+            level: 5,
+            validPositions: [
+              { x: 7, y: 0 }, { x: 7, y: 1 }, { x: 7, y: 2 }
+            ],
+            order: 4
+          },
+          { 
+            id: 'shell', 
+            type: 'decoration', 
+            emoji: '🐚', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-pink-300', 
+            level: 5,
+            validPositions: [
+              { x: 3, y: 2 }, { x: 4, y: 2 }
+            ],
+            order: 5
+          },
+          { 
+            id: 'coral', 
+            type: 'decoration', 
+            emoji: '🪸', 
+            width: 1, 
+            height: 1, 
+            color: 'bg-orange-300', 
+            level: 5,
+            validPositions: [
+              { x: 0, y: 9 }, { x: 7, y: 9 }
+            ],
+            order: 6
+          },
         ],
       },
     ],
@@ -205,4 +460,98 @@ export const getLevelBlocks = (gameId: string, level: number): LegoBlock[] => {
   if (!game) return [];
   const gameLevel = game.levels.find(l => l.level === level);
   return gameLevel?.blocks || [];
+};
+
+// Check if a block can be placed at position
+export const canPlaceBlock = (
+  block: LegoBlock, 
+  x: number, 
+  y: number, 
+  placedBlocks: { id: string; x: number; y: number }[]
+): { valid: boolean; reason?: string } => {
+  // Check if position is in validPositions
+  const isValidPosition = block.validPositions.some(
+    pos => pos.x === x && pos.y === y
+  );
+  
+  if (!isValidPosition) {
+    return { valid: false, reason: 'wrong_position' };
+  }
+  
+  // Check if required blocks are placed
+  if (block.requiredBlocks && block.requiredBlocks.length > 0) {
+    const allRequiredPlaced = block.requiredBlocks.every(
+      reqId => placedBlocks.some(p => p.id === reqId)
+    );
+    if (!allRequiredPlaced) {
+      return { valid: false, reason: 'missing_required' };
+    }
+  }
+  
+  return { valid: true };
+};
+
+// Get the next block that should be placed (by order)
+export const getNextOrderedBlock = (
+  levelBlocks: LegoBlock[],
+  placedBlockIds: string[]
+): LegoBlock | null => {
+  const unplacedBlocks = levelBlocks
+    .filter(b => !placedBlockIds.includes(b.id))
+    .sort((a, b) => (a.order || 999) - (b.order || 999));
+  
+  return unplacedBlocks[0] || null;
+};
+
+// ============================================
+// PERSISTENCE
+// ============================================
+const STORAGE_KEY = 'lego-game-progress';
+
+export interface GameProgress {
+  gameId: string;
+  currentLevel: number;
+  completedLevels: number[];
+  placedBlocks: { id: string; x: number; y: number }[];
+  freeBuildUnlocked: boolean;
+  lastPlayed: string;
+}
+
+export const saveGameProgress = (progress: GameProgress): void => {
+  try {
+    const allProgress = loadAllProgress();
+    allProgress[progress.gameId] = progress;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+  } catch (e) {
+    console.warn('Failed to save game progress:', e);
+  }
+};
+
+export const loadGameProgress = (gameId: string): GameProgress | null => {
+  try {
+    const allProgress = loadAllProgress();
+    return allProgress[gameId] || null;
+  } catch (e) {
+    console.warn('Failed to load game progress:', e);
+    return null;
+  }
+};
+
+const loadAllProgress = (): Record<string, GameProgress> => {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : {};
+  } catch {
+    return {};
+  }
+};
+
+export const clearGameProgress = (gameId: string): void => {
+  try {
+    const allProgress = loadAllProgress();
+    delete allProgress[gameId];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+  } catch (e) {
+    console.warn('Failed to clear game progress:', e);
+  }
 };
