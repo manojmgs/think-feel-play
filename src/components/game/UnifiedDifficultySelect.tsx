@@ -57,6 +57,7 @@ const UnifiedDifficultySelect = ({
   const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
     'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
     'spanish-sudoku': { emoji: '🇪🇸🧩', title: 'Spanish Sudoku' },
+    'lego': { emoji: '🧱', title: 'LEGO Builder' },
   };
 
   const { emoji, title } = gameTitles[gameMode];
