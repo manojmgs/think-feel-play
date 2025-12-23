@@ -34,7 +34,7 @@ export const legoCategories: LegoCategory[] = [
 // ============================================
 // LEGO BLOCKS
 // ============================================
-export type BlockType = 'foundation' | 'wall' | 'column' | 'arch' | 'balcony' | 'roof' | 'tower' | 'character' | 'decoration';
+export type BlockType = 'foundation' | 'wall' | 'column' | 'arch' | 'balcony' | 'roof' | 'tower' | 'character' | 'decoration' | 'shell-base' | 'grotto' | 'coral-column' | 'shell-wall' | 'golden-arch' | 'door' | 'dome-roof' | 'tower-spire' | 'boat' | 'key';
 
 export interface LegoBlock {
   id: string;
@@ -48,6 +48,8 @@ export interface LegoBlock {
   validPositions: { x: number; y: number }[]; // Where this block can be placed
   requiredBlocks?: string[]; // Block IDs that must be placed before this one
   order?: number; // Optional order within level (lower = place first)
+  nameEs?: string; // Spanish name for the block
+  description?: string; // Description for tooltips
 }
 
 export interface LegoLevel {
@@ -58,9 +60,13 @@ export interface LegoLevel {
   descriptionEs: string; // Spanish description
   emoji: string;
   hint: string; // Visual hint for the child
+  hintEs?: string; // Spanish hint
   blocks: LegoBlock[];
   autoSnapEnabled: boolean; // Whether blocks snap automatically on level
   showHighlights: boolean; // Whether to show target positions
+  specialEffect?: 'bubbles' | 'flounder-swim' | 'doors-open' | 'key-appear' | 'palace-unlock'; // Special completion effect
+  completionMessage?: string; // Message shown on level complete
+  completionMessageEs?: string; // Spanish completion message
 }
 
 export interface LegoGame {
@@ -75,6 +81,9 @@ export interface LegoGame {
   gridHeight: number;
   levels: LegoLevel[];
   available: boolean;
+  theme?: 'underwater' | 'castle' | 'space' | 'nature'; // Visual theme
+  backgroundGradient?: string; // Custom background gradient
+  characters?: { name: string; emoji: string }[]; // Characters in the game
 }
 
 // ============================================
@@ -92,260 +101,312 @@ export const legoGames: LegoGame[] = [
     gridWidth: 8,
     gridHeight: 10,
     available: true,
+    theme: 'underwater',
+    backgroundGradient: 'from-cyan-400 via-teal-500 to-blue-800',
+    characters: [
+      { name: 'Ariel', emoji: '🧜‍♀️' },
+      { name: 'Flounder', emoji: '🐠' },
+      { name: 'Sebastian', emoji: '🦀' },
+    ],
     levels: [
       // ═══════════════════════════════════════
-      // Level 1: Base / Foundation
+      // Level 1: Base y Gruta (Shell Foundation)
       // ═══════════════════════════════════════
       {
         level: 1,
-        name: 'Foundation',
-        nameEs: 'Base del Palacio',
-        description: 'Place the foundation blocks',
-        descriptionEs: 'Coloca los bloques de base',
-        emoji: '🧱',
-        hint: '👇 Drag blocks to the bottom!',
+        name: 'Base y Gruta',
+        nameEs: 'Base y Gruta',
+        description: 'Build the shell foundation and grotto',
+        descriptionEs: 'Construye la base de conchas y la gruta',
+        emoji: '🐚',
+        hint: '🧜‍♀️ ¡Hola! Let\'s build my palace!',
+        hintEs: '🧜‍♀️ ¡Hola! ¡Construyamos mi palacio!',
         autoSnapEnabled: true,
         showHighlights: true,
+        specialEffect: 'bubbles',
+        completionMessage: '🫧 Bubbles rise! The base is ready!',
+        completionMessageEs: '🫧 ¡Las burbujas suben! ¡La base está lista!',
         blocks: [
           { 
-            id: 'base-left', 
-            type: 'foundation', 
-            emoji: '🟦', 
+            id: 'shell-base-left', 
+            type: 'shell-base', 
+            emoji: '🐚', 
             width: 2, 
             height: 1, 
-            color: 'bg-blue-400', 
+            color: 'bg-gradient-to-br from-cyan-300 to-teal-400', 
             level: 1,
             validPositions: [{ x: 1, y: 9 }],
-            order: 1
+            order: 1,
+            nameEs: 'Concha Izquierda'
           },
           { 
-            id: 'base-center', 
-            type: 'foundation', 
-            emoji: '🟦', 
+            id: 'grotto', 
+            type: 'grotto', 
+            emoji: '🪨', 
             width: 2, 
-            height: 1, 
-            color: 'bg-blue-500', 
+            height: 2, 
+            color: 'bg-gradient-to-br from-slate-400 to-gray-500', 
             level: 1,
-            validPositions: [{ x: 3, y: 9 }],
-            order: 2
+            validPositions: [{ x: 3, y: 8 }],
+            order: 2,
+            nameEs: 'Gruta Mágica',
+            description: 'A secret cave with treasures!'
           },
           { 
-            id: 'base-right', 
-            type: 'foundation', 
-            emoji: '🟦', 
+            id: 'shell-base-right', 
+            type: 'shell-base', 
+            emoji: '🦪', 
             width: 2, 
             height: 1, 
-            color: 'bg-blue-400', 
+            color: 'bg-gradient-to-br from-teal-300 to-cyan-400', 
             level: 1,
             validPositions: [{ x: 5, y: 9 }],
-            order: 3
+            order: 3,
+            nameEs: 'Concha Derecha'
+          },
+          { 
+            id: 'shell-base-center', 
+            type: 'shell-base', 
+            emoji: '💎', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-gradient-to-br from-pink-200 to-purple-300', 
+            level: 1,
+            validPositions: [{ x: 3, y: 9 }],
+            order: 4,
+            nameEs: 'Base de Cristal'
           },
         ],
       },
       // ═══════════════════════════════════════
-      // Level 2: Walls and Columns
+      // Level 2: Columnas de Coral y Paredes
       // ═══════════════════════════════════════
       {
         level: 2,
-        name: 'Columns & Walls',
-        nameEs: 'Columnas y Paredes',
-        description: 'Build the structure',
-        descriptionEs: 'Construye la estructura',
-        emoji: '🏛️',
-        hint: '⬆️ Build upward!',
+        name: 'Coral Columns',
+        nameEs: 'Columnas de Coral',
+        description: 'Build coral columns and shell walls',
+        descriptionEs: 'Construye columnas de coral y paredes',
+        emoji: '🪸',
+        hint: '🪸 Coral grows on the base!',
+        hintEs: '🪸 ¡El coral crece sobre la base!',
         autoSnapEnabled: true,
         showHighlights: true,
+        specialEffect: 'flounder-swim',
+        completionMessage: '🐠 Flounder loves it!',
+        completionMessageEs: '🐠 ¡A Flounder le encanta!',
         blocks: [
           { 
-            id: 'column-left', 
-            type: 'column', 
-            emoji: '🏛️', 
-            width: 1, 
-            height: 3, 
-            color: 'bg-pink-200', 
-            level: 2,
-            validPositions: [{ x: 1, y: 6 }],
-            requiredBlocks: ['base-left'],
-            order: 1
-          },
-          { 
-            id: 'column-right', 
-            type: 'column', 
-            emoji: '🏛️', 
-            width: 1, 
-            height: 3, 
-            color: 'bg-pink-200', 
-            level: 2,
-            validPositions: [{ x: 6, y: 6 }],
-            requiredBlocks: ['base-right'],
-            order: 2
-          },
-          { 
-            id: 'wall-left', 
-            type: 'wall', 
-            emoji: '🟪', 
+            id: 'coral-column-left', 
+            type: 'coral-column', 
+            emoji: '🪸', 
             width: 1, 
             height: 2, 
-            color: 'bg-purple-300', 
+            color: 'bg-gradient-to-t from-pink-400 to-pink-300', 
             level: 2,
-            validPositions: [{ x: 2, y: 7 }],
-            requiredBlocks: ['column-left'],
-            order: 3
+            validPositions: [{ x: 1, y: 7 }],
+            requiredBlocks: ['shell-base-left'],
+            order: 1,
+            nameEs: 'Coral Rosa'
           },
           { 
-            id: 'wall-right', 
-            type: 'wall', 
-            emoji: '🟪', 
+            id: 'coral-column-right', 
+            type: 'coral-column', 
+            emoji: '🪸', 
             width: 1, 
             height: 2, 
-            color: 'bg-purple-300', 
+            color: 'bg-gradient-to-t from-purple-400 to-purple-300', 
             level: 2,
-            validPositions: [{ x: 5, y: 7 }],
-            requiredBlocks: ['column-right'],
-            order: 4
+            validPositions: [{ x: 6, y: 7 }],
+            requiredBlocks: ['shell-base-right'],
+            order: 2,
+            nameEs: 'Coral Púrpura'
           },
           { 
-            id: 'wall-center', 
-            type: 'wall', 
-            emoji: '🟪', 
+            id: 'shell-wall-left', 
+            type: 'shell-wall', 
+            emoji: '🌊', 
             width: 2, 
             height: 2, 
-            color: 'bg-purple-400', 
+            color: 'bg-gradient-to-br from-cyan-400/90 to-blue-400/90', 
             level: 2,
-            validPositions: [{ x: 3, y: 7 }],
-            order: 5
+            validPositions: [{ x: 2, y: 7 }],
+            requiredBlocks: ['coral-column-left'],
+            order: 3,
+            nameEs: 'Pared de Agua'
+          },
+          { 
+            id: 'shell-wall-right', 
+            type: 'shell-wall', 
+            emoji: '💎', 
+            width: 2, 
+            height: 2, 
+            color: 'bg-gradient-to-br from-blue-300/80 to-cyan-300/80', 
+            level: 2,
+            validPositions: [{ x: 4, y: 7 }],
+            requiredBlocks: ['coral-column-right'],
+            order: 4,
+            nameEs: 'Pared de Cristal'
           },
         ],
       },
       // ═══════════════════════════════════════
-      // Level 3: Arches and Balconies
+      // Level 3: Arcos, Puertas y Balcón
       // ═══════════════════════════════════════
       {
         level: 3,
-        name: 'Arches',
-        nameEs: 'Arcos y Balcones',
-        description: 'Add arches between columns',
-        descriptionEs: 'Añade arcos entre columnas',
-        emoji: '🌉',
-        hint: '🌈 Connect the columns!',
+        name: 'Golden Arches',
+        nameEs: 'Arcos Dorados',
+        description: 'Add golden arches and doors',
+        descriptionEs: 'Añade arcos dorados y puertas',
+        emoji: '🌟',
+        hint: '✨ Golden arches connect everything!',
+        hintEs: '✨ ¡Los arcos dorados conectan todo!',
         autoSnapEnabled: false,
         showHighlights: true,
+        specialEffect: 'doors-open',
+        completionMessage: '🚪 The doors can open now!',
+        completionMessageEs: '🚪 ¡Las puertas ya pueden abrirse!',
         blocks: [
           { 
-            id: 'arch-main', 
-            type: 'arch', 
-            emoji: '🌈', 
-            width: 4, 
+            id: 'golden-arch-left', 
+            type: 'golden-arch', 
+            emoji: '🌟', 
+            width: 2, 
             height: 1, 
-            color: 'bg-pink-400', 
-            level: 3,
-            validPositions: [{ x: 2, y: 5 }],
-            requiredBlocks: ['column-left', 'column-right'],
-            order: 1
-          },
-          { 
-            id: 'balcony-left', 
-            type: 'balcony', 
-            emoji: '🪟', 
-            width: 1, 
-            height: 1, 
-            color: 'bg-cyan-300', 
+            color: 'bg-gradient-to-r from-yellow-400 to-amber-500', 
             level: 3,
             validPositions: [{ x: 1, y: 5 }],
-            requiredBlocks: ['arch-main'],
-            order: 2
+            requiredBlocks: ['coral-column-left', 'shell-wall-left'],
+            order: 1,
+            nameEs: 'Arco Dorado Izquierdo'
           },
           { 
-            id: 'balcony-right', 
+            id: 'golden-arch-right', 
+            type: 'golden-arch', 
+            emoji: '✨', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-gradient-to-r from-white to-pink-100', 
+            level: 3,
+            validPositions: [{ x: 5, y: 5 }],
+            requiredBlocks: ['coral-column-right', 'shell-wall-right'],
+            order: 2,
+            nameEs: 'Arco de Perlas'
+          },
+          { 
+            id: 'palace-door', 
+            type: 'door', 
+            emoji: '🚪', 
+            width: 2, 
+            height: 2, 
+            color: 'bg-gradient-to-b from-teal-500 to-cyan-600', 
+            level: 3,
+            validPositions: [{ x: 3, y: 5 }],
+            order: 3,
+            nameEs: 'Puerta del Palacio'
+          },
+          { 
+            id: 'shell-balcony', 
             type: 'balcony', 
-            emoji: '🪟', 
+            emoji: '🦪', 
             width: 1, 
             height: 1, 
-            color: 'bg-cyan-300', 
+            color: 'bg-gradient-to-br from-purple-300 to-pink-300', 
             level: 3,
-            validPositions: [{ x: 6, y: 5 }],
-            requiredBlocks: ['arch-main'],
-            order: 3
+            validPositions: [{ x: 7, y: 5 }],
+            requiredBlocks: ['golden-arch-right'],
+            order: 4,
+            nameEs: 'Balcón de Conchas'
           },
         ],
       },
       // ═══════════════════════════════════════
-      // Level 4: Roofs and Towers
+      // Level 4: Techos, Torres y Barco
       // ═══════════════════════════════════════
       {
         level: 4,
-        name: 'Roofs',
+        name: 'Roofs & Towers',
         nameEs: 'Techos y Torres',
-        description: 'Top it off!',
-        descriptionEs: '¡Termina la parte superior!',
+        description: 'Build roofs, towers and the boat',
+        descriptionEs: 'Construye techos, torres y el barco',
         emoji: '🗼',
-        hint: '🔺 Add the roof!',
+        hint: '🗝️ A magical key will appear!',
+        hintEs: '🗝️ ¡Aparecerá una llave mágica!',
         autoSnapEnabled: false,
-        showHighlights: true,
+        showHighlights: false,
+        specialEffect: 'key-appear',
+        completionMessage: '🗝️ A magical key appears!',
+        completionMessageEs: '🗝️ ¡Aparece una llave mágica!',
         blocks: [
           { 
+            id: 'dome-roof', 
+            type: 'dome-roof', 
+            emoji: '🔮', 
+            width: 2, 
+            height: 1, 
+            color: 'bg-gradient-to-t from-yellow-300 to-amber-400', 
+            level: 4,
+            validPositions: [{ x: 3, y: 4 }],
+            order: 1,
+            nameEs: 'Cúpula de Perlas'
+          },
+          { 
             id: 'tower-left', 
-            type: 'tower', 
+            type: 'tower-spire', 
             emoji: '🗼', 
             width: 1, 
             height: 2, 
-            color: 'bg-pink-500', 
+            color: 'bg-gradient-to-t from-amber-400 to-yellow-500', 
             level: 4,
             validPositions: [{ x: 1, y: 3 }],
-            requiredBlocks: ['balcony-left'],
-            order: 1
+            order: 2,
+            nameEs: 'Torre Dorada'
           },
           { 
             id: 'tower-right', 
-            type: 'tower', 
-            emoji: '🗼', 
+            type: 'tower-spire', 
+            emoji: '💎', 
             width: 1, 
             height: 2, 
-            color: 'bg-pink-500', 
+            color: 'bg-gradient-to-t from-cyan-300 to-blue-400', 
             level: 4,
             validPositions: [{ x: 6, y: 3 }],
-            requiredBlocks: ['balcony-right'],
-            order: 2
+            order: 3,
+            nameEs: 'Torre de Cristal'
           },
           { 
-            id: 'roof-main', 
-            type: 'roof', 
-            emoji: '🔺', 
-            width: 4, 
-            height: 1, 
-            color: 'bg-purple-500', 
-            level: 4,
-            validPositions: [{ x: 2, y: 4 }],
-            requiredBlocks: ['arch-main'],
-            order: 3
-          },
-          { 
-            id: 'roof-peak', 
-            type: 'roof', 
-            emoji: '⛩️', 
+            id: 'boat', 
+            type: 'boat', 
+            emoji: '⛵', 
             width: 2, 
             height: 1, 
-            color: 'bg-purple-600', 
+            color: 'bg-gradient-to-r from-amber-600 to-amber-700', 
             level: 4,
-            validPositions: [{ x: 3, y: 3 }],
-            requiredBlocks: ['roof-main'],
-            order: 4
+            validPositions: [{ x: 0, y: 8 }],
+            order: 4,
+            nameEs: 'Barquito',
+            description: 'Where Ariel found the dinglehopper!'
           },
         ],
       },
       // ═══════════════════════════════════════
-      // Level 5: Characters and Decorations
+      // Level 5: Ariel, Amigos y Decoración
       // ═══════════════════════════════════════
       {
         level: 5,
-        name: 'Decorate',
-        nameEs: 'Ariel y Decoración',
-        description: 'Add Ariel and decorations!',
-        descriptionEs: '¡Añade a Ariel y decoraciones!',
-        emoji: '✨',
-        hint: '🧜‍♀️ Add the magic!',
-        autoSnapEnabled: false,
-        showHighlights: false, // Creative freedom!
+        name: 'Ariel & Friends',
+        nameEs: 'Ariel y Amigos',
+        description: 'Add Ariel, friends and magical decorations!',
+        descriptionEs: '¡Añade a Ariel, amigos y decoraciones mágicas!',
+        emoji: '🧜‍♀️',
+        hint: '🧜‍♀️ Place me anywhere you like!',
+        hintEs: '🧜‍♀️ ¡Colócame donde quieras!',
+        autoSnapEnabled: true,
+        showHighlights: false,
+        specialEffect: 'palace-unlock',
+        completionMessage: '🎉 The palace is complete! Ariel is home!',
+        completionMessageEs: '🎉 ¡El palacio está completo! ¡Ariel está en casa!',
         blocks: [
           { 
             id: 'ariel', 
@@ -353,13 +414,13 @@ export const legoGames: LegoGame[] = [
             emoji: '🧜‍♀️', 
             width: 1, 
             height: 1, 
-            color: 'bg-teal-400', 
+            color: 'bg-gradient-to-br from-teal-400 to-purple-400', 
             level: 5,
             validPositions: [
-              { x: 3, y: 8 }, { x: 4, y: 8 }, 
-              { x: 3, y: 6 }, { x: 4, y: 6 }
+              { x: 3, y: 8 }, { x: 4, y: 8 }, { x: 3, y: 6 }, { x: 4, y: 6 }, { x: 2, y: 8 }, { x: 5, y: 8 }
             ],
-            order: 1
+            order: 1,
+            nameEs: 'Ariel'
           },
           { 
             id: 'flounder', 
@@ -367,71 +428,69 @@ export const legoGames: LegoGame[] = [
             emoji: '🐠', 
             width: 1, 
             height: 1, 
-            color: 'bg-yellow-400', 
+            color: 'bg-gradient-to-br from-yellow-300 to-blue-300', 
             level: 5,
             validPositions: [
-              { x: 2, y: 8 }, { x: 5, y: 8 },
-              { x: 2, y: 6 }, { x: 5, y: 6 }
+              { x: 7, y: 6 }, { x: 0, y: 6 }, { x: 7, y: 8 }, { x: 0, y: 8 }
             ],
-            order: 2
+            order: 2,
+            nameEs: 'Flounder'
           },
           { 
-            id: 'star-left', 
-            type: 'decoration', 
-            emoji: '⭐', 
+            id: 'sebastian', 
+            type: 'character', 
+            emoji: '🦀', 
             width: 1, 
             height: 1, 
-            color: 'bg-yellow-300', 
+            color: 'bg-gradient-to-br from-red-400 to-red-500', 
             level: 5,
             validPositions: [
-              { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 2 }
+              { x: 1, y: 8 }, { x: 2, y: 3 }, { x: 5, y: 3 }
             ],
-            order: 3
+            order: 3,
+            nameEs: 'Sebastián'
           },
           { 
-            id: 'star-right', 
+            id: 'treasure-chest', 
             type: 'decoration', 
-            emoji: '⭐', 
+            emoji: '💰', 
             width: 1, 
             height: 1, 
-            color: 'bg-yellow-300', 
+            color: 'bg-gradient-to-br from-yellow-500 to-amber-600', 
             level: 5,
-            validPositions: [
-              { x: 7, y: 0 }, { x: 7, y: 1 }, { x: 7, y: 2 }
-            ],
-            order: 4
+            validPositions: [{ x: 3, y: 9 }, { x: 4, y: 9 }],
+            order: 4,
+            nameEs: 'Cofre del Tesoro'
           },
           { 
-            id: 'shell', 
-            type: 'decoration', 
-            emoji: '🐚', 
+            id: 'magic-key', 
+            type: 'key', 
+            emoji: '🗝️', 
             width: 1, 
             height: 1, 
-            color: 'bg-pink-300', 
+            color: 'bg-gradient-to-br from-yellow-400 to-amber-500', 
             level: 5,
-            validPositions: [
-              { x: 3, y: 2 }, { x: 4, y: 2 }
-            ],
-            order: 5
+            validPositions: [{ x: 4, y: 4 }, { x: 3, y: 3 }],
+            order: 5,
+            nameEs: 'Llave Mágica',
+            description: 'Unlocks the palace!'
           },
           { 
-            id: 'coral', 
+            id: 'dinglehopper', 
             type: 'decoration', 
-            emoji: '🪸', 
+            emoji: '🍴', 
             width: 1, 
             height: 1, 
-            color: 'bg-orange-300', 
+            color: 'bg-gradient-to-br from-gray-300 to-gray-400', 
             level: 5,
-            validPositions: [
-              { x: 0, y: 9 }, { x: 7, y: 9 }
-            ],
-            order: 6
+            validPositions: [{ x: 0, y: 7 }, { x: 7, y: 7 }],
+            order: 6,
+            nameEs: 'Tenedor Mágico'
           },
         ],
       },
     ],
   },
-  // Future games can be added here for Disney category
 ];
 
 // ============================================
