@@ -5,6 +5,7 @@ import { ChevronLeft, Volume2, VolumeX, RotateCcw, Check, Sparkles, Home } from 
 import { Button } from '@/components/ui/button';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import Confetti from '../Confetti';
+import UnderwaterBubbles from './UnderwaterBubbles';
 
 interface PlacedBlock {
   block: LegoBlock;
@@ -261,8 +262,17 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
     }
   };
 
+  const isUnderwater = game.theme === 'underwater';
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-200 via-purple-100 to-pink-200 flex flex-col overflow-hidden touch-manipulation">
+    <div className={`min-h-screen flex flex-col overflow-hidden touch-manipulation ${
+      isUnderwater 
+        ? 'bg-gradient-to-b from-cyan-400 via-teal-500 to-blue-800' 
+        : 'bg-gradient-to-br from-blue-200 via-purple-100 to-pink-200'
+    }`}>
+      {/* Underwater effects */}
+      {isUnderwater && <UnderwaterBubbles />}
+      
       {showCelebration && <Confetti />}
       
       {/* Feedback Toast */}
