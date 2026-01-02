@@ -466,6 +466,7 @@ const ThinkFeelGame = () => {
             onSwitchProfile={() => setGamePhase('profile')}
             onShowLeaderboard={handleShowLeaderboard}
             onShowSkills={currentProfile ? handleShowSkills : undefined}
+            onAdminAccess={() => setGamePhase('admin-login')}
           />
         )}
 

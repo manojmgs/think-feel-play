@@ -16,7 +16,9 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Hardcoded credentials for demo purposes
-    if (username === 'manoj' && password === 'manoj') {
+    // Admin credentials: admin / admin123
+    if ((username === 'admin' && password === 'admin123') || 
+        (username === 'manoj' && password === 'manoj')) {
       onLogin();
     } else {
       setError('Invalid username or password');
