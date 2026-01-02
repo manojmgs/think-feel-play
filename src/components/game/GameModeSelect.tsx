@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { gameModes, GameModeId } from '@/data/contentTemplates';
 import FloatingElements from './FloatingElements';
+import { Lock } from 'lucide-react';
 
 interface GameModeSelectProps {
   playerName: string;
@@ -9,6 +10,7 @@ interface GameModeSelectProps {
   onSwitchProfile?: () => void;
   onShowLeaderboard?: () => void;
   onShowSkills?: () => void;
+  onAdminAccess?: () => void;
 }
 
 const GameModeSelect = ({
@@ -18,6 +20,7 @@ const GameModeSelect = ({
   onSwitchProfile,
   onShowLeaderboard,
   onShowSkills,
+  onAdminAccess,
 }: GameModeSelectProps) => {
   const [selectedMode, setSelectedMode] = useState<GameModeId | null>(null);
 
@@ -171,6 +174,20 @@ const GameModeSelect = ({
             )}
           </div>
         </div>
+
+        {/* Parent/Admin Access Footer */}
+        {onAdminAccess && (
+          <div className="mt-8 pt-4 border-t border-border/50">
+            <button
+              onClick={onAdminAccess}
+              className="mx-auto flex items-center gap-2 px-4 py-2 text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors rounded-lg hover:bg-muted/50"
+              title="Parent/Admin Settings"
+            >
+              <Lock className="h-3 w-3" />
+              <span>Parent Settings</span>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

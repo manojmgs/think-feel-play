@@ -1,6 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Question } from '@/data/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { Volume2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import Sparkles from './Sparkles';
 import Confetti from './Confetti';
 
@@ -23,13 +26,52 @@ const QuestionCard = ({
   questionNumber,
   totalQuestions,
 }: QuestionCardProps) => {
+  const { language } = useLanguage();
   const [timeLeft, setTimeLeft] = useState(timeLimit);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [showSparkles, setShowSparkles] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState<string | null>(null);
   const { playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
+
+  // Web Speech API helper for reading text aloud
+  const speak = useCallback((text: string, id: string) => {
+    if ('speechSynthesis' in window) {
+      // Cancel any ongoing speech
+      window.speechSynthesis.cancel();
+      
+      const utterance = new SpeechSynthesisUtterance(text);
+      
+      // Set language based on app language
+      const langMap: Record<string, string> = {
+        en: 'en-US',
+        es: 'es-ES',
+        hi: 'hi-IN',
+      };
+      utterance.lang = langMap[language] || 'en-US';
+      utterance.rate = 0.85; // Slower for kids
+      utterance.pitch = 1.1; // Slightly higher pitch for friendliness
+
+      utterance.onstart = () => setIsPlayingAudio(id);
+      utterance.onend = () => setIsPlayingAudio(null);
+      utterance.onerror = () => setIsPlayingAudio(null);
+
+      window.speechSynthesis.speak(utterance);
+    }
+  }, [language]);
+
+  // Read entire question aloud
+  const readQuestion = useCallback(() => {
+    const fullText = `${question.story}. ${question.question}`;
+    speak(fullText, 'question');
+  }, [question.story, question.question, speak]);
+
+  // Read a specific answer option
+  const readOption = useCallback((optionText: string, index: number) => {
+    speak(optionText, `option-${index}`);
+  }, [speak]);
 
   const timerPercent = (timeLeft / timeLimit) * 100;
   const timerClass = timerPercent > 50 ? '' : timerPercent > 20 ? 'warning' : 'danger';
@@ -159,32 +201,65 @@ const QuestionCard = ({
           </p>
         </div>
 
-        {/* Story & Question */}
+        {/* Story & Question with Audio Button */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-6 border-2 border-border">
-          <p className="text-kid-lg md:text-kid-xl font-bold text-foreground mb-4">
-            {question.story}
-          </p>
-          <p className="text-kid-base md:text-kid-lg text-foreground/80">
-            ❓ {question.question}
+          <div className="flex items-start gap-3 mb-4">
+            <Button
+              onClick={readQuestion}
+              variant="outline"
+              size="icon"
+              className={`rounded-full h-12 w-12 flex-shrink-0 ${isPlayingAudio === 'question' ? 'bg-primary text-primary-foreground animate-pulse' : ''}`}
+              title="Listen to question 🔊"
+            >
+              <Volume2 className="h-5 w-5" />
+            </Button>
+            <div className="flex-1">
+              <p className="text-kid-lg md:text-kid-xl font-bold text-foreground mb-2">
+                {question.story}
+              </p>
+              <p className="text-kid-base md:text-kid-lg text-foreground/80">
+                ❓ {question.question}
+              </p>
+            </div>
+          </div>
+          <p className="text-kid-xs text-muted-foreground text-center">
+            👆 Tap the speaker to hear the question!
           </p>
         </div>
 
-        {/* Answer Options */}
+        {/* Answer Options with Audio */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {question.options.map((option, index) => (
-            <button
+            <div
               key={index}
-              onClick={() => handleSelectAnswer(index)}
-              disabled={showFeedback}
               className={`
-                answer-btn flex items-center gap-4 btn-bounce stagger-item
+                relative answer-btn flex items-center gap-3 btn-bounce stagger-item
                 ${getButtonStyle(index, option)}
               `}
               style={{ animationDelay: `${index * 0.1}s` }}
             >
-              <span className="text-4xl">{option.emoji}</span>
-              <span className="flex-1 text-left">{option.text}</span>
-            </button>
+              {/* Audio button for option */}
+              <Button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  readOption(option.text, index);
+                }}
+                variant="ghost"
+                size="icon"
+                className={`h-10 w-10 rounded-full flex-shrink-0 ${isPlayingAudio === `option-${index}` ? 'bg-primary/20 animate-pulse' : 'hover:bg-primary/10'}`}
+                title="Listen 🔊"
+              >
+                <Volume2 className="h-4 w-4" />
+              </Button>
+              <span className="text-3xl flex-shrink-0">{option.emoji}</span>
+              <button
+                onClick={() => handleSelectAnswer(index)}
+                disabled={showFeedback}
+                className="flex-1 text-left py-2"
+              >
+                {option.text}
+              </button>
+            </div>
           ))}
         </div>
 
