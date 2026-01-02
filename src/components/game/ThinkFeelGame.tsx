@@ -15,6 +15,8 @@ import SudokuResults from './SudokuResults';
 import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
+import LanguageSelector from './LanguageSelector';
+import LearningHistoryPanel from './LearningHistoryPanel';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
@@ -22,6 +24,7 @@ import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/content
 import { LegoCategory, LegoGame } from '@/data/legoContent';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Volume2, VolumeX } from 'lucide-react';
 
@@ -70,6 +73,7 @@ interface SkillTotals {
 }
 
 const ThinkFeelGame = () => {
+  const { isLanguageSelected } = useLanguage();
   const [gamePhase, setGamePhase] = useState<GamePhase>('profile');
   const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [isSinglePlayer, setIsSinglePlayer] = useState(false);
@@ -412,6 +416,11 @@ const ThinkFeelGame = () => {
       {soundEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
     </Button>
   );
+
+  // Show language selector first if not selected
+  if (!isLanguageSelected) {
+    return <LanguageSelector />;
+  }
 
   // Admin screens
   if (gamePhase === 'admin-login') {
