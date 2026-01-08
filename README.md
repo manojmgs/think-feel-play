@@ -1,73 +1,44 @@
-# Welcome to your Lovable project
+# Think-Feel-Play
 
-## Project info
+**Think-Feel-Play** is an interactive educational platform designed to help children develop emotional intelligence (EQ) and logical reasoning (IQ) through engaging gameplay.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 📚 Documentation
 
-## How can I edit this code?
+*   [**Product Vision & User Guide**](./PRODUCT_VISION.md): Complete overview of the product, target audience, features, and future roadmap.
+*   [**Technical Documentation**](./TECHNICAL_DOCS.md): Architecture, data models, and development guide.
+*   [**Admin Content Guide**](./ADMIN_CONTENT_GUIDE.md): Instructions for managing game content.
 
-There are several ways of editing your application.
+## 🚀 Quick Start
 
-**Use Lovable**
+1.  **Install Dependencies**:
+    ```sh
+    npm install
+    ```
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+2.  **Start Development Server**:
+    ```sh
+    npm run dev
+    ```
 
-Changes made via Lovable will be committed automatically to this repo.
+3.  **Build for Production**:
+    ```sh
+    npm run build
+    ```
 
-**Use your preferred IDE**
+## 🌟 Key Features
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+*   **Think & Feel**: Social-emotional learning scenarios.
+*   **Logic Detectives**: Cognitive puzzles and pattern recognition.
+*   **Spanish Sudoku**: Language learning meets logic.
+*   **Admin Panel**: robust content management system with multi-language support.
+*   **Privacy First**: Local storage only - no data tracking.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## 🛠️ Tech Stack
 
-Follow these steps:
+*   React + TypeScript
+*   Vite
+*   Tailwind CSS
+*   Shadcn UI
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+---
+*Built with ❤️ for growing minds.*

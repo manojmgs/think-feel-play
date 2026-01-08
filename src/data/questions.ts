@@ -1,3 +1,5 @@
+import { contentRepository } from '@/services/storage/contentRepository';
+
 export interface QuestionOption {
   text: string;
   emoji: string;
@@ -13,6 +15,10 @@ export interface Question {
   options: QuestionOption[];
   skill: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
   difficulty: 'easy' | 'medium' | 'hard';
+  ageGroup?: '5-8' | '9-12' | 'college';
+  isPremium?: boolean;
+  imageUrl?: string;
+  competitionId?: string;
 }
 
 export interface GameSettings {
@@ -435,30 +441,22 @@ export const defaultQuestions: Question[] = [
 
 // Get questions from localStorage or use defaults
 export const getStoredQuestions = (): Question[] => {
-  const stored = localStorage.getItem('thinkfeel_questions');
-  if (stored) {
-    return JSON.parse(stored);
-  }
-  return defaultQuestions;
+  return contentRepository.getQuestions();
 };
 
 // Save questions to localStorage
 export const saveQuestions = (questions: Question[]) => {
-  localStorage.setItem('thinkfeel_questions', JSON.stringify(questions));
+  contentRepository.saveQuestions(questions);
 };
 
 // Get game settings from localStorage or use defaults
 export const getStoredSettings = (): GameSettings => {
-  const stored = localStorage.getItem('thinkfeel_settings');
-  if (stored) {
-    return JSON.parse(stored);
-  }
-  return defaultGameSettings;
+  return contentRepository.getSettings();
 };
 
 // Save game settings to localStorage
-export const saveSettings = (settings: GameSettings) => {
-  localStorage.setItem('thinkfeel_settings', JSON.stringify(settings));
+export const saveGameSettings = (settings: GameSettings) => {
+  contentRepository.saveSettings(settings);
 };
 
 export const getQuestionsByDifficulty = (difficulty: 'easy' | 'medium' | 'hard'): Question[] => {

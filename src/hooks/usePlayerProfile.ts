@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { playerRepository } from '@/services/storage/playerRepository';
 
 export interface PlayerProfile {
   id: string;
@@ -65,10 +66,10 @@ const generateDeviceId = (): string => {
 
 // Get or create device ID
 const getDeviceId = (): string => {
-  let deviceId = localStorage.getItem(DEVICE_KEY);
+  let deviceId = playerRepository.getDeviceId();
   if (!deviceId) {
     deviceId = generateDeviceId();
-    localStorage.setItem(DEVICE_KEY, deviceId);
+    playerRepository.setDeviceId(deviceId);
   }
   return deviceId;
 };
@@ -84,29 +85,24 @@ export const usePlayerProfile = () => {
     const id = getDeviceId();
     setDeviceId(id);
 
-    const savedProfiles = localStorage.getItem(STORAGE_KEY);
-    if (savedProfiles) {
-      const parsed: PlayerProfile[] = JSON.parse(savedProfiles);
-      setProfiles(parsed);
-      // Auto-select profile for this device
-      const deviceProfile = parsed.find(p => p.deviceId === id);
-      if (deviceProfile) {
-        setCurrentProfile(deviceProfile);
-      }
+    const parsed = playerRepository.getProfiles();
+    setProfiles(parsed);
+    // Auto-select profile for this device
+    const deviceProfile = parsed.find(p => p.deviceId === id);
+    if (deviceProfile) {
+      setCurrentProfile(deviceProfile);
     }
 
-    const savedSessions = localStorage.getItem(SESSIONS_KEY);
-    if (savedSessions) {
-      setSessions(JSON.parse(savedSessions));
-    }
+    const savedSessions = playerRepository.getSessions();
+    setSessions(savedSessions);
   }, []);
 
   const avatars = ['🦁', '🦊', '🐻', '🐰', '🐼', '🐨', '🦄', '🐯', '🐸', '🐵'];
 
-  const createProfile = useCallback((name: string, avatar: string): PlayerProfile => {
+  const createProfile = useCallback((name: string, avatar: string) => {
     const newProfile: PlayerProfile = {
-      id: `player_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
-      name: name.trim() || 'Player',
+      id: `player_${Date.now()}`,
+      name,
       avatar,
       createdAt: new Date().toISOString(),
       deviceId: getDeviceId(),
@@ -114,8 +110,8 @@ export const usePlayerProfile = () => {
 
     const updatedProfiles = [...profiles, newProfile];
     setProfiles(updatedProfiles);
+    playerRepository.saveProfiles(updatedProfiles);
     setCurrentProfile(newProfile);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProfiles));
 
     return newProfile;
   }, [profiles]);
@@ -125,7 +121,7 @@ export const usePlayerProfile = () => {
       p.id === profileId ? { ...p, ...updates } : p
     );
     setProfiles(updatedProfiles);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedProfiles));
+    playerRepository.saveProfiles(updatedProfiles);
 
     if (currentProfile?.id === profileId) {
       setCurrentProfile(prev => prev ? { ...prev, ...updates } : null);
@@ -134,20 +130,26 @@ export const usePlayerProfile = () => {
 
   const selectProfile = useCallback((profile: PlayerProfile) => {
     setCurrentProfile(profile);
-  }, []);
+    // Update device ID association if needed
+    if (profile.deviceId !== deviceId) {
+      const updated = profiles.map(p =>
+        p.id === profile.id ? { ...p, deviceId } : p
+      );
+      setProfiles(updated);
+      playerRepository.saveProfiles(updated);
+    }
+  }, [profiles, deviceId]);
 
-  const saveGameSession = useCallback((session: Omit<GameSession, 'id' | 'date'>) => {
+  const saveGameSession = useCallback((sessionData: Omit<GameSession, 'id' | 'date'>) => {
     const newSession: GameSession = {
-      ...session,
+      ...sessionData,
       id: `session_${Date.now()}`,
       date: new Date().toISOString(),
     };
 
-    const updatedSessions = [newSession, ...sessions].slice(0, 100); // Keep last 100 sessions
+    const updatedSessions = [newSession, ...sessions];
     setSessions(updatedSessions);
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(updatedSessions));
-
-    return newSession;
+    playerRepository.saveSessions(updatedSessions);
   }, [sessions]);
 
   const getPlayerSessions = useCallback((playerId: string): GameSession[] => {

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
-import { supportedLanguages, SupportedLanguage, useLanguage } from '@/contexts/LanguageContext';
+import { SupportedLanguage, useLanguage } from '@/contexts/LanguageContext';
+import { supportedLanguages } from '@/contexts/i18n';
 import { Button } from '@/components/ui/button';
 
 const LanguageSelector = () => {

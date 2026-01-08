@@ -1,0 +1,496 @@
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { MultiLangQuestion, getStoredMultiLangQuestions, saveMultiLangQuestions } from '@/data/multiLangQuestions';
+import { toast } from '@/hooks/use-toast';
+import { useLanguage, SupportedLanguage } from '@/contexts/LanguageContext';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useAuth } from '@/contexts/AuthContext';
+import { UpgradeModal } from '@/components/ui/UpgradeModal';
+
+const MultiLangQuestionManager = () => {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const [questions, setQuestions] = useState<MultiLangQuestion[]>([]);
+  const [selectedQuestion, setSelectedQuestion] = useState<MultiLangQuestion | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [filterGameMode, setFilterGameMode] = useState<string>('all');
+  const [filterDifficulty, setFilterDifficulty] = useState<string>('all');
+  const [filterSkill, setFilterSkill] = useState<string>('all');
+  const [editingLang, setEditingLang] = useState<SupportedLanguage>('en');
+
+  useEffect(() => {
+    setQuestions(getStoredMultiLangQuestions());
+  }, []);
+
+  const filteredQuestions = questions.filter(q => {
+    // Game Mode Filter Logic
+    let modeMatch = true;
+    if (filterGameMode === 'think-feel') {
+      // Think & Feel questions are NOT logic skill
+      modeMatch = q.skill !== 'logic';
+    } else if (filterGameMode === 'logic-detectives') {
+      // Logic Detectives questions ARE logic skill
+      modeMatch = q.skill === 'logic';
+    }
+
+    const diffMatch = filterDifficulty === 'all' || q.difficulty === filterDifficulty;
+    const skillMatch = filterSkill === 'all' || q.skill === filterSkill;
+
+    return modeMatch && diffMatch && skillMatch;
+  });
+
+  const createNewQuestion = (): MultiLangQuestion => ({
+    id: `custom-${Date.now()}`,
+    story: { en: '', es: '', hi: '' },
+    question: { en: '', es: '', hi: '' },
+    options: [
+      { text: { en: '', es: '', hi: '' }, emoji: '😊', isCorrect: true, feedback: { en: '', es: '', hi: '' }, wrongReason: { en: '', es: '', hi: '' } },
+      { text: { en: '', es: '', hi: '' }, emoji: '🤔', isCorrect: false, feedback: { en: '', es: '', hi: '' }, wrongReason: { en: '', es: '', hi: '' } },
+      { text: { en: '', es: '', hi: '' }, emoji: '😕', isCorrect: false, feedback: { en: '', es: '', hi: '' }, wrongReason: { en: '', es: '', hi: '' } },
+      { text: { en: '', es: '', hi: '' }, emoji: '😮', isCorrect: false, feedback: { en: '', es: '', hi: '' }, wrongReason: { en: '', es: '', hi: '' } },
+    ],
+    skill: 'emotion',
+    difficulty: 'easy',
+  });
+
+  const handleAddNew = () => {
+    setSelectedQuestion(createNewQuestion());
+    setIsEditing(true);
+  };
+
+  const handleEdit = (question: MultiLangQuestion) => {
+    setSelectedQuestion(JSON.parse(JSON.stringify(question))); // Deep copy
+    setIsEditing(true);
+  };
+
+  const handleDelete = (id: string) => {
+    // Prevent deleting default questions
+    if (!id.startsWith('custom-')) {
+      toast({ title: '⚠️ Cannot delete', description: 'Default questions cannot be deleted.', variant: 'destructive' });
+      return;
+    }
+
+    if (confirm('Are you sure you want to delete this question?')) {
+      const updated = questions.filter(q => q.id !== id);
+      setQuestions(updated);
+      saveMultiLangQuestions(updated);
+      toast({ title: '🗑️ Question deleted', description: 'The question has been removed.' });
+    }
+  };
+
+  const handleSave = () => {
+    if (!selectedQuestion) return;
+
+    if (user.role !== 'premium') {
+      setShowUpgradeModal(true);
+      return;
+    }
+
+    if (!selectedQuestion.story.en || !selectedQuestion.question.en) {
+      toast({
+        title: "Validation Error",
+        description: "English content is required as base",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const updatedQuestions = isEditing
+      ? questions.map(q => q.id === selectedQuestion.id ? selectedQuestion : q)
+      : [...questions, { ...selectedQuestion, id: `custom-${Date.now()}` }]; // Ensure new ID for new questions
+
+    saveMultiLangQuestions(updatedQuestions);
+    setQuestions(updatedQuestions);
+    setSelectedQuestion(null);
+    setIsEditing(false);
+    toast({
+      title: "Success",
+      description: "Question saved successfully",
+    });
+  };
+
+  const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const importedQuestions = JSON.parse(content);
+
+        if (!Array.isArray(importedQuestions)) {
+          throw new Error('Invalid format: Expected an array of questions');
+        }
+
+        // Basic validation of structure
+        const validQuestions = importedQuestions.filter((q: any) =>
+          q.story && q.question && Array.isArray(q.options) && q.options.length === 4
+        );
+
+        if (validQuestions.length === 0) {
+          throw new Error('No valid questions found in file');
+        }
+
+        // Assign new IDs to avoid conflicts with preloaded questions
+        const newQuestions = validQuestions.map((q: any) => ({
+          ...q,
+          id: `custom-import-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+        }));
+
+        const updated = [...questions, ...newQuestions];
+        setQuestions(updated);
+        saveMultiLangQuestions(updated);
+        toast({ title: '✅ Import Successful', description: `Imported ${newQuestions.length} questions.` });
+      } catch (error) {
+        console.error('Import error:', error);
+        toast({ title: '❌ Import Failed', description: 'Invalid JSON file format.', variant: 'destructive' });
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDownloadTemplate = () => {
+    const template = [
+      {
+        story: { en: "Example Story", es: "Historia de ejemplo", hi: "उदाहरण कहानी" },
+        question: { en: "Example Question", es: "Pregunta de ejemplo", hi: "उदाहरण प्रश्न" },
+        options: [
+          { text: { en: "Option 1", es: "Opción 1", hi: "विकल्प 1" }, emoji: "😊", isCorrect: true, feedback: { en: "Correct!", es: "¡Correcto!", hi: "सही!" }, wrongReason: { en: "", es: "", hi: "" } },
+          { text: { en: "Option 2", es: "Opción 2", hi: "विकल्प 2" }, emoji: "🤔", isCorrect: false, feedback: { en: "Try again", es: "Inténtalo de nuevo", hi: "पुनः प्रयास करें" }, wrongReason: { en: "Wrong because...", es: "Incorrecto porque...", hi: "गलत क्योंकि..." } },
+          { text: { en: "Option 3", es: "Opción 3", hi: "विकल्प 3" }, emoji: "😕", isCorrect: false, feedback: { en: "Try again", es: "Inténtalo de nuevo", hi: "पुनः प्रयास करें" }, wrongReason: { en: "Wrong because...", es: "Incorrecto porque...", hi: "गलत क्योंकि..." } },
+          { text: { en: "Option 4", es: "Opción 4", hi: "विकल्प 4" }, emoji: "😮", isCorrect: false, feedback: { en: "Try again", es: "Inténtalo de nuevo", hi: "पुनः प्रयास करें" }, wrongReason: { en: "Wrong because...", es: "Incorrecto porque...", hi: "गलत क्योंकि..." } }
+        ],
+        skill: "emotion",
+        difficulty: "easy"
+      }
+    ];
+
+    const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'multilang_question_template.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleCancel = () => {
+    setIsEditing(false);
+    setSelectedQuestion(null);
+  };
+
+  const updateOption = (index: number, field: string, value: any) => {
+    if (!selectedQuestion) return;
+    const newOptions = [...selectedQuestion.options];
+
+    if (field === 'wrongReason' && !newOptions[index].wrongReason) {
+       newOptions[index].wrongReason = { en: '', es: '', hi: '' };
+    }
+
+    if (field === 'wrongReason') {
+        // @ts-ignore
+        newOptions[index][field][editingLang] = value;
+    } else {
+        newOptions[index][field][editingLang] = value;
+    }
+
+    setSelectedQuestion({ ...selectedQuestion, options: newOptions });
+  };
+
+  const updateOptionMeta = (index: number, field: 'emoji' | 'isCorrect', value: string | boolean) => {
+    if (!selectedQuestion) return;
+    const newOptions = [...selectedQuestion.options];
+    // @ts-ignore
+    newOptions[index][field] = value;
+
+    // If setting correct, uncheck others
+    if (field === 'isCorrect' && value === true) {
+      newOptions.forEach((opt, i) => {
+        if (i !== index) opt.isCorrect = false;
+      });
+    }
+
+    setSelectedQuestion({ ...selectedQuestion, options: newOptions });
+  };
+
+  if (isEditing && selectedQuestion) {
+    return (
+      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
+        <div className="flex justify-between items-center">
+          <h2 className="text-2xl font-bold">{selectedQuestion.id.startsWith('custom') ? 'New Question' : 'Edit Question'}</h2>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={handleCancel}>Cancel</Button>
+            <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">Save Question</Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Metadata Column */}
+          <div className="space-y-4 game-card h-fit">
+            <h3 className="font-bold text-lg">Settings</h3>
+
+            <div className="space-y-2">
+              <Label>Skill Category</Label>
+              <Select
+                value={selectedQuestion.skill}
+                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, skill: v})}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="emotion">Emotion</SelectItem>
+                  <SelectItem value="logic">Logic</SelectItem>
+                  <SelectItem value="empathy">Empathy</SelectItem>
+                  <SelectItem value="problem-solving">Problem Solving</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Difficulty</Label>
+              <Select
+                value={selectedQuestion.difficulty}
+                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, difficulty: v})}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="easy">Easy</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="hard">Hard</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Age Group</Label>
+              <Select
+                value={selectedQuestion.ageGroup || '5-8'}
+                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, ageGroup: v})}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5-8">5-8 Years</SelectItem>
+                  <SelectItem value="9-12">9-12 Years</SelectItem>
+                  <SelectItem value="college">College+</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Content Column */}
+          <div className="md:col-span-2 space-y-6">
+            <div className="game-card">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="font-bold text-lg">Content</h3>
+                <div className="flex gap-2">
+                  {(['en', 'es', 'hi'] as SupportedLanguage[]).map(lang => (
+                    <Button
+                      key={lang}
+                      variant={editingLang === lang ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setEditingLang(lang)}
+                    >
+                      {lang.toUpperCase()}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Story / Context ({editingLang.toUpperCase()})</Label>
+                  <Textarea
+                    value={selectedQuestion.story[editingLang]}
+                    onChange={(e) => setSelectedQuestion({ ...selectedQuestion, story: { ...selectedQuestion.story, [editingLang]: e.target.value } })}
+                    placeholder="Enter the story or scenario..."
+                    rows={3}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Question ({editingLang.toUpperCase()})</Label>
+                  <Input
+                    value={selectedQuestion.question[editingLang]}
+                    onChange={(e) => setSelectedQuestion({ ...selectedQuestion, question: { ...selectedQuestion.question, [editingLang]: e.target.value } })}
+                    placeholder="Enter the question..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="font-bold text-lg">Options</h3>
+              {selectedQuestion.options.map((option, index) => (
+                <div key={index} className={`game-card p-4 ${option.isCorrect ? 'border-2 border-green-500' : ''}`}>
+                  <div className="flex gap-4 items-start">
+                    <div className="w-16 space-y-2">
+                      <Input
+                        value={option.emoji}
+                        onChange={(e) => updateOptionMeta(index, 'emoji', e.target.value)}
+                        className="text-2xl text-center h-12"
+                      />
+                      <div className="flex justify-center">
+                        <input
+                          type="radio"
+                          name="correctOption"
+                          checked={option.isCorrect}
+                          onChange={() => updateOptionMeta(index, 'isCorrect', true)}
+                          className="w-6 h-6 accent-green-600 cursor-pointer"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex-1 space-y-3">
+                      <div className="space-y-1">
+                        <Label className="text-xs">Answer Text ({editingLang.toUpperCase()})</Label>
+                        <Input
+                          value={option.text[editingLang]}
+                          onChange={(e) => updateOption(index, 'text', e.target.value)}
+                          placeholder="Answer text..."
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <Label className="text-xs">Feedback ({editingLang.toUpperCase()})</Label>
+                        <Input
+                          value={option.feedback[editingLang]}
+                          onChange={(e) => updateOption(index, 'feedback', e.target.value)}
+                          placeholder="Feedback when selected..."
+                        />
+                      </div>
+
+                      {!option.isCorrect && (
+                        <div className="space-y-1">
+                          <Label className="text-xs">Why it's wrong ({editingLang.toUpperCase()})</Label>
+                          <Textarea
+                            value={option.wrongReason?.[editingLang] || ''}
+                            onChange={(e) => updateOption(index, 'wrongReason', e.target.value)}
+                            placeholder="Explanation..."
+                            rows={2}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-primary">Question Manager (Multi-Language)</h2>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleDownloadTemplate}>
+            📥 Template
+          </Button>
+          <div className="relative">
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleImportJson}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+            <Button variant="outline">
+              📤 Import JSON
+            </Button>
+          </div>
+          <Button onClick={handleAddNew}>➕ Add New</Button>
+        </div>
+      </div>
+
+      {/* Filter */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Select value={filterGameMode} onValueChange={setFilterGameMode}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Filter Game Mode" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Game Modes</SelectItem>
+            <SelectItem value="think-feel">🧠❤️ Think & Feel</SelectItem>
+            <SelectItem value="logic-detectives">🕵️‍♂️🔍 Logic Detectives</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={filterDifficulty} onValueChange={setFilterDifficulty}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Filter Difficulty" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Difficulties</SelectItem>
+            <SelectItem value="easy">Easy</SelectItem>
+            <SelectItem value="medium">Medium</SelectItem>
+            <SelectItem value="hard">Hard</SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select value={filterSkill} onValueChange={setFilterSkill}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Filter Skill" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Skills</SelectItem>
+            <SelectItem value="emotion">Emotion</SelectItem>
+            <SelectItem value="logic">Logic</SelectItem>
+            <SelectItem value="empathy">Empathy</SelectItem>
+            <SelectItem value="problem-solving">Problem Solving</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid gap-4">
+        {filteredQuestions.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            No questions found matching your filters.
+          </div>
+        ) : (
+          filteredQuestions.map((q) => (
+            <div key={q.id} className="game-card p-4 flex justify-between items-center hover:shadow-md transition-shadow">
+              <div className="flex gap-4 items-center">
+                <div className={`w-2 h-12 rounded-full ${
+                  q.difficulty === 'easy' ? 'bg-green-400' : 
+                  q.difficulty === 'medium' ? 'bg-yellow-400' : 'bg-red-400'
+                }`} />
+                <div>
+                  <p className="font-bold text-lg line-clamp-1">{q.story.en.substring(0, 50)}...</p>
+                  <p className="text-sm text-muted-foreground line-clamp-1">{q.question.en}</p>
+                  <div className="flex gap-2 mt-1">
+                    <span className="text-xs bg-muted px-2 py-0.5 rounded">{q.skill}</span>
+                    <span className="text-xs bg-muted px-2 py-0.5 rounded">{q.difficulty}</span>
+                    <span className="text-xs bg-muted px-2 py-0.5 rounded">{q.options.length} options</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <Button variant="ghost" size="icon" onClick={() => handleEdit(q)}>✏️</Button>
+                {q.id.startsWith('custom-') && (
+                  <Button variant="ghost" size="icon" onClick={() => handleDelete(q.id)} className="text-red-500 hover:text-red-600 hover:bg-red-50">🗑️</Button>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+      />
+    </div>
+  );
+};
+
+export default MultiLangQuestionManager;

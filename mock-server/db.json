@@ -1,0 +1,361 @@
+{
+  "users": {
+    "7a738f77-17bf-4f0b-a1b5-3c214dccc37f": {
+      "id": "7a738f77-17bf-4f0b-a1b5-3c214dccc37f",
+      "firstSeen": "2026-01-08T11:58:54.522Z",
+      "sessions": 4,
+      "emailOrPhone": "manoj.geet@gmail.com",
+      "lastSeen": "2026-01-08T11:59:45.423Z"
+    },
+    "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3": {
+      "id": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "firstSeen": "2026-01-08T12:00:15.165Z",
+      "sessions": 9,
+      "emailOrPhone": "+34692932732",
+      "lastSeen": "2026-01-08T12:20:32.084Z"
+    },
+    "5b2bb084-b7c1-4fe8-a7a3-f46f014ac8eb": {
+      "id": "5b2bb084-b7c1-4fe8-a7a3-f46f014ac8eb",
+      "firstSeen": "2026-01-08T12:20:59.292Z",
+      "sessions": 2,
+      "emailOrPhone": "abc@gmail.com",
+      "lastSeen": "2026-01-08T12:27:09.509Z"
+    },
+    "test-user-node": {
+      "id": "test-user-node",
+      "firstSeen": "2026-01-08T12:27:50.587Z",
+      "sessions": 1,
+      "emailOrPhone": "node@local.test",
+      "lastSeen": "2026-01-08T12:27:50.587Z"
+    },
+    "test-user-2": {
+      "id": "test-user-2",
+      "firstSeen": "2026-01-08T12:32:04.501Z",
+      "sessions": 0,
+      "emailOrPhone": "node2@local.test",
+      "displayName": "Node Two",
+      "country": "Localhost",
+      "totalPlayTimeSeconds": 0,
+      "lastSeen": "2026-01-08T12:32:04.501Z"
+    }
+  },
+  "logs": [
+    {
+      "id": "1767875524812",
+      "timestamp": "2026-01-08T12:32:04.501Z",
+      "event": "TEST_LOGIN_2",
+      "userId": "test-user-2",
+      "emailOrPhone": "node2@local.test",
+      "displayName": "Node Two",
+      "details": {
+        "method": "email"
+      },
+      "meta": {
+        "ip": "::1",
+        "city": null,
+        "country": "Localhost",
+        "countryCode": null,
+        "deviceType": "Web",
+        "userAgent": null,
+        "screen": null
+      }
+    },
+    {
+      "id": "1767875270587",
+      "timestamp": "2026-01-08T12:27:50.587Z",
+      "event": "TEST_LOGIN",
+      "userId": "test-user-node",
+      "emailOrPhone": "node@local.test",
+      "details": {
+        "method": "email"
+      }
+    },
+    {
+      "id": "1767875229509",
+      "timestamp": "2026-01-08T12:27:09.509Z",
+      "event": "SESSION_RESTORE",
+      "userId": "5b2bb084-b7c1-4fe8-a7a3-f46f014ac8eb",
+      "emailOrPhone": "abc@gmail.com",
+      "details": {
+        "role": "free"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767874859292",
+      "timestamp": "2026-01-08T12:20:59.292Z",
+      "event": "LOGIN",
+      "userId": "5b2bb084-b7c1-4fe8-a7a3-f46f014ac8eb",
+      "emailOrPhone": "abc@gmail.com",
+      "details": {
+        "method": "email"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767874832084",
+      "timestamp": "2026-01-08T12:20:32.084Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "premium"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767874821551",
+      "timestamp": "2026-01-08T12:20:21.551Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "premium"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767874791952",
+      "timestamp": "2026-01-08T12:19:51.952Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "premium"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
+        "screen": "430x932",
+        "language": "en-US",
+        "platform": "Win32",
+        "deviceType": "Mobile"
+      }
+    },
+    {
+      "id": "1767873980984",
+      "timestamp": "2026-01-08T12:06:20.984Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "premium"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873966333",
+      "timestamp": "2026-01-08T12:06:06.333Z",
+      "event": "GAME_SETUP_START",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "p1": "manoj",
+        "p2": null,
+        "singlePlayer": true
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": "Sevilla",
+        "country": "Spain",
+        "countryCode": "ES",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873941692",
+      "timestamp": "2026-01-08T12:05:41.692Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "free"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": "Sevilla",
+        "country": "Spain",
+        "countryCode": "ES",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873865313",
+      "timestamp": "2026-01-08T12:04:25.313Z",
+      "event": "SESSION_RESTORE",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "role": "free"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": "Sevilla",
+        "country": "Spain",
+        "countryCode": "ES",
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873633802",
+      "timestamp": "2026-01-08T12:00:33.802Z",
+      "event": "GAME_PLAY_START",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "difficulty": "easy",
+        "mode": "logic-detectives"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873615165",
+      "timestamp": "2026-01-08T12:00:15.165Z",
+      "event": "LOGIN",
+      "userId": "b1890e62-b0a2-4ff4-8c57-8acf083c9ad3",
+      "emailOrPhone": "+34692932732",
+      "details": {
+        "method": "phone"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873585423",
+      "timestamp": "2026-01-08T11:59:45.423Z",
+      "event": "SESSION_RESTORE",
+      "userId": "7a738f77-17bf-4f0b-a1b5-3c214dccc37f",
+      "emailOrPhone": "manoj.geet@gmail.com",
+      "details": {
+        "role": "free"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873556948",
+      "timestamp": "2026-01-08T11:59:16.948Z",
+      "event": "GAME_PLAY_START",
+      "userId": "7a738f77-17bf-4f0b-a1b5-3c214dccc37f",
+      "emailOrPhone": "manoj.geet@gmail.com",
+      "details": {
+        "difficulty": "easy",
+        "mode": "think-feel"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873555577",
+      "timestamp": "2026-01-08T11:59:15.577Z",
+      "event": "GAME_SETUP_START",
+      "userId": "7a738f77-17bf-4f0b-a1b5-3c214dccc37f",
+      "emailOrPhone": "manoj.geet@gmail.com",
+      "details": {
+        "p1": "manoj",
+        "p2": null,
+        "singlePlayer": true
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    },
+    {
+      "id": "1767873534522",
+      "timestamp": "2026-01-08T11:58:54.522Z",
+      "event": "LOGIN",
+      "userId": "7a738f77-17bf-4f0b-a1b5-3c214dccc37f",
+      "emailOrPhone": "manoj.geet@gmail.com",
+      "details": {
+        "method": "email"
+      },
+      "meta": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
+        "screen": "1920x1080",
+        "language": "en-US",
+        "platform": "Win32",
+        "ip": "212.115.185.226",
+        "city": null,
+        "deviceType": "Desktop"
+      }
+    }
+  ]
+}

@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import QuestionManager from './QuestionManager';
+import MultiLangQuestionManager from './MultiLangQuestionManager';
 import GameSettingsPanel from './GameSettingsPanel';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { runMigrations } from '@/services/storage/migrations';
+import { toast } from '@/hooks/use-toast';
 
 interface AdminPanelProps {
   onLogout: () => void;
@@ -10,6 +13,17 @@ interface AdminPanelProps {
 
 const AdminPanel = ({ onLogout }: AdminPanelProps) => {
   const [activeTab, setActiveTab] = useState('questions');
+  const { t } = useLanguage();
+
+  const handleManualMigration = () => {
+    // Force run migration by clearing the flag first (optional, or just call runMigrations logic directly)
+    // But runMigrations checks the flag. Let's create a force mode or just clear flag.
+    // For safety, let's just call it. If it already ran, it logs.
+    // To force it for admin, we might want to clear the key first.
+    localStorage.removeItem('thinkfeel_migration_v1_cleanup_system_questions');
+    runMigrations();
+    toast({ title: '✅ Maintenance Complete', description: 'System data cleanup has been performed.' });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background p-4">
@@ -20,19 +34,31 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
             <div className="flex items-center gap-4">
               <span className="text-4xl">⚙️</span>
               <div>
-                <h1 className="text-kid-xl font-bold text-foreground">Admin Panel</h1>
+                <h1 className="text-kid-xl font-bold text-foreground">
+                  {t('adminPanel')}
+                </h1>
                 <p className="text-kid-sm text-muted-foreground">
-                  Manage questions and game settings
+                  {t('manageQuestionsAndGameSettings')}
                 </p>
               </div>
             </div>
-            <Button
-              onClick={onLogout}
-              variant="outline"
-              className="h-12 px-6 text-kid-base rounded-2xl"
-            >
-              Logout 👋
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                onClick={handleManualMigration}
+                variant="ghost"
+                className="h-12 px-4 text-kid-sm rounded-2xl text-muted-foreground hover:text-primary"
+                title="Run system cleanup"
+              >
+                🧹 Cleanup Data
+              </Button>
+              <Button
+                onClick={onLogout}
+                variant="outline"
+                className="h-12 px-6 text-kid-base rounded-2xl"
+              >
+                {t('logout')} 👋
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -43,18 +69,18 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               value="questions"
               className="flex-1 h-full text-kid-base rounded-2xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
-              📝 Questions
+              📝 {t('questionsTab')}
             </TabsTrigger>
             <TabsTrigger
               value="settings"
               className="flex-1 h-full text-kid-base rounded-2xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
             >
-              ⚙️ Settings
+              ⚙️ {t('settingsTab')}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="questions">
-            <QuestionManager />
+            <MultiLangQuestionManager />
           </TabsContent>
 
           <TabsContent value="settings">

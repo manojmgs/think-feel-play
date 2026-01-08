@@ -3,10 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { GameSettings, getStoredSettings, saveSettings, defaultGameSettings } from '@/data/questions';
+import { GameSettings, getStoredSettings, saveGameSettings, defaultGameSettings } from '@/data/questions';
 import { toast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const GameSettingsPanel = () => {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<GameSettings>(defaultGameSettings);
 
   useEffect(() => {
@@ -14,13 +16,16 @@ const GameSettingsPanel = () => {
   }, []);
 
   const handleSave = () => {
-    saveSettings(settings);
-    toast({ title: '✅ Settings saved!', description: 'Game settings have been updated.' });
+    saveGameSettings(settings);
+    toast({
+      title: t('saved'),
+      description: t('settingsSaved'),
+    });
   };
 
   const handleReset = () => {
     setSettings(defaultGameSettings);
-    saveSettings(defaultGameSettings);
+    saveGameSettings(defaultGameSettings);
     toast({ title: '🔄 Reset complete', description: 'Settings have been reset to defaults.' });
   };
 
@@ -29,12 +34,12 @@ const GameSettingsPanel = () => {
       {/* Time Limits */}
       <div className="game-card">
         <h2 className="text-kid-lg font-bold mb-6 flex items-center gap-2">
-          ⏱️ Time Limits (seconds per question)
+          ⏱️ {t('timeLimitsLabel')}
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              🌟 Easy Level
+              🌟 {t('easyLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -54,7 +59,7 @@ const GameSettingsPanel = () => {
 
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              ⭐ Medium Level
+              ⭐ {t('mediumLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -74,7 +79,7 @@ const GameSettingsPanel = () => {
 
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              💪 Hard Level
+              💪 {t('hardLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -97,7 +102,7 @@ const GameSettingsPanel = () => {
       {/* Questions Per Round */}
       <div className="game-card">
         <h2 className="text-kid-lg font-bold mb-6 flex items-center gap-2">
-          📝 Questions Per Round
+          📝 {t('questionsPerRoundLabel')}
         </h2>
         <div className="max-w-xs">
           <Input
@@ -112,7 +117,7 @@ const GameSettingsPanel = () => {
             className="h-14 text-kid-lg text-center rounded-2xl"
           />
           <p className="text-kid-sm text-muted-foreground text-center mt-2">
-            Each game will have {settings.questionsPerRound} questions
+            {t('eachGameWillHave').replace('{count}', String(settings.questionsPerRound))}
           </p>
         </div>
       </div>
@@ -124,9 +129,9 @@ const GameSettingsPanel = () => {
         </h2>
         <div className="flex items-center justify-between max-w-md">
           <div>
-            <p className="text-kid-base font-bold">Enable 2-Player Mode</p>
+            <p className="text-kid-base font-bold">{t('enable2PlayerMode')}</p>
             <p className="text-kid-sm text-muted-foreground">
-              Allow players to compete against each other
+              {t('allowPlayersToCompete')}
             </p>
           </div>
           <Switch
@@ -148,13 +153,13 @@ const GameSettingsPanel = () => {
             variant="outline"
             className="flex-1 h-14 text-kid-base rounded-2xl"
           >
-            🔄 Reset to Defaults
+            🔄 {t('reset')}
           </Button>
           <Button
             onClick={handleSave}
             className="flex-1 h-14 text-kid-base rounded-2xl bg-success hover:bg-success/90"
           >
-            💾 Save Settings
+            💾 {t('save')}
           </Button>
         </div>
       </div>

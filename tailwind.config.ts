@@ -22,6 +22,14 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        player1: {
+          DEFAULT: "hsl(var(--player1))",
+          foreground: "hsl(var(--player1-foreground))",
+        },
+        player2: {
+          DEFAULT: "hsl(var(--player2))",
+          foreground: "hsl(var(--player2-foreground))",
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

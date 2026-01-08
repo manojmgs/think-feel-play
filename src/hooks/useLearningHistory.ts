@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { historyRepository } from '@/services/storage/historyRepository';
 
 export interface QuestionAttempt {
   questionId: string;
@@ -31,7 +32,6 @@ export interface StruggleArea {
   lastAttempt: number;
 }
 
-const HISTORY_KEY = 'thinkfeel_learning_history';
 const MAX_SESSIONS = 5;
 
 export const useLearningHistory = () => {
@@ -40,16 +40,9 @@ export const useLearningHistory = () => {
 
   // Load history on mount
   useEffect(() => {
-    const saved = localStorage.getItem(HISTORY_KEY);
-    if (saved) {
-      try {
-        const parsed: GameSessionRecord[] = JSON.parse(saved);
-        setSessions(parsed.slice(0, MAX_SESSIONS));
-        analyzeStruggles(parsed);
-      } catch (e) {
-        console.warn('Failed to parse learning history:', e);
-      }
-    }
+    const parsed = historyRepository.getHistory();
+    setSessions(parsed.slice(0, MAX_SESSIONS));
+    analyzeStruggles(parsed);
   }, []);
 
   // Analyze struggle areas from all sessions
@@ -112,53 +105,50 @@ export const useLearningHistory = () => {
       date: new Date().toISOString(),
     };
 
-    setSessions(prev => {
-      const updated = [newSession, ...prev].slice(0, MAX_SESSIONS);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-      analyzeStruggles(updated);
-      return updated;
-    });
+    const currentHistory = historyRepository.getHistory();
+    const updatedHistory = [newSession, ...currentHistory];
 
-    return newSession;
+    // Keep only last 50 sessions to prevent storage bloat
+    const trimmedHistory = updatedHistory.slice(0, 50);
+
+    historyRepository.saveHistory(trimmedHistory);
+    setSessions(trimmedHistory.slice(0, MAX_SESSIONS));
+    analyzeStruggles(trimmedHistory);
   }, []);
 
-  // Get skill summary across all sessions
-  const getSkillSummary = useCallback(() => {
-    const skills: Record<string, { correct: number; total: number }> = {};
-
-    sessions.forEach(session => {
-      session.attempts.forEach(attempt => {
-        if (!skills[attempt.skill]) {
-          skills[attempt.skill] = { correct: 0, total: 0 };
-        }
-        skills[attempt.skill].total++;
-        if (attempt.correct) {
-          skills[attempt.skill].correct++;
-        }
+  // Compute skill summary (aggregated over sessions)
+  const getSkillSummary = () => {
+    const skillMap: Record<string, { correct: number; total: number }> = {};
+    sessions.forEach(s => {
+      s.attempts.forEach(a => {
+        if (!skillMap[a.skill]) skillMap[a.skill] = { correct: 0, total: 0 };
+        if (a.correct) skillMap[a.skill].correct++;
+        skillMap[a.skill].total++;
       });
     });
 
-    return Object.entries(skills).map(([skill, data]) => ({
+    return Object.keys(skillMap).map(skill => ({
       skill,
-      correct: data.correct,
-      total: data.total,
-      percentage: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0,
+      correct: skillMap[skill].correct,
+      total: skillMap[skill].total,
+      percentage: Math.round((skillMap[skill].correct / Math.max(1, skillMap[skill].total)) * 100),
     }));
-  }, [sessions]);
+  };
 
-  // Get improvement trend
-  const getImprovementTrend = useCallback(() => {
-    if (sessions.length < 2) return null;
-
-    const recentScore = sessions.slice(0, 2).reduce((sum, s) => sum + (s.score / s.totalQuestions), 0) / 2;
-    const olderScore = sessions.slice(2).reduce((sum, s) => sum + (s.score / s.totalQuestions), 0) / Math.max(1, sessions.slice(2).length);
-
+  // Simple trend calculation: compare average of last 3 sessions vs previous 3
+  const getImprovementTrend = () => {
+    if (sessions.length === 0) return null;
+    const scores = sessions.map(s => Math.round((s.correctAnswers / Math.max(1, s.totalQuestions)) * 100));
+    const recent = scores.slice(0, 3);
+    const older = scores.slice(3, 6);
+    const recentAvg = recent.length ? Math.round(recent.reduce((a, b) => a + b, 0) / recent.length) : 0;
+    const olderAvg = older.length ? Math.round(older.reduce((a, b) => a + b, 0) / older.length) : 0;
     return {
-      improving: recentScore >= olderScore,
-      recentAvg: Math.round(recentScore * 100),
-      olderAvg: Math.round(olderScore * 100),
+      improving: recentAvg >= olderAvg,
+      recentAvg,
+      olderAvg,
     };
-  }, [sessions]);
+  };
 
   return {
     sessions,

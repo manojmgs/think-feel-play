@@ -26,7 +26,13 @@ const QuestionCard = ({
   questionNumber,
   totalQuestions,
 }: QuestionCardProps) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+
+  // Safety check if question is somehow undefined
+  if (!question) {
+    return null;
+  }
+
   const [timeLeft, setTimeLeft] = useState(timeLimit);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -34,10 +40,11 @@ const QuestionCard = ({
   const [showSparkles, setShowSparkles] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState<string | null>(null);
-  const { playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
+  const { enabled: soundEnabled, playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
 
   // Web Speech API helper for reading text aloud
   const speak = useCallback((text: string, id: string) => {
+    if (!soundEnabled) return; // Respect sound settings
     if ('speechSynthesis' in window) {
       // Cancel any ongoing speech
       window.speechSynthesis.cancel();
@@ -60,13 +67,14 @@ const QuestionCard = ({
 
       window.speechSynthesis.speak(utterance);
     }
-  }, [language]);
+  }, [language, soundEnabled]);
 
   // Read entire question aloud
   const readQuestion = useCallback(() => {
+    if (!question) return;
     const fullText = `${question.story}. ${question.question}`;
     speak(fullText, 'question');
-  }, [question.story, question.question, speak]);
+  }, [question, speak]);
 
   // Read a specific answer option
   const readOption = useCallback((optionText: string, index: number) => {
@@ -83,6 +91,15 @@ const QuestionCard = ({
     setShowSparkles(false);
     setShowConfetti(false);
   }, [question, timeLimit]);
+
+  const handleTimeUp = useCallback(() => {
+    playTimeUp();
+    setShowFeedback(true);
+    setIsCorrect(false);
+    setTimeout(() => {
+      onAnswer(false, 0, null);
+    }, 3000);
+  }, [playTimeUp, onAnswer]);
 
   useEffect(() => {
     if (showFeedback) return;
@@ -103,16 +120,7 @@ const QuestionCard = ({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [question, showFeedback]);
-
-  const handleTimeUp = () => {
-    playTimeUp();
-    setShowFeedback(true);
-    setIsCorrect(false);
-    setTimeout(() => {
-      onAnswer(false, 0, null);
-    }, 3000);
-  };
+  }, [question, showFeedback, handleTimeUp, playTimerWarning]);
 
   const handleSelectAnswer = (index: number) => {
     if (selectedAnswer !== null || showFeedback) return;
@@ -181,7 +189,7 @@ const QuestionCard = ({
         <div className="flex justify-between items-center mb-6">
           <div className={`player-badge ${currentPlayer === 1 ? 'player1' : 'player2'} shadow-kid`}>
             <span className="text-xl">{currentPlayer === 1 ? '🦁' : '🦊'}</span>
-            {playerName}'s Turn
+            {playerName} {t('playerTurn')}
           </div>
           <div className="text-kid-base font-bold text-muted-foreground bg-muted px-4 py-2 rounded-full">
             {questionNumber}/{totalQuestions}
@@ -197,7 +205,7 @@ const QuestionCard = ({
             />
           </div>
           <p className={`text-center mt-2 text-kid-sm font-bold ${timerClass === 'danger' ? 'text-destructive animate-pulse' : 'text-muted-foreground'}`}>
-            ⏱️ {timeLeft} seconds
+            ⏱️ {t('timeLeft')}: {timeLeft}
           </p>
         </div>
 
@@ -209,7 +217,7 @@ const QuestionCard = ({
               variant="outline"
               size="icon"
               className={`rounded-full h-12 w-12 flex-shrink-0 ${isPlayingAudio === 'question' ? 'bg-primary text-primary-foreground animate-pulse' : ''}`}
-              title="Listen to question 🔊"
+              title={t('listenToQuestion') + ' 🔊'}
             >
               <Volume2 className="h-5 w-5" />
             </Button>
@@ -223,7 +231,7 @@ const QuestionCard = ({
             </div>
           </div>
           <p className="text-kid-xs text-muted-foreground text-center">
-            👆 Tap the speaker to hear the question!
+            👆 {t('tapToHear')}
           </p>
         </div>
 
@@ -247,7 +255,7 @@ const QuestionCard = ({
                 variant="ghost"
                 size="icon"
                 className={`h-10 w-10 rounded-full flex-shrink-0 ${isPlayingAudio === `option-${index}` ? 'bg-primary/20 animate-pulse' : 'hover:bg-primary/10'}`}
-                title="Listen 🔊"
+                title={t('listen') + ' 🔊'}
               >
                 <Volume2 className="h-4 w-4" />
               </Button>
@@ -274,7 +282,7 @@ const QuestionCard = ({
                 {isCorrect ? '🎉' : '💡'}
               </div>
               <p className="text-kid-lg font-black">
-                {isCorrect ? 'Amazing Job!' : "Good try! Let's learn!"}
+                {isCorrect ? t('greatJob') : t('tryAgain')}
               </p>
             </div>
             
@@ -283,7 +291,7 @@ const QuestionCard = ({
               <div className="flex items-center gap-3 mb-2">
                 <span className="text-3xl">{correctOption?.emoji}</span>
                 <div>
-                  <p className="text-kid-sm font-bold text-success">✨ Best Answer:</p>
+                  <p className="text-kid-sm font-bold text-success">✨ {t('bestAnswer')}</p>
                   <p className="text-kid-base font-bold">{correctOption?.text}</p>
                 </div>
               </div>
@@ -298,7 +306,7 @@ const QuestionCard = ({
                 <div className="flex items-center gap-3 mb-2">
                   <span className="text-3xl">{selectedOption.emoji}</span>
                   <div>
-                    <p className="text-kid-sm font-bold text-warning">Your answer:</p>
+                    <p className="text-kid-sm font-bold text-warning">{t('yourAnswer')}</p>
                     <p className="text-kid-base font-bold">{selectedOption.text}</p>
                   </div>
                 </div>
@@ -312,14 +320,14 @@ const QuestionCard = ({
             {!isCorrect && !selectedOption && (
               <div className="p-4 bg-muted rounded-2xl border-2 border-muted-foreground/20">
                 <p className="text-kid-base text-muted-foreground">
-                  ⏱️ Time ran out! That is okay - now you know the answer!
+                  ⏱️ {t('timeRanOut')}
                 </p>
               </div>
             )}
             
             {isCorrect && timeLeft > 0 && (
               <p className="text-center text-kid-base font-black text-success mt-4 bg-success/10 py-3 rounded-xl">
-                +{Math.floor(timeLeft * 10)} bonus points for speed! ⚡
+                +{Math.floor(timeLeft * 10)} {t('bonusPointsForSpeed')}
               </p>
             )}
           </div>

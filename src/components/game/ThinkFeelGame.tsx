@@ -1,6 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
 import WelcomeScreen from './WelcomeScreen';
-import DifficultySelect from './DifficultySelect';
 import QuestionCard from './QuestionCard';
 import ScoreBoard from './ScoreBoard';
 import GameResults from './GameResults';
@@ -16,19 +15,27 @@ import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
 import LanguageSelector from './LanguageSelector';
-import LearningHistoryPanel from './LearningHistoryPanel';
+import ContactWall from './ContactWall'; // Import ContactWall
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
-import { getRandomQuestions, getStoredSettings, Question, GameSettings } from '@/data/questions';
+import { getRandomQuestions, getStoredSettings, Question, GameSettings, getStoredQuestions } from '@/data/questions';
 import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
 import { LegoCategory, LegoGame } from '@/data/legoContent';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Volume2, VolumeX, Globe } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { AnalyticsService } from '@/services/AnalyticsService'; // Import Analytics
 
-type GamePhase = 
+// Added imports for multi-lang questions
+import { getStoredMultiLangQuestions, getLocalizedQuestion } from '@/data/multiLangQuestions';
+import { logicQuestions } from '@/data/games/logicQuestions';
+import { selectQuestionsForRound } from '@/services/game/QuestionSelector';
+import { GAME_CONFIG } from '@/config/gameConfig';
+
+type GamePhase =
   | 'profile' 
   | 'mode-select'
   | 'welcome' 
@@ -73,7 +80,8 @@ interface SkillTotals {
 }
 
 const ThinkFeelGame = () => {
-  const { isLanguageSelected } = useLanguage();
+  const { isLanguageSelected, language, setLanguage } = useLanguage();
+  const { user, loginWithEmailOrPhone } = useAuth(); // Get user from auth
   const [gamePhase, setGamePhase] = useState<GamePhase>('profile');
   const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [isSinglePlayer, setIsSinglePlayer] = useState(false);
@@ -85,7 +93,7 @@ const ThinkFeelGame = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [gameSettings, setGameSettings] = useState<GameSettings>(getStoredSettings());
   const [player1Answers, setPlayer1Answers] = useState<PlayerAnswer[]>([]);
-  const [player2Answers, setPlayer2Answers] = useState<PlayerAnswer[]>([]);
+  const [, setPlayer2Answers] = useState<PlayerAnswer[]>([]);
   const [skillTotals, setSkillTotals] = useState<SkillTotals>({ emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 });
   const [player1Stats, setPlayer1Stats] = useState<PlayerStats>({
     name: 'Player 1',
@@ -111,13 +119,16 @@ const ThinkFeelGame = () => {
   const [sudokuCorrect, setSudokuCorrect] = useState(0);
   const [sudokuTotal, setSudokuTotal] = useState(0);
 
+  // Logic Detectives state
+  const [logicStreak, setLogicStreak] = useState(0);
+
   // LEGO state
   const [selectedLegoCategory, setSelectedLegoCategory] = useState<LegoCategory | null>(null);
   const [selectedLegoGame, setSelectedLegoGame] = useState<LegoGame | null>(null);
   
+  const [gameStartTs, setGameStartTs] = useState<number | null>(null);
   const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
   const {
-    profiles,
     currentProfile,
     avatars,
     createProfile,
@@ -183,6 +194,9 @@ const ThinkFeelGame = () => {
       setGamePhase('welcome');
     } else if (mode === 'lego') {
       setGamePhase('lego-category');
+    } else if (mode === 'logic-detectives') {
+      setIsSinglePlayer(true);
+      setGamePhase('difficulty');
     } else {
       // For other modes, go directly to difficulty select
       setIsSinglePlayer(true);
@@ -208,7 +222,14 @@ const ThinkFeelGame = () => {
     setPlayer1Stats((prev) => ({ ...prev, name: p1 }));
     setPlayer2Stats((prev) => ({ ...prev, name: p2 || 'Player 2' }));
     setGamePhase('difficulty');
-  }, []);
+
+    // TRACK GAME START
+    AnalyticsService.trackEvent('GAME_SETUP_START', {
+        userId: user?.id,
+        emailOrPhone: user?.emailOrPhone,
+        details: { p1, p2, singlePlayer }
+    });
+  }, [user]); // Add user to dependency
 
   const handleSelectDifficulty = useCallback((diff: DifficultyLevel) => {
     setDifficulty(diff);
@@ -226,7 +247,89 @@ const ThinkFeelGame = () => {
     // Map new difficulty levels to old ones for question fetching
     const questionDifficulty = diff === 'expert' ? 'hard' : diff as 'easy' | 'medium' | 'hard';
     const questionCount = isSinglePlayer ? settings.questionsPerRound : settings.questionsPerRound * 2;
-    const gameQuestions = getRandomQuestions(questionDifficulty, questionCount);
+
+    // Prefer multi-language questions if available
+    let gameQuestions: Question[];
+    try {
+      if (currentGameMode === 'logic-detectives') {
+        // Logic Detectives Mode
+        // 1. Get all available logic questions (System + User)
+        // System: logicQuestions (MultiLang)
+        // User: getStoredQuestions() (SingleLang) -> We need to be careful here.
+        // The previous implementation mixed types.
+        // Let's standardize: Convert everything to localized `Question` objects first, then select.
+
+        // System Logic Questions (Localized)
+        const systemLogic = logicQuestions.map(q => getLocalizedQuestion(q, language));
+
+        // User Logic Questions (Already Localized/Single)
+        // We filter stored questions for 'logic' skill and ensure they are user-created (custom ID)
+        const allStored = getStoredQuestions(); // This now returns System+User from repo, but we want to be explicit
+        // Actually repo returns merged. But `logicQuestions` file is separate.
+        // Let's get ONLY user questions from storage to avoid duplication if repo merges defaultQuestions.
+        // `getStoredQuestions` returns `defaultQuestions` + `userQuestions`.
+        // `defaultQuestions` are Think & Feel mostly.
+
+        const userLogic = allStored.filter(q =>
+            q.skill === 'logic' &&
+            q.id.startsWith(GAME_CONFIG.USER_ID_PREFIX)
+        );
+
+        // Combine for selection pool
+        const allLogicCandidates = [...systemLogic, ...userLogic];
+
+        // Use Selector
+        gameQuestions = selectQuestionsForRound(
+            allLogicCandidates,
+            questionDifficulty,
+            (q) => q.skill === 'logic', // Redundant filter but safe
+            questionCount,
+            language
+        );
+
+        setLogicStreak(0);
+      } else {
+        // Think & Feel Mode
+        // System: getStoredMultiLangQuestions() (which returns sample/system ones)
+        // User: getStoredQuestions() (SingleLang)
+
+        const multiLangSystem = getStoredMultiLangQuestions();
+        // Filter out logic questions from multi-lang system set
+        const systemTF = multiLangSystem
+            .filter(q => !q.id.startsWith('logic-'))
+            .map(q => getLocalizedQuestion(q, language));
+
+        const allStored = getStoredQuestions();
+        const userTF = allStored.filter(q =>
+            q.skill !== 'logic' &&
+            q.id.startsWith(GAME_CONFIG.USER_ID_PREFIX)
+        );
+
+        const allTFCandidates = [...systemTF, ...userTF];
+
+        gameQuestions = selectQuestionsForRound(
+            allTFCandidates,
+            questionDifficulty,
+            (q) => q.skill !== 'logic',
+            questionCount,
+            language
+        );
+      }
+    } catch (e) {
+      // Fallback to existing questions on any error
+      console.warn('Error loading questions, falling back to defaults', e);
+
+      // Improved fallback that respects game mode
+      const all = getStoredQuestions();
+      const filtered = all.filter(q => {
+          const diffMatch = q.difficulty === questionDifficulty;
+          const skillMatch = currentGameMode === 'logic-detectives' ? q.skill === 'logic' : q.skill !== 'logic';
+          return diffMatch && skillMatch;
+      });
+
+      gameQuestions = filtered.sort(() => Math.random() - 0.5).slice(0, questionCount);
+    }
+
     setQuestions(gameQuestions);
     setCurrentQuestionIndex(0);
     setCurrentPlayer(1);
@@ -254,12 +357,36 @@ const ThinkFeelGame = () => {
     });
     playGameStart();
     setGamePhase('playing');
-  }, [currentGameMode, player1Name, player2Name, isSinglePlayer, playGameStart]);
+
+    // Record precise start timestamp and TRACK GAME PLAY START
+    const startTs = Date.now();
+    setGameStartTs(startTs);
+    AnalyticsService.trackEvent('GAME_PLAY_START', {
+        userId: user?.id,
+        emailOrPhone: user?.emailOrPhone,
+        details: { difficulty: diff, mode: currentGameMode, startTimestamp: startTs }
+    });
+  }, [currentGameMode, player1Name, player2Name, isSinglePlayer, playGameStart, language, user]); // Add user
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
     const basePoints = correct ? 100 : 0;
-    const bonusPoints = correct ? Math.floor(timeLeft * 10) : 0;
+    let bonusPoints = correct ? Math.floor(timeLeft * 10) : 0;
+
+    // Logic Detectives Streak Bonus
+    if (currentGameMode === 'logic-detectives') {
+      if (correct) {
+        const newStreak = logicStreak + 1;
+        setLogicStreak(newStreak);
+        // Bonus for streaks: +10 for 2 in a row, +20 for 3, etc.
+        if (newStreak > 1) {
+          bonusPoints += (newStreak - 1) * 10;
+        }
+      } else {
+        setLogicStreak(0);
+      }
+    }
+
     const totalPoints = basePoints + bonusPoints;
 
     const updateStats = (prev: PlayerStats): PlayerStats => ({
@@ -328,7 +455,7 @@ const ThinkFeelGame = () => {
         }
       }
     }, 500);
-  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound]);
+  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound, currentGameMode, logicStreak]);
 
   const handleContinueFromReview = useCallback(() => {
     playVictory();
@@ -347,8 +474,26 @@ const ThinkFeelGame = () => {
       });
     }
     
+    // TRACK GAME COMPLETE
+    const endTs = Date.now();
+    let timeSpentSeconds: number | null = null;
+    if (gameStartTs) {
+      timeSpentSeconds = Math.round((endTs - gameStartTs) / 1000);
+    }
+    AnalyticsService.trackEvent('GAME_COMPLETE', {
+        userId: user?.id,
+        emailOrPhone: user?.emailOrPhone,
+        details: {
+            score: player1Stats.score,
+            correct: player1Stats.correctAnswers,
+            timeSpentSeconds,
+            startTimestamp: gameStartTs,
+            endTimestamp: endTs
+        }
+    });
+
     setGamePhase('results');
-  }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals]);
+  }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals, user, gameStartTs]); // Add gameStartTs
 
   const handleSudokuComplete = useCallback((score: number, correct: number, total: number) => {
     setSudokuScore(score);
@@ -417,14 +562,55 @@ const ThinkFeelGame = () => {
     </Button>
   );
 
+  // Language toggle button component
+  const LanguageToggle = () => (
+    <Button
+      variant="ghost"
+      size="icon"
+      onClick={() => setLanguage(null)}
+      className="fixed top-4 left-4 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md min-h-[48px] min-w-[48px]"
+      title="Change Language"
+    >
+      <Globe className="h-5 w-5" />
+    </Button>
+  );
+
+  // Quit Game button component
+  const QuitGameButton = () => {
+    if (gamePhase === 'mode-select' || gamePhase === 'profile' || gamePhase === 'welcome') return null;
+
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => setGamePhase('mode-select')}
+        className="fixed top-4 left-20 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md h-[48px] px-4"
+        title="Quit Game"
+      >
+        Quit
+      </Button>
+    );
+  };
+
   // Show language selector first if not selected
   if (!isLanguageSelected) {
     return <LanguageSelector />;
   }
 
+  // --- FORCE CONTACT STEP ---
+  // If language is selected but we don't have contact info (and not trying to be admin), block with ContactWall
+  if (!user.emailOrPhone && gamePhase !== 'admin-login' && gamePhase !== 'admin') {
+     return <ContactWall />;
+  }
+
   // Admin screens
   if (gamePhase === 'admin-login') {
-    return <AdminLogin onLogin={handleAdminLogin} onBack={handleAdminBack} />;
+    return (
+      <AdminLogin
+        onLogin={() => setGamePhase('admin')}
+        onBack={() => setGamePhase('mode-select')}
+      />
+    );
   }
 
   if (gamePhase === 'admin') {
@@ -434,7 +620,9 @@ const ThinkFeelGame = () => {
   return (
     <>
       <SoundToggle />
-      
+      <LanguageToggle />
+      <QuitGameButton />
+
       {gamePhase === 'playing' && (
         <ScoreBoard
           player1Name={player1Name}
@@ -455,6 +643,7 @@ const ThinkFeelGame = () => {
             onCreateProfile={handleCreateProfile}
             onSelectProfile={handleProfileSelect}
             onContinueAsGuest={handleContinueAsGuest}
+            onBack={() => setLanguage(null)}
           />
         )}
 
@@ -494,7 +683,7 @@ const ThinkFeelGame = () => {
           />
         )}
 
-        {gamePhase === 'playing' && questions.length > 0 && (
+        {gamePhase === 'playing' && questions.length > 0 && questions[currentQuestionIndex] && (
           <QuestionCard
             key={`${currentQuestionIndex}-${currentPlayer}`}
             question={questions[currentQuestionIndex]}

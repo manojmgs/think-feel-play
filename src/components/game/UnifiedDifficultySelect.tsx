@@ -8,6 +8,10 @@ import {
   sudokuGridSizes,
   sudokuHintsAllowed,
 } from '@/data/contentTemplates';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { canAccessDifficulty } from '@/lib/accessControl';
+import { toast } from 'sonner';
 
 interface UnifiedDifficultySelectProps {
   gameMode: GameModeId;
@@ -54,13 +58,35 @@ const UnifiedDifficultySelect = ({
   onBack,
   unlockedLevels = { easy: true, medium: true, hard: true, expert: true },
 }: UnifiedDifficultySelectProps) => {
+  const { t } = useLanguage();
+  const { user, upgradeToPremium } = useAuth();
+
+  const handleDifficultySelect = (level: DifficultyLevel) => {
+    if (canAccessDifficulty(user.role, level)) {
+      onSelectDifficulty(level);
+    } else {
+      // Friendly modal/toast logic
+      toast.error('Level Locked!', {
+        description: `Upgrade to Premium to play ${level} mode!`,
+        action: {
+          label: 'Unlock',
+          onClick: () => {
+             upgradeToPremium();
+             toast.success('You represent Premium now! Enjoy!');
+          }
+        }
+      });
+    }
+  };
+
   const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
     'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
     'spanish-sudoku': { emoji: '🇪🇸🧩', title: 'Spanish Sudoku' },
     'lego': { emoji: '🧱', title: 'LEGO Builder' },
+    'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
   };
 
-  const { emoji, title } = gameTitles[gameMode];
+  const { emoji, title } = gameTitles[gameMode] || { emoji: '🎮', title: 'Game' };
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 safe-area-inset">
@@ -74,7 +100,7 @@ const UnifiedDifficultySelect = ({
           {title}
         </h2>
         <h3 className="text-kid-lg sm:text-kid-xl font-bold text-primary mb-4">
-          Choose Your Level
+          {t('chooseYourLevel')}
         </h3>
 
         {/* Player Badge */}
@@ -84,24 +110,25 @@ const UnifiedDifficultySelect = ({
           </span>
           {!isSinglePlayer && player2Name && (
             <>
-              <span className="text-kid-base font-bold text-muted-foreground">vs</span>
-              <span className="player-badge player2 text-xs sm:text-sm">
-                🦊 {player2Name}
-              </span>
-            </>
-          )}
-        </div>
+              <span className="text-kid-base font-bold text-muted-foreground">{t('vs')}</span>
+               <span className="player-badge player2 text-xs sm:text-sm">
+                 🦊 {player2Name}
+               </span>
+             </>
+           )}
+         </div>
 
         {/* Difficulty Cards */}
         <div className="grid gap-3 sm:gap-4 mb-6">
           {difficultyConfigs.map((config, index) => {
             const details = getDifficultyDetails(gameMode, config.level);
             const isLocked = !unlockedLevels[config.level];
+            const isAccessRestricted = !canAccessDifficulty(user.role, config.level);
 
             return (
               <Button
                 key={config.level}
-                onClick={() => !isLocked && onSelectDifficulty(config.level)}
+                onClick={() => !isLocked && handleDifficultySelect(config.level)}
                 disabled={isLocked}
                 className={`
                   w-full py-5 sm:py-6 px-4 sm:px-6 rounded-2xl text-left flex items-center gap-4
@@ -112,7 +139,7 @@ const UnifiedDifficultySelect = ({
                 style={{ animationDelay: `${index * 0.1}s` }}
               >
                 <span className="text-3xl sm:text-4xl flex-shrink-0">
-                  {isLocked ? '🔒' : config.emoji}
+                  {isLocked || isAccessRestricted ? '🔒' : config.emoji}
                 </span>
                 <div className="flex-1 min-w-0">
                   <h4 className="text-kid-base sm:text-kid-lg font-black truncate">
@@ -124,9 +151,16 @@ const UnifiedDifficultySelect = ({
                   <p className="text-xs font-medium opacity-75 mt-1">
                     ⏱️ {details.time}
                   </p>
+                  {isAccessRestricted && (
+                    <p className="text-xs font-bold text-red-500 bg-white/50 px-2 py-0.5 rounded-full inline-block mt-1">
+                      Premium
+                    </p>
+                  )}
                 </div>
                 {!isLocked && (
-                  <span className="text-2xl sm:text-3xl flex-shrink-0">▶️</span>
+                  <span className="text-2xl sm:text-3xl flex-shrink-0">
+                     {isAccessRestricted ? '⭐' : '▶️'}
+                  </span>
                 )}
               </Button>
             );
@@ -140,7 +174,7 @@ const UnifiedDifficultySelect = ({
             variant="ghost"
             className="w-full sm:w-auto min-h-[48px] text-muted-foreground"
           >
-            ← Back to Games
+            ← {t('backToGames')}
           </Button>
         </div>
       </div>

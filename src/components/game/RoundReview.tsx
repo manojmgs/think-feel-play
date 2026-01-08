@@ -1,5 +1,6 @@
 import { Question } from '@/data/questions';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface PlayerAnswer {
   questionIndex: number;
@@ -16,16 +17,17 @@ interface RoundReviewProps {
 }
 
 const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: RoundReviewProps) => {
+  const { t } = useLanguage();
   return (
     <div className="min-h-screen p-4 bg-gradient-to-br from-background via-muted to-background">
       <div className="max-w-4xl mx-auto">
         <div className="game-card mb-6 text-center slide-up">
           <div className="text-5xl mb-4">📚</div>
           <h1 className="text-kid-xl font-bold text-foreground">
-            Let's Learn Together, {playerName}!
+            {t('letsLearnTogether')}, {playerName}!
           </h1>
           <p className="text-kid-base text-muted-foreground mt-2">
-            Here's what we can learn from each question
+            {t('hereIsWhatWeCanLearn')}
           </p>
         </div>
 
@@ -58,7 +60,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-3xl">{correctOption?.emoji}</span>
                     <div>
-                      <p className="text-kid-sm font-bold text-success">✨ Best Answer:</p>
+                      <p className="text-kid-sm font-bold text-success">✨ {t('bestAnswer')}</p>
                       <p className="text-kid-base font-bold">{correctOption?.text}</p>
                     </div>
                   </div>
@@ -73,7 +75,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-3xl">{selectedOption.emoji}</span>
                       <div>
-                        <p className="text-kid-sm font-bold text-warning">Your answer:</p>
+                        <p className="text-kid-sm font-bold text-warning">{t('yourAnswer')}</p>
                         <p className="text-kid-base font-bold">{selectedOption.text}</p>
                       </div>
                     </div>
@@ -87,7 +89,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                 {!answer?.correct && !selectedOption && (
                   <div className="p-4 bg-muted rounded-2xl border-2 border-muted-foreground/20 mb-4">
                     <p className="text-kid-base text-muted-foreground">
-                      ⏱️ Time ran out! That's okay - now you know the answer for next time!
+                      ⏱️ {t('timeRanOutReview')}
                     </p>
                   </div>
                 )}
@@ -95,7 +97,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                 {/* Other Wrong Options Explained */}
                 <div className="space-y-2">
                   <p className="text-kid-sm font-bold text-muted-foreground mb-2">
-                    📖 Why other answers don't work:
+                    📖 {t('whyOtherAnswersDontWork')}:
                   </p>
                   {question.options
                     .filter(o => !o.isCorrect && o !== selectedOption)
@@ -121,7 +123,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
             onClick={onContinue}
             className="w-full h-16 text-kid-lg rounded-3xl bg-primary hover:bg-primary/90"
           >
-            Continue to Results 🎯
+            {t('continueToResults')} 🎯
           </Button>
         </div>
       </div>

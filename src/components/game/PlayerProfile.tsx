@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import FloatingElements from './FloatingElements';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface PlayerProfileProps {
   profiles: PlayerProfileType[];
@@ -9,6 +10,7 @@ interface PlayerProfileProps {
   onCreateProfile: (name: string, avatar: string) => void;
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
+  onBack?: () => void;
 }
 
 const PlayerProfile = ({
@@ -17,7 +19,9 @@ const PlayerProfile = ({
   onCreateProfile,
   onSelectProfile,
   onContinueAsGuest,
+  onBack,
 }: PlayerProfileProps) => {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<'select' | 'create'>(profiles.length > 0 ? 'select' : 'create');
   const [name, setName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState(avatars[0]);
@@ -43,12 +47,12 @@ const PlayerProfile = ({
         </div>
 
         <h2 className="text-kid-xl md:text-kid-2xl font-black text-gradient-fun mb-2">
-          {mode === 'select' ? 'Welcome Back!' : 'Create Your Profile'}
+          {mode === 'select' ? t('welcomeBack') : t('createProfile')}
         </h2>
         <p className="text-kid-sm text-muted-foreground mb-6">
           {mode === 'select' 
-            ? 'Choose your profile to track your progress' 
-            : 'Pick a name and avatar to get started'}
+            ? t('chooseProfile')
+            : t('pickNameAvatar')}
         </p>
 
         {mode === 'select' ? (
@@ -66,7 +70,7 @@ const PlayerProfile = ({
                   <div className="flex-1">
                     <p className="text-kid-base font-bold">{profile.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      Since {new Date(profile.createdAt).toLocaleDateString()}
+                      {t('since')} {new Date(profile.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                   <span className="text-2xl animate-bounce-soft">▶️</span>
@@ -80,22 +84,31 @@ const PlayerProfile = ({
                 variant="outline"
                 className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
               >
-                ➕ Create New Profile
+                ➕ {t('createNewProfile')}
               </Button>
               <Button
                 onClick={onContinueAsGuest}
                 variant="ghost"
                 className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
               >
-                🎮 Play as Guest
+                🎮 {t('playAsGuest')}
               </Button>
+              {onBack && (
+                <Button
+                  onClick={onBack}
+                  variant="ghost"
+                  className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  🌐 {t('changeLanguage')}
+                </Button>
+              )}
             </div>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Avatar selection */}
             <div>
-              <p className="text-kid-sm font-bold mb-3">Choose your avatar:</p>
+              <p className="text-kid-sm font-bold mb-3">{t('chooseAvatar')}</p>
               <div className="grid grid-cols-5 gap-2 sm:gap-3">
                 {avatars.map((avatar, index) => (
                   <button
@@ -124,42 +137,32 @@ const PlayerProfile = ({
 
             {/* Name input */}
             <div>
-              <p className="text-kid-sm font-bold mb-2">Your name:</p>
               <input
                 type="text"
-                placeholder="Enter your name..."
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-5 py-4 text-kid-base rounded-2xl border-4 border-border focus:border-primary focus:ring-4 focus:ring-primary/20 outline-none transition-all bg-background"
+                placeholder={t('enterName')}
+                className="w-full p-4 text-center text-kid-lg font-bold rounded-2xl border-4 border-border focus:border-primary outline-none bg-background transition-all"
                 maxLength={15}
               />
             </div>
 
-            {/* Actions */}
-            <div className="space-y-3">
-              <Button
-                onClick={handleCreate}
-                disabled={!name.trim()}
-                className="w-full py-6 rounded-2xl bg-gradient-fun text-kid-base hover:opacity-90 btn-bounce shadow-kid-lg disabled:opacity-50"
-              >
-                <span className="mr-2 text-2xl">🚀</span>
-                Start Playing!
-              </Button>
+            <div className="flex gap-3">
               {profiles.length > 0 && (
                 <Button
                   onClick={() => setMode('select')}
-                  variant="ghost"
-                  className="text-muted-foreground hover:text-foreground"
+                  variant="outline"
+                  className="flex-1 py-6 rounded-2xl border-4 text-kid-base"
                 >
-                  ← Back to profiles
+                  {t('back')}
                 </Button>
               )}
               <Button
-                onClick={onContinueAsGuest}
-                variant="ghost"
-                className="w-full text-muted-foreground hover:text-foreground"
+                onClick={handleCreate}
+                disabled={!name.trim()}
+                className="flex-1 py-6 rounded-2xl text-kid-base bg-success hover:bg-success/90 btn-bounce"
               >
-                🎮 Play as Guest
+                {t('create')}
               </Button>
             </div>
           </div>

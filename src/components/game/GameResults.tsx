@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface PlayerStats {
   name: string;
@@ -31,12 +32,13 @@ const GameResults = ({
   onGoHome,
   isSinglePlayer,
 }: GameResultsProps) => {
-  const winner = player1Stats.score > player2Stats.score 
-    ? player1Stats 
-    : player2Stats.score > player1Stats.score 
-      ? player2Stats 
-      : null;
-  
+  const { t } = useLanguage();
+   const winner = player1Stats.score > player2Stats.score
+     ? player1Stats
+     : player2Stats.score > player1Stats.score
+       ? player2Stats
+       : null;
+
   const isTie = !isSinglePlayer && player1Stats.score === player2Stats.score;
   const isPlayer1Winner = winner?.name === player1Stats.name;
 
@@ -48,45 +50,45 @@ const GameResults = ({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 pt-20">
-      <div className="game-card max-w-3xl w-full text-center slide-up">
-        {/* Winner/Result announcement */}
-        <div className="mb-8">
-          {isSinglePlayer ? (
-            <>
-              <span className="text-7xl emoji-bounce inline-block">🌟</span>
+     <div className="min-h-screen flex items-center justify-center p-4 pt-20">
+       <div className="game-card max-w-3xl w-full text-center slide-up">
+         {/* Winner/Result announcement */}
+         <div className="mb-8">
+           {isSinglePlayer ? (
+             <>
+               <span className="text-7xl emoji-bounce inline-block">🌟</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
-                Great Job, {player1Stats.name}!
+                {t('greatJob')}, {player1Stats.name}!
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                You scored <span className="font-black text-player1">{player1Stats.score}</span> points!
+                {t('youScored')} <span className="font-black text-player1">{player1Stats.score}</span> {t('points')}
               </p>
-            </>
-          ) : isTie ? (
-            <>
-              <span className="text-7xl emoji-bounce inline-block">🤝</span>
+             </>
+           ) : isTie ? (
+             <>
+               <span className="text-7xl emoji-bounce inline-block">🤝</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
-                It's a Tie!
+                {t('itsATie')}
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                Both players are amazing thinkers!
+                {t('bothPlayersAmazing')}
               </p>
-            </>
-          ) : (
-            <>
-              <span className="text-7xl emoji-bounce inline-block">🏆</span>
+             </>
+           ) : (
+             <>
+               <span className="text-7xl emoji-bounce inline-block">🏆</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black mt-4">
                 <span className={isPlayer1Winner ? 'text-player1' : 'text-player2'}>
                   {winner?.name}
                 </span>
-                {' '}Wins!
+                {' '}{t('wins')}
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                Amazing thinking, champion! 🌟
+                {t('amazingThinkingChampion')}
               </p>
-            </>
-          )}
-        </div>
+             </>
+           )}
+         </div>
 
         {/* Score display */}
         {isSinglePlayer ? (
@@ -94,9 +96,9 @@ const GameResults = ({
             <div className="p-6 rounded-3xl border-4 border-player1/30 bg-player1/5 max-w-md mx-auto">
               <div className="text-4xl mb-3">🦁</div>
               <h3 className="text-kid-lg font-black text-player1">{player1Stats.name}</h3>
-              <p className="text-kid-2xl font-black text-foreground">{player1Stats.score} points</p>
+              <p className="text-kid-2xl font-black text-foreground">{player1Stats.score} {t('points')}</p>
               <p className="text-kid-sm text-muted-foreground">
-                {player1Stats.correctAnswers} correct answers
+                {player1Stats.correctAnswers} {t('correctAnswers')}
               </p>
               
               {/* Skill breakdown */}
@@ -128,10 +130,10 @@ const GameResults = ({
                   {player.name}
                 </h3>
                 <p className="text-kid-2xl font-black text-foreground">
-                  {player.score} points
+                  {player.score} {t('points')}
                 </p>
                 <p className="text-kid-sm text-muted-foreground">
-                  {player.correctAnswers} correct answers
+                  {player.correctAnswers} {t('correctAnswers')}
                 </p>
                 
                 {/* Skill breakdown */}
@@ -158,49 +160,50 @@ const GameResults = ({
               difficulty === 'medium' ? 'bg-warning/20 text-warning-foreground' : 
               'bg-primary/20 text-primary'}
           `}>
-            {difficulty === 'easy' ? '🌱 Beginner' : 
-             difficulty === 'medium' ? '⭐ Smart' : 
-             '🏆 Master'} Thinker Level
+            {difficulty === 'easy' ? '🌱 ' + t('beginner') :
+             difficulty === 'medium' ? '⭐ ' + t('smart') :
+             '🏆 ' + t('master')} {t('thinkerLevel')}
           </span>
         </div>
 
         {/* Encouragement */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-8">
           <p className="text-kid-lg font-bold text-foreground">
-            🌈 Great job, both of you!
+            🌈 {t('greatJobBoth')}
           </p>
           <p className="text-kid-base text-muted-foreground mt-2">
-            Every question helps you become a better thinker and friend.
-            Keep playing and learning together!
+            {t('encourageLine1')}
+            {" "}
+            {t('encourageLine2')}
           </p>
         </div>
 
         {/* Action buttons */}
         <div className="grid gap-4 md:grid-cols-3">
-          <Button
-            onClick={onPlayAgain}
-            className="py-6 text-kid-base rounded-2xl bg-gradient-fun hover:opacity-90"
-          >
-            🔄 Play Again
-          </Button>
-          <Button
-            onClick={onChangeDifficulty}
-            variant="outline"
-            className="py-6 text-kid-base rounded-2xl border-4"
-          >
-            🎯 Change Level
-          </Button>
-          <Button
-            onClick={onGoHome}
-            variant="outline"
-            className="py-6 text-kid-base rounded-2xl border-4"
-          >
-            🏠 Home
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-};
+           <Button
+             onClick={onPlayAgain}
+             className="py-6 text-kid-base rounded-2xl bg-gradient-fun hover:opacity-90"
+           >
+            🔄 {t('playAgain')}
+           </Button>
+           <Button
+             onClick={onChangeDifficulty}
+             variant="outline"
+             className="py-6 text-kid-base rounded-2xl border-4"
+           >
+            🎯 {t('changeLevel')}
+           </Button>
+           <Button
+             onClick={onGoHome}
+             variant="outline"
+             className="py-6 text-kid-base rounded-2xl border-4"
+           >
+            🏠 {t('home')}
+           </Button>
+         </div>
+       </div>
+     </div>
+   );
+ };
 
-export default GameResults;
+ export default GameResults;

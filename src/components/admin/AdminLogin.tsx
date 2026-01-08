@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface AdminLoginProps {
   onLogin: () => void;
@@ -12,6 +13,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const { t } = useLanguage();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +23,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
         (username === 'manoj' && password === 'manoj')) {
       onLogin();
     } else {
-      setError('Invalid username or password');
+      setError(t('invalidCredentials'));
     }
   };
 
@@ -30,16 +32,16 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
       <div className="game-card max-w-md w-full slide-up">
         <div className="text-center mb-8">
           <div className="text-5xl mb-4">🔐</div>
-          <h1 className="text-kid-xl font-bold text-foreground">Admin Portal</h1>
+          <h1 className="text-kid-xl font-bold text-foreground">{t('adminPortal')}</h1>
           <p className="text-kid-base text-muted-foreground mt-2">
-            Enter your credentials to access the admin panel
+            {t('enterCredentials')}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="username" className="text-kid-base font-bold">
-              Username
+              {t('usernameLabel')}
             </Label>
             <Input
               id="username"
@@ -47,13 +49,13 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="h-14 text-kid-base rounded-2xl"
-              placeholder="Enter username"
+              placeholder={t('usernameLabel')}
             />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password" className="text-kid-base font-bold">
-              Password
+              {t('passwordLabel')}
             </Label>
             <Input
               id="password"
@@ -61,7 +63,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="h-14 text-kid-base rounded-2xl"
-              placeholder="Enter password"
+              placeholder={t('passwordLabel')}
             />
           </div>
 
@@ -78,13 +80,13 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
               onClick={onBack}
               className="flex-1 h-14 text-kid-base rounded-2xl"
             >
-              ← Back
+              ← {t('back')}
             </Button>
             <Button
               type="submit"
               className="flex-1 h-14 text-kid-base rounded-2xl bg-primary hover:bg-primary/90"
             >
-              Login 🚀
+              {t('login')} 🚀
             </Button>
           </div>
         </form>

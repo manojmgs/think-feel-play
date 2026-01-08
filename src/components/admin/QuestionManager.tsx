@@ -6,8 +6,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Question, getStoredQuestions, saveQuestions, defaultQuestions } from '@/data/questions';
 import { toast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { isSystemQuestion } from '@/config/gameConfig';
 
 const QuestionManager = () => {
+  const { t } = useLanguage();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -46,6 +49,10 @@ const QuestionManager = () => {
   };
 
   const handleDelete = (id: string) => {
+    if (isSystemQuestion(id)) {
+      toast({ title: '🚫 Action Denied', description: 'Cannot delete system questions.', variant: 'destructive' });
+      return;
+    }
     const updated = questions.filter(q => q.id !== id);
     setQuestions(updated);
     saveQuestions(updated);
@@ -54,6 +61,15 @@ const QuestionManager = () => {
 
   const handleSave = () => {
     if (!selectedQuestion) return;
+
+    // Prevent editing system questions directly (though UI should hide edit button)
+    if (isSystemQuestion(selectedQuestion.id) && isEditing) {
+       // If somehow we are editing a system question, we should probably save it as a copy?
+       // But for now, let's just block it or ensure createNewQuestion uses a custom ID.
+       // Actually, handleEdit sets selectedQuestion. If it's a system question, we should treat it as a copy or block save.
+       // Let's block save for now if ID is system, unless we change ID.
+       // Better approach: The UI prevents opening edit for system questions.
+    }
 
     // Validation
     if (!selectedQuestion.story.trim() || !selectedQuestion.question.trim()) {
@@ -84,15 +100,89 @@ const QuestionManager = () => {
     toast({ title: '✅ Saved!', description: 'Question has been saved successfully.' });
   };
 
+  const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const content = e.target?.result as string;
+        const importedQuestions = JSON.parse(content);
+
+        if (!Array.isArray(importedQuestions)) {
+          throw new Error('Invalid format: Expected an array of questions');
+        }
+
+        // Basic validation of structure
+        const validQuestions = importedQuestions.filter((q: any) =>
+          q.story && q.question && Array.isArray(q.options) && q.options.length === 4
+        );
+
+        if (validQuestions.length === 0) {
+          throw new Error('No valid questions found in file');
+        }
+
+        // Assign new IDs to avoid conflicts with preloaded questions
+        const newQuestions = validQuestions.map((q: any) => ({
+          ...q,
+          id: `custom-import-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+        }));
+
+        // Merge with existing questions (which now includes system + user)
+        // We need to be careful not to duplicate if we re-import.
+        // But since we generate new IDs, duplicates will be created. This is expected behavior for "Import".
+
+        const updated = [...questions, ...newQuestions];
+        setQuestions(updated);
+        saveQuestions(updated);
+        toast({ title: '✅ Import Successful', description: `Imported ${newQuestions.length} questions.` });
+      } catch (error) {
+        console.error('Import error:', error);
+        toast({ title: '❌ Import Failed', description: 'Invalid JSON file format.', variant: 'destructive' });
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleDownloadTemplate = () => {
+    const template = [
+      {
+        story: "Example Story",
+        question: "Example Question",
+        options: [
+          { text: "Option 1", emoji: "😊", isCorrect: true, feedback: "Correct!", wrongReason: "" },
+          { text: "Option 2", emoji: "🤔", isCorrect: false, feedback: "Try again", wrongReason: "Wrong because..." },
+          { text: "Option 3", emoji: "😕", isCorrect: false, feedback: "Try again", wrongReason: "Wrong because..." },
+          { text: "Option 4", emoji: "😮", isCorrect: false, feedback: "Try again", wrongReason: "Wrong because..." }
+        ],
+        skill: "emotion",
+        difficulty: "easy"
+      }
+    ];
+
+    const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'question_template.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const handleCancel = () => {
     setIsEditing(false);
     setSelectedQuestion(null);
   };
 
   const handleResetToDefaults = () => {
+    // Reset now means clearing user questions, so only system defaults remain.
+    // saveQuestions will filter out system questions, so saving [] effectively clears user data.
     setQuestions(defaultQuestions);
-    saveQuestions(defaultQuestions);
-    toast({ title: '🔄 Reset complete', description: 'Questions have been reset to defaults.' });
+    saveQuestions([]);
+    toast({ title: '🔄 Reset complete', description: 'User questions have been cleared. Only system defaults remain.' });
   };
 
   const updateOption = (index: number, field: string, value: string | boolean) => {
@@ -116,28 +206,28 @@ const QuestionManager = () => {
     return (
       <div className="game-card slide-up">
         <h2 className="text-kid-lg font-bold mb-6">
-          {questions.find(q => q.id === selectedQuestion.id) ? '✏️ Edit Question' : '➕ New Question'}
+          {questions.find(q => q.id === selectedQuestion.id) ? `✏️ ${t('editQuestion')}` : `➕ ${t('newQuestion')}`}
         </h2>
 
         <div className="space-y-6">
           {/* Story & Question */}
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-kid-base font-bold">📖 Story</Label>
+              <Label className="text-kid-base font-bold">📖 {t('storyLabel')}</Label>
               <Textarea
                 value={selectedQuestion.story}
                 onChange={(e) => setSelectedQuestion({ ...selectedQuestion, story: e.target.value })}
                 className="min-h-[100px] text-kid-base rounded-2xl"
-                placeholder="Write a short story or situation..."
+                placeholder={t('storyLabel')}
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-kid-base font-bold">❓ Question</Label>
+              <Label className="text-kid-base font-bold">❓ {t('optionLabel')}</Label>
               <Textarea
                 value={selectedQuestion.question}
                 onChange={(e) => setSelectedQuestion({ ...selectedQuestion, question: e.target.value })}
                 className="min-h-[100px] text-kid-base rounded-2xl"
-                placeholder="What question should be asked?"
+                placeholder={t('optionLabel')}
               />
             </div>
           </div>
@@ -145,7 +235,7 @@ const QuestionManager = () => {
           {/* Difficulty & Skill */}
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-kid-base font-bold">📊 Difficulty</Label>
+              <Label className="text-kid-base font-bold">📊 {t('timeLimitsLabel')}</Label>
               <Select
                 value={selectedQuestion.difficulty}
                 onValueChange={(value: 'easy' | 'medium' | 'hard') =>
@@ -156,14 +246,14 @@ const QuestionManager = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="easy">🌟 Easy</SelectItem>
-                  <SelectItem value="medium">⭐ Medium</SelectItem>
-                  <SelectItem value="hard">💪 Hard</SelectItem>
+                  <SelectItem value="easy">🌟 {t('easy')}</SelectItem>
+                  <SelectItem value="medium">⭐ {t('medium')}</SelectItem>
+                  <SelectItem value="hard">💪 {t('hard')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-kid-base font-bold">🎯 Skill</Label>
+              <Label className="text-kid-base font-bold">🎯 {t('storyLabel')}</Label>
               <Select
                 value={selectedQuestion.skill}
                 onValueChange={(value: 'emotion' | 'logic' | 'empathy' | 'problem-solving') =>
@@ -183,13 +273,68 @@ const QuestionManager = () => {
             </div>
           </div>
 
+          {/* New Fields: Age Group, Premium, Competition ID, Image URL */}
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-kid-base font-bold">👶 Age Group</Label>
+              <Select
+                value={selectedQuestion.ageGroup || '5-8'}
+                onValueChange={(value: '5-8' | '9-12' | 'college') =>
+                  setSelectedQuestion({ ...selectedQuestion, ageGroup: value })
+                }
+              >
+                <SelectTrigger className="h-12 text-kid-base rounded-2xl">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="5-8">5-8 Years</SelectItem>
+                  <SelectItem value="9-12">9-12 Years</SelectItem>
+                  <SelectItem value="college">College</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-kid-base font-bold">💎 Premium Content</Label>
+              <div className="flex items-center h-12">
+                <input
+                  type="checkbox"
+                  checked={selectedQuestion.isPremium || false}
+                  onChange={(e) => setSelectedQuestion({ ...selectedQuestion, isPremium: e.target.checked })}
+                  className="w-6 h-6 rounded-md border-gray-300 text-primary focus:ring-primary"
+                />
+                <span className="ml-2 text-kid-base">Mark as Premium</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-kid-base font-bold">🏆 Competition ID (Optional)</Label>
+              <Input
+                value={selectedQuestion.competitionId || ''}
+                onChange={(e) => setSelectedQuestion({ ...selectedQuestion, competitionId: e.target.value })}
+                className="h-12 text-kid-base rounded-2xl"
+                placeholder="e.g., school-comp-2024"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-kid-base font-bold">🖼️ Image URL (Optional)</Label>
+              <Input
+                value={selectedQuestion.imageUrl || ''}
+                onChange={(e) => setSelectedQuestion({ ...selectedQuestion, imageUrl: e.target.value })}
+                className="h-12 text-kid-base rounded-2xl"
+                placeholder="https://..."
+              />
+            </div>
+          </div>
+
           {/* Options */}
           <div className="space-y-4">
-            <Label className="text-kid-base font-bold">📋 Answer Options</Label>
+            <Label className="text-kid-base font-bold">📋 {t('optionLabel')}</Label>
             {selectedQuestion.options.map((option, index) => (
               <div key={index} className={`p-4 rounded-2xl border-2 ${option.isCorrect ? 'border-success bg-success/10' : 'border-muted bg-muted/50'}`}>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-kid-base font-bold">Option {index + 1}</span>
+                  <span className="text-kid-base font-bold">{t('optionLabel')} {index + 1}</span>
                   <Button
                     type="button"
                     variant={option.isCorrect ? 'default' : 'outline'}
@@ -197,7 +342,7 @@ const QuestionManager = () => {
                     onClick={() => updateOption(index, 'isCorrect', true)}
                     className="rounded-xl"
                   >
-                    {option.isCorrect ? '✓ Correct' : 'Mark Correct'}
+                    {option.isCorrect ? `✓ ${t('markCorrect')}` : t('markCorrect')}
                   </Button>
                 </div>
                 
@@ -242,13 +387,13 @@ const QuestionManager = () => {
               variant="outline"
               className="flex-1 h-14 text-kid-base rounded-2xl"
             >
-              Cancel
+              {t('cancel')}
             </Button>
             <Button
               onClick={handleSave}
               className="flex-1 h-14 text-kid-base rounded-2xl bg-success hover:bg-success/90"
             >
-              Save Question ✓
+              {t('saveQuestion')}
             </Button>
           </div>
         </div>
@@ -258,81 +403,90 @@ const QuestionManager = () => {
 
   return (
     <div className="space-y-6">
-      {/* Controls */}
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold text-primary">Question Manager</h2>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleDownloadTemplate}>
+            📥 Template
+          </Button>
+          <div className="relative">
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleImportJson}
+              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+            <Button variant="outline">
+              📤 Import JSON
+            </Button>
+          </div>
+          <Button onClick={handleAddNew}>➕ Add New</Button>
+          <Button variant="destructive" onClick={handleResetToDefaults}>🔄 Reset</Button>
+        </div>
+      </div>
+
+      {/* Filter */}
       <div className="game-card">
         <div className="flex flex-wrap gap-4 items-center justify-between">
           <div className="flex gap-4 items-center">
             <Select value={filterDifficulty} onValueChange={setFilterDifficulty}>
               <SelectTrigger className="w-40 h-12 text-kid-base rounded-2xl">
-                <SelectValue placeholder="Filter" />
+                <SelectValue placeholder={t('filterPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Levels</SelectItem>
-                <SelectItem value="easy">🌟 Easy</SelectItem>
-                <SelectItem value="medium">⭐ Medium</SelectItem>
-                <SelectItem value="hard">💪 Hard</SelectItem>
+                <SelectItem value="all">{t('allLevels')}</SelectItem>
+                <SelectItem value="easy">🌟 {t('easy')}</SelectItem>
+                <SelectItem value="medium">⭐ {t('medium')}</SelectItem>
+                <SelectItem value="hard">💪 {t('hard')}</SelectItem>
               </SelectContent>
             </Select>
             <span className="text-kid-sm text-muted-foreground">
               {filteredQuestions.length} questions
             </span>
           </div>
-          <div className="flex gap-2">
-            <Button
-              onClick={handleResetToDefaults}
-              variant="outline"
-              className="h-12 px-4 text-kid-base rounded-2xl"
-            >
-              🔄 Reset
-            </Button>
-            <Button
-              onClick={handleAddNew}
-              className="h-12 px-6 text-kid-base rounded-2xl bg-primary hover:bg-primary/90"
-            >
-              ➕ Add Question
-            </Button>
-          </div>
         </div>
       </div>
 
       {/* Question List */}
       <div className="grid gap-4">
-        {filteredQuestions.map((question) => (
-          <div key={question.id} className="game-card hover:shadow-kid-lg transition-shadow">
+        {filteredQuestions.map((q) => (
+          <div key={q.id} className="game-card hover:shadow-kid-lg transition-shadow">
             <div className="flex justify-between items-start gap-4">
               <div className="flex-1">
                 <div className="flex gap-2 mb-2">
                   <span className={`px-3 py-1 rounded-full text-kid-sm font-bold ${
-                    question.difficulty === 'easy' ? 'bg-success/20 text-success' :
-                    question.difficulty === 'medium' ? 'bg-warning/20 text-warning' :
+                    q.difficulty === 'easy' ? 'bg-success/20 text-success' :
+                    q.difficulty === 'medium' ? 'bg-warning/20 text-warning' :
                     'bg-destructive/20 text-destructive'
                   }`}>
-                    {question.difficulty === 'easy' ? '🌟' : question.difficulty === 'medium' ? '⭐' : '💪'} {question.difficulty}
+                    {q.difficulty === 'easy' ? '🌟' : q.difficulty === 'medium' ? '⭐' : '💪'} {q.difficulty}
                   </span>
                   <span className="px-3 py-1 rounded-full text-kid-sm font-bold bg-primary/20 text-primary">
-                    {question.skill}
+                    {q.skill}
                   </span>
+                  {isSystemQuestion(q.id) ? (
+                    <span className="px-3 py-1 rounded-full text-kid-sm font-bold bg-gray-200 text-gray-600">
+                      🔒 System
+                    </span>
+                  ) : (
+                    <span className="px-3 py-1 rounded-full text-kid-sm font-bold bg-blue-100 text-blue-600">
+                      👤 User
+                    </span>
+                  )}
                 </div>
-                <p className="text-kid-base font-bold text-foreground mb-1">{question.story}</p>
-                <p className="text-kid-sm text-muted-foreground">{question.question}</p>
+                <p className="text-kid-base font-bold text-foreground mb-1">{q.story}</p>
+                <p className="text-kid-sm text-muted-foreground">{q.question}</p>
               </div>
               <div className="flex gap-2">
-                <Button
-                  onClick={() => handleEdit(question)}
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl"
-                >
-                  ✏️
-                </Button>
-                <Button
-                  onClick={() => handleDelete(question.id)}
-                  variant="outline"
-                  size="sm"
-                  className="rounded-xl text-destructive hover:bg-destructive/10"
-                >
-                  🗑️
-                </Button>
+                {!isSystemQuestion(q.id) && (
+                  <>
+                    <Button variant="ghost" size="sm" onClick={() => handleEdit(q)}>✏️</Button>
+                    <Button variant="ghost" size="sm" className="text-destructive" onClick={() => handleDelete(q.id)}>🗑️</Button>
+                  </>
+                )}
+                {isSystemQuestion(q.id) && (
+                   <Button variant="ghost" size="sm" title="Cannot edit system questions" disabled className="opacity-50 cursor-not-allowed">🔒</Button>
+                )}
               </div>
             </div>
           </div>

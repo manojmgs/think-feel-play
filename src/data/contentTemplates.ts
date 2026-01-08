@@ -8,7 +8,7 @@
 // ============================================
 // GAME MODES - Add new modes here
 // ============================================
-export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego';
+export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives';
 
 export interface GameMode {
   id: GameModeId;
@@ -47,6 +47,15 @@ export const gameModes: GameMode[] = [
     emoji: '🧱',
     description: 'Build amazing creations with LEGO blocks!',
     color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
+    available: true,
+  },
+  {
+    id: 'logic-detectives',
+    title: 'Logic Detectives',
+    subtitle: 'Solve Mysteries',
+    emoji: '🕵️‍♂️🔍',
+    description: 'Solve puzzles and find clues!',
+    color: 'bg-gradient-to-br from-purple-500 to-indigo-600',
     available: true,
   },
 ];
@@ -291,29 +300,42 @@ export const spanishThemes: SpanishTheme[] = [
 
   // ==================== EXPERT (9x9 with time challenge) ====================
   {
-    id: 'mixed-challenge',
-    name: 'Mixed Challenge',
-    emoji: '🎯',
+    id: 'emotions',
+    name: 'Emotions & Feelings',
+    emoji: '🎭',
     difficulty: 'expert',
     words: [
       { spanish: 'feliz', english: 'happy', emoji: '😊', pronunciation: 'feh-LEES' },
       { spanish: 'triste', english: 'sad', emoji: '😢', pronunciation: 'TREES-teh' },
-      { spanish: 'grande', english: 'big', emoji: '🐘', pronunciation: 'GRAN-deh' },
-      { spanish: 'pequeño', english: 'small', emoji: '🐜', pronunciation: 'peh-KEH-nyo' },
-      { spanish: 'rápido', english: 'fast', emoji: '⚡', pronunciation: 'RA-pee-do' },
-      { spanish: 'lento', english: 'slow', emoji: '🐢', pronunciation: 'LEN-to' },
-      { spanish: 'caliente', english: 'hot', emoji: '🔥', pronunciation: 'ka-lee-EN-teh' },
-      { spanish: 'frío', english: 'cold', emoji: '❄️', pronunciation: 'FREE-o' },
-      { spanish: 'nuevo', english: 'new', emoji: '✨', pronunciation: 'NWEH-vo' },
+      { spanish: 'enojado', english: 'angry', emoji: '😠', pronunciation: 'eh-no-HA-do' },
+      { spanish: 'miedo', english: 'fear', emoji: '😨', pronunciation: 'MYEH-do' },
+      { spanish: 'sorpresa', english: 'surprise', emoji: '😲', pronunciation: 'sor-PREH-sa' },
+      { spanish: 'amor', english: 'love', emoji: '❤️', pronunciation: 'ah-MOR' },
+      { spanish: 'calma', english: 'calm', emoji: '😌', pronunciation: 'KAL-ma' },
+      { spanish: 'orgullo', english: 'pride', emoji: '🦁', pronunciation: 'or-GOO-yo' },
+      { spanish: 'vergüenza', english: 'shame', emoji: '😳', pronunciation: 'vehr-GWEN-sa' },
+    ],
+  },
+  {
+    id: 'nature',
+    name: 'Nature & Weather',
+    emoji: '🌿',
+    difficulty: 'expert',
+    words: [
+      { spanish: 'sol', english: 'sun', emoji: '☀️', pronunciation: 'SOL' },
+      { spanish: 'luna', english: 'moon', emoji: '🌙', pronunciation: 'LOO-na' },
+      { spanish: 'lluvia', english: 'rain', emoji: '🌧️', pronunciation: 'YOO-vya' },
+      { spanish: 'nieve', english: 'snow', emoji: '❄️', pronunciation: 'NYEH-veh' },
+      { spanish: 'viento', english: 'wind', emoji: '💨', pronunciation: 'VYEN-to' },
+      { spanish: 'árbol', english: 'tree', emoji: '🌳', pronunciation: 'AR-bol' },
+      { spanish: 'flor', english: 'flower', emoji: '🌸', pronunciation: 'FLOR' },
+      { spanish: 'mar', english: 'sea', emoji: '🌊', pronunciation: 'MAR' },
+      { spanish: 'montaña', english: 'mountain', emoji: '🏔️', pronunciation: 'mon-TA-nya' },
     ],
   },
 ];
 
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
-
-// Get themes by difficulty
+// Helper to get themes by difficulty
 export const getThemesByDifficulty = (difficulty: DifficultyLevel): SpanishTheme[] => {
   return spanishThemes.filter(theme => theme.difficulty === difficulty);
 };
@@ -335,16 +357,18 @@ export const getWordsForGrid = (difficulty: DifficultyLevel): SpanishWord[] => {
 
 // Store custom themes in localStorage
 export const getStoredThemes = (): SpanishTheme[] => {
-  const stored = localStorage.getItem('spanish_sudoku_themes');
+  const stored = storageService.getItem<SpanishTheme[]>('spanish_sudoku_themes');
   if (stored) {
-    return [...spanishThemes, ...JSON.parse(stored)];
+    return [...spanishThemes, ...stored];
   }
   return spanishThemes;
 };
 
 export const saveCustomTheme = (theme: SpanishTheme) => {
-  const stored = localStorage.getItem('spanish_sudoku_themes');
-  const customThemes: SpanishTheme[] = stored ? JSON.parse(stored) : [];
+  const stored = storageService.getItem<SpanishTheme[]>('spanish_sudoku_themes');
+  const customThemes: SpanishTheme[] = stored ? stored : [];
   customThemes.push(theme);
-  localStorage.setItem('spanish_sudoku_themes', JSON.stringify(customThemes));
+  storageService.setItem('spanish_sudoku_themes', customThemes);
 };
+
+import { storageService } from '@/services/storage/storageService';

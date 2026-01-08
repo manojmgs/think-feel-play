@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import FloatingElements from './FloatingElements';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/hooks/use-toast';
 
 interface WelcomeScreenProps {
   onStartGame: (player1Name: string, player2Name: string | null, isSinglePlayer: boolean) => void;
@@ -21,9 +24,16 @@ const WelcomeScreen = ({
   onShowSkills,
   onSwitchProfile,
 }: WelcomeScreenProps) => {
+  const { t } = useLanguage();
+  const { user, loginWithEmailOrPhone, logout } = useAuth();
   const [player1Input, setPlayer1Input] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
   const [playerMode, setPlayerMode] = useState<'select' | '1p' | '2p' | null>(null);
+  const [emailInput, setEmailInput] = useState(''); // This now stores email OR phone
+  const [showEmailInput, setShowEmailInput] = useState(!user || user.role === 'anonymous');
+
+  // If user has contact info, they are "logged in" for our purposes
+  const isLoggedIn = user && user.emailOrPhone;
 
   const handleStart = () => {
     const p1 = player1Input.trim() || playerName;
@@ -34,6 +44,26 @@ const WelcomeScreen = ({
       onStartGame(p1, p2, false);
     }
   };
+
+  const handleLogin = async () => {
+    if (!emailInput) {
+        toast({ title: "Input Required", description: "Please enter a valid email or phone number", variant: 'destructive'});
+        return;
+    }
+    try {
+        await loginWithEmailOrPhone(emailInput);
+        toast({title: "Success", description: "Logged in successfully!"});
+        setShowEmailInput(false);
+    } catch (e: any) {
+        toast({title: "Login Failed", description: e.message || "Could not log in with that input", variant: 'destructive'});
+    }
+  }
+
+  const handleLogout = () => {
+    logout();
+    toast({ title: "Logged Out", description: "See you next time!" });
+    // The ThinkFeelGame component will automatically detect the state change and show ContactWall
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-3 sm:p-4 relative overflow-hidden">
@@ -51,26 +81,31 @@ const WelcomeScreen = ({
         </div>
         
         <h1 className="text-kid-2xl sm:text-kid-3xl md:text-kid-4xl font-black text-gradient-fun mb-2 sm:mb-3">
-          Think & Feel
+          {t('thinkAndFeel')}
         </h1>
         <h2 className="text-kid-lg sm:text-kid-xl md:text-kid-2xl font-bold text-foreground mb-4 sm:mb-6">
-          Challenge! 🌟
+          {t('challenge') || 'Challenge! 🌟'}
         </h2>
 
         {/* Player badge if logged in */}
         {playerAvatar && (
-          <div className="mb-4 flex items-center justify-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-gradient-fun flex items-center justify-center shadow-kid pulse-glow">
-              <span className="text-2xl">{playerAvatar}</span>
+          <div className="mb-4 flex flex-col items-center justify-center gap-2">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-full bg-gradient-fun flex items-center justify-center shadow-kid pulse-glow">
+                <span className="text-2xl">{playerAvatar}</span>
+              </div>
+              <span className="font-bold text-kid-base">{playerName}</span>
             </div>
-            <span className="font-bold text-kid-base">{playerName}</span>
+
             {onSwitchProfile && (
-              <button
-                onClick={onSwitchProfile}
-                className="text-sm text-primary hover:underline ml-1"
-              >
-                Switch
-              </button>
+              <div className="flex gap-2 text-sm">
+                <button
+                  onClick={onSwitchProfile}
+                  className="text-primary hover:underline"
+                >
+                  Switch Profile
+                </button>
+              </div>
             )}
           </div>
         )}
@@ -79,6 +114,44 @@ const WelcomeScreen = ({
           A fun game for smart thinkers! Answer questions about feelings and thinking to win points!
         </p>
 
+        {/* --- User Status / Logout Section --- */}
+        {isLoggedIn ? (
+          <div className="mb-6 slide-up bg-muted/30 p-3 rounded-2xl border-2 border-primary/10 inline-block animate-in fade-in" style={{ animationDelay: '0.4s' }}>
+             <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-1">
+               Logged in as
+             </div>
+             <div className="font-bold text-primary mb-2">
+               {user.emailOrPhone}
+             </div>
+             <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                className="h-8 text-xs border-destructive/50 text-destructive hover:bg-destructive/10"
+             >
+                Log Out
+             </Button>
+          </div>
+        ) : showEmailInput ? (
+          <div className="mb-6 slide-up" style={{ animationDelay: '0.4s' }}>
+             {/* Fallback for manual login if somehow ContactWall was bypassed or specifically requested */}
+            <div className="flex gap-2 max-w-sm mx-auto">
+              <input
+                type="text"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder={t('emailPlaceholder') || "Enter Email or Phone"}
+                className="flex-1 px-4 py-2 rounded-xl text-kid-base border-2 border-primary/20 bg-background"
+                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+              />
+              <Button onClick={handleLogin} variant="secondary">
+                {t('login') || "Login"}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Start Game Buttons */}
         {!playerMode ? (
           <div className="space-y-4">
             <div className={`grid gap-3 sm:gap-4 ${multiplayerEnabled ? 'grid-cols-2' : ''}`}>
@@ -88,7 +161,7 @@ const WelcomeScreen = ({
                 style={{ animationDelay: '0.1s' }}
               >
                 <span className="text-3xl sm:text-4xl">🦁</span>
-                <span className="text-kid-sm sm:text-kid-lg">1 Player</span>
+                <span className="text-kid-sm sm:text-kid-lg">{t('onePlayer') || '1 Player'}</span>
               </Button>
               {multiplayerEnabled && (
                 <Button
@@ -97,7 +170,7 @@ const WelcomeScreen = ({
                   style={{ animationDelay: '0.2s' }}
                 >
                   <span className="text-3xl sm:text-4xl">🦁🦊</span>
-                  <span className="text-kid-sm sm:text-kid-lg">2 Players</span>
+                  <span className="text-kid-sm sm:text-kid-lg">{t('twoPlayers') || '2 Players'}</span>
                 </Button>
               )}
             </div>
@@ -110,7 +183,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  🏆 Leaderboard
+                  🏆 {t('leaderboard')}
                 </Button>
               )}
               {onShowSkills && (
@@ -119,7 +192,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  📊 My Skills
+                  📊 {t('skillAnalysis')}
                 </Button>
               )}
             </div>
@@ -128,11 +201,11 @@ const WelcomeScreen = ({
           <div className="fade-in space-y-4 sm:space-y-6">
             <div className="space-y-2 max-w-sm mx-auto">
               <label className="player-badge player1 text-kid-sm">
-                <span>🦁</span> Your Name
+                <span>🦁</span> {t('yourName') || 'Your Name'}
               </label>
               <input
                 type="text"
-                placeholder={playerName || "Enter name..."}
+                placeholder={playerName || t('enterName')}
                 value={player1Input}
                 onChange={(e) => setPlayer1Input(e.target.value)}
                 className="w-full px-4 sm:px-6 py-3 sm:py-4 text-kid-sm sm:text-kid-base rounded-xl sm:rounded-2xl border-4 border-player1/30 focus:border-player1 focus:ring-4 focus:ring-player1/20 outline-none transition-all bg-background"
@@ -145,15 +218,15 @@ const WelcomeScreen = ({
               className="w-full text-kid-base sm:text-kid-lg py-6 sm:py-8 rounded-2xl sm:rounded-3xl bg-gradient-fun hover:opacity-90 transition-all btn-bounce shadow-kid-lg"
             >
               <span className="mr-3 text-2xl">🚀</span>
-              Let's Play!
+              {t('letsGo')}
             </Button>
-            
+
             <Button
               onClick={() => setPlayerMode(null)}
               variant="ghost"
               className="text-muted-foreground hover:text-foreground"
             >
-              ← Back
+              ← {t('back')}
             </Button>
           </div>
         ) : (
@@ -161,11 +234,11 @@ const WelcomeScreen = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="player-badge player1 text-kid-sm">
-                  <span>🦁</span> Player 1
+                  <span>🦁</span> {t('player1') || 'Player 1'}
                 </label>
                 <input
                   type="text"
-                  placeholder={playerName || "Enter name..."}
+                  placeholder={playerName || t('enterName')}
                   value={player1Input}
                   onChange={(e) => setPlayer1Input(e.target.value)}
                   className="w-full px-4 sm:px-6 py-3 sm:py-4 text-kid-sm sm:text-kid-base rounded-xl sm:rounded-2xl border-4 border-player1/30 focus:border-player1 focus:ring-4 focus:ring-player1/20 outline-none transition-all bg-background"
@@ -175,7 +248,7 @@ const WelcomeScreen = ({
               
               <div className="space-y-2">
                 <label className="player-badge player2 text-kid-sm">
-                  <span>🦊</span> Player 2
+                  <span>🦊</span> {t('player2') || 'Player 2'}
                 </label>
                 <input
                   type="text"
@@ -193,7 +266,7 @@ const WelcomeScreen = ({
               className="w-full text-kid-base sm:text-kid-lg py-6 sm:py-8 rounded-2xl sm:rounded-3xl bg-gradient-fun hover:opacity-90 transition-all btn-bounce shadow-kid-lg"
             >
               <span className="mr-3 text-2xl">🚀</span>
-              Let's Play!
+              {t('letsGo')}
             </Button>
             
             <Button
@@ -201,7 +274,7 @@ const WelcomeScreen = ({
               variant="ghost"
               className="text-muted-foreground hover:text-foreground"
             >
-              ← Back
+              ← {t('back')}
             </Button>
           </div>
         )}
@@ -209,9 +282,9 @@ const WelcomeScreen = ({
         {/* Game features */}
         <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-2 sm:gap-4 text-center">
           {[
-            { icon: '🎯', text: 'Quick Thinking', delay: 0.3 },
-            { icon: '💝', text: 'Feel & Care', delay: 0.4 },
-            { icon: '🏆', text: 'Win Points', delay: 0.5 },
+            { icon: '🎯', text: t('quickThinking') || 'Quick Thinking', delay: 0.3 },
+            { icon: '💝', text: t('feelAndCare') || 'Feel & Care', delay: 0.4 },
+            { icon: '🏆', text: t('winPoints') || 'Win Points', delay: 0.5 },
           ].map((feature) => (
             <div 
               key={feature.text}

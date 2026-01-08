@@ -48,24 +48,16 @@
     --input: 30 30% 88%;
     --ring: 15 90% 60%;
 
+    /* Game Mode Gradients */
+    --gradient-fun: linear-gradient(135deg, hsl(320, 90%, 70%), hsl(15, 90%, 60%));
+    --gradient-calm: linear-gradient(135deg, hsl(190, 80%, 60%), hsl(140, 70%, 50%));
+    /* --gradient-hero: radial-gradient(circle at top left, hsl(200, 30%, 96%), hsl(40, 30%, 98%)); */
+    --gradient-hero: linear-gradient(to bottom right, #fdfbf7, #fff0f5);
+
     --radius: 1.25rem;
 
-    /* Player colors */
-    --player1: 340 80% 60%;
-    --player1-foreground: 0 0% 100%;
-    --player2: 200 85% 55%;
-    --player2-foreground: 0 0% 100%;
-
-    /* Game specific */
-    --timer-bar: 140 70% 50%;
-    --timer-warning: 45 100% 55%;
-    --timer-danger: 0 75% 60%;
-
-    /* Gradients */
-    --gradient-fun: linear-gradient(135deg, hsl(15 90% 60%), hsl(340 80% 60%));
-    --gradient-calm: linear-gradient(135deg, hsl(200 85% 70%), hsl(170 70% 50%));
-    --gradient-success: linear-gradient(135deg, hsl(140 70% 45%), hsl(170 70% 50%));
-    --gradient-hero: linear-gradient(180deg, hsl(40 100% 97%) 0%, hsl(30 60% 94%) 100%);
+    /* Mobile Safety */
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
   }
 
   .dark {
@@ -198,8 +190,12 @@
   }
 
   .stagger-item {
-    opacity: 0;
+    /* Keep elements visible by default and animate from invisible to visible when mounted.
+       Some browsers or interactions could cause elements to be left at opacity:0, making buttons 'disappear' on hover.
+       Use will-change to hint at upcoming transforms and opacity changes. */
+    opacity: 1;
     animation: stagger-in 0.5s ease-out forwards;
+    will-change: transform, opacity;
   }
 
   .rainbow-border {

@@ -119,8 +119,8 @@ export const legoGames: LegoGame[] = [
         description: 'Build the shell foundation and grotto',
         descriptionEs: 'Construye la base de conchas y la gruta',
         emoji: '🐚',
-        hint: '🧜‍♀️ ¡Hola! Let\'s build my palace!',
-        hintEs: '🧜‍♀️ ¡Hola! ¡Construyamos mi palacio!',
+        hint: '🧜‍♀️ Drag the glowing shell to the glowing box!',
+        hintEs: '🧜‍♀️ ¡Arrastra la concha brillante a la caja brillante!',
         autoSnapEnabled: true,
         showHighlights: true,
         specialEffect: 'bubbles',
@@ -493,6 +493,8 @@ export const legoGames: LegoGame[] = [
   },
 ];
 
+import { storageService } from '@/services/storage/storageService';
+
 // ============================================
 // HELPER FUNCTIONS
 // ============================================
@@ -567,7 +569,7 @@ export const getNextOrderedBlock = (
 // ============================================
 const STORAGE_KEY = 'lego-game-progress';
 
-export interface GameProgress {
+export interface LegoProgress {
   gameId: string;
   currentLevel: number;
   completedLevels: number[];
@@ -576,41 +578,37 @@ export interface GameProgress {
   lastPlayed: string;
 }
 
-export const saveGameProgress = (progress: GameProgress): void => {
+// Alias for backward compatibility if needed, but prefer LegoProgress
+export type GameProgress = LegoProgress;
+
+export const getLegoProgress = (): LegoProgress[] => {
+  const data = storageService.getItem<LegoProgress[]>(STORAGE_KEY);
+  return data || [];
+};
+
+export const loadGameProgress = (gameId: string): LegoProgress | null => {
+  const allProgress = getLegoProgress();
+  return allProgress.find(p => p.gameId === gameId) || null;
+};
+
+export const saveLegoProgress = (progress: LegoProgress) => {
   try {
-    const allProgress = loadAllProgress();
-    allProgress[progress.gameId] = progress;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
+    const allProgress = getLegoProgress();
+    const index = allProgress.findIndex(p => p.gameId === progress.gameId);
+
+    if (index >= 0) {
+      allProgress[index] = progress;
+    } else {
+      allProgress.push(progress);
+    }
+
+    storageService.setItem(STORAGE_KEY, allProgress);
   } catch (e) {
-    console.warn('Failed to save game progress:', e);
+    console.error('Error saving LEGO progress:', e);
   }
 };
 
-export const loadGameProgress = (gameId: string): GameProgress | null => {
-  try {
-    const allProgress = loadAllProgress();
-    return allProgress[gameId] || null;
-  } catch (e) {
-    console.warn('Failed to load game progress:', e);
-    return null;
-  }
+export const saveGameProgress = (progress: LegoProgress) => {
+  saveLegoProgress(progress);
 };
 
-const loadAllProgress = (): Record<string, GameProgress> => {
-  try {
-    const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : {};
-  } catch {
-    return {};
-  }
-};
-
-export const clearGameProgress = (gameId: string): void => {
-  try {
-    const allProgress = loadAllProgress();
-    delete allProgress[gameId];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
-  } catch (e) {
-    console.warn('Failed to clear game progress:', e);
-  }
-};

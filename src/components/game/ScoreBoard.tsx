@@ -1,3 +1,4 @@
+import { useLanguage } from '@/contexts/LanguageContext';
 interface ScoreBoardProps {
   player1Name: string;
   player2Name: string;
@@ -18,6 +19,7 @@ const ScoreBoard = ({
   isSinglePlayer,
 }: ScoreBoardProps) => {
   const maxScore = Math.max(player1Score, player2Score, 1);
+  const { t } = useLanguage();
 
   if (isSinglePlayer) {
     return (
@@ -30,14 +32,14 @@ const ScoreBoard = ({
             </div>
             
             <div className="text-center">
-              <p className="text-sm text-muted-foreground font-semibold">Question</p>
+              <p className="text-sm text-muted-foreground font-semibold">{t('question')}</p>
               <p className="text-kid-xl font-black text-foreground">
                 {currentRound}/{totalRounds}
               </p>
             </div>
             
             <div className="text-right">
-              <p className="text-sm text-muted-foreground font-semibold">Score</p>
+              <p className="text-sm text-muted-foreground font-semibold">{t('score')}</p>
               <p className="text-kid-xl font-black text-player1">{player1Score}</p>
             </div>
           </div>
@@ -71,7 +73,7 @@ const ScoreBoard = ({
 
           {/* Center - Round indicator */}
           <div className="text-center px-4">
-            <p className="text-sm text-muted-foreground font-semibold">Round</p>
+            <p className="text-sm text-muted-foreground font-semibold">{t('round')}</p>
             <p className="text-kid-xl font-black text-foreground">
               {currentRound}/{totalRounds}
             </p>
