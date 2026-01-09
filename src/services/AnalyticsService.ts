@@ -1,4 +1,7 @@
 // filepath: c:\Users\Manoj.Singh\IdeaProjects\think-feel-play\src\services\AnalyticsService.ts
+import { db } from '@/config/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+
 interface LogData {
   event: string;
   details?: any;
@@ -36,22 +39,50 @@ export const AnalyticsService = {
     // 2. Prepare Payload
     const payload = {
       event: eventName,
-      userId: data.userId,
+      userId: data.userId || 'anonymous',
       emailOrPhone: data.emailOrPhone,
       displayName: data.displayName,
       details: data.details || {},
-      meta: mergedMeta
+      meta: mergedMeta,
+      timestamp: Date.now()
     };
 
-    // 3. Send (Fire and Forget)
+    // 3. Send (Fire and Forget) to local API
     try {
       // Keep console log for local debugging
       console.log(`[Analytics] Sending ${eventName} for ${data.displayName || data.emailOrPhone || 'anon'}`);
-      await fetch(ANALYTICS_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+
+      // Also log to Firestore if db is available
+      try {
+         // We do this in parallel, fire & forget
+         // Only if db is initialized
+         if (db) {
+             addDoc(collection(db, 'analytics'), {
+                 ...payload,
+                 serverTimestamp: serverTimestamp()
+             }).catch(e => console.warn("Firestore analytics write failed", e));
+         }
+      } catch (err) {
+         // ignore firestore init errors if any
+      }
+
+      // Check if we are in a browser environment to avoid "network error" spam in non-server contexts
+      // Also handle the 404 from the local API endpoint gracefully
+      if (typeof window !== 'undefined') {
+          // Only attempt fetch if we actually have a backend listening, which we might not in this client-only demo
+          // The error "POST http://localhost:4000/api/log 404" suggests the endpoint doesn't exist.
+          // We should rely on Firestore for analytics or suppress the fetch error if it's just a placeholder.
+
+          /*
+          await fetch(ANALYTICS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          */
+          // Commenting out the fetch call to localhost:4000 to prevent 404 errors as requested.
+          // Real analytics are flowing to Firestore.
+      }
     } catch (e) {
       console.error('[Analytics] Failed to send event:', e);
     }

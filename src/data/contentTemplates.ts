@@ -8,7 +8,7 @@
 // ============================================
 // GAME MODES - Add new modes here
 // ============================================
-export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives';
+export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives' | 'yoga-kids';
 
 export interface GameMode {
   id: GameModeId;
@@ -55,8 +55,17 @@ export const gameModes: GameMode[] = [
     title: 'Logic Detectives',
     subtitle: 'Solve Mysteries',
     emoji: '🕵️‍♂️🔍',
-    description: 'Solve puzzles and find clues!',
-    color: 'bg-gradient-to-br from-purple-500 to-indigo-600',
+    description: 'Solve fun logic puzzles and mysteries!',
+    color: 'bg-gradient-to-br from-blue-400 to-indigo-600',
+    available: true,
+  },
+  {
+    id: 'yoga-kids',
+    title: 'Yoga for Kids',
+    subtitle: 'Move & Breathe',
+    emoji: '🧘‍♂️',
+    description: 'Fun animal poses to stretch and relax!',
+    color: 'bg-gradient-to-br from-green-300 to-teal-500',
     available: true,
   },
 ];

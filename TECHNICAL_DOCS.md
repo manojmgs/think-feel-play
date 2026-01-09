@@ -13,6 +13,8 @@ src/
 │   ├── admin/        # Admin panel components
 │   ├── game/         # Game logic and UI components
 │   └── ui/           # Reusable UI components (buttons, inputs, etc.)
+│   └── admin/        # Admin components
+│       └── dashboard/ # Teacher dashboard & student management
 ├── config/           # Game configuration (thresholds, ID prefixes)
 ├── contexts/         # React Contexts (Language, etc.)
 ├── data/             # Static data and content definitions
@@ -27,6 +29,8 @@ src/
 ├── services/         # Business logic and storage services
 │   ├── game/         # Game logic (QuestionSelector, etc.)
 │   └── storage/      # Storage repositories and migrations
+│   ├── PaymentService.ts  # Payment routing & method detection
+│   └── TeacherService.ts  # Classroom & student management logic
 └── pages/            # Top-level page components
 ```
 
@@ -50,8 +54,15 @@ interface MultiLangQuestion {
 }
 ```
 
-### 3.2 Game Modes
-Game modes are defined in `src/data/contentTemplates.ts`. New modes can be added by updating the `gameModes` array.
+### 3.2 Firestore Collections (Phase 7)
+Phase 7 introduces Firestore data collections for robust backend management:
+*   **users**: Stores user profiles and roles.
+*   **students**: Links students to teachers.
+    *   `assignedTeacher`: ID of the teacher admin.
+    *   `progress`: Gamified stats.
+*   **teachers**: Stores teacher-specific metadata.
+*   **competitions**: Event entities with start/end times and participants.
+*   **subscriptions**: Premium status tracking linked to user IDs.
 
 ## 4. Adding New Content
 
@@ -71,16 +82,22 @@ The app uses a custom `LanguageContext` to manage the selected language.
 -   `SupportedLanguage`: 'en' | 'es' | 'hi'
 -   `getLocalizedQuestion`: Helper function to convert `MultiLangQuestion` to a single-language `Question` object based on the current language.
 
-## 6. Authentication & User Persistence (Phase 2)
-The application implements a local authentication simulation with the following key components:
+## 6. Authentication & User Persistence (Phase 2 & 7)
+The application implements a hybrid authentication system:
+*   **Local Simulation**: `localStorage` (key: `userProfile`) for quick demos.
+*   **Firestore Auth**: `AuthContext.tsx` integrates with Firebase for robust Role-Based Access Control (RBAC).
+    *   **Roles**: `freePlayer`, `premiumPlayer`, `admin`, `parentAdmin`, `teacherAdmin`, `collegeAdmin`.
+    *   **Subscription**: `active`, `inactive`.
 
-### 6.1 User Profile
+### 6.1 User Profile (Updated)
 Users are identified by a `UserProfile` object:
 ```typescript
 interface UserProfile {
-  id: string; // generated UUID
-  emailOrPhone?: string; // Core identifier (Email or WhatsApp)
-  role: 'anonymous' | 'free' | 'premium';
+  id: string; 
+  emailOrPhone?: string; 
+  role: 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+  userType: 'player' | 'parent-admin' | 'teacher-admin' | 'college-admin';
+  subscriptionStatus?: 'active' | 'trial' | 'inactive';
 }
 ```
 
@@ -97,7 +114,13 @@ A local analytics system tracks user behavior:
 -   **Data Captured**: Events include metadata like IP address (via ipify), device type, screen resolution, and timestamp.
 
 ## 7. State Management & Data Persistence
-The application uses a repository pattern to manage data persistence, abstracting the underlying storage mechanism (currently `localStorage`).
+The application uses a repository pattern to manage data persistence.
+*   **Local Storage**: For device-specific settings and offline capability.
+*   **Firestore**: For data requiring synchronization (Classroom Mode, Competitions, Premium Status).
+*   **Services**:
+    *   `TeacherService`: Handles CRUD for students.
+    *   `PaymentService`: Manages payment method detection by locale.
+    *   `AnalyticsService`: Logs events to both local server and Firestore.
 
 ### 7.1 Storage Service
 `src/services/storage/storageService.ts` provides a generic interface for storage operations.

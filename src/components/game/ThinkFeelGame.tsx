@@ -15,6 +15,7 @@ import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
 import LanguageSelector from './LanguageSelector';
+import YogaGame from './YogaGame'; // Import YogaGame
 import ContactWall from './ContactWall'; // Import ContactWall
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
@@ -29,6 +30,9 @@ import { Volume2, VolumeX, Globe } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AnalyticsService } from '@/services/AnalyticsService'; // Import Analytics
 import { canAccessDifficulty } from '@/lib/accessControl';
+import { featureFlags } from '@/config/featureFlags';
+import { canPlayToday, recordPlay, loadDailyUsage } from '@/lib/usageLimits';
+import { toast } from 'sonner';
 
 // Added imports for multi-lang questions
 import { getStoredMultiLangQuestions, getLocalizedQuestion } from '@/data/multiLangQuestions';
@@ -52,7 +56,8 @@ type GamePhase =
   | 'sudoku-results'
   | 'lego-category'
   | 'lego-games'
-  | 'lego-playing';
+  | 'lego-playing'
+  | 'yoga-playing';
 
 interface PlayerStats {
   name: string;
@@ -176,17 +181,21 @@ const ThinkFeelGame = () => {
   const handleProfileSelect = useCallback((profile: PlayerProfileType) => {
     selectProfile(profile);
     setPlayer1Name(profile.name);
+    setPlayer1Stats(prev => ({ ...prev, name: profile.name }));
     setGamePhase('mode-select');
   }, [selectProfile]);
 
   const handleCreateProfile = useCallback((name: string, avatar: string) => {
     const profile = createProfile(name, avatar);
     setPlayer1Name(profile.name);
+    setPlayer1Stats(prev => ({ ...prev, name: profile.name }));
     setGamePhase('mode-select');
   }, [createProfile]);
 
   const handleContinueAsGuest = useCallback(() => {
-    setPlayer1Name('Guest');
+    const guestName = 'Guest';
+    setPlayer1Name(guestName);
+    setPlayer1Stats(prev => ({ ...prev, name: guestName }));
     setGamePhase('mode-select');
   }, []);
 
@@ -199,6 +208,10 @@ const ThinkFeelGame = () => {
     } else if (mode === 'logic-detectives') {
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
+    } else if (mode === 'yoga-kids') {
+      // Yoga starts directly, it manages its own flow usually
+      // But we mapped it to "yoga-playing" now
+      setGamePhase('yoga-playing');
     } else {
       // For other modes, go directly to difficulty select
       setIsSinglePlayer(true);
@@ -236,7 +249,7 @@ const ThinkFeelGame = () => {
   const handleSelectDifficulty = useCallback((diff: DifficultyLevel) => {
     // Safety guard: ensure user can actually access this difficulty
     // This catches programmatic calls or bypassed UI controls
-    if (!canAccessDifficulty(user.role, diff)) {
+    if (!canAccessDifficulty(user, diff)) {
         AnalyticsService.trackEvent('DIFFICULTY_ACCESS_VIOLATION', {
             userId: user?.id,
             details: { // Wrap in details object
@@ -247,6 +260,37 @@ const ThinkFeelGame = () => {
         // Stay on difficulty screen (or refresh it) - effectively blocking the game start
         setGamePhase('difficulty');
         return;
+    }
+
+    // Step 4: Daily Limits Check
+    if (featureFlags.dailyLimit) {
+      const usage = loadDailyUsage();
+      if (!canPlayToday(user, diff, usage)) {
+        AnalyticsService.trackEvent('USAGE_LIMIT_REACHED', {
+          userId: user?.id,
+          details: {
+            difficulty: diff,
+            role: user.role,
+            date: new Date().toISOString().split('T')[0]
+          }
+        });
+
+        // Child-friendly Toast
+        toast("🎉 You played a lot today!", {
+          description: "You played a lot today in this level! Come back tomorrow or ask a grown-up to unlock more fun.",
+          duration: 5000,
+        });
+
+        // Parent/Admin Console Log (Optional internal note)
+        console.log(`[Limit] User ${user.id} (${user.role}) reached limit for ${diff}`);
+
+        // Stop game start
+        setGamePhase('difficulty');
+        return;
+      }
+
+      // If allowed, record the play
+      recordPlay(user, diff, usage);
     }
 
     setDifficulty(diff);
@@ -558,6 +602,16 @@ const ThinkFeelGame = () => {
     setGamePhase('mode-select');
   }, []);
 
+  // Add Yoga completion handler
+  const handleYogaComplete = useCallback(() => {
+    // Maybe track simple completion analytics
+    AnalyticsService.trackEvent('GAME_COMPLETE', {
+        userId: user?.id,
+        details: { mode: 'yoga-kids' }
+    });
+    setGamePhase('mode-select'); // Go back to start
+  }, [user]);
+
   // Get time limit based on difficulty
   const getTimeLimit = () => {
     if (currentGameMode === 'think-feel') {
@@ -624,8 +678,8 @@ const ThinkFeelGame = () => {
   if (gamePhase === 'admin-login') {
     return (
       <AdminLogin
-        onLogin={() => setGamePhase('admin')}
-        onBack={() => setGamePhase('mode-select')}
+        onLogin={handleAdminLogin}
+        onBack={() => setGamePhase('profile')} // Changed 'start' to 'profile' as 'start' is not a valid GamePhase
       />
     );
   }
@@ -792,8 +846,27 @@ const ThinkFeelGame = () => {
         {gamePhase === 'lego-playing' && selectedLegoGame && (
           <LegoBuilder
             game={selectedLegoGame}
-            onComplete={handleGoHome}
-            onQuit={handleGoHome}
+            onComplete={() => setGamePhase('lego-games')}
+            onQuit={() => setGamePhase('lego-games')}
+          />
+        )}
+
+        {gamePhase === 'yoga-playing' && (
+          <YogaGame
+             onComplete={handleYogaComplete}
+             onQuit={() => setGamePhase('mode-select')}
+          />
+      )}
+
+        {gamePhase === 'difficulty' && (
+          <UnifiedDifficultySelect
+            gameMode={currentGameMode}
+            playerName={player1Name}
+            player2Name={player2Name}
+            isSinglePlayer={isSinglePlayer}
+            onSelectDifficulty={handleSelectDifficulty}
+            onBack={handleBackToModeSelect}
+            unlockedLevels={unlockedLevels}
           />
         )}
       </div>

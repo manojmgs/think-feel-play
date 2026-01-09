@@ -1,14 +1,20 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService'; // Import
+import { db } from '@/config/firebase'; // Ensure db is exported from firebase config
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 // --- Types ---
 
-export type UserRole = 'anonymous' | 'free' | 'premium';
+export type UserRole = 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+export type SubscriptionStatus = 'active' | 'trial' | 'inactive';
+export type UserType = 'player' | 'parent-admin' | 'teacher-admin' | 'college-admin';
 
 export interface UserProfile {
   id: string; // auto-generated or from auth provider
   emailOrPhone?: string; // Optional for anonymous, required for logged in
   role: UserRole;
+  userType: UserType; // Added for persona differentiation
+  subscriptionStatus?: SubscriptionStatus; // Added for Firebase integration
   displayName?: string | null; // Optional user-provided display name
   // Future: paymentMethod, country, etc.
 }
@@ -17,8 +23,11 @@ interface AuthContextType {
   user: UserProfile;
   isLoading: boolean;
   loginWithEmailOrPhone: (input: string, displayName?: string | undefined) => Promise<void>;
+  loginAdmin: (username: string) => Promise<void>;
   logout: () => void;
-  upgradeToPremium: () => void;
+  // TODO: Define a proper PaymentDetails type in PaymentService
+  upgradeToPremium: (paymentDetails?: Record<string, unknown>) => Promise<void>;
+  upgradeAdminRole: (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => Promise<void>;
 }
 
 // --- Context Definition ---
@@ -45,6 +54,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<UserProfile>({
     id: generateId(),
     role: 'anonymous',
+    userType: 'player', // Default to player
   });
   const [isLoading, setIsLoading] = useState(true);
 
@@ -60,6 +70,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           const parsedUser = JSON.parse(stored);
           // Validate stored structure briefly
           if (parsedUser && parsedUser.id && parsedUser.role) {
+            // Ensure subscriptionStatus is populated, default to inactive/trial if missing
+            if (!parsedUser.subscriptionStatus) parsedUser.subscriptionStatus = 'inactive';
+
             setUser(parsedUser);
             // Track session restore
             AnalyticsService.trackEvent('SESSION_RESTORE', {
@@ -123,7 +136,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const newUser: UserProfile = {
       id: generateId(),
       emailOrPhone: input,
-      role: 'free',
+      role: 'freePlayer', // Default role updated
+      userType: 'player', // Default to player on login
+      subscriptionStatus: 'inactive',
       displayName: displayName || null,
     };
 
@@ -139,6 +154,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
   };
 
+  const loginAdmin = async (username: string) => {
+    // DEV ONLY: Default to generic admin role (free tier)
+    // In production, this would match against a DB
+    const newUser: UserProfile = {
+        id: `admin_${username}_${Date.now()}`,
+        emailOrPhone: `${username}@admin.com`,
+        displayName: username,
+        role: 'admin', // Default generic admin
+        userType: 'player', // Will be updated on upgrade
+        subscriptionStatus: 'inactive'
+    };
+
+    setUser(newUser);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
+
+    AnalyticsService.trackEvent('ADMIN_LOGIN', { details: { username } });
+  };
+
   // Logout Method
   const logout = async () => {
     // TODO: await signOut(auth);
@@ -146,29 +179,86 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setUser({
       id: generateId(),
       role: 'anonymous',
+      userType: 'player', // Reset to default userType on logout
     });
   };
 
-  // Premium Upgrade Logic (Preserved from Phase 1)
-  const upgradeToPremium = () => {
-    setUser(prev => {
-      const updated = { ...prev, role: 'premium' as UserRole };
-      // Explicitly save for immediate persistence ensuring consistency
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      return updated;
-    });
+  // Premium Upgrade Logic (Preserved from Phase 1) - Updated for Phase 7
+  const upgradeToPremium = async (paymentDetails?: Record<string, unknown>) => {
+    if (!user || user.role === 'anonymous') {
+       // Ideally prompt login, but for now we just allow flow for demo or throw
+       console.error("User must be logged in to upgrade");
+       return;
+    }
+
+    try {
+        // 1. Create subscription record
+        const endDate = new Date();
+        endDate.setFullYear(endDate.getFullYear() + 1); // 1 year sub
+
+        const subscriptionData = {
+            userId: user.id,
+            tier: user.userType === 'parent-admin' ? 'parentAdmin' : 'premiumPlayer', // Tier reflects role intention
+            status: 'active',
+            startedAt: serverTimestamp(),
+            expiresAt: endDate, // Store as date object or timestamp
+            paymentMethod: paymentDetails?.method || 'unknown',
+            amount: paymentDetails?.amount || 0,
+            currency: paymentDetails?.currency || 'USD'
+        };
+
+        const subRef = doc(db, 'subscriptions', user.id); // Use userId as doc ID for 1:1 mapping
+        await setDoc(subRef, subscriptionData);
+
+        // 2. Update local user state
+        const updatedUser = {
+            ...user,
+            subscriptionStatus: 'active' as SubscriptionStatus,
+             // If they were freePlayer, they become premiumPlayer.
+             // If parentAdmin, they stay parentAdmin but now have active status (which implies premium access).
+             role: (user.role === 'freePlayer' ? 'premiumPlayer' : user.role) as UserRole
+        };
+
+        setUser(updatedUser);
+
+        AnalyticsService.trackEvent('PREMIUM_CONVERSION', {
+             userId: updatedUser.id,
+             details: {
+                 tier: subscriptionData.tier,
+                 amount: subscriptionData.amount,
+                 currency: subscriptionData.currency
+             }
+        });
+
+    } catch (error) {
+        console.error("Upgrade failed:", error);
+        throw error; // Let UI handle error
+    }
+  };
+
+  const upgradeAdminRole = async (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => {
+      const updatedUser: UserProfile = {
+          ...user,
+          role: newRole,
+          userType: newRole === 'parentAdmin' ? 'parent-admin' : newRole === 'teacherAdmin' ? 'teacher-admin' : 'college-admin',
+          subscriptionStatus: 'active'
+      };
+
+      // Persist to Firestore (mock/real)
+      try {
+          // If we had real auth:
+          // await setDoc(doc(db, 'users', user.id), { role: newRole, subscriptionStatus: 'active', adminType: newRole }, { merge: true });
+      } catch (e) {
+          console.error("Firestore sync failed", e);
+      }
+
+      setUser(updatedUser);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedUser));
+      AnalyticsService.trackEvent('ADMIN_UPGRADE', { details: { newRole } });
   };
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isLoading,
-        loginWithEmailOrPhone, // Updated API
-        logout,
-        upgradeToPremium
-      }}
-    >
+    <AuthContext.Provider value={{ user, isLoading, loginWithEmailOrPhone, loginAdmin, logout, upgradeToPremium, upgradeAdminRole }}>
       {children}
     </AuthContext.Provider>
   );

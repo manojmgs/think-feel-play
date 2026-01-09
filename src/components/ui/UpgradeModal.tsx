@@ -1,15 +1,13 @@
-import React from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
+// filepath: src/components/ui/UpgradeModal.tsx
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Check, Star } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card } from '@/components/ui/card';
+import { PaymentService, PaymentOption } from '@/services/PaymentService';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
+import { Check, Loader2 } from 'lucide-react';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -17,58 +15,85 @@ interface UpgradeModalProps {
 }
 
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
+  const [paymentMethods, setPaymentMethods] = useState<PaymentOption[]>([]);
+  const [loading, setLoading] = useState(false);
   const { upgradeToPremium } = useAuth();
+  const { toast } = useToast();
 
-  const handleUpgrade = () => {
-    upgradeToPremium();
-    onClose();
+  useEffect(() => {
+    if (isOpen) {
+      setPaymentMethods(PaymentService.getAvailablePaymentMethods());
+    }
+  }, [isOpen]);
+
+  const handlePayment = async (method: string) => {
+    setLoading(true);
+    // Simulate payment processing delay
+    setTimeout(async () => {
+      try {
+        await upgradeToPremium({ method, amount: 9.99, currency: 'USD' }); // Mock details
+        toast({
+            title: "🎉 Welcome to Premium!",
+            description: "You have successfully upgraded. Enjoy unlimited access!",
+        });
+        onClose();
+      } catch (error) {
+           toast({
+            title: "Payment Failed",
+            description: "Something went wrong. Please try again.",
+            variant: "destructive"
+        });
+      } finally {
+        setLoading(false);
+      }
+    }, 2000);
   };
 
-  const benefits = [
-    'Access to all Games (Hard & Expert)',
-    'Unlimited Practice Mode',
-    'Detailed Progress Tracking',
-    'Ad-Free Experience',
-  ];
-
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md bg-gradient-to-br from-yellow-50 to-orange-50 border-orange-200">
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <div className="mx-auto bg-orange-100 p-3 rounded-full w-fit mb-2">
-            <Star className="w-8 h-8 text-orange-500 fill-orange-500" />
-          </div>
-          <DialogTitle className="text-center text-2xl font-black text-orange-800">
-            Unlock Premium Power!
-          </DialogTitle>
-          <DialogDescription className="text-center text-orange-700/80 font-medium">
-            Take your learning adventure to the next level!
+          <DialogTitle className="text-2xl font-bold text-center">Unlock Full Access! 🚀</DialogTitle>
+          <DialogDescription className="text-center">
+            Get unlimited gameplay, advanced levels, and detailed progress tracking.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="py-4">
-          <ul className="space-y-3">
-            {benefits.map((benefit, index) => (
-              <li key={index} className="flex items-center gap-3 bg-white/60 p-2 rounded-lg border border-orange-100/50">
-                <div className="bg-green-100 p-1 rounded-full flex-shrink-0">
-                  <Check className="w-4 h-4 text-green-600" />
-                </div>
-                <span className="text-sm font-bold text-gray-700">{benefit}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <div className="grid gap-4 py-4">
+            <div className="bg-primary/10 p-4 rounded-lg flex flex-col gap-2">
+                <h3 className="font-semibold flex items-center gap-2">
+                    <span className="text-xl">💎</span> Premium Benefits
+                </h3>
+                <ul className="text-sm space-y-1">
+                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Unlock Hard & Expert Levels</li>
+                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Detailed Skill Analysis</li>
+                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Play without daily limits</li>
+                </ul>
+            </div>
 
-        <DialogFooter className="sm:justify-center">
-          <Button
-            onClick={handleUpgrade}
-            className="w-full bg-gradient-to-r from-orange-400 to-orange-600 hover:from-orange-500 hover:to-orange-700 text-white font-black text-lg py-6 shadow-xl hover:shadow-2xl transition-all hover:scale-105"
-          >
-            Upgrade Now (Free for Testing)
-          </Button>
-        </DialogFooter>
+            <h4 className="font-medium text-sm text-muted-foreground mt-2">Select Payment Method</h4>
+            <div className="grid grid-cols-1 gap-2">
+                {paymentMethods.map(method => (
+                    <Card
+                        key={method.id}
+                        className="p-3 cursor-pointer hover:bg-muted transition-colors flex items-center gap-3"
+                        onClick={() => handlePayment(method.id)}
+                    >
+                        <span className="text-2xl">{method.icon}</span>
+                        <div className="flex-1">
+                            <div className="font-medium text-sm">{method.name}</div>
+                            <div className="text-xs text-muted-foreground">{method.description}</div>
+                        </div>
+                        {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    </Card>
+                ))}
+            </div>
+
+            <p className="text-xs text-center text-muted-foreground mt-2">
+                One-time payment. No hidden fees. Secure processing.
+            </p>
+        </div>
       </DialogContent>
     </Dialog>
   );
 };
-

@@ -8,9 +8,14 @@ import { Question, getStoredQuestions, saveQuestions, defaultQuestions } from '@
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { isSystemQuestion } from '@/config/gameConfig';
+import { useAuth } from '@/contexts/AuthContext';
+import { shouldShowUpsell, canCreateContent } from '@/lib/accessControl';
+import { AnalyticsService } from '@/services/AnalyticsService';
+import { featureFlags } from '@/config/featureFlags';
 
 const QuestionManager = () => {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selectedQuestion, setSelectedQuestion] = useState<Question | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -39,6 +44,29 @@ const QuestionManager = () => {
   });
 
   const handleAddNew = () => {
+    // Check if user is allowed to create questions at all
+    if (!canCreateContent(user)) {
+      toast({
+         title: "Access Denied",
+         description: "Only parents or teachers can create questions.",
+         variant: "destructive"
+      });
+      return;
+    }
+
+    // MONETIZATION: Soft Upsell for Free Parent Admins
+    if (featureFlags.premiumUpsell && shouldShowUpsell(user, 'admin')) {
+      toast({
+        title: "✨ Premium Feature Preview",
+        description: "Upgrade to Premium Admin to create unlimited questions with advanced analytics!",
+        duration: 5000,
+      });
+      AnalyticsService.trackEvent('ADMIN_UPSELL_SHOWN', {
+        details: { userRole: user.role, trigger: 'create_question' }
+      });
+      // Soft-gate logic: Allow them to proceed anyway as per Phase 6 Soft-Gate Requirements
+    }
+
     setSelectedQuestion(createNewQuestion());
     setIsEditing(true);
   };
@@ -115,7 +143,7 @@ const QuestionManager = () => {
         }
 
         // Basic validation of structure
-        const validQuestions = importedQuestions.filter((q: any) =>
+        const validQuestions = importedQuestions.filter((q: Question) =>
           q.story && q.question && Array.isArray(q.options) && q.options.length === 4
         );
 
@@ -124,7 +152,7 @@ const QuestionManager = () => {
         }
 
         // Assign new IDs to avoid conflicts with preloaded questions
-        const newQuestions = validQuestions.map((q: any) => ({
+        const newQuestions = validQuestions.map((q: Question) => ({
           ...q,
           id: `custom-import-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
         }));

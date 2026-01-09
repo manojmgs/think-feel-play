@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { motion, AnimatePresence, PanInfo } from 'framer-motion';
 import { LegoGame, LegoBlock, canPlaceBlock, saveGameProgress, loadGameProgress, GameProgress } from '@/data/legoContent';
-import { Volume2, VolumeX, RotateCcw, Check, Sparkles, Home } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Check, Sparkles, Home, LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import Confetti from '../Confetti';
@@ -73,6 +73,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
   const [placedBlocks, setPlacedBlocks] = useState<PlacedBlock[]>([]);
   const [availableBlocks, setAvailableBlocks] = useState<LegoBlock[]>([]);
   const [draggingBlock, setDraggingBlock] = useState<LegoBlock | null>(null);
+  const [selectedBlock, setSelectedBlock] = useState<LegoBlock | null>(null);
   const [levelComplete, setLevelComplete] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const [isFreeBuild, setIsFreeBuild] = useState(false);
@@ -196,48 +197,11 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
     setTimeout(() => setFeedbackMessage(null), 1500);
   };
 
-  const handleDragStart = (block: LegoBlock) => {
-    setDraggingBlock(block);
-    // Show valid positions for this block
-    if (!isFreeBuild) {
-      setHighlightPositions(block.validPositions);
-    }
-  };
-
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (!draggingBlock || !gridRef.current) {
-
-      setDraggingBlock(null);
-      setHighlightPositions([]);
-      return;
-    }
-
-    const gridRect = gridRef.current.getBoundingClientRect();
-    const dropX = info.point.x - gridRect.left;
-    const dropY = info.point.y - gridRect.top;
-    
-    // Calculate grid position
-    const gridX = Math.floor(dropX / cellSize);
-    const gridY = Math.floor(dropY / cellSize);
-    
-    // Check if within grid bounds
-    const inBounds = (
-      gridX >= 0 && 
-      gridX + draggingBlock.width <= game.gridWidth &&
-      gridY >= 0 && 
-      gridY + draggingBlock.height <= game.gridHeight
-    );
-
-    if (!inBounds) {
-      setDraggingBlock(null);
-      setHighlightPositions([]);
-      return;
-    }
-
+  const handlePlaceBlock = (block: LegoBlock, gridX: number, gridY: number) => {
     // Check for overlap with existing blocks
     const existingBlockIndex = placedBlocks.findIndex(placed => {
-      const overlapX = gridX < placed.x + placed.block.width && gridX + draggingBlock.width > placed.x;
-      const overlapY = gridY < placed.y + placed.block.height && gridY + draggingBlock.height > placed.y;
+      const overlapX = gridX < placed.x + placed.block.width && gridX + block.width > placed.x;
+      const overlapY = gridY < placed.y + placed.block.height && gridY + block.height > placed.y;
       return overlapX && overlapY;
     });
 
@@ -248,44 +212,38 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
         // Only swap if it's a decoration/character replacing another
         // For simplicity in this iteration, we allow the swap if it's Level 5
         const newPlaced = [...placedBlocks];
-        newPlaced.splice(existingBlockIndex, 1, { block: draggingBlock, x: gridX, y: gridY });
+        newPlaced.splice(existingBlockIndex, 1, { block: block, x: gridX, y: gridY });
         setPlacedBlocks(newPlaced);
-        setAvailableBlocks(prev => [...prev.filter(b => b.id !== draggingBlock.id), existing.block]);
+        setAvailableBlocks(prev => [...prev.filter(b => b.id !== block.id), existing.block]);
 
         playCorrect();
         if (navigator.vibrate) navigator.vibrate(20);
-        setDraggingBlock(null);
-        setHighlightPositions([]);
-        return;
+        return true;
       }
 
-      // Standard blockage - just return (spring back) without negative sound
-      setShakeBlockId(draggingBlock.id);
+      // Standard blockage
+      setShakeBlockId(block.id);
       setTimeout(() => setShakeBlockId(null), 500);
-      setDraggingBlock(null);
-      setHighlightPositions([]);
-      return;
+      return false;
     }
 
     // Free build mode: allow any position
     if (isFreeBuild) {
-      setPlacedBlocks(prev => [...prev, { block: draggingBlock, x: gridX, y: gridY }]);
-      setAvailableBlocks(prev => prev.filter(b => b.id !== draggingBlock.id));
+      setPlacedBlocks(prev => [...prev, { block: block, x: gridX, y: gridY }]);
+      setAvailableBlocks(prev => prev.filter(b => b.id !== block.id));
       playCorrect();
       if (navigator.vibrate) navigator.vibrate(20);
-      setDraggingBlock(null);
-      setHighlightPositions([]);
-      return;
+      return true;
     }
 
     // Validate placement
     const placedBlockIds = placedBlocks.map(p => ({ id: p.block.id, x: p.x, y: p.y }));
-    const validation = canPlaceBlock(draggingBlock, gridX, gridY, placedBlockIds);
+    const validation = canPlaceBlock(block, gridX, gridY, placedBlockIds);
 
     if (validation.valid) {
       // Correct placement!
-      setPlacedBlocks(prev => [...prev, { block: draggingBlock, x: gridX, y: gridY }]);
-      setAvailableBlocks(prev => prev.filter(b => b.id !== draggingBlock.id));
+      setPlacedBlocks(prev => [...prev, { block: block, x: gridX, y: gridY }]);
+      setAvailableBlocks(prev => prev.filter(b => b.id !== block.id));
 
       playCorrect();
       if (navigator.vibrate) navigator.vibrate(20);
@@ -296,20 +254,121 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       }
 
       showFeedback('✨ Perfect!');
+      return true;
     } else {
       // Wrong placement - gentle shake, no sound, spring back
-      setShakeBlockId(draggingBlock.id);
+      setShakeBlockId(block.id);
       setTimeout(() => setShakeBlockId(null), 500);
       
       // Optional: Gentle hint text, but no negative sound
       if (validation.reason === 'missing_required') {
         showFeedback('🧱 Build lower parts first!');
       }
+      return false;
     }
-    
+  };
+
+  const handleDragStart = (block: LegoBlock) => {
+    setDraggingBlock(block);
+    setSelectedBlock(block); // Also select it for consistency
+    // Show valid positions for this block
+    if (!isFreeBuild) {
+      setHighlightPositions(block.validPositions);
+    }
+  };
+
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (!draggingBlock || !gridRef.current) {
+      setDraggingBlock(null);
+      setHighlightPositions([]);
+      return;
+    }
+
+    const gridRect = gridRef.current.getBoundingClientRect();
+    const dropX = info.point.x - gridRect.left;
+    const dropY = info.point.y - gridRect.top;
+
+    // Calculate grid position
+    const gridX = Math.floor(dropX / cellSize);
+    const gridY = Math.floor(dropY / cellSize);
+
+    // Check if within grid bounds
+    const inBounds = (
+      gridX >= 0 &&
+      gridX + draggingBlock.width <= game.gridWidth &&
+      gridY >= 0 &&
+      gridY + draggingBlock.height <= game.gridHeight
+    );
+
+    if (inBounds) {
+        handlePlaceBlock(draggingBlock, gridX, gridY);
+    }
+
     setDraggingBlock(null);
+    setSelectedBlock(null); // Clear selection too
     setHighlightPositions([]);
   };
+
+  const handleBlockClick = (block: LegoBlock) => {
+    if (selectedBlock?.id === block.id) {
+        setSelectedBlock(null);
+        setHighlightPositions([]);
+    } else {
+        setSelectedBlock(block);
+        if(!isFreeBuild) {
+            setHighlightPositions(block.validPositions);
+        }
+        playPop(); // Feedback sound
+    }
+  };
+
+  const handleGridClick = (e: React.MouseEvent) => {
+    if (!selectedBlock || !gridRef.current) return;
+
+    const gridRect = gridRef.current.getBoundingClientRect();
+    const clickX = e.clientX - gridRect.left;
+    const clickY = e.clientY - gridRect.top;
+
+    const gridX = Math.floor(clickX / cellSize);
+    const gridY = Math.floor(clickY / cellSize);
+
+    // Check bounds
+    if (
+      gridX >= 0 &&
+      gridX + selectedBlock.width <= game.gridWidth &&
+      gridY >= 0 &&
+      gridY + selectedBlock.height <= game.gridHeight
+    ) {
+        if (handlePlaceBlock(selectedBlock, gridX, gridY)) {
+            setSelectedBlock(null);
+            setHighlightPositions([]);
+        }
+    }
+  };
+
+  const handleHelp = () => {
+    if (isFreeBuild || availableBlocks.length === 0) return;
+
+    // Find the next block that CAN be placed
+    const sortedBlocks = [...availableBlocks].sort((a, b) => (a.order || 999) - (b.order || 999));
+
+    for (const block of sortedBlocks) {
+        const placedBlockData = placedBlocks.map(p => ({ id: p.block.id, x: p.x, y: p.y }));
+        // Using validPositions as hint source
+        for (const pos of block.validPositions) {
+             const validation = canPlaceBlock(block, pos.x, pos.y, placedBlockData);
+             if (validation.valid) {
+                 // Found a placeable block!
+                 // Auto place it
+                 handlePlaceBlock(block, pos.x, pos.y);
+                 showFeedback("💡 Here you go!");
+                 return;
+             }
+        }
+    }
+
+    showFeedback("🔒 No moves yet!");
+  }
 
   const handleRemoveBlock = (blockId: string) => {
     // Only allow removing blocks from current level or free build
@@ -400,6 +459,18 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
         </div>
         
         <div className="flex gap-1">
+          {/* Help Button */}
+          {!isFreeBuild && (
+              <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleHelp}
+                  className="min-h-[48px] min-w-[48px] text-yellow-500 hover:text-yellow-600 hover:bg-yellow-100"
+              >
+                  <LifeBuoy className="h-5 w-5" />
+              </Button>
+          )}
+
           <Button
             variant="ghost"
             size="icon"
@@ -474,6 +545,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
             width: game.gridWidth * cellSize,
             height: game.gridHeight * cellSize,
           }}
+          onClick={handleGridClick}
         >
           {/* Grid lines */}
           {Array.from({ length: game.gridHeight }).map((_, y) =>
@@ -670,6 +742,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
                     dragSnapToOrigin
                     onDragStart={() => handleDragStart(block)}
                     onDragEnd={handleDragEnd}
+                    onClick={() => !isLocked && handleBlockClick(block)}
                     whileDrag={{ scale: 1.0, zIndex: 100 }}
                     initial={{ scale: 0.7 }} // "Auto-Scale": Items sit small
                     animate={
@@ -681,7 +754,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
                       flex-shrink-0 rounded-xl ${block.color} 
                       flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing
                       touch-none select-none
-                      border-2 border-white/50
+                      border-2 ${selectedBlock?.id === block.id ? 'border-purple-500 ring-2 ring-purple-300 scale-110 z-10' : 'border-white/50'}
                       ${isLocked ? 'pointer-events-none grayscale' : ''}
                     `}
                     style={{

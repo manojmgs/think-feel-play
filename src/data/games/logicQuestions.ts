@@ -806,7 +806,663 @@ export const logicQuestions: MultiLangQuestion[] = [
     difficulty: 'medium',
     ageGroup: '9-12',
   },
-  // ==================== HARD (College/Adult) ====================
+  {
+    id: 'logic-medium-2',
+    story: {
+      en: 'Number patterns.',
+      es: 'Patrones numéricos.',
+      hi: 'संख्या पैटर्न।',
+    },
+    question: {
+      en: 'What is the next number? 2, 4, 8, 16, ?',
+      es: '¿Cuál es el siguiente número? 2, 4, 8, 16, ?',
+      hi: 'अगली संख्या क्या है? 2, 4, 8, 16, ?',
+    },
+    options: [
+      {
+        text: { en: '32', es: '32', hi: '32' },
+        emoji: '🔢',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! Each number doubles.',
+          es: '¡Correcto! Cada número se duplica.',
+          hi: 'सही! प्रत्येक संख्या दोगुनी हो जाती है।',
+        },
+      },
+      {
+        text: { en: '20', es: '20', hi: '20' },
+        emoji: '🔢',
+        isCorrect: false,
+        feedback: {
+          en: 'You added 4, but look at the pattern again.',
+          es: 'Sumaste 4, pero mira el patrón de nuevo.',
+          hi: 'आपने 4 जोड़ा, लेकिन पैटर्न को फिर से देखें।',
+        },
+        wrongReason: {
+          en: 'We are multiplying by 2, not adding.',
+          es: 'Estamos multiplicando por 2, no sumando.',
+          hi: 'हम 2 से गुणा कर रहे हैं, जोड़ नहीं रहे हैं।',
+        },
+      },
+      {
+        text: { en: '24', es: '24', hi: '24' },
+        emoji: '🔢',
+        isCorrect: false,
+        feedback: {
+          en: 'Try multiplying.',
+          es: 'Intenta multiplicar.',
+          hi: 'गुणा करने की कोशिश करें।',
+        },
+        wrongReason: {
+          en: '16 plus 8 is 24, but the rule is different.',
+          es: '16 más 8 es 24, pero la regla es diferente.',
+          hi: '16 जमा 8 24 है, लेकिन नियम अलग है।',
+        },
+      },
+      {
+        text: { en: '18', es: '18', hi: '18' },
+        emoji: '🔢',
+        isCorrect: false,
+        feedback: {
+          en: 'Too low.',
+          es: 'Demasiado bajo.',
+          hi: 'बहुत कम।',
+        },
+        wrongReason: {
+          en: '16 + 2 is 18. That is not the pattern.',
+          es: '16 + 2 es 18. Ese no es el patrón.',
+          hi: '16 + 2 18 है। वह पैटर्न नहीं है।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-3',
+    story: {
+      en: 'Family connections.',
+      es: 'Conexiones familiares.',
+      hi: 'पारिवारिक संबंध।',
+    },
+    question: {
+      en: 'Your mother\'s brother\'s son is your...',
+      es: 'El hijo del hermano de tu madre es tu...',
+      hi: 'आपकी माँ के भाई का बेटा आपका...',
+    },
+    options: [
+      {
+        text: { en: 'Cousin', es: 'Primo', hi: 'चचेरा भाई' },
+        emoji: '👦',
+        isCorrect: true,
+        feedback: {
+          en: 'Yes! Children of your aunt or uncle are cousins.',
+          es: '¡Sí! Los hijos de tu tía o tío son primos.',
+          hi: 'हाँ! आपकी चाची या चाचा के बच्चे चचेरे भाई-बहन हैं।',
+        },
+      },
+      {
+        text: { en: 'Brother', es: 'Hermano', hi: 'भाई' },
+        emoji: '👦',
+        isCorrect: false,
+        feedback: {
+          en: 'Brothers have the same parents.',
+          es: 'Los hermanos tienen los mismos padres.',
+          hi: 'भाइयों के माता-पिता एक ही होते हैं।',
+        },
+        wrongReason: {
+          en: 'He is your uncle\'s son, not your parent\'s son.',
+          es: 'Él es hijo de tu tío, no hijo de tus padres.',
+          hi: 'वह आपके चाचा का बेटा है, आपके माता-पिता का बेटा नहीं।',
+        },
+      },
+      {
+        text: { en: 'Nephew', es: 'Sobrino', hi: 'भतीजा' },
+        emoji: '👶',
+        isCorrect: false,
+        feedback: {
+          en: 'A nephew is your brother or sister\'s son.',
+          es: 'Un sobrino es el hijo de tu hermano o hermana.',
+          hi: 'भतीजा आपके भाई या बहन का बेटा होता है।',
+        },
+        wrongReason: {
+          en: 'You are the cousin, not the aunt or uncle.',
+          es: 'Tú eres el primo, no la tía o el tío.',
+          hi: 'आप चचेरे भाई हैं, चाची या चाचा नहीं।',
+        },
+      },
+      {
+        text: { en: 'Uncle', es: 'Tío', hi: 'चाचा' },
+        emoji: '👨',
+        isCorrect: false,
+        feedback: {
+          en: 'Your uncle is your mother\'s brother.',
+          es: 'Tu tío es el hermano de tu madre.',
+          hi: 'तुम्हारे चाचा तुम्हारी माँ के भाई हैं।',
+        },
+        wrongReason: {
+          en: 'We are asking about the son, not the father.',
+          es: 'Estamos preguntando por el hijo, no por el padre.',
+          hi: 'हम बेटे के बारे में पूछ रहे हैं, पिता के बारे में नहीं।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-4',
+    story: {
+      en: 'Compass directions.',
+      es: 'Direcciones de la brújula.',
+      hi: 'कम्पास दिशाएँ।',
+    },
+    question: {
+      en: 'If you face North and turn Right three times, which way do you face?',
+      es: 'Si miras al Norte y giras a la Derecha tres veces, ¿hacia dónde miras?',
+      hi: 'यदि आप उत्तर की ओर मुख करते हैं और तीन बार दाएँ मुड़ते हैं, तो आप किस ओर मुख करते हैं?',
+    },
+    options: [
+      {
+        text: { en: 'West', es: 'Oeste', hi: 'पश्चिम' },
+        emoji: '⬅️',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! North -> East -> South -> West.',
+          es: '¡Correcto! Norte -> Este -> Sur -> Oeste.',
+          hi: 'सही! उत्तर -> पूर्व -> दक्षिण -> पश्चिम।',
+        },
+      },
+      {
+        text: { en: 'East', es: 'Este', hi: 'पूर्व' },
+        emoji: '➡️',
+        isCorrect: false,
+        feedback: {
+          en: 'That is only one turn.',
+          es: 'Eso es solo un giro.',
+          hi: 'वह केवल एक मोड़ है।',
+        },
+        wrongReason: {
+          en: 'Right from North is East. Keep turning!',
+          es: 'A la derecha del Norte está el Este. ¡Sigue girando!',
+          hi: 'उत्तर से दाएँ पूर्व है। मुड़ते रहो!',
+        },
+      },
+      {
+        text: { en: 'South', es: 'Sur', hi: 'दक्षिण' },
+        emoji: '⬇️',
+        isCorrect: false,
+        feedback: {
+          en: 'That is two turns.',
+          es: 'Eso son dos giros.',
+          hi: 'वह दो मोड़ हैं।',
+        },
+        wrongReason: {
+          en: 'Two right turns face you backwards. One more turn!',
+          es: 'Dos giros a la derecha te ponen hacia atrás. ¡Un giro más!',
+          hi: 'दो दाएँ मोड़ आपको पीछे की ओर कर देते हैं। एक और मोड़!',
+        },
+      },
+      {
+        text: { en: 'North', es: 'Norte', hi: 'उत्तर' },
+        emoji: '⬆️',
+        isCorrect: false,
+        feedback: {
+          en: 'That is four turns (a full circle).',
+          es: 'Esos son cuatro giros (un círculo completo).',
+          hi: 'वह चार मोड़ (एक पूर्ण वृत्त) हैं।',
+        },
+        wrongReason: {
+          en: 'Three turns is not a full circle.',
+          es: 'Tres giros no es un círculo completo.',
+          hi: 'तीन मोड़ एक पूर्ण वृत्त नहीं है।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-5',
+    story: {
+      en: 'Racing cars.',
+      es: 'Coches de carreras.',
+      hi: 'रेसिंग कारें।',
+    },
+    question: {
+      en: 'Red is faster than Blue. Blue is faster than Green. Who is slowest?',
+      es: 'El Rojo es más rápido que el Azul. El Azul es más rápido que el Verde. ¿Quién es el más lento?',
+      hi: 'लाल, नीले से तेज़ है। नीला, हरे से तेज़ है। सबसे धीमा कौन है?',
+    },
+    options: [
+      {
+        text: { en: 'Green', es: 'Verde', hi: 'हरा' },
+        emoji: '🏎️',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! Green is slower than Blue, who is slower than Red.',
+          es: '¡Correcto! El Verde es más lento que el Azul, que es más lento que el Rojo.',
+          hi: 'सही! हरा, नीले से धीमा है, जो ला��� से धीमा है।',
+        },
+      },
+      {
+        text: { en: 'Blue', es: 'Azul', hi: 'नीला' },
+        emoji: '🏎️',
+        isCorrect: false,
+        feedback: {
+          en: 'Blue is in the middle.',
+          es: 'Azul está en el medio.',
+          hi: 'नीला बीच में है।',
+        },
+        wrongReason: {
+          en: 'Blue beats Green, so Blue is not the slowest.',
+          es: 'Azul vence a Verde, así que Azul no es el más lento.',
+          hi: 'नीला, हरे को हराता है, इसलिए नीला सबसे धीमा नहीं है।',
+        },
+      },
+      {
+        text: { en: 'Red', es: 'Rojo', hi: 'लाल' },
+        emoji: '🏎️',
+        isCorrect: false,
+        feedback: {
+          en: 'Red is the fastest!',
+          es: '¡El Rojo es el más rápido!',
+          hi: 'लाल सबसे तेज़ है!',
+        },
+        wrongReason: {
+          en: 'Red beats everyone.',
+          es: 'Rojo vence a todos.',
+          hi: 'लाल सबको हराता है।',
+        },
+      },
+      {
+        text: { en: 'All same', es: 'Todos igual', hi: 'सभी समान' },
+        emoji: '🏁',
+        isCorrect: false,
+        feedback: {
+          en: 'Read the clues again carefully.',
+          es: 'Lee las pistas de nuevo con cuidado.',
+          hi: 'सुरागों को फिर से ध्यान से पढ़ें।',
+        },
+        wrongReason: {
+          en: 'One is definitely faster than the other.',
+          es: 'Uno es definitivamente más rápido que el otro.',
+          hi: 'एक निश्चित रूप से दूसरे से तेज़ है।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-6',
+    story: {
+      en: 'Animal analogies.',
+      es: 'Analogías de animales.',
+      hi: 'जानवरों की उपमाएं।',
+    },
+    question: {
+      en: 'Bird is to Air as Fish is to...',
+      es: 'Pájaro es a Aire como Pez es a...',
+      hi: 'पक्षी का संबंध हवा से है जैसे मछली का संबंध...',
+    },
+    options: [
+      {
+        text: { en: 'Water', es: 'Agua', hi: 'पानी' },
+        emoji: '💧',
+        isCorrect: true,
+        feedback: {
+          en: 'Yes! Birds fly in air, fish swim in water.',
+          es: '¡Sí! Los pájaros vuelan en el aire, los peces nadan en el agua.',
+          hi: 'हाँ! पक्षी हवा में उड़ते हैं, मछलियाँ पानी में तैरती हैं।',
+        },
+      },
+      {
+        text: { en: 'Food', es: 'Comida', hi: 'खाना' },
+        emoji: '🍱',
+        isCorrect: false,
+        feedback: {
+          en: 'Both eat food, but that is not the relationship.',
+          es: 'Ambos comen, pero esa no es la relación.',
+          hi: 'दोनों खाना खाते हैं, लेकिन यह संबंध नहीं है।',
+        },
+        wrongReason: {
+          en: 'We are looking for where they live and move.',
+          es: 'Estamos buscando dónde viven y se mueven.',
+          hi: 'हम यह देख रहे हैं कि वे कहाँ रहते हैं और चलते हैं।',
+        },
+      },
+      {
+        text: { en: 'Net', es: 'Red', hi: 'जाल' },
+        emoji: '🕸️',
+        isCorrect: false,
+        feedback: {
+          en: 'You can catch fish in a net, but they don\'t live there.',
+          es: 'Puedes atrapar peces en una red, pero no viven allí.',
+          hi: 'आप मछली को जाल में पकड़ सकते हैं, लेकिन वे वहां नहीं रहते हैं।',
+        },
+        wrongReason: {
+          en: 'Think about the natural habitat.',
+          es: 'Piensa en el hábitat natural.',
+          hi: 'प्राकृतिक आवास के बारे में सोचें।',
+        },
+      },
+      {
+        text: { en: 'Boat', es: 'Barco', hi: 'नाव' },
+        emoji: '🚤',
+        isCorrect: false,
+        feedback: {
+          en: 'Fish are under the boat, not usually in it!',
+          es: '¡Los peces están debajo del barco, no suelen estar en él!',
+          hi: 'मछलियाँ नाव के नीचे होती हैं, आमतौर पर उसमें नहीं!',
+        },
+        wrongReason: {
+          en: 'Water is the environment, boat is a vehicle.',
+          es: 'El agua es el medio ambiente, el barco es un vehículo.',
+          hi: 'पानी पर्यावरण है, नाव एक वाहन है।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-7',
+    story: {
+      en: 'Calendar math.',
+      es: 'Matemáticas de calendario.',
+      hi: 'कैलेंडर गणित।',
+    },
+    question: {
+      en: 'If yesterday was Friday, what day is the day after tomorrow?',
+      es: 'Si ayer fue viernes, ¿qué día es pasado mañana?',
+      hi: 'यदि कल शुक्रवार था, तो परसों कौन सा दिन है?',
+    },
+    options: [
+      {
+        text: { en: 'Monday', es: 'Lunes', hi: 'सोमवार' },
+        emoji: '📅',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! Yesterday=Fri, Today=Sat, Tomorrow=Sun, Day After=Mon.',
+          es: '¡Correcto! Ayer=Vie, Hoy=Sáb, Mañana=Dom, Pasado mañana=Lun.',
+          hi: 'सही! कल=शुक्र, आज=शनि, कल=रवि, परसों=सोम।',
+        },
+      },
+      {
+        text: { en: 'Sunday', es: 'Domingo', hi: 'रविवार' },
+        emoji: '📅',
+        isCorrect: false,
+        feedback: {
+          en: 'Close. That is tomorrow.',
+          es: 'Cerca. Eso es mañana.',
+          hi: 'करीब। वह कल है।',
+        },
+        wrongReason: {
+          en: 'If yesterday was Friday, today is Saturday.',
+          es: 'Si ayer fue viernes, hoy es sábado.',
+          hi: 'यदि कल शुक्रवार था, तो आज शनिवार है।',
+        },
+      },
+      {
+        text: { en: 'Tuesday', es: 'Martes', hi: 'मंगलवार' },
+        emoji: '📅',
+        isCorrect: false,
+        feedback: {
+          en: 'That is too far ahead.',
+          es: 'Eso es demasiado adelante.',
+          hi: 'वह बहुत आगे है।',
+        },
+        wrongReason: {
+          en: 'Count carefully from Saturday.',
+          es: 'Cuenta con cuidado desde el sábado.',
+          hi: 'शनिवार से ध्यान से गिनें।',
+        },
+      },
+      {
+        text: { en: 'Saturday', es: 'Sábado', hi: 'शनिवार' },
+        emoji: '📅',
+        isCorrect: false,
+        feedback: {
+          en: 'That is today.',
+          es: 'Eso es hoy.',
+          hi: 'वह आज है।',
+        },
+        wrongReason: {
+          en: 'We want the day AFTER tomorrow.',
+          es: 'Queremos el día PASADO mañana.',
+          hi: 'हम परसों का दिन चाहते हैं।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-8',
+    story: {
+      en: 'Age puzzle.',
+      es: 'Rompecabezas de edad.',
+      hi: 'उम्र की पहेली।',
+    },
+    question: {
+      en: 'Tom is 10. In 2 years, he will be twice as old as Ben. How old is Ben now?',
+      es: 'Tom tiene 10 años. En 2 años, tendrá el doble de edad que Ben. ¿Cuántos años tiene Ben ahora?',
+      hi: 'टॉम 10 साल का है। 2 साल में, वह बेन से दोगुना बड़ा होगा। बेन अब कितने साल का है?',
+    },
+    options: [
+      {
+        text: { en: '4', es: '4', hi: '4' },
+        emoji: '🎂',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! In 2 years, Tom is 12. Half of 12 is 6. Ben is 6 then, so 4 now.',
+          es: '¡Correcto! En 2 años, Tom tiene 12. La mitad de 12 es 6. Ben tiene 6 entonces, así que 4 ahora.',
+          hi: 'सही! 2 साल में, टॉम 12 साल का है। 12 का आधा 6 है। बेन तब 6 साल का है, इसलिए अब 4 का है।',
+        },
+      },
+      {
+        text: { en: '5', es: '5', hi: '5' },
+        emoji: '🖐️',
+        isCorrect: false,
+        feedback: {
+          en: 'Not quite. Check the math.',
+          es: 'No exactamente. Revisa las matemáticas.',
+          hi: 'बिल्कुल नहीं। गणित की जाँच करें।',
+        },
+        wrongReason: {
+          en: 'If Ben is 5, in 2 years he is 7. 7 x 2 = 14, not 12.',
+          es: 'Si Ben tiene 5, en 2 años tiene 7. 7 x 2 = 14, no 12.',
+          hi: 'यदि बेन 5 साल का है, तो 2 साल में वह 7 साल का होगा। 7 x 2 = 14, 12 नहीं।',
+        },
+      },
+      {
+        text: { en: '6', es: '6', hi: '6' },
+        emoji: '🎲',
+        isCorrect: false,
+        feedback: {
+          en: 'Ben will be 6 in two years.',
+          es: 'Ben tendrá 6 en dos años.',
+          hi: 'बेन दो साल में 6 साल का होगा।',
+        },
+        wrongReason: {
+          en: 'We asked how old he is NOW.',
+          es: 'Preguntamos cuántos años tiene AHORA.',
+          hi: 'हमने पूछा कि वह अब कितने साल का है।',
+        },
+      },
+      {
+        text: { en: '2', es: '2', hi: '2' },
+        emoji: '✌️',
+        isCorrect: false,
+        feedback: {
+          en: 'That is too young.',
+          es: 'Es demasiado joven.',
+          hi: 'वह बहुत छोटा है।',
+        },
+        wrongReason: {
+          en: 'If Ben is 2, in 2 years he is 4. 4 x 2 = 8. Tom will be 12.',
+          es: 'Si Ben tiene 2, en 2 años tiene 4. 4 x 2 = 8. Tom tendrá 12.',
+          hi: 'यदि बेन 2 साल का है, तो 2 साल में वह 4 साल का होगा। 4 x 2 = 8. टॉम 12 साल का होगा।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-9',
+    story: {
+      en: 'Odd one out.',
+      es: 'El intruso.',
+      hi: 'विषम चुनें।',
+    },
+    question: {
+      en: 'Which one is different? Car, Bus, Bike, Plane',
+      es: '¿Cuál es diferente? Coche, Autobús, Bicicleta, Avión',
+      hi: 'कौन सा अलग है? कार, बस, बाइक, प्लेन',
+    },
+    options: [
+      {
+        text: { en: 'Plane', es: 'Avión', hi: 'प्लेन' },
+        emoji: '✈️',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! A plane flies. The others go on the road.',
+          es: '¡Correcto! Un avión vuela. Los otros van por la carretera.',
+          hi: 'सही! एक विमान उड़ता है। दूसरे सड़क पर चलते हैं।',
+        },
+      },
+      {
+        text: { en: 'Bike', es: 'Bicicleta', hi: 'बाइक' },
+        emoji: '🚲',
+        isCorrect: false,
+        feedback: {
+          en: 'A bike has wheels and goes on the road.',
+          es: 'Una bicicleta tiene ruedas y va por la carretera.',
+          hi: 'एक बाइक में पहिए होते हैं और सड़क पर चलते हैं।',
+        },
+        wrongReason: {
+          en: 'It is a land vehicle like the others.',
+          es: 'Es un vehículo terrestre como los demás.',
+          hi: 'यह दूसरों की तरह एक भूमि वाहन है।',
+        },
+      },
+      {
+        text: { en: 'Bus', es: 'Autobús', hi: 'बस' },
+        emoji: '🚌',
+        isCorrect: false,
+        feedback: {
+          en: 'Buses drive on streets.',
+          es: 'Los autobuses circulan por las calles.',
+          hi: 'बसें सड़कों पर चलती हैं।',
+        },
+        wrongReason: {
+          en: 'It moves on wheels on the ground.',
+          es: 'Se mueve sobre ruedas en el suelo.',
+          hi: 'यह जमीन पर पहियों पर चलता है।',
+        },
+      },
+      {
+        text: { en: 'Car', es: 'Coche', hi: 'कार' },
+        emoji: '🚗',
+        isCorrect: false,
+        feedback: {
+          en: 'Cars drive on roads.',
+          es: 'Los coches circulan por carreteras.',
+          hi: 'कारें सड़कों पर चलती हैं।',
+        },
+        wrongReason: {
+          en: 'It is a standard road vehicle.',
+          es: 'Es un vehículo de carretera estándar.',
+          hi: 'यह एक मानक सड़क वाहन है।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
+  {
+    id: 'logic-medium-10',
+    story: {
+      en: 'Coding logic.',
+      es: 'Lógica de código.',
+      hi: 'कोडिंग तर्क।',
+    },
+    question: {
+      en: 'If (True) print "A" else print "B". What is printed?',
+      es: 'Si (Verdadero) imprime "A" si no imprime "B". ¿Qué se imprime?',
+      hi: 'यदि (सही) प्रिंट "A" अन्यथा प्रिंट "B"। क्या प्रिंट होता है?',
+    },
+    options: [
+      {
+        text: { en: '"A"', es: '"A"', hi: '"A"' },
+        emoji: '🅰️',
+        isCorrect: true,
+        feedback: {
+          en: 'Correct! The condition is True, so we do the first part.',
+          es: '¡Correcto! La condición es Verdadera, así que hacemos la primera parte.',
+          hi: 'सही! शर्त सही है, इसलिए हम पहला भाग करते हैं।',
+        },
+      },
+      {
+        text: { en: '"B"', es: '"B"', hi: '"B"' },
+        emoji: '🅱️',
+        isCorrect: false,
+        feedback: {
+          en: 'That happens if it is False.',
+          es: 'Eso sucede si es Falso.',
+          hi: 'ऐसा तब होता है जब यह गलत होता है।',
+        },
+        wrongReason: {
+          en: 'We only go to "else" if the condition is not true.',
+          es: 'Solo vamos a "si no" si la condición no es verdadera.',
+          hi: 'हम केवल "अन्यथा" पर जाते हैं यदि शर्त पूरी नहीं होती है।',
+        },
+      },
+      {
+        text: { en: 'Nothing', es: 'Nada', hi: 'कुछ नहीं' },
+        emoji: '🚫',
+        isCorrect: false,
+        feedback: {
+          en: 'Something is always printed.',
+          es: 'Siempre se imprime algo.',
+          hi: 'हमेशा कुछ न कुछ प्रिंट होता है।',
+        },
+        wrongReason: {
+          en: 'Computers follow the instructions exactly.',
+          es: 'Las computadoras siguen las instrucciones exactamente.',
+          hi: 'कंप्यूटर निर्देशों का पालन ठीक वैसे ही करते हैं।',
+        },
+      },
+      {
+        text: { en: 'Both', es: 'Ambos', hi: 'दोनों' },
+        emoji: '👯',
+        isCorrect: false,
+        feedback: {
+          en: 'It can choose only one.',
+          es: 'Solo puede elegir uno.',
+          hi: 'यह केवल एक को चुन सकता है।',
+        },
+        wrongReason: {
+          en: 'It is either one path OR the other, never both.',
+          es: 'Es un camino O el otro, nunca ambos.',
+          hi: 'यह या तो एक रास्ता है या दूसरा, कभी दोनों नहीं।',
+        },
+      },
+    ],
+    skill: 'logic',
+    difficulty: 'medium',
+    ageGroup: '9-12',
+  },
   {
     id: 'logic-hard-1',
     story: {

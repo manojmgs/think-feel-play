@@ -86,7 +86,7 @@ const MultiLangQuestionManager = () => {
   const handleSave = () => {
     if (!selectedQuestion) return;
 
-    if (user.role !== 'premium') {
+    if (user.role !== 'premiumPlayer' && user.role !== 'teacherAdmin') {
       setShowUpgradeModal(true);
       return;
     }

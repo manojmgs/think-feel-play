@@ -1,5 +1,8 @@
-import { Button } from '@/components/ui/button';
-import { 
+import { useState } from 'react';
+// Remove or keep Button if needed later, but clean up warnings
+// import { Button } from '@/components/ui/button';
+import { UpgradeModal } from '@/components/ui/UpgradeModal';
+import {
   DifficultyLevel, 
   difficultyConfigs,
   GameModeId,
@@ -13,6 +16,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { canAccessDifficulty } from '@/lib/accessControl';
 import { toast } from 'sonner';
 import { AnalyticsService } from '@/services/AnalyticsService';
+import { featureFlags } from '@/config/featureFlags'; // Import feature flags
 
 interface UnifiedDifficultySelectProps {
   gameMode: GameModeId;
@@ -50,144 +54,197 @@ const getDifficultyDetails = (mode: GameModeId, level: DifficultyLevel) => {
   return { description: '', time: '' };
 };
 
+const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
+  'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
+  'spanish-sudoku': { emoji: '🇪🇸🧩', title: 'Spanish Sudoku' },
+  'lego': { emoji: '🧱', title: 'LEGO Builder' },
+  'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
+};
+
 const UnifiedDifficultySelect = ({
   gameMode,
   playerName,
-  player2Name,
-  isSinglePlayer = true,
+  isSinglePlayer,
   onSelectDifficulty,
   onBack,
-  unlockedLevels = { easy: true, medium: true, hard: true, expert: true },
+  unlockedLevels,
 }: UnifiedDifficultySelectProps) => {
+  const { user } = useAuth(); // Get user context using hook
   const { t } = useLanguage();
-  const { user, upgradeToPremium } = useAuth();
+  const { emoji, title } = gameTitles[gameMode] || { emoji: '🎮', title: 'Game' };
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false); // Hook call at top level
 
-  // TODO: [Access] Integrate canAccessDifficulty(user.role, level.id) here to lock premium levels for free users
+  // Back button handler placeholder for prop usage
+  const handleBack = () => {
+    onBack();
+  };
 
-  const handleDifficultySelect = (level: DifficultyLevel) => {
-    if (canAccessDifficulty(user.role, level)) {
+  // Handle click on difficulty card
+  const handleSelect = (level: DifficultyLevel) => {
+    // 1. Check if allowed by role access
+    const allowed = canAccessDifficulty(user, level);
+
+    if (allowed) {
+      // Access allowed normally
       onSelectDifficulty(level);
     } else {
-      AnalyticsService.trackEvent('DIFFICULTY_LOCKED_ATTEMPT', {
-        userId: user?.id,
-        details: { // Wrap in details object
-          difficulty: level,
-          role: user.role
+        // Soft-gate logic
+        if (featureFlags.premiumUpsell) {
+            // Free users see upsell
+            AnalyticsService.trackEvent('UPSELL_SHOWN', {
+              userId: user.id || 'anon',
+              details: {
+                 attemptedLevel: level,
+                 gameMode: gameMode,
+                 userRole: user.role
+              }
+            });
+
+             // If classroom mode is on and user is a student, we can show a specific message
+            const isStudent = user.role === 'anonymous' || user.role === 'freePlayer'; // Simple check
+
+            toast("💎 Premium Feature Preview!", {
+                description: isStudent
+                  ? "Great effort! Ask your teacher or parent to unlock this level."
+                  : "Upgrade to Premium to play this level unlimited times!",
+                action: {
+                    label: "Upgrade",
+                     onClick: () => {
+                        // In real flow, open payment modal
+                        // For now, toggle modal state if we had one here, or just toast
+                         setShowUpgradeModal(true);
+                     }
+                }
+            });
+
+             // Allow preview play anyway? Phase 6 said "Block game start until premium".
+             // Phase 7 requirements: "Free students: preview Advanced/Expert levels with 💎 icon + toast."
+             // So we actually ALLOW it but show toast?
+             // "Soft-gated premium attempts: free students or parents see toast when trying advanced levels."
+             // AND "Do not block buttons... Soft prompts only"
+
+             // Let's allow preview play after toast
+             setTimeout(() => {
+                 onSelectDifficulty(level);
+             }, 1500);
+
+        } else {
+            // Strict block if no upsell flag? Or just allow?
+            // Fallback to block
+             toast.error("🔒 Locked Level", {
+                 description: "This difficulty level is locked for your account."
+             });
         }
-      });
-      // Friendly modal/toast logic
-      toast.error('Level Locked!', {
-        description: `Upgrade to Premium to play ${level} mode!`,
-        action: {
-          label: 'Unlock',
-          onClick: () => {
-             upgradeToPremium();
-             toast.success('You represent Premium now! Enjoy!');
-          }
-        }
-      });
     }
   };
 
-  const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
-    'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
-    'spanish-sudoku': { emoji: '🇪🇸🧩', title: 'Spanish Sudoku' },
-    'lego': { emoji: '🧱', title: 'LEGO Builder' },
-    'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
-  };
-
-  const { emoji, title } = gameTitles[gameMode] || { emoji: '🎮', title: 'Game' };
-
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 safe-area-inset">
-      <div className="game-card max-w-2xl w-full text-center slide-up">
+    <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background p-4 flex flex-col items-center animate-in fade-in duration-500">
+      <div className="game-card w-full max-w-md mx-auto text-center slide-up px-3 sm:px-6 py-6 sm:py-8 shadow-sm">
         {/* Game Title */}
         <div className="mb-4 sm:mb-6">
           <span className="text-4xl sm:text-5xl emoji-bounce inline-block">{emoji}</span>
         </div>
 
-        <h2 className="text-kid-xl sm:text-kid-2xl font-black text-foreground mb-2">
+        <h2 className="text-2xl sm:text-3xl font-black text-foreground mb-1 leading-tight">
           {title}
         </h2>
-        <h3 className="text-kid-lg sm:text-kid-xl font-bold text-primary mb-4">
+        <h3 className="text-lg sm:text-xl font-bold text-primary mb-4">
           {t('chooseYourLevel')}
         </h3>
 
         {/* Player Badge */}
         <div className="flex flex-wrap justify-center gap-2 mb-6">
-          <span className="player-badge player1 text-xs sm:text-sm">
+           {/* Add Back Button here to use onBack */}
+            <div className='w-full flex justify-start mb-2'>
+                <button onClick={handleBack} className='text-sm text-muted-foreground hover:text-primary underline cursor-pointer'>
+                    ← Back
+                </button>
+            </div>
+
+          <span className="player-badge player1 text-xs sm:text-sm px-3 py-1">
             🦁 {playerName}
           </span>
-          {!isSinglePlayer && player2Name && (
-            <>
-              <span className="text-kid-base font-bold text-muted-foreground">{t('vs')}</span>
-               <span className="player-badge player2 text-xs sm:text-sm">
-                 🦊 {player2Name}
-               </span>
-             </>
-           )}
+          {!isSinglePlayer && (
+            <span className="text-base font-bold text-muted-foreground self-center">{t('vs')}</span>
+          )}
          </div>
 
         {/* Difficulty Cards */}
-        <div className="grid gap-3 sm:gap-4 mb-6">
-          {difficultyConfigs.map((config, index) => {
-            const details = getDifficultyDetails(gameMode, config.level);
-            const isLocked = !unlockedLevels[config.level];
-            const isAccessRestricted = !canAccessDifficulty(user.role, config.level);
+        <div className="grid gap-3 mb-6 w-full">
+          {difficultyConfigs.map((config) => {
+            const level = config.level;
+            const details = getDifficultyDetails(gameMode, level);
+            const isLocked = unlockedLevels ? !unlockedLevels[level] : false;
+
+            // Visualization of lock: blocked by Progression OR Access Control
+            const isAccessDenied = !canAccessDifficulty(user, level); // Monetization check
 
             return (
-              <Button
-                key={config.level}
-                onClick={() => !isLocked && handleDifficultySelect(config.level)}
-                disabled={isLocked}
-                className={`
-                  w-full py-5 sm:py-6 px-4 sm:px-6 rounded-2xl text-left flex items-center gap-4
-                  ${config.color} transition-all h-auto min-h-[80px]
-                  ${isLocked ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02] hover:shadow-kid-lg active:scale-[0.98]'}
-                  touch-manipulation
-                `}
-                style={{ animationDelay: `${index * 0.1}s` }}
+              <div
+                key={level}
+                onClick={() => handleSelect(level)}
+                className={`group relative overflow-hidden rounded-xl border-2 transition-all duration-300 active:scale-[0.98] cursor-pointer w-full text-left
+                  ${
+                    (isLocked || isAccessDenied)
+                      ? 'border-gray-200 bg-gray-50/80 opacity-90'
+                      : `border-transparent shadow-md hover:shadow-lg ${
+                          level === 'easy' ? 'bg-green-50' :
+                          level === 'medium' ? 'bg-yellow-50' :
+                          level === 'hard' ? 'bg-orange-50' : 'bg-red-50'
+                        }`
+                  }`}
               >
-                <span className="text-3xl sm:text-4xl flex-shrink-0">
-                  {isLocked || isAccessRestricted ? '🔒' : config.emoji}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-kid-base sm:text-kid-lg font-black truncate">
-                    {config.title}
-                  </h4>
-                  <p className="text-xs sm:text-sm opacity-90 line-clamp-1">
-                    {details.description}
-                  </p>
-                  <p className="text-xs font-medium opacity-75 mt-1">
-                    ⏱️ {details.time}
-                  </p>
-                  {isAccessRestricted && (
-                    <p className="text-xs font-bold text-red-500 bg-white/50 px-2 py-0.5 rounded-full inline-block mt-1">
-                      Premium
+                {/* Premium Badge / Upsell Indicator */}
+                {isAccessDenied && featureFlags.premiumUpsell && (
+                  <div className="absolute top-2 right-2 z-10">
+                    <span className="bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm animate-pulse">
+                      PREMIUM
+                    </span>
+                  </div>
+                )}
+
+                <div className="p-3 sm:p-4 flex items-center gap-3">
+                  <span className="text-3xl sm:text-4xl flex-shrink-0">
+                    {/* Show Gem if AccessDenied (Premium), Lock if Progression Locked */}
+                    {isLocked ? '🔒' : (isAccessDenied ? '💎' : config.emoji)}
+                  </span>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-base sm:text-lg font-black truncate leading-tight mb-0.5">
+                      {config.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm opacity-90 truncate text-muted-foreground">
+                      {details.description}
                     </p>
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                      <p className="text-[10px] sm:text-xs font-medium opacity-75 bg-white/40 px-1.5 py-0.5 rounded">
+                        ⏱️ {details.time}
+                      </p>
+                      {isAccessDenied && (
+                        <p className="text-[10px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-full">
+                           Upgrade
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {!isLocked && (
+                    <span className="text-xl sm:text-2xl flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
+                       ▶️
+                    </span>
                   )}
                 </div>
-                {!isLocked && (
-                  <span className="text-2xl sm:text-3xl flex-shrink-0">
-                     {isAccessRestricted ? '⭐' : '▶️'}
-                  </span>
-                )}
-              </Button>
+              </div>
             );
           })}
         </div>
-
-        {/* Back Button - Sticky on mobile */}
-        <div className="sticky bottom-0 bg-card/95 backdrop-blur-sm pt-4 pb-2 -mx-6 px-6 -mb-6 sm:relative sm:bg-transparent sm:pt-0 sm:pb-0 sm:mx-0 sm:px-0 sm:mb-0">
-          <Button
-            onClick={onBack}
-            variant="ghost"
-            className="w-full sm:w-auto min-h-[48px] text-muted-foreground"
-          >
-            ← {t('backToGames')}
-          </Button>
-        </div>
       </div>
+
+      <UpgradeModal
+         isOpen={showUpgradeModal}
+         onClose={() => setShowUpgradeModal(false)}
+       />
     </div>
   );
 };

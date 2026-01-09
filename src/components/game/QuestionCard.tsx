@@ -82,7 +82,12 @@ const QuestionCard = ({
   }, [speak]);
 
   const timerPercent = (timeLeft / timeLimit) * 100;
-  const timerClass = timerPercent > 50 ? '' : timerPercent > 20 ? 'warning' : 'danger';
+  const timerBarColor = timerPercent > 50
+    ? 'bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.4)]'
+    : timerPercent > 20
+      ? 'bg-yellow-500 shadow-[0_0_10px_rgba(234,179,8,0.4)]'
+      : 'bg-red-500 shadow-[0_0_15px_rgba(239,68,68,0.6)] animate-pulse';
+  const isLowTime = timerPercent <= 20;
 
   useEffect(() => {
     setTimeLeft(timeLimit);
@@ -184,33 +189,22 @@ const QuestionCard = ({
       <Sparkles active={showSparkles} />
       <Confetti active={showConfetti} />
       
-      <div className="game-card max-w-3xl w-full slide-up card-glow">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <div className={`player-badge ${currentPlayer === 1 ? 'player1' : 'player2'} shadow-kid`}>
-            <span className="text-xl">{currentPlayer === 1 ? '🦁' : '🦊'}</span>
-            {playerName} {t('playerTurn')}
-          </div>
-          <div className="text-kid-base font-bold text-muted-foreground bg-muted px-4 py-2 rounded-full">
-            {questionNumber}/{totalQuestions}
-          </div>
-        </div>
-
+      <div className="game-card max-w-3xl w-full slide-up card-glow mt-8">
         {/* Timer Bar */}
-        <div className="mb-6">
-          <div className="h-5 bg-muted rounded-full overflow-hidden shadow-inner">
+        <div className="mb-6 pt-6 px-6">
+          <div className="h-5 bg-muted rounded-full overflow-hidden shadow-inner border border-black/5">
             <div
-              className={`timer-bar ${timerClass} h-full transition-all duration-1000 ease-linear`}
+              className={`h-full transition-all duration-1000 ease-linear rounded-full ${timerBarColor}`}
               style={{ width: `${timerPercent}%` }}
             />
           </div>
-          <p className={`text-center mt-2 text-kid-sm font-bold ${timerClass === 'danger' ? 'text-destructive animate-pulse' : 'text-muted-foreground'}`}>
+          <p className={`text-center mt-2 text-kid-sm font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-muted-foreground'}`}>
             ⏱️ {t('timeLeft')}: {timeLeft}
           </p>
         </div>
 
         {/* Story & Question with Audio Button */}
-        <div className="bg-muted/50 rounded-3xl p-6 mb-6 border-2 border-border">
+        <div className="bg-muted/50 rounded-3xl p-6 mb-6 mx-6 border-2 border-border">
           <div className="flex items-start gap-3 mb-4">
             <Button
               onClick={readQuestion}

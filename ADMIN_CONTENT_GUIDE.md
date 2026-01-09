@@ -45,6 +45,35 @@ interface MultiLangQuestion {
 }
 ```
 
+#### Competition Data Structure (New)
+Competitions allow teachers to host events.
+```typescript
+interface Competition {
+    name: string;
+    startDate: string; // ISO Date
+    endDate: string;
+    description: string;
+    organizerId: string; // Teacher/College Admin ID
+    participants: string[]; // List of Student IDs
+    status: 'scheduled' | 'active' | 'completed';
+}
+```
+
+#### Student Profile Structure (New in Classroom Mode)
+```typescript
+interface Student {
+  id: string;
+  name: string;
+  ageGroup: string;
+  assignedTeacher: string; // Linking to Teacher ID
+  progress: {
+    completedLevels: number;
+    totalScore: number;
+  };
+  premiumAttempts: number; // For soft-gating logic
+}
+```
+
 ---
 
 ## 2. Adding Questions via Code (Permanent Content)
@@ -155,4 +184,3 @@ When creating content, adhere to these guidelines to ensure appropriateness.
 2.  **Cultural Neutrality**: Ensure stories are relatable across different cultures or provide specific translations that make sense culturally.
 3.  **Visual Cues**: Always select emojis that strongly correlate with the option text to aid visual learners.
 4.  **Distinct Options**: Wrong answers (distractors) should be plausible but clearly incorrect to avoid confusion.
-

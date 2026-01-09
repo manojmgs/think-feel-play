@@ -40,17 +40,26 @@
   - Unlocked levels (`thinkfeel_unlocked`)
   - LEGO progress (`lego_progress_...`)
   - Settings (`gameSettings`)
-- **Secondary**:
-  - `src/services/storage/*`: Abstraction layer for repositories (`playerRepository`, `contentRepository`), currently wrapping `localStorage` (migratable to IndexedDB/Firebase).
+- **Backend (Phase 7)**:
+  - **Firestore**: Used for critical shared data: `students`, `teachers`, `competitions`, `subscriptions`.
+  - **Rules**: Secured via `firestore.rules` enforcing RBAC (only Teachers access their Students).
+
+## 6. Financial & Monetization (Phase 7)
+- **PaymentService**:
+  - Client-side locale detection approximates user location.
+  - Dynamically returns relevant payment methods (UPI for India, Bizum for Spain, etc.).
+- **Soft-Gating**:
+  - `UnifiedDifficultySelect.tsx`: Allows free users to preview "Advanced" levels but shows a Toast upsell.
+  - **Subscription**: Managed in `AuthContext` via `upgradeToPremium`.
 
 ## Critical Files (MUST NOT BREAK)
 1. `src/components/game/ThinkFeelGame.tsx`: The "Main Loop" / State Machine for the entire app.
 2. `src/contexts/AuthContext.tsx`: source of truth for user roles.
 3. `src/lib/accessControl.ts`: Central logic for monetization gating (difficulty access).
 4. `src/data/contentTemplates.ts`: Registry for all Game Modes and configurations.
+5. `src/services/TeacherService.ts`: Core logic for classroom management.
 
 ## Extension Points & Recommendations
 - **New Games**: Add entry to `gameModes` in `contentTemplates.ts` and handle new `gamePhase` in `ThinkFeelGame.tsx`.
 - **Backend Auth**: Replace `AuthContext.tsx` internals; the `useAuth` hook signature is already good.
 - **Admin**: Move Admin out of `ThinkFeelGame.tsx` state into a dedicated `/admin` React Router route in `App.tsx` for better code splitting and security isolation.
-

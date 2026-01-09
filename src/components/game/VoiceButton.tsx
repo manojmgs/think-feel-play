@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { speakText, stopSpeaking } from '@/lib/tts';
 
 interface VoiceButtonProps {
   text: string;
@@ -17,28 +18,21 @@ const VoiceButton = ({ text, size = 'md', className = '', label }: VoiceButtonPr
   const [isPlaying, setIsPlaying] = useState(false);
 
   const speak = useCallback(() => {
-    if ('speechSynthesis' in window) {
-      // Cancel any ongoing speech
-      window.speechSynthesis.cancel();
+    // Map internal language codes (en, es, hi) to standard locales
+    const langMap: Record<string, string> = {
+      en: 'en-US',
+      es: 'es-ES',
+      hi: 'hi-IN',
+    };
+    const targetLang = langMap[language] || 'en-US';
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      
-      // Set language based on app language
-      const langMap: Record<string, string> = {
-        en: 'en-US',
-        es: 'es-ES',
-        hi: 'hi-IN',
-      };
-      utterance.lang = langMap[language] || 'en-US';
-      utterance.rate = 0.9; // Slightly slower for kids
-      utterance.pitch = 1.1; // Slightly higher pitch for friendliness
-
-      utterance.onstart = () => setIsPlaying(true);
-      utterance.onend = () => setIsPlaying(false);
-      utterance.onerror = () => setIsPlaying(false);
-
-      window.speechSynthesis.speak(utterance);
-    }
+    speakText(
+      text,
+      targetLang,
+      () => setIsPlaying(true),  // onStart
+      () => setIsPlaying(false), // onEnd
+      () => setIsPlaying(false)  // onError
+    );
   }, [text, language]);
 
   const sizeClasses = {
@@ -68,30 +62,38 @@ interface ReadAloudSectionProps {
 
 // Combined component for reading question + answers
 export const ReadAloudSection = ({ questionText, storyText, answerOptions }: ReadAloudSectionProps) => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isReadingAll, setIsReadingAll] = useState(false);
 
+  // Map internal language codes (en, es, hi) to standard locales
+  const langMap: Record<string, string> = {
+    en: 'en-US',
+    es: 'es-ES',
+    hi: 'hi-IN',
+  };
+  const targetLang = langMap[language] || 'en-US';
+
   const readAll = useCallback(() => {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      
-      const fullText = [
-        storyText,
-        questionText,
-        answerOptions?.length ? 'The answers are: ' + answerOptions.join('. ') : '',
-      ].filter(Boolean).join('. ');
+    stopSpeaking();
 
-      const utterance = new SpeechSynthesisUtterance(fullText);
-      utterance.rate = 0.85;
-      utterance.pitch = 1.1;
+    const fullText = [
+      storyText,
+      questionText,
+      answerOptions?.length ? (
+          language === 'es' ? 'Las respuestas son: ' :
+          language === 'hi' ? 'उत्तर हैं: ' :
+          'The answers are: '
+      ) + answerOptions.join('. ') : '',
+    ].filter(Boolean).join('. ');
 
-      utterance.onstart = () => setIsReadingAll(true);
-      utterance.onend = () => setIsReadingAll(false);
-      utterance.onerror = () => setIsReadingAll(false);
-
-      window.speechSynthesis.speak(utterance);
-    }
-  }, [questionText, storyText, answerOptions]);
+    speakText(
+      fullText,
+      targetLang,
+      () => setIsReadingAll(true),
+      () => setIsReadingAll(false),
+      () => setIsReadingAll(false)
+    );
+  }, [questionText, storyText, answerOptions, language]);
 
   return (
     <div className="flex items-center gap-2 justify-center mb-4">

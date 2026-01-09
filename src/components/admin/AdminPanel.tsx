@@ -2,10 +2,17 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MultiLangQuestionManager from './MultiLangQuestionManager';
+import { default as CompetitionModule } from './CompetitionModule'; // Ensure correct import
+import { TeacherDashboard } from './dashboard/TeacherDashboard';
 import GameSettingsPanel from './GameSettingsPanel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { runMigrations } from '@/services/storage/migrations';
 import { toast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext'; // Import auth
+import { featureFlags } from '@/config/featureFlags'; // Import flags
+import { BookOpen, Trophy, School, Loader2 } from 'lucide-react'; // Added Loader2
+import { shouldShowUpsell } from '@/lib/accessControl';
+import { AdminUpgradeModal } from './AdminUpgradeModal';
 
 interface AdminPanelProps {
   onLogout: () => void;
@@ -13,7 +20,13 @@ interface AdminPanelProps {
 
 const AdminPanel = ({ onLogout }: AdminPanelProps) => {
   const [activeTab, setActiveTab] = useState('questions');
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false); // State for modal
   const { t } = useLanguage();
+  const { user } = useAuth(); // Get user
+
+  const isTeacherOrCollege = user.role === 'teacherAdmin' || user.role === 'collegeAdmin';
+  // Check if we should restrict/upsell
+  const showUpsell = shouldShowUpsell(user, 'admin');
 
   const handleManualMigration = () => {
     // Force run migration by clearing the flag first (optional, or just call runMigrations logic directly)
@@ -27,6 +40,8 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background p-4">
+      <AdminUpgradeModal isOpen={showUpgradeModal} onClose={() => setShowUpgradeModal(false)} />
+
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <div className="game-card mb-6">
@@ -36,55 +51,113 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               <div>
                 <h1 className="text-kid-xl font-bold text-foreground">
                   {t('adminPanel')}
+                  {user.role === 'admin' && <span className="text-xs ml-2 bg-yellow-200 text-yellow-800 px-2 py-1 rounded-full">Free Tier</span>}
+                  {user.role === 'parentAdmin' && <span className="text-xs ml-2 bg-purple-200 text-purple-800 px-2 py-1 rounded-full">Parent</span>}
+                  {user.role === 'teacherAdmin' && <span className="text-xs ml-2 bg-blue-200 text-blue-800 px-2 py-1 rounded-full">Teacher</span>}
                 </h1>
                 <p className="text-kid-sm text-muted-foreground">
                   {t('manageQuestionsAndGameSettings')}
                 </p>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={handleManualMigration}
-                variant="ghost"
-                className="h-12 px-4 text-kid-sm rounded-2xl text-muted-foreground hover:text-primary"
-                title="Run system cleanup"
-              >
-                🧹 Cleanup Data
-              </Button>
-              <Button
-                onClick={onLogout}
-                variant="outline"
-                className="h-12 px-6 text-kid-base rounded-2xl"
-              >
-                {t('logout')} 👋
-              </Button>
+             <div className="flex gap-4">
+               {showUpsell && (
+                   <Button
+                    className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold animate-pulse"
+                    onClick={() => setShowUpgradeModal(true)}
+                   >
+                       👑 Upgrade Admin
+                   </Button>
+               )}
+               <Button variant="outline" onClick={onLogout}>
+                  {t('logout')}
+               </Button>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full h-16 rounded-3xl bg-muted p-2 mb-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList className="h-14 p-1 bg-card border-2 border-border/50 rounded-2xl">
             <TabsTrigger
               value="questions"
-              className="flex-1 h-full text-kid-base rounded-2xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
             >
-              📝 {t('questionsTab')}
+              ❓ {t('questions')}
             </TabsTrigger>
+
+            <TabsTrigger
+              value="education"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
+            >
+              📚 Education
+            </TabsTrigger>
+
+            <TabsTrigger
+              value="competition"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg flex gap-2 items-center"
+            >
+              <Trophy className="w-5 h-5" />
+              {t('competitions')}
+              {!isTeacherOrCollege && <span className="ml-1 text-xs px-1.5 py-0.5 bg-muted/80 rounded">🔒</span>}
+            </TabsTrigger>
+
             <TabsTrigger
               value="settings"
-              className="flex-1 h-full text-kid-base rounded-2xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
             >
-              ⚙️ {t('settingsTab')}
+              🛠️ {t('settings')}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="questions">
-            <MultiLangQuestionManager />
+             {/* Pass readOnly or restriction props based on role if needed, or rely on internal logic */}
+             <div className="relative">
+                <MultiLangQuestionManager />
+                {/* Example of soft-gate warning inside */}
+             </div>
+          </TabsContent>
+
+          <TabsContent value="education">
+             {isTeacherOrCollege ? (
+                <TeacherDashboard />
+             ) : (
+                <div className="game-card flex flex-col items-center justify-center p-12 text-center bg-muted/5">
+                    <School className="w-16 h-16 text-muted-foreground mb-4" />
+                    <h3 className="text-xl font-bold mb-2">Classroom Mode Locked</h3>
+                    <p className="mb-6 max-w-md text-muted-foreground">Manage students, assign homework, and track class progress with a Teacher or College account.</p>
+                    <Button onClick={() => setShowUpgradeModal(true)}>Unlocking Teaching Tools</Button>
+                </div>
+             )}
+          </TabsContent>
+
+          <TabsContent value="competition">
+             {/* Soft Gate logic: still render component but it might be read-only or blocked */}
+             {isTeacherOrCollege ? (
+                 <CompetitionModule />
+             ) : (
+                 <div className="game-card flex flex-col items-center justify-center p-12 text-center bg-muted/5 relative overflow-hidden">
+                     <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center">
+                        <Trophy className="w-16 h-16 text-yellow-500 mb-4" />
+                        <h3 className="text-xl font-bold mb-2">Competitions are Premium Features</h3>
+                        <p className="mb-6 max-w-md text-muted-foreground">Host class-wide or school-wide championships with a Teacher Admin account.</p>
+                        <Button onClick={() => setShowUpgradeModal(true)}>Upgrade to Host</Button>
+                     </div>
+                     {/* Render obscured content behind */}
+                     <div className="opacity-20 pointer-events-none filter blur-sm">
+                        <CompetitionModule />
+                     </div>
+                 </div>
+             )}
           </TabsContent>
 
           <TabsContent value="settings">
             <GameSettingsPanel />
+            <div className="mt-8 p-4 border-2 border-dashed border-border rounded-xl">
+               <h3 className="font-bold mb-2">🛠️ Developer Tools</h3>
+               <Button variant="outline" size="sm" onClick={handleManualMigration}>
+                 Run System Migration
+               </Button>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

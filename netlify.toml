@@ -1,0 +1,22 @@
+# Netlify configuration for Think-Feel-Play
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Request Node 18 on Netlify; adjust if you prefer a specific minor version
+  NODE_VERSION = "18"
+
+# Single Page App redirect: serve index.html for all routes
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = true
+
+# Optional: set caching headers for static assets
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+

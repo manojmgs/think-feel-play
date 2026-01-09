@@ -36,12 +36,16 @@ const WelcomeScreen = ({
   const isLoggedIn = user && user.emailOrPhone;
 
   const handleStart = () => {
+    // Directly start single player game if mode is 1p, using existing profile name if input is empty or matches default
     const p1 = player1Input.trim() || playerName;
+
     if (playerMode === '1p') {
-      onStartGame(p1, null, true);
+      onStartGame(playerName, null, true); // Always use profile name for 1p if available
     } else {
       const p2 = player2Name.trim() || 'Player 2';
-      onStartGame(p1, p2, false);
+      // For 2p, allow overriding p1 if they really typed something different, otherwise profile name
+      const finalP1 = player1Input.trim() ? player1Input.trim() : playerName;
+      onStartGame(finalP1, p2, false);
     }
   };
 
@@ -64,6 +68,16 @@ const WelcomeScreen = ({
     logout();
     toast({ title: "Logged Out", description: "See you next time!" });
     // The ThinkFeelGame component will automatically detect the state change and show ContactWall
+  }
+
+  // Skip name input screen for 1p if we already have a profile
+  const handleSet1Player = () => {
+    // If we have a profile, just start immediately!
+    if (playerName && playerName !== 'Player 1' && playerName !== 'Guest') {
+        onStartGame(playerName, null, true);
+    } else {
+        setPlayerMode('1p');
+    }
   }
 
   return (
@@ -158,7 +172,7 @@ const WelcomeScreen = ({
           <div className="space-y-4">
             <div className={`grid gap-3 sm:gap-4 ${multiplayerEnabled ? 'grid-cols-2' : ''}`}>
               <Button
-                onClick={() => setPlayerMode('1p')}
+                onClick={handleSet1Player}
                 className="py-6 sm:py-8 px-4 sm:px-8 rounded-2xl sm:rounded-3xl bg-gradient-fun hover:opacity-90 transition-all btn-bounce shadow-kid-lg flex flex-col items-center gap-2 stagger-item"
                 style={{ animationDelay: '0.1s' }}
               >

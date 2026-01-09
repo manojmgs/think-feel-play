@@ -3,9 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useAuth } from '@/contexts/AuthContext'; // Import context
 
 interface AdminLoginProps {
-  onLogin: () => void;
+  onLogin: (role?: string) => void;
   onBack: () => void;
 }
 
@@ -14,14 +15,26 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { t } = useLanguage();
+  const { loginAdmin } = useAuth(); // Use auth hook
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Hardcoded credentials for demo purposes
-    // Admin credentials: admin / admin123
-    if ((username === 'admin' && password === 'admin123') || 
-        (username === 'manoj' && password === 'manoj')) {
-      onLogin();
+    // Hardcoded credentials for demo purposes (Authentication Phase only)
+    // Logic: Authenticate -> loginAdmin (sets default role) -> onLogin (UI transition)
+
+    const validCreds = [
+      { u: 'admin', p: 'admin123' },
+      { u: 'teacher', p: 'teacher' },
+      { u: 'college', p: 'college' },
+      { u: 'parent', p: 'parent' },
+      { u: 'manoj', p: 'manoj' },
+    ];
+
+    const confirm = validCreds.find((c) => c.u === username && c.p === password);
+
+    if (confirm) {
+      await loginAdmin(username);
+      onLogin(); // Tell parent component to switch view
     } else {
       setError(t('invalidCredentials'));
     }
