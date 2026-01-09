@@ -19,6 +19,7 @@ export interface GameMode {
   color: string;
   available: boolean;
   comingSoon?: boolean;
+  requiredRole?: UserRole; // added for future safety guards
 }
 
 export const gameModes: GameMode[] = [
@@ -372,3 +373,4 @@ export const saveCustomTheme = (theme: SpanishTheme) => {
 };
 
 import { storageService } from '@/services/storage/storageService';
+import { UserRole } from '@/contexts/AuthContext';

@@ -57,6 +57,7 @@ const LegoGameList = ({ category, onSelectGame, onBack }: LegoGameListProps) => 
               min-h-[160px]
               touch-manipulation
             `}
+            data-testid={`lego-game-${game.id}`}
           >
             <div className="flex items-start gap-4">
               {/* Game Icon */}

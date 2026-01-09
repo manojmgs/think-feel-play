@@ -587,6 +587,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
               <Button
                 onClick={handleNextLevel}
                 className="mt-3 bg-white text-green-600 hover:bg-gray-100 font-bold min-h-[52px] px-8 text-lg"
+                data-testid="level-next"
               >
                 {currentLevel >= game.levels.length ? '🌟 ¡Modo Libre!' : 'Siguiente →'}
               </Button>
@@ -689,6 +690,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
                       minWidth: 60,
                       minHeight: 60,
                     }}
+                    data-testid={`tray-block-${block.id}`}
                   >
                     <span className="text-2xl sm:text-3xl drop-shadow pointer-events-none">{block.emoji}</span>
                   </motion.div>

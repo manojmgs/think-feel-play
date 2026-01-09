@@ -21,7 +21,6 @@ export const canAccessDifficulty = (
     return difficulty === 'easy';
   }
 
-  // Fallback for 'expert' if not premium
+  // Fallback for 'hard' and 'expert' if not premium
   return false;
 };
-

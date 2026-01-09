@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Volume2, VolumeX, Globe } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AnalyticsService } from '@/services/AnalyticsService'; // Import Analytics
+import { canAccessDifficulty } from '@/lib/accessControl';
 
 // Added imports for multi-lang questions
 import { getStoredMultiLangQuestions, getLocalizedQuestion } from '@/data/multiLangQuestions';
@@ -141,6 +142,7 @@ const ThinkFeelGame = () => {
 
   // Check for admin URL parameter
   useEffect(() => {
+    // TODO: [Security] Guard this flow with featureFlags.adminIsolation and server-side role check
     const params = new URLSearchParams(window.location.search);
     if (params.get('admin') === 'true') {
       setGamePhase('admin-login');
@@ -232,6 +234,21 @@ const ThinkFeelGame = () => {
   }, [user]); // Add user to dependency
 
   const handleSelectDifficulty = useCallback((diff: DifficultyLevel) => {
+    // Safety guard: ensure user can actually access this difficulty
+    // This catches programmatic calls or bypassed UI controls
+    if (!canAccessDifficulty(user.role, diff)) {
+        AnalyticsService.trackEvent('DIFFICULTY_ACCESS_VIOLATION', {
+            userId: user?.id,
+            details: { // Wrap in details object
+                difficulty: diff,
+                role: user.role
+            }
+        });
+        // Stay on difficulty screen (or refresh it) - effectively blocking the game start
+        setGamePhase('difficulty');
+        return;
+    }
+
     setDifficulty(diff);
     
     if (currentGameMode === 'spanish-sudoku') {

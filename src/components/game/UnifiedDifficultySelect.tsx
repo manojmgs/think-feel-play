@@ -12,6 +12,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { canAccessDifficulty } from '@/lib/accessControl';
 import { toast } from 'sonner';
+import { AnalyticsService } from '@/services/AnalyticsService';
 
 interface UnifiedDifficultySelectProps {
   gameMode: GameModeId;
@@ -61,10 +62,19 @@ const UnifiedDifficultySelect = ({
   const { t } = useLanguage();
   const { user, upgradeToPremium } = useAuth();
 
+  // TODO: [Access] Integrate canAccessDifficulty(user.role, level.id) here to lock premium levels for free users
+
   const handleDifficultySelect = (level: DifficultyLevel) => {
     if (canAccessDifficulty(user.role, level)) {
       onSelectDifficulty(level);
     } else {
+      AnalyticsService.trackEvent('DIFFICULTY_LOCKED_ATTEMPT', {
+        userId: user?.id,
+        details: { // Wrap in details object
+          difficulty: level,
+          role: user.role
+        }
+      });
       // Friendly modal/toast logic
       toast.error('Level Locked!', {
         description: `Upgrade to Premium to play ${level} mode!`,

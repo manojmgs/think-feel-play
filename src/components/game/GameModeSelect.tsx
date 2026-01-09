@@ -27,6 +27,7 @@ const GameModeSelect = ({
   const { t } = useLanguage();
 
   const handleModeClick = (modeId: GameModeId) => {
+    // TODO: [Control] Check mode.requiredRole against user.role before allowing selection
     if (!gameModes.find(m => m.id === modeId)?.available) return;
     
     setSelectedMode(modeId);

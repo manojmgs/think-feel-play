@@ -54,8 +54,9 @@ const WelcomeScreen = ({
         await loginWithEmailOrPhone(emailInput);
         toast({title: "Success", description: "Logged in successfully!"});
         setShowEmailInput(false);
-    } catch (e: any) {
-        toast({title: "Login Failed", description: e.message || "Could not log in with that input", variant: 'destructive'});
+    } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : String(e);
+        toast({title: "Login Failed", description: message || "Could not log in with that input", variant: 'destructive'});
     }
   }
 
@@ -143,8 +144,9 @@ const WelcomeScreen = ({
                 placeholder={t('emailPlaceholder') || "Enter Email or Phone"}
                 className="flex-1 px-4 py-2 rounded-xl text-kid-base border-2 border-primary/20 bg-background"
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+                data-testid="login-email"
               />
-              <Button onClick={handleLogin} variant="secondary">
+              <Button onClick={handleLogin} variant="secondary" data-testid="login-submit">
                 {t('login') || "Login"}
               </Button>
             </div>
