@@ -49,41 +49,67 @@ export const game = {
   timeRanOut: '¡Se acabó el tiempo! Está bien - ahora conoces la respuesta!',
   bonusPointsForSpeed: 'puntos de bonificación por velocidad! ⚡',
 
-  bestAnswer: 'Mejor respuesta:',
-  yourAnswer: 'Tu respuesta:',
-  challenge: '¡Desafío! 🌟',
-  onePlayer: '1 Jugador',
-  twoPlayers: '2 Jugadores',
-  yourName: 'Tu Nombre',
-  player1: 'Jugador 1',
-  player2: 'Jugador 2',
-  quickThinking: 'Pensamiento Rápido',
-  feelAndCare: 'Sentir y Cuidar',
-  winPoints: 'Gana Puntos',
+  // Success Feedback
+  success: {
+    correct: {
+      subtle: '¡Bien!',
+      streak: '¡Buena racha!',
+    },
+    mastery: '¡Nueva Habilidad!',
+  },
+  feedback: {
+    try_again: 'Inténtalo de nuevo',
+    tap_next: 'Toca Siguiente',
+  },
+  result: {
+    summary: {
+      title: 'Resumen',
+      explanation: 'Por qué esta respuesta es la mejor',
+    },
+    audio: {
+      listen: 'Escuchar',
+      read: 'Leer',
+    },
+  },
 
-  chooseYourLevel: 'Elige tu nivel',
-  vs: 'vs',
-  backToGames: 'Volver a los juegos',
+  // Game Modes
+  gameModes: {
+    'think-feel': {
+      title: 'Piensa y Siente',
+      subtitle: 'Juego de Pensamiento Crítico',
+      description: '¡Responde preguntas sobre sentimientos y pensamientos para ganar puntos!',
+    },
+    'spanish-sudoku': {
+      title: 'Sudoku de Palabras',
+      subtitle: 'Aprende Nuevas Palabras',
+      description: '¡Aprende vocabulario a través de divertidos rompecabezas de Sudoku!',
+    },
+    lego: {
+      title: 'Constructor LEGO',
+      subtitle: 'Construye y Crea',
+      description: '¡Construye creaciones asombrosas con bloques LEGO!',
+    },
+    'logic-detectives': {
+      title: 'Detectives de Lógica',
+      subtitle: 'Resuelve Misterios',
+      description: '¡Resuelve divertidos rompecabezas de lógica y misterios!',
+    },
+    'yoga-kids': {
+      title: 'Campeones de Yoga',
+      subtitle: 'Relájate y Muévete',
+      description: '¡Aprende posturas de yoga divertidas y siéntete tranquilo!',
+    },
+    'clock-quest': {
+      title: 'Misión del Reloj',
+      subtitle: 'Domina la Hora',
+      description: '¡Aprende a leer relojes, desde números hasta números romanos!',
+    },
+  },
 
-  leaderboard: 'Clasificación',
+  // UI Elements
+  leaderboard: 'Tabla de Clasificación',
   skillAnalysis: 'Análisis de Habilidades',
+  skills: 'Habilidades',
+  adminAccess: 'Acceso de Administrador',
   learningHistory: 'Historial de Aprendizaje',
-  practiceAreas: 'Áreas de Práctica',
-  keepPracticing: '¡Sigue Practicando!',
-
-  tapToHear: 'Toca para escuchar',
-  readQuestion: 'Leer pregunta',
-  readAnswers: 'Leer respuestas',
-
-  scoreLabel: 'Puntuación',
-  cellsFilled: 'Celdas rellenadas',
-  percentComplete: '{percent}% Completado',
-  gradeMaster: '¡Maestro!',
-  gradeGreatJob: '¡Muy bien!',
-  gradeGoodTry: '¡Buen intento!',
-  gradeKeepPracticing: '¡Sigue practicando!',
-
-  completedThe: 'completó',
-  puzzle: 'rompecabezas',
 };
-

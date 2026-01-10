@@ -1,5 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
+import SuccessAnimation from './SuccessAnimation';
+import FeedbackOverlay from './FeedbackOverlay';
+import { useState, useEffect } from 'react';
 
 interface PlayerStats {
   name: string;
@@ -33,6 +37,14 @@ const GameResults = ({
   isSinglePlayer,
 }: GameResultsProps) => {
   const { t } = useLanguage();
+  const { feedback, triggerFeedback } = useSuccessFeedback();
+  const [showCelebration, setShowCelebration] = useState(false);
+
+  useEffect(() => {
+     setShowCelebration(true);
+     triggerFeedback('mastery');
+  }, [triggerFeedback]);
+
    const winner = player1Stats.score > player2Stats.score
      ? player1Stats
      : player2Stats.score > player1Stats.score
@@ -51,6 +63,17 @@ const GameResults = ({
 
   return (
      <div className="min-h-screen flex items-center justify-center p-4 pt-20">
+       <SuccessAnimation feedback={feedback} />
+       {showCelebration && (
+            <FeedbackOverlay
+                type="success"
+                title={t('amazingThinkingChampion')}
+                message={t('greatJob')}
+                onNext={() => setShowCelebration(false)}
+                nextLabel={t('continue')}
+                autoSpeak={true}
+            />
+       )}
        <div className="game-card max-w-3xl w-full text-center slide-up">
          {/* Winner/Result announcement */}
          <div className="mb-8">

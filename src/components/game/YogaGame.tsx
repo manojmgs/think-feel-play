@@ -1,14 +1,34 @@
-import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, Award, Volume2, ArrowRight, Heart } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Button } from '@/components/ui/button';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { speakText, stopSpeaking } from '@/lib/tts';
-import { yogaPoses, logicQuizQuestions } from '@/data/games/yogaContent';
-import { getLocalizedQuestion } from '@/data/multiLangQuestions';
 import Confetti from './Confetti';
+import FeedbackOverlay from './FeedbackOverlay';
+import { logicQuizQuestions, yogaPoses } from '@/data/games/yogaContent';
+import { getLocalizedQuestion } from '@/data/multiLangQuestions';
+import { stopSpeaking, speakText } from '@/lib/tts';
+import { RotateCcw, Volume2, Heart, ArrowRight, Award } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+
+interface Pose {
+  id: string;
+  emoji: string;
+  animal: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  duration: number; // in seconds
+}
+
+interface QuizQuestion {
+  question: string;
+  options: Array<{
+    text: string;
+    isCorrect: boolean;
+    feedback: string;
+    emoji: string;
+  }>;
+  story?: string;
+}
 
 interface YogaGameProps {
   onComplete: () => void;
@@ -92,16 +112,10 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
     setSelectedAnswer(index);
     setQuizFeedback(true);
 
-    const correct = quizQuestions[quizIndex].options[index].isCorrect;
-    if (correct) {
-        playCorrect();
-        if (navigator.vibrate) navigator.vibrate(50);
-    } else {
-        playWrong();
-        if (navigator.vibrate) navigator.vibrate([50, 100, 50]);
-    }
+    // Sounds are now handled by FeedbackOverlay
+  };
 
-    setTimeout(() => {
+  const handleNextQuestion = () => {
          if (quizIndex < quizQuestions.length - 1) {
              setQuizIndex(prev => prev + 1);
              setSelectedAnswer(null);
@@ -110,7 +124,6 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
              setIsFinished(true);
              playVictory();
          }
-    }, 2000); // 2s delay to read feedback
   };
 
   const handleSpeakInstruction = () => {
@@ -238,26 +251,37 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                         ))}
                     </div>
 
-                {/* Feedback Area */}
-                <div className="min-h-[4rem] mt-6 flex items-center justify-center">
-                    <AnimatePresence>
-                        {quizFeedback && selectedAnswer !== null && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.9 }}
-                                className={`p-4 rounded-2xl w-full text-center font-bold text-lg shadow-lg border-2
-                                    ${quizQuestions[quizIndex].options[selectedAnswer].isCorrect 
-                                        ? 'bg-green-100 text-green-700 border-green-200' 
-                                        : 'bg-orange-100 text-orange-700 border-orange-200'
-                                    }
-                                `}
-                            >
-                                {quizQuestions[quizIndex].options[selectedAnswer].feedback}
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
+                {/* Feedback Overlay */}
+                <AnimatePresence>
+                    {quizFeedback && selectedAnswer !== null && (
+                        <FeedbackOverlay
+                             type={quizQuestions[quizIndex].options[selectedAnswer].isCorrect ? 'success' : 'error'}
+                             message={quizQuestions[quizIndex].options[selectedAnswer].feedback}
+                             onNext={() => {
+                                 const isCorrect = quizQuestions[quizIndex].options[selectedAnswer].isCorrect;
+                                 if (isCorrect) {
+                                     handleNextQuestion();
+                                 } else {
+                                     // For wrong answers, just close overlay to let them try again?
+                                     // Ah, the logic in handleAnswer sets feedback TRUE, then sets it false on next.
+                                     // But unlike ClockQuest, YogaGame seems to just advance anyway?
+                                     // Looking at handleNextQuestion logic: it advances.
+                                     // But old logic advanced AUTOMATICALLY after 2s.
+                                     // So for consistency, "Next" button should advance regardless of correctness?
+                                     // Actually, standard quiz flow is usually:
+                                     // Correct -> Next
+                                     // Incorrect -> Try Again OR Next depending on strictness.
+                                     // The code in handleNextQuestion simply advances `setQuizIndex(prev + 1)`.
+                                     // So "Next" should advance.
+                                     handleNextQuestion();
+                                 }
+                             }}
+                            // If we want "Try Again", we need different logic.
+                            // The original code ALWAYS advanced after 2s. So onNext should advance.
+                            nextLabel={t('next')}
+                        />
+                    )}
+                </AnimatePresence>
             </div>
         </div>
       );

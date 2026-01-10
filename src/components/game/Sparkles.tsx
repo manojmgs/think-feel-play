@@ -11,9 +11,10 @@ interface Sparkle {
 interface SparklesProps {
   active?: boolean;
   count?: number;
+  className?: string; // Add className prop
 }
 
-const Sparkles = ({ active = false, count = 20 }: SparklesProps) => {
+const Sparkles = ({ active = false, count = 20, className = "" }: SparklesProps) => {
   const [sparkles, setSparkles] = useState<Sparkle[]>([]);
 
   const generateSparkles = useCallback(() => {
@@ -38,7 +39,7 @@ const Sparkles = ({ active = false, count = 20 }: SparklesProps) => {
   if (!active || sparkles.length === 0) return null;
 
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-50">
+    <div className={`pointer-events-none relative ${className}`}>
       {sparkles.map((sparkle) => (
         <div
           key={sparkle.id}

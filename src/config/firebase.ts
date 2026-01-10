@@ -24,6 +24,6 @@ export const db = getFirestore(app);
 if (import.meta.env.DEV) {
   // http://localhost:9099
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+  connectFirestoreEmulator(db, '127.0.0.1', 8081);
   console.log("🔥 Connected to Firebase Auth & Firestore Emulator");
 }

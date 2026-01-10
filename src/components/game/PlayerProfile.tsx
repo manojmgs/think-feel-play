@@ -47,12 +47,12 @@ const PlayerProfile = ({
         </div>
 
         <h2 className="text-kid-xl md:text-kid-2xl font-black text-gradient-fun mb-2">
-          {mode === 'select' ? t('welcomeBack') : t('createProfile')}
+          {mode === 'select' ? t('common.welcomeBack') : t('common.createProfile')}
         </h2>
         <p className="text-kid-sm text-muted-foreground mb-6">
           {mode === 'select' 
-            ? t('chooseProfile')
-            : t('pickNameAvatar')}
+            ? t('common.chooseProfile')
+            : t('common.pickNameAvatar')}
         </p>
 
         {mode === 'select' ? (
@@ -70,7 +70,7 @@ const PlayerProfile = ({
                   <div className="flex-1">
                     <p className="text-kid-base font-bold">{profile.name}</p>
                     <p className="text-sm text-muted-foreground">
-                      {t('since')} {new Date(profile.createdAt).toLocaleDateString()}
+                      {t('common.since')} {new Date(profile.createdAt).toLocaleDateString()}
                     </p>
                   </div>
                   <span className="text-2xl animate-bounce-soft">▶️</span>
@@ -84,7 +84,7 @@ const PlayerProfile = ({
                 variant="outline"
                 className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
               >
-                ➕ {t('createNewProfile')}
+                ➕ {t('common.createNewProfile')}
               </Button>
               <Button
                 onClick={onContinueAsGuest}
@@ -141,7 +141,7 @@ const PlayerProfile = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder={t('enterName')}
+                placeholder={t('common.enterName')}
                 className="w-full p-4 text-center text-kid-lg font-bold rounded-2xl border-4 border-border focus:border-primary outline-none bg-background transition-all"
                 maxLength={15}
               />

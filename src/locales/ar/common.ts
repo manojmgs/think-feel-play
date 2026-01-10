@@ -26,11 +26,12 @@ export const common = {
   soundOff: 'إيقاف الصوت',
 
   // Player Profile
-  welcomeBack: 'مرحبًا بعودتك!',
+  welcomeBack: 'أهلاً بعودتك!',
   chooseProfile: 'اختر ملفك الشخصي للمتابعة',
   pickNameAvatar: 'اختر اسمًا وصورة رمزية رائعة!',
   since: 'منذ',
   createNewProfile: 'إنشاء ملف تعريف جديد',
   changeLanguage: 'تغيير اللغة',
   create: 'إنشاء',
+  switchProfile: 'تبديل الملف الشخصي',
 };

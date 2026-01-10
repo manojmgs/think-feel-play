@@ -26,11 +26,12 @@ export const common = {
   soundOff: 'ध्वनि बंद',
 
   // Player Profile
-  welcomeBack: 'वापसी पर स्वागत है!',
+  welcomeBack: 'फिर से स्वागत है!',
   chooseProfile: 'खेलना जारी रखने के लिए अपनी प्रोफ़ाइल चुनें',
   pickNameAvatar: 'एक अच्छा नाम और अवतार चुनें!',
   since: 'से',
   createNewProfile: 'नई प्रोफ़ाइल बनाएं',
   changeLanguage: 'भाषा बदलें',
   create: 'बनाएं',
+  switchProfile: 'प्रोफ़ाइल बदलें',
 };

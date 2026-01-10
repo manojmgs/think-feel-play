@@ -1,6 +1,6 @@
 import { featureFlags } from '@/config/featureFlags';
 
-export type PaymentMethod = 'upi' | 'bank_transfer' | 'bizum' | 'wise' | 'revolut' | 'iban' | 'paypal';
+export type PaymentMethod = 'upi' | 'bank_transfer' | 'bizum' | 'wise' | 'revolut' | 'iban' | 'paypal' | 'stripe';
 
 export interface PaymentOption {
   id: PaymentMethod;
@@ -10,6 +10,28 @@ export interface PaymentOption {
 }
 
 export const PaymentService = {
+  // Manual Payment Details
+  MANUAL_DETAILS: {
+    iban: {
+        account: 'ES87 158 0001 1690 6431 5802',
+        bank: 'Spanish Bank',
+        holder: 'Your Company Name'
+    },
+    wise: {
+        // Updated details for Wise
+        account: 'BE40 9674 9860 9163',
+        swift: 'TRWIBEB1XXX',
+        bank: 'Wise',
+        holder: 'Think Feel Play'
+    },
+    india: {
+        account: '18991140004214',
+        ifsc: 'HDFC0001899',
+        bank: 'HDFC Bank',
+        holder: 'Your Company Name'
+    }
+  },
+
   /**
    * Detects user locale and returns appropriate payment methods.
    * This is a client-side approximation using browser locale.
@@ -63,9 +85,74 @@ export const PaymentService = {
 
     // Default (USA / International)
     return [
+        { id: 'stripe', name: 'Credit/Debit Card', icon: '💳', description: 'Secure payment via Stripe' },
+        { id: 'iban', name: 'Bank IBAN (EU)', icon: '🏛️', description: 'Manual Transfer (Spain/EU)' },
+        { id: 'bank_transfer', name: 'Bank Transfer (India)', icon: '🏦', description: 'NEFT/IMPS (India)' },
         { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'Standard international payment' },
         { id: 'wise', name: 'Wise', icon: '🌍', description: 'Low cost international transfer' }
     ];
+  },
+
+  recordManualPayment: async (data: {
+    referenceId: string;
+    userRef: string; // User supplied reference
+    name: string;
+    phone: string;
+    method: string;
+    role: string;
+    amount: number
+  }) => {
+    try {
+        let apiUrl = 'http://localhost:4000/api/record-manual-payment';
+        if (import.meta.env.PROD) {
+             // In prod, log to console. Ideally use a Netlify function.
+             console.log('[PaymentService] Recording manual payment:', data);
+             // We can also try to POST even in prod if the function is there, but current setup mocks it locally.
+             // If we had a Netlify function for this, we would call it here.
+             // For now, assume success for UX.
+             return { success: true };
+        }
+
+        await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        return { success: true };
+    } catch (e) {
+        console.error('Failed to record payment', e);
+        // Continue anyway to unlock user
+        return { success: true };
+    }
+  },
+
+  createPaymentIntent: async (amount: number, currency: string): Promise<{ clientSecret: string } | null> => {
+    try {
+        // Determine API URL based on environment
+        // In local development (npm run dev), we often use the mock-server at localhost:4000
+        // In production (Netlify), we use the Netlify Function
+
+        let apiUrl = 'http://localhost:4000/api/create-payment-intent';
+
+        if (import.meta.env.PROD) {
+            // Netlify Functions endpoint
+            apiUrl = '/.netlify/functions/create-payment-intent';
+        }
+
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, currency })
+        });
+
+        if (!response.ok) throw new Error('Failed to create payment intent');
+
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('PaymentService Error:', error);
+        return null;
+    }
   },
 
   processPayment: async (method: PaymentMethod, amount: number, currency: string): Promise<{ success: boolean; transactionId?: string }> => {

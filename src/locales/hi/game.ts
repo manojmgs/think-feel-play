@@ -49,41 +49,86 @@ export const game = {
   timeRanOut: 'समय समाप्त! कोई बात नहीं - अब आप उत्तर जानते हैं!',
   bonusPointsForSpeed: 'गति के लिए बोनस अंक! ⚡',
 
-  bestAnswer: 'सर्वश्रेष्ठ उत्तर:',
+  // Missing translations for Welcome Screen
+  bestAnswer: 'सर्वोत्तम उत्तर:',
   yourAnswer: 'आपका उत्तर:',
   challenge: 'चुनौती! 🌟',
-  onePlayer: '1 खिलाड़ी',
-  twoPlayers: '2 खिलाड़ी',
-  yourName: 'अपना नाम',
+  onePlayer: 'एक खिलाड़ी',
+  twoPlayers: 'दो खिलाड़ी',
+  yourName: 'आपका नाम',
   player1: 'खिलाड़ी 1',
   player2: 'खिलाड़ी 2',
-  quickThinking: 'तेज़ सोच',
-  feelAndCare: 'महसूस और देखभाल',
+  quickThinking: 'तेज सोच',
+  feelAndCare: 'महसूस करें और परवाह करें',
   winPoints: 'अंक जीतें',
 
-  chooseYourLevel: 'अपना स्तर चुनें',
-  vs: 'विरुद्ध',
-  backToGames: 'खेलों पर वापस जाएं',
+  description: 'स्मार्ट विचारकों के लिए एक मजेदार खेल! अंक जीतने के लिए भावनाओं और सोच के बारे में प्रश्नों के उत्तर दें!',
 
+  chooseYourLevel: 'अपना स्तर चुनें',
+  vs: 'बनाम',
+  backToGames: 'खेल पर वापस',
+
+  // Success Feedback
+  success: {
+    correct: {
+      subtle: 'बहुत अच्छे!',
+      streak: 'बढ़िया स्ट्रीक!',
+    },
+    mastery: 'नया कौशल!',
+  },
+  feedback: {
+    try_again: 'फिर से कोशिश करें',
+    tap_next: 'अगला दबाएं',
+  },
+  result: {
+    summary: {
+      title: 'सारांश',
+      explanation: 'यह उत्तर सबसे अच्छा क्यों है',
+    },
+    audio: {
+      listen: 'सुनें',
+      read: 'पढ़ें',
+    },
+  },
+
+  // Game Modes
+  gameModes: {
+    'think-feel': {
+      title: 'सोचो और महसूस करो',
+      subtitle: 'आलोचनात्मक सोच का खेल',
+      description: 'अंक जीतने के लिए भावनाओं और सोच के बारे में प्रश्नों के उत्तर दें!',
+    },
+    'spanish-sudoku': {
+      title: 'शब्द सुडोकू',
+      subtitle: 'नए शब्द सीखें',
+      description: 'मजेदार सुडोकू पहेलियों के माध्यम से शब्दावली सीखें!',
+    },
+    lego: {
+      title: 'लेगो बिल्डर',
+      subtitle: 'बनाएं और रचें',
+      description: 'लेगो ब्लॉक्स के साथ अद्भुत कृतियां बनाएं!',
+    },
+    'logic-detectives': {
+      title: 'तर्क जासूस',
+      subtitle: 'रहस्य सुलझाएं',
+      description: 'मजेदार तर्क पहेलियां और रहस्य सुलझाएं!',
+    },
+    'yoga-kids': {
+      title: 'योग चैंप्स',
+      subtitle: 'आराम करें और चलें',
+      description: 'मजेदार योग आसन सीखें और शांत महसूस करें!',
+    },
+    'clock-quest': {
+      title: 'क्लॉक क्वेस्ट',
+      subtitle: 'समय बताना सीखें',
+      description: 'घड़ी पढ़ना सीखें, संख्याओं से लेकर रोमन अंकों तक!',
+    },
+  },
+
+  // UI Elements
   leaderboard: 'लीडरबोर्ड',
   skillAnalysis: 'कौशल विश्लेषण',
+  skills: 'कौशल',
+  adminAccess: 'एडमिन एक्सेस',
   learningHistory: 'सीखने का इतिहास',
-  practiceAreas: 'अभ्यास क्षेत्र',
-  keepPracticing: 'अभ्यास जारी रखें!',
-
-  tapToHear: 'सुनने के लिए टैप करें',
-  readQuestion: 'प्रश्न पढ़ें',
-  readAnswers: 'उत्तर पढ़ें',
-
-  scoreLabel: 'स्कोर',
-  cellsFilled: 'कोशिकाएं भरी गईं',
-  percentComplete: '{percent}% पूर्ण',
-  gradeMaster: 'मास्टर!',
-  gradeGreatJob: 'बहुत अच्छा!',
-  gradeGoodTry: 'अच्छा प्रयास!',
-  gradeKeepPracticing: 'अभ्यास जारी रखें!',
-
-  completedThe: 'पूरा किया',
-  puzzle: 'पहेली',
 };
-

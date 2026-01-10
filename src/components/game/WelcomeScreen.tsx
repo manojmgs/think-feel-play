@@ -118,7 +118,7 @@ const WelcomeScreen = ({
                   onClick={onSwitchProfile}
                   className="text-primary hover:underline"
                 >
-                  Switch Profile
+                  {t('common.switchProfile')} {/* Used translation key */}
                 </button>
               </div>
             )}
@@ -126,7 +126,7 @@ const WelcomeScreen = ({
         )}
         
         <p className="text-kid-sm sm:text-kid-base text-muted-foreground mb-6 sm:mb-8 max-w-md mx-auto px-2">
-          A fun game for smart thinkers! Answer questions about feelings and thinking to win points!
+          {t('game.description') || 'A fun game for smart thinkers! Answer questions about feelings and thinking to win points!'}
         </p>
 
         {/* --- User Status / Logout Section --- */}
@@ -155,13 +155,13 @@ const WelcomeScreen = ({
                 type="text"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder={t('emailPlaceholder') || "Enter Email or Phone"}
+                placeholder={t('common.emailPlaceholder') || "Enter Email or Phone"}
                 className="flex-1 px-4 py-2 rounded-xl text-kid-base border-2 border-primary/20 bg-background"
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                 data-testid="login-email"
               />
               <Button onClick={handleLogin} variant="secondary" data-testid="login-submit">
-                {t('login') || "Login"}
+                {t('common.login') || "Login"}
               </Button>
             </div>
           </div>
@@ -177,7 +177,7 @@ const WelcomeScreen = ({
                 style={{ animationDelay: '0.1s' }}
               >
                 <span className="text-3xl sm:text-4xl">🦁</span>
-                <span className="text-kid-sm sm:text-kid-lg">{t('onePlayer') || '1 Player'}</span>
+                <span className="text-kid-sm sm:text-kid-lg">{t('game.onePlayer') || '1 Player'}</span>
               </Button>
               {multiplayerEnabled && (
                 <Button
@@ -186,7 +186,7 @@ const WelcomeScreen = ({
                   style={{ animationDelay: '0.2s' }}
                 >
                   <span className="text-3xl sm:text-4xl">🦁🦊</span>
-                  <span className="text-kid-sm sm:text-kid-lg">{t('twoPlayers') || '2 Players'}</span>
+                  <span className="text-kid-sm sm:text-kid-lg">{t('game.twoPlayers') || '2 Players'}</span>
                 </Button>
               )}
             </div>
@@ -199,7 +199,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  🏆 {t('leaderboard')}
+                  🏆 {t('game.leaderboard')}
                 </Button>
               )}
               {onShowSkills && (
@@ -208,7 +208,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  📊 {t('skillAnalysis')}
+                  📊 {t('game.skillAnalysis')}
                 </Button>
               )}
             </div>
@@ -217,11 +217,11 @@ const WelcomeScreen = ({
           <div className="fade-in space-y-4 sm:space-y-6">
             <div className="space-y-2 max-w-sm mx-auto">
               <label className="player-badge player1 text-kid-sm">
-                <span>🦁</span> {t('yourName') || 'Your Name'}
+                <span>🦁</span> {t('game.yourName') || 'Your Name'}
               </label>
               <input
                 type="text"
-                placeholder={playerName || t('enterName')}
+                placeholder={playerName || t('common.enterName')}
                 value={player1Input}
                 onChange={(e) => setPlayer1Input(e.target.value)}
                 className="w-full px-4 sm:px-6 py-3 sm:py-4 text-kid-sm sm:text-kid-base rounded-xl sm:rounded-2xl border-4 border-player1/30 focus:border-player1 focus:ring-4 focus:ring-player1/20 outline-none transition-all bg-background"
@@ -234,7 +234,7 @@ const WelcomeScreen = ({
               className="w-full text-kid-base sm:text-kid-lg py-6 sm:py-8 rounded-2xl sm:rounded-3xl bg-gradient-fun hover:opacity-90 transition-all btn-bounce shadow-kid-lg"
             >
               <span className="mr-3 text-2xl">🚀</span>
-              {t('letsGo')}
+              {t('common.letsGo')}
             </Button>
 
             <Button
@@ -242,7 +242,7 @@ const WelcomeScreen = ({
               variant="ghost"
               className="text-muted-foreground hover:text-foreground"
             >
-              ← {t('back')}
+              ← {t('common.back')}
             </Button>
           </div>
         ) : (

@@ -25,6 +25,15 @@
     npm run build
     ```
 
+4.  **Start Services (Mock Server & Firebase)**:
+    ```sh
+    # Start Backend Mock Server (Required for Stripe)
+    npm run mock-server
+
+    # Start Firebase Emulators (Optional for local Auth/DB)
+    npm run firebase:emulators
+    ```
+
 ## 🌟 Key Features
 
 *   **Think & Feel**: Social-emotional learning scenarios.

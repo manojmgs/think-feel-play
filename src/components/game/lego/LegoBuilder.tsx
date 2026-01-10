@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import Confetti from '../Confetti';
 import UnderwaterBubbles from './UnderwaterBubbles';
+import FeedbackOverlay from '../FeedbackOverlay';
+import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
+import SuccessAnimation from '../SuccessAnimation';
 
 interface PlacedBlock {
   block: LegoBlock;
@@ -69,6 +72,7 @@ const ExitButton = ({ onConfirm }: { onConfirm: () => void }) => {
 };
 
 const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
+  const { feedback, triggerFeedback } = useSuccessFeedback();
   const [currentLevel, setCurrentLevel] = useState(1);
   const [placedBlocks, setPlacedBlocks] = useState<PlacedBlock[]>([]);
   const [availableBlocks, setAvailableBlocks] = useState<LegoBlock[]>([]);
@@ -251,9 +255,12 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       // Micro-reward: Bubble pop every 2nd brick placed
       if ((placedBlocks.length + 1) % 2 === 0) {
         playPop();
+        triggerFeedback('correct_subtle');
+      } else {
+        triggerFeedback('correct_subtle');
       }
 
-      showFeedback('✨ Perfect!');
+      // showFeedback('✨ Perfect!'); // Replaced by new system
       return true;
     } else {
       // Wrong placement - gentle shake, no sound, spring back
@@ -262,7 +269,8 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       
       // Optional: Gentle hint text, but no negative sound
       if (validation.reason === 'missing_required') {
-        showFeedback('🧱 Build lower parts first!');
+        // showFeedback('🧱 Build lower parts first!');
+        triggerFeedback('incorrect');
       }
       return false;
     }
@@ -428,11 +436,15 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
         ? 'bg-gradient-to-b from-cyan-400 via-teal-500 to-blue-800' 
         : 'bg-gradient-to-br from-blue-200 via-purple-100 to-pink-200'
     }`}>
+      <SuccessAnimation feedback={feedback} />
       {/* Underwater effects */}
       {isUnderwater && <UnderwaterBubbles />}
       
       {showCelebration && <Confetti />}
       
+      {/* Feedback Toast replaced by Overlay for specific states, or kept for minor hints?
+          Actually, let's see. If the prompt implies "Success Feedback", I should focus on "Level Complete" or "Major Success".
+      */}
       {/* Feedback Toast */}
       <AnimatePresence>
         {feedbackMessage && (
@@ -645,68 +657,34 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       {/* Level Complete Overlay */}
       <AnimatePresence>
         {levelComplete && !showCelebration && (
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 50 }}
-            className="fixed bottom-24 left-4 right-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-4 shadow-xl z-40"
-          >
-            <div className="text-center text-white">
-              <span className="text-3xl">🎉</span>
-              <h3 className="text-xl font-bold mt-1">
-                {currentLevel >= game.levels.length ? '¡Increíble!' : '¡Muy bien!'}
-              </h3>
-              <Button
-                onClick={handleNextLevel}
-                className="mt-3 bg-white text-green-600 hover:bg-gray-100 font-bold min-h-[52px] px-8 text-lg"
-                data-testid="level-next"
-              >
-                {currentLevel >= game.levels.length ? '🌟 ¡Modo Libre!' : 'Siguiente →'}
-              </Button>
-            </div>
-          </motion.div>
+          <FeedbackOverlay
+             type="success"
+             title={currentLevel >= game.levels.length ? '¡Increíble!' : '¡Muy bien!'}
+             message={currentLevel >= game.levels.length ? "You're a master builder!" : "Level Complete!"}
+             onNext={handleNextLevel}
+             nextLabel={currentLevel >= game.levels.length ? '🌟 ¡Modo Libre!' : 'Siguiente →'}
+             showConfetti={true}
+          />
         )}
       </AnimatePresence>
 
       {/* All Complete Overlay */}
       <AnimatePresence>
         {showCelebration && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-          >
-            <motion.div
-              initial={{ y: 50 }}
-              animate={{ y: 0 }}
-              className="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl"
-            >
-              <span className="text-6xl block mb-4">🏆</span>
-              <h2 className="text-2xl font-bold text-foreground mb-2">¡Fantástico!</h2>
-              <p className="text-muted-foreground mb-4">
-                ¡Construiste todo el palacio! Ahora disfruta del Modo Libre.
-              </p>
-              <div className="flex gap-3 justify-center flex-wrap">
-                <Button
-                  variant="outline"
-                  onClick={onComplete}
-                  className="min-h-[52px] text-base"
-                >
-                  Volver
-                </Button>
-                <Button
-                  onClick={() => {
-                    setShowCelebration(false);
-                    setIsFreeBuild(true);
-                  }}
-                  className="min-h-[52px] bg-gradient-to-r from-purple-500 to-pink-500 text-base"
-                >
-                  ¡Modo Libre! ✨
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
+          <FeedbackOverlay
+             type="success"
+             title="¡Fantástico!"
+             message="¡Construiste todo el palacio! Ahora disfruta del Modo Libre."
+             subMessage="Feel free to keep building!"
+             emoji="🏆"
+             onNext={() => {
+                setShowCelebration(false);
+                setIsFreeBuild(true);
+             }}
+             onRetry={onComplete} // Using Retry button as "Back/Finish" to exit game
+             nextLabel="¡Modo Libre! ✨"
+             showConfetti={true}
+          />
         )}
       </AnimatePresence>
 

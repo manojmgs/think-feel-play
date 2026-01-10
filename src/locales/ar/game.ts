@@ -19,7 +19,64 @@ export const game = {
   hereIsWhatWeCanLearn: 'إليك ما يمكننا تعلمه من كل سؤال',
   timeRanOutReview: 'انتهى الوقت! لا بأس - الآن تعرف الإجابة للمرة القادمة!',
   whyOtherAnswersDontWork: 'لماذا الإجابات الأخرى غير صحيحة',
-  continueToResults: 'متابعة إلى النتائج',
+  continueToResults: 'المتابعة إلى النتائج',
+
+  // Success Feedback
+  success: {
+    correct: {
+      subtle: 'جيد!',
+      streak: 'سلسلة رائعة!',
+    },
+    mastery: 'مهارة جديدة!',
+  },
+  feedback: {
+    try_again: 'حاول مرة أخرى',
+    tap_next: 'اضغط التالي',
+  },
+  result: {
+    summary: {
+      title: 'الملخص',
+      explanation: 'لماذا هذه الإجابة هي الأفضل',
+    },
+    audio: {
+      listen: 'استمع',
+      read: 'اقرأ',
+    },
+  },
+
+  // Game Modes
+  gameModes: {
+    'think-feel': {
+      title: 'فكر واشعر',
+      subtitle: 'لعبة التفكير النقدي',
+      description: 'أجب عن أسئلة حول المشاعر والتفكير للفوز بالنقاط!',
+    },
+    'spanish-sudoku': {
+      title: 'سودوكو الكلمات',
+      subtitle: 'تعلم كلمات جديدة',
+      description: 'تعلم المفردات من خلال ألغاز سودوكو الممتعة!',
+    },
+    lego: {
+      title: 'باني ليغو',
+      subtitle: 'ابنِ وأبدع',
+      description: 'ابنِ إبداعات مذهلة باستخدام مكعبات ليغو!',
+    },
+    'logic-detectives': {
+      title: 'محققو المنطق',
+      subtitle: 'حل الألغاز',
+      description: 'حل ألغاز المنطق الممتعة والغموض!',
+    },
+    'yoga-kids': {
+      title: 'أبطال اليوغا',
+      subtitle: 'استرخِ وتحرك',
+      description: 'تعلم وضعيات اليوغا الممتعة واشعر بالهدوء!',
+    },
+    'clock-quest': {
+      title: 'مهمة الساعة',
+      subtitle: 'أتقن معرفة الوقت',
+      description: 'تعلم قراءة الساعات، من الأرقام إلى الأرقام الرومانية!',
+    },
+  },
 
   youScored: 'أحرزت',
   points: 'نقطة',
@@ -67,6 +124,8 @@ export const game = {
 
   leaderboard: 'لوحة المتصدرين',
   skillAnalysis: 'تحليل المهارات',
+  skills: 'المهارات',
+  adminAccess: 'وصول المسؤول',
   learningHistory: 'سجل التعلم',
   practiceAreas: 'مجالات الممارسة',
   keepPracticing: 'استمر في التدريب!',
@@ -86,4 +145,3 @@ export const game = {
   completedThe: 'أكمل',
   puzzle: 'اللغز',
 };
-
