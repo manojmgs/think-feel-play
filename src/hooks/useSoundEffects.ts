@@ -105,14 +105,14 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
     enabled,
     toggleSound,
     playCorrect,
-    playVictory,
-    playWrong, // Kept to satisfy interface but intended to be unused
     playPop,
+    playVictory,
     playMagic,
+    playWrong,
     playTone,
     playClick,
     playTimerWarning,
     playTimeUp,
-    playGameStart
+    playGameStart,
   };
 };

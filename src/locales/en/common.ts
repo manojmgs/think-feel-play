@@ -33,4 +33,5 @@ export const common = {
   createNewProfile: 'Create New Profile',
   changeLanguage: 'Change Language',
   create: 'Create',
+  switchProfile: 'Switch Profile', // Added here for consistency, though English usually fallback
 };

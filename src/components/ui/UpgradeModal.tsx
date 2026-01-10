@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card } from '@/components/ui/card';
-import { PaymentService, PaymentOption } from '@/services/PaymentService';
+import { PaymentService, PaymentOption, PaymentMethod } from '@/services/PaymentService';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { Check, Loader2 } from 'lucide-react';
+import StripePaymentModal from '@/components/ui/StripePaymentModal';
+import { ManualPaymentForm } from '@/components/ui/ManualPaymentForm';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -17,6 +19,9 @@ interface UpgradeModalProps {
 export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) => {
   const [paymentMethods, setPaymentMethods] = useState<PaymentOption[]>([]);
   const [loading, setLoading] = useState(false);
+  const [showStripeModal, setShowStripeModal] = useState(false);
+  const [manualDetails, setManualDetails] = useState<{title: string, lines: string[], method: string} | null>(null);
+
   const { upgradeToPremium } = useAuth();
   const { toast } = useToast();
 
@@ -27,11 +32,40 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
   }, [isOpen]);
 
   const handlePayment = async (method: string) => {
+    // Handle Stripe explicitly
+    if (method === 'stripe') {
+        setShowStripeModal(true);
+        return;
+    }
+
+    // Handle Manual Bank Transfer (India, EU, Wise)
+    if (method === 'bank_transfer' || method === 'iban' || method === 'wise') {
+        let details;
+        if (method === 'iban') details = PaymentService.MANUAL_DETAILS.iban;
+        else if (method === 'wise') details = PaymentService.MANUAL_DETAILS.wise;
+        else details = PaymentService.MANUAL_DETAILS.india;
+
+        const lines = [
+            `Bank: ${details.bank}`,
+            `Account: ${details.account}`,
+            method === 'bank_transfer' ? `IFSC: ${(details as any).ifsc}` : null,
+            method === 'wise' ? `SWIFT/BIC: ${(details as any).swift}` : null,
+            `Holder: ${details.holder}`
+        ].filter(Boolean) as string[];
+
+        setManualDetails({
+            title: method === 'iban' ? 'Bank Transfer (IBAN)' : (method === 'wise' ? 'Wise Transfer' : 'Bank Transfer (India)'),
+            lines,
+            method
+        });
+        return;
+    }
+
     setLoading(true);
-    // Simulate payment processing delay
+    // Simulate payment processing for other methods if any (e.g. PayPal mocked)
     setTimeout(async () => {
       try {
-        await upgradeToPremium({ method, amount: 9.99, currency: 'USD' }); // Mock details
+        await upgradeToPremium({ method, amount: 9.99, currency: 'USD' });
         toast({
             title: "🎉 Welcome to Premium!",
             description: "You have successfully upgraded. Enjoy unlimited access!",
@@ -49,50 +83,94 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
     }, 2000);
   };
 
+  const onStripeSuccess = async (transactionId: string) => {
+      await upgradeToPremium({ method: 'stripe', amount: 9.99, currency: 'USD' });
+      toast({
+          title: "Payment Successful!",
+          description: `Transaction ID: ${transactionId}`,
+      });
+      setShowStripeModal(false);
+      onClose();
+  };
+
+  const onManualSuccess = async () => {
+      await upgradeToPremium({ method: (manualDetails?.method || 'manual') as any, amount: 9.99, currency: 'USD' });
+      toast({
+          title: "Transfer Reported",
+          description: "We will verify your payment shortly. Access unlocked!",
+      });
+      setManualDetails(null);
+      onClose();
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold text-center">Unlock Full Access! 🚀</DialogTitle>
+          <DialogTitle className="text-2xl font-bold text-center">
+            {showStripeModal ? 'Enter Card Details' : manualDetails ? manualDetails.title : 'Unlock Full Access! 🚀'}
+          </DialogTitle>
           <DialogDescription className="text-center">
-            Get unlimited gameplay, advanced levels, and detailed progress tracking.
+            {showStripeModal || manualDetails
+                ? 'Complete your payment securely.'
+                : 'Get unlimited gameplay, advanced levels, and detailed progress tracking.'}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-4">
-            <div className="bg-primary/10 p-4 rounded-lg flex flex-col gap-2">
-                <h3 className="font-semibold flex items-center gap-2">
-                    <span className="text-xl">💎</span> Premium Benefits
-                </h3>
-                <ul className="text-sm space-y-1">
-                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Unlock Hard & Expert Levels</li>
-                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Detailed Skill Analysis</li>
-                    <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Play without daily limits</li>
-                </ul>
+        {showStripeModal ? (
+            <div className="p-2">
+                <StripePaymentModal
+                    amount={9.99}
+                    currency="usd"
+                    onSuccess={onStripeSuccess}
+                    onCancel={() => setShowStripeModal(false)}
+                />
             </div>
+        ) : manualDetails ? (
+            <ManualPaymentForm
+                method={manualDetails.method as any}
+                details={{ title: manualDetails.title, lines: manualDetails.lines }}
+                role="premium_player"
+                amount={9.99}
+                onSuccess={onManualSuccess}
+                onBack={() => setManualDetails(null)}
+            />
+        ) : (
+            <div className="grid gap-4 py-4">
+                <div className="bg-primary/10 p-4 rounded-lg flex flex-col gap-2">
+                    <h3 className="font-semibold flex items-center gap-2">
+                        <span className="text-xl">💎</span> Premium Benefits
+                    </h3>
+                    <ul className="text-sm space-y-1">
+                        <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Unlock Hard & Expert Levels</li>
+                        <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Detailed Skill Analysis</li>
+                        <li className="flex gap-2"><Check className="w-4 h-4 text-green-500" /> Play without daily limits</li>
+                    </ul>
+                </div>
 
-            <h4 className="font-medium text-sm text-muted-foreground mt-2">Select Payment Method</h4>
-            <div className="grid grid-cols-1 gap-2">
-                {paymentMethods.map(method => (
-                    <Card
-                        key={method.id}
-                        className="p-3 cursor-pointer hover:bg-muted transition-colors flex items-center gap-3"
-                        onClick={() => handlePayment(method.id)}
-                    >
-                        <span className="text-2xl">{method.icon}</span>
-                        <div className="flex-1">
-                            <div className="font-medium text-sm">{method.name}</div>
-                            <div className="text-xs text-muted-foreground">{method.description}</div>
-                        </div>
-                        {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    </Card>
-                ))}
+                <h4 className="font-medium text-sm text-muted-foreground mt-2">Select Payment Method</h4>
+                <div className="grid grid-cols-1 gap-2">
+                    {paymentMethods.map(method => (
+                        <Card
+                            key={method.id}
+                            className="p-3 cursor-pointer hover:bg-muted transition-colors flex items-center gap-3"
+                            onClick={() => handlePayment(method.id)}
+                        >
+                            <span className="text-2xl">{method.icon}</span>
+                            <div className="flex-1">
+                                <div className="font-medium text-sm">{method.name}</div>
+                                <div className="text-xs text-muted-foreground">{method.description}</div>
+                            </div>
+                            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                        </Card>
+                    ))}
+                </div>
+
+                <p className="text-xs text-center text-muted-foreground mt-2">
+                    One-time payment. No hidden fees. Secure processing.
+                </p>
             </div>
-
-            <p className="text-xs text-center text-muted-foreground mt-2">
-                One-time payment. No hidden fees. Secure processing.
-            </p>
-        </div>
+        )}
       </DialogContent>
     </Dialog>
   );

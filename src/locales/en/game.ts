@@ -49,41 +49,67 @@ export const game = {
   timeRanOut: 'Time ran out! That is okay - now you know the answer!',
   bonusPointsForSpeed: 'bonus points for speed! ⚡',
 
-  bestAnswer: 'Best Answer:',
-  yourAnswer: 'Your answer:',
-  challenge: 'Challenge! 🌟',
-  onePlayer: '1 Player',
-  twoPlayers: '2 Players',
-  yourName: 'Your Name',
-  player1: 'Player 1',
-  player2: 'Player 2',
-  quickThinking: 'Quick Thinking',
-  feelAndCare: 'Feel & Care',
-  winPoints: 'Win Points',
+  // Success Feedback
+  success: {
+    correct: {
+      subtle: 'Good!',
+      streak: 'Nice streak!',
+    },
+    mastery: 'New Skill!',
+  },
+  feedback: {
+    try_again: 'Give it another go',
+    tap_next: 'Tap Next',
+  },
+  result: {
+    summary: {
+      title: 'Summary',
+      explanation: 'Why this answer fits best',
+    },
+    audio: {
+      listen: 'Listen',
+      read: 'Read',
+    },
+  },
 
-  chooseYourLevel: 'Choose Your Level',
-  vs: 'vs',
-  backToGames: 'Back to Games',
+  // Game Modes
+  gameModes: {
+    'think-feel': {
+      title: 'Think & Feel',
+      subtitle: 'Critical Thinking Game',
+      description: 'Answer questions about feelings and thinking to win points!',
+    },
+    'spanish-sudoku': {
+      title: 'Word Sudoku',
+      subtitle: 'Learn New Words',
+      description: 'Learn vocabulary through fun Sudoku puzzles!',
+    },
+    lego: {
+      title: 'LEGO Builder',
+      subtitle: 'Build & Create',
+      description: 'Build amazing creations with LEGO blocks!',
+    },
+    'logic-detectives': {
+      title: 'Logic Detectives',
+      subtitle: 'Solve Mysteries',
+      description: 'Solve fun logic puzzles and mysteries!',
+    },
+    'yoga-kids': {
+      title: 'Yoga Champs',
+      subtitle: 'Relax & Move',
+      description: 'Learn fun yoga poses and feel calm!',
+    },
+    'clock-quest': {
+      title: 'Clock Quest',
+      subtitle: 'Master Telling Time',
+      description: 'Learn to read clocks, from numbers to Roman numerals!',
+    },
+  },
 
+  // UI Elements
   leaderboard: 'Leaderboard',
   skillAnalysis: 'Skill Analysis',
+  skills: 'Skills',
+  adminAccess: 'Admin Access',
   learningHistory: 'Learning History',
-  practiceAreas: 'Practice Areas',
-  keepPracticing: 'Keep Practicing!',
-
-  tapToHear: 'Tap to hear',
-  readQuestion: 'Read question',
-  readAnswers: 'Read answers',
-
-  scoreLabel: 'Score',
-  cellsFilled: 'Cells Filled',
-  percentComplete: '{percent}% Complete',
-  gradeMaster: 'Master!',
-  gradeGreatJob: 'Great Job!',
-  gradeGoodTry: 'Good Try!',
-  gradeKeepPracticing: 'Keep Practicing!',
-
-  completedThe: 'completed the',
-  puzzle: 'puzzle',
 };
-

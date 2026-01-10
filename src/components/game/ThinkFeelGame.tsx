@@ -40,6 +40,8 @@ import { getStoredMultiLangQuestions, getLocalizedQuestion } from '@/data/multiL
 import { logicQuestions } from '@/data/games/logicQuestions';
 import { selectQuestionsForRound } from '@/services/game/QuestionSelector';
 import { GAME_CONFIG } from '@/config/gameConfig';
+import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
+import SuccessAnimation from './SuccessAnimation';
 
 type GamePhase =
   | 'profile' 
@@ -90,6 +92,9 @@ interface SkillTotals {
 const ThinkFeelGame = () => {
   const { isLanguageSelected, language, setLanguage } = useLanguage();
   const { user, loginWithEmailOrPhone } = useAuth(); // Get user from auth
+  const { feedback, triggerFeedback, clearFeedback } = useSuccessFeedback();
+
+  // State
   const [gamePhase, setGamePhase] = useState<GamePhase>('profile');
   const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [isSinglePlayer, setIsSinglePlayer] = useState(false);
@@ -432,6 +437,29 @@ const ThinkFeelGame = () => {
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
+
+    // NEW: Trigger Success Feedback
+    if (correct) {
+       // Logic Detectives Streak Tracking
+       let streak = 0;
+       if (currentGameMode === 'logic-detectives') {
+           streak = logicStreak + 1;
+       } else {
+           // For Think & Feel - simplistic streak or based on recent history
+           // For now, let's treat every 3rd correct as a streak moment
+           const correctCount = (currentPlayer === 1 ? player1Stats.correctAnswers : player2Stats.correctAnswers) + 1;
+           streak = correctCount;
+       }
+
+       if (streak > 0 && streak % 3 === 0) {
+           triggerFeedback('correct_streak');
+       } else {
+           triggerFeedback('correct_subtle');
+       }
+    } else {
+        triggerFeedback('incorrect');
+    }
+
     const basePoints = correct ? 100 : 0;
     let bonusPoints = correct ? Math.floor(timeLeft * 10) : 0;
 
@@ -766,17 +794,20 @@ const ThinkFeelGame = () => {
         )}
 
         {gamePhase === 'playing' && questions.length > 0 && questions[currentQuestionIndex] && (
-          <QuestionCard
-            key={`${currentQuestionIndex}-${currentPlayer}`}
-            question={questions[currentQuestionIndex]}
-            currentPlayer={currentPlayer}
-            playerName={currentPlayer === 1 ? player1Name : player2Name}
-            timeLimit={getTimeLimit()}
-            onAnswer={handleAnswer}
-            questionNumber={currentQuestionIndex + 1}
-            totalQuestions={gameSettings.questionsPerRound}
-            onQuit={handleGoHome}
-          />
+          <>
+            <SuccessAnimation feedback={feedback} />
+            <QuestionCard
+              key={`${currentQuestionIndex}-${currentPlayer}`}
+              question={questions[currentQuestionIndex]}
+              currentPlayer={currentPlayer}
+              playerName={currentPlayer === 1 ? player1Name : player2Name}
+              timeLimit={getTimeLimit()}
+              onAnswer={handleAnswer}
+              questionNumber={currentQuestionIndex + 1}
+              totalQuestions={gameSettings.questionsPerRound}
+              onQuit={handleGoHome}
+            />
+          </>
         )}
 
         {gamePhase === 'review' && (

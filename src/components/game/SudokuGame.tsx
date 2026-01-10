@@ -11,6 +11,8 @@ import {
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speakText } from '@/lib/tts';
+import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
+import SuccessAnimation from './SuccessAnimation';
 
 interface SudokuGameProps {
   difficulty: DifficultyLevel;
@@ -115,7 +117,11 @@ const SudokuGame = ({
   const [totalEmptyCells, setTotalEmptyCells] = useState(0);
   const [gameStartTime] = useState(Date.now());
 
-  const { playCorrect, playWrong, playClick, playVictory } = useSoundEffects();
+  const { playCorrect, playWrong, playVictory, playPop, playClick } = useSoundEffects();
+  const { feedback, triggerFeedback } = useSuccessFeedback();
+
+  const size = sudokuGridSizes[difficulty];
+  const totalCells = size * size;
 
   // Initialize game
   useEffect(() => {
@@ -267,40 +273,40 @@ const SudokuGame = ({
   const blockSize = gridSize === 4 ? 2 : gridSize === 6 ? 2 : 3;
 
   return (
-    <div className="min-h-screen flex flex-col p-4 safe-area-inset" dir={direction}>
+    <div className="flex flex-col h-full bg-gradient-to-b from-blue-50 to-white overflow-hidden pb-safe">
+      <SuccessAnimation feedback={feedback} />
+
       {/* Header */}
-      <div className="game-card mb-4 py-3 px-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">{theme.emoji}</span>
-            <div>
-              <h2 className="font-bold text-sm sm:text-base">{theme.name[language]}</h2>
-              <p className="text-xs text-muted-foreground">
-                {completedCells}/{totalEmptyCells} {t('cellsFilled')} • {mistakes} mistakes
-              </p>
-            </div>
+      <div className="flex justify-between items-center p-4 bg-white shadow-sm safe-area-top">
+        <div className="flex items-center gap-2">
+          <span className="text-2xl">{theme.emoji}</span>
+          <div>
+            <h2 className="font-bold text-sm sm:text-base">{theme.name[language]}</h2>
+            <p className="text-xs text-muted-foreground">
+              {completedCells}/{totalEmptyCells} {t('cellsFilled')} • {mistakes} mistakes
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            {maxHints > 0 && (
-              <Button
-                onClick={handleHint}
-                disabled={hintsUsed >= maxHints || !selectedCell}
-                variant="outline"
-                size="sm"
-                className="text-xs bg-muted/50"
-              >
-                💡 {maxHints - hintsUsed}
-              </Button>
-            )}
+        </div>
+        <div className="flex items-center gap-2">
+          {maxHints > 0 && (
             <Button
-              onClick={onQuit}
-              variant="ghost"
+              onClick={handleHint}
+              disabled={hintsUsed >= maxHints || !selectedCell}
+              variant="outline"
               size="sm"
-              className="min-h-[44px] min-w-[44px]"
+              className="text-xs bg-muted/50"
             >
-              ✕
+              💡 {maxHints - hintsUsed}
             </Button>
-          </div>
+          )}
+          <Button
+            onClick={onQuit}
+            variant="ghost"
+            size="sm"
+            className="min-h-[44px] min-w-[44px]"
+          >
+            ✕
+          </Button>
         </div>
       </div>
 

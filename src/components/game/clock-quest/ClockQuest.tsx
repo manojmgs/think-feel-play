@@ -5,6 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { Clock, Star, ArrowLeft, ArrowRight, Play, Award, BookOpen, Lightbulb, Trophy } from 'lucide-react';
 import Confetti from '../Confetti';
+import FeedbackOverlay from '../FeedbackOverlay';
 
 interface ClockQuestProps {
   playerName: string;
@@ -98,22 +99,27 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
     if (selected === q.answer) {
       playCorrect();
       setScore(score + 15);
-      setFeedback({ isCorrect: true, text: `Correct! ${q.explanation} ⭐` });
-
-      setTimeout(() => {
-        setFeedback(null);
-        if (quizIndex < questions[quizDifficulty].length - 1) {
-          setQuizIndex(quizIndex + 1);
-        } else {
-          setGameState('celebration');
-          playVictory();
-        }
-      }, 2500);
+      // Feedback state now persists until dismissed via Overlay
+      setFeedback({ isCorrect: true, text: `Correct! ${q.explanation}` });
     } else {
       playWrong();
-      setFeedback({ isCorrect: false, text: "Almost! Look where the short hand points. Try again!" });
-      setTimeout(() => setFeedback(null), 2000);
+      setFeedback({ isCorrect: false, text: "Almost! Look where the short hand points." });
     }
+  };
+
+  const handleNextQuestion = () => {
+       setFeedback(null);
+       if (quizIndex < questions[quizDifficulty].length - 1) {
+          setQuizIndex(quizIndex + 1);
+       } else {
+          setGameState('celebration');
+          playVictory();
+       }
+  };
+
+  const handleRetry = () => {
+      setFeedback(null);
+      // Allow retry without advancing
   };
 
   const renderClock = (time: { hour: number; minute: number }, type: 'numeric' | 'roman' = 'numeric', showDigital?: string) => {
@@ -311,18 +317,20 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
 
                  <AnimatePresence>
                     {feedback && (
-                       <motion.div
-                         initial={{ opacity: 0, scale: 0.9, y: 20 }}
-                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                         exit={{ opacity: 0, y: -20 }}
-                         className={`absolute inset-0 z-50 p-8 rounded-[2.5rem] flex flex-col items-center justify-center text-white
-                            ${feedback.isCorrect ? 'bg-green-500' : 'bg-red-500'}
-                         `}
-                       >
-                          <div className="text-6xl mb-4">{feedback.isCorrect ? '🌟' : '💡'}</div>
-                          <p className="text-3xl font-black mb-2">{feedback.isCorrect ? "AMAZING!" : "Ouch!"}</p>
-                          <p className="text-xl font-medium">{feedback.text}</p>
-                       </motion.div>
+                       <FeedbackOverlay
+                          type={feedback.isCorrect ? 'success' : 'error'}
+                          message={feedback.text}
+                          onNext={() => {
+                             if (feedback.isCorrect) {
+                                handleNextQuestion();
+                             } else {
+                                handleRetry();
+                             }
+                          }}
+                          onRetry={!feedback.isCorrect ? handleRetry : undefined}
+                          nextLabel={feedback.isCorrect ? "Next Question" : "Try Again"}
+                          autoSpeak={true}
+                       />
                     )}
                  </AnimatePresence>
               </div>

@@ -1,3 +1,4 @@
+require('dotenv').config(); // Load environment variables
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
@@ -7,6 +8,14 @@ const path = require('path');
 const app = express();
 const PORT = 4000;
 const DB_FILE = path.join(__dirname, 'db.json');
+
+// --- Stripe Setup ---
+// In a real env, load from .env file
+// const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+// For this mock-server context, we allow passing it via environment variable when running server
+// OR fallback to a test key if provided by user (WARNING: Do not commit real keys)
+const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY || 'sk_test_PLACEHOLDER';
+const stripe = require('stripe')(STRIPE_SECRET_KEY);
 
 app.use(cors());
 app.use(bodyParser.json());
@@ -22,6 +31,48 @@ if (fs.existsSync(DB_FILE)) {
 const saveDb = () => {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
 };
+
+// Ensure payments directory exists
+const PAYMENTS_DIR = path.join(__dirname, 'payments');
+if (!fs.existsSync(PAYMENTS_DIR)) {
+    fs.mkdirSync(PAYMENTS_DIR);
+}
+
+// 3. Record Manual Payment
+app.post('/api/record-manual-payment', (req, res) => {
+    const { referenceId, userRef, name, phone, method, role, amount } = req.body;
+    const timestamp = new Date().toISOString();
+    const logLine = `[${timestamp}] REF:${userRef || referenceId} NAME:${name} PHONE:${phone} METHOD:${method} ROLE:${role} AMT:${amount}\n`;
+
+    fs.appendFile(path.join(PAYMENTS_DIR, 'manual_payments.log'), logLine, (err) => {
+        if (err) console.error('Failed to write payment log', err);
+    });
+
+    console.log('Manual Payment Recorded:', userRef || referenceId);
+    res.json({ success: true });
+});
+
+// 2. Stripe Payment Intent Endpoint
+app.post('/api/create-payment-intent', async (req, res) => {
+  const { amount, currency = 'usd' } = req.body;
+
+  try {
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: amount * 100, // Stripe expects amounts in cents (e.g. $10.00 = 1000)
+      currency: currency,
+      automatic_payment_methods: {
+        enabled: true,
+      },
+    });
+
+    res.json({
+      clientSecret: paymentIntent.client_secret,
+    });
+  } catch (error) {
+    console.error('Stripe Error:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
 
 // --- Endpoints ---
 

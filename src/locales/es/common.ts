@@ -33,4 +33,5 @@ export const common = {
   createNewProfile: 'Crear Nuevo Perfil',
   changeLanguage: 'Cambiar Idioma',
   create: 'Crear',
+  switchProfile: 'Cambiar Perfil',
 };
