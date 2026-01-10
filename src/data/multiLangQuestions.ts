@@ -2,6 +2,10 @@ import { SupportedLanguage } from '@/contexts/LanguageContext';
 import { Question } from '@/data/questions';
 import { thinkFeelQuestions } from './games/thinkFeelQuestions';
 import { contentRepository } from '@/services/storage/contentRepository';
+import { optionFallbacks } from '@/locales/optionFallbacks';
+
+// Use optionFallbacks from locales to keep fallback translations with other locale assets
+const fallbackTranslations = optionFallbacks;
 
 // Multi-language question content
 export interface MultiLangQuestionOption {
@@ -30,17 +34,26 @@ export const getLocalizedQuestion = (
   question: MultiLangQuestion,
   language: SupportedLanguage
 ): Question => {
+  const getText = (field: Partial<Record<SupportedLanguage, string>> & Record<'en', string>): string => {
+    if (field[language]) return field[language] as string;
+    // try fallback translations for this language
+    const fallback = fallbackTranslations[language as SupportedLanguage];
+    if (fallback && fallback[field.en]) return fallback[field.en];
+    // final fallback to English
+    return field.en;
+  };
+
   return {
     id: question.id,
-    story: question.story[language] || question.story.en,
-    question: question.question[language] || question.question.en,
+    story: getText(question.story),
+    question: getText(question.question),
     options: question.options.map(opt => ({
-      text: opt.text[language] || opt.text.en,
+      text: opt.text[language] || fallbackTranslations[language as SupportedLanguage]?.[opt.text.en] || opt.text.en,
       emoji: opt.emoji,
       isCorrect: opt.isCorrect,
-      feedback: opt.feedback[language] || opt.feedback.en,
-      wrongReason: opt.wrongReason 
-        ? (opt.wrongReason[language] || opt.wrongReason.en)
+      feedback: opt.feedback[language] || fallbackTranslations[language as SupportedLanguage]?.[opt.feedback.en] || opt.feedback.en,
+      wrongReason: opt.wrongReason
+        ? (opt.wrongReason[language] || fallbackTranslations[language as SupportedLanguage]?.[opt.wrongReason.en] || opt.wrongReason.en)
         : undefined,
     })),
     skill: question.skill,

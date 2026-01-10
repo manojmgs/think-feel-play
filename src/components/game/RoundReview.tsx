@@ -89,7 +89,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                 {!answer?.correct && !selectedOption && (
                   <div className="p-4 bg-muted rounded-2xl border-2 border-muted-foreground/20 mb-4">
                     <p className="text-kid-base text-muted-foreground">
-                      ⏱️ {t('timeRanOutReview')}
+                      ⏱️ {t('game.timeRanOutReview')}
                     </p>
                   </div>
                 )}
@@ -97,7 +97,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
                 {/* Other Wrong Options Explained */}
                 <div className="space-y-2">
                   <p className="text-kid-sm font-bold text-muted-foreground mb-2">
-                    📖 {t('whyOtherAnswersDontWork')}:
+                    📖 {t('game.whyOtherAnswersDontWork')}:
                   </p>
                   {question.options
                     .filter(o => !o.isCorrect && o !== selectedOption)
@@ -123,7 +123,7 @@ const RoundReview = ({ questions, playerAnswers, playerName, onContinue }: Round
             onClick={onContinue}
             className="w-full h-16 text-kid-lg rounded-3xl bg-primary hover:bg-primary/90"
           >
-            {t('continueToResults')} 🎯
+            {t('game.continueToResults')} 🎯
           </Button>
         </div>
       </div>

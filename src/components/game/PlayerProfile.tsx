@@ -91,7 +91,7 @@ const PlayerProfile = ({
                 variant="ghost"
                 className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
               >
-                🎮 {t('playAsGuest')}
+                🎮 {t('common.guestPlayer')}
               </Button>
               {onBack && (
                 <Button
@@ -99,7 +99,7 @@ const PlayerProfile = ({
                   variant="ghost"
                   className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  🌐 {t('changeLanguage')}
+                  🌐 {t('common.changeLanguage')}
                 </Button>
               )}
             </div>
@@ -147,23 +147,36 @@ const PlayerProfile = ({
               />
             </div>
 
-            <div className="flex gap-3">
-              {profiles.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <div className="flex gap-3">
+                {profiles.length > 0 && (
+                  <Button
+                    onClick={() => setMode('select')}
+                    variant="outline"
+                    className="flex-1 py-6 rounded-2xl border-4 text-kid-base"
+                  >
+                    {t('common.back')}
+                  </Button>
+                )}
                 <Button
-                  onClick={() => setMode('select')}
-                  variant="outline"
-                  className="flex-1 py-6 rounded-2xl border-4 text-kid-base"
+                  onClick={handleCreate}
+                  disabled={!name.trim()}
+                  className="flex-1 py-6 rounded-2xl text-kid-base bg-success hover:bg-success/90 btn-bounce"
                 >
-                  {t('back')}
+                  {t('common.create')}
                 </Button>
+              </div>
+
+              {/* Ensure Change Language is available here too if this is the initial screen */}
+              {profiles.length === 0 && onBack && (
+                 <Button
+                    onClick={onBack}
+                    variant="ghost"
+                    className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    🌐 {t('common.changeLanguage')}
+                 </Button>
               )}
-              <Button
-                onClick={handleCreate}
-                disabled={!name.trim()}
-                className="flex-1 py-6 rounded-2xl text-kid-base bg-success hover:bg-success/90 btn-bounce"
-              >
-                {t('create')}
-              </Button>
             </div>
           </div>
         )}

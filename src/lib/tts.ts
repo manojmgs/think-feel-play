@@ -16,67 +16,117 @@ export const speakText = (
   // Cancel any ongoing speech
   synth.cancel();
 
+  // --- HELPERS ---
+  // Normalize incoming language codes to a preferred locale and base language
+  const normalizeLocale = (code: string) => {
+    const mapping: Record<string, string> = {
+      en: 'en-US',
+      es: 'es-ES',
+      hi: 'hi-IN',
+      ar: 'ar-SA',
+    };
+
+    // If already a full locale like 'en-US' or 'es-ES', return as-is
+    if (/^[a-z]{2}-[A-Z]{2}$/.test(code)) {
+      const base = code.split('-')[0];
+      return { locale: code, baseLang: base };
+    }
+
+    const lower = code.toLowerCase().slice(0, 2);
+    const locale = mapping[lower] || `${lower}-${lower.toUpperCase()}`;
+    return { locale, baseLang: lower };
+  };
+
+  // Remove emoji characters to avoid TTS reading emoji descriptions
+  const removeEmojis = (input: string) => {
+    try {
+      // Broad unicode ranges commonly used by emoji
+      return input.replace(/[\u{1F300}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{1F1E6}-\u{1F1FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/gu, '').replace(/\s{2,}/g, ' ').trim();
+    } catch (e) {
+      // Fallback if the environment doesn't support unicode property escapes
+      return input.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s{2,}/g, ' ').trim();
+    }
+  };
+
   // Helper to actually speak
   const doSpeak = (voices: SpeechSynthesisVoice[]) => {
-    const utterance = new SpeechSynthesisUtterance(text);
+    // Sanitize text
+    const cleaned = removeEmojis(text || '');
+    const utterance = new SpeechSynthesisUtterance(cleaned);
 
     // Default rate/pitch settings for kids
     utterance.rate = 0.9;
     utterance.pitch = 1.1;
 
+    // Normalize requested locale
+    const { locale: normalizedLocale, baseLang } = normalizeLocale(languageCode || 'en');
+
     // --- VOICE SELECTION LOGIC ---
-    // iOS usually uses 'hi-IN' for Hindi, but sometimes names it "Lekha" or "Rishi".
-    // Windows/Chrome usually has "Google Hindi" or "Microsoft Hemant".
-    let selectedVoice = voices.find(v => v.lang === languageCode);
+    // 1) Exact locale match
+    let selectedVoice = voices.find(v => v.lang === normalizedLocale);
 
-    // Deep strategy for Hindi on mobile/iOS
-    if (languageCode.startsWith('hi')) {
-       // Try to find a voice that specifically supports Hindi, prioritizing quality voices
-       // "Lekha" and "Rishi" are high quality iOS voices
-       const hindiVoice = voices.find(v =>
-          v.lang === 'hi-IN' ||
-          v.lang === 'hi' ||
-          v.name.includes('Lekha') ||
-          v.name.includes('Rishi') ||
-          v.name.includes('Google Hindi') ||
-          v.name.includes('Microsoft Hemant')
-       );
-
-       if (hindiVoice) {
-         selectedVoice = hindiVoice;
-       } else {
-         // Fallback: Check if any voice supports 'hi' lang code loosely
-         const looseMatch = voices.find(v => v.lang.startsWith('hi'));
-         if (looseMatch) selectedVoice = looseMatch;
-       }
+    // 2) Loose match: any voice whose lang starts with base language (es-*, ar-*, hi-*)
+    if (!selectedVoice) {
+      selectedVoice = voices.find(v => v.lang && v.lang.startsWith(baseLang));
     }
 
-    // ARABIC Voice Logic
-    if (languageCode.startsWith('ar')) {
-      const arabicVoice = voices.find(v =>
-        v.lang === 'ar-SA' ||
-        v.lang === 'ar' ||
-        v.name.includes('Maged') || // iOS/Mac Arabic
-        v.name.includes('Laila') || // iOS/Mac Arabic
-        v.name.includes('Tarik') || // iOS/Mac
-        v.name.includes('Google العربية')
-      );
-
-      if (arabicVoice) {
-        selectedVoice = arabicVoice;
+    // 3) Name-based heuristics for better quality voices (platform-specific)
+    if (!selectedVoice) {
+      // Hindi heuristics
+      if (baseLang === 'hi') {
+        selectedVoice = voices.find(v =>
+          (v.name && (v.name.includes('Lekha') || v.name.includes('Rishi') || v.name.includes('Hemant') || v.name.includes('Google Hindi')))
+        );
       }
+
+      // Arabic heuristics
+      if (baseLang === 'ar') {
+        selectedVoice = voices.find(v =>
+          v.name && (v.name.includes('Maged') || v.name.includes('Laila') || v.name.includes('Tarik') || /\u0627\u0644\u0639\u0631\u0628\u064a\u0629/.test(v.name))
+        );
+      }
+
+      // Spanish heuristics
+      if (baseLang === 'es') {
+        selectedVoice = voices.find(v =>
+          v.name && (v.name.toLowerCase().includes('espa') || v.name.toLowerCase().includes('spanish') || v.name.toLowerCase().includes('ana') || v.name.toLowerCase().includes('carlos') || v.name.toLowerCase().includes('diego') || v.name.toLowerCase().includes('maria'))
+        );
+      }
+    }
+
+    // Attempt to read debug flag and cloud TTS config
+    let CLOUD_TTS_URL = '';
+    let DEBUG_TTS = false;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const meta: any = import.meta;
+      CLOUD_TTS_URL = meta?.env?.VITE_CLOUD_TTS_URL || '';
+      DEBUG_TTS = !!meta?.env?.VITE_TTS_DEBUG;
+    } catch (e) {
+      CLOUD_TTS_URL = '';
+      DEBUG_TTS = false;
+    }
+
+    if (DEBUG_TTS) {
+      console.debug('TTS request:', { requested: languageCode, normalizedLocale, baseLang, voicesCount: voices.length, voices: voices.map(v => ({ name: v.name, lang: v.lang })) });
     }
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
-      utterance.lang = selectedVoice.lang;
+      utterance.lang = selectedVoice.lang || normalizedLocale;
+      if (DEBUG_TTS) console.debug('TTS selected voice:', { name: selectedVoice.name, lang: selectedVoice.lang });
     } else {
-      // Fallback: If native voice not found, attempt cloud TTS fallback
-      if (languageCode.startsWith('ar')) {
-        speakViaCloudFallback(text, languageCode, onStart, onEnd, onError);
+      // If no native voice found:
+      // - If a cloud TTS endpoint is configured, prefer it for higher-quality language support
+      // - Otherwise set utterance.lang and allow the browser to pick a default voice (may result in English)
+      if (CLOUD_TTS_URL) {
+        if (DEBUG_TTS) console.debug('No native voice found; using cloud TTS fallback', { CLOUD_TTS_URL });
+        speakViaCloudFallback(cleaned, normalizedLocale, onStart, onEnd, onError);
         return; // Exit synthesis flow
       }
-      utterance.lang = languageCode;
+
+      if (DEBUG_TTS) console.warn('No native TTS voice found for', normalizedLocale, 'and no cloud fallback configured; browser may use English/default voice.');
+      utterance.lang = normalizedLocale;
     }
 
     // --- EVENTS ---
@@ -119,7 +169,6 @@ export const speakText = (
         voices = synth.getVoices();
         if (voices.length === 0) {
             // Still no voices? Just try speaking with lang code
-            // This might fail on rigid systems but success on "Auto" systems
             console.warn('TTS: No voice objects found, attempting blind speak.');
             doSpeak([]);
         } else {
@@ -143,19 +192,106 @@ const speakViaCloudFallback = (
   onEnd?: () => void,
   onError?: () => void
 ) => {
-  // Simple Cloud Fallback Mechanism (Mock Implementation for example)
-  // In a real app, this would call an API like Google Cloud TTS or Azure Speech
+  // Guarded Cloud TTS implementation.
+  // Use Vite env variables to configure the cloud TTS endpoint and optional API key.
+  // Example (set in .env):
+  // VITE_CLOUD_TTS_URL=https://your-tts-proxy.example.com/synthesize
+  // VITE_CLOUD_TTS_API_KEY=abcd1234
+
+  // Access Vite env (this file runs in the browser bundler; import.meta.env is available in Vite)
+  // Use try/catch to avoid TypeScript parsing issues in non-Vite environments during static analysis
+  let CLOUD_TTS_URL = '';
+  let API_KEY = '';
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const meta: any = import.meta;
+    CLOUD_TTS_URL = meta?.env?.VITE_CLOUD_TTS_URL || '';
+    API_KEY = meta?.env?.VITE_CLOUD_TTS_API_KEY || '';
+  } catch (e) {
+    CLOUD_TTS_URL = '';
+    API_KEY = '';
+  }
+
   console.log(`Cloud TTS Fallback for: ${text} (${lang})`);
 
   if (onStart) onStart();
 
-  // Use HTML5 Audio for playback (assuming URL from a hypothetical TTS API)
-  // const audio = new Audio(`https://api.cloudd-tts.com/v1/synthesize?text=${encodeURIComponent(text)}&lang=${lang}`);
-  // audio.play();
-  // audio.onended = onEnd;
+  // If there's no text, call onError and return
+  if (!text || text.trim().length === 0) {
+    if (onError) onError();
+    return;
+  }
 
-  // For now, simulate end of speech
-  setTimeout(() => {
-    if (onEnd) onEnd();
-  }, 2000);
+  if (!CLOUD_TTS_URL) {
+    // No cloud endpoint configured — keep previous simulated behavior
+    console.warn('Cloud TTS not configured. Simulating speech end. Set VITE_CLOUD_TTS_URL to enable cloud TTS.');
+    setTimeout(() => {
+      if (onEnd) onEnd();
+    }, 2000);
+    return;
+  }
+
+  // Prepare request to cloud TTS. We'll POST JSON { text, lang }.
+  // The cloud endpoint should return binary audio data (audio/mpeg or audio/ogg).
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000); // 15s timeout
+
+  fetch(CLOUD_TTS_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}),
+      Accept: 'audio/*',
+    },
+    body: JSON.stringify({ text, lang }),
+    signal: controller.signal,
+  })
+    .then(async (res) => {
+      clearTimeout(timeout);
+      if (!res.ok) {
+        throw new Error(`TTS request failed: ${res.status} ${res.statusText}`);
+      }
+
+      const contentType = res.headers.get('Content-Type') || '';
+      const arrayBuffer = await res.arrayBuffer();
+      const blob = new Blob([arrayBuffer], { type: contentType || 'audio/mpeg' });
+      const url = URL.createObjectURL(blob);
+
+      const audio = new Audio(url);
+      audio.preload = 'auto';
+
+      audio.onended = () => {
+        try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+        if (onEnd) onEnd();
+      };
+
+      audio.onerror = (e) => {
+        console.error('Cloud TTS playback error', e);
+        try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+        if (onError) onError();
+        else if (onEnd) onEnd();
+      };
+
+      // Some browsers require user gesture to play audio. We still attempt to play.
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.catch((err) => {
+          console.warn('Audio play rejected (likely autoplay).', err);
+          // Still call onEnd after a short delay so UI doesn't remain stuck.
+          setTimeout(() => {
+            if (onEnd) onEnd();
+          }, 1000);
+        });
+      }
+    })
+    .catch((err) => {
+      clearTimeout(timeout);
+      console.error('Cloud TTS error', err);
+      if (err.name === 'AbortError') {
+        console.warn('Cloud TTS request timed out.');
+      }
+      // Fall back to simulated end so UI proceeds.
+      if (onError) onError();
+      else if (onEnd) onEnd();
+    });
 };

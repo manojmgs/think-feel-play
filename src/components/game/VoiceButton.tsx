@@ -18,17 +18,9 @@ const VoiceButton = ({ text, size = 'md', className = '', label }: VoiceButtonPr
   const [isPlaying, setIsPlaying] = useState(false);
 
   const speak = useCallback(() => {
-    // Map internal language codes (en, es, hi) to standard locales
-    const langMap: Record<string, string> = {
-      en: 'en-US',
-      es: 'es-ES',
-      hi: 'hi-IN',
-    };
-    const targetLang = langMap[language] || 'en-US';
-
     speakText(
       text,
-      targetLang,
+      language,
       () => setIsPlaying(true),  // onStart
       () => setIsPlaying(false), // onEnd
       () => setIsPlaying(false)  // onError
@@ -65,14 +57,6 @@ export const ReadAloudSection = ({ questionText, storyText, answerOptions }: Rea
   const { t, language } = useLanguage();
   const [isReadingAll, setIsReadingAll] = useState(false);
 
-  // Map internal language codes (en, es, hi) to standard locales
-  const langMap: Record<string, string> = {
-    en: 'en-US',
-    es: 'es-ES',
-    hi: 'hi-IN',
-  };
-  const targetLang = langMap[language] || 'en-US';
-
   const readAll = useCallback(() => {
     stopSpeaking();
 
@@ -81,14 +65,14 @@ export const ReadAloudSection = ({ questionText, storyText, answerOptions }: Rea
       questionText,
       answerOptions?.length ? (
           language === 'es' ? 'Las respuestas son: ' :
-          language === 'hi' ? 'उत्तर हैं: ' :
+          language === 'hi' ? '\u0909\u0924\u094d\u0924\u0930 \u0939\u0948\u0902: ' :
           'The answers are: '
       ) + answerOptions.join('. ') : '',
     ].filter(Boolean).join('. ');
 
     speakText(
       fullText,
-      targetLang,
+      language,
       () => setIsReadingAll(true),
       () => setIsReadingAll(false),
       () => setIsReadingAll(false)

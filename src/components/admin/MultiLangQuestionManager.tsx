@@ -305,21 +305,21 @@ const MultiLangQuestionManager = () => {
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Story / Context ({editingLang.toUpperCase()})</Label>
+                  <Label>{t('admin.storyLabel')} ({editingLang.toUpperCase()})</Label>
                   <Textarea
                     value={selectedQuestion.story[editingLang]}
                     onChange={(e) => setSelectedQuestion({ ...selectedQuestion, story: { ...selectedQuestion.story, [editingLang]: e.target.value } })}
-                    placeholder="Enter the story or scenario..."
+                    placeholder={t('admin.storyLabel')}
                     rows={3}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Question ({editingLang.toUpperCase()})</Label>
+                  <Label>{t('admin.optionLabel')} ({editingLang.toUpperCase()})</Label>
                   <Input
                     value={selectedQuestion.question[editingLang]}
                     onChange={(e) => setSelectedQuestion({ ...selectedQuestion, question: { ...selectedQuestion.question, [editingLang]: e.target.value } })}
-                    placeholder="Enter the question..."
+                    placeholder={t('admin.optionLabel')}
                   />
                 </div>
               </div>

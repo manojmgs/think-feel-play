@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Play, RotateCcw, Award, Volume2, ArrowRight, Heart, Brain, Star } from 'lucide-react';
+import { RotateCcw, Award, Volume2, ArrowRight, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { speakText, stopSpeaking } from '@/lib/tts';
-import { yogaPoses, YogaPose, logicQuizQuestions } from '@/data/games/yogaContent';
+import { yogaPoses, logicQuizQuestions } from '@/data/games/yogaContent';
 import { getLocalizedQuestion } from '@/data/multiLangQuestions';
 import Confetti from './Confetti';
 import { Input } from '@/components/ui/input';
@@ -117,22 +117,15 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
     if (mode === 'quiz') {
         const q = quizQuestions[quizIndex];
         const text = `${q.story}. ${q.question}`;
-        // Map simplified language codes to standard locales
-        const langMap: Record<string, string> = {
-            en: 'en-US',
-            es: 'es-ES',
-            hi: 'hi-IN',
-        };
-        speakText(text, langMap[language] || 'en-US');
+        // Pass short language code to centralized TTS
+        speakText(text, language);
     } else {
-        const text = `${currentPose.name[language]}. ${currentPose.instruction[language]}`;
-        // Map simplified language codes to standard locales
-        const langMap: Record<string, string> = {
-            en: 'en-US',
-            es: 'es-ES',
-            hi: 'hi-IN',
-        };
-        speakText(text, langMap[language] || 'en-US');
+        // Use translation keys for yoga content
+        const poseName = t(`game.yoga.poses.${currentPose.id}.name`);
+        const poseInstruction = t(`game.yoga.poses.${currentPose.id}.instruction`);
+        const text = `${poseName}. ${poseInstruction}`;
+        // Pass short language code to centralized TTS
+        speakText(text, language);
     }
   };
 
@@ -151,8 +144,8 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
             <div className="bg-white p-8 rounded-3xl shadow-xl max-w-sm w-full mx-auto space-y-6">
                 <div className="text-6xl mb-2">🧘‍♀️</div>
                 <h1 className="text-3xl font-bold text-purple-600 mb-6">
-                    {language === 'es' ? 'Campeón de Yoga' : language === 'hi' ? 'योग चैंपियन' : 'Yoga Champ'}
-                </h1>
+                    {t('game.yoga.ui.title')}
+                 </h1>
 
                 <div className="space-y-4">
                     <Button
@@ -163,7 +156,7 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                         }}
                     >
                        <span className="mr-2">🧘</span>
-                       {language === 'es' ? 'Practicar' : language === 'hi' ? 'अभ्यास' : 'Practice'}
+                       {t('game.yoga.ui.practice')}
                     </Button>
 
                     <Button
@@ -171,7 +164,7 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                         onClick={() => setMode('quiz')}
                     >
                        <span className="mr-2">🧠</span>
-                       {language === 'es' ? 'Detective' : language === 'hi' ? 'जासूस' : 'Detective'}
+                       {t('game.yoga.ui.detective')}
                     </Button>
 
                      <Button
@@ -276,20 +269,16 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
               <div className="bg-white p-6 rounded-3xl shadow-xl max-w-sm w-full mx-auto">
                   <span className="text-4xl mb-4 block">🧘‍♂️✨</span>
                   <h2 className="text-xl font-bold text-orange-600 mb-2">
-                      {language === 'es' ? 'Espacio Seguro' : language === 'hi' ? 'सुरक्षित स्थान' : 'Safe Space'}
+                      {t('game.yoga.ui.safeSpaceTitle')}
                   </h2>
                   <p className="text-gray-600 mb-6 text-sm">
-                      {language === 'es'
-                        ? 'Padres: asegúrense de que su hijo tenga suficiente espacio para moverse de forma segura. ¡Diviértanse!'
-                        : language === 'hi'
-                        ? 'माता-पिता: सुनिश्चित करें कि आपके बच्चे के पास सुरक्षित रूप से घूमने के लिए पर्याप्त जगह है। मजे करो!'
-                        : 'Parents: Please make sure your child has enough space to move safely. Have fun!'}
+                      {t('game.yoga.ui.safeSpaceDesc')}
                   </p>
                   <Button
                     className="w-full h-12 text-lg rounded-xl bg-gradient-to-r from-orange-400 to-pink-500 hover:opacity-90 transition-opacity"
                     onClick={() => setShowDisclaimer(false)}
                   >
-                      {language === 'es' ? '¡Empezar!' : language === 'hi' ? 'शुरू करें!' : 'Start!'}
+                      {t('game.yoga.ui.start')}
                   </Button>
                   <Button
                     variant="ghost"
@@ -312,21 +301,22 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                 <>
                     <span className="text-6xl mb-4 block">🏆</span>
                     <h2 className="text-2xl font-bold text-green-600 mb-2">
-                        {language === 'es' ? '¡Increíble!' : language === 'hi' ? 'अद्भुत!' : 'Amazing!'}
-                    </h2>
-                    <p className="text-gray-600 mb-6">
+                        {t('game.yoga.ui.incredible')}
+                     </h2>
+
+                     <p className="text-gray-600 mb-6">
                         {mode === 'quiz'
-                            ? (language === 'es' ? '¡Eres un experto en yoga!' : language === 'hi' ? 'आप योग विशेषज्ञ हैं!' : 'You are a Yoga Expert!')
-                            : (language === 'es' ? '¡Completaste tu sesión!' : language === 'hi' ? 'सत्र पूरा हुआ!' : 'You finished your session!')
+                            ? t('game.yoga.ui.youAreExpert')
+                            : t('game.yoga.ui.youFinished')
                         }
-                    </p>
+                     </p>
 
                     {mode === 'poses' && (
                         <Button
                             className="w-full h-14 text-lg rounded-xl bg-gradient-to-r from-purple-400 to-indigo-500 mb-3 shadow-lg hover:translate-y-[-2px] transition-all"
                             onClick={() => setShowCustomPose(true)}
                         >
-                            ✨ {language === 'es' ? 'Crear mi Postura' : language === 'hi' ? 'मेरा आसन बनाएं' : 'Create My Pose'}
+                            ✨ {t('game.yoga.ui.createMyPose')}
                         </Button>
                     )}
 
@@ -347,20 +337,20 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                 <>
                      <span className="text-6xl mb-4 block">✨🧘‍♀️</span>
                      <h3 className="text-xl font-bold text-purple-600 mb-4">
-                        {language === 'es' ? 'Inventa una postura' : language === 'hi' ? 'एक आसन का आविष्कार करें' : 'Invent a Pose'}
+                        {t('game.yoga.ui.inventPose')}
                      </h3>
                      <Input
-                        placeholder={language === 'es' ? 'Nombre de tu postura...' : language === 'hi' ? 'आपके आसन का नाम...' : 'Name your pose...'}
-                        className="mb-4 text-center text-lg h-12 border-2 border-purple-200 focus-visible:ring-purple-400"
-                        value={customPoseName}
-                        onChange={(e) => setCustomPoseName(e.target.value)}
+                        placeholder={t('game.yoga.ui.nameYourPose')}
+                         className="mb-4 text-center text-lg h-12 border-2 border-purple-200 focus-visible:ring-purple-400"
+                         value={customPoseName}
+                         onChange={(e) => setCustomPoseName(e.target.value)}
                      />
                      <Button
                         className="w-full h-12 bg-purple-500 hover:bg-purple-600"
                         onClick={onComplete}
                         disabled={!customPoseName.trim()}
                     >
-                        {t('save')} & {t('exit')}
+                        {t('game.yoga.ui.saveExit')}
                     </Button>
                 </>
             )}
@@ -420,11 +410,11 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                 </motion.div>
 
                 <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2 leading-tight">
-                    {currentPose.name[language]}
+                    {t(`game.yoga.poses.${currentPose.id}.name`)}
                 </h2>
 
                 <p className="text-gray-600 text-base sm:text-lg mb-6 leading-relaxed">
-                    {currentPose.instruction[language]}
+                    {t(`game.yoga.poses.${currentPose.id}.instruction`)}
                 </p>
 
                 {/* Timer / Action Area */}
@@ -440,7 +430,7 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                                 {timeLeft}
                             </motion.div>
                             <span className="text-sm text-gray-500 uppercase font-bold tracking-widest animate-pulse">
-                                {language === 'es' ? 'Mantén...' : language === 'hi' ? 'रुको...' : 'Hold...'}
+                                {t('game.yoga.ui.hold')}
                             </span>
                         </div>
                     ) : timeLeft === 0 && !isPlaying ? (
@@ -452,12 +442,12 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                                 <span className="relative z-10 flex items-center justify-center gap-2">
                                    {currentPoseIndex < sortedPoses.length - 1 ? (
                                        <>
-                                         {language === 'es' ? 'Siguiente' : language === 'hi' ? 'अगला' : 'Next'}
+                                         {t('game.yoga.ui.next')}
                                          <ArrowRight className="h-6 w-6" />
                                        </>
                                    ) : (
                                        <>
-                                         {language === 'es' ? 'Terminar' : language === 'hi' ? 'समाप्त' : 'Finish'}
+                                         {t('game.yoga.ui.finish')}
                                          <Award className="h-6 w-6" />
                                        </>
                                    )}
@@ -478,7 +468,7 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                                 className="flex-1 h-14 text-xl rounded-2xl bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
                                 onClick={handleStartPose}
                             >
-                                {language === 'es' ? '¡Empezar!' : language === 'hi' ? 'शुरू करें!' : 'Start!'}
+                                {t('game.yoga.ui.start')}
                             </Button>
                         </div>
                     )}
@@ -491,8 +481,8 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
                         animate={{ opacity: 1, y: 0 }}
                         className="mt-6 bg-green-50 text-green-700 px-4 py-2 rounded-xl text-sm font-medium border border-green-100"
                     >
-                        ✨ {currentPose.benefit[language]}
-                    </motion.div>
+                        ✨ {t(`game.yoga.poses.${currentPose.id}.benefit`)}
+                     </motion.div>
                 )}
             </motion.div>
          </AnimatePresence>
@@ -503,4 +493,3 @@ const YogaGame = ({ onComplete, onQuit }: YogaGameProps) => {
 };
 
 export default YogaGame;
-

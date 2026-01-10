@@ -16,7 +16,7 @@ const LANGUAGE_STORAGE_KEY = 'thinkfeel_language';
 export interface LanguageContextType {
   language: SupportedLanguage;
   setLanguage: (lang: SupportedLanguage | null) => void;
-  t: (key: string) => string;
+  t: (key: string, params?: Record<string, string | number>) => string;
   isLanguageSelected: boolean;
   direction: 'ltr' | 'rtl';
 }
@@ -66,12 +66,40 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const t = (key: string): string => {
-    return uiStrings[language]?.[key] || uiStrings['en'][key] || key;
+  // Enhanced translation function with nested key support (e.g., 'game.score')
+  const t = (key: string, params?: Record<string, string | number>): string => {
+    const keys = key.split('.');
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let value: any = uiStrings[language];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let enValue: any = uiStrings['en'];
+
+    for (const k of keys) {
+      value = value?.[k];
+      enValue = enValue?.[k];
+    }
+
+    let result = value || enValue || key;
+
+    // Replace parameters if any (e.g., {count})
+    if (params && typeof result === 'string') {
+      Object.entries(params).forEach(([paramKey, paramValue]) => {
+        result = result.replace(`{${paramKey}}`, String(paramValue));
+      });
+    }
+
+    return result as string;
   };
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, isLanguageSelected, direction }}>
+    <LanguageContext.Provider value={{
+      language,
+      setLanguage, // Use the proper function defined above that handles both set and reset
+      t,
+      isLanguageSelected,
+      direction
+    }}>
       {children}
     </LanguageContext.Provider>
   );

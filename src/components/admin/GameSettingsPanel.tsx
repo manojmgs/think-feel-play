@@ -18,8 +18,8 @@ const GameSettingsPanel = () => {
   const handleSave = () => {
     saveGameSettings(settings);
     toast({
-      title: t('saved'),
-      description: t('settingsSaved'),
+      title: t('common.saved'),
+      description: 'Settings have been saved.',
     });
   };
 
@@ -34,12 +34,12 @@ const GameSettingsPanel = () => {
       {/* Time Limits */}
       <div className="game-card">
         <h2 className="text-kid-lg font-bold mb-6 flex items-center gap-2">
-          ⏱️ {t('timeLimitsLabel')}
+          ⏱️ {t('admin.timeLimitsLabel')}
         </h2>
         <div className="grid md:grid-cols-3 gap-6">
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              🌟 {t('easyLevelLabel')}
+              🌟 {t('admin.easyLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -53,13 +53,13 @@ const GameSettingsPanel = () => {
               className="h-14 text-kid-lg text-center rounded-2xl"
             />
             <p className="text-kid-sm text-muted-foreground text-center">
-              {settings.timeLimits.easy} seconds
+              {settings.timeLimits.easy} {t('admin.secondsPerQuestion') || 'seconds'}
             </p>
           </div>
 
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              ⭐ {t('mediumLevelLabel')}
+              ⭐ {t('admin.mediumLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -73,13 +73,13 @@ const GameSettingsPanel = () => {
               className="h-14 text-kid-lg text-center rounded-2xl"
             />
             <p className="text-kid-sm text-muted-foreground text-center">
-              {settings.timeLimits.medium} seconds
+              {settings.timeLimits.medium} {t('admin.secondsPerQuestion') || 'seconds'}
             </p>
           </div>
 
           <div className="space-y-3">
             <Label className="text-kid-base font-bold flex items-center gap-2">
-              💪 {t('hardLevelLabel')}
+              💪 {t('admin.hardLevelLabel')}
             </Label>
             <Input
               type="number"
@@ -93,7 +93,7 @@ const GameSettingsPanel = () => {
               className="h-14 text-kid-lg text-center rounded-2xl"
             />
             <p className="text-kid-sm text-muted-foreground text-center">
-              {settings.timeLimits.hard} seconds
+              {settings.timeLimits.hard} {t('admin.secondsPerQuestion') || 'seconds'}
             </p>
           </div>
         </div>
@@ -102,7 +102,7 @@ const GameSettingsPanel = () => {
       {/* Questions Per Round */}
       <div className="game-card">
         <h2 className="text-kid-lg font-bold mb-6 flex items-center gap-2">
-          📝 {t('questionsPerRoundLabel')}
+          📝 {t('admin.questionsPerRoundLabel')}
         </h2>
         <div className="max-w-xs">
           <Input
@@ -117,7 +117,7 @@ const GameSettingsPanel = () => {
             className="h-14 text-kid-lg text-center rounded-2xl"
           />
           <p className="text-kid-sm text-muted-foreground text-center mt-2">
-            {t('eachGameWillHave').replace('{count}', String(settings.questionsPerRound))}
+            {t('admin.eachGameWillHave', { count: settings.questionsPerRound })}
           </p>
         </div>
       </div>
@@ -125,13 +125,13 @@ const GameSettingsPanel = () => {
       {/* Multiplayer Toggle */}
       <div className="game-card">
         <h2 className="text-kid-lg font-bold mb-6 flex items-center gap-2">
-          👥 Multiplayer Mode
+          👥 {t('admin.multiplayerModeLabel')}
         </h2>
         <div className="flex items-center justify-between max-w-md">
           <div>
-            <p className="text-kid-base font-bold">{t('enable2PlayerMode')}</p>
+            <p className="text-kid-base font-bold">{t('admin.enable2PlayerMode')}</p>
             <p className="text-kid-sm text-muted-foreground">
-              {t('allowPlayersToCompete')}
+              {t('admin.allowPlayersToCompete')}
             </p>
           </div>
           <Switch
@@ -153,13 +153,13 @@ const GameSettingsPanel = () => {
             variant="outline"
             className="flex-1 h-14 text-kid-base rounded-2xl"
           >
-            🔄 {t('reset')}
+            🔄 {t('common.reset')}
           </Button>
           <Button
             onClick={handleSave}
             className="flex-1 h-14 text-kid-base rounded-2xl bg-success hover:bg-success/90"
           >
-            💾 {t('save')}
+            💾 {t('common.save')}
           </Button>
         </div>
       </div>

@@ -82,7 +82,7 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               value="questions"
               className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
             >
-              ❓ {t('questions')}
+              ❓ {t('admin.questions')}
             </TabsTrigger>
 
             <TabsTrigger
@@ -97,7 +97,7 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg flex gap-2 items-center"
             >
               <Trophy className="w-5 h-5" />
-              {t('competitions')}
+              {t('admin.competitions') || 'Competitions'}
               {!isTeacherOrCollege && <span className="ml-1 text-xs px-1.5 py-0.5 bg-muted/80 rounded">🔒</span>}
             </TabsTrigger>
 
@@ -105,7 +105,7 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               value="settings"
               className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
             >
-              🛠️ {t('settings')}
+              🛠️ {t('admin.settings')}
             </TabsTrigger>
           </TabsList>
 

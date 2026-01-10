@@ -160,21 +160,21 @@ const GameResults = ({
               difficulty === 'medium' ? 'bg-warning/20 text-warning-foreground' : 
               'bg-primary/20 text-primary'}
           `}>
-            {difficulty === 'easy' ? '🌱 ' + t('beginner') :
-             difficulty === 'medium' ? '⭐ ' + t('smart') :
-             '🏆 ' + t('master')} {t('thinkerLevel')}
+            {difficulty === 'easy' ? '🌱 ' + t('game.beginner') :
+             difficulty === 'medium' ? '⭐ ' + t('game.smart') :
+             '🏆 ' + t('game.master')} {t('game.thinkerLevel')}
           </span>
         </div>
 
         {/* Encouragement */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-8">
           <p className="text-kid-lg font-bold text-foreground">
-            🌈 {t('greatJobBoth')}
+            🌈 {t('game.greatJobBoth')}
           </p>
           <p className="text-kid-base text-muted-foreground mt-2">
-            {t('encourageLine1')}
+            {t('game.encourageLine1')}
             {" "}
-            {t('encourageLine2')}
+            {t('game.encourageLine2')}
           </p>
         </div>
 
@@ -184,21 +184,21 @@ const GameResults = ({
              onClick={onPlayAgain}
              className="py-6 text-kid-base rounded-2xl bg-gradient-fun hover:opacity-90"
            >
-            🔄 {t('playAgain')}
+            🔄 {t('common.playAgain')}
            </Button>
            <Button
              onClick={onChangeDifficulty}
              variant="outline"
              className="py-6 text-kid-base rounded-2xl border-4"
            >
-            🎯 {t('changeLevel')}
+            🎯 {t('game.changeLevel')}
            </Button>
            <Button
              onClick={onGoHome}
              variant="outline"
              className="py-6 text-kid-base rounded-2xl border-4"
            >
-            🏠 {t('home')}
+            🏠 {t('common.home')}
            </Button>
          </div>
        </div>

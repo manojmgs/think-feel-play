@@ -358,11 +358,11 @@ const QuestionManager = () => {
 
           {/* Options */}
           <div className="space-y-4">
-            <Label className="text-kid-base font-bold">📋 {t('optionLabel')}</Label>
+            <Label className="text-kid-base font-bold">📋 {t('admin.optionLabel')}</Label>
             {selectedQuestion.options.map((option, index) => (
               <div key={index} className={`p-4 rounded-2xl border-2 ${option.isCorrect ? 'border-success bg-success/10' : 'border-muted bg-muted/50'}`}>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-kid-base font-bold">{t('optionLabel')} {index + 1}</span>
+                  <span className="text-kid-base font-bold">{t('admin.optionLabel')} {index + 1}</span>
                   <Button
                     type="button"
                     variant={option.isCorrect ? 'default' : 'outline'}
@@ -370,7 +370,7 @@ const QuestionManager = () => {
                     onClick={() => updateOption(index, 'isCorrect', true)}
                     className="rounded-xl"
                   >
-                    {option.isCorrect ? `✓ ${t('markCorrect')}` : t('markCorrect')}
+                    {option.isCorrect ? `✓ ${t('admin.markCorrect')}` : t('admin.markCorrect')}
                   </Button>
                 </div>
                 
@@ -415,13 +415,13 @@ const QuestionManager = () => {
               variant="outline"
               className="flex-1 h-14 text-kid-base rounded-2xl"
             >
-              {t('cancel')}
+              {t('common.cancel')}
             </Button>
             <Button
               onClick={handleSave}
               className="flex-1 h-14 text-kid-base rounded-2xl bg-success hover:bg-success/90"
             >
-              {t('saveQuestion')}
+              {t('admin.saveQuestion')}
             </Button>
           </div>
         </div>

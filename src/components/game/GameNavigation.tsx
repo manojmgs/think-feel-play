@@ -127,7 +127,7 @@ const GameNavigation = ({
                 size="lg"
                 className="h-12 px-6 rounded-2xl bg-primary hover:bg-primary/90"
               >
-                {t('next')}
+                {t('common.next')}
                 <ChevronRight className="h-5 w-5 ml-1" />
               </Button>
             )}

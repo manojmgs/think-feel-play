@@ -250,11 +250,11 @@ const WelcomeScreen = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="player-badge player1 text-kid-sm">
-                  <span>🦁</span> {t('player1') || 'Player 1'}
+                  <span>🦁</span> {t('game.player1') || 'Player 1'}
                 </label>
                 <input
                   type="text"
-                  placeholder={playerName || t('enterName')}
+                  placeholder={playerName || t('common.enterName')}
                   value={player1Input}
                   onChange={(e) => setPlayer1Input(e.target.value)}
                   className="w-full px-4 sm:px-6 py-3 sm:py-4 text-kid-sm sm:text-kid-base rounded-xl sm:rounded-2xl border-4 border-player1/30 focus:border-player1 focus:ring-4 focus:ring-player1/20 outline-none transition-all bg-background"
@@ -264,7 +264,7 @@ const WelcomeScreen = ({
               
               <div className="space-y-2">
                 <label className="player-badge player2 text-kid-sm">
-                  <span>🦊</span> {t('player2') || 'Player 2'}
+                  <span>🦊</span> {t('game.player2') || 'Player 2'}
                 </label>
                 <input
                   type="text"
@@ -282,7 +282,7 @@ const WelcomeScreen = ({
               className="w-full text-kid-base sm:text-kid-lg py-6 sm:py-8 rounded-2xl sm:rounded-3xl bg-gradient-fun hover:opacity-90 transition-all btn-bounce shadow-kid-lg"
             >
               <span className="mr-3 text-2xl">🚀</span>
-              {t('letsGo')}
+              {t('common.letsGo')}
             </Button>
             
             <Button
@@ -290,7 +290,7 @@ const WelcomeScreen = ({
               variant="ghost"
               className="text-muted-foreground hover:text-foreground"
             >
-              ← {t('back')}
+              ← {t('common.back')}
             </Button>
           </div>
         )}
@@ -298,9 +298,9 @@ const WelcomeScreen = ({
         {/* Game features */}
         <div className="mt-8 sm:mt-10 grid grid-cols-3 gap-2 sm:gap-4 text-center">
           {[
-            { icon: '🎯', text: t('quickThinking') || 'Quick Thinking', delay: 0.3 },
-            { icon: '💝', text: t('feelAndCare') || 'Feel & Care', delay: 0.4 },
-            { icon: '🏆', text: t('winPoints') || 'Win Points', delay: 0.5 },
+            { icon: '🎯', text: t('game.quickThinking') || 'Quick Thinking', delay: 0.3 },
+            { icon: '💝', text: t('game.feelAndCare') || 'Feel & Care', delay: 0.4 },
+            { icon: '🏆', text: t('game.winPoints') || 'Win Points', delay: 0.5 },
           ].map((feature) => (
             <div 
               key={feature.text}
