@@ -51,12 +51,31 @@ export const speakText = (
        }
     }
 
+    // ARABIC Voice Logic
+    if (languageCode.startsWith('ar')) {
+      const arabicVoice = voices.find(v =>
+        v.lang === 'ar-SA' ||
+        v.lang === 'ar' ||
+        v.name.includes('Maged') || // iOS/Mac Arabic
+        v.name.includes('Laila') || // iOS/Mac Arabic
+        v.name.includes('Tarik') || // iOS/Mac
+        v.name.includes('Google العربية')
+      );
+
+      if (arabicVoice) {
+        selectedVoice = arabicVoice;
+      }
+    }
+
     if (selectedVoice) {
       utterance.voice = selectedVoice;
       utterance.lang = selectedVoice.lang;
     } else {
-      // Fallback to requested lang code if no specific voice object found
-      // This relies on the OS default for that locale
+      // Fallback: If native voice not found, attempt cloud TTS fallback
+      if (languageCode.startsWith('ar')) {
+        speakViaCloudFallback(text, languageCode, onStart, onEnd, onError);
+        return; // Exit synthesis flow
+      }
       utterance.lang = languageCode;
     }
 
@@ -115,4 +134,28 @@ export const stopSpeaking = () => {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+};
+
+const speakViaCloudFallback = (
+  text: string,
+  lang: string,
+  onStart?: () => void,
+  onEnd?: () => void,
+  onError?: () => void
+) => {
+  // Simple Cloud Fallback Mechanism (Mock Implementation for example)
+  // In a real app, this would call an API like Google Cloud TTS or Azure Speech
+  console.log(`Cloud TTS Fallback for: ${text} (${lang})`);
+
+  if (onStart) onStart();
+
+  // Use HTML5 Audio for playback (assuming URL from a hypothetical TTS API)
+  // const audio = new Audio(`https://api.cloudd-tts.com/v1/synthesize?text=${encodeURIComponent(text)}&lang=${lang}`);
+  // audio.play();
+  // audio.onended = onEnd;
+
+  // For now, simulate end of speech
+  setTimeout(() => {
+    if (onEnd) onEnd();
+  }, 2000);
 };

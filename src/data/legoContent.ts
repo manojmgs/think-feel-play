@@ -99,16 +99,37 @@ export const legoGames: LegoGame[] = [
     description: 'Build a beautiful underwater palace for Ariel!',
     thumbnail: '🏰',
     gridWidth: 8,
-    gridHeight: 10,
+    gridHeight: 8,
     available: true,
     theme: 'underwater',
-    backgroundGradient: 'from-cyan-400 via-teal-500 to-blue-800',
-    characters: [
-      { name: 'Ariel', emoji: '🧜‍♀️' },
-      { name: 'Flounder', emoji: '🐠' },
-      { name: 'Sebastian', emoji: '🦀' },
-    ],
+    backgroundGradient: 'from-cyan-400 to-blue-600',
+    characters: [{ name: 'Ariel', emoji: '🧜‍♀️' }, { name: 'Flounder', emoji: '🐠' }],
     levels: [
+      {
+        level: 1,
+        name: 'Cimientos del Mar',
+        nameEs: 'Cimientos del Mar',
+        description: 'Coloca la base del palacio en la arena.',
+        descriptionEs: 'Coloca la base del palacio en la arena.',
+        emoji: '🏖️',
+        hint: 'Place the base at the bottom!',
+        hintEs: '¡Coloca la base en la parte inferior!',
+        autoSnapEnabled: true,
+        showHighlights: true,
+        completionMessage: 'Great start! The foundation is ready.',
+        blocks: [
+          {
+            id: 'base-1',
+            type: 'shell-base',
+            emoji: '🐚',
+            width: 4,
+            height: 1,
+            color: 'bg-pink-200',
+            level: 1,
+            validPositions: [{ x: 2, y: 7 }],
+          }
+        ]
+      },
       // ═══════════════════════════════════════
       // Level 1: Base y Gruta (Shell Foundation)
       // ═══════════════════════════════════════
@@ -611,4 +632,3 @@ export const saveLegoProgress = (progress: LegoProgress) => {
 export const saveGameProgress = (progress: LegoProgress) => {
   saveLegoProgress(progress);
 };
-

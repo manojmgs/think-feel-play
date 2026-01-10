@@ -2,10 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import { Question } from '@/data/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Volume2 } from 'lucide-react';
+import { Volume2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Sparkles from './Sparkles';
 import Confetti from './Confetti';
+import { speakText } from '@/lib/tts'; // Use robust TTS
 
 interface QuestionCardProps {
   question: Question;
@@ -15,6 +16,7 @@ interface QuestionCardProps {
   onAnswer: (correct: boolean, timeLeft: number, selectedIndex: number | null) => void;
   questionNumber: number;
   totalQuestions: number;
+  onQuit?: () => void; // Added onQuit prop
 }
 
 const QuestionCard = ({
@@ -25,6 +27,7 @@ const QuestionCard = ({
   onAnswer,
   questionNumber,
   totalQuestions,
+  onQuit,
 }: QuestionCardProps) => {
   const { language, t } = useLanguage();
 
@@ -42,31 +45,18 @@ const QuestionCard = ({
   const [isPlayingAudio, setIsPlayingAudio] = useState<string | null>(null);
   const { enabled: soundEnabled, playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
 
-  // Web Speech API helper for reading text aloud
+  // Robust Text-to-Speech using shared lib
   const speak = useCallback((text: string, id: string) => {
-    if (!soundEnabled) return; // Respect sound settings
-    if ('speechSynthesis' in window) {
-      // Cancel any ongoing speech
-      window.speechSynthesis.cancel();
-      
-      const utterance = new SpeechSynthesisUtterance(text);
-      
-      // Set language based on app language
-      const langMap: Record<string, string> = {
-        en: 'en-US',
-        es: 'es-ES',
-        hi: 'hi-IN',
-      };
-      utterance.lang = langMap[language] || 'en-US';
-      utterance.rate = 0.85; // Slower for kids
-      utterance.pitch = 1.1; // Slightly higher pitch for friendliness
+    if (!soundEnabled) return;
 
-      utterance.onstart = () => setIsPlayingAudio(id);
-      utterance.onend = () => setIsPlayingAudio(null);
-      utterance.onerror = () => setIsPlayingAudio(null);
-
-      window.speechSynthesis.speak(utterance);
-    }
+    setIsPlayingAudio(id);
+    speakText(
+        text,
+        language,
+        () => setIsPlayingAudio(id),
+        () => setIsPlayingAudio(null),
+        () => setIsPlayingAudio(null)
+    );
   }, [language, soundEnabled]);
 
   // Read entire question aloud
@@ -185,10 +175,21 @@ const QuestionCard = ({
   const selectedOption = selectedAnswer !== null ? question.options[selectedAnswer] : null;
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative">
-      <Sparkles active={showSparkles} />
-      <Confetti active={showConfetti} />
-      
+    <div className="w-full max-w-4xl mx-auto px-4 perspective-1000 relative">
+      {/* Close/Exit Button explicitly on card area */}
+      <div className="absolute -top-12 right-0 md:hidden z-50">
+         <Button
+            variant="secondary"
+            size="icon"
+            className="rounded-full shadow-md bg-background border border-border"
+            onClick={() => onQuit ? onQuit() : window.location.reload()}
+         >
+            <X className="h-5 w-5" />
+         </Button>
+      </div>
+
+      {showConfetti && <Confetti duration={3000} />}
+
       <div className="game-card max-w-3xl w-full slide-up card-glow mt-8">
         {/* Timer Bar */}
         <div className="mb-6 pt-6 px-6">

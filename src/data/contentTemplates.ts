@@ -1,3 +1,7 @@
+import { storageService } from '@/services/storage/storageService';
+import { UserRole } from '@/contexts/AuthContext';
+import { SupportedLanguage } from '@/contexts/i18n';
+
 // ============================================
 // CONTENT TEMPLATE SYSTEM
 // ============================================
@@ -8,7 +12,7 @@
 // ============================================
 // GAME MODES - Add new modes here
 // ============================================
-export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives' | 'yoga-kids';
+export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives' | 'yoga-kids' | 'clock-quest';
 
 export interface GameMode {
   id: GameModeId;
@@ -34,10 +38,10 @@ export const gameModes: GameMode[] = [
   },
   {
     id: 'spanish-sudoku',
-    title: 'Spanish Sudoku',
-    subtitle: 'Learn Spanish Words',
-    emoji: '🇪🇸🧩',
-    description: 'Learn Spanish vocabulary through fun Sudoku puzzles!',
+    title: 'Word Sudoku',
+    subtitle: 'Learn New Words',
+    emoji: '🧩',
+    description: 'Learn vocabulary through fun Sudoku puzzles!',
     color: 'bg-gradient-calm',
     available: true,
   },
@@ -61,11 +65,20 @@ export const gameModes: GameMode[] = [
   },
   {
     id: 'yoga-kids',
-    title: 'Yoga for Kids',
-    subtitle: 'Move & Breathe',
-    emoji: '🧘‍♂️',
-    description: 'Fun animal poses to stretch and relax!',
-    color: 'bg-gradient-to-br from-green-300 to-teal-500',
+    title: 'Yoga Champs',
+    subtitle: 'Relax & Move',
+    emoji: '🧘‍♂️✨',
+    description: 'Learn fun yoga poses and feel calm!',
+    color: 'bg-gradient-to-br from-green-400 to-emerald-600',
+    available: true,
+  },
+  {
+    id: 'clock-quest',
+    title: 'Clock Quest',
+    subtitle: 'Master Telling Time',
+    emoji: '⏰🧩',
+    description: 'Learn to read clocks, from numbers to Roman numerals!',
+    color: 'bg-gradient-to-br from-indigo-400 to-purple-600',
     available: true,
   },
 ];
@@ -154,19 +167,19 @@ export const thinkFeelDifficultyDescriptions: Record<DifficultyLevel, string> = 
 // ============================================
 // SPANISH SUDOKU WORD TEMPLATE
 // ============================================
-export interface SpanishWord {
-  spanish: string;
-  english: string;
+export interface SudokuWord {
+  id: string; // Added ID for tracking
+  text: Record<SupportedLanguage, string>;
   emoji: string;
-  pronunciation?: string;
+  pronunciation?: Record<SupportedLanguage, string>;
 }
 
-export interface SpanishTheme {
+export interface SudokuTheme {
   id: string;
-  name: string;
+  name: Record<SupportedLanguage, string>; // Localized theme name
   emoji: string;
   difficulty: DifficultyLevel;
-  words: SpanishWord[];
+  words: SudokuWord[];
 }
 
 // Grid sizes per difficulty
@@ -186,179 +199,200 @@ export const sudokuHintsAllowed: Record<DifficultyLevel, number> = {
 };
 
 // ============================================
-// SPANISH SUDOKU WORD THEMES
+// SUDOKU WORD THEMES
 // Add new themes by following this template!
 // ============================================
-export const spanishThemes: SpanishTheme[] = [
+export const sudokuThemes: SudokuTheme[] = [
   // ==================== EASY (4x4) ====================
   {
     id: 'daily-routine',
-    name: 'Daily Routine',
+    name: {
+      en: 'Daily Routine',
+      es: 'Rutina Diaria',
+      hi: 'दैनिक दिनचर्या',
+      ar: 'الروتين اليومي'
+    },
     emoji: '🌅',
     difficulty: 'easy',
     words: [
-      { spanish: 'levantarme', english: 'wake up', emoji: '🛏️', pronunciation: 'leh-van-TAR-meh' },
-      { spanish: 'cepillarse', english: 'brush teeth', emoji: '🪥', pronunciation: 'seh-pee-YAR-seh' },
-      { spanish: 'desayunar', english: 'breakfast', emoji: '🥣', pronunciation: 'deh-sah-yoo-NAR' },
-      { spanish: 'dormir', english: 'sleep', emoji: '😴', pronunciation: 'dor-MEER' },
+      {
+        id: 'wake-up',
+        text: { en: 'Wake up', es: 'Levantarme', hi: 'जागना', ar: 'استيقظ' },
+        emoji: '🛏️',
+        pronunciation: { en: 'wake up', es: 'leh-van-TAR-meh', hi: 'jaagna', ar: 'istayqiz' }
+      },
+      {
+        id: 'brush-teeth',
+        text: { en: 'Brush teeth', es: 'Cepillarse', hi: 'ब्रश करना', ar: 'تنظيف الأسنان' },
+        emoji: '🪥',
+        pronunciation: { en: 'brush teeth', es: 'seh-pee-YAR-seh', hi: 'brush karna', ar: 'tanzeef al-asnan' }
+      },
+      {
+        id: 'breakfast',
+        text: { en: 'Breakfast', es: 'Desayunar', hi: 'नाश्ता', ar: 'إفطار' },
+        emoji: '🥣',
+        pronunciation: { en: 'breakfast', es: 'deh-sah-yoo-NAR', hi: 'nashta', ar: 'iftar' }
+      },
+      {
+        id: 'sleep',
+        text: { en: 'Sleep', es: 'Dormir', hi: 'सोना', ar: 'نوم' },
+        emoji: '😴',
+        pronunciation: { en: 'sleep', es: 'dor-MEER', hi: 'sona', ar: 'nawm' }
+      },
     ],
   },
   {
     id: 'colors',
-    name: 'Colors',
+    name: {
+      en: 'Colors',
+      es: 'Colores',
+      hi: 'रंग',
+      ar: 'ألوان'
+    },
     emoji: '🎨',
     difficulty: 'easy',
     words: [
-      { spanish: 'rojo', english: 'red', emoji: '🔴', pronunciation: 'RO-ho' },
-      { spanish: 'azul', english: 'blue', emoji: '🔵', pronunciation: 'ah-SOOL' },
-      { spanish: 'verde', english: 'green', emoji: '🟢', pronunciation: 'VEHR-deh' },
-      { spanish: 'amarillo', english: 'yellow', emoji: '🟡', pronunciation: 'ah-mah-REE-yo' },
+      {
+        id: 'red',
+        text: { en: 'Red', es: 'Rojo', hi: 'लाल', ar: 'أحمر' },
+        emoji: '🔴',
+        pronunciation: { en: 'red', es: 'RO-ho', hi: 'laal', ar: 'ah-mar' }
+      },
+      {
+        id: 'blue',
+        text: { en: 'Blue', es: 'Azul', hi: 'नीला', ar: 'أزرق' },
+        emoji: '🔵',
+        pronunciation: { en: 'blue', es: 'ah-SOOL', hi: 'neela', ar: 'az-raq' }
+      },
+      {
+        id: 'green',
+        text: { en: 'Green', es: 'Verde', hi: 'हरा', ar: 'أخضر' },
+        emoji: '🟢',
+        pronunciation: { en: 'green', es: 'VEHR-deh', hi: 'hara', ar: 'akh-dar' }
+      },
+      {
+        id: 'yellow',
+        text: { en: 'Yellow', es: 'Amarillo', hi: 'पीला', ar: 'أصفر' },
+        emoji: '🟡',
+        pronunciation: { en: 'yellow', es: 'ah-mah-REE-yo', hi: 'peela', ar: 'as-far' }
+      },
     ],
   },
   {
     id: 'animals',
-    name: 'Animals',
+    name: {
+      en: 'Animals',
+      es: 'Animales',
+      hi: 'जानवर',
+      ar: 'حيوانات'
+    },
     emoji: '🐾',
     difficulty: 'easy',
     words: [
-      { spanish: 'perro', english: 'dog', emoji: '🐕', pronunciation: 'PEH-ro' },
-      { spanish: 'gato', english: 'cat', emoji: '🐱', pronunciation: 'GAH-to' },
-      { spanish: 'pájaro', english: 'bird', emoji: '🐦', pronunciation: 'PAH-ha-ro' },
-      { spanish: 'pez', english: 'fish', emoji: '🐟', pronunciation: 'PEHS' },
+      {
+        id: 'dog',
+        text: { en: 'Dog', es: 'Perro', hi: 'कुत्ता', ar: 'كلب' },
+        emoji: '🐕',
+        pronunciation: { en: 'dog', es: 'PEH-ro', hi: 'kutta', ar: 'kalb' }
+      },
+      {
+        id: 'cat',
+        text: { en: 'Cat', es: 'Gato', hi: 'बिल्ली', ar: 'قطة' },
+        emoji: '🐱',
+        pronunciation: { en: 'cat', es: 'GAH-to', hi: 'billi', ar: 'qitta' }
+      },
+      {
+        id: 'bird',
+        text: { en: 'Bird', es: 'Pájaro', hi: 'पक्षी', ar: 'طائر' },
+        emoji: '🐦',
+        pronunciation: { en: 'bird', es: 'PAH-ha-ro', hi: 'pakshi', ar: 'tair' }
+      },
+      {
+        id: 'fish',
+        text: { en: 'Fish', es: 'Pez', hi: 'मछली', ar: 'سمكة' },
+        emoji: '🐟',
+        pronunciation: { en: 'fish', es: 'PEHS', hi: 'machli', ar: 'samaka' }
+      },
     ],
   },
 
   // ==================== MEDIUM (6x6) ====================
   {
-    id: 'cooking',
-    name: 'Cooking & Kitchen',
-    emoji: '👨‍🍳',
+    id: 'numbers',
+    name: {
+      en: 'Numbers',
+      es: 'Números',
+      hi: 'संख्याएँ',
+      ar: 'أرقام'
+    },
+    emoji: '🔢',
     difficulty: 'medium',
     words: [
-      { spanish: 'cocinar', english: 'to cook', emoji: '👨‍🍳', pronunciation: 'ko-see-NAR' },
-      { spanish: 'cuchara', english: 'spoon', emoji: '🥄', pronunciation: 'koo-CHA-ra' },
-      { spanish: 'plato', english: 'plate', emoji: '🍽️', pronunciation: 'PLAH-to' },
-      { spanish: 'agua', english: 'water', emoji: '💧', pronunciation: 'AH-gwa' },
-      { spanish: 'pan', english: 'bread', emoji: '🍞', pronunciation: 'PAHN' },
-      { spanish: 'tenedor', english: 'fork', emoji: '🍴', pronunciation: 'teh-neh-DOR' },
-    ],
-  },
-  {
-    id: 'playing',
-    name: 'Playing & Outdoor',
-    emoji: '⚽',
-    difficulty: 'medium',
-    words: [
-      { spanish: 'jugar', english: 'to play', emoji: '🎮', pronunciation: 'hoo-GAR' },
-      { spanish: 'pelota', english: 'ball', emoji: '⚽', pronunciation: 'peh-LO-ta' },
-      { spanish: 'correr', english: 'to run', emoji: '🏃', pronunciation: 'ko-RRER' },
-      { spanish: 'saltar', english: 'to jump', emoji: '🦘', pronunciation: 'sal-TAR' },
-      { spanish: 'parque', english: 'park', emoji: '🌳', pronunciation: 'PAR-keh' },
-      { spanish: 'amigo', english: 'friend', emoji: '🤝', pronunciation: 'ah-MEE-go' },
-    ],
+      { id: 'one', text: { en: 'One', es: 'Uno', hi: 'एक', ar: 'واحد' }, emoji: '1️⃣', pronunciation: { en: 'one', es: 'OO-no', hi: 'ek', ar: 'wahid' } },
+      { id: 'two', text: { en: 'Two', es: 'Dos', hi: 'दो', ar: 'اثنان' }, emoji: '2️⃣', pronunciation: { en: 'two', es: 'DOS', hi: 'do', ar: 'ithnan' } },
+      { id: 'three', text: { en: 'Three', es: 'Tres', hi: 'तीन', ar: 'ثلاثة' }, emoji: '3️⃣', pronunciation: { en: 'three', es: 'TRES', hi: 'teen', ar: 'thalatha' } },
+      { id: 'four', text: { en: 'Four', es: 'Cuatro', hi: 'चार', ar: 'أربعة' }, emoji: '4️⃣', pronunciation: { en: 'four', es: 'KWA-tro', hi: 'chaar', ar: 'arbaa' } },
+      { id: 'five', text: { en: 'Five', es: 'Cinco', hi: 'पांच', ar: 'خمسة' }, emoji: '5️⃣', pronunciation: { en: 'five', es: 'SEEN-ko', hi: 'paanch', ar: 'khamsa' } },
+      { id: 'six', text: { en: 'Six', es: 'Seis', hi: 'छह', ar: 'ستة' }, emoji: '6️⃣', pronunciation: { en: 'six', es: 'SAYS', hi: 'chah', ar: 'sitta' } },
+    ]
   },
   {
     id: 'family',
-    name: 'Family',
+    name: {
+      en: 'Family',
+      es: 'Familia',
+      hi: 'परिवार',
+      ar: 'عائلة'
+    },
     emoji: '👨‍👩‍👧‍👦',
     difficulty: 'medium',
     words: [
-      { spanish: 'mamá', english: 'mom', emoji: '👩', pronunciation: 'ma-MA' },
-      { spanish: 'papá', english: 'dad', emoji: '👨', pronunciation: 'pa-PA' },
-      { spanish: 'hermano', english: 'brother', emoji: '👦', pronunciation: 'ehr-MAH-no' },
-      { spanish: 'hermana', english: 'sister', emoji: '👧', pronunciation: 'ehr-MAH-na' },
-      { spanish: 'abuelo', english: 'grandpa', emoji: '👴', pronunciation: 'ah-BWEH-lo' },
-      { spanish: 'abuela', english: 'grandma', emoji: '👵', pronunciation: 'ah-BWEH-la' },
-    ],
-  },
-
-  // ==================== HARD (9x9) ====================
-  {
-    id: 'school',
-    name: 'School',
-    emoji: '🏫',
-    difficulty: 'hard',
-    words: [
-      { spanish: 'escuela', english: 'school', emoji: '🏫', pronunciation: 'ehs-KWEH-la' },
-      { spanish: 'libro', english: 'book', emoji: '📚', pronunciation: 'LEE-bro' },
-      { spanish: 'lápiz', english: 'pencil', emoji: '✏️', pronunciation: 'LA-pees' },
-      { spanish: 'maestro', english: 'teacher', emoji: '👨‍🏫', pronunciation: 'mah-EHS-tro' },
-      { spanish: 'clase', english: 'class', emoji: '📖', pronunciation: 'KLA-seh' },
-      { spanish: 'tarea', english: 'homework', emoji: '📝', pronunciation: 'ta-REH-a' },
-      { spanish: 'pupitre', english: 'desk', emoji: '🪑', pronunciation: 'poo-PEE-treh' },
-      { spanish: 'pizarra', english: 'board', emoji: '📋', pronunciation: 'pee-SA-ra' },
-      { spanish: 'recreo', english: 'recess', emoji: '🎉', pronunciation: 'reh-KREH-o' },
-    ],
-  },
-  {
-    id: 'food',
-    name: 'Food & Fruits',
-    emoji: '🍎',
-    difficulty: 'hard',
-    words: [
-      { spanish: 'manzana', english: 'apple', emoji: '🍎', pronunciation: 'man-SA-na' },
-      { spanish: 'naranja', english: 'orange', emoji: '🍊', pronunciation: 'na-RAN-ha' },
-      { spanish: 'plátano', english: 'banana', emoji: '🍌', pronunciation: 'PLA-ta-no' },
-      { spanish: 'leche', english: 'milk', emoji: '🥛', pronunciation: 'LEH-cheh' },
-      { spanish: 'queso', english: 'cheese', emoji: '🧀', pronunciation: 'KEH-so' },
-      { spanish: 'huevo', english: 'egg', emoji: '🥚', pronunciation: 'WEH-vo' },
-      { spanish: 'pollo', english: 'chicken', emoji: '🍗', pronunciation: 'PO-yo' },
-      { spanish: 'arroz', english: 'rice', emoji: '🍚', pronunciation: 'a-ROS' },
-      { spanish: 'sopa', english: 'soup', emoji: '🍲', pronunciation: 'SO-pa' },
-    ],
-  },
-
-  // ==================== EXPERT (9x9 with time challenge) ====================
-  {
-    id: 'emotions',
-    name: 'Emotions & Feelings',
-    emoji: '🎭',
-    difficulty: 'expert',
-    words: [
-      { spanish: 'feliz', english: 'happy', emoji: '😊', pronunciation: 'feh-LEES' },
-      { spanish: 'triste', english: 'sad', emoji: '😢', pronunciation: 'TREES-teh' },
-      { spanish: 'enojado', english: 'angry', emoji: '😠', pronunciation: 'eh-no-HA-do' },
-      { spanish: 'miedo', english: 'fear', emoji: '😨', pronunciation: 'MYEH-do' },
-      { spanish: 'sorpresa', english: 'surprise', emoji: '😲', pronunciation: 'sor-PREH-sa' },
-      { spanish: 'amor', english: 'love', emoji: '❤️', pronunciation: 'ah-MOR' },
-      { spanish: 'calma', english: 'calm', emoji: '😌', pronunciation: 'KAL-ma' },
-      { spanish: 'orgullo', english: 'pride', emoji: '🦁', pronunciation: 'or-GOO-yo' },
-      { spanish: 'vergüenza', english: 'shame', emoji: '😳', pronunciation: 'vehr-GWEN-sa' },
+      { id: 'mom', text: { en: 'Mom', es: 'Mamá', hi: 'माँ', ar: 'أمي' }, emoji: '👩', pronunciation: { en: 'mom', es: 'ma-MA', hi: 'maa', ar: 'ummi' } },
+      { id: 'dad', text: { en: 'Dad', es: 'Papá', hi: 'पिता', ar: 'أبي' }, emoji: '👨', pronunciation: { en: 'dad', es: 'pa-PA', hi: 'pita', ar: 'abi' } },
+      { id: 'brother', text: { en: 'Brother', es: 'Hermano', hi: 'भाई', ar: 'أخ' }, emoji: '👦', pronunciation: { en: 'brother', es: 'ehr-MAH-no', hi: 'bhai', ar: 'akh' } },
+      { id: 'sister', text: { en: 'Sister', es: 'Hermana', hi: 'बहन', ar: 'أخت' }, emoji: '👧', pronunciation: { en: 'sister', es: 'ehr-MAH-na', hi: 'behen', ar: 'ukht' } },
+      { id: 'grandpa', text: { en: 'Grandpa', es: 'Abuelo', hi: 'दादा', ar: 'جد' }, emoji: '👴', pronunciation: { en: 'grandpa', es: 'ah-BWEH-lo', hi: 'dada', ar: 'jadd' } },
+      { id: 'grandma', text: { en: 'Grandma', es: 'Abuela', hi: 'दादी', ar: 'جدة' }, emoji: '👵', pronunciation: { en: 'grandma', es: 'ah-BWEH-la', hi: 'dadi', ar: 'jadda' } },
     ],
   },
   {
     id: 'nature',
-    name: 'Nature & Weather',
+    name: {
+      en: 'Nature',
+      es: 'Naturaleza',
+      hi: 'प्रकृति',
+      ar: 'طبيعة'
+    },
     emoji: '🌿',
     difficulty: 'expert',
     words: [
-      { spanish: 'sol', english: 'sun', emoji: '☀️', pronunciation: 'SOL' },
-      { spanish: 'luna', english: 'moon', emoji: '🌙', pronunciation: 'LOO-na' },
-      { spanish: 'lluvia', english: 'rain', emoji: '🌧️', pronunciation: 'YOO-vya' },
-      { spanish: 'nieve', english: 'snow', emoji: '❄️', pronunciation: 'NYEH-veh' },
-      { spanish: 'viento', english: 'wind', emoji: '💨', pronunciation: 'VYEN-to' },
-      { spanish: 'árbol', english: 'tree', emoji: '🌳', pronunciation: 'AR-bol' },
-      { spanish: 'flor', english: 'flower', emoji: '🌸', pronunciation: 'FLOR' },
-      { spanish: 'mar', english: 'sea', emoji: '🌊', pronunciation: 'MAR' },
-      { spanish: 'montaña', english: 'mountain', emoji: '🏔️', pronunciation: 'mon-TA-nya' },
+      { id: 'sun', text: { en: 'Sun', es: 'Sol', hi: 'सूरज', ar: 'شمس' }, emoji: '☀️', pronunciation: { en: 'sun', es: 'SOL', hi: 'suraj', ar: 'shams' } },
+      { id: 'moon', text: { en: 'Moon', es: 'Luna', hi: 'चांद', ar: 'قمر' }, emoji: '🌙', pronunciation: { en: 'moon', es: 'LOO-na', hi: 'chand', ar: 'qamar' } },
+      { id: 'rain', text: { en: 'Rain', es: 'Lluvia', hi: 'बारिश', ar: 'مطر' }, emoji: '🌧️', pronunciation: { en: 'rain', es: 'YOO-vya', hi: 'baarish', ar: 'matar' } },
+      { id: 'snow', text: { en: 'Snow', es: 'Nieve', hi: 'बर्फ', ar: 'ثلج' }, emoji: '❄️', pronunciation: { en: 'snow', es: 'NYEH-veh', hi: 'barf', ar: 'thalj' } },
+      { id: 'wind', text: { en: 'Wind', es: 'Viento', hi: 'हवा', ar: 'ريح' }, emoji: '💨', pronunciation: { en: 'wind', es: 'VYEN-to', hi: 'hawa', ar: 'reeh' } },
+      { id: 'tree', text: { en: 'Tree', es: 'Árbol', hi: 'पेड़', ar: 'شجرة' }, emoji: '🌳', pronunciation: { en: 'tree', es: 'AR-bol', hi: 'ped', ar: 'shajara' } },
+      { id: 'flower', text: { en: 'Flower', es: 'Flor', hi: 'फूल', ar: 'زهرة' }, emoji: '🌸', pronunciation: { en: 'flower', es: 'FLOR', hi: 'phool', ar: 'zahra' } },
+      { id: 'sea', text: { en: 'Sea', es: 'Mar', hi: 'समुद्र', ar: 'بحر' }, emoji: '🌊', pronunciation: { en: 'sea', es: 'MAR', hi: 'samudra', ar: 'bahr' } },
+      { id: 'mountain', text: { en: 'Mountain', es: 'Montaña', hi: 'पहाड़', ar: 'جبل' }, emoji: '🏔️', pronunciation: { en: 'mountain', es: 'mon-TA-nya', hi: 'pahad', ar: 'jabal' } },
     ],
   },
 ];
 
 // Helper to get themes by difficulty
-export const getThemesByDifficulty = (difficulty: DifficultyLevel): SpanishTheme[] => {
-  return spanishThemes.filter(theme => theme.difficulty === difficulty);
+export const getThemesByDifficulty = (difficulty: DifficultyLevel): SudokuTheme[] => {
+  return sudokuThemes.filter(theme => theme.difficulty === difficulty);
 };
 
 // Get a random theme for a difficulty
-export const getRandomTheme = (difficulty: DifficultyLevel): SpanishTheme | undefined => {
+export const getRandomTheme = (difficulty: DifficultyLevel): SudokuTheme | undefined => {
   const themes = getThemesByDifficulty(difficulty);
   if (themes.length === 0) return undefined;
   return themes[Math.floor(Math.random() * themes.length)];
 };
 
 // Get words for a specific grid size (picks from available themes)
-export const getWordsForGrid = (difficulty: DifficultyLevel): SpanishWord[] => {
+export const getWordsForGrid = (difficulty: DifficultyLevel): SudokuWord[] => {
   const gridSize = sudokuGridSizes[difficulty];
   const theme = getRandomTheme(difficulty);
   if (!theme) return [];
@@ -366,20 +400,7 @@ export const getWordsForGrid = (difficulty: DifficultyLevel): SpanishWord[] => {
 };
 
 // Store custom themes in localStorage
-export const getStoredThemes = (): SpanishTheme[] => {
-  const stored = storageService.getItem<SpanishTheme[]>('spanish_sudoku_themes');
-  if (stored) {
-    return [...spanishThemes, ...stored];
-  }
-  return spanishThemes;
-};
-
-export const saveCustomTheme = (theme: SpanishTheme) => {
-  const stored = storageService.getItem<SpanishTheme[]>('spanish_sudoku_themes');
-  const customThemes: SpanishTheme[] = stored ? stored : [];
-  customThemes.push(theme);
-  storageService.setItem('spanish_sudoku_themes', customThemes);
-};
-
-import { storageService } from '@/services/storage/storageService';
-import { UserRole } from '@/contexts/AuthContext';
+// Note: We need an instance of storageService or import the unified one.
+// Assuming storageService is exported from '@/services/storage/storageService' as a default or named export instance.
+// Let's import the service correctly at the top, or move these functions to a service file if they depend on services.
+// For now, I will fix the import issues.

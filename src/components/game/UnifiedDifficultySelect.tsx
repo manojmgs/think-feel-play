@@ -56,9 +56,11 @@ const getDifficultyDetails = (mode: GameModeId, level: DifficultyLevel) => {
 
 const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
   'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
-  'spanish-sudoku': { emoji: '🇪🇸🧩', title: 'Spanish Sudoku' },
+  'spanish-sudoku': { emoji: '🧩', title: 'Word Sudoku' },
   'lego': { emoji: '🧱', title: 'LEGO Builder' },
   'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
+  'yoga-kids': { emoji: '🧘‍♂️✨', title: 'Yoga Champs' },
+  'clock-quest': { emoji: '⏰🧩', title: 'Clock Quest' },
 };
 
 const UnifiedDifficultySelect = ({
@@ -70,7 +72,7 @@ const UnifiedDifficultySelect = ({
   unlockedLevels,
 }: UnifiedDifficultySelectProps) => {
   const { user } = useAuth(); // Get user context using hook
-  const { t } = useLanguage();
+  const { t, direction } = useLanguage();
   const { emoji, title } = gameTitles[gameMode] || { emoji: '🎮', title: 'Game' };
   const [showUpgradeModal, setShowUpgradeModal] = useState(false); // Hook call at top level
 
@@ -139,7 +141,7 @@ const UnifiedDifficultySelect = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-muted to-background p-4 flex flex-col items-center animate-in fade-in duration-500">
+    <div className={`min-h-screen bg-gradient-to-br from-background via-muted to-background p-4 flex flex-col items-center animate-in fade-in duration-500 ${direction === 'rtl' ? 'rtl' : 'ltr'}`}>
       <div className="game-card w-full max-w-md mx-auto text-center slide-up px-3 sm:px-6 py-6 sm:py-8 shadow-sm">
         {/* Game Title */}
         <div className="mb-4 sm:mb-6">
@@ -156,9 +158,9 @@ const UnifiedDifficultySelect = ({
         {/* Player Badge */}
         <div className="flex flex-wrap justify-center gap-2 mb-6">
            {/* Add Back Button here to use onBack */}
-            <div className='w-full flex justify-start mb-2'>
+            <div className={`w-full flex ${direction === 'rtl' ? 'justify-end' : 'justify-start'} mb-2`}>
                 <button onClick={handleBack} className='text-sm text-muted-foreground hover:text-primary underline cursor-pointer'>
-                    ← Back
+                    {direction === 'rtl' ? 'رجوع ←' : '← Back'}
                 </button>
             </div>
 
@@ -168,6 +170,7 @@ const UnifiedDifficultySelect = ({
           {!isSinglePlayer && (
             <span className="text-base font-bold text-muted-foreground self-center">{t('vs')}</span>
           )}
+          {/* ... rest of players ... */}
          </div>
 
         {/* Difficulty Cards */}
@@ -184,7 +187,7 @@ const UnifiedDifficultySelect = ({
               <div
                 key={level}
                 onClick={() => handleSelect(level)}
-                className={`group relative overflow-hidden rounded-xl border-2 transition-all duration-300 active:scale-[0.98] cursor-pointer w-full text-left
+                className={`group relative overflow-hidden rounded-xl border-2 transition-all duration-300 active:scale-[0.98] cursor-pointer w-full ${direction === 'rtl' ? 'text-right' : 'text-left'}
                   ${
                     (isLocked || isAccessDenied)
                       ? 'border-gray-200 bg-gray-50/80 opacity-90'
@@ -197,27 +200,27 @@ const UnifiedDifficultySelect = ({
               >
                 {/* Premium Badge / Upsell Indicator */}
                 {isAccessDenied && featureFlags.premiumUpsell && (
-                  <div className="absolute top-2 right-2 z-10">
+                  <div className={`absolute top-2 ${direction === 'rtl' ? 'left-2' : 'right-2'} z-10`}>
                     <span className="bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm animate-pulse">
                       PREMIUM
                     </span>
                   </div>
                 )}
 
-                <div className="p-3 sm:p-4 flex items-center gap-3">
+                <div className={`p-3 sm:p-4 flex items-center gap-3 ${direction === 'rtl' ? 'flex-row-reverse' : 'flex-row'}`}>
                   <span className="text-3xl sm:text-4xl flex-shrink-0">
                     {/* Show Gem if AccessDenied (Premium), Lock if Progression Locked */}
                     {isLocked ? '🔒' : (isAccessDenied ? '💎' : config.emoji)}
                   </span>
 
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-base sm:text-lg font-black truncate leading-tight mb-0.5">
-                      {config.title}
+                    <h4 className="text-base sm:text-lg font-black truncate leading-tight mb-0.5 text-foreground">
+                      {t(level)} {/* Use localized difficulty name */}
                     </h4>
                     <p className="text-xs sm:text-sm opacity-90 truncate text-muted-foreground">
                       {details.description}
                     </p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                    <div className={`flex items-center gap-2 mt-1 flex-wrap ${direction === 'rtl' ? 'flex-row-reverse' : 'flex-row'}`}>
                       <p className="text-[10px] sm:text-xs font-medium opacity-75 bg-white/40 px-1.5 py-0.5 rounded">
                         ⏱️ {details.time}
                       </p>
@@ -230,7 +233,7 @@ const UnifiedDifficultySelect = ({
                   </div>
 
                   {!isLocked && (
-                    <span className="text-xl sm:text-2xl flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity">
+                    <span className={`text-xl sm:text-2xl flex-shrink-0 opacity-60 group-hover:opacity-100 transition-opacity ${direction === 'rtl' ? 'rotate-180' : ''}`}>
                        ▶️
                     </span>
                   )}

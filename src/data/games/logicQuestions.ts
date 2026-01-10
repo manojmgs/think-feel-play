@@ -8,21 +8,24 @@ export const logicQuestions: MultiLangQuestion[] = [
       en: 'Look at the pattern carefully.',
       es: 'Mira el patrón cuidadosamente.',
       hi: 'पैटर्न को ध्यान से देखें।',
+      ar: 'انظر إلى النمط بعناية.',
     },
     question: {
       en: 'What comes next? 🔴 🔵 🔴 ❓',
       es: '¿Qué sigue? 🔴 🔵 🔴 ❓',
       hi: 'आगे क्या आएगा? 🔴 🔵 🔴 ❓',
+      ar: 'ماذا يأتي بعد ذلك؟ 🔴 🔵 🔴 ❓',
     },
     options: [
       {
-        text: { en: 'Blue Circle', es: 'Círculo Azul', hi: 'नीला गोला' },
+        text: { en: 'Blue Circle', es: 'Círculo Azul', hi: 'नीला गोला', ar: 'دائرة زرقاء' },
         emoji: '🔵',
         isCorrect: true,
         feedback: {
           en: 'Correct! The pattern is Red, Blue, Red, Blue.',
           es: '¡Correcto! El patrón es Rojo, Azul, Rojo, Azul.',
           hi: 'सही! पैटर्न लाल, नीला, लाल, नीला है।',
+          ar: 'صحيح! النمط هو أحمر، أزرق، أحمر، أزرق.',
         },
       },
       {
@@ -78,14 +81,16 @@ export const logicQuestions: MultiLangQuestion[] = [
   {
     id: 'logic-easy-2',
     story: {
-      en: 'We are getting dressed.',
-      es: 'Nos estamos vistiendo.',
-      hi: 'हम कपड़े पहन रहे हैं।',
+      en: 'Tariq is getting dressed.',
+      es: 'Tomás se está vistiendo.',
+      hi: 'कबीर कपड़े पहन रहा है।',
+      ar: 'طارق يرتدي ملابسه.',
     },
     question: {
-      en: 'First we put on socks, then shoes. What is first?',
-      es: 'Primero nos ponemos los calcetines, luego los zapatos. ¿Qué es primero?',
-      hi: 'पहले हम मोज़े पहनते हैं, फिर जूते। पहले क्या है?',
+      en: 'First Tariq puts on socks, then shoes. What is first?',
+      es: 'Primero Tomás se pone los calcetines, luego los zapatos. ¿Qué es primero?',
+      hi: 'पहले कबीर मोज़े पहनता है, फिर जूते। पहले क्या है?',
+      ar: 'أولاً يرتدي طارق الجوارب، ثم الحذاء. ما هو الأول؟',
     },
     options: [
       {
@@ -1045,7 +1050,7 @@ export const logicQuestions: MultiLangQuestion[] = [
         feedback: {
           en: 'Correct! Green is slower than Blue, who is slower than Red.',
           es: '¡Correcto! El Verde es más lento que el Azul, que es más lento que el Rojo.',
-          hi: 'सही! हरा, नीले से धीमा है, जो ला��� से धीमा है।',
+          hi: 'सही! हरा, नीले से धीमा है, जो लाल से धीमा है।',
         },
       },
       {

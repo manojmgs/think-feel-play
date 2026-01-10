@@ -4,8 +4,8 @@
   publish = "dist"
 
 [build.environment]
-  # Request Node 18 on Netlify; adjust if you prefer a specific minor version
-  NODE_VERSION = "18"
+  # Request Node 20 on Netlify to satisfy dependency requirements (Vite 7, Firebase, etc.)
+  NODE_VERSION = "20"
 
 # Single Page App redirect: serve index.html for all routes
 [[redirects]]

@@ -5,17 +5,17 @@ import { contentRepository } from '@/services/storage/contentRepository';
 
 // Multi-language question content
 export interface MultiLangQuestionOption {
-  text: Record<SupportedLanguage, string>;
+  text: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
   emoji: string;
   isCorrect: boolean;
-  feedback: Record<SupportedLanguage, string>;
-  wrongReason?: Record<SupportedLanguage, string>;
+  feedback: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
+  wrongReason?: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
 }
 
 export interface MultiLangQuestion {
   id: string;
-  story: Record<SupportedLanguage, string>;
-  question: Record<SupportedLanguage, string>;
+  story: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
+  question: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
   options: MultiLangQuestionOption[];
   skill: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
   difficulty: 'easy' | 'medium' | 'hard';

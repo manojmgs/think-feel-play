@@ -9,11 +9,12 @@ import Leaderboard from './Leaderboard';
 import SkillAnalysis from './SkillAnalysis';
 import GameModeSelect from './GameModeSelect';
 import UnifiedDifficultySelect from './UnifiedDifficultySelect';
-import SpanishSudokuGame from './SpanishSudokuGame';
+import SudokuGame from './SudokuGame'; // Add missing import
 import SudokuResults from './SudokuResults';
 import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
+import ClockQuest from './clock-quest/ClockQuest';
 import LanguageSelector from './LanguageSelector';
 import YogaGame from './YogaGame'; // Import YogaGame
 import ContactWall from './ContactWall'; // Import ContactWall
@@ -57,7 +58,8 @@ type GamePhase =
   | 'lego-category'
   | 'lego-games'
   | 'lego-playing'
-  | 'yoga-playing';
+  | 'yoga-playing'
+  | 'clock-playing';
 
 interface PlayerStats {
   name: string;
@@ -209,11 +211,10 @@ const ThinkFeelGame = () => {
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
     } else if (mode === 'yoga-kids') {
-      // Yoga starts directly, it manages its own flow usually
-      // But we mapped it to "yoga-playing" now
       setGamePhase('yoga-playing');
+    } else if (mode === 'clock-quest') {
+      setGamePhase('clock-playing');
     } else {
-      // For other modes, go directly to difficulty select
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
     }
@@ -612,6 +613,15 @@ const ThinkFeelGame = () => {
     setGamePhase('mode-select'); // Go back to start
   }, [user]);
 
+  // Add Clock Quest completion handler
+  const handleClockComplete = useCallback((score: number) => {
+    AnalyticsService.trackEvent('GAME_COMPLETE', {
+        userId: user?.id,
+        details: { mode: 'clock-quest', score }
+    });
+    setGamePhase('mode-select');
+  }, [user]);
+
   // Get time limit based on difficulty
   const getTimeLimit = () => {
     if (currentGameMode === 'think-feel') {
@@ -635,15 +645,16 @@ const ThinkFeelGame = () => {
 
   // Language toggle button component
   const LanguageToggle = () => (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={() => setLanguage(null)}
-      className="fixed top-4 left-4 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md min-h-[48px] min-w-[48px]"
-      title="Change Language"
-    >
-      <Globe className="h-5 w-5" />
-    </Button>
+    <div className="fixed top-4 right-4 z-50 flex gap-2">
+      <Button
+        variant="outline"
+        size="icon"
+        className="rounded-full bg-background/80 backdrop-blur-sm shadow-sm border-2 border-primary/20 hover:border-primary"
+        onClick={() => setLanguage(null)} // This triggers the language selector overlay
+      >
+        <Globe className="h-5 w-5 text-primary" />
+      </Button>
+    </div>
   );
 
   // Quit Game button component
@@ -764,6 +775,7 @@ const ThinkFeelGame = () => {
             onAnswer={handleAnswer}
             questionNumber={currentQuestionIndex + 1}
             totalQuestions={gameSettings.questionsPerRound}
+            onQuit={handleGoHome}
           />
         )}
 
@@ -789,9 +801,9 @@ const ThinkFeelGame = () => {
         )}
 
         {gamePhase === 'sudoku-playing' && (
-          <SpanishSudokuGame
+          <SudokuGame
             difficulty={difficulty}
-            playerName={player1Name}
+            // playerName={player1Name}
             onComplete={handleSudokuComplete}
             onQuit={handleGoHome}
           />
@@ -856,17 +868,13 @@ const ThinkFeelGame = () => {
              onComplete={handleYogaComplete}
              onQuit={() => setGamePhase('mode-select')}
           />
-      )}
+        )}
 
-        {gamePhase === 'difficulty' && (
-          <UnifiedDifficultySelect
-            gameMode={currentGameMode}
-            playerName={player1Name}
-            player2Name={player2Name}
-            isSinglePlayer={isSinglePlayer}
-            onSelectDifficulty={handleSelectDifficulty}
-            onBack={handleBackToModeSelect}
-            unlockedLevels={unlockedLevels}
+        {gamePhase === 'clock-playing' && (
+          <ClockQuest
+            playerName={currentProfile?.name || player1Name}
+            onQuit={() => setGamePhase('mode-select')}
+            onComplete={handleClockComplete}
           />
         )}
       </div>

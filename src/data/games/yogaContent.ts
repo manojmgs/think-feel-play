@@ -3,12 +3,12 @@ import { MultiLangQuestion } from '../multiLangQuestions';
 
 export interface YogaPose {
   id: string;
-  name: Record<SupportedLanguage, string>;
+  name: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
   animal: string; // "Lion", "Cat", "Tree"
   emoji: string;
   duration: number; // Seconds to hold
-  instruction: Record<SupportedLanguage, string>;
-  benefit: Record<SupportedLanguage, string>;
+  instruction: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
+  benefit: Partial<Record<SupportedLanguage, string>> & Record<'en', string>;
   difficulty: 'easy' | 'medium' | 'hard';
   color: string;
 }
@@ -286,7 +286,7 @@ export const logicQuizQuestions: MultiLangQuestion[] = [
         },
         wrongReason: {
           en: 'When we are angry, we have lots of energy to let out. Gentle flapping helps later, but first we need to roar!',
-          es: 'Cuando estamos enojados, tenemos mucha energía para soltar. ¡El aleteo suave ayuda más tarde, pero primero necesitamos rugir!',
+          es: 'Cuando estamos enojados, tenemos mucha energía para soltar. ¡El aleteo suave ayuda más tarde, लेकिन primero necesitamos rugir!',
           hi: 'जब हम गुस्से में होते हैं, तो हमारे पास बाहर निकालने के लिए बहुत सारी ऊर्जा होती है। कोमल फड़फड़ाहट बाद में मदद करती है, लेकिन पहले हमें दहाड़ने की जरूरत है!',
         },
       },

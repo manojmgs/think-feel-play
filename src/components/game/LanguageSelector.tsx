@@ -30,10 +30,10 @@ const LanguageSelector = () => {
 
         {/* Title - shown in all languages */}
         <h1 className="text-kid-xl font-bold text-foreground mb-2">
-          Welcome! • ¡Bienvenido! • स्वागत है!
+          Welcome! • ¡Bienvenido! • स्वागत है! • أهلاً!
         </h1>
         <p className="text-kid-base text-muted-foreground mb-8">
-          Choose your language • Elige tu idioma • अपनी भाषा चुनें
+          Choose your language • Elige tu idioma • अपनी भाषा चुनें • اختر لغتك
         </p>
 
         {/* Language options */}
@@ -48,6 +48,7 @@ const LanguageSelector = () => {
               <Button
                 onClick={() => handleSelectLanguage(lang.code)}
                 className="w-full h-16 text-kid-lg font-bold rounded-2xl bg-card hover:bg-muted border-4 border-border hover:border-primary transition-all duration-200 text-foreground"
+                dir="ltr"
               >
                 <span className="text-3xl mr-4">{lang.flag}</span>
                 <span className="flex-1 text-left">

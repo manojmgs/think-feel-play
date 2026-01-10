@@ -5,39 +5,44 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
   {
     id: 'tf-easy-1',
     story: {
-      en: '🧸 Tommy lost his favorite teddy bear at the park.',
-      es: '🧸 Tommy perdió su osito de peluche favorito en el parque.',
-      hi: '🧸 टॉमी ने पार्क में अपना पसंदीदा टेडी बियर खो दिया।',
+      en: '🧸 Tariq lost his favorite teddy bear at the park.',
+      es: '🧸 Tomás perdió su osito de peluche favorito en el parque.',
+      hi: '🧸 कबीर ने पार्क में अपना पसंदीदा टेडी बियर खो दिया।',
+      ar: '🧸 فقد طارق دبّه اللعبة المفضل في الحديقة.',
     },
     question: {
-      en: 'How do you think Tommy feels?',
-      es: '¿Cómo crees que se siente Tommy?',
-      hi: 'आपको क्या लगता है टॉमी कैसा महसूस कर रहा है?',
+      en: 'How do you think Tariq feels?',
+      es: '¿Cómo crees que se siente Tomás?',
+      hi: 'आपको क्या लगता है कबीर कैसा महसूस कर रहा है?',
+      ar: 'كيف تعتقد أن طارق يشعر؟',
     },
     options: [
       {
-        text: { en: 'Happy', es: 'Feliz', hi: 'खुश' },
+        text: { en: 'Happy', es: 'Feliz', hi: 'खुश', ar: 'سعيد' },
         emoji: '😊',
         isCorrect: false,
         feedback: {
           en: 'Think about how you would feel if you lost something special.',
           es: 'Piensa en cómo te sentirías si perdieras algo especial.',
           hi: 'सोचो अगर तुम कुछ खास खो दो तो कैसा लगेगा।',
+          ar: 'فكر في شعورك إذا فقدت شيئاً مميزاً.',
         },
         wrongReason: {
-          en: 'Losing something special makes us feel sad, not happy. Tommy loved his teddy bear!',
-          es: 'Perder algo especial nos hace sentir tristes, no felices. ¡Tommy amaba su osito!',
-          hi: 'कुछ खास खोने से हम दुखी होते हैं, खुश नहीं। टॉमी को अपना टेडी बियर बहुत पसंद था!',
+          en: 'Losing something special makes us feel sad, not happy. Tariq loved his teddy bear!',
+          es: 'Perder algo especial nos hace sentir tristes, no felices. ¡Tomás amaba su osito!',
+          hi: 'कुछ खास खोने से हम दुखी होते हैं, खुश नहीं। कबीर को अपना टेदी बियर बहुत पसंद था!',
+          ar: 'فقدان شيء مميز يجعلنا نشعر بالحزن، وليس السعادة. طارق يحب دبه كثيراً!',
         },
       },
       {
-        text: { en: 'Sad', es: 'Triste', hi: 'उदास' },
+        text: { en: 'Sad', es: 'Triste', hi: 'उदास', ar: 'حزين' },
         emoji: '😢',
         isCorrect: true,
         feedback: {
           en: 'Great job! Losing something we love makes us feel sad.',
           es: '¡Muy bien! Perder algo que amamos nos hace sentir tristes.',
           hi: 'शाबाश! जो हम प्यार करते हैं उसे खोने से हम उदास हो जाते हैं।',
+          ar: 'عمل رائع! فقدان شيء نحبه يجعلنا نشعر بالحزن.',
         },
       },
       {
@@ -50,9 +55,10 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           hi: 'वह थोड़ा गुस्सा हो सकता है, लेकिन ज्यादातर वह महसूस करेगा...',
         },
         wrongReason: {
-          en: 'While Tommy might be a little upset, losing a loved toy mostly makes us feel sad and miss it.',
-          es: 'Aunque Tommy puede estar un poco molesto, perder un juguete querido nos hace sentir tristes.',
-          hi: 'हालांकि टॉमी थोड़ा परेशान हो सकता है, प्यारा खिलौना खोने से हम उदास होते हैं।',
+          en: 'While Tariq might be a little upset, losing a loved toy mostly makes us feel sad and miss it.',
+          es: 'Aunque Tomás puede estar un poco molesto, perder un juguete querido nos hace sentir tristes.',
+          hi: 'हालांकि कबीर थोड़ा परेशान हो सकता है, प्यारा खिलौना खोने से हम उदास होते हैं।',
+          ar: 'بينما قد يشعر طارق بالانزعاج قليلاً، فإن فقدان لعبة محبوبة يجعلنا نشعر بالحزن والافتقاد.',
         },
       },
       {
@@ -68,6 +74,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Being sleepy is about being tired. Losing something special creates a different feeling in our heart.',
           es: 'Tener sueño es estar cansado. Perder algo especial crea un sentimiento diferente.',
           hi: 'नींद आना थकान से होता है। कुछ खास खोने से दिल में अलग भावना आती है।',
+          ar: 'الشعور بالنعاس يعني أنك متعب. فقدان شيء مميز يخلق شعورًا مختلفًا في قلوبنا.',
         },
       },
     ],
@@ -78,24 +85,27 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
   {
     id: 'tf-easy-2',
     story: {
-      en: "🎂 It's Maya's birthday and she got a big cake with candles!",
-      es: '🎂 ¡Es el cumpleaños de Maya y recibió un pastel grande con velas!',
-      hi: '🎂 आज माया का जन्मदिन है और उसे मोमबत्तियों वाला बड़ा केक मिला!',
+      en: "🎂 It's Amina's birthday and she got a big cake with candles!",
+      es: '🎂 ¡Es el cumpleaños de Maria y recibió un pastel grande con velas!',
+      hi: '🎂 आज सानिया का जन्मदिन है और उसे मोमबत्तियों वाला बड़ा केक मिला!',
+      ar: '🎂 إنه عيد ميلاد أمينة وقد حصلت على كعكة كبيرة مع شموع!',
     },
     question: {
-      en: 'How does Maya probably feel?',
-      es: '¿Cómo se siente Maya probablemente?',
-      hi: 'माया शायद कैसा महसूस कर रही है?',
+      en: 'How does Amina probably feel?',
+      es: '¿Cómo se siente Maria probablemente?',
+      hi: 'सानिया शायद कैसा महसूस कर रही है?',
+      ar: 'كيف تشعر أمينة على الأرجح؟',
     },
     options: [
       {
-        text: { en: 'Excited', es: 'Emocionada', hi: 'उत्साहित' },
+        text: { en: 'Excited', es: 'Emocionada', hi: 'उत्साहित', ar: 'متحمسة' },
         emoji: '🤩',
         isCorrect: true,
         feedback: {
           en: 'Yes! Birthdays are exciting and make us feel happy!',
           es: '¡Sí! ¡Los cumpleaños son emocionantes y nos hacen felices!',
           hi: 'हाँ! जन्मदिन रोमांचक होते हैं और हमें खुश करते हैं!',
+          ar: 'نعم! أعياد الميلاد مثيرة وتجعلنا نشعر بالسعادة!',
         },
       },
       {
@@ -106,11 +116,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Birthday cakes are fun, not scary!',
           es: '¡Los pasteles de cumpleaños son divertidos, no dan miedo!',
           hi: 'जन्मदिन के केक मज़ेदार होते हैं, डरावने नहीं!',
+          ar: 'كعك عيد الميلاد ممتع، وليس مخيفًا!',
         },
         wrongReason: {
           en: 'Birthday cakes with candles are meant for celebration! There is nothing to be scared of.',
           es: '¡Los pasteles con velas son para celebrar! No hay nada que temer.',
           hi: 'मोमबत्तियों वाले केक जश्न के लिए होते हैं! डरने की कोई बात नहीं।',
+          ar: 'الكعك مع الشموع مخصص للاحتفال! لا يوجد ما يدعو للخوف.',
         },
       },
       {
@@ -121,11 +133,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Getting a cake is usually very exciting!',
           es: '¡Recibir un pastel suele ser muy emocionante!',
           hi: 'केक पाना आमतौर पर बहुत रोमांचक होता है!',
+          ar: 'الحصول على كعكة يكون عادةً مثيرًا جدًا!',
         },
         wrongReason: {
           en: 'Birthdays are special days with cake and celebrations. Most kids find this exciting, not boring!',
           es: 'Los cumpleaños son días especiales. ¡La mayoría de los niños lo encuentran emocionante!',
           hi: 'जन्मदिन खास दिन होते हैं। ज्यादातर बच्चों को यह रोमांचक लगता है!',
+          ar: 'أعياد الميلاد هي أيام خاصة مع الكعك والاحتفالات. يجد معظم الأطفال هذا مثيرًا، وليس مملًا!',
         },
       },
       {
@@ -136,11 +150,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Birthday surprises are usually happy moments.',
           es: 'Las sorpresas de cumpleaños suelen ser momentos felices.',
           hi: 'जन्मदिन के सरप्राइज आमतौर पर खुशी के पल होते हैं।',
+          ar: 'مفاجآت عيد الميلاد تكون عادةً لحظات سعيدة.',
         },
         wrongReason: {
           en: 'Getting a birthday cake is a happy surprise! There is no reason to worry.',
           es: '¡Recibir un pastel es una sorpresa feliz! No hay razón para preocuparse.',
           hi: 'जन्मदिन का केक पाना एक खुशी का सरप्राइज है! चिंता की कोई बात नहीं।',
+          ar: 'الحصول على كعكة عيد الميلاد هو مفاجأة سعيدة! لا داعي للقلق.',
         },
       },
     ],
@@ -154,11 +170,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🎁 Sam received a gift he didn\'t like.',
       es: '🎁 Sam recibió un regalo que no le gustó.',
       hi: '🎁 सैम को एक ऐसा उपहार मिला जो उसे पसंद नहीं आया।',
+      ar: '🎁 سام تلقى هدية لم تعجبه.',
     },
     question: {
       en: 'What is a polite way for Sam to react?',
       es: '¿Cuál es una forma educada de reaccionar para Sam?',
       hi: 'सैम के लिए प्रतिक्रिया देने का विनम्र तरीका क्या है?',
+      ar: 'ما هي الطريقة المهذبة لسام للتفاعل؟',
     },
     options: [
       {
@@ -169,6 +187,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Saying thank you shows appreciation for the thought behind the gift.',
           es: 'Decir gracias muestra aprecio por el pensamiento detrás del regalo.',
           hi: 'धन्यवाद कहना उपहार के पीछे की सोच के लिए प्रशंसा दिखाता है।',
+          ar: 'قول شكرًا يُظهر التقدير للفكرة وراء الهدية.',
         },
       },
       {
@@ -179,11 +198,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Throwing a gift away is hurtful to the person who gave it.',
           es: 'Tirar un regalo es hiriente para la persona que lo dio.',
           hi: 'उपहार फेंकना देने वाले व्यक्ति के लिए दुखद है।',
+          ar: 'رمي الهدية يؤذي مشاعر الشخص الذي أعطاها.',
         },
         wrongReason: {
           en: 'Even if we don\'t like a gift, we should respect the giver\'s feelings.',
           es: 'Incluso si no nos gusta un regalo, debemos respetar los sentimientos del donante.',
           hi: 'भले ही हमें उपहार पसंद न हो, हमें देने वाले की भावनाओं का सम्मान करना चाहिए।',
+          ar: 'حتى لو لم تعجبنا الهدية، يجب أن نحترم مشاعر المعطي.',
         },
       },
       {
@@ -194,11 +215,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That would make the giver feel very sad.',
           es: 'Eso haría que el donante se sintiera muy triste.',
           hi: 'इससे देने वाले को बहुत दुख होगा।',
+          ar: 'هذا سيجعل المعطي يشعر بالحزن الشديد.',
         },
         wrongReason: {
           en: 'It is important to be kind, even when we are disappointed.',
           es: 'Es importante ser amable, incluso cuando estamos decepcionados.',
           hi: 'निराश होने पर भी दयालु होना महत्वपूर्ण है।',
+          ar: 'من المهم أن تكون لطيفًا، حتى عندما نشعر بخيبة أمل.',
         },
       },
       {
@@ -209,11 +232,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Crying might make others uncomfortable.',
           es: 'Llorar podría incomodar a los demás.',
           hi: 'रोने से दूसरों को असहजता हो सकती है।',
+          ar: 'البكاء قد يجعل الآخرين يشعرون بعدم الارتياح.',
         },
         wrongReason: {
           en: 'We can feel disappointed inside but still act politely outside.',
           es: 'Podemos sentirnos decepcionados por dentro pero actuar educadamente por fuera.',
           hi: 'हम अंदर से निराश महसूस कर सकते हैं लेकिन बाहर से विनम्रता से व्यवहार कर सकते हैं।',
+          ar: 'يمكننا أن نشعر بخيبة أمل من الداخل ولكن لا نزال نتصرف بأدب من الخارج.',
         },
       },
     ],
@@ -227,21 +252,24 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🐕 A dog is wagging its tail and jumping up and down.',
       es: '🐕 Un perro está moviendo la cola y saltando arriba y abajo.',
       hi: '🐕 एक कुत्ता अपनी पूंछ हिला रहा है और ऊपर-नीचे कूद रहा है।',
+      ar: '🐕 كلب يهز ذيله وينط لأعلى ولأسفل.',
     },
     question: {
       en: 'How is the dog feeling?',
       es: '¿Cómo se siente el perro?',
       hi: 'कुत्ता कैसा महसूस कर रहा है?',
+      ar: 'كيف يشعر الكلب؟',
     },
     options: [
       {
-        text: { en: 'Happy', es: 'Feliz', hi: 'खुश' },
+        text: { en: 'Happy', es: 'Feliz', hi: 'खुश', ar: 'سعيد' },
         emoji: '🐶',
         isCorrect: true,
         feedback: {
           en: 'Yes! Wagging tails usually mean a happy dog.',
           es: '¡Sí! Mover la cola generalmente significa un perro feliz.',
           hi: 'हाँ! पूंछ हिलाने का मतलब आमतौर पर खुश कुत्ता होता है।',
+          ar: 'نعم! هز الذيل يعني عادةً أن الكلب سعيد.',
         },
       },
       {
@@ -252,11 +280,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'An angry dog might growl, not wag its tail happily.',
           es: 'Un perro enojado podría gruñir, no mover la cola felizmente.',
           hi: 'एक गुस्से वाला कुत्ता गुर्रा सकता है, खुशी से पूंछ नहीं हिलाएगा।',
+          ar: 'قد يزمجر الكلب الغاضب، ولا يهز ذيله بسعادة.',
         },
         wrongReason: {
           en: 'Body language tells us how someone feels. Jumping and wagging are happy signs.',
           es: 'El lenguaje corporal nos dice cómo se siente alguien. Saltar y mover la cola son signos de felicidad.',
           hi: 'शारीरिक भाषा हमें बताती है कि कोई कैसा महसूस करता है। कूदना और हिलाना खुशी के संकेत हैं।',
+          ar: 'تخبرنا لغة الجسد بكيفية شعور شخص ما. القفز والهز علامات على السعادة.',
         },
       },
       {
@@ -267,11 +297,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'A sad dog would probably lie down quietly.',
           es: 'Un perro triste probablemente se acostaría en silencio.',
           hi: 'एक उदास कुत्ता शायद चुपचाप लेट जाएगा।',
+          ar: 'من المحتمل أن يستلقي الكلب الحزين بهدوء.',
         },
         wrongReason: {
           en: 'Sadness usually makes us less active, not jumping around.',
           es: 'La tristeza generalmente nos hace menos activos, no saltando.',
           hi: 'उदासी आमतौर पर हमें कम सक्रिय बनाती है, इधर-उधर कूदने वाला नहीं।',
+          ar: 'تجعلنا الحزن عادةً أقل نشاطًا، وليس القفز حولنا.',
         },
       },
       {
@@ -282,11 +314,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'A scared dog might hide or tuck its tail.',
           es: 'Un perro asustado podría esconderse o meter la cola.',
           hi: 'एक डरा हुआ कुत्ता छिप सकता है या अपनी पूंछ दबा सकता है।',
+          ar: 'قد يختبئ الكلب الخائف أو يضع ذيله بين ساقيه.',
         },
         wrongReason: {
           en: 'Fear makes us want to hide or run away, not play.',
           es: 'El miedo nos hace querer escondernos o huir, no jugar.',
           hi: 'डर हमें छिपाना या भागना चाहता है, खेलना नहीं।',
+          ar: 'يجعلنا الخوف نريد الاختباء أو الهروب، وليس اللعب.',
         },
       },
     ],
@@ -300,21 +334,24 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🌧️ It is raining outside and we cannot go to the park.',
       es: '🌧️ Está lloviendo afuera y no podemos ir al parque.',
       hi: '🌧️ बाहर बारिश हो रही है और हम पार्क नहीं जा सकते।',
+      ar: '🌧️ إنها تمطر في الخارج ولا يمكننا الذهاب إلى الحديقة.',
     },
     question: {
       en: 'How might we feel?',
       es: '¿Cómo podríamos sentirnos?',
       hi: 'हम कैसा महसूस कर सकते हैं?',
+      ar: 'كيف قد نشعر؟',
     },
     options: [
       {
-        text: { en: 'Disappointed', es: 'Decepcionado', hi: 'निराश' },
+        text: { en: 'Disappointed', es: 'Decepcionado', hi: 'निराश', ar: 'مخيب للآمال' },
         emoji: '😞',
         isCorrect: true,
         feedback: {
           en: 'It is okay to feel disappointed when plans change.',
           es: 'Está bien sentirse decepcionado cuando los planes cambian.',
           hi: 'योजनाएँ बदलने पर निराश महसूस करना ठीक है।',
+          ar: 'من الطبيعي أن تشعر بخيبة أمل عندما تتغير الخطط.',
         },
       },
       {
@@ -325,11 +362,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Usually, missing out on fun makes us sad, not happy.',
           es: 'Por lo general, perderse la diversión nos pone tristes, no felices.',
           hi: 'आमतौर पर, मज़ा न कर पाने से हम दुखी होते हैं, खुश नहीं।',
+          ar: 'عادةً ما يجعلنا فقدان المرح حزينين، وليس سعداء.',
         },
         wrongReason: {
           en: 'Most people feel sad when they cannot do what they wanted.',
           es: 'La mayoría de las personas se sienten tristes cuando no pueden hacer lo que querían.',
           hi: 'ज्यादातर लोग तब दुखी होते हैं जब वे वह नहीं कर पाते जो वे चाहते थे।',
+          ar: 'يشعر معظم الناس بالحزن عندما لا يستطيعون القيام بما يريدون.',
         },
       },
       {
@@ -340,11 +379,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Rain is just water, it is not scary.',
           es: 'La lluvia es solo agua, no da miedo.',
           hi: 'बारिश सिर्फ पानी है, यह डरावना नहीं है।',
+          ar: 'المطر هو مجرد ماء، ليس مخيفًا.',
         },
         wrongReason: {
           en: 'Unless there is a big storm, rain itself is not scary.',
           es: 'A menos que haya una gran tormenta, la lluvia en sí no da miedo.',
           hi: 'जब तक कोई बड़ा तूफान न हो, बारिश अपने आप में डरावनी नहीं होती।',
+          ar: 'ما لم يكن هناك عاصفة كبيرة، فإن المطر نفسه ليس مخيفًا.',
         },
       },
       {
@@ -355,11 +396,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Rain does not make us hungry.',
           es: 'La lluvia no nos da hambre.',
           hi: 'बारिश से हमें भूख नहीं लगती।',
+          ar: 'المطر لا يجعلنا نشعر بالجوع.',
         },
         wrongReason: {
           en: 'Feeling hungry comes from needing food, not from the weather.',
           es: 'Sentir hambre proviene de necesitar comida, no del clima.',
           hi: 'भूख लगना भोजन की आवश्यकता से आता है, मौसम से नहीं।',
+          ar: 'الشعور بالجوع يأتي من الحاجة إلى الطعام، وليس من الطقس.',
         },
       },
     ],
@@ -373,11 +416,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🎨 Your friend drew a picture but made a mistake.',
       es: '🎨 Tu amigo hizo un dibujo pero cometió un error.',
       hi: '🎨 आपके दोस्त ने एक चित्र बनाया लेकिन एक गलती कर दी।',
+      ar: '🎨 صديقك رسم صورة لكنه ارتكب خطأ.',
     },
     question: {
       en: 'What is a kind thing to say?',
       es: '¿Qué es algo amable para decir?',
       hi: 'कहने के लिए एक दयालु बात क्या है?',
+      ar: 'ما هي الشيء اللطيف الذي يمكن قوله؟',
     },
     options: [
       {
@@ -388,11 +433,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That is mean and would hurt their feelings.',
           es: 'Eso es malo y heriría sus sentimientos.',
           hi: 'यह मतलबी है और उनकी भावनाओं को चोट पहुँचाएगा।',
+          ar: 'هذا غير لطيف وسيؤذي مشاعرهم.',
         },
         wrongReason: {
           en: 'We should try to encourage our friends, not make them feel bad.',
           es: 'Debemos tratar de animar a nuestros amigos, no hacerlos sentir mal.',
           hi: 'हमें अपने दोस्तों को प्रोत्साहित करने की कोशिश करनी चाहिए, उन्हें बुरा महसूस नहीं कराना चाहिए।',
+          ar: 'يجب أن نحاول تشجيع أصدقائنا، وليس جعلهم يشعرون بالسوء.',
         },
       },
       {
@@ -403,6 +450,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Encouraging words help friends keep trying.',
           es: 'Las palabras de aliento ayudan a los amigos a seguir intentándolo.',
           hi: 'प्रोत्साहित करने वाले शब्द दोस्तों को कोशिश करते रहने में मदद करते हैं।',
+          ar: 'تساعد الكلمات المشجعة الأصدقاء على الاستمرار في المحاولة.',
         },
       },
       {
@@ -413,11 +461,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Bragging is not polite.',
           es: 'Presumir no es educado.',
           hi: 'डींग मारना विनम्र नहीं है।',
+          ar: 'التفاخر ليس بأدب.',
         },
         wrongReason: {
           en: 'Comparing yourself to others can make them feel small.',
           es: 'Compararte con los demás puede hacerlos sentir pequeños.',
           hi: 'दूसरों से अपनी तुलना करने से वे छोटा महसूस कर सकते हैं।',
+          ar: 'يمكن أن تجعل مقارنة نفسك بالآخرين الآخرين يشعرون بالصغر.',
         },
       },
       {
@@ -428,11 +478,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'We should tell friends to keep going, not stop.',
           es: 'Deberíamos decirles a los amigos que sigan adelante, no que se detengan.',
           hi: 'हमें दोस्तों को आगे बढ़ते रहने के लिए कहना चाहिए, रुकने के लिए नहीं।',
+          ar: 'يجب أن نقول للأصدقاء أن يستمروا، لا أن يتوقفوا.',
         },
         wrongReason: {
           en: 'Mistakes are how we learn. Giving up stops learning.',
           es: 'Los errores son la forma en que aprendemos. Rendirse detiene el aprendizaje.',
           hi: 'गलतियाँ हम कैसे सीखते हैं। हार मानने से सीखना रुक जाता है।',
+          ar: 'الأخطاء هي الطريقة التي نتعلم بها. الاستسلام يوقف التعلم.',
         },
       },
     ],
@@ -446,11 +498,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '👵 Grandma is carrying heavy bags.',
       es: '👵 La abuela lleva bolsas pesadas.',
       hi: '👵 दादी भारी बैग ले जा रही हैं।',
+      ar: '👵 الجدة تحمل حقائب ثقيلة.',
     },
     question: {
       en: 'What should you do?',
       es: '¿Qué deberías hacer?',
       hi: 'आपको क्या करना चाहिए?',
+      ar: 'ماذا يجب أن تفعل؟',
     },
     options: [
       {
@@ -461,11 +515,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Just watching does not help.',
           es: 'Solo mirar no ayuda.',
           hi: 'सिर्फ देखने से मदद नहीं मिलती।',
+          ar: 'المشاهدة فقط لا تفيد.',
         },
         wrongReason: {
           en: 'If someone needs help, we should offer it, not just stare.',
           es: 'Si alguien necesita ayuda, debemos ofrecerla, no solo mirar.',
           hi: 'अगर किसी को मदद की ज़रूरत है, तो हमें इसे पेश करना चाहिए, न कि सिर्फ घूरना चाहिए।',
+          ar: 'إذا كان شخص ما يحتاج إلى مساعدة، يجب أن نقدمها، لا أن نحدق فقط.',
         },
       },
       {
@@ -476,6 +532,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Helping others is very kind and thoughtful.',
           es: 'Ayudar a los demás es muy amable y considerado.',
           hi: 'दूसरों की मदद करना बहुत दयालु और विचारशील है।',
+          ar: 'مساعدة الآخرين هي عمل لطيف ومدروس.',
         },
       },
       {
@@ -486,11 +543,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Running away is not helpful.',
           es: 'Huir no es útil.',
           hi: 'भागना मददगार नहीं है।',
+          ar: 'الهروب ليس مفيدًا.',
         },
         wrongReason: {
           en: 'We should try to be helpful family members.',
           es: 'Debemos tratar de ser miembros útiles de la familia.',
           hi: 'हमें मददगार परिवार के सदस्य बनने की कोशिश करनी चाहिए।',
+          ar: 'يجب أن نحاول أن نكون أفراد عائلة مفيدين.',
         },
       },
       {
@@ -501,11 +560,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'It is not funny when someone is struggling.',
           es: 'No es gracioso cuando alguien está luchando.',
           hi: 'जब कोई संघर्ष कर रहा होता है तो यह मज़ेदार नहीं होता है।',
+          ar: 'ليس من المضحك عندما يكافح شخص ما.',
         },
         wrongReason: {
           en: 'Laughing at someone working hard is rude.',
           es: 'Reírse de alguien que trabaja duro es grosero.',
           hi: 'कड़ी मेहनत करने वाले किसी व्यक्ति पर हँसना असभ्य है।',
+          ar: 'السخرية من شخص يعمل بجد هو تصرف غير لائق.',
         },
       },
     ],
@@ -519,11 +580,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🧩 You and your brother want to play with the same toy.',
       es: '🧩 Tú y tu hermano quieren jugar con el mismo juguete.',
       hi: '🧩 आप और आपका भाई एक ही खिलौने के साथ खेलना चाहते हैं।',
+      ar: '🧩 أنت وأخوك تريدان اللعب بنفس اللعبة.',
     },
     question: {
       en: 'What is a fair solution?',
       es: '¿Cuál es una solución justa?',
       hi: 'एक निष्पक्ष समाधान क्या है?',
+      ar: 'ما هو الحل العادل؟',
     },
     options: [
       {
@@ -534,6 +597,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Taking turns means everyone gets to play.',
           es: 'Turnarse significa que todos pueden jugar.',
           hi: 'बारी-बारी से लेने का मतलब है कि सभी को खेलने को मिलता है।',
+          ar: 'تناوب الأدوار يعني أن الجميع يمكنهم اللعب.',
         },
       },
       {
@@ -544,11 +608,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That is not fair to your brother.',
           es: 'Eso no es justo para tu hermano.',
           hi: 'यह आपके भाई के लिए उचित नहीं है।',
+          ar: 'هذا ليس عادلاً تجاه أخيك.',
         },
         wrongReason: {
           en: 'Sharing is caring. Keeping it all makes the other person sad.',
           es: 'Compartir es demostrar interés. Quedárselo todo pone triste a la otra persona.',
           hi: 'साझा करना देखभाल करना है। सब कुछ रखने से दूसरा व्यक्ति दुखी होता है।',
+          ar: 'المشاركة تعني الاهتمام. الاحتفاظ بكل شيء يحزن الشخص الآخر.',
         },
       },
       {
@@ -559,11 +625,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'If you break it, no one can play.',
           es: 'Si lo rompes, nadie puede jugar.',
           hi: 'यदि आप इसे तोड़ते हैं, तो कोई भी नहीं खेल सकता है।',
+          ar: 'إذا قمت بكسره، فلن يتمكن أحد من اللعب.',
         },
         wrongReason: {
           en: 'Breaking toys is wasteful and mean.',
           es: 'Romper juguetes es un desperdicio y es malo.',
           hi: 'खिलौने तोड़ना बेकार और मतलबी है।',
+          ar: 'كسر الألعاب هو إهدار وغير لطيف.',
         },
       },
       {
@@ -574,11 +642,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Hiding it is not sharing.',
           es: 'Esconderlo no es compartir.',
           hi: 'इसे छिपाना साझा करना नहीं है।',
+          ar: 'إخفاؤه ليس مشاركة.',
         },
         wrongReason: {
           en: 'It is better to solve the problem than to hide from it.',
           es: 'Es mejor resolver el problema que esconderse de él.',
           hi: 'समस्या से छिपने की तुलना में उसे हल करना बेहतर है।',
+          ar: 'من الأفضل حل المشكلة بدلاً من الاختباء منها.',
         },
       },
     ],
@@ -592,11 +662,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🗣️ Someone is talking while the teacher is speaking.',
       es: '🗣️ Alguien está hablando mientras el maestro está hablando.',
       hi: '🗣️ जब शिक्षक बोल रहे होते हैं तो कोई बात कर रहा होता है।',
+      ar: '🗣️ يتحدث شخص ما بينما المعلم يتحدث.',
     },
     question: {
       en: 'Is this respectful?',
       es: '¿Es esto respetuoso?',
       hi: 'क्या यह सम्मानजनक है?',
+      ar: 'هل هذا محترم؟',
     },
     options: [
       {
@@ -607,6 +679,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'We should listen when others are speaking.',
           es: 'Debemos escuchar cuando otros están hablando.',
           hi: 'जब दूसरे बोल रहे हों तो हमें सुनना चाहिए।',
+          ar: 'يجب أن نستمع عندما يتحدث الآخرون.',
         },
       },
       {
@@ -617,11 +690,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Interrupting is not polite.',
           es: 'Interrumpir no es educado.',
           hi: 'बीच में बोलना विनम्र नहीं है।',
+          ar: 'الانقطاع ليس بأدب.',
         },
         wrongReason: {
           en: 'Respect means listening and waiting for your turn.',
           es: 'El respeto significa escuchar y esperar tu turno.',
           hi: 'सम्मान का अर्थ है सुनना और अपनी बारी का इंतजार करना।',
+          ar: 'الاحترام يعني الاستماع وانتظار دورك.',
         },
       },
       {
@@ -632,11 +707,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'It is usually not respectful to talk over others.',
           es: 'Por lo general, no es respetuoso hablar por encima de los demás.',
           hi: 'आमतौर पर दूसरों के ऊपर बात करना सम्मानजनक नहीं होता है।',
+          ar: 'عادةً ما يكون الحديث فوق الآخرين غير محترم.',
         },
         wrongReason: {
           en: 'Unless it is an emergency, we should be quiet and listen.',
           es: 'A menos que sea una emergencia, debemos estar callados y escuchar.',
           hi: 'जब तक कोई आपात स्थिति न हो, हमें शांत रहना चाहिए और सुनना चाहिए।',
+          ar: 'ما لم تكن هناك حالة طارئة، يجب أن نكون هادئين ونستمع.',
         },
       },
       {
@@ -647,11 +724,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Even quiet talking can be distracting.',
           es: 'Incluso hablar en voz baja puede distraer.',
           hi: 'धीमी बात भी विचलित करने वाली हो सकती है।',
+          ar: 'حتى الحديث الهادئ يمكن أن يكون مشتتًا.',
         },
         wrongReason: {
           en: 'Any talking can stop others from hearing the teacher.',
           es: 'Cualquier conversación puede impedir que otros escuchen al maestro.',
           hi: 'कोई भी बात दूसरों को शिक्षक को सुनने से रोक सकती है।',
+          ar: 'يمكن أن يمنع أي حديث الآخرين من سماع المعلم.',
         },
       },
     ],
@@ -665,11 +744,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🏆 Your team lost the soccer game.',
       es: '🏆 Tu equipo perdió el partido de fútbol.',
       hi: '🏆 आपकी टीम सॉकर गेम हार गई।',
+      ar: '🏆 فريقك خسر مباراة كرة القدم.',
     },
     question: {
       en: 'What is good sportsmanship?',
       es: '¿Qué es el buen espíritu deportivo?',
       hi: 'अच्छी खेल भावना क्या है?',
+      ar: 'ما هي الروح الرياضية الجيدة؟',
     },
     options: [
       {
@@ -680,6 +761,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Congratulating the other team is very grown up.',
           es: 'Felicitar al otro equipo es muy maduro.',
           hi: 'दूसरी टीम को बधाई देना बहुत परिपक्व है।',
+          ar: 'تهنئة الفريق الآخر هي علامة نضج.',
         },
       },
       {
@@ -690,11 +772,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Yelling makes teammates feel bad.',
           es: 'Gritar hace que los compañeros de equipo se sientan mal.',
           hi: 'चिल्लाने से साथियों को बुरा लगता है।',
+          ar: 'الصراخ يجعل زملاء الفريق يشعرون بالسوء.',
         },
         wrongReason: {
           en: 'We win and lose as a team. We should support each other.',
           es: 'Ganamos y perdemos como equipo. Debemos apoyarnos mutuamente.',
           hi: 'हम एक टीम के रूप में जीतते और हारते हैं। हमें एक-दूसरे का समर्थन करना चाहिए।',
+          ar: 'نحن نكسب ونخسر كفريق. يجب أن ندعم بعضنا البعض.',
         },
       },
       {
@@ -705,11 +789,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'It is okay to be sad, but we should try to be strong.',
           es: 'Está bien estar triste, pero debemos tratar de ser fuertes.',
           hi: 'दुखी होना ठीक है, लेकिन हमें मजबूत होने की कोशिश करनी चाहिए।',
+          ar: 'من الطبيعي أن تكون حزينًا، لكن يجب أن نحاول أن نكون أقوياء.',
         },
         wrongReason: {
           en: 'Good sportsmanship means handling loss with grace.',
           es: 'El buen espíritu deportivo significa manejar la pérdida con gracia.',
           hi: 'अच्छी खेल भावना का मतलब है हार को शालीनता से संभालना।',
+          ar: 'تعني الروح الرياضية الجيدة التعامل مع الخسارة برشاقة.',
         },
       },
       {
@@ -720,11 +806,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That ruins the game for everyone.',
           es: 'Eso arruina el juego para todos.',
           hi: 'यह सभी के लिए खेल को बर्बाद कर देता है।',
+          ar: 'هذا يدمر اللعبة للجميع.',
         },
         wrongReason: {
           en: 'Being angry does not change the score. We should respect the game.',
           es: 'Estar enojado no cambia el marcador. Debemos respetar el juego.',
           hi: 'गुस्सा होने से स्कोर नहीं बदलता। हमें खेल का सम्मान करना चाहिए।',
+          ar: 'لا يغير الغضب النتيجة. يجب أن نحترم اللعبة.',
         },
       },
     ],
@@ -739,11 +827,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🏫 Sarah sees a new student sitting alone at lunch.',
       es: '🏫 Sarah ve a un estudiante nuevo sentado solo en el almuerzo.',
       hi: '🏫 सारा लंच में एक नए छात्र को अकेले बैठे देखती है।',
+      ar: '🏫 سارة ترى طالبًا جديدًا يجلس وحده في الغداء.',
     },
     question: {
       en: 'What is the kindest thing Sarah can do?',
       es: '¿Qué es lo más amable que puede hacer Sarah?',
       hi: 'सारा सबसे दयालु काम क्या कर सकती है?',
+      ar: 'ما هو أطيب شيء يمكن أن تفعله سارة؟',
     },
     options: [
       {
@@ -754,11 +844,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Ignoring someone can make them feel lonely.',
           es: 'Ignorar a alguien puede hacerlo sentir solo.',
           hi: 'किसी को अनदेखा करने से वह अकेला महसूस कर सकता है।',
+          ar: 'تجاهل شخص ما يمكن أن يجعله يشعر بالوحدة.',
         },
         wrongReason: {
           en: 'Ignoring someone who is alone doesn\'t help them feel welcome. It might make them feel invisible.',
-          es: 'Ignorar a alguien que está solo no ayuda a que se sienta bienvenido. Puede hacer que se sienta invisible.',
+          es: 'Ignorar a alguien que está solo no ayuda a que se sienta bienvenido. Puede hacer que se siente invisible.',
           hi: 'अकेले व्यक्ति को अनदेखा करने से उसे स्वागत महसूस नहीं होता। इससे उसे अदृश्य महसूस हो सकता है।',
+          ar: 'تجاهل شخص وحيد لا يساعده على الشعور بالترحيب. قد يجعله يشعر بأنه غير مرئي.',
         },
       },
       {
@@ -769,6 +861,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That is very kind! Including others makes everyone feel good.',
           es: '¡Eso es muy amable! Incluir a otros hace que todos se sientan bien.',
           hi: 'यह बहुत दयालु है! दूसरों को शामिल करने से सभी को अच्छा लगता है।',
+          ar: 'هذا لطيف جدًا! تضمين الآخرين يجعل الجميع يشعرون بالراحة.',
         },
       },
       {
@@ -779,11 +872,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Laughing at someone is hurtful and mean.',
           es: 'Reírse de alguien es hiriente y cruel.',
           hi: 'किसी पर हँसना दुखद और मतलबी है।',
+          ar: 'السخرية من شخص ما تؤذي المشاعر وهي تصرف غير لائق.',
         },
         wrongReason: {
           en: 'Laughing at someone creates sadness and hurt feelings. Kindness builds friendship.',
           es: 'Reírse de alguien crea tristeza y sentimientos heridos. La amabilidad construye amistad.',
           hi: 'किसी पर हँसने से दुख और चोट पहुँचती है। दयालुता दोस्ती बनाती है।',
+          ar: 'السخرية من شخص ما تخلق الحزن وتؤذي المشاعر. اللطف يبني الصداقة.',
         },
       },
       {
@@ -794,11 +889,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'The teacher can help, but Sarah can be a friend directly.',
           es: 'El maestro puede ayudar, pero Sarah puede ser una amiga directamente.',
           hi: 'शिक्षक मदद कर सकता है, लेकिन सारा सीधे दोस्त बन सकती है।',
+          ar: 'يمكن للمعلم المساعدة، لكن سارة يمكن أن تكون صديقة بشكل مباشر.',
         },
         wrongReason: {
           en: 'While telling a teacher isn\'t bad, inviting him herself shows personal kindness and friendship.',
           es: 'Aunque decirle a un maestro no es malo, invitarlo ella misma muestra amabilidad personal y amistad.',
           hi: 'शिक्षक को बताना बुरा नहीं है, लेकिन उसे खुद आमंत्रित करना व्यक्तिगत दयालुता और दोस्ती दिखाता है।',
+          ar: 'بينما ليس من السيء إخبار المعلم، فإن دعوتها له تظهر اللطف الشخصي والصداقة.',
         },
       },
     ],
@@ -813,11 +910,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '💼 Your colleague presents an idea that you know won\'t work because of budget constraints.',
       es: '💼 Tu colega presenta una idea que sabes que no funcionará debido a restricciones presupuestarias.',
       hi: '💼 आपका सहकर्मी एक विचार प्रस्तुत करता है जो आप जानते हैं कि बजट की कमी के कारण काम नहीं करेगा।',
+      ar: '💼 زميلك يقدم فكرة تعرف أنها لن تنجح بسبب قيود الميزانية.',
     },
     question: {
       en: 'What is the most constructive way to respond?',
       es: '¿Cuál es la forma más constructiva de responder?',
       hi: 'प्रतिक्रिया देने का सबसे रचनात्मक तरीका क्या है?',
+      ar: 'ما هي الطريقة الأكثر بناءً للتفاعل؟',
     },
     options: [
       {
@@ -828,11 +927,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Interrupting can be seen as disrespectful and dismissive.',
           es: 'Interrumpir puede verse como una falta de respeto y despectivo.',
           hi: 'बीच में रोकना अपमानजनक और खारिज करने वाला माना जा सकता है।',
+          ar: 'يمكن اعتبار المقاطعة غير محترمة وتجاهلية.',
         },
         wrongReason: {
           en: 'Interrupting stops the flow of ideas and can damage professional relationships. It\'s better to listen first.',
           es: 'Interrumpir detiene el flujo de ideas y puede dañar las relaciones profesionales. Es mejor escuchar primero.',
           hi: 'बीच में रोकने से विचारों का प्रवाह रुक जाता है और पेशेवर रिश्तों को नुकसान पहुंच सकता है। पहले सुनना बेहतर है।',
+          ar: 'توقف المقاطعة تدفق الأفكار ويمكن أن تضر بالعلاقات المهنية. من الأفضل الاستماع أولاً.',
         },
       },
       {
@@ -843,6 +944,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Excellent. Validating their effort before addressing the issue maintains morale.',
           es: 'Excelente. Validar su esfuerzo antes de abordar el problema mantiene la moral.',
           hi: 'बहुत बढ़िया। मुद्दे को संबोधित करने से पहले उनके प्रयास को मान्य करना मनोबल बनाए रखता है।',
+          ar: 'ممتاز. إن التحقق من جهودهم قبل معالجة المشكلة يحافظ على المعنويات.',
         },
       },
       {
@@ -853,11 +955,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Mocking ideas creates a toxic work environment.',
           es: 'Burlarse de las ideas crea un ambiente de trabajo tóxico.',
           hi: 'विचारों का मजाक उड़ाना एक विषाक्त कार्य वातावरण बनाता है।',
+          ar: 'السخرية من الأفكار تخلق بيئة عمل سامة.',
         },
         wrongReason: {
           en: 'Laughing at a colleague\'s suggestion is unprofessional and discourages future innovation.',
           es: 'Reírse de la sugerencia de un colega es poco profesional y desalienta la innovación futura.',
           hi: 'सहकर्मी के सुझाव पर हँसना अव्यवसायिक है और भविष्य के नवाचार को हतोत्साहित करता है।',
+          ar: 'الضحك على اقتراح زميل غير مهني ويثبط الابتكار في المستقبل.',
         },
       },
       {
@@ -868,11 +972,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Silence might let the team pursue an unviable path.',
           es: 'El silencio podría dejar que el equipo siga un camino inviable.',
           hi: 'चुप्पी टीम को एक अव्यवहारिक रास्ते पर ले जा सकती है।',
+          ar: 'قد يسمح الصمت للفريق بمتابعة مسار غير قابل للتطبيق.',
         },
         wrongReason: {
           en: 'Staying silent when you have critical information (budget constraints) is passive and unhelpful to the project\'s success.',
           es: 'Mantenerse en silencio cuando tienes información crítica (restricciones presupuestarias) es pasivo y no ayuda al éxito del proyecto.',
           hi: 'जब आपके पास महत्वपूर्ण जानकारी (बजट की कमी) हो तो चुप रहना निष्क्रिय है और परियोजना की सफलता में मददगार नहीं है।',
+          ar: 'الصمت عندما يكون لديك معلومات حاسمة (قيود الميزانية) هو سلبية وغير مفيد لنجاح المشروع.',
         },
       },
     ],
@@ -886,11 +992,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '👔 You are interviewing a candidate who is very nervous.',
       es: '👔 Estás entrevistando a un candidato que está muy nervioso.',
       hi: '👔 आप एक उम्मीदवार का साक्षात्कार ले रहे हैं जो बहुत घबराया हुआ है।',
+      ar: '👔 أنت تجري مقابلة مع مرشح يشعر بالتوتر الشديد.',
     },
     question: {
       en: 'How can you help them perform their best?',
       es: '¿Cómo puedes ayudarlos a rendir al máximo?',
       hi: 'आप उन्हें अपना सर्वश्रेष्ठ प्रदर्शन करने में कैसे मदद कर सकते हैं?',
+      ar: 'كيف يمكنك مساعدتهم على تقديم أفضل ما لديهم؟',
     },
     options: [
       {
@@ -901,11 +1009,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Pressure increases anxiety.',
           es: 'La presión aumenta la ansiedad.',
           hi: 'दबाव चिंता बढ़ाता है।',
+          ar: 'الضغط يزيد من القلق.',
         },
         wrongReason: {
           en: 'Rushing a nervous person will likely make them make more mistakes.',
           es: 'Apurar a una persona nerviosa probablemente hará que cometa más errores.',
           hi: 'घबराए हुए व्यक्ति को जल्दी करने से वे अधिक गलतियाँ कर सकते हैं।',
+          ar: 'عند الضغط على شخص متوتر، من المحتمل أن يرتكب المزيد من الأخطاء.',
         },
       },
       {
@@ -916,6 +1026,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Small gestures of kindness reduce tension.',
           es: 'Los pequeños gestos de amabilidad reducen la tensión.',
           hi: 'दयालुता के छोटे इशारे तनाव को कम करते हैं।',
+          ar: 'تساعد الإيماءات الصغيرة من اللطف على تقليل التوتر.',
         },
       },
       {
@@ -926,11 +1037,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That is unfair to the candidate.',
           es: 'Eso es injusto para el candidato.',
           hi: 'यह उम्मीदवार के लिए अनुचित है।',
+          ar: 'هذا غير عادل تجاه المرشح.',
         },
         wrongReason: {
           en: 'Nerves are normal. Give them a chance to settle in.',
           es: 'Los nervios son normales. Dales la oportunidad de calmarse.',
           hi: 'घबराहट सामान्य है। उन्हें व्यवस्थित होने का मौका दें।',
+          ar: 'التوتر أمر طبيعي. امنحهم فرصة للاسترخاء.',
         },
       },
       {
@@ -941,11 +1054,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'That is disrespectful and distracting.',
           es: 'Eso es irrespetuoso y distrae.',
           hi: 'यह अपमानजनक और विचलित करने वाला है।',
+          ar: 'هذا غير محترم ومشتت.',
         },
         wrongReason: {
           en: 'Checking your phone shows disinterest and increases the candidate\'s anxiety.',
           es: 'Revisar tu teléfono muestra desinterés y aumenta la ansiedad del candidato.',
           hi: 'अपना फोन चेक करना अरुचि दिखाता है और उम्मीदवार की चिंता बढ़ाता है।',
+          ar: 'فحص هاتفك يظهر عدم الاهتمام ويزيد من قلق المرشح.',
         },
       },
     ],
@@ -959,11 +1074,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '📉 Your team missed a critical deadline.',
       es: '📉 Tu equipo no cumplió con una fecha límite crítica.',
       hi: '📉 आपकी टीम एक महत्वपूर्ण समय सीमा से चूक गई।',
+      ar: '📉 فات فريقك موعدًا نهائيًا حاسمًا.',
     },
     question: {
       en: 'What is the most effective leadership approach?',
       es: '¿Cuál es el enfoque de liderazgo más efectivo?',
       hi: 'सबसे प्रभावी नेतृत्व दृष्टिकोण क्या है?',
+      ar: 'ما هو أنجح أسلوب قيادي؟',
     },
     options: [
       {
@@ -974,11 +1091,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Scapegoating destroys trust.',
           es: 'Buscar chivos expiatorios destruye la confianza.',
           hi: 'बलि का बकरा बनाना विश्वास को नष्ट करता है।',
+          ar: 'إلقاء اللوم على الآخرين يدمر الثقة.',
         },
         wrongReason: {
           en: 'Leaders take responsibility. Blaming others creates a toxic culture.',
           es: 'Los líderes asumen la responsabilidad. Culpar a otros crea una cultura tóxica.',
           hi: 'नेता जिम्मेदारी लेते हैं। दूसरों को दोष देना एक विषाक्त संस्कृति बनाता है।',
+          ar: 'القادة يتحملون المسؤولية. إلقاء اللوم على الآخرين يخلق ثقافة سامة.',
         },
       },
       {
@@ -989,6 +1108,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Understanding "why" prevents future failures.',
           es: 'Entender el "por qué" previene fallas futuras.',
           hi: '"क्यों" को समझना भविष्य की विफलताओं को रोकता है।',
+          ar: 'فهم "لماذا" يمنع الفشل في المستقبل.',
         },
       },
       {
@@ -999,11 +1119,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Ignoring problems leads to more problems.',
           es: 'Ignorar los problemas conduce a más problemas.',
           hi: 'समस्याओं को अनदेखा करने से और समस्याएं पैदा होती हैं।',
+          ar: 'تجاهل المشاكل يؤدي إلى المزيد من المشاكل.',
         },
         wrongReason: {
           en: 'A missed deadline is a symptom of a process issue that needs addressing.',
           es: 'Una fecha límite perdida es un síntoma de un problema de proceso que debe abordarse.',
           hi: 'छूटी हुई समय सीमा एक प्रक्रिया समस्या का लक्षण है जिसे संबोधित करने की आवश्यकता है।',
+          ar: 'المواعيد النهائية الفائتة هي عرض لمشكلة في العملية تحتاج إلى معالجة.',
         },
       },
       {
@@ -1014,11 +1136,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Fear does not improve performance.',
           es: 'El miedo no mejora el rendimiento.',
           hi: 'डर प्रदर्शन में सुधार नहीं करता है।',
+          ar: 'الخوف لا يحسن الأداء.',
         },
         wrongReason: {
           en: 'Yelling demoralizes the team and reduces productivity.',
-          es: 'Gritar desmoraliza al equipo y reduce la productividad.',
+          es: 'Gritar desmoraliza al equipo y reduces la productividad.',
           hi: 'चिल्लाने से टीम का मनोबल गिरता है और उत्पादकता कम होती है।',
+          ar: 'الصراخ ي demoralizes الفريق ويقلل من الإنتاجية.',
         },
       },
     ],
@@ -1032,11 +1156,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '💬 A friend reveals a secret that could harm them.',
       es: '💬 Un amigo revela un secreto que podría dañarlos.',
       hi: '💬 एक दोस्त एक रहस्य बताता है जो उन्हें नुकसान पहुंचा सकता है।',
+      ar: '💬 صديق يكشف سرًا قد يضره.',
     },
     question: {
       en: 'How do you balance loyalty and safety?',
       es: '¿Cómo equilibras la lealtad y la seguridad?',
       hi: 'आप वफादारी और सुरक्षा को कैसे संतुलित करते हैं?',
+      ar: 'كيف توازن بين الولاء والسلامة؟',
     },
     options: [
       {
@@ -1047,11 +1173,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Safety comes first.',
           es: 'La seguridad es lo primero.',
           hi: 'सुरक्षा पहले आती है।',
+          ar: 'تأتي السلامة أولاً.',
         },
         wrongReason: {
           en: 'If someone is in danger, keeping a secret can be harmful. Seek professional help.',
           es: 'Si alguien está en peligro, guardar un secreto puede ser perjudicial. Busca ayuda profesional.',
           hi: 'यदि कोई खतरे में है, तो रहस्य रखना हानिकारक हो सकता है। पेशेवर मदद लें।',
+          ar: 'إذا كان شخص ما في خطر، فإن الاحتفاظ بسر قد يكون ضارًا. اطلب المساعدة المهنية.',
         },
       },
       {
@@ -1062,6 +1190,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Protecting a life is the highest form of friendship.',
           es: 'Proteger una vida es la forma más alta de amistad.',
           hi: 'जीवन की रक्षा करना दोस्ती का सबसे ऊंचा रूप है।',
+          ar: 'حماية الحياة هي أعلى درجات الصداقة.',
         },
       },
       {
@@ -1072,11 +1201,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Gossiping betrays trust.',
           es: 'Chismear traiciona la confianza.',
           hi: 'गपशप विश्वासघात करती है।',
+          ar: 'النميمة تخون الثقة.',
         },
         wrongReason: {
           en: 'Spreading rumors is hurtful and unhelpful.',
           es: 'Difundir rumores es hiriente e inútil.',
           hi: 'अफवाहें फैलाना दुखद और अनुपयोगी है।',
+          ar: 'نشر الشائعات مؤلم وغير مفيد.',
         },
       },
       {
@@ -1087,11 +1218,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Judgment pushes people away.',
           es: 'El juicio aleja a las personas.',
           hi: 'निर्णय लोगों को दूर धकेल देता है।',
+          ar: 'الحكم يدفع الناس بعيدًا.',
         },
         wrongReason: {
           en: 'They need support, not criticism.',
           es: 'Necesitan apoyo, no críticas.',
           hi: 'उन्हें समर्थन की जरूरत है, आलोचना की नहीं।',
+          ar: 'يحتاجون إلى الدعم، لا إلى النقد.',
         },
       },
     ],
@@ -1105,11 +1238,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '📧 You receive an email with a tone that seems angry.',
       es: '📧 Recibes un correo electrónico con un tono que parece enojado.',
       hi: '📧 आपको एक ईमेल मिलता है जिसका स्वर गुस्से वाला लगता है।',
+      ar: '📧 تتلقى بريدًا إلكترونيًا بنبرة تبدو غاضبة.',
     },
     question: {
       en: 'What is the best first step?',
       es: '¿Cuál es el mejor primer paso?',
       hi: 'सबसे अच्छा पहला कदम क्या है?',
+      ar: 'ما هي أفضل خطوة أولى؟',
     },
     options: [
       {
@@ -1120,11 +1255,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Escalating conflict is unprofessional.',
           es: 'Escalar el conflicto es poco profesional.',
           hi: 'संघर्ष को बढ़ाना अव्यवसायिक है।',
+          ar: 'تصعيد النزاع غير مهني.',
         },
         wrongReason: {
           en: 'Responding with anger usually makes the situation worse.',
           es: 'Responder con ira generalmente empeora la situación.',
           hi: 'गुस्से से जवाब देने से आमतौर पर स्थिति और खराब हो जाती है।',
+          ar: 'الرد بغضب عادة ما يجعل الوضع أسوأ.',
         },
       },
       {
@@ -1133,8 +1270,9 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
         isCorrect: true,
         feedback: {
           en: 'Tone is hard to read in text. Cooling off helps.',
-          es: 'El tono es difícil de leer en el texto. Calmarse ayuda.',
+          es: 'El tono es difícil de leer en el texto. Calmarse يساعد.',
           hi: 'टेक्स्ट में टोन पढ़ना मुश्किल है। शांत होने से मदद मिलती है।',
+          ar: 'من الصعب قراءة النغمة في النص. يساعد الاسترخاء.',
         },
       },
       {
@@ -1145,11 +1283,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Ignoring work emails is not a solution.',
           es: 'Ignorar los correos electrónicos de trabajo no es una solución.',
           hi: 'काम के ईमेल को अनदेखा करना कोई समाधान नहीं है।',
+          ar: 'تجاهل رسائل البريد الإلكتروني المتعلقة بالعمل ليس حلاً.',
         },
         wrongReason: {
           en: 'You need to address the content of the email professionally.',
           es: 'Necesitas abordar el contenido del correo electrónico profesionalmente.',
           hi: 'आपको ईमेल की सामग्री को पेशेवर रूप से संबोधित करने की आवश्यकता है।',
+          ar: 'تحتاج إلى معالجة محتوى البريد الإلكتروني بشكل احترافي.',
         },
       },
       {
@@ -1160,11 +1300,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Public shaming is toxic.',
           es: 'La humillación pública es tóxica.',
           hi: 'सार्वजनिक शर्मिंदगी विषाक्त है।',
+          ar: 'فضح الآخرين علنًا هو تصرف سام.',
         },
         wrongReason: {
           en: 'Keep the conflict private between you and the sender.',
-          es: 'Mantén el conflicto privado entre tú y el remitente.',
+          es: 'Mantén el conflicto privado بين tú y el remitente.',
           hi: 'संघर्ष को अपने और प्रेषक के बीच निजी रखें।',
+          ar: 'احتفظ بالنزاع بينك وبين المرسل بشكل خاص.',
         },
       },
     ],
@@ -1178,11 +1320,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🔄 A long-term project is failing despite hard work.',
       es: '🔄 Un proyecto a largo plazo está fallando a pesar del trabajo duro.',
       hi: '🔄 कड़ी मेहनत के बावजूद एक दीर्घकालिक परियोजना विफल हो रही है।',
+      ar: '🔄 مشروع طويل الأجل يفشل على الرغم من العمل الجاد.',
     },
     question: {
       en: 'What is the sunk cost fallacy?',
       es: '¿Qué es la falacia del costo hundido?',
       hi: 'डूब लागत भ्रांति क्या है?',
+      ar: 'ما هي مغالطة التكلفة الغارقة؟',
     },
     options: [
       {
@@ -1193,11 +1337,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'This is the definition of the fallacy, not the solution.',
           es: 'Esta es la definición de la falacia, no la solución.',
           hi: 'यह भ्रांति की परिभाषा है, समाधान नहीं।',
+          ar: 'هذه هي تعريف المغالطة، وليست الحل.',
         },
         wrongReason: {
           en: 'Continuing just because of past investment leads to more loss.',
           es: 'Continuar solo por la inversión pasada conduce a más pérdidas.',
           hi: 'सिर्फ पिछले निवेश के कारण जारी रखने से और नुकसान होता है।',
+          ar: 'الاستمرار فقط بسبب الاستثمار السابق يؤدي إلى مزيد من الخسائر.',
         },
       },
       {
@@ -1208,6 +1354,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Correct. Decisions should be based on future prospects.',
           es: 'Correcto. Las decisiones deben basarse en las perspectivas futuras.',
           hi: 'सही। निर्णय भविष्य की संभावनाओं पर आधारित होने चाहिए।',
+          ar: 'صحيح. يجب أن تستند القرارات إلى الآفاق المستقبلية.',
         },
       },
       {
@@ -1218,11 +1365,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Effort does not guarantee success if the direction is wrong.',
           es: 'El esfuerzo no garantiza el éxito si la dirección es incorrecta.',
           hi: 'यदि दिशा गलत है तो प्रयास सफलता की गारंटी नहीं देता है।',
+          ar: 'لا يضمن الجهد النجاح إذا كانت الاتجاهات خاطئة.',
         },
         wrongReason: {
           en: 'You need to work smarter, not just harder.',
           es: 'Necesitas trabajar de manera más inteligente, no solo más duro.',
           hi: 'आपको केवल कड़ी मेहनत नहीं, बल्कि होशियारी से काम करने की जरूरत है।',
+          ar: 'تحتاج إلى العمل بذكاء، وليس فقط بجهد أكبر.',
         },
       },
       {
@@ -1233,11 +1382,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'External factors matter, but internal decisions are key.',
           es: 'Los factores externos importan, pero las decisiones internas son clave.',
           hi: 'बाहरी कारक मायने रखते हैं, लेकिन आंतरिक निर्णय महत्वपूर्ण हैं।',
+          ar: 'تعتبر العوامل الخارجية مهمة، لكن القرارات الداخلية هي المفتاح.',
         },
         wrongReason: {
           en: 'Focus on what you can control.',
           es: 'Concéntrate en lo que puedes controlar.',
           hi: 'उस पर ध्यान दें जिसे आप नियंत्रित कर सकते हैं।',
+          ar: 'ركز على ما يمكنك التحكم فيه.',
         },
       },
     ],
@@ -1251,11 +1402,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🗣️ You are in a heated political debate with a family member.',
       es: '🗣️ Estás en un acalorado debate político con un miembro de la familia.',
       hi: '🗣️ आप परिवार के किसी सदस्य के साथ तीखी राजनीतिक बहस में हैं।',
+      ar: '🗣️ أنت في مناظرة سياسية حادة مع أحد أفراد الأسرة.',
     },
     question: {
       en: 'What is the goal of a healthy conversation?',
       es: '¿Cuál es el objetivo de una conversación saludable?',
       hi: 'एक स्वस्थ बातचीत का लक्ष्य क्या है?',
+      ar: 'ما هو هدف المحادثة الصحية؟',
     },
     options: [
       {
@@ -1266,11 +1419,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Conversations are not battles.',
           es: 'Las conversaciones no son batallas.',
           hi: 'बातचीत लड़ाई नहीं है।',
+          ar: 'المحادثات ليست معارك.',
         },
         wrongReason: {
           en: 'Trying to "win" usually damages the relationship.',
           es: 'Tratar de "ganar" generalmente daña la relación.',
           hi: '"जीतने" की कोशिश आमतौर पर रिश्ते को नुकसान पहुंचाती है।',
+          ar: 'محاولة "الفوز" عادة ما تضر بالعلاقة.',
         },
       },
       {
@@ -1281,6 +1436,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Understanding builds connection even without agreement.',
           es: 'La comprensión construye conexión incluso sin acuerdo.',
           hi: 'समझ बिना सहमति के भी संबंध बनाती है।',
+          ar: 'الفهم يبني الاتصال حتى بدون اتفاق.',
         },
       },
       {
@@ -1291,11 +1447,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Volume does not make you right.',
           es: 'El volumen no te da la razón.',
           hi: 'आवाज़ आपको सही नहीं बनाती।',
+          ar: 'لا يجعل الصوت العالي منك على حق.',
         },
         wrongReason: {
           en: 'Shouting shuts down communication.',
           es: 'Gritar cierra la comunicación.',
           hi: 'चिल्लाने से संचार बंद हो जाता है।',
+          ar: 'الصراخ يغلق باب التواصل.',
         },
       },
       {
@@ -1306,11 +1464,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Mockery is destructive.',
           es: 'La burla es destructiva.',
           hi: 'मजाक विनाशकारी है।',
+          ar: 'السخرية مدمرة.',
         },
         wrongReason: {
           en: 'Respect is essential for any dialogue.',
           es: 'El respeto es esencial para cualquier diálogo.',
           hi: 'किसी भी संवाद के लिए सम्मान आवश्यक है।',
+          ar: 'الاحترام ضروري لأي حوار.',
         },
       },
     ],
@@ -1324,11 +1484,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '💼 You made a mistake that cost the company money.',
       es: '💼 Cometiste un error que le costó dinero a la empresa.',
       hi: '💼 आपने एक गलती की जिससे कंपनी को पैसे का नुकसान हुआ।',
+      ar: '💼 ارتكبت خطأ كلف الشركة المال.',
     },
     question: {
       en: 'What shows professional maturity?',
       es: '¿Qué demuestra madurez profesional?',
       hi: 'पेशेवर परिपक्वता क्या दर्शाता है?',
+      ar: 'ما الذي يظهر النضج المهني؟',
     },
     options: [
       {
@@ -1339,11 +1501,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Cover-ups usually get discovered.',
           es: 'Los encubrimientos suelen ser descubiertos.',
           hi: 'कवर-अप आमतौर पर खोजे जाते हैं।',
+          ar: 'عادةً ما يتم اكتشاف التغطيات.',
         },
         wrongReason: {
           en: 'Unethical behavior can ruin your career.',
           es: 'El comportamiento poco ético puede arruinar tu carrera.',
           hi: 'अनैतिक व्यवहार आपके करियर को बर्बाद कर सकता है।',
+          ar: 'يمكن أن يدمر السلوك غير الأخلاقي حياتك المهنية.',
         },
       },
       {
@@ -1354,6 +1518,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Accountability and problem-solving are highly valued.',
           es: 'La responsabilidad y la resolución de problemas son muy valoradas.',
           hi: 'जवाबदेही और समस्या-समाधान को अत्यधिक महत्व दिया जाता है।',
+          ar: 'المسؤولية وحل المشكلات محل تقدير كبير.',
         },
       },
       {
@@ -1362,13 +1527,15 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
         isCorrect: false,
         feedback: {
           en: 'Running away does not solve the issue.',
-          es: 'Huir no resuelve el problema.',
+          es: 'Huir لا يحل المشكلة.',
           hi: 'भागने से समस्या हल नहीं होती।',
+          ar: 'الهروب لا يحل المشكلة.',
         },
         wrongReason: {
           en: 'Face the challenge. It is a learning opportunity.',
           es: 'Enfrenta el desafío. Es una oportunidad de aprendizaje.',
           hi: 'चुनौती का सामना करें। यह सीखने का अवसर है।',
+          ar: 'واجه التحدي. إنها فرصة للتعلم.',
         },
       },
       {
@@ -1379,11 +1546,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Excuses look weak.',
           es: 'Las excusas parecen débiles.',
           hi: 'बहाने कमजोर लगते हैं।',
+          ar: 'تبدو الأعذار ضعيفة.',
         },
         wrongReason: {
           en: 'Even if tools failed, you are responsible for the output.',
           es: 'Incluso si las herramientas fallaron, eres responsable del resultado.',
           hi: 'भले ही उपकरण विफल हो गए हों, आप आउटपुट के लिए जिम्मेदार हैं।',
+          ar: 'حتى لو فشلت الأدوات، فأنت مسؤول عن النتيجة.',
         },
       },
     ],
@@ -1397,11 +1566,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🧘 You feel overwhelmed by social media comparisons.',
       es: '🧘 Te sientes abrumado por las comparaciones en las redes sociales.',
       hi: '🧘 आप सोशल मीडिया तुलनाओं से अभिभूत महसूस करते हैं।',
+      ar: '🧘 تشعر بالإرهاق من المقارنات على وسائل التواصل الاجتماعي.',
     },
     question: {
       en: 'What is a healthy perspective?',
       es: '¿Cuál es una perspectiva saludable?',
       hi: 'एक स्वस्थ दृष्टिकोण क्या है?',
+      ar: 'ما هي النظرة الصحية؟',
     },
     options: [
       {
@@ -1412,11 +1583,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Social media is a highlight reel, not reality.',
           es: 'Las redes sociales son un carrete de momentos destacados, no la realidad.',
           hi: 'सोशल मीडिया एक हाइलाइट रील है, वास्तविकता नहीं।',
+          ar: 'وسائل التواصل الاجتماعي هي لقطات مميزة، ليست واقعًا.',
         },
         wrongReason: {
           en: 'Comparing your behind-the-scenes to someone\'s highlights is unfair.',
           es: 'Comparar tu detrás de escena con los momentos destacados de alguien es injusto.',
           hi: 'अपने पर्दे के पीछे की तुलना किसी के हाइलाइट्स से करना अनुचित है।',
+          ar: 'مقارنة ما يحدث خلف الكواليس مع أبرز ما يميز شخص آخر هو أمر غير عادل.',
         },
       },
       {
@@ -1427,6 +1600,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'You control what you consume.',
           es: 'Tú controlas lo que consumes.',
           hi: 'आप जो उपभोग करते हैं उसे नियंत्रित करते हैं।',
+          ar: 'أنت تتحكم فيما تستهلكه.',
         },
       },
       {
@@ -1435,13 +1609,15 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
         isCorrect: false,
         feedback: {
           en: 'Faking it increases insecurity.',
-          es: 'Fingirlo aumenta la inseguridad.',
+          es: 'Fingirlo يزيد من انعدام الأمن.',
           hi: 'नकली होने से असुरक्षा बढ़ती है।',
+          ar: 'التظاهر يزيد من انعدام الأمن.',
         },
         wrongReason: {
           en: 'Authenticity builds real connection.',
           es: 'La autenticidad construye una conexión real.',
           hi: 'प्रामाणिकता वास्तविक संबंध बनाती है।',
+          ar: 'تساعد الأصالة في بناء علاقات حقيقية.',
         },
       },
       {
@@ -1452,11 +1628,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Negativity breeds negativity.',
           es: 'La negatividad engendra negatividad.',
           hi: 'नकारात्मकता नकारात्मकता को जन्म देती है।',
+          ar: 'تولد السلبية مزيدًا من السلبية.',
         },
         wrongReason: {
           en: 'Bringing others down does not lift you up.',
-          es: 'Derribar a otros no te eleva.',
+          es: 'Derribar a otros لا يرفعك.',
           hi: 'दूसरों को नीचे लाने से आप ऊपर नहीं उठते।',
+          ar: 'إسقاط الآخرين لا يرفعك.',
         },
       },
     ],
@@ -1470,11 +1648,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
       en: '🌍 You want to make a difference in the world but feel small.',
       es: '🌍 Quieres hacer una diferencia en el mundo pero te sientes pequeño.',
       hi: '🌍 आप दुनिया में बदलाव लाना चाहते हैं लेकिन छोटा महसूस करते हैं।',
+      ar: '🌍 تريد أن تحدث فرقًا في العالم لكنك تشعر بالصغر.',
     },
     question: {
       en: 'What is a constructive mindset?',
       es: '¿Cuál es una mentalidad constructiva?',
       hi: 'एक रचनात्मक मानसिकता क्या है?',
+      ar: 'ما هي العقلية البناءة؟',
     },
     options: [
       {
@@ -1485,11 +1665,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Apathy changes nothing.',
           es: 'La apatía no cambia nada.',
           hi: 'उदासीनता कुछ नहीं बदलती।',
+          ar: 'اللامبالاة لا تغير شيئًا.',
         },
         wrongReason: {
           en: 'Every big change started small.',
           es: 'Todo gran cambio comenzó pequeño.',
           hi: 'हर बड़ा बदलाव छोटा शुरू हुआ।',
+          ar: 'كل تغيير كبير بدأ صغيرًا.',
         },
       },
       {
@@ -1500,6 +1682,7 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Small actions ripple outwards.',
           es: 'Las pequeñas acciones se propagan hacia afuera.',
           hi: 'छोटी क्रियाएं बाहर की ओर फैलती हैं।',
+          ar: 'تؤدي الأفعال الصغيرة إلى تأثيرات كبيرة.',
         },
       },
       {
@@ -1510,11 +1693,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'You do not need to be famous to be impactful.',
           es: 'No necesitas ser famoso para ser impactante.',
           hi: 'प्रभावशाली होने के लिए आपको प्रसिद्ध होने की आवश्यकता नहीं है।',
+          ar: 'ليس من الضروري أن تكون مشهورًا لتكون مؤثرًا.',
         },
         wrongReason: {
           en: 'Impact happens in daily interactions.',
           es: 'El impacto ocurre en las interacciones diarias.',
           hi: 'प्रभाव दैनिक बातचीत में होता है।',
+          ar: 'يحدث التأثير في التفاعلات اليومية.',
         },
       },
       {
@@ -1525,11 +1710,13 @@ export const thinkFeelQuestions: MultiLangQuestion[] = [
           en: 'Action speaks louder than words.',
           es: 'La acción habla más fuerte que las palabras.',
           hi: 'कार्रवाई शब्दों से जोर से बोलती है।',
+          ar: 'الأفعال أبلغ من الأقوال.',
         },
         wrongReason: {
           en: 'Complaining without action is passive.',
           es: 'Quejarse sin acción es pasivo.',
           hi: 'बिना कार्रवाई के शिकायत करना निष्क्रिय है।',
+          ar: 'الشكوى دون اتخاذ إجراء هي سلبية.',
         },
       },
     ],
