@@ -188,6 +188,9 @@ export interface SudokuWord {
   text: Record<SupportedLanguage, string>;
   emoji: string;
   pronunciation?: Record<SupportedLanguage, string>;
+  // Backwards-compatible fields for older components that expect direct properties
+  english?: string;
+  spanish?: string;
 }
 
 export interface SudokuTheme {
@@ -422,7 +425,12 @@ export const getWordsForGrid = (difficulty: DifficultyLevel): SudokuWord[] => {
   const gridSize = sudokuGridSizes[difficulty];
   const theme = getRandomTheme(difficulty);
   if (!theme) return [];
-  return theme.words.slice(0, gridSize);
+  // Map words to include legacy fields (english/spanish) for backward compatibility
+  return theme.words.slice(0, gridSize).map(w => ({
+    ...w,
+    english: w.text?.en ?? undefined,
+    spanish: w.text?.es ?? undefined,
+  }));
 };
 
 // Store custom themes in localStorage
