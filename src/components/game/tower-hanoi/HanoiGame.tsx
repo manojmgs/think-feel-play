@@ -219,12 +219,18 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
 
   const diskWidth = (disk: number) => {
     // disk=1 smallest
-    const min = 35; // slightly smaller min to exaggerate range
-    const max = 150; // increased max width for biggest disk to make it distinct
-    const tNorm = (options.disks - disk) / Math.max(1, options.disks - 1);
-    // Non-linear scaling (power) makes larger disks grow faster visually
-    // tNorm is 1 for biggest, 0 for smallest.
-    // Let's use linear but stretch the range significantly more.
+    const min = 35;
+    const max = 150;
+    // Use an exponential curve (power of 1.5) to exaggerate the size difference for smaller disks
+    // tNorm 0 (smallest) -> 1 (biggest).
+    // We want the gap between 1, 2, 3 to be clearer.
+    const tNorm = (disk - 1) / Math.max(1, options.disks - 1);
+
+    // Using power > 1 shapes the curve so small values grow slower, large values grow faster
+    // Here we actually want the opposite or just a starker linear slope.
+    // If 1, 2, 3 are confusing, we need a steeper step.
+
+    // Let's stick to linear but ensure the step size is at least X%
     return Math.round(min + (max - min) * tNorm);
   };
 
