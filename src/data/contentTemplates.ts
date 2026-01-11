@@ -198,6 +198,10 @@ export interface SudokuTheme {
   words: SudokuWord[];
 }
 
+// Backwards-compatible aliases for older code that referenced Spanish-specific types
+export type SpanishWord = SudokuWord;
+export type SpanishTheme = SudokuTheme;
+
 // Grid sizes per difficulty
 export const sudokuGridSizes: Record<DifficultyLevel, number> = {
   easy: 4,

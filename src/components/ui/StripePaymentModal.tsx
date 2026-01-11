@@ -4,8 +4,11 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 import { Button } from '@/components/ui/button';
 import { PaymentService } from '@/services/PaymentService';
 
-// Load Stripe outside of component
-const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+// Load Stripe outside of component (preferred) — but allow runtime init when missing
+let publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
+
+// TEMPORARY CLIENT FALLBACK (only publishable key, safe for client):
+const CLIENT_FALLBACK_PUBLISHABLE_KEY = 'pk_live_51So2Em9qrmo5WtYoCnyDsdEwv1k1S6d4VJwgjV8msqZFqyF8MIzvTl5DgXOY7Q3WUmsr5BsUdBCeYiMz2g7EEMxd00iEuexfQS';
 
 const isValidPublishableKey = (k: string | undefined) => {
   if (!k) return false;
@@ -16,12 +19,27 @@ const isValidPublishableKey = (k: string | undefined) => {
 if (import.meta.env.PROD) {
   const k = publishableKey;
   const safe = k ? `${k.slice(0, 8)}...${k.slice(-4)}` : '(missing)';
-  console.log('[StripePaymentModal] publishableKey:', safe);
+  console.log('[StripePaymentModal] publishableKey (build-time):', safe);
 }
 
-const stripePromise: Promise<Stripe | null> = isValidPublishableKey(publishableKey)
+// stripePromise may be resolved at build-time (if key present) or set at runtime via fetch
+let stripePromise: Promise<Stripe | null> = isValidPublishableKey(publishableKey)
   ? loadStripe(publishableKey!)
   : Promise.resolve(null);
+
+// Runtime helper: attempt to fetch publishable key from server endpoint
+async function fetchPublishableKeyRuntime(): Promise<string | null> {
+  try {
+    const resp = await fetch('/.netlify/functions/stripe-publishable-key');
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    if (json && json.ok && json.publishableKey) return json.publishableKey;
+    return null;
+  } catch (e) {
+    console.warn('[StripePaymentModal] runtime key fetch failed', e);
+    return null;
+  }
+}
 
 type ConfirmPaymentResult = {
   error?: { message?: string };
@@ -203,36 +221,61 @@ const StripePaymentModal = ({ amount, currency, onSuccess, onCancel }: StripePay
     };
 
     useEffect(() => {
-        if (!isValidPublishableKey(publishableKey)) {
-          setFatalError('Stripe publishable key is missing or invalid. Card form is disabled.');
-          addStatus('missing/invalid VITE_STRIPE_PUBLISHABLE_KEY');
-          return;
-        }
-
-        // Fetch Secret on mount
-        addStatus('fetching clientSecret');
-        PaymentService.createPaymentIntent(amount, currency).then((data: CreatePaymentIntentResponse) => {
-            if (data && 'clientSecret' in data && data.clientSecret) {
-                addStatus('received clientSecret');
-                setClientSecret(data.clientSecret);
-                return;
+        async function init() {
+            // If build-time publishable key is invalid, try runtime fetch
+            if (!isValidPublishableKey(publishableKey)) {
+                addStatus('build-time publishable key missing/invalid — attempting runtime fetch');
+                const runtimeKey = await fetchPublishableKeyRuntime();
+                if (runtimeKey && isValidPublishableKey(runtimeKey)) {
+                    publishableKey = runtimeKey;
+                    addStatus('runtime publishable key obtained');
+                    // initialize stripePromise with the runtime key
+                    stripePromise = loadStripe(publishableKey!);
+                } else {
+                    addStatus('runtime publishable key not available');
+                    // Use client fallback as a last resort (temporary)
+                    if (isValidPublishableKey(CLIENT_FALLBACK_PUBLISHABLE_KEY)) {
+                      publishableKey = CLIENT_FALLBACK_PUBLISHABLE_KEY;
+                      stripePromise = loadStripe(publishableKey!);
+                      addStatus('using CLIENT_FALLBACK_PUBLISHABLE_KEY as temporary fallback');
+                    }
+                }
             }
 
-            // If server returned an error payload, surface it.
-            if (data && 'error' in data && data.error) {
-              const detail = typeof data.error === 'string' ? data.error : 'Payment server error';
-              setFatalError(detail);
-              addStatus('server error: ' + detail);
+            if (!isValidPublishableKey(publishableKey)) {
+              setFatalError('Stripe publishable key is missing or invalid. Card form is disabled.');
+              addStatus('missing/invalid VITE_STRIPE_PUBLISHABLE_KEY');
               return;
             }
 
-            setFatalError('Unable to initialize secure payment.');
-            addStatus('no clientSecret in response');
-        }).catch(e => {
-            const msg = e && (e as Error).message ? (e as Error).message : String(e);
-            setFatalError('Failed to contact payment server.');
-            addStatus('createPaymentIntent error: ' + msg);
-        });
+            // Fetch Secret on mount
+            addStatus('fetching clientSecret');
+            try {
+              const data = await PaymentService.createPaymentIntent(amount, currency);
+              if (data && 'clientSecret' in data && data.clientSecret) {
+                  addStatus('received clientSecret');
+                  setClientSecret(data.clientSecret);
+                  return;
+              }
+
+              // If server returned an error payload, surface it.
+              if (data && 'error' in data && data.error) {
+                const detail = typeof data.error === 'string' ? data.error : 'Payment server error';
+                setFatalError(detail);
+                addStatus('server error: ' + detail);
+                return;
+              }
+
+              setFatalError('Unable to initialize secure payment.');
+              addStatus('no clientSecret in response');
+            } catch (e) {
+              const msg = e && (e as Error).message ? (e as Error).message : String(e);
+              setFatalError('Failed to contact payment server.');
+              addStatus('createPaymentIntent error: ' + msg);
+            }
+        }
+
+        init();
     }, [amount, currency]);
 
     if (fatalError) {
