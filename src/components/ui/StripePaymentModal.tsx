@@ -222,24 +222,37 @@ const StripePaymentModal = ({ amount, currency, onSuccess, onCancel }: StripePay
 
     useEffect(() => {
         async function init() {
-            // If build-time publishable key is invalid, try runtime fetch
-            if (!isValidPublishableKey(publishableKey)) {
-                addStatus('build-time publishable key missing/invalid — attempting runtime fetch');
-                const runtimeKey = await fetchPublishableKeyRuntime();
-                if (runtimeKey && isValidPublishableKey(runtimeKey)) {
-                    publishableKey = runtimeKey;
-                    addStatus('runtime publishable key obtained');
-                    // initialize stripePromise with the runtime key
-                    stripePromise = loadStripe(publishableKey!);
-                } else {
-                    addStatus('runtime publishable key not available');
-                    // Use client fallback as a last resort (temporary)
-                    if (isValidPublishableKey(CLIENT_FALLBACK_PUBLISHABLE_KEY)) {
-                      publishableKey = CLIENT_FALLBACK_PUBLISHABLE_KEY;
-                      stripePromise = loadStripe(publishableKey!);
-                      addStatus('using CLIENT_FALLBACK_PUBLISHABLE_KEY as temporary fallback');
-                    }
+            // Try runtime fetch first (always) to prefer server-configured key (helps key rotation & hotfixing)
+            addStatus('attempting runtime fetch for publishable key');
+            try {
+              const runtimeKey = await fetchPublishableKeyRuntime();
+              if (runtimeKey && isValidPublishableKey(runtimeKey)) {
+                publishableKey = runtimeKey;
+                stripePromise = loadStripe(publishableKey!);
+                addStatus('runtime publishable key obtained (primary)');
+              } else {
+                addStatus('runtime publishable key not available or invalid');
+                // If build-time key is valid, use it
+                if (isValidPublishableKey(publishableKey)) {
+                  stripePromise = loadStripe(publishableKey!);
+                  addStatus('using build-time publishable key');
+                } else if (isValidPublishableKey(CLIENT_FALLBACK_PUBLISHABLE_KEY)) {
+                  // Use client fallback as a last resort (temporary)
+                  publishableKey = CLIENT_FALLBACK_PUBLISHABLE_KEY;
+                  stripePromise = loadStripe(publishableKey!);
+                  addStatus('using CLIENT_FALLBACK_PUBLISHABLE_KEY as temporary fallback');
                 }
+              }
+            } catch (e) {
+              addStatus('runtime publishable key fetch threw, falling back');
+              if (isValidPublishableKey(publishableKey)) {
+                stripePromise = loadStripe(publishableKey!);
+                addStatus('using build-time publishable key after runtime error');
+              } else if (isValidPublishableKey(CLIENT_FALLBACK_PUBLISHABLE_KEY)) {
+                publishableKey = CLIENT_FALLBACK_PUBLISHABLE_KEY;
+                stripePromise = loadStripe(publishableKey!);
+                addStatus('using CLIENT_FALLBACK_PUBLISHABLE_KEY as temporary fallback after runtime error');
+              }
             }
 
             if (!isValidPublishableKey(publishableKey)) {
