@@ -219,7 +219,7 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
 
   const diskWidth = (disk: number) => {
     // disk=1 smallest
-    const min = 35; // smallest disk width in percent
+    const min = 35; // smallest disk width in percent (reduced for clearer small/large separation)
     const max = 100; // must be <=100 so CSS maxWidth: '100%' doesn't clamp multiple disks to the same size
 
     // Normalized position in [0..1] where 0 = smallest, 1 = largest
@@ -227,7 +227,7 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
 
     // Use an ease-out curve so larger disks grow faster and differences near the top are more pronounced.
     // f(t) = 1 - (1 - t)^pow   (pow > 1 yields an ease-out curve)
-    const pow = 1.6;
+    const pow = 1.8; // slightly stronger ease-out to exaggerate top-end differences
     const curved = 1 - Math.pow(1 - tNorm, pow);
 
     const width = Math.round(min + (max - min) * curved);
