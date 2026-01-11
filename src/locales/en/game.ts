@@ -1,5 +1,5 @@
 export const game = {
-  thinkAndFeel: 'Think & Feel',
+  thinkAndFeel: 'PEqUEMENTE',
   spanishSudoku: 'Spanish Sudoku',
   legoBuilder: 'LEGO Builder',
   selectMode: 'Choose a Game',
@@ -104,6 +104,38 @@ export const game = {
       subtitle: 'Master Telling Time',
       description: 'Learn to read clocks, from numbers to Roman numerals!',
     },
+    'tower-hanoi': {
+      title: 'LEGO Hanoi',
+      subtitle: 'Plan & Build',
+      description: 'Move bricks to build the tower — big can’t go on small!',
+    },
+  },
+
+  hanoi: {
+    title: 'LEGO Hanoi Tower',
+    startBuilding: 'Start Building',
+    howToPlay: 'How to Play',
+    rule1: 'Move one brick at a time.',
+    rule2: 'A big brick can’t sit on a smaller brick.',
+    hint: 'Hint',
+    reset: 'Reset',
+    undo: 'Undo',
+    moves: 'Moves',
+    time: 'Time',
+    bestPossible: 'Best possible',
+    youWon: 'You built the tower!',
+    nextChallenge: 'Next Challenge',
+    replay: 'Replay',
+    backToGames: 'Back to Games',
+    tier: {
+      starter: 'Starter (5–8) · 3 bricks',
+      builder: 'Builder (8–12) · 4 bricks',
+      strategist: 'Strategist (13–17) · 6 bricks',
+    },
+    tips: {
+      trySmallest: 'Try moving the smallest brick.',
+      illegalMove: 'Try a different tower.',
+    }
   },
 
   // UI Elements
@@ -112,4 +144,20 @@ export const game = {
   skills: 'Skills',
   adminAccess: 'Admin Access',
   learningHistory: 'Learning History',
+
+  // Main description shown on welcome screen
+  description: 'A fun game for smart thinkers! Answer questions about feelings and thinking to win points!',
+
+  // --- Missing/Welcome screen labels ---
+  bestAnswer: 'Best Answer:',
+  yourAnswer: 'Your Answer:',
+  challenge: 'Challenge! 🌟',
+  onePlayer: '1 Player',
+  twoPlayers: '2 Players',
+  yourName: 'Your Name',
+  player1: 'Player 1',
+  player2: 'Player 2',
+  quickThinking: 'Quick Thinking',
+  feelAndCare: 'Feel & Care',
+  winPoints: 'Win Points',
 };

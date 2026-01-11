@@ -42,6 +42,7 @@ import { selectQuestionsForRound } from '@/services/game/QuestionSelector';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from './SuccessAnimation';
+import TowerHanoiRoute from './tower-hanoi/TowerHanoiRoute';
 
 type GamePhase =
   | 'profile' 
@@ -61,7 +62,8 @@ type GamePhase =
   | 'lego-games'
   | 'lego-playing'
   | 'yoga-playing'
-  | 'clock-playing';
+  | 'clock-playing'
+  | 'hanoi';
 
 interface PlayerStats {
   name: string;
@@ -215,6 +217,8 @@ const ThinkFeelGame = () => {
     } else if (mode === 'logic-detectives') {
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
+    } else if (mode === 'tower-hanoi') {
+      setGamePhase('hanoi');
     } else if (mode === 'yoga-kids') {
       setGamePhase('yoga-playing');
     } else if (mode === 'clock-quest') {
@@ -672,34 +676,27 @@ const ThinkFeelGame = () => {
   );
 
   // Language toggle button component
-  const LanguageToggle = () => (
-    <div className="fixed top-4 right-4 z-50 flex gap-2">
-      <Button
-        variant="outline"
-        size="icon"
-        className="rounded-full bg-background/80 backdrop-blur-sm shadow-sm border-2 border-primary/20 hover:border-primary"
-        onClick={() => setLanguage(null)} // This triggers the language selector overlay
-      >
-        <Globe className="h-5 w-5 text-primary" />
-      </Button>
-    </div>
-  );
+  const LanguageToggle = () => {
+    // Hide language toggle during active gameplay phases to reduce clutter
+    if (['playing', 'lego-playing', 'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi'].includes(gamePhase)) return null;
+
+    return (
+      <div className="fixed top-4 right-4 z-50 flex gap-2">
+        <Button
+          variant="outline"
+          size="icon"
+          className="rounded-full bg-background/80 backdrop-blur-sm shadow-sm border-2 border-primary/20 hover:border-primary"
+          onClick={() => setLanguage(null)} // This triggers the language selector overlay
+        >
+          <Globe className="h-5 w-5 text-primary" />
+        </Button>
+      </div>
+    );
+  };
 
   // Quit Game button component
   const QuitGameButton = () => {
-    if (gamePhase === 'mode-select' || gamePhase === 'profile' || gamePhase === 'welcome') return null;
-
-    return (
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => setGamePhase('mode-select')}
-        className="fixed top-4 left-20 z-50 rounded-full bg-background/80 backdrop-blur-sm shadow-md h-[48px] px-4"
-        title="Quit Game"
-      >
-        Quit
-      </Button>
-    );
+    return null;
   };
 
   // Show language selector first if not selected
@@ -907,6 +904,10 @@ const ThinkFeelGame = () => {
             onQuit={() => setGamePhase('mode-select')}
             onComplete={handleClockComplete}
           />
+        )}
+
+        {gamePhase === 'hanoi' && (
+          <TowerHanoiRoute onBackToModes={() => setGamePhase('mode-select')} />
         )}
       </div>
     </>

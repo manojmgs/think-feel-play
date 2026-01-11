@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Firestore Integration Test</title>
+    <style>body{font-family:system-ui,Segoe UI,Roboto,-apple-system,Arial;margin:20px}button{padding:8px 12px;border-radius:6px}</style>
+  </head>
+  <body>
+    <h1>Firestore Integration Test</h1>
+    <p id="auth-status">Auth: unknown</p>
+    <p id="status">Ready.</p>
+    <button id="run">Run Test (write -> read)</button>
+
+    <script type="module">
+      // Initialize Firebase from CDN so auth + firestore functions come from the same runtime.
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js';
+      import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js';
+      import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js';
+
+      // Mirror of src/config/firebase.ts defaults — the deployed app may override these with env vars.
+      const firebaseConfig = {
+        apiKey: 'AIzaSyAFq736VxEJ2QCPmSMne0xgD47Rxiwz19Y',
+        authDomain: 'think-feel-play.firebaseapp.com',
+        projectId: 'think-feel-play',
+        storageBucket: 'think-feel-play.firebasestorage.app',
+        messagingSenderId: '329642866374',
+        appId: '1:329642866374:web:1666ee9e4ea948526a89c7',
+        measurementId: 'G-FPH0Y270JP'
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const statusEl = document.getElementById('status');
+      const authEl = document.getElementById('auth-status');
+      const btn = document.getElementById('run');
+
+      let isSignedIn = false;
+
+      // Listen to auth state and update UI
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          isSignedIn = true;
+          authEl.textContent = `Auth: signed-in (uid=${user.uid})`;
+        } else {
+          isSignedIn = false;
+          authEl.textContent = 'Auth: not signed-in';
+        }
+      });
+
+      // Try to sign in anonymously (useful if Firestore rules require auth)
+      const trySignIn = async () => {
+        try {
+          statusEl.textContent = 'Attempting anonymous sign-in...';
+          await signInAnonymously(auth);
+          statusEl.textContent = 'Anonymous sign-in requested; waiting for auth state...';
+        } catch (e) {
+          console.error('Anonymous sign-in failed:', e);
+          statusEl.textContent = 'Anonymous sign-in failed: ' + (e?.message || e);
+        }
+      };
+
+      // Auto attempt sign-in on load so the test button can proceed even if rules require auth
+      trySignIn();
+
+      btn.addEventListener('click', async () => {
+        try {
+          statusEl.textContent = 'Writing test document...';
+          console.log('[TEST] click write', new Date().toISOString());
+
+          const ref = doc(db, 'test', 'local-integration');
+
+          // Listen for realtime updates to the doc (helps detect if write is applied server-side)
+          const unsubscribe = (await import('https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js'))
+            .onSnapshot(ref, (snap) => {
+              console.log('[TEST] onSnapshot', new Date().toISOString(), 'exists=', snap.exists(), 'data=', snap.exists() ? snap.data() : null);
+              // show a brief state in UI when snapshot updates
+              if (snap.exists()) {
+                statusEl.textContent = 'onSnapshot: ' + JSON.stringify(snap.data());
+              }
+            }, (err) => {
+              console.error('[TEST] onSnapshot error', err);
+            });
+
+          console.log('[TEST] before setDoc', new Date().toISOString());
+          await setDoc(ref, { hello: 'world', ts: serverTimestamp(), local: true });
+          console.log('[TEST] setDoc resolved', new Date().toISOString());
+
+          statusEl.textContent = 'Write complete, reading back...';
+          const snapshot = await getDoc(ref);
+          console.log('[TEST] getDoc result', new Date().toISOString(), 'exists=', snapshot.exists(), 'data=', snapshot.exists() ? snapshot.data() : null);
+
+          if (snapshot.exists()) {
+            statusEl.textContent = 'Read success: ' + JSON.stringify(snapshot.data());
+          } else {
+            statusEl.textContent = 'Doc not found after write.';
+          }
+
+          // keep snapshot listener for a short moment to capture any delayed updates
+          setTimeout(() => {
+            try { unsubscribe(); } catch(e) {}
+            console.log('[TEST] unsubscribed snapshot listener');
+          }, 5000);
+
+        } catch (e) {
+          console.error(e);
+          statusEl.textContent = 'Error: ' + (e?.message || e);
+        }
+      });
+    </script>
+  </body>
+</html>

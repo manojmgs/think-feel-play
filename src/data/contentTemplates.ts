@@ -12,7 +12,14 @@ import { SupportedLanguage } from '@/contexts/i18n';
 // ============================================
 // GAME MODES - Add new modes here
 // ============================================
-export type GameModeId = 'think-feel' | 'spanish-sudoku' | 'lego' | 'logic-detectives' | 'yoga-kids' | 'clock-quest';
+export type GameModeId =
+  | 'think-feel'
+  | 'spanish-sudoku'
+  | 'logic-detectives'
+  | 'tower-hanoi'
+  | 'yoga-kids'
+  | 'clock-quest'
+  | 'lego';
 
 export interface GameMode {
   id: GameModeId;
@@ -46,21 +53,21 @@ export const gameModes: GameMode[] = [
     available: true,
   },
   {
-    id: 'lego',
-    title: 'LEGO Builder',
-    subtitle: 'Build & Create',
-    emoji: '🧱',
-    description: 'Build amazing creations with LEGO blocks!',
-    color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
-    available: true,
-  },
-  {
     id: 'logic-detectives',
     title: 'Logic Detectives',
     subtitle: 'Solve Mysteries',
     emoji: '🕵️‍♂️🔍',
     description: 'Solve fun logic puzzles and mysteries!',
     color: 'bg-gradient-to-br from-blue-400 to-indigo-600',
+    available: true,
+  },
+  {
+    id: 'tower-hanoi',
+    title: 'LEGO Hanoi',
+    subtitle: 'Plan & Build',
+    emoji: '🗼🧱',
+    description: 'Move bricks to build the tower — big can’t go on small!',
+    color: 'bg-gradient-to-br from-rose-400 to-fuchsia-600',
     available: true,
   },
   {
@@ -79,6 +86,15 @@ export const gameModes: GameMode[] = [
     emoji: '⏰🧩',
     description: 'Learn to read clocks, from numbers to Roman numerals!',
     color: 'bg-gradient-to-br from-indigo-400 to-purple-600',
+    available: true,
+  },
+  {
+    id: 'lego',
+    title: 'LEGO Builder',
+    subtitle: 'Build & Create',
+    emoji: '🧱',
+    description: 'Build amazing creations with LEGO blocks!',
+    color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
     available: true,
   },
 ];
@@ -210,34 +226,35 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Daily Routine',
       es: 'Rutina Diaria',
       hi: 'दैनिक दिनचर्या',
-      ar: 'الروتين اليومي'
+      ar: 'الروتين اليومي',
+      de: 'Daily Routine'
     },
     emoji: '🌅',
     difficulty: 'easy',
     words: [
       {
         id: 'wake-up',
-        text: { en: 'Wake up', es: 'Levantarme', hi: 'जागना', ar: 'استيقظ' },
+        text: { en: 'Wake up', es: 'Levantarme', hi: 'जागना', ar: 'استيقظ', de: 'Wake up' },
         emoji: '🛏️',
-        pronunciation: { en: 'wake up', es: 'leh-van-TAR-meh', hi: 'jaagna', ar: 'istayqiz' }
+        pronunciation: { en: 'wake up', es: 'leh-van-TAR-meh', hi: 'jaagna', ar: 'istayqiz', de: 'wake up' }
       },
       {
         id: 'brush-teeth',
-        text: { en: 'Brush teeth', es: 'Cepillarse', hi: 'ब्रश करना', ar: 'تنظيف الأسنان' },
+        text: { en: 'Brush teeth', es: 'Cepillarse', hi: 'ब्रश करना', ar: 'تنظيف الأسنان', de: 'Brush teeth' },
         emoji: '🪥',
-        pronunciation: { en: 'brush teeth', es: 'seh-pee-YAR-seh', hi: 'brush karna', ar: 'tanzeef al-asnan' }
+        pronunciation: { en: 'brush teeth', es: 'seh-pee-YAR-seh', hi: 'brush karna', ar: 'tanzeef al-asnan', de: 'brush teeth' }
       },
       {
         id: 'breakfast',
-        text: { en: 'Breakfast', es: 'Desayunar', hi: 'नाश्ता', ar: 'إفطار' },
+        text: { en: 'Breakfast', es: 'Desayunar', hi: 'नाश्ता', ar: 'إفطار', de: 'Breakfast' },
         emoji: '🥣',
-        pronunciation: { en: 'breakfast', es: 'deh-sah-yoo-NAR', hi: 'nashta', ar: 'iftar' }
+        pronunciation: { en: 'breakfast', es: 'deh-sah-yoo-NAR', hi: 'nashta', ar: 'iftar', de: 'breakfast' }
       },
       {
         id: 'sleep',
-        text: { en: 'Sleep', es: 'Dormir', hi: 'सोना', ar: 'نوم' },
+        text: { en: 'Sleep', es: 'Dormir', hi: 'सोना', ar: 'نوم', de: 'Sleep' },
         emoji: '😴',
-        pronunciation: { en: 'sleep', es: 'dor-MEER', hi: 'sona', ar: 'nawm' }
+        pronunciation: { en: 'sleep', es: 'dor-MEER', hi: 'sona', ar: 'nawm', de: 'sleep' }
       },
     ],
   },
@@ -247,34 +264,35 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Colors',
       es: 'Colores',
       hi: 'रंग',
-      ar: 'ألوان'
+      ar: 'ألوان',
+      de: 'Colors'
     },
     emoji: '🎨',
     difficulty: 'easy',
     words: [
       {
         id: 'red',
-        text: { en: 'Red', es: 'Rojo', hi: 'लाल', ar: 'أحمر' },
+        text: { en: 'Red', es: 'Rojo', hi: 'लाल', ar: 'أحمر', de: 'Red' },
         emoji: '🔴',
-        pronunciation: { en: 'red', es: 'RO-ho', hi: 'laal', ar: 'ah-mar' }
+        pronunciation: { en: 'red', es: 'RO-ho', hi: 'laal', ar: 'ah-mar', de: 'red' }
       },
       {
         id: 'blue',
-        text: { en: 'Blue', es: 'Azul', hi: 'नीला', ar: 'أزرق' },
+        text: { en: 'Blue', es: 'Azul', hi: 'नीला', ar: 'أزرق', de: 'Blue' },
         emoji: '🔵',
-        pronunciation: { en: 'blue', es: 'ah-SOOL', hi: 'neela', ar: 'az-raq' }
+        pronunciation: { en: 'blue', es: 'ah-SOOL', hi: 'neela', ar: 'az-raq', de: 'blue' }
       },
       {
         id: 'green',
-        text: { en: 'Green', es: 'Verde', hi: 'हरा', ar: 'أخضر' },
+        text: { en: 'Green', es: 'Verde', hi: 'हरा', ar: 'أخضر', de: 'Green' },
         emoji: '🟢',
-        pronunciation: { en: 'green', es: 'VEHR-deh', hi: 'hara', ar: 'akh-dar' }
+        pronunciation: { en: 'green', es: 'VEHR-deh', hi: 'hara', ar: 'akh-dar', de: 'green' }
       },
       {
         id: 'yellow',
-        text: { en: 'Yellow', es: 'Amarillo', hi: 'पीला', ar: 'أصفر' },
+        text: { en: 'Yellow', es: 'Amarillo', hi: 'पीला', ar: 'أصفر', de: 'Yellow' },
         emoji: '🟡',
-        pronunciation: { en: 'yellow', es: 'ah-mah-REE-yo', hi: 'peela', ar: 'as-far' }
+        pronunciation: { en: 'yellow', es: 'ah-mah-REE-yo', hi: 'peela', ar: 'as-far', de: 'yellow' }
       },
     ],
   },
@@ -284,34 +302,35 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Animals',
       es: 'Animales',
       hi: 'जानवर',
-      ar: 'حيوانات'
+      ar: 'حيوانات',
+      de: 'Animals'
     },
     emoji: '🐾',
     difficulty: 'easy',
     words: [
       {
         id: 'dog',
-        text: { en: 'Dog', es: 'Perro', hi: 'कुत्ता', ar: 'كلب' },
+        text: { en: 'Dog', es: 'Perro', hi: 'कुत्ता', ar: 'كلب', de: 'Dog' },
         emoji: '🐕',
-        pronunciation: { en: 'dog', es: 'PEH-ro', hi: 'kutta', ar: 'kalb' }
+        pronunciation: { en: 'dog', es: 'PEH-ro', hi: 'kutta', ar: 'kalb', de: 'dog' }
       },
       {
         id: 'cat',
-        text: { en: 'Cat', es: 'Gato', hi: 'बिल्ली', ar: 'قطة' },
+        text: { en: 'Cat', es: 'Gato', hi: 'बिल्ली', ar: 'قطة', de: 'Cat' },
         emoji: '🐱',
-        pronunciation: { en: 'cat', es: 'GAH-to', hi: 'billi', ar: 'qitta' }
+        pronunciation: { en: 'cat', es: 'GAH-to', hi: 'billi', ar: 'qitta', de: 'cat' }
       },
       {
         id: 'bird',
-        text: { en: 'Bird', es: 'Pájaro', hi: 'पक्षी', ar: 'طائر' },
+        text: { en: 'Bird', es: 'Pájaro', hi: 'पक्षी', ar: 'طائر', de: 'Bird' },
         emoji: '🐦',
-        pronunciation: { en: 'bird', es: 'PAH-ha-ro', hi: 'pakshi', ar: 'tair' }
+        pronunciation: { en: 'bird', es: 'PAH-ha-ro', hi: 'pakshi', ar: 'tair', de: 'bird' }
       },
       {
         id: 'fish',
-        text: { en: 'Fish', es: 'Pez', hi: 'मछली', ar: 'سمكة' },
+        text: { en: 'Fish', es: 'Pez', hi: 'मछली', ar: 'سمكة', de: 'Fish' },
         emoji: '🐟',
-        pronunciation: { en: 'fish', es: 'PEHS', hi: 'machli', ar: 'samaka' }
+        pronunciation: { en: 'fish', es: 'PEHS', hi: 'machli', ar: 'samaka', de: 'fish' }
       },
     ],
   },
@@ -323,17 +342,18 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Numbers',
       es: 'Números',
       hi: 'संख्याएँ',
-      ar: 'أرقام'
+      ar: 'أرقام',
+      de: 'Numbers'
     },
     emoji: '🔢',
     difficulty: 'medium',
     words: [
-      { id: 'one', text: { en: 'One', es: 'Uno', hi: 'एक', ar: 'واحد' }, emoji: '1️⃣', pronunciation: { en: 'one', es: 'OO-no', hi: 'ek', ar: 'wahid' } },
-      { id: 'two', text: { en: 'Two', es: 'Dos', hi: 'दो', ar: 'اثنان' }, emoji: '2️⃣', pronunciation: { en: 'two', es: 'DOS', hi: 'do', ar: 'ithnan' } },
-      { id: 'three', text: { en: 'Three', es: 'Tres', hi: 'तीन', ar: 'ثلاثة' }, emoji: '3️⃣', pronunciation: { en: 'three', es: 'TRES', hi: 'teen', ar: 'thalatha' } },
-      { id: 'four', text: { en: 'Four', es: 'Cuatro', hi: 'चार', ar: 'أربعة' }, emoji: '4️⃣', pronunciation: { en: 'four', es: 'KWA-tro', hi: 'chaar', ar: 'arbaa' } },
-      { id: 'five', text: { en: 'Five', es: 'Cinco', hi: 'पांच', ar: 'خمسة' }, emoji: '5️⃣', pronunciation: { en: 'five', es: 'SEEN-ko', hi: 'paanch', ar: 'khamsa' } },
-      { id: 'six', text: { en: 'Six', es: 'Seis', hi: 'छह', ar: 'ستة' }, emoji: '6️⃣', pronunciation: { en: 'six', es: 'SAYS', hi: 'chah', ar: 'sitta' } },
+      { id: 'one', text: { en: 'One', es: 'Uno', hi: 'एक', ar: 'واحد', de: 'One' }, emoji: '1️⃣', pronunciation: { en: 'one', es: 'OO-no', hi: 'ek', ar: 'wahid', de: 'one' } },
+      { id: 'two', text: { en: 'Two', es: 'Dos', hi: 'दो', ar: 'اثنان', de: 'Two' }, emoji: '2️⃣', pronunciation: { en: 'two', es: 'DOS', hi: 'do', ar: 'ithnan', de: 'two' } },
+      { id: 'three', text: { en: 'Three', es: 'Tres', hi: 'तीन', ar: 'ثلاثة', de: 'Three' }, emoji: '3️⃣', pronunciation: { en: 'three', es: 'TRES', hi: 'teen', ar: 'thalatha', de: 'three' } },
+      { id: 'four', text: { en: 'Four', es: 'Cuatro', hi: 'चार', ar: 'أربعة', de: 'Four' }, emoji: '4️⃣', pronunciation: { en: 'four', es: 'KWA-tro', hi: 'chaar', ar: 'arbaa', de: 'four' } },
+      { id: 'five', text: { en: 'Five', es: 'Cinco', hi: 'पांच', ar: 'خمسة', de: 'Five' }, emoji: '5️⃣', pronunciation: { en: 'five', es: 'SEEN-ko', hi: 'paanch', ar: 'khamsa', de: 'five' } },
+      { id: 'six', text: { en: 'Six', es: 'Seis', hi: 'छह', ar: 'ستة', de: 'Six' }, emoji: '6️⃣', pronunciation: { en: 'six', es: 'SAYS', hi: 'chah', ar: 'sitta', de: 'six' } },
     ]
   },
   {
@@ -342,17 +362,18 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Family',
       es: 'Familia',
       hi: 'परिवार',
-      ar: 'عائلة'
+      ar: 'عائلة',
+      de: 'Family'
     },
     emoji: '👨‍👩‍👧‍👦',
     difficulty: 'medium',
     words: [
-      { id: 'mom', text: { en: 'Mom', es: 'Mamá', hi: 'माँ', ar: 'أمي' }, emoji: '👩', pronunciation: { en: 'mom', es: 'ma-MA', hi: 'maa', ar: 'ummi' } },
-      { id: 'dad', text: { en: 'Dad', es: 'Papá', hi: 'पिता', ar: 'أبي' }, emoji: '👨', pronunciation: { en: 'dad', es: 'pa-PA', hi: 'pita', ar: 'abi' } },
-      { id: 'brother', text: { en: 'Brother', es: 'Hermano', hi: 'भाई', ar: 'أخ' }, emoji: '👦', pronunciation: { en: 'brother', es: 'ehr-MAH-no', hi: 'bhai', ar: 'akh' } },
-      { id: 'sister', text: { en: 'Sister', es: 'Hermana', hi: 'बहन', ar: 'أخت' }, emoji: '👧', pronunciation: { en: 'sister', es: 'ehr-MAH-na', hi: 'behen', ar: 'ukht' } },
-      { id: 'grandpa', text: { en: 'Grandpa', es: 'Abuelo', hi: 'दादा', ar: 'جد' }, emoji: '👴', pronunciation: { en: 'grandpa', es: 'ah-BWEH-lo', hi: 'dada', ar: 'jadd' } },
-      { id: 'grandma', text: { en: 'Grandma', es: 'Abuela', hi: 'दादी', ar: 'جدة' }, emoji: '👵', pronunciation: { en: 'grandma', es: 'ah-BWEH-la', hi: 'dadi', ar: 'jadda' } },
+      { id: 'mom', text: { en: 'Mom', es: 'Mamá', hi: 'माँ', ar: 'أمي', de: 'Mom' }, emoji: '👩', pronunciation: { en: 'mom', es: 'ma-MA', hi: 'maa', ar: 'ummi', de: 'mom' } },
+      { id: 'dad', text: { en: 'Dad', es: 'Papá', hi: 'पिता', ar: 'أبي', de: 'Dad' }, emoji: '👨', pronunciation: { en: 'dad', es: 'pa-PA', hi: 'pita', ar: 'abi', de: 'dad' } },
+      { id: 'brother', text: { en: 'Brother', es: 'Hermano', hi: 'भाई', ar: 'أخ', de: 'Brother' }, emoji: '👦', pronunciation: { en: 'brother', es: 'ehr-MAH-no', hi: 'bhai', ar: 'akh', de: 'brother' } },
+      { id: 'sister', text: { en: 'Sister', es: 'Hermana', hi: 'बहन', ar: 'أخت', de: 'Sister' }, emoji: '👧', pronunciation: { en: 'sister', es: 'ehr-MAH-na', hi: 'behen', ar: 'ukht', de: 'sister' } },
+      { id: 'grandpa', text: { en: 'Grandpa', es: 'Abuelo', hi: 'दादा', ar: 'جد', de: 'Grandpa' }, emoji: '👴', pronunciation: { en: 'grandpa', es: 'ah-BWEH-lo', hi: 'dada', ar: 'jadd', de: 'grandpa' } },
+      { id: 'grandma', text: { en: 'Grandma', es: 'Abuela', hi: 'दादी', ar: 'جدة', de: 'Grandma' }, emoji: '👵', pronunciation: { en: 'grandma', es: 'ah-BWEH-la', hi: 'dadi', ar: 'jadda', de: 'grandma' } },
     ],
   },
   {
@@ -361,20 +382,21 @@ export const sudokuThemes: SudokuTheme[] = [
       en: 'Nature',
       es: 'Naturaleza',
       hi: 'प्रकृति',
-      ar: 'طبيعة'
+      ar: 'طبيعة',
+      de: 'Nature'
     },
     emoji: '🌿',
     difficulty: 'expert',
     words: [
-      { id: 'sun', text: { en: 'Sun', es: 'Sol', hi: 'सूरज', ar: 'شمس' }, emoji: '☀️', pronunciation: { en: 'sun', es: 'SOL', hi: 'suraj', ar: 'shams' } },
-      { id: 'moon', text: { en: 'Moon', es: 'Luna', hi: 'चांद', ar: 'قمر' }, emoji: '🌙', pronunciation: { en: 'moon', es: 'LOO-na', hi: 'chand', ar: 'qamar' } },
-      { id: 'rain', text: { en: 'Rain', es: 'Lluvia', hi: 'बारिश', ar: 'مطر' }, emoji: '🌧️', pronunciation: { en: 'rain', es: 'YOO-vya', hi: 'baarish', ar: 'matar' } },
-      { id: 'snow', text: { en: 'Snow', es: 'Nieve', hi: 'बर्फ', ar: 'ثلج' }, emoji: '❄️', pronunciation: { en: 'snow', es: 'NYEH-veh', hi: 'barf', ar: 'thalj' } },
-      { id: 'wind', text: { en: 'Wind', es: 'Viento', hi: 'हवा', ar: 'ريح' }, emoji: '💨', pronunciation: { en: 'wind', es: 'VYEN-to', hi: 'hawa', ar: 'reeh' } },
-      { id: 'tree', text: { en: 'Tree', es: 'Árbol', hi: 'पेड़', ar: 'شجرة' }, emoji: '🌳', pronunciation: { en: 'tree', es: 'AR-bol', hi: 'ped', ar: 'shajara' } },
-      { id: 'flower', text: { en: 'Flower', es: 'Flor', hi: 'फूल', ar: 'زهرة' }, emoji: '🌸', pronunciation: { en: 'flower', es: 'FLOR', hi: 'phool', ar: 'zahra' } },
-      { id: 'sea', text: { en: 'Sea', es: 'Mar', hi: 'समुद्र', ar: 'بحر' }, emoji: '🌊', pronunciation: { en: 'sea', es: 'MAR', hi: 'samudra', ar: 'bahr' } },
-      { id: 'mountain', text: { en: 'Mountain', es: 'Montaña', hi: 'पहाड़', ar: 'جبل' }, emoji: '🏔️', pronunciation: { en: 'mountain', es: 'mon-TA-nya', hi: 'pahad', ar: 'jabal' } },
+      { id: 'sun', text: { en: 'Sun', es: 'Sol', hi: 'सूरज', ar: 'شمس', de: 'Sun' }, emoji: '☀️', pronunciation: { en: 'sun', es: 'SOL', hi: 'suraj', ar: 'shams', de: 'sun' } },
+      { id: 'moon', text: { en: 'Moon', es: 'Luna', hi: 'चांद', ar: 'قمر', de: 'Moon' }, emoji: '🌙', pronunciation: { en: 'moon', es: 'LOO-na', hi: 'chand', ar: 'qamar', de: 'moon' } },
+      { id: 'rain', text: { en: 'Rain', es: 'Lluvia', hi: 'बारिश', ar: 'مطر', de: 'Rain' }, emoji: '🌧️', pronunciation: { en: 'rain', es: 'YOO-vya', hi: 'baarish', ar: 'matar', de: 'rain' } },
+      { id: 'snow', text: { en: 'Snow', es: 'Nieve', hi: 'बर्फ', ar: 'ثلج', de: 'Snow' }, emoji: '❄️', pronunciation: { en: 'snow', es: 'NYEH-veh', hi: 'barf', ar: 'thalj', de: 'snow' } },
+      { id: 'wind', text: { en: 'Wind', es: 'Viento', hi: 'हवा', ar: 'ريح', de: 'Wind' }, emoji: '💨', pronunciation: { en: 'wind', es: 'VYEN-to', hi: 'hawa', ar: 'reeh', de: 'wind' } },
+      { id: 'tree', text: { en: 'Tree', es: 'Árbol', hi: 'पेड़', ar: 'شجرة', de: 'Tree' }, emoji: '🌳', pronunciation: { en: 'tree', es: 'AR-bol', hi: 'ped', ar: 'shajara', de: 'tree' } },
+      { id: 'flower', text: { en: 'Flower', es: 'Flor', hi: 'फूल', ar: 'زهرة', de: 'Flower' }, emoji: '🌸', pronunciation: { en: 'flower', es: 'FLOR', hi: 'phool', ar: 'zahra', de: 'flower' } },
+      { id: 'sea', text: { en: 'Sea', es: 'Mar', hi: 'समुद्र', ar: 'بحر', de: 'Sea' }, emoji: '🌊', pronunciation: { en: 'sea', es: 'MAR', hi: 'samudra', ar: 'bahr', de: 'sea' } },
+      { id: 'mountain', text: { en: 'Mountain', es: 'Montaña', hi: 'पहाड़', ar: 'جبل', de: 'Mountain' }, emoji: '🏔️', pronunciation: { en: 'mountain', es: 'mon-TA-nya', hi: 'pahad', ar: 'jabal', de: 'mountain' } },
     ],
   },
 ];

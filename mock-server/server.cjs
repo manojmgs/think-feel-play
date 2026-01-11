@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
-const PORT = 4000;
+const PORT = 4001;
 const DB_FILE = path.join(__dirname, 'db.json');
 
 // --- Stripe Setup ---

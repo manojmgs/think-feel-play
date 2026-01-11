@@ -16,6 +16,7 @@ interface TriggerOptions {
   isNewSkill?: boolean;
   position?: { x: number; y: number }; // Client coordinates or relative
   key?: string; // e.g., translation key suffix override
+  showMessage?: boolean; // explicit flag to allow showing messages in special cases
 }
 
 export const useSuccessFeedback = () => {
@@ -84,7 +85,13 @@ export const useSuccessFeedback = () => {
                 // D. Incorrect
                 // Audio: NONE
                 // Visual: Gentle shake (handled by consumer usually, but we set state)
-                message = t('feedback.try_again'); // "Try again"
+                // Avoid showing intrusive 'Try again' popups during gameplay for kids.
+                // Only show a subtle message if debug mode is enabled or an explicit key override is passed.
+                if (options.showMessage || import.meta.env.DEV) {
+                    message = t('feedback.try_again'); // "Try again"
+                } else {
+                    message = ''; // keep empty to avoid popup while playing
+                }
                 autoHideDuration = 1500;
                 break;
         }
@@ -104,7 +111,7 @@ export const useSuccessFeedback = () => {
             }, autoHideDuration);
         }
 
-    }, [playCorrect, playMagic, playVictory, t]);
+    }, [playMagic, playVictory, t]);
 
     return {
         feedback,

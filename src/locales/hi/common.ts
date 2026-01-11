@@ -34,4 +34,5 @@ export const common = {
   changeLanguage: 'भाषा बदलें',
   create: 'बनाएं',
   switchProfile: 'प्रोफ़ाइल बदलें',
+  missionStatement: '"Growing Little Minds" का समर्थन - PEqUEMENTE खेलना शुरू करने के लिए कृपया अपने माता-पिता की संपर्क जानकारी प्रदान करें!',
 };

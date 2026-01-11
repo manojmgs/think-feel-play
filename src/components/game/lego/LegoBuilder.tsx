@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { motion, AnimatePresence, PanInfo } from 'framer-motion';
+import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LegoGame, LegoBlock, canPlaceBlock, saveGameProgress, loadGameProgress, GameProgress } from '@/data/legoContent';
 import { Volume2, VolumeX, RotateCcw, Check, Sparkles, Home, LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,9 @@ import UnderwaterBubbles from './UnderwaterBubbles';
 import FeedbackOverlay from '../FeedbackOverlay';
 import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from '../SuccessAnimation';
+import HintButton, { HintMode } from './HintButton';
+import { X, Trash2 } from 'lucide-react';
+import RevisitModal from './RevisitModal'; // Import RevisitModal
 
 interface PlacedBlock {
   block: LegoBlock;
@@ -18,6 +21,8 @@ interface PlacedBlock {
 
 interface LegoBuilderProps {
   game: LegoGame;
+  initialLevel?: number;
+  viewOnly?: boolean;
   onComplete: () => void;
   onQuit: () => void;
 }
@@ -71,12 +76,14 @@ const ExitButton = ({ onConfirm }: { onConfirm: () => void }) => {
   );
 };
 
-const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
+const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoBuilderProps) => {
   const { feedback, triggerFeedback } = useSuccessFeedback();
+  const { playCorrect, playVictory, playPop, playMagic } = useSoundEffects();
   const [currentLevel, setCurrentLevel] = useState(1);
   const [placedBlocks, setPlacedBlocks] = useState<PlacedBlock[]>([]);
   const [availableBlocks, setAvailableBlocks] = useState<LegoBlock[]>([]);
-  const [draggingBlock, setDraggingBlock] = useState<LegoBlock | null>(null);
+  // removed long-press pickup state: we now use only tap-to-select controls
+  // pickedUpBlock is used for long-press (tap-and-hold) movement
   const [selectedBlock, setSelectedBlock] = useState<LegoBlock | null>(null);
   const [levelComplete, setLevelComplete] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -85,12 +92,49 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
   const [shakeBlockId, setShakeBlockId] = useState<string | null>(null);
   const [highlightPositions, setHighlightPositions] = useState<{ x: number; y: number }[]>([]);
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
-  
-  const gridRef = useRef<HTMLDivElement>(null);
-  const { playCorrect, playVictory, playPop, playMagic } = useSoundEffects();
+  // Controls hint overlay
+  const [showControlsHint, setShowControlsHint] = useState<boolean>(true);
+  const [showAllTray, setShowAllTray] = useState(false);
+
+  // Hint State
+  const [hintsRemaining, setHintsRemaining] = useState(3);
+  const [hintCooldown, setHintCooldown] = useState(false);
+
+  // Revisit Modal State
+  const [showRevisitModal, setShowRevisitModal] = useState(false);
+  const [revisitTargetLevel, setRevisitTargetLevel] = useState<number | null>(null);
+  const [viewOnlyMode, setViewOnlyMode] = useState(false);
+  const [navMode, setNavMode] = useState<'play' | 'view'>('play');
+
+  useEffect(() => {
+    try {
+      const dismissed = localStorage.getItem('lego_controls_hint_dismissed');
+      if (dismissed === '1') setShowControlsHint(false);
+    } catch (e) {
+      // ignore (SSR or blocked)
+    }
+  }, []);
+
+  const dismissControlsHint = (persist = false) => {
+    setShowControlsHint(false);
+    if (persist) {
+      try {
+        localStorage.setItem('lego_controls_hint_dismissed', '1');
+      } catch (e) { /* ignore */ }
+    }
+  };
+
+  const handleClearSelection = () => {
+    setSelectedBlock(null);
+    setHighlightPositions([]);
+  };
 
   const level = game.levels.find(l => l.level === currentLevel);
   const cellSize = Math.min(40, (window.innerWidth - 32) / game.gridWidth);
+
+  // We use tap-to-select controls only: tap a tray block to select, then tap a grid cell to place.
+
+  const gridRef = useRef<HTMLDivElement>(null);
 
   // --- Auto-Tester Hook ---
   useEffect(() => {
@@ -122,10 +166,23 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
 
   // Load saved progress on mount
   useEffect(() => {
+    // If explicit initial level is provided (e.g. from revisit), prioritize it
+    if (initialLevel) {
+        setCurrentLevel(initialLevel);
+        if (viewOnly) {
+            setViewOnlyMode(true);
+            setNavMode('view');
+            setIsFreeBuild(false);
+        }
+    }
+
     const saved = loadGameProgress(game.id);
     if (saved) {
-      setCurrentLevel(saved.currentLevel);
-      setIsFreeBuild(saved.freeBuildUnlocked);
+      if (!initialLevel) {
+          setCurrentLevel(saved.currentLevel);
+          setIsFreeBuild(saved.freeBuildUnlocked);
+      }
+
       // Restore placed blocks from all completed levels
       const allBlocks = game.levels.flatMap(l => l.blocks);
       const restored: PlacedBlock[] = saved.placedBlocks
@@ -169,12 +226,15 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
 
   // Check if level is complete
   const checkLevelComplete = useCallback(() => {
+    // If viewing past levels, "completion" logic is irrelevant or should not trigger auto-advance.
+    if (viewOnlyMode) return false;
+
     if (isFreeBuild || !level) return false;
-    
+
     return level.blocks.every(block => {
       const placed = placedBlocks.find(p => p.block.id === block.id);
       if (!placed) return false;
-      
+
       // Check if placed in a valid position
       return block.validPositions.some(
         pos => pos.x === placed.x && pos.y === placed.y
@@ -183,6 +243,9 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
   }, [level, placedBlocks, isFreeBuild]);
 
   useEffect(() => {
+    // Disable completion check in View Only mode
+    if (viewOnlyMode) return;
+
     if (checkLevelComplete() && !levelComplete && level) {
       setLevelComplete(true);
       playMagic(); // Magic sound on complete
@@ -202,6 +265,12 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
   };
 
   const handlePlaceBlock = (block: LegoBlock, gridX: number, gridY: number) => {
+    // Prevent placement in View Only Mode
+    if (viewOnlyMode) {
+      showFeedback('👀 Watching only!');
+      return false;
+    }
+
     // Check for overlap with existing blocks
     const existingBlockIndex = placedBlocks.findIndex(placed => {
       const overlapX = gridX < placed.x + placed.block.width && gridX + block.width > placed.x;
@@ -221,7 +290,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
         setAvailableBlocks(prev => [...prev.filter(b => b.id !== block.id), existing.block]);
 
         playCorrect();
-        if (navigator.vibrate) navigator.vibrate(20);
+        if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(20);
         return true;
       }
 
@@ -236,7 +305,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       setPlacedBlocks(prev => [...prev, { block: block, x: gridX, y: gridY }]);
       setAvailableBlocks(prev => prev.filter(b => b.id !== block.id));
       playCorrect();
-      if (navigator.vibrate) navigator.vibrate(20);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(20);
       return true;
     }
 
@@ -250,7 +319,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       setAvailableBlocks(prev => prev.filter(b => b.id !== block.id));
 
       playCorrect();
-      if (navigator.vibrate) navigator.vibrate(20);
+      if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(20);
 
       // Micro-reward: Bubble pop every 2nd brick placed
       if ((placedBlocks.length + 1) % 2 === 0) {
@@ -266,7 +335,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       // Wrong placement - gentle shake, no sound, spring back
       setShakeBlockId(block.id);
       setTimeout(() => setShakeBlockId(null), 500);
-      
+
       // Optional: Gentle hint text, but no negative sound
       if (validation.reason === 'missing_required') {
         // showFeedback('🧱 Build lower parts first!');
@@ -274,47 +343,6 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       }
       return false;
     }
-  };
-
-  const handleDragStart = (block: LegoBlock) => {
-    setDraggingBlock(block);
-    setSelectedBlock(block); // Also select it for consistency
-    // Show valid positions for this block
-    if (!isFreeBuild) {
-      setHighlightPositions(block.validPositions);
-    }
-  };
-
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-    if (!draggingBlock || !gridRef.current) {
-      setDraggingBlock(null);
-      setHighlightPositions([]);
-      return;
-    }
-
-    const gridRect = gridRef.current.getBoundingClientRect();
-    const dropX = info.point.x - gridRect.left;
-    const dropY = info.point.y - gridRect.top;
-
-    // Calculate grid position
-    const gridX = Math.floor(dropX / cellSize);
-    const gridY = Math.floor(dropY / cellSize);
-
-    // Check if within grid bounds
-    const inBounds = (
-      gridX >= 0 &&
-      gridX + draggingBlock.width <= game.gridWidth &&
-      gridY >= 0 &&
-      gridY + draggingBlock.height <= game.gridHeight
-    );
-
-    if (inBounds) {
-        handlePlaceBlock(draggingBlock, gridX, gridY);
-    }
-
-    setDraggingBlock(null);
-    setSelectedBlock(null); // Clear selection too
-    setHighlightPositions([]);
   };
 
   const handleBlockClick = (block: LegoBlock) => {
@@ -354,45 +382,117 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
     }
   };
 
-  const handleHelp = () => {
-    if (isFreeBuild || availableBlocks.length === 0) return;
+  // Background tap handler to clear selection
+  const handleBackgroundTap = (e: React.MouseEvent) => {
+      // If target is the background container (not a button or block), clear selection
+      if (e.target === e.currentTarget && selectedBlock) {
+          handleClearSelection();
+      }
+  };
 
-    // Find the next block that CAN be placed
-    const sortedBlocks = [...availableBlocks].sort((a, b) => (a.order || 999) - (b.order || 999));
+  // Compute a recommended "next move" for the hint overlay
+  const nextMove = useMemo(() => {
+    if (isFreeBuild || viewOnlyMode) return null;
+    if (!level) return null;
 
-    for (const block of sortedBlocks) {
-        const placedBlockData = placedBlocks.map(p => ({ id: p.block.id, x: p.x, y: p.y }));
-        // Using validPositions as hint source
-        for (const pos of block.validPositions) {
-             const validation = canPlaceBlock(block, pos.x, pos.y, placedBlockData);
-             if (validation.valid) {
-                 // Found a placeable block!
-                 // Auto place it
-                 handlePlaceBlock(block, pos.x, pos.y);
-                 showFeedback("💡 Here you go!");
-                 return;
-             }
-        }
+    const placedIds = placedBlocks.map(p => ({ id: p.block.id, x: p.x, y: p.y }));
+
+    // IMPORTANT: Determine next move from CURRENT LEVEL blocks (not availableBlocks),
+    // because availableBlocks can be empty due to filtering/ordering issues.
+    const unplaced = level.blocks
+      .filter(b => !placedBlocks.some(p => p.block.id === b.id))
+      .sort((a, b) => (a.order || 999) - (b.order || 999));
+
+    for (const b of unplaced) {
+      for (const pos of b.validPositions) {
+        const validation = canPlaceBlock(b, pos.x, pos.y, placedIds as any);
+        if (validation.valid) return { block: b, pos };
+      }
     }
 
+    return null;
+  }, [level, placedBlocks, isFreeBuild, viewOnlyMode]);
+
+  const highlightNextMove = () => {
+    if (!nextMove) return;
+    setSelectedBlock(nextMove.block);
+    setHighlightPositions([nextMove.pos]);
+    // gentle feedback
+    showFeedback('🔎 Highlighting next move');
+  };
+
+  const autoPlaceNextMove = () => {
+    if (!nextMove) return;
+    const placed = handlePlaceBlock(nextMove.block, nextMove.pos.x, nextMove.pos.y);
+    if (placed) {
+      showFeedback('💡 Placed for you');
+      setHintsRemaining(prev => Math.max(0, prev - 1));
+      setHintCooldown(true);
+      setTimeout(() => setHintCooldown(false), 5000);
+    } else {
+      showFeedback('⚠️ Could not place');
+    }
+  };
+
+  const handleHint = (mode: HintMode) => {
+      if (viewOnlyMode) {
+        showFeedback('👀 View mode');
+        return;
+      }
+      if (hintsRemaining <= 0 || hintCooldown) return;
+
+      if (mode === 'highlight') {
+          if (nextMove) {
+              highlightNextMove();
+              setHintsRemaining(prev => Math.max(0, prev - 1));
+          } else {
+              showFeedback("🤷‍♂️ No move right now");
+          }
+      } else if (mode === 'autoPlace') {
+          if (!nextMove) {
+            showFeedback("🤷‍♂️ No move right now");
+            return;
+          }
+          autoPlaceNextMove();
+      } else if (mode === 'nudge') {
+           if (nextMove) {
+               showFeedback(`Try placing ${nextMove.block.emoji}!`);
+               setHintsRemaining(prev => Math.max(0, prev - 1));
+           } else {
+               showFeedback("🤷‍♂️ No move right now");
+           }
+      }
+  };
+
+  /* Deprecated: Old Help Button Logic replaced by HintButton
+  const handleHelp = () => {
+    if (isFreeBuild || availableBlocks.length === 0) return;
+    // ... logic ...
     showFeedback("🔒 No moves yet!");
   }
+  */
 
   const handleRemoveBlock = (blockId: string) => {
+    // Prevent removal in View Only Mode
+    if (viewOnlyMode) {
+      showFeedback('👀 Watching only!');
+      return;
+    }
+
     // Only allow removing blocks from current level or free build
     const block = placedBlocks.find(p => p.block.id === blockId);
     if (!block) return;
-    
+
     if (!isFreeBuild && block.block.level !== currentLevel) {
       showFeedback('🔒 Can\'t remove!');
       return;
     }
 
     // Check if any other block depends on this one
-    const dependentBlocks = placedBlocks.filter(p => 
+    const dependentBlocks = placedBlocks.filter(p =>
       p.block.requiredBlocks?.includes(blockId)
     );
-    
+
     if (dependentBlocks.length > 0 && !isFreeBuild) {
       showFeedback('⚠️ Remove top blocks first!');
       return;
@@ -411,9 +511,60 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       setIsFreeBuild(true);
       setLevelComplete(false);
     }
+    // Reset view mode if we somehow ended up here
+    setViewOnlyMode(false);
+    // Reset hints for new level
+    setHintsRemaining(3);
+    setHintCooldown(false);
+  };
+
+  const handleLevelSelect = (targetLevel: number) => {
+      // If target is less than current or we are in free-build, open modal
+      // Logic: Allow revisiting any COMPLETED level (level < maxUnlockedLevel)
+      // Since we don't have strictly "maxUnlocked" distinct from "currentLevel" in this simple component,
+      // we assume user can click any previous level dot.
+
+      // If clicking the current active level, do nothing or just focus.
+      if (targetLevel === currentLevel && !isFreeBuild && !viewOnlyMode) return;
+
+      setRevisitTargetLevel(targetLevel);
+      setShowRevisitModal(true);
+  };
+
+  const confirmRevisit = (mode: 'view' | 'edit') => {
+      if (!revisitTargetLevel) return;
+
+      setShowRevisitModal(false);
+      setCurrentLevel(revisitTargetLevel);
+      setIsFreeBuild(false);
+      setLevelComplete(false);
+
+      if (mode === 'view') {
+          setViewOnlyMode(true);
+          setNavMode('view');
+          showFeedback(`👀 Viewing Level ${revisitTargetLevel}`);
+      } else {
+          setViewOnlyMode(false);
+          setNavMode('play');
+          showFeedback(`✏️ Editing Level ${revisitTargetLevel}`);
+      }
+  };
+
+  const exitViewMode = () => {
+    setViewOnlyMode(false);
+    setNavMode('play');
+    // Return to most recently unlocked level (saved.currentLevel), not forcing edits.
+    const saved = loadGameProgress(game.id);
+    if (saved) {
+      setCurrentLevel(saved.currentLevel);
+      setIsFreeBuild(saved.freeBuildUnlocked);
+    }
+    showFeedback('Back to build');
   };
 
   const handleReset = () => {
+    if (viewOnlyMode) return;
+
     if (isFreeBuild) {
       setPlacedBlocks([]);
       const allBlocks = game.levels.flatMap(l => l.blocks);
@@ -430,18 +581,43 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
 
   const isUnderwater = game.theme === 'underwater';
 
+  const debugMode = useMemo(() => new URLSearchParams(window.location.search).get('debug') === 'true', []);
+
+  // Responsive cap: track window width so the tray updates on resize
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
+
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isWide = windowWidth >= 768;
+  const initialTrayCap = isWide ? 12 : 8;
+
+  const availableSorted = useMemo(() => {
+    return [...availableBlocks].sort((a, b) => (a.order || 999) - (b.order || 999));
+  }, [availableBlocks]);
+
+  const displayedBlocks = useMemo(() => {
+    if (showAllTray) return availableSorted;
+    return availableSorted.slice(0, initialTrayCap);
+  }, [availableSorted, showAllTray, initialTrayCap]);
+
   return (
     <div className={`fixed inset-0 min-h-[100dvh] flex flex-col overflow-hidden touch-none select-none ${
       isUnderwater 
         ? 'bg-gradient-to-b from-cyan-400 via-teal-500 to-blue-800' 
         : 'bg-gradient-to-br from-blue-200 via-purple-100 to-pink-200'
-    }`}>
+    }`}
+    onClick={handleBackgroundTap}
+    >
       <SuccessAnimation feedback={feedback} />
       {/* Underwater effects */}
       {isUnderwater && <UnderwaterBubbles />}
-      
+
       {showCelebration && <Confetti />}
-      
+
       {/* Feedback Toast replaced by Overlay for specific states, or kept for minor hints?
           Actually, let's see. If the prompt implies "Success Feedback", I should focus on "Level Complete" or "Major Success".
       */}
@@ -458,7 +634,7 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
           </motion.div>
         )}
       </AnimatePresence>
-      
+
       {/* Header */}
       <div className="flex items-center justify-between p-2 sm:p-3 bg-white/90 backdrop-blur-sm shadow-sm safe-area-top z-50">
         <ExitButton onConfirm={onQuit} />
@@ -469,20 +645,17 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
             {isFreeBuild ? '✨ Free Build!' : level?.nameEs}
           </p>
         </div>
-        
-        <div className="flex gap-1">
-          {/* Help Button */}
-          {!isFreeBuild && (
-              <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleHelp}
-                  className="min-h-[48px] min-w-[48px] text-yellow-500 hover:text-yellow-600 hover:bg-yellow-100"
-              >
-                  <LifeBuoy className="h-5 w-5" />
-              </Button>
-          )}
 
+        <div className="flex gap-1">
+          {viewOnlyMode && (
+            <Button
+              variant="outline"
+              onClick={exitViewMode}
+              className="min-h-[48px] px-3"
+            >
+              Exit View
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -506,21 +679,23 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       {!isFreeBuild && (
         <div className="flex justify-center items-center gap-1 sm:gap-2 py-2 px-4 bg-white/60">
           {game.levels.map((l, i) => (
-            <motion.div
+            <motion.button
               key={l.level}
+              onClick={() => handleLevelSelect(l.level)}
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: i * 0.05 }}
               className={`
                 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm font-bold
                 transition-all duration-300
-                ${l.level < currentLevel ? 'bg-green-500 text-white shadow-md' : ''}
+                ${l.level < currentLevel ? 'bg-green-500 text-white shadow-md hover:bg-green-600' : ''}
                 ${l.level === currentLevel ? 'bg-purple-500 text-white ring-2 ring-purple-300 shadow-lg scale-110' : ''}
-                ${l.level > currentLevel ? 'bg-gray-200 text-gray-400' : ''}
+                ${l.level > currentLevel ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : ''}
               `}
+              disabled={l.level > currentLevel}
             >
               {l.level < currentLevel ? <Check className="h-3 w-3 sm:h-4 sm:w-4" /> : l.level}
-            </motion.div>
+            </motion.button>
           ))}
           <motion.div
             initial={{ scale: 0 }}
@@ -536,6 +711,15 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
         </div>
       )}
 
+      {/* Revisit Modal */}
+      <RevisitModal
+        isOpen={showRevisitModal}
+        levelNumber={revisitTargetLevel || 0}
+        onClose={() => setShowRevisitModal(false)}
+        onView={() => confirmRevisit('view')}
+        onEdit={() => confirmRevisit('edit')}
+      />
+
       {/* Level Hint */}
       {!isFreeBuild && level && (
         <motion.div
@@ -543,16 +727,49 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
           animate={{ opacity: 1 }}
           className="text-center py-1 text-sm text-purple-600 font-medium"
         >
-          {level.hint}
+          <div className="flex items-center justify-center gap-3">
+            <div>{level.hint}</div>
+            {nextMove && (
+              <div className="ml-2 flex items-center gap-2 bg-white/90 px-3 py-1 rounded-full border border-purple-100 shadow-sm">
+                <div className="text-lg">{nextMove.block.emoji}</div>
+                <div className="text-xs text-foreground/80">Next: {nextMove.block.nameEs || nextMove.block.id}</div>
+                <div className="text-xs text-muted-foreground">({nextMove.pos.x + 1},{nextMove.pos.y + 1})</div>
+                <button onClick={highlightNextMove} className="ml-2 text-xs text-blue-600 underline">Highlight</button>
+                <button onClick={autoPlaceNextMove} className="ml-1 text-xs bg-blue-500 text-white px-2 py-0.5 rounded">Auto</button>
+              </div>
+            )}
+          </div>
         </motion.div>
       )}
 
       {/* Building Grid */}
-      <div className="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+      <div className="flex-1 flex items-center justify-center p-2 sm:p-4 overflow-hidden relative">
+
+        {/* Contextual Selection Bar (Mobile Friendly) */}
+        <AnimatePresence>
+            {selectedBlock && (
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    className="absolute top-4 left-1/2 -translate-x-1/2 z-40 bg-white/90 backdrop-blur px-4 py-2 rounded-full shadow-lg border-2 border-purple-200 flex items-center gap-3"
+                >
+                    <span className="text-sm font-bold text-purple-900">{selectedBlock.nameEs || 'Bloque'}</span>
+                    <div className="h-4 w-px bg-purple-200" />
+                    <button
+                        onClick={handleClearSelection}
+                        className="flex items-center gap-1 text-xs font-medium text-red-500 hover:bg-red-50 px-2 py-1 rounded"
+                    >
+                        <X className="h-4 w-4" /> Cancelar
+                    </button>
+                </motion.div>
+            )}
+        </AnimatePresence>
+
         <div
           ref={gridRef}
           data-testid="lego-grid"
-          className="relative bg-white/95 rounded-2xl shadow-xl border-4 border-purple-300"
+          className="relative bg-white/95 rounded-2xl shadow-xl border-4 border-purple-300 transition-all duration-300"
           style={{
             width: game.gridWidth * cellSize,
             height: game.gridHeight * cellSize,
@@ -585,17 +802,17 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
               style={{
                 left: pos.x * cellSize + 2,
                 top: pos.y * cellSize + 2,
-                width: (draggingBlock?.width || 1) * cellSize - 4,
-                height: (draggingBlock?.height || 1) * cellSize - 4,
+                width: (selectedBlock?.width || 1) * cellSize - 4,
+                height: (selectedBlock?.height || 1) * cellSize - 4,
               }}
             />
           ))}
 
           {/* Target hints (ghost blocks) - only show if level.showHighlights */}
           {!isFreeBuild && level?.showHighlights && level.blocks.map((block) => {
-            const isPlaced = placedBlocks.some(p => p.block.id === block.id);
-            if (isPlaced) return null;
-            
+             const isPlaced = placedBlocks.some(p => p.block.id === block.id);
+             if (isPlaced) return null;
+
             // Show first valid position as hint
             const hintPos = block.validPositions[0];
             if (!hintPos) return null;
@@ -607,9 +824,8 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
 
             const isNext = unplacedBlocks[0]?.id === block.id;
 
-            // Only show hints for the very next block to reduce noise, unless dragging
-            if (!isNext && !draggingBlock) return null;
-            if (draggingBlock && draggingBlock.id !== block.id) return null;
+            // Only show hint for the very next block to reduce noise
+            if (!isNext) return null;
 
             return (
               <motion.div
@@ -689,7 +905,19 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
       </AnimatePresence>
 
       {/* Available Blocks Tray */}
+      {!viewOnlyMode && (
       <div className="bg-white/95 backdrop-blur-sm border-t-2 border-purple-200 p-3 pb-[var(--safe-area-inset-bottom)] z-50">
+
+        {/* New Hint Button Positioned relative to Tray */}
+        {!isFreeBuild && !viewOnlyMode && (
+            <HintButton
+                onHint={handleHint}
+                hintsRemaining={hintsRemaining}
+                totalHints={3}
+                cooldownActive={hintCooldown}
+            />
+        )}
+
         <div className="flex items-center gap-2 mb-2">
           <span className="text-xs sm:text-sm font-medium text-muted-foreground">
             {isFreeBuild ? '✨ Todos:' : `📦 Nivel ${currentLevel}:`}
@@ -698,60 +926,120 @@ const LegoBuilder = ({ game, onComplete, onQuit }: LegoBuilderProps) => {
             {availableBlocks.length} bloques
           </span>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 min-h-[80px] items-center px-4">
+        <div className="flex gap-3 overflow-x-auto md:overflow-visible flex-nowrap md:flex-wrap pb-2 min-h-[80px] items-center px-4">
           {availableBlocks.length === 0 ? (
-            <div className="flex items-center justify-center w-full text-muted-foreground text-sm">
-              {levelComplete ? '✅ ¡Todos colocados!' : '👆 ¡Toca un bloque del tablero para quitarlo!'}
+             <div className="flex items-center justify-center w-full text-muted-foreground text-sm">
+               {levelComplete ? '✅ ¡Todos colocados!' : (nextMove ? '👆 Tap a block, then tap the board.' : '🔒 Place earlier pieces first')}
+             </div>
+           ) : (
+             // Display either a capped set or all depending on toggle
+             displayedBlocks.map((block) => {
+                  // Sequential Scaffolding Validation
+                  const placedIds = placedBlocks.map(p => p.block.id);
+                  const isLocked = !isFreeBuild && block.requiredBlocks?.some(req => !placedIds.includes(req));
+
+                  return (
+                   <motion.div
+                     key={block.id}
+                     layoutId={block.id}
+                     onClick={(e) => {
+                         e.stopPropagation(); // Prevent background clear logic
+                         !isLocked && handleBlockClick(block);
+                     }}
+                      initial={{ scale: 0.7 }} // "Auto-Scale": Items sit small
+                      animate={
+                         shakeBlockId === block.id
+                         ? { x: [0, -10, 10, -10, 10, 0], transition: { duration: 0.4 } }
+                         : { scale: 0.7, opacity: isLocked ? 0.3 : 1 }
+                      }
+                      className={`
+                       flex-shrink-0 rounded-xl ${block.color} 
+                       flex items-center justify-center shadow-lg cursor-pointer
+                       touch-none select-none
+                       border-2 ${selectedBlock?.id === block.id ? 'border-purple-500 ring-2 ring-purple-300 scale-110 z-10' : 'border-white/50'}
+                       ${isLocked ? 'pointer-events-none grayscale' : ''}
+                      `}
+                      style={{
+                        width: Math.max(block.width * 36, 60),
+                        height: Math.max(block.height * 36, 60),
+                        minWidth: 60,
+                        minHeight: 60,
+                      }}
+                      data-testid={`tray-block-${block.id}`}
+                    >
+                      <span className="text-2xl sm:text-3xl drop-shadow pointer-events-none">{block.emoji}</span>
+                    </motion.div>
+                   );
+                 })
+           )}
+         </div>
+
+         {/* Show more / Show less toggle when necessary */}
+         {availableSorted.length > initialTrayCap && (
+           <div className="flex items-center">
+             <button
+               onClick={() => setShowAllTray(prev => !prev)}
+               className="ml-2 px-3 py-1 bg-white/90 border rounded-full text-xs shadow-sm hover:bg-white"
+             >
+               {showAllTray ? 'Show less' : `Show ${Math.min(availableSorted.length - initialTrayCap, 99)} more`}
+             </button>
+           </div>
+         )}
+       </div>
+      )}
+
+      {/* Controls Hint Overlay */}
+      {showControlsHint && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed inset-0 flex items-center justify-center z-60 p-4"
+          >
+            <div className="bg-white/90 backdrop-blur-md rounded-2xl shadow-xl border-2 border-purple-300 w-full max-w-md">
+              <div className="p-4">
+                <h2 className="text-lg font-bold text-center text-purple-600 mb-2">
+                  Nuevos Controles
+                </h2>
+               <p className="text-sm text-center text-muted-foreground mb-4">
+                 Nuevo control: Toca un bloque en la bandeja para seleccionarlo; luego toca el tablero para colocarlo. Para quitar un bloque colocado, toca el bloque en el tablero.
+               </p>
+                <div className="grid grid-cols-2 gap-4 mb-4">
+                  <div className="flex flex-col items-center">
+                    <span className="text-4xl">👆</span>
+                    <span className="text-xs text-center text-muted-foreground">
+                      Seleccionar
+                    </span>
+                  </div>
+                  <div className="flex flex-col items-center">
+                    <span className="text-4xl">📍</span>
+                    <span className="text-xs text-center text-muted-foreground">
+                      Colocar
+                    </span>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => dismissControlsHint(true)}
+                  className="w-full"
+                >
+                  No mostrar de nuevo
+                </Button>
+              </div>
             </div>
-          ) : (
-            availableBlocks
-              .sort((a, b) => (a.order || 999) - (b.order || 999))
-              .slice(0, 5) // "Decision Capping" - Max 5 items
-              .map((block) => {
-                // Sequential Scaffolding Validation
-                const placedIds = placedBlocks.map(p => p.block.id);
-                const isLocked = !isFreeBuild && block.requiredBlocks?.some(req => !placedIds.includes(req));
+          </motion.div>
+        )}
 
-                return (
-                  <motion.div
-                    key={block.id}
-                    layoutId={block.id}
-                    drag={!isLocked}
-                    dragSnapToOrigin
-                    onDragStart={() => handleDragStart(block)}
-                    onDragEnd={handleDragEnd}
-                    onClick={() => !isLocked && handleBlockClick(block)}
-                    whileDrag={{ scale: 1.0, zIndex: 100 }}
-                    initial={{ scale: 0.7 }} // "Auto-Scale": Items sit small
-                    animate={
-                        shakeBlockId === block.id
-                        ? { x: [0, -10, 10, -10, 10, 0], transition: { duration: 0.4 } }
-                        : { scale: 0.7, opacity: isLocked ? 0.3 : 1 }
-                    }
-                    className={`
-                      flex-shrink-0 rounded-xl ${block.color} 
-                      flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing
-                      touch-none select-none
-                      border-2 ${selectedBlock?.id === block.id ? 'border-purple-500 ring-2 ring-purple-300 scale-110 z-10' : 'border-white/50'}
-                      ${isLocked ? 'pointer-events-none grayscale' : ''}
-                    `}
-                    style={{
-                      width: Math.max(block.width * 36, 60),
-                      height: Math.max(block.height * 36, 60),
-                      minWidth: 60,
-                      minHeight: 60,
-                    }}
-                    data-testid={`tray-block-${block.id}`}
-                  >
-                    <span className="text-2xl sm:text-3xl drop-shadow pointer-events-none">{block.emoji}</span>
-                  </motion.div>
-                );
-              })
-          )}
-        </div>
+        {/* Debug Info Badge */}
+        {debugMode && (
+          <div className="fixed top-24 right-4 z-60 bg-white/90 text-xs text-foreground px-2 py-1 rounded border shadow">
+            <div>DEBUG</div>
+            <div>Level: {currentLevel}/{game.levels.length}</div>
+            <div>Available: {availableBlocks.length}</div>
+            <div>Placed: {placedBlocks.length}</div>
+          </div>
+        )}
       </div>
-    </div>
-  );
-};
+    );
+  };
 
-export default LegoBuilder;
+ export default LegoBuilder;

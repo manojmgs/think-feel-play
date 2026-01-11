@@ -20,10 +20,14 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// Connect to emulator in development
-if (import.meta.env.DEV) {
+// Connect to emulator in development only if explicitly enabled via VITE_FIREBASE_USE_EMULATOR
+// Default is now 'false' so local dev uses the real Firebase project unless you opt in.
+const useEmulator = (import.meta.env.VITE_FIREBASE_USE_EMULATOR ?? 'false') === 'true';
+if (import.meta.env.DEV && useEmulator) {
   // http://localhost:9099
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8081);
   console.log("🔥 Connected to Firebase Auth & Firestore Emulator");
+} else if (import.meta.env.DEV && !useEmulator) {
+  console.log("⚠️ DEV mode and not using emulator — connecting to production Firebase for local testing");
 }

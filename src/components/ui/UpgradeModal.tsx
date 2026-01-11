@@ -1,8 +1,6 @@
 // filepath: src/components/ui/UpgradeModal.tsx
 import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card } from '@/components/ui/card';
 import { PaymentService, PaymentOption, PaymentMethod } from '@/services/PaymentService';
 import { useAuth } from '@/contexts/AuthContext';
@@ -20,7 +18,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
   const [paymentMethods, setPaymentMethods] = useState<PaymentOption[]>([]);
   const [loading, setLoading] = useState(false);
   const [showStripeModal, setShowStripeModal] = useState(false);
-  const [manualDetails, setManualDetails] = useState<{title: string, lines: string[], method: string} | null>(null);
+  const [manualDetails, setManualDetails] = useState<{title: string, lines: string[], method: PaymentMethod | 'manual'} | null>(null);
 
   const { upgradeToPremium } = useAuth();
   const { toast } = useToast();
@@ -38,23 +36,29 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
         return;
     }
 
-    // Handle Manual Bank Transfer (India, EU, Wise)
-    if (method === 'bank_transfer' || method === 'iban' || method === 'wise') {
-        let details;
+    // Handle Manual Bank Transfer (India, EU, Wise) and Bizum
+    if (method === 'bank_transfer' || method === 'iban' || method === 'wise' || method === 'bizum') {
+        let details: any;
         if (method === 'iban') details = PaymentService.MANUAL_DETAILS.iban;
         else if (method === 'wise') details = PaymentService.MANUAL_DETAILS.wise;
+        else if (method === 'bizum') details = PaymentService.MANUAL_DETAILS.bizum;
         else details = PaymentService.MANUAL_DETAILS.india;
 
-        const lines = [
-            `Bank: ${details.bank}`,
-            `Account: ${details.account}`,
-            method === 'bank_transfer' ? `IFSC: ${(details as any).ifsc}` : null,
-            method === 'wise' ? `SWIFT/BIC: ${(details as any).swift}` : null,
-            `Holder: ${details.holder}`
-        ].filter(Boolean) as string[];
+        // For bizum, show mobile number; for others show bank details
+        const lines = [] as string[];
+        if (method === 'bizum') {
+            lines.push(`Mobile: ${details.mobile}`);
+            lines.push(`Holder: ${details.holder}`);
+        } else {
+            lines.push(`Bank: ${details.bank}`);
+            lines.push(`Account: ${details.account}`);
+            if ((details as any).ifsc) lines.push(`IFSC: ${(details as any).ifsc}`);
+            if ((details as any).swift) lines.push(`SWIFT/BIC: ${(details as any).swift}`);
+            lines.push(`Holder: ${details.holder}`);
+        }
 
         setManualDetails({
-            title: method === 'iban' ? 'Bank Transfer (IBAN)' : (method === 'wise' ? 'Wise Transfer' : 'Bank Transfer (India)'),
+            title: method === 'iban' ? 'Bank Transfer (IBAN)' : (method === 'wise' ? 'Wise Transfer' : (method === 'bizum' ? 'Bizum' : 'Bank Transfer (India)')),
             lines,
             method
         });
@@ -94,14 +98,15 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
   };
 
   const onManualSuccess = async () => {
-      await upgradeToPremium({ method: (manualDetails?.method || 'manual') as any, amount: 9.99, currency: 'USD' });
-      toast({
-          title: "Transfer Reported",
-          description: "We will verify your payment shortly. Access unlocked!",
-      });
-      setManualDetails(null);
-      onClose();
-  };
+      const methodToReport = (manualDetails?.method || 'manual') as PaymentMethod | 'manual';
+      await upgradeToPremium({ method: methodToReport, amount: 9.99, currency: 'USD' });
+       toast({
+           title: "Transfer Reported",
+           description: "We will verify your payment shortly. Access unlocked!",
+       });
+       setManualDetails(null);
+       onClose();
+   };
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -128,7 +133,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({ isOpen, onClose }) =
             </div>
         ) : manualDetails ? (
             <ManualPaymentForm
-                method={manualDetails.method as any}
+                method={manualDetails.method as PaymentMethod}
                 details={{ title: manualDetails.title, lines: manualDetails.lines }}
                 role="premium_player"
                 amount={9.99}

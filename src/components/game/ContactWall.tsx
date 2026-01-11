@@ -29,10 +29,11 @@ const ContactWall = () => {
         title: "Success",
         description: "Contact info saved!",
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : "Invalid format";
       toast({
         title: "Error",
-        description: error.message || "Invalid format",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {
@@ -49,72 +50,68 @@ const ContactWall = () => {
         <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-secondary/10 rounded-full blur-3xl" />
 
         <div className="relative text-center space-y-6">
-          <div className="mx-auto w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center text-4xl animate-bounce-slow">
-            👋
-          </div>
 
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold font-comic tracking-tight">
-              {t('almostThere') || "Almost There!"}
+            <h2 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              {t('welcome')}
             </h2>
             <p className="text-muted-foreground">
-              {t('enterContact') || "Please enter your Email or WhatsApp number to save your progress and unlock the game."}
+              {t('missionStatement')}
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2 text-left">
-               <label className="text-sm font-medium ml-1">
-                 Email or WhatsApp
-               </label>
-               <input
-                autoFocus
-                type="text"
-                value={inputStr}
-                onChange={(e) => setInputStr(e.target.value)}
-                placeholder="name@example.com or mobile"
-                className="w-full px-4 py-3 rounded-xl border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
-               />
-               <p className="text-xs text-muted-foreground ml-1">
-                 We'll use this to save your progress!
-               </p>
-            </div>
-
-            <div className="space-y-2 text-left">
-               <label className="text-sm font-medium ml-1">
-                 Your Name (optional)
-               </label>
-               <input
+          <form onSubmit={handleSubmit} className="space-y-4 text-left">
+            <div className="space-y-2">
+              <label className="text-sm font-medium ml-1">Parent's Name (Optional)</label>
+              <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="How should we call you?"
-                className="w-full px-4 py-3 rounded-xl border-2 border-border focus:border-primary focus:ring-4 focus:ring-primary/10 outline-none transition-all"
-               />
+                placeholder="Parent Name"
+                className="w-full px-4 py-3 rounded-xl border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              />
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full py-6 text-lg rounded-xl font-bold bg-gradient-fun hover:opacity-90 shadow-kid transition-all"
+            <div className="space-y-2">
+              <label className="text-sm font-medium ml-1">Email or WhatsApp</label>
+              <input
+                type="text"
+                value={inputStr}
+                onChange={(e) => setInputStr(e.target.value)}
+                placeholder="parent@email.com or +1234567890"
+                className="w-full px-4 py-3 rounded-xl border border-input bg-background ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              />
+            </div>
+
+            <Button
+              type="submit"
+              className="w-full py-6 text-lg font-bold bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-0.5"
               disabled={isLoading}
             >
               {isLoading ? (
-                <span className="animate-pulse">Saving...</span>
+                <div className="flex items-center gap-2">
+                  <span className="animate-spin">⏳</span> Connecting...
+                </div>
               ) : (
-                <>
-                  Start Playing <span className="ml-2">🚀</span>
-                </>
+                <>🚀 Start Playing</>
               )}
             </Button>
           </form>
-          
-          <div className="text-xs text-muted-foreground pt-4 border-t">
-            Safe & Secure • No Spam Guarantee
+
+          <div className="pt-2 text-xs text-center text-muted-foreground space-y-1">
+             <p className="font-semibold mb-2">Contact Support / Help</p>
+             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+               <a href="tel:+34612132627" className="hover:text-primary transition-colors">📞 +34 612 132 627</a>
+               <a href="https://wa.me/48515776911" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">💬 +48 515 776 911</a>
+               <a href="mailto:pequementep@gmail.com" className="hover:text-primary transition-colors">📧 pequementep@gmail.com</a>
+             </div>
           </div>
+
         </div>
       </div>
     </div>
   );
 };
+
 
 export default ContactWall;

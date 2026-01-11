@@ -1,5 +1,5 @@
 export const game = {
-  thinkAndFeel: 'فكر واشعر',
+  thinkAndFeel: 'PEqUEMENTE',
   spanishSudoku: 'سودوكو الألوان',
   legoBuilder: 'بناء اللبنات',
   selectMode: 'اختر اللعبة',
@@ -129,6 +129,9 @@ export const game = {
   learningHistory: 'سجل التعلم',
   practiceAreas: 'مجالات الممارسة',
   keepPracticing: 'استمر في التدريب!',
+
+  // Main description shown on welcome screen
+  description: 'لعبة ممتعة للعقول الصغيرة! أجب عن أسئلة حول المشاعر والتفكير للفوز بالنقاط!',
 
   tapToHear: 'اضغط للاستماع',
   readQuestion: 'اقرأ السؤال',

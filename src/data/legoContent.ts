@@ -49,24 +49,37 @@ export interface LegoBlock {
   requiredBlocks?: string[]; // Block IDs that must be placed before this one
   order?: number; // Optional order within level (lower = place first)
   nameEs?: string; // Spanish name for the block
+  nameDe?: string; // German name
+  nameAr?: string; // Arabic name
   description?: string; // Description for tooltips
+  descriptionEs?: string;
+  descriptionDe?: string;
+  descriptionAr?: string;
 }
 
 export interface LegoLevel {
   level: number;
   name: string;
   nameEs: string; // Spanish name
+  nameDe?: string;
+  nameAr?: string;
   description: string;
   descriptionEs: string; // Spanish description
+  descriptionDe?: string;
+  descriptionAr?: string;
   emoji: string;
   hint: string; // Visual hint for the child
   hintEs?: string; // Spanish hint
+  hintDe?: string;
+  hintAr?: string;
   blocks: LegoBlock[];
   autoSnapEnabled: boolean; // Whether blocks snap automatically on level
   showHighlights: boolean; // Whether to show target positions
   specialEffect?: 'bubbles' | 'flounder-swim' | 'doors-open' | 'key-appear' | 'palace-unlock'; // Special completion effect
   completionMessage?: string; // Message shown on level complete
   completionMessageEs?: string; // Spanish completion message
+  completionMessageDe?: string;
+  completionMessageAr?: string;
 }
 
 export interface LegoGame {
@@ -107,16 +120,26 @@ export const legoGames: LegoGame[] = [
     levels: [
       {
         level: 1,
-        name: 'Cimientos del Mar',
-        nameEs: 'Cimientos del Mar',
-        description: 'Coloca la base del palacio en la arena.',
-        descriptionEs: 'Coloca la base del palacio en la arena.',
-        emoji: '🏖️',
-        hint: 'Place the base at the bottom!',
-        hintEs: '¡Coloca la base en la parte inferior!',
+        name: 'Base y Gruta',
+        nameEs: 'Base y Gruta',
+        nameDe: 'Basis & Grotte',
+        nameAr: 'القاعدة والكهف',
+        description: 'Build the shell foundation and grotto',
+        descriptionEs: 'Construye la base de conchas y la gruta',
+        descriptionDe: 'Baue die Muschel-Basis und die Grotte',
+        descriptionAr: 'بناء قاعدة الأصداف والكهف',
+        emoji: '🐚',
+        hint: 'Tap a block, then tap the grid to place it!',
+        hintEs: '¡Toca un bloque y luego toca el tablero para colocarlo!',
+        hintDe: 'Tippe auf einen Block und dann auf das Feld, um ihn zu platzieren!',
+        hintAr: 'اضغط على قطعة ثم اضغط على الشبكة لوضعها!',
         autoSnapEnabled: true,
         showHighlights: true,
-        completionMessage: 'Great start! The foundation is ready.',
+        specialEffect: 'bubbles',
+        completionMessage: '🫧 Bubbles rise! The base is ready!',
+        completionMessageEs: '🫧 ¡Las burbujas suben! ¡La base está lista!',
+        completionMessageDe: '🫧 Blasen steigen auf! Die Basis ist bereit!',
+        completionMessageAr: '🫧 ترتفع الفقاعات! القاعدة جاهزة!',
         blocks: [
           {
             id: 'base-1',
@@ -127,78 +150,70 @@ export const legoGames: LegoGame[] = [
             color: 'bg-pink-200',
             level: 1,
             validPositions: [{ x: 2, y: 7 }],
-          }
-        ]
-      },
-      // ═══════════════════════════════════════
-      // Level 1: Base y Gruta (Shell Foundation)
-      // ═══════════════════════════════════════
-      {
-        level: 1,
-        name: 'Base y Gruta',
-        nameEs: 'Base y Gruta',
-        description: 'Build the shell foundation and grotto',
-        descriptionEs: 'Construye la base de conchas y la gruta',
-        emoji: '🐚',
-        hint: '🧜‍♀️ Drag the glowing shell to the glowing box!',
-        hintEs: '🧜‍♀️ ¡Arrastra la concha brillante a la caja brillante!',
-        autoSnapEnabled: true,
-        showHighlights: true,
-        specialEffect: 'bubbles',
-        completionMessage: '🫧 Bubbles rise! The base is ready!',
-        completionMessageEs: '🫧 ¡Las burbujas suben! ¡La base está lista!',
-        blocks: [
-          { 
-            id: 'shell-base-left', 
-            type: 'shell-base', 
-            emoji: '🐚', 
-            width: 2, 
-            height: 1, 
-            color: 'bg-gradient-to-br from-cyan-300 to-teal-400', 
-            level: 1,
-            validPositions: [{ x: 1, y: 9 }],
-            order: 1,
-            nameEs: 'Concha Izquierda'
+            order: 0,
+            nameEs: 'Base del Palacio',
           },
-          { 
-            id: 'grotto', 
-            type: 'grotto', 
-            emoji: '🪨', 
-            width: 2, 
-            height: 2, 
-            color: 'bg-gradient-to-br from-slate-400 to-gray-500', 
-            level: 1,
-            validPositions: [{ x: 3, y: 8 }],
-            order: 2,
-            nameEs: 'Gruta Mágica',
-            description: 'A secret cave with treasures!'
-          },
-          { 
-            id: 'shell-base-right', 
-            type: 'shell-base', 
-            emoji: '🦪', 
-            width: 2, 
-            height: 1, 
-            color: 'bg-gradient-to-br from-teal-300 to-cyan-400', 
-            level: 1,
-            validPositions: [{ x: 5, y: 9 }],
-            order: 3,
-            nameEs: 'Concha Derecha'
-          },
-          { 
-            id: 'shell-base-center', 
-            type: 'shell-base', 
-            emoji: '💎', 
-            width: 2, 
-            height: 1, 
-            color: 'bg-gradient-to-br from-pink-200 to-purple-300', 
-            level: 1,
-            validPositions: [{ x: 3, y: 9 }],
-            order: 4,
-            nameEs: 'Base de Cristal'
-          },
-        ],
-      },
+           {
+             id: 'shell-base-left',
+             type: 'shell-base',
+             emoji: '🐚',
+             width: 2,
+             height: 1,
+             color: 'bg-gradient-to-br from-cyan-300 to-teal-400',
+             level: 1,
+             validPositions: [{ x: 1, y: 9 }],
+             order: 1,
+             nameEs: 'Concha Izquierda',
+             nameDe: 'Linke Muschel',
+             nameAr: 'الصدفة اليسرى'
+           },
+           {
+             id: 'grotto',
+             type: 'grotto',
+             emoji: '🪨',
+             width: 2,
+             height: 2,
+             color: 'bg-gradient-to-br from-slate-400 to-gray-500',
+             level: 1,
+             validPositions: [{ x: 3, y: 8 }],
+             order: 2,
+             nameEs: 'Gruta Mágica',
+             nameDe: 'Magische Grotte',
+             nameAr: 'الكهف السحري',
+             description: 'A secret cave with treasures!'
+             ,descriptionDe: 'Eine geheime Höhle mit Schätzen!'
+             ,descriptionAr: 'كهف سري به كنوز!'
+           },
+           {
+             id: 'shell-base-right',
+             type: 'shell-base',
+             emoji: '🦪',
+             width: 2,
+             height: 1,
+             color: 'bg-gradient-to-br from-teal-300 to-cyan-400',
+             level: 1,
+             validPositions: [{ x: 5, y: 9 }],
+             order: 3,
+             nameEs: 'Concha Derecha',
+             nameDe: 'Rechte Muschel',
+             nameAr: 'الصدفة اليمنى'
+           },
+           {
+             id: 'shell-base-center',
+             type: 'shell-base',
+             emoji: '💎',
+             width: 2,
+             height: 1,
+             color: 'bg-gradient-to-br from-pink-200 to-purple-300',
+             level: 1,
+             validPositions: [{ x: 3, y: 9 }],
+             order: 4,
+             nameEs: 'Base de Cristal',
+             nameDe: 'Kristallbasis',
+             nameAr: 'قاعدة الكريستال'
+           },
+         ],
+       },
       // ═══════════════════════════════════════
       // Level 2: Columnas de Coral y Paredes
       // ═══════════════════════════════════════
@@ -206,16 +221,24 @@ export const legoGames: LegoGame[] = [
         level: 2,
         name: 'Coral Columns',
         nameEs: 'Columnas de Coral',
+        nameDe: 'Korallensäulen',
+        nameAr: 'أعمدة المرجان',
         description: 'Build coral columns and shell walls',
         descriptionEs: 'Construye columnas de coral y paredes',
+        descriptionDe: 'Baue Korallensäulen und Muschelwände',
+        descriptionAr: 'ابنِ أعمدة مرجانية وجدران أصداف',
         emoji: '🪸',
         hint: '🪸 Coral grows on the base!',
         hintEs: '🪸 ¡El coral crece sobre la base!',
+        hintDe: '🪸 Korallen wachsen auf der Basis!',
+        hintAr: '🪸 المرجان ينمو على القاعدة!',
         autoSnapEnabled: true,
         showHighlights: true,
         specialEffect: 'flounder-swim',
         completionMessage: '🐠 Flounder loves it!',
         completionMessageEs: '🐠 ¡A Flounder le encanta!',
+        completionMessageDe: '🐠 Flounder liebt es!',
+        completionMessageAr: '🐠 فلاوندر يحب ذلك!',
         blocks: [
           { 
             id: 'coral-column-left', 
@@ -229,6 +252,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['shell-base-left'],
             order: 1,
             nameEs: 'Coral Rosa'
+            ,nameDe: 'Rosa Koralle', nameAr: 'مرجان وردي'
           },
           { 
             id: 'coral-column-right', 
@@ -242,6 +266,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['shell-base-right'],
             order: 2,
             nameEs: 'Coral Púrpura'
+            ,nameDe: 'Lila Koralle', nameAr: 'مرجان بنفسجي'
           },
           { 
             id: 'shell-wall-left', 
@@ -255,6 +280,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['coral-column-left'],
             order: 3,
             nameEs: 'Pared de Agua'
+            ,nameDe: 'Wasserwand', nameAr: 'جدار الماء'
           },
           { 
             id: 'shell-wall-right', 
@@ -268,6 +294,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['coral-column-right'],
             order: 4,
             nameEs: 'Pared de Cristal'
+            ,nameDe: 'Kristallwand', nameAr: 'جدار بلوري'
           },
         ],
       },
@@ -278,16 +305,24 @@ export const legoGames: LegoGame[] = [
         level: 3,
         name: 'Golden Arches',
         nameEs: 'Arcos Dorados',
+        nameDe: 'Goldene Bögen',
+        nameAr: 'الأقواس الذهبية',
         description: 'Add golden arches and doors',
         descriptionEs: 'Añade arcos dorados y puertas',
+        descriptionDe: 'Füge goldene Bögen und Türen hinzu',
+        descriptionAr: 'أضف الأقواس الذهبية والأبواب',
         emoji: '🌟',
         hint: '✨ Golden arches connect everything!',
         hintEs: '✨ ¡Los arcos dorados conectan todo!',
+        hintDe: '✨ Goldene Bögen verbinden alles!',
+        hintAr: '✨ الأقواس الذهبية تربط كل شيء!',
         autoSnapEnabled: false,
         showHighlights: true,
         specialEffect: 'doors-open',
         completionMessage: '🚪 The doors can open now!',
         completionMessageEs: '🚪 ¡Las puertas ya pueden abrirse!',
+        completionMessageDe: '🚪 Die Türen können jetzt geöffnet werden!',
+        completionMessageAr: '🚪 أصبحت الأبواب قابلة للفتح الآن!',
         blocks: [
           { 
             id: 'golden-arch-left', 
@@ -301,6 +336,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['coral-column-left', 'shell-wall-left'],
             order: 1,
             nameEs: 'Arco Dorado Izquierdo'
+            ,nameDe: 'Linker Goldbogen', nameAr: 'القوس الذهبي الأيسر'
           },
           { 
             id: 'golden-arch-right', 
@@ -314,6 +350,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['coral-column-right', 'shell-wall-right'],
             order: 2,
             nameEs: 'Arco de Perlas'
+            ,nameDe: 'Perlenbogen', nameAr: 'قوس اللآلئ'
           },
           { 
             id: 'palace-door', 
@@ -326,6 +363,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 3, y: 5 }],
             order: 3,
             nameEs: 'Puerta del Palacio'
+            ,nameDe: 'Palasttür', nameAr: 'باب القصر'
           },
           { 
             id: 'shell-balcony', 
@@ -339,6 +377,7 @@ export const legoGames: LegoGame[] = [
             requiredBlocks: ['golden-arch-right'],
             order: 4,
             nameEs: 'Balcón de Conchas'
+            ,nameDe: 'Muschel-Balkon', nameAr: 'شرفة الأصداف'
           },
         ],
       },
@@ -349,16 +388,24 @@ export const legoGames: LegoGame[] = [
         level: 4,
         name: 'Roofs & Towers',
         nameEs: 'Techos y Torres',
+        nameDe: 'Dächer & Türme',
+        nameAr: 'أسطح وأبراج',
         description: 'Build roofs, towers and the boat',
         descriptionEs: 'Construye techos, torres y el barco',
+        descriptionDe: 'Baue Dächer, Türme und das Boot',
+        descriptionAr: 'ابنِ الأسطح والأبراج والقارب',
         emoji: '🗼',
         hint: '🗝️ A magical key will appear!',
         hintEs: '🗝️ ¡Aparecerá una llave mágica!',
+        hintDe: '🗝️ Ein magischer Schlüssel erscheint!',
+        hintAr: '🗝️ سيظهر مفتاح سحري!',
         autoSnapEnabled: false,
         showHighlights: false,
         specialEffect: 'key-appear',
         completionMessage: '🗝️ A magical key appears!',
         completionMessageEs: '🗝️ ¡Aparece una llave mágica!',
+        completionMessageDe: '🗝️ Ein magischer Schlüssel erscheint!',
+        completionMessageAr: '🗝️ يظهر مفتاح سحري!',
         blocks: [
           { 
             id: 'dome-roof', 
@@ -371,6 +418,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 3, y: 4 }],
             order: 1,
             nameEs: 'Cúpula de Perlas'
+            ,nameDe: 'Perlenkuppel', nameAr: 'قبة اللآلئ'
           },
           { 
             id: 'tower-left', 
@@ -383,6 +431,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 1, y: 3 }],
             order: 2,
             nameEs: 'Torre Dorada'
+            ,nameDe: 'Goldturm', nameAr: 'برج ذهبي'
           },
           { 
             id: 'tower-right', 
@@ -395,6 +444,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 6, y: 3 }],
             order: 3,
             nameEs: 'Torre de Cristal'
+            ,nameDe: 'Kristallturm', nameAr: 'برج كريستال'
           },
           { 
             id: 'boat', 
@@ -407,7 +457,10 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 0, y: 8 }],
             order: 4,
             nameEs: 'Barquito',
+            nameDe: 'Boot', nameAr: 'قارب',
             description: 'Where Ariel found the dinglehopper!'
+            ,descriptionDe: 'Wo Ariel den Dinglehopper fand!'
+            ,descriptionAr: 'حيث وجدت أرييل الـ dinglehopper!'
           },
         ],
       },
@@ -418,16 +471,24 @@ export const legoGames: LegoGame[] = [
         level: 5,
         name: 'Ariel & Friends',
         nameEs: 'Ariel y Amigos',
+        nameDe: 'Ariel & Freunde',
+        nameAr: 'أرييل والأصدقاء',
         description: 'Add Ariel, friends and magical decorations!',
         descriptionEs: '¡Añade a Ariel, amigos y decoraciones mágicas!',
+        descriptionDe: 'Füge Ariel, Freunde und magische Dekorationen hinzu!',
+        descriptionAr: 'أضف أرييل والأصدقاء والديكورات السحرية!',
         emoji: '🧜‍♀️',
         hint: '🧜‍♀️ Place me anywhere you like!',
         hintEs: '🧜‍♀️ ¡Colócame donde quieras!',
+        hintDe: '🧜‍♀️ Setze mich überall hin, wo du möchtest!',
+        hintAr: '🧜‍♀️ ضعني أينما تشاء!',
         autoSnapEnabled: true,
         showHighlights: false,
         specialEffect: 'palace-unlock',
         completionMessage: '🎉 The palace is complete! Ariel is home!',
         completionMessageEs: '🎉 ¡El palacio está completo! ¡Ariel está en casa!',
+        completionMessageDe: '🎉 Der Palast ist fertig! Ariel ist zuhause!',
+        completionMessageAr: '🎉 القصر مكتمل! أرييل في المنزل!',
         blocks: [
           { 
             id: 'ariel', 
@@ -442,6 +503,7 @@ export const legoGames: LegoGame[] = [
             ],
             order: 1,
             nameEs: 'Ariel'
+            ,nameDe: 'Ariel', nameAr: 'أرييل'
           },
           { 
             id: 'flounder', 
@@ -456,6 +518,7 @@ export const legoGames: LegoGame[] = [
             ],
             order: 2,
             nameEs: 'Flounder'
+            ,nameDe: 'Flounder', nameAr: 'فلاوندر'
           },
           { 
             id: 'sebastian', 
@@ -470,6 +533,7 @@ export const legoGames: LegoGame[] = [
             ],
             order: 3,
             nameEs: 'Sebastián'
+            ,nameDe: 'Sebastian', nameAr: 'سيباستيان'
           },
           { 
             id: 'treasure-chest', 
@@ -482,6 +546,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 3, y: 9 }, { x: 4, y: 9 }],
             order: 4,
             nameEs: 'Cofre del Tesoro'
+            ,nameDe: 'Schatzkiste', nameAr: 'صندوق الكنز'
           },
           { 
             id: 'magic-key', 
@@ -494,7 +559,9 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 4, y: 4 }, { x: 3, y: 3 }],
             order: 5,
             nameEs: 'Llave Mágica',
+            nameDe: 'Magischer Schlüssel', nameAr: 'المفتاح السحري',
             description: 'Unlocks the palace!'
+            ,descriptionDe: 'Öffnet den Palast!', descriptionAr: 'يفتح القصر!'
           },
           { 
             id: 'dinglehopper', 
@@ -507,6 +574,7 @@ export const legoGames: LegoGame[] = [
             validPositions: [{ x: 0, y: 7 }, { x: 7, y: 7 }],
             order: 6,
             nameEs: 'Tenedor Mágico'
+            ,nameDe: 'Dinglehopper', nameAr: 'شوكة سحرية'
           },
         ],
       },
