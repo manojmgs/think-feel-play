@@ -41,6 +41,7 @@ We successfully integrated the **LEGO Tower of Hanoi** mini-game as a core game 
   - **Goal Tower Color Progress:** The goal tower (pole 2) gradually changes background color (pastel progression) as correct disks stack up.
   - **Sparkle Animation:** A triple-sparkle ("✨") animation triggers whenever a brick lands correctly on the goal tower.
   - **Selection Pop-up:** Selected disks visually "pop up" (`-translate-y-4`) to clearly indicate selection state.
+  - **Distinct Disk Sizes:** Exaggerated size difference (35px min - 150px max) to make smallest/largest disks clearly distinguishable.
 
 ---
 
@@ -69,4 +70,3 @@ We successfully integrated the **LEGO Tower of Hanoi** mini-game as a core game 
 
 ---
 *Created automatically by Architect Agent.*
-
