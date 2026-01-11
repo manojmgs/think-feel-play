@@ -1,5 +1,5 @@
 export const game = {
-  thinkAndFeel: 'सोचो और महसूस करो',
+  thinkAndFeel: 'PEqUEMENTE',
   spanishSudoku: 'स्पैनिश सुडोकू',
   legoBuilder: 'लेगो बिल्डर',
   selectMode: 'खेल चुनें',

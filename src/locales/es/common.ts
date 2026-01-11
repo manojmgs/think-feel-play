@@ -19,6 +19,7 @@ export const common = {
   save: 'Guardar',
   cancel: 'Cancelar',
   login: 'Iniciar sesión',
+  missionStatement: 'Apoyando "Growing Little Minds" - ¡Por favor proporcione la información de contacto de sus padres para comenzar a jugar PEqUEMENTE!',
   logout: 'Cerrar sesión',
   reset: 'Reiniciar',
   saved: '¡Guardado!',

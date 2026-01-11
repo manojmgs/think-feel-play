@@ -1,0 +1,150 @@
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+export type HanoiTier = 'starter' | 'builder' | 'strategist';
+
+export type HanoiStartOptions = {
+  tier: HanoiTier;
+  disks: number;
+  hintsEnabled: boolean;
+  timerEnabled: boolean;
+};
+
+interface HanoiStartScreenProps {
+  onStart: (options: HanoiStartOptions) => void;
+  onBack: () => void;
+}
+
+const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
+  const { t } = useLanguage();
+
+  const tiers = useMemo(
+    () => [
+      { id: 'starter' as const, disks: 3, label: t('game.hanoi.tier.starter') },
+      { id: 'builder' as const, disks: 4, label: t('game.hanoi.tier.builder') },
+      { id: 'strategist' as const, disks: 6, label: t('game.hanoi.tier.strategist') },
+    ],
+    [t]
+  );
+
+  const [tier, setTier] = useState<HanoiTier>('starter');
+  const [hintsEnabled, setHintsEnabled] = useState(true);
+  const [timerEnabled, setTimerEnabled] = useState(false);
+
+  const selected = tiers.find((x) => x.id === tier) ?? tiers[0];
+
+  // Default toggles based on tier
+  const handleSelectTier = (next: HanoiTier) => {
+    setTier(next);
+
+    let nextHints = hintsEnabled;
+    let nextTimer = timerEnabled;
+
+    if (next === 'starter') {
+      nextHints = true;
+      nextTimer = false;
+    }
+    if (next === 'builder') {
+      nextHints = true;
+      nextTimer = false;
+    }
+    if (next === 'strategist') {
+      nextHints = false;
+      nextTimer = false;
+    }
+
+    setHintsEnabled(nextHints);
+    setTimerEnabled(nextTimer);
+
+    // Mobile-first: start immediately when a kid chooses a level.
+    onStart({
+      tier: next,
+      disks: (tiers.find((x) => x.id === next) ?? tiers[0]).disks,
+      hintsEnabled: nextHints,
+      timerEnabled: nextTimer,
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 bg-background overflow-hidden relative">
+      <div className="relative z-10 w-full h-full overflow-y-auto safe-area-inset">
+        <div className="min-h-full flex flex-col items-center justify-center p-4">
+          <div className="game-card max-w-xl w-full text-center slide-up my-auto">
+            <div className="flex items-center justify-between mb-4">
+              <Button variant="ghost" onClick={onBack}>
+                ← {t('common.back')}
+              </Button>
+              <div className="text-2xl">🗼🧱</div>
+              <div className="w-[72px]" />
+            </div>
+
+            <h1 className="text-kid-2xl sm:text-kid-3xl font-black text-gradient-fun mb-2">
+              {t('game.hanoi.title')}
+            </h1>
+            <p className="text-kid-sm text-muted-foreground mb-4">
+              {t('game.hanoi.rule1')} {t('game.hanoi.rule2')}
+            </p>
+
+            <div className="grid gap-3 mb-5">
+              {tiers.map((x) => (
+                <button
+                  key={x.id}
+                  onClick={() => handleSelectTier(x.id)}
+                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all ${
+                    tier === x.id
+                      ? 'border-primary bg-primary/5 shadow-kid'
+                      : 'border-border hover:border-primary/40 hover:bg-muted/30'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="font-bold">{x.label}</div>
+                    <div className="text-sm text-muted-foreground">{x.disks}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-3 text-left mb-6">
+              <label className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/20">
+                <div>
+                  <div className="font-bold">{t('game.hanoi.hint')}</div>
+                  <div className="text-xs text-muted-foreground">Gentle help when you need it</div>
+                </div>
+                <input
+                  type="checkbox"
+                  className="h-5 w-5"
+                  checked={hintsEnabled}
+                  onChange={(e) => setHintsEnabled(e.target.checked)}
+                />
+              </label>
+
+              {tier === 'strategist' && (
+                <label className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/20">
+                  <div>
+                    <div className="font-bold">{t('game.hanoi.time')}</div>
+                    <div className="text-xs text-muted-foreground">Optional challenge timer</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    className="h-5 w-5"
+                    checked={timerEnabled}
+                    onChange={(e) => setTimerEnabled(e.target.checked)}
+                  />
+                </label>
+              )}
+            </div>
+
+            <div className="mt-4 text-xs text-muted-foreground">
+              <div>{t('game.hanoi.rule1')}</div>
+              <div>{t('game.hanoi.rule2')}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default HanoiStartScreen;
+

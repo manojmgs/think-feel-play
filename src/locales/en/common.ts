@@ -34,4 +34,5 @@ export const common = {
   changeLanguage: 'Change Language',
   create: 'Create',
   switchProfile: 'Switch Profile', // Added here for consistency, though English usually fallback
+  missionStatement: 'Supporting "Growing Little Minds" - Please provide your parent\'s contact info to start playing PEqUEMENTE!',
 };

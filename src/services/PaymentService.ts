@@ -21,8 +21,11 @@ export const PaymentService = {
         // Updated details for Wise
         account: 'BE40 9674 9860 9163',
         swift: 'TRWIBEB1XXX',
-        bank: 'Wise',
-        holder: 'Think Feel Play'
+        holder: 'PEqUEMENTE'
+    },
+    bizum: {
+        mobile: '+34 692 932 732',
+        holder: 'PEqUEMENTE'
     },
     india: {
         account: '18991140004214',
@@ -37,60 +40,96 @@ export const PaymentService = {
    * This is a client-side approximation using browser locale.
    * In a real production app, you might use IP geolocation from an API.
    */
-  getAvailablePaymentMethods: (): PaymentOption[] => {
+  getAvailablePaymentMethods: (localeOverride?: string): PaymentOption[] => {
     if (!featureFlags.payments) {
        // Return default or mock if flags are enabling partial usage?
        // If payments are entirely disabled via flags, UI should hide them.
        // But assuming the flag is handled by UI visibility, let's just return defaults here.
-       // Or return empty array?
-       // Let's return methods so UI can show them IF it decides to bypass flag for testing.
     }
 
-    const locale = navigator.language?.toLowerCase() || 'en-us';
-    // Mapping locales to simplistic regions
+    const locale = (localeOverride || navigator.language || 'en-us').toLowerCase();
+
+    // Always include Stripe as the default first option
+    const defaultOption: PaymentOption = { id: 'stripe', name: 'Credit/Debit Card', icon: '💳', description: 'Secure payment via Stripe' };
+
+    let regionalOptions: PaymentOption[] = [];
+
     // India
     if (locale.includes('in')) {
-      return [
+      regionalOptions = [
         { id: 'upi', name: 'UPI / GPay / PhonePe', icon: '📱', description: 'Instant payment via UPI apps' },
         { id: 'bank_transfer', name: 'Bank Transfer (NEFT/IMPS)', icon: '🏦', description: 'Direct bank transfer' }
       ];
-    }
-
-    // Europe (simple check for es, fr, de, it, or generic eu-like locales)
-    // Adding specific check for Spain (es)
-    if (locale.includes('es')) {
-        return [
+    } else if (locale.includes('es')) {
+        // Spain: Bizum is popular — keep other localized methods
+        regionalOptions = [
             { id: 'bizum', name: 'Bizum', icon: '📲', description: 'Instant mobile payment' },
             { id: 'wise', name: 'Wise', icon: '🌍', description: 'Low cost international transfer' },
             { id: 'revolut', name: 'Revolut', icon: '💳', description: 'Revolut transfer' },
             { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'International payment' }
         ];
-    }
-
-    if (locale.match(/fr|de|it|pt|nl/)) {
-        return [
+    } else if (locale.match(/fr|de|it|pt|nl/)) {
+        regionalOptions = [
             { id: 'wise', name: 'Wise', icon: '🌍', description: 'Low cost international transfer' },
             { id: 'revolut', name: 'Revolut', icon: '💳', description: 'Revolut transfer' },
             { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'International payment' }
         ];
-    }
-
-    // UAE / Middle East
-    if (locale.includes('ar') || locale.includes('ae')) {
-        return [
+    } else if (locale.includes('ar') || locale.includes('ae')) {
+        regionalOptions = [
             { id: 'iban', name: 'Bank Transfer (IBAN)', icon: '🏛️', description: 'Direct transfer to IBAN' },
             { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'International payment' }
         ];
+    } else {
+        // Default (USA / International)
+        regionalOptions = [
+            { id: 'iban', name: 'Bank IBAN (EU)', icon: '🏛️', description: 'Manual Transfer (Spain/EU)' },
+            { id: 'bank_transfer', name: 'Bank Transfer (India)', icon: '🏦', description: 'NEFT/IMPS (India)' },
+            { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'Standard international payment' },
+            { id: 'wise', name: 'Wise', icon: '🌍', description: 'Low cost international transfer' }
+        ];
     }
 
-    // Default (USA / International)
-    return [
-        { id: 'stripe', name: 'Credit/Debit Card', icon: '💳', description: 'Secure payment via Stripe' },
-        { id: 'iban', name: 'Bank IBAN (EU)', icon: '🏛️', description: 'Manual Transfer (Spain/EU)' },
-        { id: 'bank_transfer', name: 'Bank Transfer (India)', icon: '🏦', description: 'NEFT/IMPS (India)' },
-        { id: 'paypal', name: 'PayPal', icon: '🅿️', description: 'Standard international payment' },
-        { id: 'wise', name: 'Wise', icon: '🌍', description: 'Low cost international transfer' }
-    ];
+    // Merge default + regional, dedupe by id (keep earlier entries)
+    const merged = [defaultOption, ...regionalOptions];
+    const seen = new Set<string>();
+    return merged.filter(opt => {
+      if (seen.has(opt.id)) return false;
+      seen.add(opt.id);
+      return true;
+    });
+  },
+
+  createPaymentIntent: async (amount: number, currency: string): Promise<{ clientSecret: string } | null> => {
+    try {
+        // Determine functions base URL from env (useful for local netlify dev)
+        const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
+        const defaultDevBase = 'http://localhost:8888/.netlify/functions';
+        const defaultProdBase = '/.netlify/functions';
+
+        const functionsBase = functionsBaseEnv
+          ? functionsBaseEnv.replace(/\/$/, '')
+          : (import.meta.env.PROD ? defaultProdBase : defaultDevBase);
+
+        const useLocalMocks = (import.meta.env.VITE_USE_LOCAL_MOCKS ?? 'false') === 'true';
+        let apiUrl = `${functionsBase}/create-payment-intent`;
+
+        if (import.meta.env.DEV && useLocalMocks) {
+            apiUrl = 'http://localhost:4001/api/create-payment-intent';
+        }
+
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount, currency })
+        });
+
+        if (!response.ok) throw new Error('Failed to create payment intent: ' + response.statusText);
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error('PaymentService Error:', error);
+        return null;
+    }
   },
 
   recordManualPayment: async (data: {
@@ -103,13 +142,23 @@ export const PaymentService = {
     amount: number
   }) => {
     try {
-        let apiUrl = 'http://localhost:4000/api/record-manual-payment';
-        if (import.meta.env.PROD) {
-             // In prod, log to console. Ideally use a Netlify function.
-             console.log('[PaymentService] Recording manual payment:', data);
-             // We can also try to POST even in prod if the function is there, but current setup mocks it locally.
-             // If we had a Netlify function for this, we would call it here.
-             // For now, assume success for UX.
+        const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
+        const defaultDevBase = 'http://localhost:8888/.netlify/functions';
+        const defaultProdBase = '/.netlify/functions';
+        const functionsBase = functionsBaseEnv
+          ? functionsBaseEnv.replace(/\/$/, '')
+          : (import.meta.env.PROD ? defaultProdBase : defaultDevBase);
+
+        const useLocalMocks = (import.meta.env.VITE_USE_LOCAL_MOCKS ?? 'false') === 'true';
+        let apiUrl = `${functionsBase}/record-manual-payment`;
+        if (import.meta.env.DEV && useLocalMocks) apiUrl = 'http://localhost:4001/api/record-manual-payment';
+
+        if (import.meta.env.PROD && !useLocalMocks) {
+             // In prod, log to console and optionally call the server function
+             console.log('[PaymentService] Recording manual payment (prod):', data);
+             try {
+                 await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+             } catch(e) { console.warn('[PaymentService] prod manual payment call failed', e); }
              return { success: true };
         }
 
@@ -123,35 +172,6 @@ export const PaymentService = {
         console.error('Failed to record payment', e);
         // Continue anyway to unlock user
         return { success: true };
-    }
-  },
-
-  createPaymentIntent: async (amount: number, currency: string): Promise<{ clientSecret: string } | null> => {
-    try {
-        // Determine API URL based on environment
-        // In local development (npm run dev), we often use the mock-server at localhost:4000
-        // In production (Netlify), we use the Netlify Function
-
-        let apiUrl = 'http://localhost:4000/api/create-payment-intent';
-
-        if (import.meta.env.PROD) {
-            // Netlify Functions endpoint
-            apiUrl = '/.netlify/functions/create-payment-intent';
-        }
-
-        const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount, currency })
-        });
-
-        if (!response.ok) throw new Error('Failed to create payment intent');
-
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error('PaymentService Error:', error);
-        return null;
     }
   },
 

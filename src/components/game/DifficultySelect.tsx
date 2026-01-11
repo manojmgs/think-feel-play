@@ -78,12 +78,15 @@ const DifficultySelect = ({
           {difficulties.map((diff, index) => (
             <Button
               key={diff.level}
-              onClick={() => !diff.locked && onSelectDifficulty(diff.level)}
-              disabled={diff.locked}
+              onClick={() => {
+                  // Legacy component behavior: allow clicking locked levels to potentially trigger parent handling
+                  // or simply allow interaction. Main logic is in UnifiedDifficultySelect.
+                  onSelectDifficulty(diff.level);
+              }}
               className={`
                 w-full py-4 sm:py-6 md:py-8 px-4 sm:px-6 rounded-2xl sm:rounded-3xl text-left flex items-center gap-3 sm:gap-6
                 ${diff.color} transition-all h-auto min-h-0
-                ${diff.locked ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02] hover:shadow-kid-lg'}
+                ${diff.locked ? 'opacity-80 active:scale-95' : 'hover:scale-[1.02] hover:shadow-kid-lg'}
               `}
               style={{ animationDelay: `${index * 0.1}s` }}
             >

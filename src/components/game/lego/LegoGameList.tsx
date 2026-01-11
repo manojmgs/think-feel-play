@@ -1,22 +1,62 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { LegoCategory, LegoGame, getGamesByCategory } from '@/data/legoContent';
-import { ChevronLeft, Play, Lock } from 'lucide-react';
+import { LegoCategory, LegoGame, getGamesByCategory, loadGameProgress } from '@/data/legoContent';
+import { ChevronLeft, Play, Lock, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import FloatingElements from '../FloatingElements';
+import RevisitModal from './RevisitModal';
 
 interface LegoGameListProps {
   category: LegoCategory;
-  onSelectGame: (game: LegoGame) => void;
+  onSelectGame: (game: LegoGame, options?: { level?: number; viewOnly?: boolean }) => void;
   onBack: () => void;
 }
 
 const LegoGameList = ({ category, onSelectGame, onBack }: LegoGameListProps) => {
   const games = getGamesByCategory(category.id);
+  const [revisitModalOpen, setRevisitModalOpen] = useState(false);
+  const [selectedRevisit, setSelectedRevisit] = useState<{ game: LegoGame; level: number } | null>(null);
+
+  const handleLevelClick = (e: React.MouseEvent, game: LegoGame, levelNum: number, status: 'completed' | 'current' | 'locked') => {
+    e.stopPropagation(); // Prevent card click
+
+    if (status === 'locked') return;
+
+    if (status === 'current') {
+      onSelectGame(game, { level: levelNum, viewOnly: false });
+      return;
+    }
+
+    if (status === 'completed') {
+      setSelectedRevisit({ game, level: levelNum });
+      setRevisitModalOpen(true);
+    }
+  };
+
+  const handleRevisitAction = (mode: 'view' | 'edit') => {
+    if (!selectedRevisit) return;
+
+    onSelectGame(selectedRevisit.game, {
+      level: selectedRevisit.level,
+      viewOnly: mode === 'view'
+    });
+    setRevisitModalOpen(false);
+    setSelectedRevisit(null);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100 p-4 pb-24 overflow-y-auto">
       <FloatingElements />
       
+      <RevisitModal
+        isOpen={revisitModalOpen}
+        levelNumber={selectedRevisit?.level || 0}
+        onClose={() => setRevisitModalOpen(false)}
+        onView={() => handleRevisitAction('view')}
+        onEdit={() => handleRevisitAction('edit')}
+        allowEdit={false}
+      />
+
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -39,27 +79,33 @@ const LegoGameList = ({ category, onSelectGame, onBack }: LegoGameListProps) => 
 
       {/* Games Grid */}
       <div className="grid grid-cols-1 gap-4 max-w-md mx-auto">
-        {games.map((game, index) => (
-          <motion.button
+        {games.map((game, index) => {
+          const progress = loadGameProgress(game.id);
+          const currentLevel = progress?.freeBuildUnlocked ? game.levels.length + 1 : (progress?.currentLevel || 1);
+
+          return (
+          <motion.div
             key={game.id}
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ delay: index * 0.1, type: 'spring', stiffness: 200 }}
-            whileTap={{ scale: game.available ? 0.95 : 1 }}
-            onClick={() => game.available && onSelectGame(game)}
-            disabled={!game.available}
             className={`
               relative w-full p-5 rounded-3xl shadow-lg 
               bg-gradient-to-br from-white to-purple-50
               border-2 border-purple-200
-              ${game.available ? 'cursor-pointer hover:border-purple-400' : 'opacity-60 cursor-not-allowed'}
+              ${game.available ? 'hover:border-purple-400' : 'opacity-60'}
               transition-all duration-200
               min-h-[160px]
-              touch-manipulation
             `}
             data-testid={`lego-game-${game.id}`}
           >
-            <div className="flex items-start gap-4">
+            {/* Clickable Card Area for Main Action */}
+            <div
+                className={`absolute inset-0 z-0 ${game.available ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+                onClick={() => game.available && onSelectGame(game)}
+            />
+
+            <div className="relative z-10 flex items-start gap-4 pointer-events-none">
               {/* Game Icon */}
               <div className="flex-shrink-0 w-20 h-20 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center shadow-md">
                 <span className="text-4xl">{game.emoji}</span>
@@ -73,25 +119,47 @@ const LegoGameList = ({ category, onSelectGame, onBack }: LegoGameListProps) => 
                 <p className="text-sm text-muted-foreground mb-2">
                   {game.subtitle}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground mb-2">
                   {game.description}
                 </p>
                 
-                {/* Level indicators */}
-                <div className="flex gap-1 mt-3">
-                  {game.levels.map((_, i) => (
-                    <div
-                      key={i}
-                      className="w-2 h-2 rounded-full bg-purple-300"
-                    />
-                  ))}
-                  <span className="text-xs text-muted-foreground ml-1">
-                    {game.levels.length} levels
-                  </span>
+                {/* Level indicators - Interactive! */}
+                <div className="flex flex-wrap gap-2 mt-3 pointer-events-auto">
+                  {game.levels.map((l) => {
+                    let status: 'completed' | 'current' | 'locked' = 'locked';
+                    if (l.level < currentLevel) status = 'completed';
+                    if (l.level === currentLevel) status = 'current';
+
+                    return (
+                        <button
+                          key={l.level}
+                          onClick={(e) => handleLevelClick(e, game, l.level, status)}
+                          className={`
+                            w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all
+                            ${status === 'completed' ? 'bg-green-500 text-white shadow-sm hover:scale-110' : ''}
+                            ${status === 'current' ? 'bg-purple-500 text-white ring-2 ring-purple-300 shadow-md animate-pulse' : ''}
+                            ${status === 'locked' ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : ''}
+                          `}
+                          disabled={status === 'locked'}
+                        >
+                          {status === 'completed' ? <Check className="h-4 w-4" /> : l.level}
+                        </button>
+                    );
+                  })}
+
+                  {/* Free Build Indicator */}
+                  {progress?.freeBuildUnlocked && (
+                      <div
+                        className="w-8 h-8 rounded-full bg-yellow-400 text-white flex items-center justify-center shadow-md"
+                        title="Free Build Unlocked!"
+                      >
+                          <span className="text-lg">✨</span>
+                      </div>
+                  )}
                 </div>
               </div>
               
-              {/* Play Button */}
+              {/* Play Button (Visual Only, handled by card click) */}
               {game.available ? (
                 <div className="flex-shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-lg">
                   <Play className="h-6 w-6 text-white fill-white" />
@@ -102,8 +170,9 @@ const LegoGameList = ({ category, onSelectGame, onBack }: LegoGameListProps) => 
                 </div>
               )}
             </div>
-          </motion.button>
-        ))}
+          </motion.div>
+        );
+        })}
 
         {games.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">

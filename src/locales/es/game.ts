@@ -1,5 +1,5 @@
 export const game = {
-  thinkAndFeel: 'Piensa y Siente',
+  thinkAndFeel: 'PEqUEMENTE',
   spanishSudoku: 'Sudoku Español',
   legoBuilder: 'Constructor LEGO',
   selectMode: 'Elige un Juego',
@@ -112,4 +112,20 @@ export const game = {
   skills: 'Habilidades',
   adminAccess: 'Acceso de Administrador',
   learningHistory: 'Historial de Aprendizaje',
+
+  // Main description shown on welcome screen
+  description: '¡Un juego divertido para mentes curiosas! Responde preguntas sobre sentimientos y pensamiento para ganar puntos!',
+
+  // --- Missing/Welcome screen labels ---
+  bestAnswer: 'Mejor respuesta:',
+  yourAnswer: 'Tu respuesta:',
+  challenge: '¡Desafío! 🌟',
+  onePlayer: '1 Jugador',
+  twoPlayers: '2 Jugadores',
+  yourName: 'Tu Nombre',
+  player1: 'Jugador 1',
+  player2: 'Jugador 2',
+  quickThinking: 'Pensamiento Rápido',
+  feelAndCare: 'Siente y Cuida',
+  winPoints: 'Gana Puntos',
 };

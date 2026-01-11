@@ -61,6 +61,7 @@ const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
   'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
   'yoga-kids': { emoji: '🧘‍♂️✨', title: 'Yoga Champs' },
   'clock-quest': { emoji: '⏰🧩', title: 'Clock Quest' },
+  'tower-hanoi': { emoji: '🗼🧱', title: 'LEGO Hanoi' },
 };
 
 const UnifiedDifficultySelect = ({
@@ -102,8 +103,12 @@ const UnifiedDifficultySelect = ({
               }
             });
 
-             // If classroom mode is on and user is a student, we can show a specific message
-            const isStudent = user.role === 'anonymous' || user.role === 'freePlayer'; // Simple check
+             // Ensure manual payment flow test is easy: show upgrade modal immediately if user clicks locked level
+             setShowUpgradeModal(true);
+
+             /*
+             // Original "Soft Prompt" logic (commented out for forced upsell testing per user request)
+             const isStudent = user.role === 'anonymous' || user.role === 'freePlayer'; // Simple check
 
             toast("💎 Premium Feature Preview!", {
                 description: isStudent
@@ -112,23 +117,11 @@ const UnifiedDifficultySelect = ({
                 action: {
                     label: "Upgrade",
                      onClick: () => {
-                        // In real flow, open payment modal
-                        // For now, toggle modal state if we had one here, or just toast
                          setShowUpgradeModal(true);
                      }
                 }
             });
-
-             // Allow preview play anyway? Phase 6 said "Block game start until premium".
-             // Phase 7 requirements: "Free students: preview Advanced/Expert levels with 💎 icon + toast."
-             // So we actually ALLOW it but show toast?
-             // "Soft-gated premium attempts: free students or parents see toast when trying advanced levels."
-             // AND "Do not block buttons... Soft prompts only"
-
-             // Let's allow preview play after toast
-             setTimeout(() => {
-                 onSelectDifficulty(level);
-             }, 1500);
+             */
 
         } else {
             // Strict block if no upsell flag? Or just allow?

@@ -18,15 +18,22 @@ import { game as gameAr } from './ar/game';
 import { admin as adminAr } from './ar/admin';
 import { yoga as yogaAr } from './ar/yoga';
 
+import { common as commonDe } from './de/common';
+import { game as gameDe } from './de/game';
+import { admin as adminDe } from './de/admin';
+import { yoga as yogaDe } from './de/yoga';
+
 import { SupportedLanguage } from '@/contexts/i18n';
 
 export const translations: Record<SupportedLanguage, {
   common: typeof commonEn;
-  game: typeof gameEn & { yoga?: typeof yogaEn };
+  // Use unknown instead of any to satisfy lint rules while allowing flexible game shapes
+  game: Record<string, unknown>;
   admin: typeof adminEn;
 }> = {
   en: { common: commonEn, game: { ...gameEn, yoga: yogaEn }, admin: adminEn },
   es: { common: commonEs, game: { ...gameEs, yoga: yogaEs }, admin: adminEs },
+  de: { common: commonDe, game: { ...gameDe, yoga: yogaDe }, admin: adminDe },
   hi: { common: commonHi, game: { ...gameHi, yoga: yogaHi }, admin: adminHi },
   ar: { common: commonAr, game: { ...gameAr, yoga: yogaAr }, admin: adminAr },
 };
