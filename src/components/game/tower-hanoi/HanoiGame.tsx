@@ -219,9 +219,12 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
 
   const diskWidth = (disk: number) => {
     // disk=1 smallest
-    const min = 40;
-    const max = 140;
+    const min = 35; // slightly smaller min to exaggerate range
+    const max = 150; // increased max width for biggest disk to make it distinct
     const tNorm = (options.disks - disk) / Math.max(1, options.disks - 1);
+    // Non-linear scaling (power) makes larger disks grow faster visually
+    // tNorm is 1 for biggest, 0 for smallest.
+    // Let's use linear but stretch the range significantly more.
     return Math.round(min + (max - min) * tNorm);
   };
 
