@@ -9,6 +9,7 @@ export type HanoiStartOptions = {
   disks: number;
   hintsEnabled: boolean;
   timerEnabled: boolean;
+  penguinMode?: 'overlay' | 'base' | 'disk-only' | 'penguin-only';
 };
 
 interface HanoiStartScreenProps {
@@ -31,8 +32,18 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
   const [tier, setTier] = useState<HanoiTier>('starter');
   const [hintsEnabled, setHintsEnabled] = useState(true);
   const [timerEnabled, setTimerEnabled] = useState(false);
+  const [penguinMode, setPenguinMode] = useState<'overlay' | 'base' | 'disk-only' | 'penguin-only'>(() => {
+    try {
+      const saved = localStorage.getItem('hanoi_penguin_mode');
+      if (saved === 'overlay' || saved === 'base' || saved === 'disk-only' || saved === 'penguin-only') return saved as 'overlay' | 'base' | 'disk-only' | 'penguin-only';
+    } catch (e) {
+      // localStorage may be unavailable in some test environments; ignore safely
+      // console.debug('localStorage unavailable for hanoi_penguin_mode', e);
+    }
+    return 'overlay';
+  });
 
-  const selected = tiers.find((x) => x.id === tier) ?? tiers[0];
+  // const selected = tiers.find((x) => x.id === tier) ?? tiers[0];
 
   // Default toggles based on tier
   const handleSelectTier = (next: HanoiTier) => {
@@ -57,12 +68,16 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
     setHintsEnabled(nextHints);
     setTimerEnabled(nextTimer);
 
+    // persist penguin choice so it carries into games started later
+    try { localStorage.setItem('hanoi_penguin_mode', penguinMode); } catch (e) { /* ignore write errors */ }
+
     // Mobile-first: start immediately when a kid chooses a level.
     onStart({
       tier: next,
       disks: (tiers.find((x) => x.id === next) ?? tiers[0]).disks,
       hintsEnabled: nextHints,
       timerEnabled: nextTimer,
+      penguinMode,
     });
   };
 
@@ -119,6 +134,33 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
                 />
               </label>
 
+              <div className="p-4 rounded-2xl border border-border bg-muted/20">
+                <div className="font-bold mb-2">Penguin mode</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    onClick={() => setPenguinMode('overlay')}
+                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'overlay' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
+                    Overlay on disks
+                  </button>
+                  <button
+                    onClick={() => setPenguinMode('base')}
+                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'base' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
+                    Base only
+                  </button>
+                  <button
+                    onClick={() => setPenguinMode('disk-only')}
+                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'disk-only' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
+                    Disk only
+                  </button>
+                  <button
+                    onClick={() => setPenguinMode('penguin-only')}
+                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'penguin-only' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
+                    Penguin only
+                  </button>
+                </div>
+                <div className="text-xs text-muted-foreground mt-2">Choose how playful helpers appear — you can change it later in the game.</div>
+              </div>
+
               {tier === 'strategist' && (
                 <label className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/20">
                   <div>
@@ -147,4 +189,3 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
 };
 
 export default HanoiStartScreen;
-

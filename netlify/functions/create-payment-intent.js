@@ -31,11 +31,17 @@ exports.handler = async function (event) {
     const payload = JSON.parse(event.body || '{}');
     const amount = payload.amount || 0;
     const currency = (payload.currency || 'usd').toLowerCase();
+    const userId = payload.userId || payload.uid || null;
+    const sku = payload.sku || 'premium_player_yearly';
 
     const stripeSecret =
       process.env.STRIPE_SECRET_KEY ||
       process.env.STRIPE_SECRET ||
       process.env.STRIPE_SECRET_API_KEY;
+
+    // Debug: surface env and incoming payload to netlify dev logs (redact secrets when sharing)
+    console.log('[create-payment-intent] incoming payload:', { amount, currency });
+    console.log('[create-payment-intent] stripeSecret present:', !!stripeSecret, stripeSecret ? `${stripeSecret.slice(0,8)}...` : null);
 
     if (!stripeSecret) {
       // Without a real Stripe secret key we cannot create a valid PaymentIntent.
@@ -48,9 +54,13 @@ exports.handler = async function (event) {
 
     const Stripe = require('stripe');
     const stripe = new Stripe(stripeSecret, {
-      // Keep API version pinned by Stripe SDK defaults unless you explicitly need otherwise.
+      // Debug: confirm Stripe client creation
+      // Note: we'll log more after creating intent
+      // (no other options needed here)
+
       // apiVersion: '2025-09-30.clover',
     });
+    console.log('[create-payment-intent] stripe client created');
 
     // Stripe expects amount in the smallest currency unit.
     // Our UI passes `amount` like 9.99 or 9. We convert robustly.
@@ -65,7 +75,12 @@ exports.handler = async function (event) {
       amount: amountInMinorUnits,
       currency,
       automatic_payment_methods: { enabled: true },
+      metadata: {
+        ...(userId ? { userId: String(userId) } : {}),
+        sku: String(sku),
+      },
     });
+    console.log('[create-payment-intent] intent created id:', intent.id, 'client_secret present:', !!intent.client_secret);
 
     return json(200, { clientSecret: intent.client_secret });
   } catch (error) {

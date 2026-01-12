@@ -13,6 +13,8 @@ import {
   suggestHintMove,
   type HanoiMove,
 } from './hanoiLogic';
+import ParentHintDialog from './ParentHintDialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export type HanoiGameResult = {
   tier: HanoiTier;
@@ -58,6 +60,72 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
   const [lastMove, setLastMove] = useState<HanoiMove | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Penguin states
+  type PenguinMood = 'idle' | 'happy' | 'sad' | 'hint';
+  const [penguinVariantIndex, setPenguinVariantIndex] = useState<number>(0);
+  const [penguinMood, setPenguinMood] = useState<Record<number, PenguinMood>>({ 0: 'idle', 1: 'idle', 2: 'idle' });
+  const [flashRed, setFlashRed] = useState<Record<number, boolean>>({ 0: false, 1: false, 2: false });
+  const [penguinOverlay, setPenguinOverlay] = useState<{ disk: number | null; active: boolean }>({ disk: null, active: false });
+
+  // Dialogs
+  const [parentHintOpen, setParentHintOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  type PenguinMode = 'overlay' | 'base' | 'disk-only' | 'penguin-only';
+
+  const [penguinModeState, setPenguinModeState] = useState<PenguinMode>(() => {
+    // Respect start-screen selection first
+    const fromStart = options.penguinMode;
+    if (fromStart === 'overlay' || fromStart === 'base' || fromStart === 'disk-only' || fromStart === 'penguin-only') {
+      // If penguin-only requested but not starter tier, degrade gracefully to overlay
+      if (fromStart === 'penguin-only' && options.tier !== 'starter') return 'overlay';
+      return fromStart;
+    }
+
+    try {
+      const saved = localStorage.getItem('hanoi_penguin_mode');
+      if (saved === 'overlay' || saved === 'base' || saved === 'disk-only' || saved === 'penguin-only') {
+        if (saved === 'penguin-only' && options.tier !== 'starter') return 'overlay';
+        return saved;
+      }
+    } catch (e) {
+      // ignore localStorage read issues
+    }
+
+    // Default: overlay for starter, disk-only for strategist to reduce distraction.
+    return options.tier === 'strategist' ? 'disk-only' : 'overlay';
+  });
+
+  const [penguinAnimationsEnabled, setPenguinAnimationsEnabled] = useState<boolean>(() => {
+    try {
+      const s = localStorage.getItem('hanoi_penguin_animations');
+      if (s === '0') return false;
+      if (s === '1') return true;
+    } catch (e) {
+      // ignore
+    }
+    return true;
+  });
+
+  // Persist settings
+  useEffect(() => {
+    try {
+      // Persist requested mode (even if we degraded for this tier, keep user's preference)
+      localStorage.setItem('hanoi_penguin_mode', penguinModeState);
+    } catch (e) {
+      // ignore
+    }
+  }, [penguinModeState]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('hanoi_penguin_animations', penguinAnimationsEnabled ? '1' : '0');
+    } catch (e) {
+      // ignore
+    }
+  }, [penguinAnimationsEnabled]);
+
+  // Timer
   const startTsRef = useRef<number>(Date.now());
   const [now, setNow] = useState(Date.now());
 
@@ -86,6 +154,11 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     setMessage(null);
     startTsRef.current = Date.now();
     setNow(Date.now());
+    // reset penguin state
+    setPenguinVariantIndex(0);
+    setPenguinMood({ 0: 'idle', 1: 'idle', 2: 'idle' });
+    setFlashRed({ 0: false, 1: false, 2: false });
+    setPenguinOverlay({ disk: null, active: false });
   };
 
   const undo = () => {
@@ -117,12 +190,33 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
 
   const [showSparkle, setShowSparkle] = useState<HanoiPoleIndex | null>(null);
 
+  // Helper: set mood with timeout
+  const setMoodTemporarily = (pole: HanoiPoleIndex, mood: PenguinMood, ms = 700) => {
+    setPenguinMood((m) => ({ ...m, [pole]: mood }));
+    setTimeout(() => {
+      setPenguinMood((m) => ({ ...m, [pole]: 'idle' }));
+    }, ms);
+  };
+
+  // Helper: flash red briefly for illegal drop
+  const flashRedBrief = (pole: HanoiPoleIndex, ms = 700) => {
+    // Only flash red for Starter tier (early learning), per request
+    if (options.tier !== 'starter') return;
+    setFlashRed((f) => ({ ...f, [pole]: true }));
+    setTimeout(() => setFlashRed((f) => ({ ...f, [pole]: false })), ms);
+  };
+
   const attemptMoveTo = (to: HanoiPoleIndex) => {
     if (selectedFrom == null || selectedDisk == null) return;
 
     const ok = canMove(poles, selectedFrom, to);
     if (!ok) {
       setMessage(t('game.hanoi.tips.illegalMove') || 'Try a different tower.');
+
+      // Visual feedback: red flash and sad penguin
+      flashRedBrief(to, 700);
+      setMoodTemporarily(to, 'sad', 700);
+
       // keep selection for quick retry
       return;
     }
@@ -130,6 +224,8 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     const res = applyMove(poles, selectedFrom, to);
     if (!res) {
       setMessage(t('game.hanoi.tips.illegalMove') || 'Try a different tower.');
+      flashRedBrief(to, 700);
+      setMoodTemporarily(to, 'sad', 700);
       return;
     }
 
@@ -138,6 +234,14 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     setMoves((m) => m + 1);
     setLastMove(res.move);
     clearSelection();
+
+    // Penguin alternation: increment variant and toggle overlay on moved disk
+    setPenguinVariantIndex((i) => (i + 1) % 3);
+    setPenguinOverlay({ disk: res.move.disk, active: true });
+    setTimeout(() => setPenguinOverlay({ disk: null, active: false }), 900);
+
+    // Mood: happy near destination
+    setMoodTemporarily(to, 'happy', 700);
 
     // Reward animation if moved to goal tower (index 2)
     if (to === 2) {
@@ -183,9 +287,9 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     setSelectedDisk(move.disk);
     setMessage(t('game.hanoi.hint') + ': ' + t('game.hanoi.tips.trySmallest'));
 
-    // Builder/Strategist: we keep selection and allow player to tap destination
-    // We can also highlight destination pole visually.
+    // highlight destination pole visually and penguin points
     setHintTo(move.to);
+    setMoodTemporarily(move.to, 'hint', 1200);
 
     // Clear hint highlight after a moment
     setTimeout(() => setHintTo(null), 1600);
@@ -203,18 +307,16 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     const progressStep = Math.min(GOAL_TOWER_COLORS.length - 1, Math.floor((goalProgress / Math.max(1, options.disks)) * GOAL_TOWER_COLORS.length));
     const goalBg = isGoal ? GOAL_TOWER_COLORS[progressStep] : 'bg-white/40';
 
-    // "Goal Glow" logic: highlight goal tower if a valid move is possible (Starter tier only)
-    const canMoveToGoal =
-      options.tier === 'starter' &&
-      selectedDisk != null &&
-      isGoal &&
-      canMove(poles, selectedFrom!, 2); // safe bang because we check selectedDisk != null
+    // Stronger "Goal Glow" logic for legal moves: use for all tiers
+    const canDrop = selectedDisk != null && canMove(poles, selectedFrom ?? 0, idx);
+    const glowClass = (selectedDisk != null && canDrop) ? 'ring-6 ring-green-400/60 animate-pulse' : '';
 
-    const glowClass = canMoveToGoal ? 'ring-4 ring-yellow-400/50 animate-pulse' : '';
+    // If red flash active for this tower
+    const redFlash = flashRed[idx] ? 'ring-6 ring-red-400/70 bg-red-50 animate-pulse' : '';
 
     return `relative flex-1 rounded-3xl border-2 p-3 sm:p-4 transition-all select-none ${
       isSelectedFrom ? 'border-primary shadow-kid' : 'border-border'
-    } ${goalBg} ${isHint ? 'ring-4 ring-yellow-300/70' : ''} ${glowClass}`;
+    } ${goalBg} ${isHint ? 'ring-4 ring-yellow-300/70' : ''} ${glowClass} ${redFlash}`;
   };
 
   const diskWidth = (disk: number) => {
@@ -243,12 +345,42 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
     return `${m}:${ss}`;
   };
 
+  // Replace PenguinSVG with img-based SVG assets
+  const penguinSrc = (variant: number) => `/assets/penguins/penguin-${variant % 3}.svg`;
+
+  const PenguinImg = ({ variant = 0, mood = 'idle' as PenguinMood, size = 26, scale = 1 }: { variant?: number; mood?: PenguinMood; size?: number; scale?: number }) => {
+    let moodClass = '';
+    if (penguinAnimationsEnabled) {
+      moodClass = mood === 'happy' ? 'penguin-bounce' : mood === 'hint' ? 'penguin-pulse' : mood === 'sad' ? 'penguin-sad' : '';
+    } else {
+      moodClass = mood === 'sad' ? 'penguin-sad' : '';
+    }
+
+    return (
+      <img
+        src={penguinSrc(variant)}
+        alt="penguin"
+        className={`${moodClass} pointer-events-none select-none`}
+        style={{ width: size, height: size, transform: `scale(${scale})`, display: 'block', transformOrigin: 'bottom center' }}
+      />
+    );
+  };
+
+  // Derived visibility flags for penguin modes
+  const showDisks = penguinModeState !== 'penguin-only';
+  const showBasePenguins = penguinModeState === 'base' || penguinModeState === 'overlay' || penguinModeState === 'penguin-only';
+  const showOverlayPenguins = penguinModeState === 'overlay' || penguinModeState === 'penguin-only';
+
   return (
     <div className="fixed inset-0 bg-background overflow-hidden relative">
       <div className="relative z-10 w-full h-full safe-area-inset flex flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between p-4 shrink-0 z-20">
-          <Button variant="ghost" onClick={onBack} className="h-10 w-10 p-0 rounded-full bg-white/50 backdrop-blur-sm hover:bg-white/80 border border-transparent shadow-sm">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="h-10 w-10 p-0 rounded-full bg-white/50 backdrop-blur-sm hover:bg-white/80 border border-transparent shadow-sm"
+          >
             <span className="text-xl">🔙</span>
           </Button>
 
@@ -257,9 +389,13 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
               {t('game.hanoi.title')}
             </h1>
             <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground bg-white/40 px-3 py-1 rounded-full backdrop-blur-sm mt-1">
-              <span>{t('game.hanoi.moves')}: <b className="text-primary">{moves}</b></span>
+              <span>
+                {t('game.hanoi.moves')}: <b className="text-primary">{moves}</b>
+              </span>
               <span className="w-px h-3 bg-foreground/20" />
-              <span>Goal: <b className="text-foreground/80">{optimal}</b></span>
+              <span>
+                Goal: <b className="text-foreground/80">{optimal}</b>
+              </span>
               {options.timerEnabled && (
                 <>
                   <span className="w-px h-3 bg-foreground/20" />
@@ -269,7 +405,22 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
             </div>
           </div>
 
-          <div className="w-10" /> {/* Spacer for balance */}
+          <div className="w-10 flex items-center justify-center">
+            <button
+              aria-label="Parent tips"
+              onClick={() => setParentHintOpen(true)}
+              className="h-8 w-8 rounded-full bg-white/60 hover:bg-white/80 shadow-sm mr-2"
+            >
+              <span className="text-sm font-bold">?</span>
+            </button>
+            <button
+              aria-label="Settings"
+              onClick={() => setSettingsOpen(true)}
+              className="h-8 w-8 rounded-full bg-white/60 hover:bg-white/80 shadow-sm"
+            >
+              <span className="text-sm">⚙️</span>
+            </button>
+          </div>
         </div>
 
         {/* Message Area (Floating) */}
@@ -292,7 +443,6 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
               const top = poles[poleIdx][0] ?? null;
               const canDrop = selectedFrom != null && selectedDisk != null ? canMove(poles, selectedFrom, poleIdx) : false;
 
-              // Starter tier: highlight legal destinations when selected
               const starterRing =
                 options.tier === 'starter' && selectedDisk != null && canDrop
                   ? 'ring-4 ring-green-400/50 shadow-[0_0_20px_rgba(74,222,128,0.4)]'
@@ -307,6 +457,13 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
                   <div className="absolute left-1/2 bottom-0 top-8 -translate-x-1/2 w-3 sm:w-4 rounded-t-full bg-gradient-to-b from-slate-200 to-slate-400 opacity-80" />
                   <div className="absolute bottom-0 left-0 right-0 h-4 sm:h-5 bg-gradient-to-r from-slate-300 to-slate-400 rounded-b-[18px] opacity-50" />
 
+                  {/* Penguins near base (if enabled) */}
+                  {showBasePenguins && (
+                    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none">
+                      <PenguinImg variant={(penguinVariantIndex + poleIdx) % 3} mood={penguinMood[poleIdx] ?? 'idle'} size={28} />
+                    </div>
+                  )}
+
                   <div className="relative z-10 flex flex-col items-center justify-end h-full pb-4 sm:pb-6 w-full px-1">
                     {/* Sparkle effect on goal tower */}
                     {poleIdx === 2 && showSparkle === 2 && (
@@ -320,19 +477,31 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
                     {poles[poleIdx].map((disk) => {
                       const selected = selectedDisk === disk && selectedFrom === poleIdx;
                       const color = DISK_COLORS[(disk - 1) % DISK_COLORS.length];
+
+                      // Penguin-Only Mode: Calculate family sizes
+                      // disk 1 = baby, disk 2 = sibling, disk 3 = parent...
+                      // Use discrete scaling for clear hierarchy
+                      const penguinScale = !showDisks ? 1 + (disk - 1) * 0.5 : 1; // More dramatic scaling for penguin-only
+                      const penguinSizeBase = !showDisks ? 50 : 20; // Much larger base size for characters
+
                       return (
                         <div
                           key={disk}
                           className={`
-                            relative mb-[2px] sm:mb-1 rounded-full 
-                            ${color} shadow-sm border border-black/5 
+                            relative mb-[2px] sm:mb-1 rounded-full
+                            ${showDisks ? color : ''} 
                             transition-all duration-200 ease-out
-                            ${selected ? '-translate-y-4 scale-110 shadow-xl ring-2 ring-white z-50 brightness-110' : ''}
+                            ${selected ? '-translate-y-4 scale-110 z-50 brightness-110' : ''}
+                            ${showDisks ? 'shadow-sm border border-black/5 hover:border-black/10' : ''}
+                            ${selected && showDisks ? 'shadow-xl ring-2 ring-white' : ''}
                           `}
                           style={{
-                            width: `${diskWidth(disk)}%`,
-                            height: 'clamp(24px, 5vh, 32px)',
-                            maxWidth: '100%'
+                            width: showDisks ? `${diskWidth(disk)}%` : `${70 + (disk * 15)}px`, // Wider touch target
+                            height: showDisks ? 'clamp(24px, 5vh, 32px)' : 'clamp(50px, 10vh, 70px)', // Taller for characters
+                            maxWidth: '100%',
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'end', // Align penguins to bottom of their "row"
                           }}
                           onClick={(e) => {
                             e.preventDefault();
@@ -340,15 +509,39 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
                             if (top === disk) selectFromPole(poleIdx);
                           }}
                         >
-                          {/* Plastic look highlight */}
-                          <div className="absolute inset-x-0 top-0 h-[30%] bg-white/20 rounded-t-[3px]" />
+                          {/* Standard Disk Visuals */}
+                          {showDisks && (
+                            <>
+                              {/* Plastic look highlight */}
+                              <div className="absolute inset-x-0 top-0 h-[30%] bg-white/20 rounded-t-[3px]" />
+                              {/* Lego studs */}
+                              <div className="flex justify-center gap-1.5 absolute -top-[4px] left-0 right-0 w-full px-2 opacity-90">
+                                <div className="w-[6px] h-[4px] bg-inherit brightness-110 rounded-t-sm" />
+                                <div className="w-[6px] h-[4px] bg-inherit brightness-110 rounded-t-sm" />
+                              </div>
+                            </>
+                          )}
 
-                          {/* Lego studs */}
-                          <div className="flex justify-center gap-1.5 absolute -top-[4px] left-0 right-0 w-full px-2 opacity-90">
-                             {/* Only show few studs for simple look */}
-                             <div className="w-[6px] h-[4px] bg-inherit brightness-110 rounded-t-sm" />
-                             <div className="w-[6px] h-[4px] bg-inherit brightness-110 rounded-t-sm" />
-                          </div>
+                          {/* Penguin-Only Mode Render */}
+                          {!showDisks && (
+                            <div className="relative -bottom-1 drop-shadow-xl filter pointer-events-none transition-transform">
+                              {/* Using explicit different variants for family members if possible, else scale */}
+                              <PenguinImg
+                                variant={disk - 1} // Cycle variants 0, 1, 2 for distinctive family look
+                                mood={penguinMood[poleIdx] === 'sad' && selected ? 'sad' : 'idle'} // React to selection/errors
+                                size={penguinSizeBase}
+                                scale={penguinScale}
+                              />
+                              {/* Optional: Add a little "label" or accessory based on size if scaling isn't enough */}
+                            </div>
+                          )}
+
+                          {/* Overlay Penguin (Normal Mode) */}
+                          {showOverlayPenguins && penguinOverlay.active && penguinOverlay.disk === disk && (
+                            <div className="absolute left-1/2 -translate-x-1/2 -top-3 pointer-events-none z-40">
+                              <PenguinImg variant={penguinVariantIndex} mood="happy" size={20} />
+                            </div>
+                          )}
                         </div>
                       );
                     })}
@@ -394,6 +587,78 @@ const HanoiGame = ({ options, onWin, onBack }: HanoiGameProps) => {
             )}
           </div>
         </div>
+
+        <ParentHintDialog open={parentHintOpen} onOpenChange={setParentHintOpen} />
+
+        <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+          <DialogContent className="max-w-sm w-full">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold">Game settings</DialogTitle>
+              <DialogDescription className="text-sm text-muted-foreground">Playful helpers and motion.</DialogDescription>
+            </DialogHeader>
+
+            <div className="mt-4 space-y-4">
+              <div>
+                <div className="font-semibold">Penguin mode</div>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <button
+                    className={`py-2 rounded ${penguinModeState === 'overlay' ? 'bg-primary/10 border border-primary' : 'border border-border'}`}
+                    onClick={() => setPenguinModeState('overlay')}
+                  >
+                    Overlay
+                  </button>
+                  <button
+                    className={`py-2 rounded ${penguinModeState === 'base' ? 'bg-primary/10 border border-primary' : 'border border-border'}`}
+                    onClick={() => setPenguinModeState('base')}
+                  >
+                    Base
+                  </button>
+                  <button
+                    className={`py-2 rounded ${penguinModeState === 'disk-only' ? 'bg-primary/10 border border-primary' : 'border border-border'}`}
+                    onClick={() => setPenguinModeState('disk-only')}
+                  >
+                    Disk only
+                  </button>
+                  <button
+                    className={`py-2 rounded ${penguinModeState === 'penguin-only' ? 'bg-primary/10 border border-primary' : 'border border-border'} ${options.tier !== 'starter' ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    onClick={() => {
+                      if (options.tier !== 'starter') {
+                        setMessage('Penguin-only is best for Starter level.');
+                        return;
+                      }
+                      setPenguinModeState('penguin-only');
+                    }}
+                  >
+                    Penguin only
+                  </button>
+                </div>
+                {options.tier !== 'starter' && (
+                  <div className="text-xs text-muted-foreground mt-2">
+                    Penguin-only is recommended for Starter level (ages 5–7). For bigger puzzles, disks help kids plan.
+                  </div>
+                )}
+              </div>
+
+              <label className="flex items-center justify-between p-2 rounded border border-border">
+                <div>
+                  <div className="font-semibold">Penguin animations</div>
+                  <div className="text-xs text-muted-foreground">Also respects system “reduce motion”.</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={penguinAnimationsEnabled}
+                  onChange={(e) => setPenguinAnimationsEnabled(e.target.checked)}
+                />
+              </label>
+
+              <div className="pt-2">
+                <Button className="w-full" onClick={() => setSettingsOpen(false)}>
+                  Done
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

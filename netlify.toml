@@ -10,12 +10,6 @@
 [functions]
   directory = "netlify/functions"
 
-# Ensure Netlify Functions are served normally (must be before SPA redirect)
-[[redirects]]
-  from = "/.netlify/functions/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
-
 # Single Page App redirect: serve index.html for all routes
 [[redirects]]
   from = "/*"
@@ -31,8 +25,8 @@
 
 [dev]
   command = "npm run dev"
-  # Vite runs on 5173 by default; Netlify Dev should proxy to it.
-  targetPort = 5173
+  # Vite runs on 8080 in this repo; Netlify Dev proxies to it.
+  targetPort = 8080
   # Netlify Dev's own port (functions + proxy entrypoint)
   port = 8888
   publish = "dist"
