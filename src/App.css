@@ -40,3 +40,38 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Penguin animations: squash-bounce and subtle nod/pulse */
+@keyframes penguin-bounce {
+  0% { transform: translateY(0) scaleY(1); }
+  25% { transform: translateY(-6px) scaleY(0.95); }
+  50% { transform: translateY(0) scaleY(1.02); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+@keyframes penguin-nod {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+@keyframes penguin-pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.95; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.penguin-bounce { animation: penguin-bounce 700ms cubic-bezier(.2,.9,.2,1) both; }
+.penguin-nod { animation: penguin-nod 900ms ease-out both; }
+.penguin-pulse { animation: penguin-pulse 1000ms ease-in-out both; }
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .penguin-bounce, .penguin-nod, .penguin-pulse, .animate-bounce, .animate-pulse {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* Small utility for subtle sad state */
+.penguin-sad { transform: scale(0.95); opacity: 0.85; }

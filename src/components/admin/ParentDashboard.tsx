@@ -7,19 +7,25 @@ import { PaymentService, PaymentOption, PaymentMethod } from '@/services/Payment
 import { featureFlags } from '@/config/featureFlags';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { Label } from '@/components/ui/label';
 import { toast } from 'sonner'; // Import toast
 import { Star, Trophy, Clock, Lock } from 'lucide-react'; // Import icons
 
+type DashboardStats = {
+  gamesPlayed: number;
+  totalTimeMinutes: number;
+  topSkill: string;
+  premiumAttempts: number;
+  isPremium?: boolean;
+};
+
 const ParentDashboard = () => {
     const { user } = useAuth();
-    const [stats, setStats] = useState<any>(null);
+    const [stats, setStats] = useState<DashboardStats | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [paymentMethods, setPaymentMethods] = useState<PaymentOption[]>([]);
     const [selectedMethod, setSelectedMethod] = useState<PaymentMethod | null>(null);
     const { upgradeToPremium } = useAuth(); // Assuming useAuth exposes this now
-    const [showUpgrade, setShowUpgrade] = useState(false); // Add missing state if separate modal intended, OR fix inline modal usage
 
     useEffect(() => {
         const fetchStats = async () => {
@@ -86,7 +92,7 @@ const ParentDashboard = () => {
                     <p className="text-muted-foreground">Monitor {user.displayName || 'Child'}'s progress</p>
                 </div>
                 {!isPremium && (
-                    <Button onClick={() => setShowUpgrade(true)} className="bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold hover:shadow-lg transition-all animate-pulse">
+                    <Button onClick={handleUpgradeClick} className="bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold hover:shadow-lg transition-all animate-pulse">
                         <Star className="w-4 h-4 mr-2" /> Upgrade to Premium
                     </Button>
                 )}
@@ -181,37 +187,41 @@ const ParentDashboard = () => {
              /* Payment Modal */
             <Dialog open={showPaymentModal} onOpenChange={setShowPaymentModal}>
                 <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Choose Payment Method</DialogTitle>
-                        <DialogDescription>
-                            Secure payment processing for your location.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid grid-cols-1 gap-4 py-4">
-                        {paymentMethods.map((method) => (
-                            <div
-                                key={method.id}
-                                onClick={() => setSelectedMethod(method.id)}
-                                className={`flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors ${selectedMethod === method.id ? 'border-primary ring-1 ring-primary bg-primary/5' : ''}`}
-                            >
-                                <div className="text-2xl mr-3">{method.icon}</div>
-                                <div className="flex-1">
-                                    <div className="font-semibold">{method.name}</div>
-                                    <div className="text-xs text-muted-foreground">{method.description}</div>
-                                </div>
-                                {selectedMethod === method.id && <Badge>Selected</Badge>}
+                    <div className="flex min-h-0 flex-col">
+                        <DialogHeader>
+                            <DialogTitle>Choose Payment Method</DialogTitle>
+                            <DialogDescription>
+                                Secure payment processing for your location.
+                            </DialogDescription>
+                        </DialogHeader>
+
+                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4 [-webkit-overflow-scrolling:touch]">
+                            <div className="grid grid-cols-1 gap-4">
+                                {paymentMethods.map((method) => (
+                                    <div
+                                        key={method.id}
+                                        onClick={() => setSelectedMethod(method.id)}
+                                        className={`flex items-center p-3 border rounded-lg cursor-pointer hover:bg-slate-50 transition-colors ${selectedMethod === method.id ? 'border-primary ring-1 ring-primary bg-primary/5' : ''}`}
+                                    >
+                                        <div className="text-2xl mr-3">{method.icon}</div>
+                                        <div className="flex-1">
+                                            <div className="font-semibold">{method.name}</div>
+                                            <div className="text-xs text-muted-foreground">{method.description}</div>
+                                        </div>
+                                        {selectedMethod === method.id && <Badge>Selected</Badge>}
+                                    </div>
+                                ))}
                             </div>
-                        ))}
+                        </div>
+
+                        <DialogFooter>
+                            <Button variant="outline" onClick={() => setShowPaymentModal(false)}>Cancel</Button>
+                            <Button onClick={handlePayment} disabled={!selectedMethod}>Pay $9.99 / Year</Button>
+                        </DialogFooter>
                     </div>
-                    <DialogFooter>
-                        <Button variant="outline" onClick={() => setShowPaymentModal(false)}>Cancel</Button>
-                        <Button onClick={handlePayment} disabled={!selectedMethod}>Pay $9.99 / Year</Button>
-                    </DialogFooter>
                 </DialogContent>
             </Dialog>
             )}
-
-            {/* Removed UpgradeModal usage if valid modal component is not found or use inline */}
         </div>
     );
 };

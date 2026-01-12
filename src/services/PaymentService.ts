@@ -9,6 +9,13 @@ export interface PaymentOption {
   description: string;
 }
 
+export interface PricingPlan {
+  sku: string;
+  active: boolean;
+  default: { amount: number; currency: string; interval?: 'one_time' | 'month' | 'year' };
+  byCountry?: Record<string, { amount: number; currency: string }>;
+}
+
 export const PaymentService = {
   // Manual Payment Details
   MANUAL_DETAILS: {
@@ -31,7 +38,13 @@ export const PaymentService = {
         account: '18991140004214',
         ifsc: 'HDFC0001899',
         bank: 'HDFC Bank',
-        holder: 'Your Company Name'
+        holder: 'PEqUEMENTE'
+    },
+    // UPI details for India
+    upi: {
+        vpa: 'manojmgs@hdfcbank',
+        qr: '', // placeholder for a QR code URL if available
+        holder: 'PEqUEMENTE'
     }
   },
 
@@ -99,36 +112,62 @@ export const PaymentService = {
     });
   },
 
-  createPaymentIntent: async (amount: number, currency: string): Promise<{ clientSecret: string } | null> => {
+  createPaymentIntent: async (
+    amount: number,
+    currency: string,
+    opts?: { userId?: string; sku?: string }
+  ): Promise<{ clientSecret: string } | { error: string; hint?: string; detail?: string } | null> => {
     try {
-        // Determine functions base URL from env (useful for local netlify dev)
-        const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
-        const defaultDevBase = 'http://localhost:8888/.netlify/functions';
-        const defaultProdBase = '/.netlify/functions';
+      // Determine functions base URL from env (useful for local netlify dev)
+      const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
+      const defaultProdBase = '/.netlify/functions';
 
-        const functionsBase = functionsBaseEnv
-          ? functionsBaseEnv.replace(/\/$/, '')
-          : (import.meta.env.PROD ? defaultProdBase : defaultDevBase);
+      // In dev, always prefer the relative functions path.
+      // Why: when you run `netlify dev`, it can expose your Vite app on 8080,
+      // while the functions server runs on another internal port (often 8888).
+      // The proxy makes `/.netlify/functions/*` work from the app origin.
+      const defaultDevBase = '/.netlify/functions';
 
-        const useLocalMocks = (import.meta.env.VITE_USE_LOCAL_MOCKS ?? 'false') === 'true';
-        let apiUrl = `${functionsBase}/create-payment-intent`;
+      const functionsBase = functionsBaseEnv
+        ? functionsBaseEnv.replace(/\/$/, '')
+        : (import.meta.env.PROD ? defaultProdBase : defaultDevBase);
 
-        if (import.meta.env.DEV && useLocalMocks) {
-            apiUrl = 'http://localhost:4001/api/create-payment-intent';
-        }
+      const useLocalMocks = (import.meta.env.VITE_USE_LOCAL_MOCKS ?? 'false') === 'true';
+      let apiUrl = `${functionsBase}/create-payment-intent`;
 
-        const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ amount, currency })
-        });
+      if (import.meta.env.DEV && useLocalMocks) {
+          apiUrl = 'http://localhost:4001/api/create-payment-intent';
+      }
 
-        if (!response.ok) throw new Error('Failed to create payment intent: ' + response.statusText);
-        const data = await response.json();
-        return data;
+      const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ amount, currency, ...(opts?.userId ? { userId: opts.userId } : {}), ...(opts?.sku ? { sku: opts.sku } : {}) })
+      });
+
+      // Always attempt to parse JSON so we can surface useful server error messages
+      // (Netlify functions return JSON on both success and failure).
+      let data: unknown = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        const maybeObj = (data && typeof data === 'object') ? (data as Record<string, unknown>) : undefined;
+        const serverMsg = (maybeObj?.error as string | undefined) || response.statusText || 'Failed to create payment intent';
+        return {
+          error: String(serverMsg),
+          hint: maybeObj?.hint as string | undefined,
+          detail: maybeObj?.detail as string | undefined
+        };
+      }
+
+      return data as { clientSecret: string };
     } catch (error) {
         console.error('PaymentService Error:', error);
-        return null;
+        return { error: 'Failed to contact payment server.', detail: error instanceof Error ? error.message : String(error) };
     }
   },
 
@@ -143,7 +182,7 @@ export const PaymentService = {
   }) => {
     try {
         const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
-        const defaultDevBase = 'http://localhost:8888/.netlify/functions';
+        const defaultDevBase = '/.netlify/functions';
         const defaultProdBase = '/.netlify/functions';
         const functionsBase = functionsBaseEnv
           ? functionsBaseEnv.replace(/\/$/, '')
@@ -176,6 +215,9 @@ export const PaymentService = {
   },
 
   processPayment: async (method: PaymentMethod, amount: number, currency: string): Promise<{ success: boolean; transactionId?: string }> => {
+    void method;
+    void amount;
+    void currency;
     // Mock payment processing
     // In production, this would integrate with Stripe/PayPal/Razorpay SDKs
     return new Promise((resolve) => {
@@ -187,5 +229,62 @@ export const PaymentService = {
             });
         }, 2000);
     });
-  }
+  },
+
+  /**
+   * Fetch pricing for a SKU from Firestore.
+   * Firestore doc suggested path:
+   *   pricing/{sku}
+   * Shape:
+   *   { active, default: {amount, currency}, byCountry: { IN: {amount, currency}, ES: ... } }
+   */
+  getPricingForSku: async (sku: string, countryCode?: string): Promise<{ amount: number; currency: string } | null> => {
+    try {
+      const { db } = await import('@/config/firebase');
+      const { doc, getDoc } = await import('firebase/firestore');
+
+      const snap = await getDoc(doc(db, 'pricing', sku));
+      if (!snap.exists()) return null;
+
+      const plan = snap.data() as PricingPlan;
+      if (!plan?.active) return null;
+
+      const cc = (countryCode || '').toUpperCase();
+      const override = cc && plan.byCountry ? plan.byCountry[cc] : undefined;
+      const chosen = override || plan.default;
+
+      const amount = Number(chosen?.amount);
+      const currency = String(chosen?.currency || 'usd').toLowerCase();
+      if (!Number.isFinite(amount) || amount <= 0) return null;
+
+      return { amount, currency };
+    } catch (e) {
+      console.warn('[PaymentService] getPricingForSku failed', e);
+      return null;
+    }
+  },
+
+  verifyPaymentIntent: async (input: { paymentIntentId: string; userId: string; sku: string; role?: string }) => {
+    try {
+      const functionsBaseEnv = import.meta.env.VITE_NETLIFY_FUNCTIONS_URL as string | undefined;
+      const defaultBase = '/.netlify/functions';
+      const functionsBase = functionsBaseEnv ? functionsBaseEnv.replace(/\/$/, '') : defaultBase;
+      const apiUrl = `${functionsBase}/verify-payment-intent`;
+
+      const response = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input)
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        return { ok: false, error: (data && data.error) ? String(data.error) : response.statusText, detail: data?.detail };
+      }
+
+      return data as { ok: boolean; finalized?: boolean; status?: string };
+    } catch (e) {
+      return { ok: false, error: 'Failed to contact payment server.', detail: e instanceof Error ? e.message : String(e) };
+    }
+  },
 };
