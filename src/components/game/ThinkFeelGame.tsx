@@ -14,7 +14,7 @@ import SudokuResults from './SudokuResults';
 import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
-import ClockQuest from './clock-quest/ClockQuest';
+import ClockQuest from './clock-quest/ClockQuestV2';
 import LanguageSelector from './LanguageSelector';
 import YogaGame from './YogaGame'; // Import YogaGame
 import ContactWall from './ContactWall'; // Import ContactWall

@@ -5,6 +5,9 @@ import { HanoiRod } from './HanoiRod';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { SoundToggle } from './SoundToggle';
 import { HanoiSuccessModal } from './HanoiSuccessModal';
+import { ThemedBackground } from './ThemedBackground';
+import ParentHintDialog from './ParentHintDialog';
+import PieceStyleSwitcher, { type HanoiPieceStyle } from './PieceStyleSwitcher';
 import {
   createInitialState,
   canMovePenguin,
@@ -34,10 +37,11 @@ interface HanoiGameProps {
 export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
   const [state, setState] = useState<HanoiState>(() => createInitialState(options.disks));
   const [theme, setTheme] = useState<HanoiTheme>('winter');
+  const [pieceStyle, setPieceStyle] = useState<HanoiPieceStyle>(() => options.pieceStyle ?? 'penguin');
   const [selectedRod, setSelectedRod] = useState<number | null>(null);
   const [validTargets, setValidTargets] = useState<number[]>([]);
   const [penguinEmotions, setPenguinEmotions] = useState<Record<string, PenguinEmotion>>({});
-  const [showHelp, setShowHelp] = useState(false);
+  const [showParentHints, setShowParentHints] = useState(false);
   const [testsRun, setTestsRun] = useState(false);
 
   // Timer start
@@ -192,6 +196,9 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
       className="min-h-screen flex flex-col font-kid"
       style={{ background: themeColors.background, transition: 'background 0.5s ease' }}
     >
+      {/* Animated themed background */}
+      <ThemedBackground theme={theme} />
+
       {/* Header */}
       <header className="p-4 flex items-center justify-between shadow-sm relative z-20">
         <Button
@@ -220,10 +227,10 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setShowHelp(!showHelp)}
+            onClick={() => setShowParentHints(true)}
             style={{ color: themeColors.body }}
             className="hover:bg-black/5 rounded-full"
-            title="Help"
+            title="Parent tips"
           >
             <HelpCircle className="h-6 w-6" />
           </Button>
@@ -240,88 +247,55 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         </div>
       </header>
 
-      {/* Theme Switcher */}
-      <div className="px-4 py-2">
+      {/* Controls row */}
+      <div className="px-4 py-2 flex items-center justify-center gap-3 flex-wrap relative z-20">
         <ThemeSwitcher currentTheme={theme} onThemeChange={setTheme} />
+        <PieceStyleSwitcher value={pieceStyle} onChange={setPieceStyle} theme={themeColors} />
       </div>
 
-      {/* Help Panel */}
-      {showHelp && (
-        <div
-          className="mx-4 mb-4 p-6 rounded-2xl animate-scale-in max-w-lg mx-auto shadow-xl border-4"
-          style={{ backgroundColor: themeColors.belly, borderColor: themeColors.highlight }}
-        >
-          <h3 className="text-xl font-bold mb-3 flex items-center gap-2" style={{ color: themeColors.body }}>
-             <span>🐧</span> How to Play
-          </h3>
-          <ul className="text-base space-y-2 font-medium" style={{ color: themeColors.body }}>
-            <li className="flex items-start gap-2">
-                <span className="bg-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">1</span>
-                Move all penguins to the last tower (Right).
-            </li>
-            <li className="flex items-start gap-2">
-                <span className="bg-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">2</span>
-                Only move the top penguin.
-            </li>
-            <li className="flex items-start gap-2">
-                <span className="bg-white rounded-full w-6 h-6 flex items-center justify-center text-xs shrink-0 mt-0.5 shadow-sm">3</span>
-                Big penguins can't sit on small penguins!
-            </li>
-          </ul>
-        </div>
-      )}
-
-      {/* Game Area */}
-      <div className="flex-1 flex items-center justify-center px-4 pb-8 overflow-hidden">
-        <div className="flex items-end justify-center w-full max-w-4xl mx-auto">
-          {state.rods.map((penguins: any, rodIndex: any) => (
+      {/* Game area */}
+      <main className="flex-1 flex flex-col items-center justify-center relative z-10 px-2 pb-16">
+        <div className="flex items-end justify-center">
+          {state.rods.map((rod, rodIndex) => (
             <HanoiRod
               key={rodIndex}
-              penguins={penguins}
+              penguins={rod}
               rodIndex={rodIndex}
               theme={themeColors}
               themeName={theme}
-             tier={options.tier}
+              tier={options.tier}
+              pieceStyle={pieceStyle}
               selectedRod={selectedRod}
               isValidTarget={validTargets.includes(rodIndex)}
               penguinEmotions={penguinEmotions}
               onRodClick={handleRodClick}
               onDragStart={handleDragStart}
-              onDragOver={(e) => e.preventDefault()}
+              onDragOver={() => {}}
               onDrop={handleDrop}
             />
           ))}
         </div>
-      </div>
+      </main>
 
-      {/* Stars indicator */}
-      {theme === 'space' && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-          {[...Array(20)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white rounded-full animate-pulse"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <HanoiSuccessModal
+        open={state.isSolved}
+        theme={themeColors}
+        themeName={theme}
+        tier={options.tier}
+        disks={options.disks}
+        moves={state.moveCount}
+        optimal={Math.pow(2, options.disks) - 1}
+        onPlayAgain={() => {
+          handleReset();
+        }}
+        onContinue={() => onBack()}
+      />
 
-      {/* Success Modal */}
-      {state.isSolved && (
-        <HanoiSuccessModal
-          moveCount={state.moveCount}
-          theme={themeColors}
-          themeName={theme}
-          onPlayAgain={handleReset}
-          onBack={handleWinConfirm}
-          disks={options.disks}
-        />
-      )}
+      <ParentHintDialog
+        open={showParentHints}
+        onOpenChange={setShowParentHints}
+        tier={options.tier}
+      />
     </div>
   );
-};
+}

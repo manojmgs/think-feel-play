@@ -6,25 +6,31 @@ import type { ThemeColors, HanoiTheme } from '@/types/hanoi';
 import { Sparkles } from 'lucide-react';
 
 interface HanoiSuccessModalProps {
-  moveCount: number;
+  open: boolean;
+  moves: number;
+  optimal: number;
+  disks: number;
   theme: ThemeColors;
   themeName: HanoiTheme;
   onPlayAgain: () => void;
-  onBack: () => void;
-  disks: number;
+  onContinue: () => void;
 }
 
 export function HanoiSuccessModal({
-  moveCount,
+  open,
+  moves,
+  optimal,
+  disks,
   theme,
   themeName,
   onPlayAgain,
-  onBack,
-  disks,
+  onContinue,
 }: HanoiSuccessModalProps) {
-  const optimalMoves = Math.pow(2, disks) - 1;
+  if (!open) return null;
+
+  const optimalMoves = optimal ?? Math.pow(2, disks) - 1;
   const twoStarThreshold = Math.ceil(optimalMoves * 1.5);
-  const stars = moveCount <= optimalMoves ? 3 : moveCount <= twoStarThreshold ? 2 : 1;
+  const stars = moves <= optimalMoves ? 3 : moves <= twoStarThreshold ? 2 : 1;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fade-in p-4">
@@ -49,7 +55,7 @@ export function HanoiSuccessModal({
         </h2>
 
         <p className="text-lg font-medium text-gray-600 mb-6">
-          You helped the penguins get home in <strong>{moveCount}</strong> moves!
+          You finished in <strong>{moves}</strong> moves (best possible: {optimalMoves}).
         </p>
 
         {/* Stars */}
@@ -73,7 +79,7 @@ export function HanoiSuccessModal({
           ))}
         </div>
 
-        {moveCount <= optimalMoves && (
+        {moves <= optimalMoves && (
           <div className="mb-6 bg-green-50 text-green-700 py-2 px-4 rounded-xl font-bold text-sm animate-pulse-gentle">
             🏆 Perfect Score! You're a Genius!
           </div>
@@ -89,7 +95,7 @@ export function HanoiSuccessModal({
           </Button>
           <Button
             variant="ghost"
-            onClick={onBack}
+            onClick={onContinue}
             className="w-full font-bold text-lg hover:bg-gray-100 rounded-xl"
             style={{ color: theme.body }}
           >

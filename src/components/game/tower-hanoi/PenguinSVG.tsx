@@ -145,6 +145,9 @@ export function PenguinSVG({
   const baseHeight = 88;
   const centerX = baseWidth / 2;
 
+  // Check if we're on a dark theme (space) to add glow for visibility
+  const isDarkTheme = theme.background === '#1a202c';
+
   return (
     <svg
       width={scaledWidth}
@@ -159,9 +162,23 @@ export function PenguinSVG({
         className
       )}
       style={{
-        filter: isSelected ? `drop-shadow(0 0 8px ${theme.highlight})` : undefined,
+        filter: isSelected
+          ? `drop-shadow(0 0 8px ${theme.highlight})`
+          : isDarkTheme
+            ? 'drop-shadow(0 0 6px rgba(255,255,255,0.4)) drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
+            : undefined,
       }}
     >
+      {/* Glow effect for dark themes */}
+      {isDarkTheme && (
+        <defs>
+          <filter id="penguin-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+          </filter>
+        </defs>
+      )}
+
       {/* Body */}
       <ellipse
         cx={centerX}
