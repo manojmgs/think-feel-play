@@ -1,11 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
-import { Clock, Star, ArrowLeft, ArrowRight, Play, Award, BookOpen, Lightbulb, Trophy } from 'lucide-react';
+import { Star, ArrowLeft, BookOpen, Lightbulb, Trophy, Volume2, VolumeX } from 'lucide-react';
 import Confetti from '../Confetti';
 import FeedbackOverlay from '../FeedbackOverlay';
+import ClockQuestParentHintDialog from './ClockQuestParentHintDialog';
+import SoundOnboardingDialog from '../SoundOnboardingDialog';
 
 interface ClockQuestProps {
   playerName: string;
@@ -16,6 +17,7 @@ interface ClockQuestProps {
 type GameMode = 'menu' | 'lesson' | 'quiz-select' | 'quiz' | 'celebration';
 type LessonType = 'numeric' | 'digital' | 'roman';
 type Difficulty = 'beginner' | 'medium' | 'expert';
+type AgeTier = 'baby' | 'little' | 'clever' | 'master';
 
 interface Question {
   question: string;
@@ -26,8 +28,17 @@ interface Question {
   explanation: string;
 }
 
+interface LessonStep {
+  text: string;
+  time: { hour: number; minute: number };
+  tips?: string;
+  live?: boolean;
+  digital?: string;
+  type?: 'numeric' | 'roman';
+}
+
 const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
-  const { playCorrect, playWrong, playVictory, playClick, playMagic } = useSoundEffects();
+  const { enabled: soundEnabled, toggleSound, playCorrect, playWrong, playVictory, playClick, playMagic } = useSoundEffects({ preferSynth: true });
 
   const [gameState, setGameState] = useState<GameMode>('menu');
   const [lessonType, setLessonType] = useState<LessonType>('numeric');
@@ -37,31 +48,85 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string } | null>(null);
 
+  // Age tier selection (baby: 3-5, little:5-8, clever:9-12, master:12-15)
+  const [ageTier, setAgeTier] = useState<AgeTier>('little');
+  const [showParentHints, setShowParentHints] = useState(false);
+  const [showSoundOnboard, setShowSoundOnboard] = useState(false);
+  const [showNumbers, setShowNumbers] = useState(true);
+  const [showWorldClock, setShowWorldClock] = useState(false);
+
+  // On mount, check per-game onboarding flag
+  useEffect(() => {
+    try {
+      const seen = localStorage.getItem('thinkfeel_sound_seen_clockquest');
+      if (!seen) setShowSoundOnboard(true);
+    } catch (e) {
+      // ignore
+    }
+  }, []);
+
+  // Live clock state — updates either discretely (per-second) or continuously (rAF) depending on ageTier
+  const [now, setNow] = useState<Date>(new Date());
+  const rafRef = useRef<number | null>(null);
+  useEffect(() => {
+    // Clean up any previous rAF
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current as number);
+      rafRef.current = null;
+    }
+
+    const useContinuous = ageTier === 'clever' || ageTier === 'master';
+
+    if (useContinuous) {
+      // continuous smooth updates using rAF
+      let mounted = true;
+      let id: number = 0;
+      const loop = () => {
+        if (!mounted) return;
+        setNow(new Date());
+        id = requestAnimationFrame(loop);
+        rafRef.current = id;
+      };
+      id = requestAnimationFrame(loop);
+      rafRef.current = id;
+      return () => {
+        mounted = false;
+        cancelAnimationFrame(id);
+        rafRef.current = null;
+      };
+    } else {
+      // discrete per-second updates
+      setNow(new Date());
+      const id = setInterval(() => setNow(new Date()), 1000);
+      return () => clearInterval(id);
+    }
+  }, [ageTier]);
+
   // --- LESSON DATA ---
-  const lessons: Record<LessonType, { title: string; steps: any[] }> = {
+  const lessons: Record<LessonType, { title: string; steps: LessonStep[] }> = {
     numeric: {
       title: "The Number Clock",
       steps: [
-        { text: `Hi ${playerName}! Let's meet the Number Clock!`, time: { hour: 12, minute: 0 }, tips: "The numbers go from 1 to 12 in a big circle!" },
-        { text: "The SHORT hand is the HOUR BOSS. It tells us what hour it is!", time: { hour: 3, minute: 0 }, tips: "Here it is pointing at 3!" },
-        { text: "The LONG hand is the MINUTE hand. When it points to 12, it's 'o'clock'!", time: { hour: 3, minute: 0 }, tips: "Long hand at 12 means exactly 3:00!" },
-        { text: "Watch it move to 6:00! The hour boss points to 6.", time: { hour: 6, minute: 0 }, tips: "Can you see the short hand at 6?" }
+        { text: `Hi ${playerName}! Let's meet the Number Clock!`, time: { hour: 12, minute: 0 }, tips: "The numbers go from 1 to 12 in a big circle!", live: true },
+        { text: "The SHORT hand is the HOUR BOSS. It tells us what hour it is!", time: { hour: 3, minute: 0 }, tips: "Here it is pointing at 3!", live: true },
+        { text: "The LONG hand is the MINUTE hand. When it points to 12, it's 'o'clock'!", time: { hour: 3, minute: 0 }, tips: "Long hand at 12 means exactly 3:00!", live: true },
+        { text: "Watch it move to 6:00! The hour boss points to 6.", time: { hour: 6, minute: 0 }, tips: "Can you see the short hand at 6?", live: true }
       ]
     },
     digital: {
       title: "Digital Match-Up",
       steps: [
-        { text: "Digital clocks use numbers! 12:00 means 12 o'clock.", time: { hour: 12, minute: 0 }, digital: "12:00" },
-        { text: "The first number is the HOUR. The next is the MINUTES.", time: { hour: 5, minute: 0 }, digital: "05:00" },
-        { text: "Let's see 5:00 on BOTH! They look different but show the same time.", time: { hour: 5, minute: 0 }, digital: "05:00", tips: "Matching hands to numbers is fun!" }
+        { text: "Digital clocks use numbers! 12:00 means 12 o'clock.", time: { hour: 12, minute: 0 }, digital: "12:00", live: true },
+        { text: "The first number is the HOUR. The next is the MINUTES.", time: { hour: 5, minute: 0 }, digital: "05:00", live: true },
+        { text: "Let's see 5:00 on BOTH! They look different but show the same time.", time: { hour: 5, minute: 0 }, digital: "05:00", tips: "Matching hands to numbers is fun!", live: true }
       ]
     },
     roman: {
       title: "The Roman Mystery",
       steps: [
-        { text: "Some clocks use Roman Letters! They are very old and cool.", time: { hour: 12, minute: 0 }, type: 'roman' },
-        { text: "I is 1, II is 2, and III is 3!", time: { hour: 3, minute: 0 }, type: 'roman', tips: "Three lines means 3 o'clock!" },
-        { text: "V is 5, and X is 10. Let's look at VI (6)!", time: { hour: 6, minute: 0 }, type: 'roman', tips: "V + I = 6!" }
+        { text: "Some clocks use Roman Letters! They are very old and cool.", time: { hour: 12, minute: 0 }, type: 'roman', live: true },
+        { text: "I is 1, II is 2, and III is 3!", time: { hour: 3, minute: 0 }, type: 'roman', tips: "Three lines means 3 o'clock!", live: true },
+        { text: "V is 5, and X is 10. Let's look at VI (6)!", time: { hour: 6, minute: 0 }, type: 'roman', tips: "V + I = 6!", live: true }
       ]
     }
   };
@@ -122,15 +187,29 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
       // Allow retry without advancing
   };
 
-  const renderClock = (time: { hour: number; minute: number }, type: 'numeric' | 'roman' = 'numeric', showDigital?: string) => {
-    const hourRotation = (time.hour % 12) * 30 + (time.minute * 0.5);
-    const minuteRotation = time.minute * 6;
+  // renderClock now supports live mode (uses `now`), and always shows a second hand
+  const renderClock = (
+    time: { hour: number; minute: number },
+    type: 'numeric' | 'roman' = 'numeric',
+    showDigital?: string,
+    live: boolean = false,
+    showNumbersLocal: boolean = true
+  ) => {
+    // If live is true, use the `now` state for hour/minute/second; otherwise use provided time and 0 seconds
+    const source = live ? { hour: now.getHours(), minute: now.getMinutes(), second: now.getSeconds(), ms: now.getMilliseconds() } : { hour: time.hour % 24, minute: time.minute, second: 0, ms: 0 };
+
+    const hourForRotation = source.hour % 12;
+    const hourRotation = hourForRotation * 30 + (source.minute * 0.5) + (source.second * (0.5/60));
+    const minuteRotation = source.minute * 6 + (source.second * 0.1);
+    // Second rotation: discrete if ageTier is baby/little (now updates per-second), continuous if clever/master
+    const secondProgress = (source.second * 1000 + source.ms) / 1000; // seconds fraction
+    const secondRotation = secondProgress * 6;
 
     return (
       <div className="flex flex-col items-center gap-6">
         <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full border-[10px] border-indigo-600 bg-white shadow-2xl flex items-center justify-center">
           {/* Numbers */}
-          {[...Array(12)].map((_, i) => (
+          {showNumbersLocal && [...Array(12)].map((_, i) => (
             <div
               key={i}
               className="absolute font-black text-xl sm:text-2xl text-indigo-800"
@@ -144,17 +223,26 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
             </div>
           ))}
 
-          {/* Hands */}
+          {/* Hour hand */}
           <motion.div
             className="absolute w-2.5 h-16 sm:h-20 bg-orange-500 rounded-full origin-bottom z-20 shadow-sm"
             animate={{ rotate: hourRotation }}
             style={{ bottom: '50%' }}
           />
+          {/* Minute hand */}
           <motion.div
             className="absolute w-2 h-24 sm:h-28 bg-indigo-900 rounded-full origin-bottom z-10 shadow-sm"
             animate={{ rotate: minuteRotation }}
             style={{ bottom: '50%' }}
           />
+
+          {/* Second hand */}
+          <motion.div
+            className="absolute w-0.5 h-28 sm:h-32 bg-red-500 rounded origin-bottom z-5 shadow-sm"
+            animate={{ rotate: secondRotation }}
+            style={{ bottom: '50%' }}
+          />
+
           <div className="absolute w-5 h-5 bg-indigo-600 rounded-full z-30 ring-4 ring-white shadow-md" />
         </div>
 
@@ -179,10 +267,18 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
         <Button variant="ghost" onClick={gameState === 'menu' ? onQuit : () => setGameState('menu')} className="bg-white/80 rounded-2xl shadow-sm">
           <ArrowLeft className="mr-2 h-5 w-5" /> {gameState === 'menu' ? 'Quit' : 'Back'}
         </Button>
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
           <div className="bg-white px-4 py-2 rounded-2xl shadow-sm border border-indigo-100 font-bold text-indigo-700 flex items-center">
              <Star className="mr-2 h-5 w-5 fill-yellow-400 text-yellow-500" /> {score}
           </div>
+          <button
+            onClick={() => toggleSound()}
+            className="ml-2 bg-white p-2 rounded-full shadow-sm border border-indigo-50"
+            aria-label={soundEnabled ? 'Mute sounds' : 'Enable sounds'}
+          >
+            {soundEnabled ? <Volume2 className="h-5 w-5 text-indigo-700" /> : <VolumeX className="h-5 w-5 text-indigo-400" />}
+          </button>
+          <button className="ml-2 bg-white px-3 py-1 rounded-full text-xs" onClick={() => setShowSoundOnboard(true)}>Sound help</button>
         </div>
       </div>
 
@@ -191,7 +287,25 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
           <motion.div key="menu" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="w-full max-w-md space-y-6 text-center">
             <div className="bg-white p-8 rounded-[2.5rem] shadow-xl border-4 border-white ring-4 ring-indigo-100">
                <h1 className="text-3xl font-black text-indigo-900 mb-2 uppercase italic tracking-tighter">Clock Quest! ⏰</h1>
-               <p className="text-indigo-600 font-medium mb-8">What do you want to do today, {playerName}?</p>
+               <p className="text-indigo-600 font-medium mb-4">What do you want to do today, {playerName}?</p>
+
+               <div className="mb-4">
+                 <div className="text-sm text-muted-foreground mb-2">Choose an age-appropriate tier</div>
+                 <div className="flex gap-2 justify-center">
+                   <button onClick={() => setAgeTier('baby')} className={`px-3 py-2 rounded-lg ${ageTier==='baby'? 'bg-primary text-white':'bg-gray-100'}`}>Tiny (3-5)</button>
+                   <button onClick={() => setAgeTier('little')} className={`px-3 py-2 rounded-lg ${ageTier==='little'? 'bg-primary text-white':'bg-gray-100'}`}>Little (5-8)</button>
+                   <button onClick={() => setAgeTier('clever')} className={`px-3 py-2 rounded-lg ${ageTier==='clever'? 'bg-primary text-white':'bg-gray-100'}`}>Clever (9-12)</button>
+                   <button onClick={() => setAgeTier('master')} className={`px-3 py-2 rounded-lg ${ageTier==='master'? 'bg-primary text-white':'bg-gray-100'}`}>Master (12-15)</button>
+                 </div>
+                 <div className="text-xs text-muted-foreground mt-2">Tip: younger tiers use discrete second ticks; older tiers show smooth continuous motion.</div>
+                 {(ageTier === 'clever' || ageTier === 'master') && (
+                   <div className="mt-2 text-xs text-muted-foreground flex gap-2 justify-center items-center">
+                     <label className="text-sm">Advanced:</label>
+                     <button className="px-2 py-1 rounded bg-gray-100 text-xs" onClick={() => setShowNumbers(s => !s)}>{showNumbers ? 'Hide numbers' : 'Show numbers'}</button>
+                     <button className="px-2 py-1 rounded bg-gray-100 text-xs" onClick={() => setShowWorldClock(true)}>World clock</button>
+                   </div>
+                 )}
+               </div>
 
                <div className="space-y-4">
                   <Button
@@ -216,6 +330,11 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
                        <div className="text-xs text-indigo-200 font-normal">Win Stars!</div>
                     </div>
                   </Button>
+
+                  <div className="mt-4 flex gap-2">
+                    <Button variant="ghost" onClick={() => setShowParentHints(true)}>Parent tips</Button>
+                    <Button variant="ghost" onClick={() => toggleSound()} aria-label="Toggle sounds">{soundEnabled ? 'Mute sounds' : 'Enable sounds'}</Button>
+                  </div>
                </div>
             </div>
           </motion.div>
@@ -239,7 +358,9 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
                  {renderClock(
                    lessons[lessonType].steps[lessonStep].time,
                    lessons[lessonType].steps[lessonStep].type || 'numeric',
-                   lessons[lessonType].steps[lessonStep].digital
+                   lessons[lessonType].steps[lessonStep].digital,
+                   /* live */ lessons[lessonType].steps[lessonStep].live && true,
+                   showNumbers
                  )}
 
                  <div className="min-h-[6rem] flex flex-col items-center justify-center">
@@ -293,7 +414,9 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
                  {renderClock(
                    questions[quizDifficulty][quizIndex].time,
                    questions[quizDifficulty][quizIndex].type === 'roman' ? 'roman' : 'numeric',
-                   questions[quizDifficulty][quizIndex].type === 'digital' ? questions[quizDifficulty][quizIndex].answer : undefined
+                   questions[quizDifficulty][quizIndex].type === 'digital' ? questions[quizDifficulty][quizIndex].answer : undefined,
+                   /* live */ false,
+                   showNumbers
                  )}
 
                  <div className="mt-8">
@@ -356,6 +479,27 @@ const ClockQuest = ({ playerName, onQuit, onComplete }: ClockQuestProps) => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ClockQuestParentHintDialog open={showParentHints} onOpenChange={(v) => setShowParentHints(v)} />
+      <SoundOnboardingDialog open={showSoundOnboard} onOpenChange={(v) => setShowSoundOnboard(v)} onEnableSounds={() => { if(!soundEnabled) toggleSound(); }} />
+      {showWorldClock && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/40 p-4">
+          <div className="bg-white p-6 rounded-2xl max-w-lg w-full">
+            <h3 className="text-xl font-bold mb-2">World Clock (Simple offsets)</h3>
+            <p className="text-sm text-muted-foreground mb-4">This is a simple MVP list of timezones and offsets. For advanced lessons, integrate a map.</p>
+            <ul className="space-y-2 text-sm">
+              <li><strong>Local:</strong> {new Date().toLocaleString()}</li>
+              <li><strong>UTC:</strong> {new Date().toUTCString()}</li>
+              <li><strong>New York (ET):</strong> {new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })}</li>
+              <li><strong>London (GMT):</strong> {new Date().toLocaleString('en-GB', { timeZone: 'Europe/London' })}</li>
+              <li><strong>Delhi (IST):</strong> {new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</li>
+            </ul>
+            <div className="mt-4 flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setShowWorldClock(false)}>Close</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

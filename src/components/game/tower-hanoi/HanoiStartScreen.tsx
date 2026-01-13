@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { EnableSoundsPrompt } from './EnableSoundsPrompt';
 
-export type HanoiTier = 'starter' | 'builder' | 'strategist';
+export type HanoiTier = 'baby' | 'little' | 'clever' | 'master';
 
 export type HanoiStartOptions = {
   tier: HanoiTier;
@@ -22,14 +23,15 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
 
   const tiers = useMemo(
     () => [
-      { id: 'starter' as const, disks: 3, label: t('game.hanoi.tier.starter') },
-      { id: 'builder' as const, disks: 4, label: t('game.hanoi.tier.builder') },
-      { id: 'strategist' as const, disks: 6, label: t('game.hanoi.tier.strategist') },
+      { id: 'baby' as const, disks: 2, label: t('game.hanoi.tier.baby') }, // ages 3-5
+      { id: 'little' as const, disks: 3, label: t('game.hanoi.tier.little') }, // ages 5-8
+      { id: 'clever' as const, disks: 4, label: t('game.hanoi.tier.clever') }, // ages 9-12
+      { id: 'master' as const, disks: 6, label: t('game.hanoi.tier.master') }, // ages 12-15
     ],
     [t]
   );
 
-  const [tier, setTier] = useState<HanoiTier>('starter');
+  const [tier, setTier] = useState<HanoiTier>('little');
   const [hintsEnabled, setHintsEnabled] = useState(true);
   const [timerEnabled, setTimerEnabled] = useState(false);
   const [penguinMode, setPenguinMode] = useState<'overlay' | 'base' | 'disk-only' | 'penguin-only'>(() => {
@@ -43,7 +45,19 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
     return 'overlay';
   });
 
-  // const selected = tiers.find((x) => x.id === tier) ?? tiers[0];
+  const [showEnableSoundsPrompt, setShowEnableSoundsPrompt] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('hanoi_sounds_enabled');
+      if (saved === null) {
+        // only show prompt if no preference exists
+        setShowEnableSoundsPrompt(true);
+      }
+    } catch (e) {
+      // ignore storage errors and don't show prompt
+    }
+  }, []);
 
   // Default toggles based on tier
   const handleSelectTier = (next: HanoiTier) => {
@@ -52,17 +66,22 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
     let nextHints = hintsEnabled;
     let nextTimer = timerEnabled;
 
-    if (next === 'starter') {
+    // Age-group sensible defaults
+    if (next === 'baby') {
+      nextHints = true; // gentle help by default
+      nextTimer = false; // no timer
+    }
+    if (next === 'little') {
       nextHints = true;
       nextTimer = false;
     }
-    if (next === 'builder') {
-      nextHints = true;
-      nextTimer = false;
-    }
-    if (next === 'strategist') {
+    if (next === 'clever') {
       nextHints = false;
       nextTimer = false;
+    }
+    if (next === 'master') {
+      nextHints = false;
+      nextTimer = true; // allow challenge for older kids
     }
 
     setHintsEnabled(nextHints);
@@ -161,7 +180,7 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
                 <div className="text-xs text-muted-foreground mt-2">Choose how playful helpers appear — you can change it later in the game.</div>
               </div>
 
-              {tier === 'strategist' && (
+              {tier === 'master' && (
                 <label className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/20">
                   <div>
                     <div className="font-bold">{t('game.hanoi.time')}</div>
@@ -184,6 +203,9 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
           </div>
         </div>
       </div>
+      {showEnableSoundsPrompt && (
+        <EnableSoundsPrompt onDone={() => setShowEnableSoundsPrompt(false)} />
+      )}
     </div>
   );
 };
