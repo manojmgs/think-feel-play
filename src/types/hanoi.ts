@@ -16,7 +16,8 @@ export interface ThemeColors {
 
 export const THEME_COLORS: Record<HanoiTheme, ThemeColors> = {
   winter: {
-    background: '#ebf8ff',
+    // Slightly darker/pale-cloudy background so snow is visible
+    background: '#d6eef9',
     base: '#90cdf4',
     rod: '#63b3ed',
     highlight: '#4299e1',
@@ -26,14 +27,15 @@ export const THEME_COLORS: Record<HanoiTheme, ThemeColors> = {
     beak: '#ed8936',
   },
   space: {
-    background: '#1a202c',
-    base: '#2d3748',
-    rod: '#4a5568',
-    highlight: '#63b3ed',
+    // Dark navy background; label (belly) must be dark so white text is visible on it
+    background: '#0b1220',
+    base: '#0f1724',
+    rod: '#24303f',
+    highlight: '#7dd3fc',
     body: '#ffffff',
-    belly: '#edf2f7',
-    feet: '#4fd1c5',
-    beak: '#7f9cf5',
+    belly: '#0f1728',
+    feet: '#7dd3fc',
+    beak: '#93c5fd',
   },
   pirate: {
     background: '#fff5f5',
@@ -62,4 +64,3 @@ export type HanoiState = {
   moveCount: number;
   isSolved: boolean;
 };
-

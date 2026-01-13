@@ -2,6 +2,8 @@ import { useMemo, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { EnableSoundsPrompt } from './EnableSoundsPrompt';
+import PieceStyleSwitcher, { type HanoiPieceStyle } from './PieceStyleSwitcher';
+import { THEME_COLORS } from '@/types/hanoi';
 
 export type HanoiTier = 'baby' | 'little' | 'clever' | 'master';
 
@@ -10,7 +12,7 @@ export type HanoiStartOptions = {
   disks: number;
   hintsEnabled: boolean;
   timerEnabled: boolean;
-  penguinMode?: 'overlay' | 'base' | 'disk-only' | 'penguin-only';
+  pieceStyle: HanoiPieceStyle;
 };
 
 interface HanoiStartScreenProps {
@@ -34,15 +36,14 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
   const [tier, setTier] = useState<HanoiTier>('little');
   const [hintsEnabled, setHintsEnabled] = useState(true);
   const [timerEnabled, setTimerEnabled] = useState(false);
-  const [penguinMode, setPenguinMode] = useState<'overlay' | 'base' | 'disk-only' | 'penguin-only'>(() => {
+  const [pieceStyle, setPieceStyle] = useState<HanoiPieceStyle>(() => {
     try {
-      const saved = localStorage.getItem('hanoi_penguin_mode');
-      if (saved === 'overlay' || saved === 'base' || saved === 'disk-only' || saved === 'penguin-only') return saved as 'overlay' | 'base' | 'disk-only' | 'penguin-only';
-    } catch (e) {
-      // localStorage may be unavailable in some test environments; ignore safely
-      // console.debug('localStorage unavailable for hanoi_penguin_mode', e);
+      const saved = localStorage.getItem('hanoi_piece_style');
+      if (saved === 'penguin' || saved === 'disk') return saved;
+    } catch {
+      // ignore
     }
-    return 'overlay';
+    return 'penguin';
   });
 
   const [showEnableSoundsPrompt, setShowEnableSoundsPrompt] = useState(false);
@@ -68,8 +69,8 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
 
     // Age-group sensible defaults
     if (next === 'baby') {
-      nextHints = true; // gentle help by default
-      nextTimer = false; // no timer
+      nextHints = true;
+      nextTimer = false;
     }
     if (next === 'little') {
       nextHints = true;
@@ -81,24 +82,31 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
     }
     if (next === 'master') {
       nextHints = false;
-      nextTimer = true; // allow challenge for older kids
+      nextTimer = true;
     }
 
     setHintsEnabled(nextHints);
     setTimerEnabled(nextTimer);
+  };
 
-    // persist penguin choice so it carries into games started later
-    try { localStorage.setItem('hanoi_penguin_mode', penguinMode); } catch (e) { /* ignore write errors */ }
+  const handleApplyAndStart = () => {
+    // persist so future starts keep the same style
+    try {
+      localStorage.setItem('hanoi_piece_style', pieceStyle);
+    } catch {
+      // ignore
+    }
 
-    // Mobile-first: start immediately when a kid chooses a level.
     onStart({
-      tier: next,
-      disks: (tiers.find((x) => x.id === next) ?? tiers[0]).disks,
-      hintsEnabled: nextHints,
-      timerEnabled: nextTimer,
-      penguinMode,
+      tier,
+      disks: (tiers.find((x) => x.id === tier) ?? tiers[0]).disks,
+      hintsEnabled,
+      timerEnabled,
+      pieceStyle,
     });
   };
+
+  const themePreview = THEME_COLORS.winter;
 
   return (
     <div className="fixed inset-0 bg-background overflow-hidden relative">
@@ -120,7 +128,7 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
               {t('game.hanoi.rule1')} {t('game.hanoi.rule2')}
             </p>
 
-            <div className="grid gap-3 mb-5">
+            <div className="grid gap-3 mb-4">
               {tiers.map((x) => (
                 <button
                   key={x.id}
@@ -139,7 +147,7 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
               ))}
             </div>
 
-            <div className="grid gap-3 text-left mb-6">
+            <div className="grid gap-3 text-left mb-4">
               <label className="flex items-center justify-between p-4 rounded-2xl border border-border bg-muted/20">
                 <div>
                   <div className="font-bold">{t('game.hanoi.hint')}</div>
@@ -153,31 +161,13 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
                 />
               </label>
 
+              {/* Piece style: only two options */}
               <div className="p-4 rounded-2xl border border-border bg-muted/20">
-                <div className="font-bold mb-2">Penguin mode</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setPenguinMode('overlay')}
-                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'overlay' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
-                    Overlay on disks
-                  </button>
-                  <button
-                    onClick={() => setPenguinMode('base')}
-                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'base' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
-                    Base only
-                  </button>
-                  <button
-                    onClick={() => setPenguinMode('disk-only')}
-                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'disk-only' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
-                    Disk only
-                  </button>
-                  <button
-                    onClick={() => setPenguinMode('penguin-only')}
-                    className={`py-3 rounded-lg text-sm font-medium ${penguinMode === 'penguin-only' ? 'bg-primary/10 border border-primary' : 'bg-white/0 border border-border'}`}>
-                    Penguin only
-                  </button>
+                <div className="font-bold mb-2">Pieces</div>
+                <PieceStyleSwitcher value={pieceStyle} onChange={setPieceStyle} theme={themePreview} />
+                <div className="text-xs text-muted-foreground mt-2">
+                  Choose Penguins for playful learning, or Disks for the classic puzzle look.
                 </div>
-                <div className="text-xs text-muted-foreground mt-2">Choose how playful helpers appear — you can change it later in the game.</div>
               </div>
 
               {tier === 'master' && (
@@ -195,6 +185,10 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
                 </label>
               )}
             </div>
+
+            <Button className="w-full rounded-2xl py-6 text-lg font-black" onClick={handleApplyAndStart}>
+              Apply & Start
+            </Button>
 
             <div className="mt-4 text-xs text-muted-foreground">
               <div>{t('game.hanoi.rule1')}</div>

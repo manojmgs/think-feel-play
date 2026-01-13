@@ -2,8 +2,10 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { PenguinSVG } from './PenguinSVG';
+import DiskSVG from './DiskSVG';
 import type { PenguinSize, ThemeColors, PenguinEmotion, HanoiTheme } from '@/types/hanoi';
 import type { HanoiTier } from './HanoiStartScreen';
+import type { HanoiPieceStyle } from './PieceStyleSwitcher';
 
 interface HanoiRodProps {
   penguins: PenguinSize[];
@@ -11,6 +13,7 @@ interface HanoiRodProps {
   theme: ThemeColors;
   themeName: HanoiTheme;
   tier?: HanoiTier;
+  pieceStyle: HanoiPieceStyle;
   selectedRod: number | null;
   isValidTarget: boolean;
   penguinEmotions: Record<string, PenguinEmotion>;
@@ -26,6 +29,7 @@ export function HanoiRod({
   theme,
   themeName,
   tier,
+  pieceStyle,
   selectedRod,
   isValidTarget,
   penguinEmotions,
@@ -55,13 +59,16 @@ export function HanoiRod({
   // Normalize the optional `tier` to string (we use 'baby' as the youngest tier)
   const normalizedTier = String(tier ?? '');
   const scaleMultiplier = normalizedTier ? (tierScaleMap[normalizedTier] ?? 1) : 1;
-  const overlapMargin = normalizedTier ? (tierSpacingMap[normalizedTier] ?? -15) : -15;
+
+  // Use distinct spacing for disks vs penguins (penguins overlap more)
+  const baseMargin = normalizedTier ? (tierSpacingMap[normalizedTier] ?? -15) : -15;
+  const overlapMargin = pieceStyle === 'disk' ? -4 : baseMargin;
 
   return (
     <div
       className={cn(
         'relative flex flex-col items-center justify-end',
-        'w-32 sm:w-40 h-72 sm:h-96 mx-2', // increased size for kids
+        'w-32 sm:w-40 h-72 sm:h-96 mx-2',
         'transition-all duration-300',
         isValidTarget && !isSelected && 'ring-4 ring-offset-4 rounded-xl',
         isValidTarget && !isSelected && 'animate-pulse-gentle shadow-lg'
@@ -94,7 +101,7 @@ export function HanoiRod({
         style={{ backgroundColor: theme.base }}
       />
 
-      {/* Penguins stacked from bottom */}
+      {/* Pieces stacked from bottom */}
       <div className="relative z-10 flex flex-col-reverse items-center pb-12 w-full">
         {penguins.map((size, index) => {
           const isTop = index === penguins.length - 1;
@@ -117,17 +124,21 @@ export function HanoiRod({
                 isTop && isSelected && 'scale-110 -translate-y-6 z-20'
               )}
               style={{
-                 marginBottom: overlapMargin // slightly overlap for stack effect per tier
+                marginBottom: overlapMargin,
               }}
             >
-              <PenguinSVG
-                size={size}
-                emotion={emotion}
-                theme={theme}
-                isSelected={isTop && isSelected}
-                showEyePatch={themeName === 'pirate'}
-                scaleMultiplier={scaleMultiplier}
-              />
+              {pieceStyle === 'disk' ? (
+                <DiskSVG size={size} theme={theme} isSelected={isTop && isSelected} scaleMultiplier={scaleMultiplier} />
+              ) : (
+                <PenguinSVG
+                  size={size}
+                  emotion={emotion}
+                  theme={theme}
+                  isSelected={isTop && isSelected}
+                  showEyePatch={themeName === 'pirate'}
+                  scaleMultiplier={scaleMultiplier}
+                />
+              )}
             </div>
           );
         })}
@@ -135,13 +146,15 @@ export function HanoiRod({
 
       {/* Rod label */}
       <div
-        className="absolute -bottom-8 px-3 py-1 rounded-full text-lg font-bold shadow-sm"
+        className="absolute -bottom-10 px-4 py-1.5 rounded-full text-base font-bold shadow-md flex items-center gap-1"
         style={{
           backgroundColor: theme.belly,
-          color: theme.body
+          color: theme.body,
+          border: `2px solid ${theme.highlight}`,
         }}
       >
-        {['Left', 'Middle', 'Right'][rodIndex]}
+        <span className="text-lg">{['🏠', '🌉', '🎯'][rodIndex]}</span>
+        <span>{['Home', 'Bridge', 'Goal!'][rodIndex]}</span>
       </div>
     </div>
   );
