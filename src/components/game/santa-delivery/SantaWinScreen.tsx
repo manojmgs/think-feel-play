@@ -73,9 +73,50 @@ const getPlanningInsight = (planningTimeMs: number, pathsConsidered: number): st
   return `You explored ${pathsConsidered} different options.`;
 };
 
+// Generate efficiency hint comparing player route vs optimal
+// NOTE: Does NOT show the optimal route (that's cheating!) - only coaching hints
+const getEfficiencyHint = (result: SantaGameResult, level: ReturnType<typeof getLevelById>): string | null => {
+  if (!level || result.overallEfficiency >= 95) return null; // Already near perfect
+
+  const timeDiff = result.timeUsed - result.optimalTime;
+  const costDiff = result.costUsed - result.optimalCost;
+
+  // Find what went wrong
+  const hints: string[] = [];
+
+  if (timeDiff > 5) {
+    hints.push(`⏱️ You took ${timeDiff}s longer than optimal. Try finding shorter paths!`);
+  }
+
+  if (costDiff > 0) {
+    hints.push(`💰 You spent ${costDiff} more coins. Look for free paths!`);
+  }
+
+  if (result.route.length > level.optimalRoute.length) {
+    hints.push(`📍 The optimal route had ${level.optimalRoute.length} steps, yours had ${result.route.length}.`);
+  }
+
+  // Add general strategy hints based on age group
+  if (hints.length > 0) {
+    if (level.ageGroup === '5-7') {
+      hints.push(`💡 Tip: Clear paths are faster than snowy paths!`);
+    } else if (level.ageGroup === '8-10') {
+      hints.push(`💡 Tip: Planning your whole route before starting helps!`);
+    } else if (level.ageGroup === '11-13') {
+      hints.push(`💡 Tip: Sometimes spending money saves time, or vice versa!`);
+    }
+
+    return `💡 **How to improve:**\n\n${hints.join('\n\n')}`;
+  }
+
+  return null;
+};
+
 export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: SantaWinScreenProps) {
   const efficiencyInfo = getEfficiencyMessage(result.overallEfficiency);
   const planningInsight = getPlanningInsight(result.planningTimeMs, result.pathsConsidered);
+  const level = getLevelById(result.levelId);
+  const efficiencyHint = getEfficiencyHint(result, level);
 
   return (
     <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-white overflow-hidden relative">
@@ -122,59 +163,60 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
               {efficiencyInfo.emoji} {efficiencyInfo.message}
             </p>
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
-              {/* Gifts */}
-              <div className="bg-green-50 rounded-xl p-3">
-                <div className="flex items-center justify-center gap-2 text-green-600 mb-1">
-                  <Gift className="h-5 w-5" />
-                  <span className="font-bold">Gifts</span>
+            {/* Stats Grid - Game Cards */}
+            <div className="grid grid-cols-2 gap-4 mb-8">
+              {/* Gifts Card */}
+              <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-green-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
+                <div className="absolute top-0 right-0 p-1 opacity-10">
+                  <Gift className="h-16 w-16" />
                 </div>
-                <div className="text-2xl font-black text-green-700">
-                  {result.housesDelivered}/{result.totalHouses}
+                <div className="text-green-600 font-bold mb-1 uppercase tracking-wider text-xs">Delivered</div>
+                <div className="text-3xl font-black text-green-700 flex items-baseline gap-1">
+                  {result.housesDelivered}
+                  <span className="text-sm text-green-400 font-bold">/{result.totalHouses}</span>
                 </div>
               </div>
 
-              {/* Time */}
-              <div className="bg-blue-50 rounded-xl p-3">
-                <div className="flex items-center justify-center gap-2 text-blue-600 mb-1">
-                  <Clock className="h-5 w-5" />
-                  <span className="font-bold">Time</span>
+              {/* Time Card */}
+              <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-blue-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
+                <div className="absolute top-0 right-0 p-1 opacity-10">
+                  <Clock className="h-16 w-16" />
                 </div>
-                <div className="text-2xl font-black text-blue-700">
+                <div className="text-blue-600 font-bold mb-1 uppercase tracking-wider text-xs">Time</div>
+                <div className="text-3xl font-black text-blue-700">
                   {formatTime(result.timeUsed)}
                 </div>
-                <div className="text-xs text-blue-500">
-                  Optimal: {formatTime(result.optimalTime)}
+                <div className="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mt-1 font-bold">
+                  Best: {formatTime(result.optimalTime)}
                 </div>
               </div>
 
-              {/* Cost (if applicable) */}
-              {result.costUsed > 0 && (
-                <div className="bg-yellow-50 rounded-xl p-3">
-                  <div className="flex items-center justify-center gap-2 text-yellow-600 mb-1">
-                    <Coins className="h-5 w-5" />
-                    <span className="font-bold">Cost</span>
-                  </div>
-                  <div className="text-2xl font-black text-yellow-700">
-                    {result.costUsed}
-                  </div>
-                  <div className="text-xs text-yellow-500">
-                    Optimal: {result.optimalCost}
-                  </div>
+              {/* Efficiency Card (Full Width if no cost, else half) */}
+              <div className={cn(
+                "relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-purple-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform",
+                result.costUsed === 0 ? "col-span-2" : ""
+              )}>
+                <div className="absolute top-0 right-0 p-1 opacity-10">
+                  <TrendingUp className="h-16 w-16" />
                 </div>
-              )}
-
-              {/* Efficiency */}
-              <div className="bg-purple-50 rounded-xl p-3">
-                <div className="flex items-center justify-center gap-2 text-purple-600 mb-1">
-                  <TrendingUp className="h-5 w-5" />
-                  <span className="font-bold">Efficiency</span>
-                </div>
-                <div className="text-2xl font-black text-purple-700">
+                <div className="text-purple-600 font-bold mb-1 uppercase tracking-wider text-xs">Route Efficiency</div>
+                <div className="text-4xl font-black text-purple-700 drop-shadow-sm">
                   {Math.round(result.overallEfficiency)}%
                 </div>
               </div>
+
+              {/* Cost Card (Conditional) */}
+              {result.costUsed > 0 && (
+                <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-yellow-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
+                  <div className="absolute top-0 right-0 p-1 opacity-10">
+                    <Coins className="h-16 w-16" />
+                  </div>
+                  <div className="text-yellow-600 font-bold mb-1 uppercase tracking-wider text-xs">Cost</div>
+                  <div className="text-3xl font-black text-yellow-700">
+                    {result.costUsed}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Thinking Insights - Per ARCHITECT.md Commandment #8 */}
@@ -203,6 +245,28 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                 {planningInsight}
               </p>
             </div>
+
+            {/* Efficiency Improvement Hint */}
+            {efficiencyHint && (
+              <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-4 mb-6 text-left border-2 border-yellow-200">
+                <div className="flex items-center gap-2 text-orange-700 font-bold mb-3">
+                  <TrendingUp className="h-5 w-5" />
+                  How to Get 100% Efficiency
+                </div>
+
+                <div className="space-y-2 text-sm text-gray-700 whitespace-pre-line">
+                  {efficiencyHint.split('\n').map((line, i) => {
+                    if (line.startsWith('💡') || line.startsWith('✨')) {
+                      return <p key={i} className="font-bold text-orange-600 mt-2">{line}</p>;
+                    }
+                    if (line.trim()) {
+                      return <p key={i} className="ml-4">{line}</p>;
+                    }
+                    return null;
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Route visualization */}
             <div className="bg-white/50 rounded-2xl p-4 mb-6 border border-white/50 shadow-inner">
@@ -258,36 +322,39 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
             </div>
 
             {/* Action buttons */}
-            <div className="space-y-2">
+            <div className="space-y-4">
               <Button
                 onClick={onNext}
                 className={cn(
-                  'w-full py-5 text-lg font-bold rounded-xl',
-                  'bg-gradient-to-r from-green-500 to-green-600',
-                  'hover:from-green-600 hover:to-green-700'
+                  'w-full py-8 text-2xl font-black rounded-3xl shadow-[0_8px_0_0_#15803d]',
+                  'bg-gradient-to-r from-green-500 to-green-600 border-2 border-green-400',
+                  'hover:from-green-600 hover:to-green-700 hover:shadow-[0_10px_0_0_#15803d] hover:-translate-y-1',
+                  'active:translate-y-2 active:shadow-none transition-all animate-pulse-subtle'
                 )}
               >
-                <ArrowRight className="mr-2 h-5 w-5" />
-                Next Level 🎄
+                <div className="flex items-center gap-3 drop-shadow-md">
+                  <span>Next Level</span>
+                  <ArrowRight className="h-8 w-8 stroke-[3px]" />
+                </div>
               </Button>
 
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <Button
                   variant="outline"
                   onClick={onReplay}
-                  className="flex-1"
+                  className="flex-1 h-14 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-all uppercase tracking-wide"
                 >
-                  <RotateCcw className="mr-2 h-4 w-4" />
-                  Try Again
+                  <RotateCcw className="mr-2 h-5 w-5" />
+                  Replay Level
                 </Button>
 
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   onClick={onBackToGames}
-                  className="flex-1"
+                  className="flex-1 h-14 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-all uppercase tracking-wide"
                 >
-                  <Home className="mr-2 h-4 w-4" />
-                  Games
+                  <Home className="mr-2 h-5 w-5" />
+                  Main Menu
                 </Button>
               </div>
             </div>

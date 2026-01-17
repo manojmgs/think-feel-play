@@ -9,10 +9,11 @@
 
 import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, RotateCcw, Clock, Coins, Gift } from 'lucide-react';
+import { ArrowLeft, Play, RotateCcw, Clock, Coins, Gift, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SantaMap } from './SantaMap';
 import { SantaCharacter } from './SantaCharacter';
+import { HowToPlayModal } from './HowToPlayModal';
 import { getLevelById } from './levels';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import type {
@@ -72,6 +73,7 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
   const [gameState, setGameState] = useState<SantaGameState>(() => createInitialState(level));
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   // Planning time tracking (per ARCHITECT.md Commandment #8)
   const [planningStartTime] = useState(Date.now());
@@ -99,6 +101,9 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
     if (gameState.phase !== 'planning' || isAnimating) return;
 
     playClick();
+
+    // Track that user explored this option
+    setPathsConsidered(prev => prev + 1);
 
     // Check if there's a valid path from the last node in route to this node
     const lastNode = gameState.selectedPath[gameState.selectedPath.length - 1];
@@ -343,15 +348,28 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
 
         {/* Header Bar */}
         <header className="p-2 sm:p-4 flex items-start justify-between pointer-events-auto bg-gradient-to-b from-white/90 to-transparent pb-8">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onBack}
-            className="flex items-center gap-2 bg-white/50 hover:bg-white/80 backdrop-blur shadow-sm rounded-full"
-          >
-            <ArrowLeft className="h-5 w-5" />
-            <span className="hidden sm:inline font-bold">Back</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onBack}
+              className="flex items-center gap-2 bg-white/50 hover:bg-white/80 backdrop-blur shadow-sm rounded-full"
+            >
+              <ArrowLeft className="h-5 w-5" />
+              <span className="hidden sm:inline font-bold">Back</span>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowHowToPlay(true)}
+              className="flex items-center gap-2 bg-blue-500/90 hover:bg-blue-600 text-white backdrop-blur shadow-sm rounded-full"
+              title="How to Play"
+            >
+              <HelpCircle className="h-5 w-5" />
+              <span className="hidden sm:inline font-bold">How to Play</span>
+            </Button>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md p-1.5 rounded-full shadow-md border border-white/50">
             {/* Level Info */}
@@ -397,36 +415,36 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
             </div>
           )}
 
-          <div className="flex items-center justify-center gap-3 w-full max-w-lg">
+          <div className="flex items-center justify-center gap-4 w-full max-w-xl mx-auto">
              <Button
               variant="outline"
               size="icon"
               onClick={handleResetRoute}
               disabled={gameState.selectedPath.length < 2 || isAnimating}
-              className="h-14 w-14 rounded-2xl bg-white shadow-sm border-2 border-gray-100 hover:bg-gray-50 active:scale-95 transition-all text-gray-500"
+              className="h-16 w-16 rounded-2xl bg-white shadow-[0_4px_0_0_rgba(0,0,0,0.1)] border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 active:shadow-none active:translate-y-[4px] transition-all text-gray-500"
               title="Reset Route"
             >
-              <RotateCcw className="h-6 w-6" />
+              <RotateCcw className="h-7 w-7" />
             </Button>
 
             <Button
               onClick={handleStartDelivery}
               disabled={!canStartDelivery || isAnimating}
               className={cn(
-                'flex-1 h-16 text-lg sm:text-xl font-black rounded-2xl shadow-xl shadow-red-200 transition-all transform',
-                'bg-gradient-to-r from-red-500 to-red-600 border-b-4 border-red-700',
-                'hover:translate-y-[-2px] hover:shadow-2xl hover:brightness-110',
-                'active:translate-y-[2px] active:border-b-0',
-                'disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none',
-                isAnimating && 'bg-orange-500 border-orange-700'
+                'flex-1 h-20 text-xl sm:text-2xl font-black rounded-3xl transition-all transform',
+                'bg-gradient-to-b from-red-500 to-red-600 border-2 border-red-700',
+                'shadow-[0_6px_0_0_#991b1b] hover:shadow-[0_8px_0_0_#991b1b] hover:translate-y-[-2px] hover:brightness-110',
+                'active:shadow-none active:translate-y-[6px] active:border-t-4',
+                'disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:bg-gray-300 disabled:border-gray-400',
+                isAnimating && 'bg-orange-500 border-orange-700 shadow-[0_6px_0_0_#c2410c]'
               )}
             >
-              <span className="flex items-center gap-2">
+              <span className="flex items-center justify-center gap-3 drop-shadow-md">
                 {isAnimating ? (
                   <>🚀 Delivering...</>
                 ) : (
                   <>
-                    <Play className="h-6 w-6 fill-current" />
+                    <Play className="h-8 w-8 fill-current" />
                     START DELIVERY
                   </>
                 )}
@@ -435,6 +453,9 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
           </div>
         </footer>
       </div>
+
+      {/* How to Play Modal */}
+      <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
     </div>
   );
 }
