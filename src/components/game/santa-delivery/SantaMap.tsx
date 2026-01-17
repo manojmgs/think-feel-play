@@ -192,6 +192,12 @@ export function SantaMap({
         <pattern id="snow-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
           <circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.3)" />
         </pattern>
+        <filter id="shadow-sm" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="rgba(0,0,0,0.15)" />
+        </filter>
+        <filter id="shadow-lg" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="rgba(0,0,0,0.2)" />
+        </filter>
       </defs>
       <rect x="-1000" y="-1000" width="3000" height="3000" fill="url(#snow-pattern)" />
 
@@ -230,13 +236,23 @@ export function SantaMap({
 
         return (
           <g key={edge.id}>
+            {/* Road border/shadow for depth */}
+            <path
+              d={pathData}
+              stroke="rgba(0,0,0,0.1)"
+              strokeWidth={strokeWidth + 4}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
             {/* Clickable path area (larger hit target) */}
             <path
               d={pathData}
               stroke="transparent"
-              strokeWidth={20}
+              strokeWidth={24}
               fill="none"
-              className="cursor-pointer"
+              className={cn(edge.type !== 'blocked' ? "cursor-pointer" : "")}
               onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
             />
 
@@ -250,8 +266,8 @@ export function SantaMap({
               strokeLinejoin="round"
               strokeDasharray={edge.type === 'blocked' ? '10 5' : undefined}
               className={cn(
-                'transition-all duration-200',
-                edge.type !== 'blocked' && 'cursor-pointer hover:opacity-80'
+                'transition-all duration-300',
+                edge.type !== 'blocked' && 'cursor-pointer hover:filter drop-shadow-md hover:stroke-[lighten(stroke, 10%)]'
               )}
               onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
             />
@@ -274,13 +290,13 @@ export function SantaMap({
 
       {/* Nodes (Houses) */}
       {level.nodes.map((node, index) => {
-        const visited = isNodeVisited(node.id);
-        const current = isCurrentNode(node.id);
+        // Safe access to gameState
+        const visited = gameState.visitedNodes.includes(node.id);
+        const current = gameState.santaLocation === node.id;
+        const nextTarget = gameState.selectedPath.length > 0 &&
+                           gameState.selectedPath[gameState.selectedPath.length - 1] === node.id;
 
-        const nodeEmoji = node.type === 'start' ? '🎅'
-          : node.type === 'apartment' ? '🏢'
-          : node.type === 'bigHouse' ? '🏡'
-          : '🏠';
+        const nodeEmoji = node.type === 'start' ? '🎅' : '🏠';
 
         // Dynamic House Color (consistent per load)
         const houseColor = node.type === 'start' ? '#dcfce7' : `hsl(${(index * 137) % 360}, 70%, 90%)`;
@@ -294,13 +310,24 @@ export function SantaMap({
           <g
             key={node.id}
             transform={`translate(${node.position.x}, ${node.position.y})`}
-            className={cn(
-              'cursor-pointer transition-transform duration-200',
-              current && 'animate-pulse'
-            )}
+            className="cursor-pointer hover:scale-110 transition-transform duration-200"
             onClick={() => onNodeClick(node.id)}
+            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
           >
-            {/* Node background */}
+            {/* Shadow */}
+            <circle cx="0" cy="4" r="30" fill="rgba(0,0,0,0.15)" filter="url(#shadow-sm)" />
+
+            {/* Selection Pulse Ring */}
+            {current && (
+              <circle cx="0" cy="0" r="40" fill="none" stroke="#eab308" strokeWidth="3" className="animate-ping opacity-75" />
+            )}
+
+            {/* Hover/Next Target Ring */}
+            {nextTarget && !current && (
+               <circle cx="0" cy="0" r="36" fill="none" stroke={SANTA_THEME.highlight} strokeWidth="3" strokeDasharray="6 4" className="animate-spin-slow" />
+            )}
+
+            {/* Main Node Shape */}
             <circle
               cx="0"
               cy="0"
@@ -308,23 +335,25 @@ export function SantaMap({
               fill={visited ? '#86efac' : current ? '#fef08a' : houseColor}
               stroke={current ? '#eab308' : visited ? '#22c55e' : '#cbd5e1'}
               strokeWidth={current ? 4 : 3}
+              filter={current ? "url(#shadow-lg)" : "url(#shadow-sm)"}
             />
 
-            {/* Node emoji */}
+            {/* Icon */}
             <text
               x="0"
               y="8"
               textAnchor="middle"
-              fontSize="28"
+              fontSize={node.type === 'start' ? "32" : "24"}
+              className="pointer-events-none select-none"
             >
               {nodeEmoji}
             </text>
 
              {/* Dynamic Label "House 1" */}
              {showLabel && (
-               <g transform="translate(0, 44)">
-                 <rect x="-26" y="-9" width="52" height="18" rx="8" fill="white" stroke="#e2e8f0" strokeWidth="2" />
-                 <text x="0" y="4" textAnchor="middle" fontSize="9" fill="#64748b" fontWeight="800" style={{ letterSpacing: '0.5px' }}>
+               <g transform="translate(0, 48)">
+                 <rect x="-30" y="-10" width="60" height="20" rx="10" fill="white" stroke="rgba(0,0,0,0.1)" strokeWidth="1" className="drop-shadow-sm" />
+                 <text x="0" y="4" textAnchor="middle" fontSize="10" fill="#475569" fontWeight="900" style={{ letterSpacing: '0.5px' }}>
                    {node.label || `HOUSE ${houseIndex}`}
                  </text>
                </g>

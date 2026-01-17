@@ -12,6 +12,7 @@ export { SantaStartScreen } from './SantaStartScreen';
 export { SantaWinScreen } from './SantaWinScreen';
 export { SantaMap } from './SantaMap';
 export { SantaCharacter } from './SantaCharacter';
+export { HowToPlayModal } from './HowToPlayModal';
 
 // Types
 export * from './types';

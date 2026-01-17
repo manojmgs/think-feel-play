@@ -191,7 +191,7 @@ export const STRATEGIST_LEVELS: SantaLevel[] = [
     budget: null,
     vehiclesAvailable: ['walk'],
     optimalRoute: ['start', 'house1', 'house3', 'house2'], // or other efficient routes
-    optimalTime: 14,
+    optimalTime: 16, // FIXED: Was 14 (impossible). Actual: start→h1(4) + h1→h3(5) + h3→h2(7) = 16s
     optimalCost: 0,
     hint: 'You have 20 seconds. Plan your route carefully!',
   },
@@ -248,6 +248,39 @@ export const STRATEGIST_LEVELS: SantaLevel[] = [
     optimalCost: 0,
     hint: 'Going to nearby houses first often saves time!',
   },
+  {
+    id: 'strategist-4',
+    name: 'Deep vs Wide',
+    ageGroup: '8-10',
+    tier: 'strategist',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 200, y: 150 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 200, y: 250 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 320, y: 150 }, gifts: 1 },
+      { id: 'house4', type: 'house', position: { x: 440, y: 150 }, gifts: 1 },
+      { id: 'house5', type: 'house', position: { x: 560, y: 150 }, gifts: 1 },
+      { id: 'house6', type: 'house', position: { x: 320, y: 250 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house3', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house3', to: 'house4', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'house4', to: 'house5', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e6', from: 'house2', to: 'house6', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e7', from: 'house1', to: 'house2', type: 'snowy', baseTime: 6, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e8', from: 'house3', to: 'house6', type: 'snowy', baseTime: 6, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e9', from: 'house5', to: 'house6', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: 35,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house3', 'house4', 'house5', 'house6', 'house2'],
+    optimalTime: 28, // Deep first, then backtrack: 4+4+4+4+8+6 = 30s, or BFS hybrid
+    optimalCost: 0,
+    hint: 'Should you go deep into one branch first, or explore nearby houses? This is a classic planning dilemma!',
+  },
 ];
 
 // === AGES 11-13: OPTIMIZER LEVELS ===
@@ -300,6 +333,34 @@ export const OPTIMIZER_LEVELS: SantaLevel[] = [
     optimalTime: 9, // With sleigh
     optimalCost: 3,
     hint: 'A faster vehicle costs more but saves time!',
+  },
+  {
+    id: 'optimizer-3',
+    name: 'Budget Mastery',
+    ageGroup: '11-13',
+    tier: 'optimizer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 220, y: 120 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 340, y: 200 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 220, y: 280 }, gifts: 1 },
+      { id: 'house4', type: 'house', position: { x: 460, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house3', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house2', type: 'toll', baseTime: 4, cost: 3, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house3', to: 'house2', type: 'toll', baseTime: 4, cost: 3, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'house2', to: 'house4', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e6', from: 'house1', to: 'house3', type: 'snowy', baseTime: 7, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: 30,
+    budget: 8,
+    vehiclesAvailable: ['walk', 'sleigh'],
+    optimalRoute: ['start', 'house1', 'house2', 'house4', 'house2', 'house3'],
+    optimalTime: 22, // 5 + 4 (toll) + 4 + 4 (reverse) + 4 (toll) = 21s
+    optimalCost: 6, // Two toll roads
+    hint: 'You have a limited budget. Can you afford the toll roads, or should you take the long way?',
   },
 ];
 

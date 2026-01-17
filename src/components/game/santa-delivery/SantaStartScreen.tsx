@@ -8,9 +8,10 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Gift, Snowflake, Star, Zap, Trophy } from 'lucide-react';
+import { ArrowLeft, Gift, Snowflake, Star, Zap, Trophy, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SantaCharacter } from './SantaCharacter';
+import { HowToPlayModal } from './HowToPlayModal';
 import type { SantaTier, SantaAgeGroup, SantaStartOptions } from './types';
 
 interface SantaStartScreenProps {
@@ -84,6 +85,7 @@ const TIER_CARDS: TierCard[] = [
 
 export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
   const [selectedTier, setSelectedTier] = useState<TierCard | null>(null);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
 
   const handleStart = () => {
     if (selectedTier) {
@@ -125,6 +127,14 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
           <ArrowLeft className="h-5 w-5" />
           <span className="hidden sm:inline">Back</span>
         </Button>
+
+        <Button
+          onClick={() => setShowHowToPlay(true)}
+          className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-lg"
+        >
+          <HelpCircle className="h-5 w-5" />
+          <span className="font-bold">How to Play</span>
+        </Button>
       </header>
 
       {/* Main content */}
@@ -143,75 +153,86 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
         </div>
 
         {/* Tier selection */}
-        <div className="w-full max-w-2xl">
-          <h2 className="text-xl font-bold text-center text-gray-700 mb-4">
+        <div className="w-full max-w-4xl">
+          <h2 className="text-2xl font-black text-center text-blue-900 mb-6 uppercase tracking-wider drop-shadow-sm">
             Choose Your Challenge
           </h2>
 
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {TIER_CARDS.map((card) => (
               <button
                 key={card.tier}
                 onClick={() => setSelectedTier(card)}
                 className={cn(
-                  'w-full p-4 rounded-2xl border-4 transition-all duration-200',
-                  'flex items-center gap-4 text-left',
-                  'hover:scale-[1.02] active:scale-[0.98]',
-                  selectedTier?.tier === card.tier
-                    ? 'border-yellow-400 bg-white shadow-lg scale-[1.02]'
-                    : 'border-white/50 bg-white/80 hover:bg-white hover:border-gray-200'
+                  "relative group flex flex-col items-center p-6 rounded-3xl transition-all duration-200 outline-none",
+                  "bg-white border-2 border-transparent",
+                  "shadow-[0_8px_0_0_rgba(0,0,0,0.05)] hover:shadow-[0_12px_20px_0_rgba(0,0,0,0.1)]",
+                  "hover:-translate-y-2 active:translate-y-0 active:shadow-none",
+                  selectedTier?.tier === card.tier ? 'ring-4 ring-offset-4 ring-blue-500 scale-[1.02]' : 'hover:border-blue-200'
                 )}
               >
+                {/* Card Icon Header */}
                 <div className={cn(
-                  'w-14 h-14 rounded-xl flex items-center justify-center text-white text-2xl',
-                  `bg-gradient-to-br ${card.color}`
+                  "w-20 h-20 rounded-2xl flex items-center justify-center mb-4 text-white shadow-inner transform group-hover:scale-110 transition-transform duration-300",
+                  "bg-gradient-to-br",
+                  card.color
                 )}>
-                  {card.emoji}
+                  <div className="transform scale-150 drop-shadow-md">
+                     {card.icon}
+                  </div>
                 </div>
 
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-lg text-gray-800">{card.title}</span>
-                    <span className="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-600">
-                      {card.subtitle}
-                    </span>
+                <div className="text-center w-full">
+                  <div className="flex items-center justify-center gap-2 mb-1">
+                    <h3 className="text-xl font-black text-gray-800">{card.title}</h3>
+                    <span className="text-2xl animate-bounce-gentle" style={{ animationDelay: '0.5s' }}>{card.emoji}</span>
                   </div>
-                  <p className="text-sm text-gray-500">{card.description}</p>
+
+                  <div className="inline-block px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500 mb-3 uppercase tracking-wide">
+                    {card.subtitle}
+                  </div>
+
+                  <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                    {card.description}
+                  </p>
                 </div>
 
-                {selectedTier?.tier === card.tier && (
-                  <div className="text-yellow-500">
-                    <Star className="h-6 w-6 fill-current" />
-                  </div>
-                )}
+                {/* 'Select' indicator that appears on hover/select */}
+                <div className={cn(
+                  "absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200",
+                  selectedTier?.tier === card.tier && "opacity-100"
+                )}>
+                </div>
               </button>
             ))}
           </div>
-        </div>
 
-        {/* Start button */}
-        {selectedTier && (
-          <div className="mt-8 animate-fade-in">
-            <Button
-              onClick={handleStart}
-              className={cn(
-                'px-8 py-6 text-xl font-bold rounded-2xl shadow-lg',
-                'bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700',
-                'transform hover:scale-105 active:scale-95 transition-all'
-              )}
-            >
-              <Gift className="mr-2 h-6 w-6" />
-              Start Delivering! 🛷
-            </Button>
+          {/* Start Button Area */}
+          <div className="mt-12 text-center h-24">
+             {selectedTier ? (
+               <Button
+                onClick={handleStart}
+                className={cn(
+                  "px-12 py-8 text-2xl font-black rounded-full animate-in zoom-in spin-in-1 duration-300",
+                  "bg-gradient-to-r from-green-500 to-green-600 shadow-[0_8px_0_0_#15803d]",
+                  "hover:scale-105 hover:-translate-y-1 hover:shadow-[0_12px_0_0_#15803d]",
+                  "active:translate-y-1 active:shadow-none transition-all"
+                )}
+               >
+                 START GAME 🚀
+               </Button>
+             ) : (
+               <div className="text-gray-400 font-bold animate-pulse">Select a difficulty level above</div>
+             )}
           </div>
-        )}
+        </div>
 
         {/* Instructions for young children */}
         {selectedTier?.ageGroup === '3-5' && (
-          <div className="mt-6 p-4 bg-white/80 rounded-xl max-w-md text-center">
-            <p className="text-sm text-gray-600">
-              <span className="font-bold">👨‍👩‍👧 Parents:</span> This mode is designed for
-              exploration. There's no timer or failure—just fun path discovery!
+          <div className="mt-2 p-4 bg-white/80 backdrop-blur rounded-2xl max-w-md text-center mx-auto border-2 border-green-100 animate-in fade-in slide-in-from-bottom-2">
+            <p className="text-sm text-green-800 font-medium">
+              <span className="text-xl mr-2">👶</span>
+              <span className="font-bold">Parents:</span> No timer, no failure. Just fun exploration!
             </p>
           </div>
         )}
@@ -240,6 +261,9 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
           to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
+
+      {/* How to Play Modal */}
+      <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
     </div>
   );
 }

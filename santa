@@ -1,0 +1,412 @@
+# 🎄 Santa’s Delivery Puzzle
+
+## **Product Requirements Document (PRD)**
+
+**Teaching Algorithms Through Play (Ages 3–17)**
+
+---
+
+## 1. Product Vision
+
+**Mission**
+Build a premium, web-first puzzle game that teaches **algorithmic thinking, optimization, and decision-making** to children through immersive gameplay, not explanations.
+
+**Core Principle**
+
+> Children learn algorithms by *making decisions and living with consequences*, not by reading rules.
+
+This product must feel like a **high-quality game first**, and a learning system second.
+
+---
+
+## 2. Target Users
+
+### Primary
+
+* Children aged **3–17**
+
+### Secondary
+
+* Parents (progress & thinking insights)
+* Teachers / Schools (optional dashboards)
+
+---
+
+## 3. Learning Outcomes (Hidden, Not Explicit)
+
+| Concept             | How It’s Learned            |
+| ------------------- | --------------------------- |
+| Shortest Path       | Choosing efficient routes   |
+| BFS                 | Serving nearby houses first |
+| DFS                 | Going deep on one route     |
+| Weighted Graphs     | Snow, tolls, time & cost    |
+| Greedy vs Optimal   | Luxury vs balanced choices  |
+| Time/Space Tradeoff | Speed vs fuel/budget        |
+
+⚠️ Algorithm names are **never shown** to young children.
+
+---
+
+## 4. Core Game Fantasy
+
+**Narrative**
+Santa must deliver gifts before morning. Roads vary in speed, risk, and cost. Santa can walk or choose vehicles. The night is limited.
+
+**Winning Condition**
+
+* Deliver all gifts
+* Maximize efficiency (time + cost + decisions)
+
+---
+
+## 5. Core Mechanics
+
+### 5.1 Map & Paths (Graph System)
+
+Each level is a **graph**:
+
+* Nodes = Houses
+* Edges = Paths
+
+**Path Types**
+
+| Type       | Visual       | Time         | Cost |
+| ---------- | ------------ | ------------ | ---- |
+| Free Road  | Clear        | Slow         | Free |
+| Snowy Road | Snow overlay | Slower       | Free |
+| Icy Road   | Blue shimmer | Random delay | Free |
+| Toll Road  | Coin gate    | Fast         | Paid |
+| Blocked    | Fallen tree  | Not passable | —    |
+
+---
+
+### 5.2 Vehicles (Trade-Off System)
+
+| Vehicle       | Speed     | Cost   | Purpose           |
+| ------------- | --------- | ------ | ----------------- |
+| Walking       | Very slow | Free   | Baseline          |
+| Small Car     | Medium    | Low    | Balanced          |
+| Delivery Van  | Fast      | Medium | Optimization      |
+| Luxury Sleigh | Very fast | High   | Greedy temptation |
+
+Vehicles introduce **weighted decision-making**.
+
+---
+
+## 6. Age-Wise Level Design (🎯 Exact Level Maps)
+
+---
+
+### 🧒 Ages 3–5 (Cause & Effect)
+
+**Map**
+
+```
+S ── H1 ── H2
+```
+
+* 1 path type
+* No cost
+* No timer
+
+**Learning**
+
+* Santa must follow paths
+* Movement has consequences
+
+---
+
+### 🧒 Ages 6–7 (Multiple Choices)
+
+```
+        H2
+       /
+S ── H1
+       \
+        H3
+```
+
+* Snowy vs clear path
+* Visual time bar
+
+**Hidden Skill**
+
+* Choice awareness
+
+---
+
+### 🧒 Ages 8–9 (Planning)
+
+```
+       H2
+      /
+S ─ H1 ─ H3 ─ H4
+```
+
+* Limited time
+* All houses reachable
+
+**Skill**
+
+* Visit nearby first (proto-BFS)
+
+---
+
+### 🧒 Ages 10–11 (Depth vs Breadth)
+
+```
+       H2
+      /
+S ─ H1 ─ H3 ─ H4 ─ H5
+      \
+       H6
+```
+
+* Long deep path vs nearby nodes
+* Replay comparison
+
+**Skill**
+
+* BFS vs DFS intuition
+
+---
+
+### 🧒 Ages 12–13 (Weighted Paths)
+
+```
+       H2 (toll)
+      /
+S ─ H1 ─ H3 ─ H4
+      \
+       H5 (snow)
+```
+
+* Budget introduced
+* Vehicle unlocked
+
+**Skill**
+
+* Cost-aware routing (Dijkstra intuition)
+
+---
+
+### 🧒 Ages 14–15 (Optimization)
+
+* Dynamic snowstorms
+* Toll price changes
+* Limited fuel
+
+**Skill**
+
+* Multi-variable optimization
+
+---
+
+### 🧑 Ages 16–17 (System Thinking)
+
+* Multiple Santas
+* Shared budget
+* Parallel deliveries
+
+**Skill**
+
+* Resource optimization
+* Advanced graph planning
+
+---
+
+## 7. Anti-Guessing Design (Critical)
+
+* Path selection is **locked**
+* No instant undo
+* Replay shows:
+
+  * Time wasted
+  * Cost wasted
+  * Missed houses
+
+**Outcome:**
+Random guessing feels inefficient and unsatisfying.
+
+---
+
+## 8. ⚙️ Rule Engine Logic (Core System)
+
+### 8.1 Rule Engine Responsibilities
+
+* Track every decision
+* Calculate:
+
+  * Time cost
+  * Money cost
+  * Efficiency score
+* Detect behavior patterns:
+
+  * Random clicking
+  * Greedy bias
+  * Improvement trends
+
+---
+
+### 8.2 Pseudocode (Conceptual)
+
+```
+for each move:
+  time += path.time / vehicle.speed
+  cost += path.cost * vehicle.multiplier
+
+if time > night_limit:
+  mark_failure_reason("time")
+
+score = base_score - (time_penalty + cost_penalty)
+```
+
+---
+
+### 8.3 Behavior Signals Tracked
+
+| Signal          | Meaning                 |
+| --------------- | ----------------------- |
+| Decision Time   | Planning vs impulsivity |
+| Route Length    | DFS tendency            |
+| Nearby Skips    | BFS avoidance           |
+| Vehicle Overuse | Greedy bias             |
+
+---
+
+## 9. 📊 Parent Analytics Design
+
+### Parent Dashboard (Plain Language)
+
+**Weekly Insights**
+
+* “Your child plans more before moving”
+* “Efficiency improved by 18%”
+* “Uses speed over cost frequently”
+
+**Metrics Shown**
+
+* Avg decision time
+* Route efficiency
+* Cost vs speed preference
+* Replay highlights
+
+No algorithm jargon.
+
+---
+
+## 10. 🤖 AI Integration (Safe & Controlled)
+
+### AI Is Used For
+
+* Pattern interpretation
+* Reflection question generation
+* Adaptive next-level suggestions
+* Parent-friendly summaries
+
+### AI Is NOT Used For
+
+* Giving solutions
+* Choosing paths
+* Core game logic
+
+---
+
+### AI Cost Control
+
+* Credit-based usage
+* Parent-controlled toggle
+* AI only runs on **completed sessions**
+
+---
+
+## 11. AI + Rule Engine Cooperation
+
+| Task                | Engine | AI |
+| ------------------- | ------ | -- |
+| Path scoring        | ✅      | ❌  |
+| Pattern detection   | ✅      | ❌  |
+| Insight explanation | ❌      | ✅  |
+| Adaptive difficulty | ✅      | ❌  |
+
+---
+
+## 12. Monetization Alignment
+
+* Base game subscription
+* Optional AI credits
+* School licenses
+* Teacher dashboards
+
+AI is **never mandatory**.
+
+---
+
+## 13. UX Principles
+
+* Fullscreen map
+* No drag-and-drop dependency
+* Tap/click path selection
+* Smooth animations
+* Emotional feedback via Santa, not text
+
+---
+
+## 14. 🎮 GOLD-STANDARD PROMPT (For Copilot / Game Studio)
+
+```
+Design a premium web-based puzzle game titled “Santa’s Delivery”.
+
+The game teaches algorithmic thinking (shortest path, BFS, DFS, cost optimization) to children aged 3–17 through gameplay, without explicitly teaching algorithms.
+
+Core mechanics:
+- Santa delivers gifts via connected paths.
+- Paths have time and cost properties (free, snowy, icy, toll).
+- Santa chooses vehicles with different speed and cost tradeoffs.
+- Decisions are locked once movement begins.
+- Feedback is shown through replays and efficiency summaries.
+
+Design constraints:
+- No MCQ mechanics
+- No upfront rule explanations
+- Teach through consequence and replay
+- Prevent random guessing via locked decisions
+- Use full-screen immersive UI
+- Avoid drag-and-drop dependency
+
+Levels must scale from:
+- Simple cause-effect (ages 3–5)
+- Route planning (ages 6–9)
+- Optimization and trade-offs (ages 10–15)
+- System thinking (ages 16–17)
+
+Include:
+- Rule engine for time/cost calculation
+- Replay visualization
+- Parent analytics hooks
+- Optional AI insight layer (non-intrusive)
+
+The game must feel like a high-quality commercial puzzle game, not an educational worksheet.
+```
+
+---
+
+## 15. Final Product Truth
+
+You are not building:
+
+* A kids game
+* An algorithm course
+* A school app
+
+You are building:
+
+> **A thinking skill engine disguised as a magical Santa game**
+
+This PRD is ready for:
+
+* Engineering
+* UX
+* Investor pitch
+* School partnerships
+
