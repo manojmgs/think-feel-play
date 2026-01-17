@@ -608,14 +608,14 @@ export function ClockQuestV2({ playerName, onQuit, onComplete }: ClockQuestV2Pro
         </Button>
 
         <div className="flex gap-2 items-center">
-          {/* XP Display */}
-          <div className="bg-white px-3 py-1.5 rounded-full shadow-sm border border-indigo-100 font-bold text-indigo-700 flex items-center gap-1">
+          {/* Thinking Tokens Display */}
+          <div className="bg-white px-3 py-1.5 rounded-full shadow-sm border border-indigo-100 font-bold text-indigo-700 flex items-center gap-1" title="Thinking Tokens">
             <Star className="h-4 w-4 fill-yellow-400 text-yellow-500" />
             <span>{progress.xp}</span>
           </div>
 
-          {/* Coins Display */}
-          <div className="bg-white px-3 py-1.5 rounded-full shadow-sm border border-yellow-100 font-bold text-yellow-700 flex items-center gap-1">
+          {/* Bonus Points Display */}
+          <div className="bg-white px-3 py-1.5 rounded-full shadow-sm border border-yellow-100 font-bold text-yellow-700 flex items-center gap-1" title="Bonus Points">
             <Coins className="h-4 w-4 text-yellow-500" />
             <span>{progress.coins}</span>
           </div>

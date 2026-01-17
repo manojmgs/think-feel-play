@@ -1,12 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft, RotateCcw, HelpCircle } from 'lucide-react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HanoiRod } from './HanoiRod';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { SoundToggle } from './SoundToggle';
 import { HanoiSuccessModal } from './HanoiSuccessModal';
 import { ThemedBackground } from './ThemedBackground';
-import ParentHintDialog from './ParentHintDialog';
 import PieceStyleSwitcher, { type HanoiPieceStyle } from './PieceStyleSwitcher';
 import {
   createInitialState,
@@ -16,6 +15,12 @@ import {
   runSelfTests,
 } from '@/lib/hanoiEngine';
 import { soundManager } from '@/lib/hanoiSounds';
+import {
+  saveHanoiPersonalBest,
+  getHanoiPersonalBest
+} from '@/services/game/HanoiPersonalBestService';
+import { AnalyticsService } from '@/services/AnalyticsService';
+import { useAuth } from '@/contexts/AuthContext';
 import type { HanoiState, HanoiTheme, PenguinEmotion } from '@/types/hanoi';
 import { THEME_COLORS } from '@/types/hanoi';
 import type { HanoiStartOptions, HanoiTier } from './HanoiStartScreen';
@@ -26,6 +31,9 @@ export type HanoiGameResult = {
     moves: number;
     optimal: number;
     timeMs: number;
+    planningTimeMs: number;       // Time before first move (thinking time)
+    isNewPersonalBest: boolean;   // Whether this beat previous best
+    previousBest: number | null;  // Previous best moves (null if first attempt)
   };
 
 interface HanoiGameProps {
@@ -35,17 +43,22 @@ interface HanoiGameProps {
 }
 
 export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
+  const { user } = useAuth();
   const [state, setState] = useState<HanoiState>(() => createInitialState(options.disks));
   const [theme, setTheme] = useState<HanoiTheme>('winter');
   const [pieceStyle, setPieceStyle] = useState<HanoiPieceStyle>(() => options.pieceStyle ?? 'penguin');
   const [selectedRod, setSelectedRod] = useState<number | null>(null);
   const [validTargets, setValidTargets] = useState<number[]>([]);
   const [penguinEmotions, setPenguinEmotions] = useState<Record<string, PenguinEmotion>>({});
-  const [showParentHints, setShowParentHints] = useState(false);
   const [testsRun, setTestsRun] = useState(false);
 
-  // Timer start
+  // Timer start (total game time)
   const [startTime] = useState(Date.now());
+
+  // Planning time tracking - per ARCHITECT.md Section 8: Track planning time for Ages 8+
+  const [puzzleDisplayTime] = useState<number>(Date.now());
+  const [firstMoveTime, setFirstMoveTime] = useState<number | null>(null);
+  const planningTimeRef = useRef<number>(0);
 
   const themeColors = THEME_COLORS[theme];
 
@@ -152,6 +165,24 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
       const moveResult = canMovePenguin(state, selectedRod, rodIndex);
 
       if (moveResult.valid) {
+        // Track planning time on first successful move (drag-and-drop path)
+        if (firstMoveTime === null) {
+          const planningMs = Date.now() - puzzleDisplayTime;
+          setFirstMoveTime(Date.now());
+          planningTimeRef.current = planningMs;
+
+          AnalyticsService.trackEvent('planning_completed', {
+            userId: user?.id,
+            details: {
+              gameId: 'tower-hanoi',
+              tier: options.tier,
+              disks: options.disks,
+              planningTimeMs: planningMs,
+              inputMethod: 'drag',
+            },
+          });
+        }
+
         const newState = movePenguin(state, selectedRod, rodIndex);
         setState(newState);
         soundManager.play('drop');
@@ -170,7 +201,7 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
       setSelectedRod(null);
       setValidTargets([]);
     },
-    [state, selectedRod]
+    [state, selectedRod, firstMoveTime, puzzleDisplayTime, user?.id, options.tier, options.disks]
   );
 
   const handleReset = () => {
@@ -178,16 +209,38 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
     setSelectedRod(null);
     setValidTargets([]);
     setPenguinEmotions({});
+    // Reset planning time tracking on reset
+    setFirstMoveTime(null);
+    planningTimeRef.current = 0;
   };
 
   const handleWinConfirm = () => {
       const timeMs = Date.now() - startTime;
+      const planningTimeMs = planningTimeRef.current;
+      const userId = user?.id || 'anonymous';
+
+      // Get previous personal best before saving new one
+      const previousBestRecord = getHanoiPersonalBest(userId, options.disks);
+      const previousBest = previousBestRecord?.bestMoves || null;
+
+      // Save personal best (returns true if this is a new record)
+      const isNewPersonalBest = saveHanoiPersonalBest(
+        userId,
+        options.disks,
+        state.moveCount,
+        planningTimeMs,
+        options.tier
+      );
+
       onWin({
         tier: options.tier,
         disks: options.disks,
         moves: state.moveCount,
         optimal: Math.pow(2, options.disks) - 1,
-        timeMs
+        timeMs,
+        planningTimeMs,
+        isNewPersonalBest,
+        previousBest,
       });
   };
 
@@ -224,16 +277,6 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
 
         <div className="flex items-center gap-2">
           <SoundToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setShowParentHints(true)}
-            style={{ color: themeColors.body }}
-            className="hover:bg-black/5 rounded-full"
-            title="Parent tips"
-          >
-            <HelpCircle className="h-6 w-6" />
-          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -281,7 +324,6 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         open={state.isSolved}
         theme={themeColors}
         themeName={theme}
-        tier={options.tier}
         disks={options.disks}
         moves={state.moveCount}
         optimal={Math.pow(2, options.disks) - 1}
@@ -291,11 +333,7 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         onContinue={() => onBack()}
       />
 
-      <ParentHintDialog
-        open={showParentHints}
-        onOpenChange={setShowParentHints}
-        tier={options.tier}
-      />
+      {/* Parent hint intentionally only on the Start screen now */}
     </div>
   );
 }

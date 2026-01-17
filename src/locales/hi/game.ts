@@ -125,6 +125,34 @@ export const game = {
     },
   },
 
+  hanoi: {
+    title: 'LEGO Hanoi Tower',
+    startBuilding: 'बनाना शुरू करें',
+    howToPlay: 'कैसे खेलें',
+    rule1: 'एक समय में एक ईंट ले जाएँ।',
+    rule2: 'बड़ी ईंट छोटी ईंट पर नहीं बैठ सकती।',
+    hint: 'सुझाव',
+    reset: 'रीसेट',
+    undo: 'पूर्ववत',
+    moves: 'कतारें',
+    time: 'समय',
+    bestPossible: 'सर्वश्रेष्ठ संभव',
+    youWon: 'आपने टावर बना लिया!',
+    nextChallenge: 'अगला चुनौती',
+    replay: 'फिर से खेलें',
+    backToGames: 'खेलों पर वापस',
+    tier: {
+      baby: 'Tiny (3–5) · 2 ईंटें',
+      little: 'Little (5–8) · 3 ईंटें',
+      clever: 'Clever (9–12) · 4 ईंटें',
+      master: 'Master (12–15) · 6 ईंटें',
+    },
+    tips: {
+      trySmallest: 'सबसे छोटी ईंट को स्थानांतरित करने का प्रयास करें।',
+      illegalMove: 'किसी अलग टावर का प्रयास करें।',
+    }
+  },
+
   // UI Elements
   leaderboard: 'लीडरबोर्ड',
   skillAnalysis: 'कौशल विश्लेषण',

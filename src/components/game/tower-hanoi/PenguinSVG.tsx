@@ -1,14 +1,14 @@
 // filepath: src/components/game/tower-hanoi/PenguinSVG.tsx
 import React from 'react';
 import { cn } from '@/lib/utils';
-import type { PenguinSize, PenguinEmotion, ThemeColors } from '@/types/hanoi';
+import type { PenguinEmotion, ThemeColors } from '@/types/hanoi';
 
-type PresetSize = 'small' | 'medium' | 'large';
+export type PresetSize = 'small' | 'medium' | 'large';
 
 interface PenguinSVGProps {
-  // Accept either a numeric PenguinSize (used throughout the game state)
+  // Accept either a numeric size (used throughout the game state)
   // or a simple preset string for UI-only places (e.g. success modal)
-  size: PenguinSize | PresetSize;
+  size: number | PresetSize;
   emotion?: PenguinEmotion;
   theme: ThemeColors;
   isSelected?: boolean;

@@ -1,0 +1,147 @@
+Age Band 1: Ages 3-5 (Explorers)
+Cognitive Reality:
+
+Working memory: 2-3 items maximum
+Planning horizon: 1 step ("if I do this, then that")
+Attention span: 3-8 minutes on engaging tasks
+Impulse control: Emerging but fragile; needs external support
+
+Design Rules for Ages 3-5
+DO:
+✅ Use drag-and-drop, touch-to-activate mechanics
+✅ Show immediate visual consequences (<2 seconds)
+✅ Use bright, animated characters that react instantly
+✅ Provide unlimited retries with cheerful "Let's try another way!"
+✅ Limit choices to 2 options max per decision
+✅ Use cause-effect without any costs or penalties
+✅ Celebrate exploration: "You found a new path!"
+DON'T:
+❌ Introduce any form of failure or loss
+❌ Use timers, countdowns, or time pressure
+❌ Show multiple variables simultaneously
+❌ Delay feedback beyond 2-3 seconds
+❌ Use abstract symbols (numbers, text-heavy UI)
+❌ Include any competitive elements
+❌ Require more than 1-step planning
+Thinking Skills to Develop
+Critical Thinking & EQ:
+
+Emotion recognition: Characters show happy/sad/surprised faces based on paths chosen
+Cause-effect awareness: "When I tap this, the bridge appears"
+Pattern noticing: Same action = same result (consistency builds trust)
+
+Logical Thinking:
+
+Sequential ordering: First this, then that
+Binary logic: Open vs closed, on vs off, go vs stop
+Spatial reasoning: Through, under, over, around
+
+Age Band 2: Ages 5-7 (Causal Thinkers)
+Cognitive Reality:
+
+Working memory: 3-4 items
+Planning horizon: 2 steps ahead with support
+Attention span: 5-15 minutes
+Impulse control: Developing; can pause when prompted
+Critical: Still need <3 second causal links between action and outcome
+
+Design Rules for Ages 5-7
+DO:
+✅ Use "arrange-before-go" UI (plan path, then press "Play")
+✅ Show INSTANT visual feedback as plan executes
+✅ Introduce ONE variable at a time (distance, THEN fuel, THEN obstacles)
+✅ Make costs visual and concrete (fuel gauge, energy bar)
+✅ Provide supportive narration: "Hmm, that path ran out of fuel. What if we tried the shorter one?"
+✅ Allow comparison: Show both paths side-by-side
+✅ Use unlimited retries with quick reset
+DON'T:
+❌ Use end-of-level summaries as primary feedback
+❌ Introduce multiple costs/variables simultaneously
+❌ Add time pressure or racing mechanics
+❌ Use points, stars, or scores for actions
+❌ Limit retries or create "failure" shame
+❌ Delay feedback beyond 3 seconds from action
+❌ Use abstract number-heavy interfaces
+Cost Introduction Sequence (CRITICAL)
+Phase 1 (Levels 1-5): No Costs – Pure path-finding
+Phase 2 (Levels 6-10): Single Cost Awareness – Introduce fuel, still no failure
+Phase 3 (Levels 11-15): Cost Consequences – Not enough fuel = stuck (recoverable)
+Phase 4 (Levels 16+): Second Variable – Add time or distance
+Age Band 3: Ages 8-10 (Strategic Planners)
+Cognitive Reality:
+
+Working memory: 4-5 items
+Planning horizon: 3-4 steps with support
+Attention span: 20-30 minutes
+Impulse control: More robust; can apply simple strategies
+Critical: Can connect patterns across trials, but need visual summaries
+
+Design Rules for Ages 8-10
+DO:
+✅ Provide immediate micro-feedback (+/- resources shown)
+✅ Add periodic pattern summaries: "You've rushed 3 times and lost resources each time"
+✅ Use reflection gates after 2-3 failed attempts
+✅ Show multiple strategies: "You can go fast, safe, or balanced"
+✅ Make trade-offs explicit before choosing
+✅ Track improvement over time
+✅ Introduce meaningful choice: Different paths = different experiences
+DON'T:
+❌ Provide ONLY immediate feedback without pattern highlights
+❌ Use streak systems that reset on single mistakes
+❌ Allow unlimited instant retries without reflection
+❌ Ramp difficulty uniformly
+❌ Use extrinsic rewards for basic engagement
+❌ Make all levels equally hard
+Reflection-Gate System (CRITICAL)
+Attempt 1-2: Free retry
+Attempt 3: Reflection gate with replay, questions, then retry
+Age Band 4: Ages 11-13 (Systems Thinkers)
+Cognitive Reality:
+
+Working memory: 5-6 items
+Planning horizon: Multiple episodes
+Attention span: 30-45 minutes
+Impulse control: Strong cognitively, but socially/emotionally vulnerable
+Critical: Reward sensitivity peaks
+
+Design Rules for Ages 11-13
+DO:
+✅ Provide multi-level feedback
+✅ Show systemic consequences
+✅ Use resource-based retry systems (Planning Tokens)
+✅ Introduce hidden variables and uncertainty
+✅ Make optimization meaningful
+✅ Provide dashboards and logs
+✅ Frame challenges as puzzles
+DON'T:
+❌ Over-gamify with badges
+❌ Use single global leaderboards
+❌ Show punitive failure messages
+❌ Saturate every action with reward pop-ups
+❌ Make all feedback instant
+❌ Create public displays of failure
+Age Band 5: Ages 14-17 (Mastery & Meta-Cognition)
+Cognitive Reality:
+
+Working memory: 6-7 items
+Planning horizon: Weeks, long campaigns
+Attention span: 45+ minutes when intrinsically motivated
+Critical: Identity formation; wants autonomy
+
+Design Rules for Ages 14-17
+DO:
+✅ Treat players as co-designers
+✅ Provide long-horizon consequences
+✅ Use structured debriefs after complex failures
+✅ Show meta-statistics
+✅ Enable self-managed challenge modes
+✅ Integrate abstract concepts
+✅ Make portfolio-building explicit
+DON'T:
+❌ Use purely instant reward loops
+❌ Over-monetize with variable reward schedules
+❌ Skip structured reflection
+❌ Use competitive features without prosocial framing
+❌ Treat as children or unrealistic adults
+Self-Managed Challenge System
+Players choose retry budget, time pressure, hidden variables, feedback frequency before campaign.

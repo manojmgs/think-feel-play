@@ -1,0 +1,368 @@
+/**
+ * Santa's Delivery - Map Renderer
+ *
+ * Renders the village map as an interactive SVG.
+ *
+ * Framework Alignment:
+ * - ARCHITECT.md: No MCQs - tap to select paths
+ * - MASTER_DESIGN_FRAMEWORK.md: Consequence over correction
+ */
+
+import { useMemo } from 'react';
+import { cn } from '@/lib/utils';
+import type { SantaLevel, MapEdge, PathType, SantaGameState } from './types';
+import { PATH_INFO, SANTA_THEME } from './types';
+
+interface SantaMapProps {
+  level: SantaLevel;
+  gameState: SantaGameState;
+  onNodeClick: (nodeId: string) => void;
+  onEdgeClick: (edgeId: string) => void;
+  selectedEdge: string | null;
+  className?: string;
+}
+
+const getPathColor = (type: PathType, isSelected: boolean, isInRoute: boolean): string => {
+  if (isSelected) return '#fbbf24'; // Yellow highlight
+  if (isInRoute) return '#34d399'; // Green for planned route
+
+  switch (type) {
+    case 'clear':
+      return SANTA_THEME.pathClear;
+    case 'snowy':
+      return SANTA_THEME.pathSnowy;
+    case 'icy':
+      return SANTA_THEME.pathIcy;
+    case 'toll':
+      return SANTA_THEME.pathToll;
+    case 'blocked':
+      return SANTA_THEME.pathBlocked;
+    default:
+      return '#9ca3af';
+  }
+};
+
+const getPathStrokeWidth = (type: PathType, isSelected: boolean): number => {
+  if (isSelected) return 10;
+  if (type === 'blocked') return 6;
+  return 8;
+};
+
+// Generate SVG path data based on edge type
+const getEdgePath = (x1: number, y1: number, x2: number, y2: number, type: PathType): string => {
+  if (type === 'snowy' || type === 'icy') {
+    // Curvy path (Quadratic Bezier)
+    const midX = (x1 + x2) / 2;
+    const midY = (y1 + y2) / 2;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+
+    // Perpendicular offset for control point
+    // Normalize vector (-dy, dx) and scale
+    const len = Math.sqrt(dx * dx + dy * dy);
+    // Determine curve direction based on ID hash or simple consistent logic to avoid all bending same way?
+    // For now, always bend "left" relative to direction
+    const offset = 25;
+    const offsetX = (-dy / len) * offset;
+    const offsetY = (dx / len) * offset;
+
+    return `M ${x1} ${y1} Q ${midX + offsetX} ${midY + offsetY} ${x2} ${y2}`;
+  }
+
+  if (type === 'blocked') {
+    // Scratched/Zigzag path
+    // Simple 3-segment zigzag
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.sqrt(dx * dx + dy * dy);
+    const unitX = dx / len;
+    const unitY = dy / len;
+    const perpX = -unitY * 8; // zig amplitude
+    const perpY = unitX * 8;
+
+    const p1x = x1 + unitX * (len * 0.25) + perpX;
+    const p1y = y1 + unitY * (len * 0.25) + perpY;
+    const p2x = x1 + unitX * (len * 0.75) - perpX;
+    const p2y = y1 + unitY * (len * 0.75) - perpY;
+
+    return `M ${x1} ${y1} L ${p1x} ${p1y} L ${p2x} ${p2y} L ${x2} ${y2}`;
+  }
+
+  // Default straight line
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
+};
+
+export function SantaMap({
+  level,
+  gameState,
+  onNodeClick,
+  onEdgeClick,
+  selectedEdge,
+  className,
+}: SantaMapProps) {
+  // Calculate SVG viewBox based on node positions
+  const viewBox = useMemo(() => {
+    if (level.nodes.length === 0) return '0 0 500 400';
+
+    const padding = 60;
+    const minX = Math.min(...level.nodes.map(n => n.position.x)) - padding;
+    const maxX = Math.max(...level.nodes.map(n => n.position.x)) + padding;
+    const minY = Math.min(...level.nodes.map(n => n.position.y)) - padding;
+    const maxY = Math.max(...level.nodes.map(n => n.position.y)) + padding;
+
+    return `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
+  }, [level.nodes]);
+
+  // Check if an edge is part of the planned route
+  const isEdgeInRoute = (edge: MapEdge): boolean => {
+    const route = gameState.selectedPath;
+    for (let i = 0; i < route.length - 1; i++) {
+      if (
+        (route[i] === edge.from && route[i + 1] === edge.to) ||
+        (route[i] === edge.to && route[i + 1] === edge.from)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // Check if a node has been visited
+  const isNodeVisited = (nodeId: string): boolean => {
+    return gameState.visitedNodes.includes(nodeId);
+  };
+
+  // Check if a node is the current position
+  const isCurrentNode = (nodeId: string): boolean => {
+    return gameState.currentNode === nodeId;
+  };
+
+  // Render path decorations (snow, toll symbols)
+  const renderPathDecoration = (edge: MapEdge, x: number, y: number) => {
+    if (edge.type === 'blocked') {
+      return (
+        <g transform={`translate(${x - 12}, ${y - 12})`}>
+          <circle cx="12" cy="12" r="12" fill="#ef4444" />
+          <text x="12" y="17" textAnchor="middle" fontSize="16">🚧</text>
+        </g>
+      );
+    }
+
+    if (edge.type === 'toll' && edge.cost > 0) {
+      return (
+        <g transform={`translate(${x - 15}, ${y - 10})`}>
+          <rect x="0" y="0" width="30" height="20" rx="4" fill="#fbbf24" />
+          <text x="15" y="15" textAnchor="middle" fontSize="12" fill="#92400e" fontWeight="bold">
+            💰{edge.cost}
+          </text>
+        </g>
+      );
+    }
+
+    if (edge.type === 'snowy') {
+      return (
+        <text x={x} y={y + 5} textAnchor="middle" fontSize="14">
+          ❄️
+        </text>
+      );
+    }
+
+    if (edge.type === 'icy') {
+      return (
+        <text x={x} y={y + 5} textAnchor="middle" fontSize="14">
+          🧊
+        </text>
+      );
+    }
+
+    return null;
+  };
+
+  return (
+    <svg
+      viewBox={viewBox}
+      className={cn('w-full h-full', className)}
+      preserveAspectRatio="xMidYMid meet"
+    >
+      {/* Background */}
+      <rect x="-1000" y="-1000" width="3000" height="3000" fill={SANTA_THEME.background} />
+
+      {/* Grid pattern for visual reference */}
+      <defs>
+        <pattern id="snow-pattern" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.3)" />
+        </pattern>
+      </defs>
+      <rect x="-1000" y="-1000" width="3000" height="3000" fill="url(#snow-pattern)" />
+
+      {/* Edges (Paths) */}
+      {level.edges.map((edge) => {
+        const fromNode = level.nodes.find(n => n.id === edge.from);
+        const toNode = level.nodes.find(n => n.id === edge.to);
+
+        if (!fromNode || !toNode) return null;
+
+        const isSelected = selectedEdge === edge.id;
+        const inRoute = isEdgeInRoute(edge);
+
+        // Calculate geometry
+        let midX = (fromNode.position.x + toNode.position.x) / 2;
+        let midY = (fromNode.position.y + toNode.position.y) / 2;
+
+        // Adjust decoration position for curved paths to sit ON the line
+        if (edge.type === 'snowy' || edge.type === 'icy') {
+            const dx = toNode.position.x - fromNode.position.x;
+            const dy = toNode.position.y - fromNode.position.y;
+            const len = Math.sqrt(dx * dx + dy * dy);
+            // Same offset logic as in getEdgePath
+            const offset = 25;
+            const offsetX = (-dy / len) * offset;
+            const offsetY = (dx / len) * offset;
+
+            // Bezier midpoint at t=0.5 is P_mid + 0.5*Control_Offset
+            midX += offsetX * 0.5;
+            midY += offsetY * 0.5;
+        }
+
+        const pathColor = getPathColor(edge.type, isSelected, inRoute);
+        const strokeWidth = getPathStrokeWidth(edge.type, isSelected);
+        const pathData = getEdgePath(fromNode.position.x, fromNode.position.y, toNode.position.x, toNode.position.y, edge.type);
+
+        return (
+          <g key={edge.id}>
+            {/* Clickable path area (larger hit target) */}
+            <path
+              d={pathData}
+              stroke="transparent"
+              strokeWidth={20}
+              fill="none"
+              className="cursor-pointer"
+              onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
+            />
+
+            {/* Visible path */}
+            <path
+              d={pathData}
+              stroke={pathColor}
+              strokeWidth={strokeWidth}
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={edge.type === 'blocked' ? '10 5' : undefined}
+              className={cn(
+                'transition-all duration-200',
+                edge.type !== 'blocked' && 'cursor-pointer hover:opacity-80'
+              )}
+              onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
+            />
+
+            {/* Path decoration */}
+            {renderPathDecoration(edge, midX, midY)}
+
+            {/* Time indicator (for ages 5+) */}
+            {edge.type !== 'blocked' && level.ageGroup !== '3-5' && (
+              <g transform={`translate(${midX + 15}, ${midY - 15})`}>
+                <rect x="0" y="0" width="24" height="18" rx="4" fill="white" opacity="0.9" />
+                <text x="12" y="13" textAnchor="middle" fontSize="10" fill="#6b7280">
+                  {edge.baseTime}s
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+
+      {/* Nodes (Houses) */}
+      {level.nodes.map((node, index) => {
+        const visited = isNodeVisited(node.id);
+        const current = isCurrentNode(node.id);
+
+        const nodeEmoji = node.type === 'start' ? '🎅'
+          : node.type === 'apartment' ? '🏢'
+          : node.type === 'bigHouse' ? '🏡'
+          : '🏠';
+
+        // Dynamic House Color (consistent per load)
+        const houseColor = node.type === 'start' ? '#dcfce7' : `hsl(${(index * 137) % 360}, 70%, 90%)`;
+
+        // Find visible index for "House 1", "House 2" labels
+        const housesOnly = level.nodes.filter(n => n.type !== 'start');
+        const houseIndex = housesOnly.indexOf(node) + 1;
+        const showLabel = node.type !== 'start';
+
+        return (
+          <g
+            key={node.id}
+            transform={`translate(${node.position.x}, ${node.position.y})`}
+            className={cn(
+              'cursor-pointer transition-transform duration-200',
+              current && 'animate-pulse'
+            )}
+            onClick={() => onNodeClick(node.id)}
+          >
+            {/* Node background */}
+            <circle
+              cx="0"
+              cy="0"
+              r="30"
+              fill={visited ? '#86efac' : current ? '#fef08a' : houseColor}
+              stroke={current ? '#eab308' : visited ? '#22c55e' : '#cbd5e1'}
+              strokeWidth={current ? 4 : 3}
+            />
+
+            {/* Node emoji */}
+            <text
+              x="0"
+              y="8"
+              textAnchor="middle"
+              fontSize="28"
+            >
+              {nodeEmoji}
+            </text>
+
+             {/* Dynamic Label "House 1" */}
+             {showLabel && (
+               <g transform="translate(0, 44)">
+                 <rect x="-26" y="-9" width="52" height="18" rx="8" fill="white" stroke="#e2e8f0" strokeWidth="2" />
+                 <text x="0" y="4" textAnchor="middle" fontSize="9" fill="#64748b" fontWeight="800" style={{ letterSpacing: '0.5px' }}>
+                   {node.label || `HOUSE ${houseIndex}`}
+                 </text>
+               </g>
+            )}
+
+            {/* Gift count (Red Bubble) */}
+            {node.type !== 'start' && node.gifts > 0 && !visited && (
+              <g transform="translate(20, -20)">
+                <circle cx="0" cy="0" r="13" fill="#ef4444" stroke="white" strokeWidth="2" className="animate-bounce" style={{ animationDuration: '3s' }} />
+                {node.gifts === 1 ? (
+                  <text x="0" y="4" textAnchor="middle" fontSize="14">🎁</text>
+                ) : (
+                  <text x="0" y="5" textAnchor="middle" fontSize="13" fill="white" fontWeight="bold">
+                    {node.gifts}
+                  </text>
+                )}
+              </g>
+            )}
+
+            {/* Delivery Animation (Flying Gift) when Arrived */}
+            {current && node.type !== 'start' && (
+               <g className="animate-bounce" style={{ animationDuration: '1s' }}>
+                <text x="0" y="-35" fontSize="24">🎁</text>
+               </g>
+            )}
+
+            {/* Visited checkmark */}
+            {visited && node.type !== 'start' && (
+              <g transform="translate(20, 20)">
+                <circle cx="0" cy="0" r="11" fill="#22c55e" stroke="white" strokeWidth="2" />
+                <path d="M -4 0 L 0 4 L 4 -4" stroke="white" strokeWidth="2.5" fill="none" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export default SantaMap;

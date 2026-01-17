@@ -1,0 +1,335 @@
+/**
+ * Santa's Delivery - Level Data
+ *
+ * Framework Alignment:
+ * - MASTER_DESIGN_FRAMEWORK.md: Age-appropriate complexity progression
+ * - ARCHITECT.md Commandment #7: Layer Complexity Gradually
+ *
+ * Level Design Philosophy:
+ * - Ages 3-5: 2-3 nodes, no costs, no timer
+ * - Ages 5-7: 3-5 nodes, single path type awareness
+ * - Ages 8-10: 5-8 nodes, time pressure, multiple path types
+ * - Ages 11-13: 8-12 nodes, budget + vehicles
+ * - Ages 14-17: 12+ nodes, dynamic conditions
+ */
+
+import type { SantaLevel } from './types';
+
+// === AGES 3-5: EXPLORER LEVELS ===
+// Pure cause-effect, no failure possible
+
+export const EXPLORER_LEVELS: SantaLevel[] = [
+  {
+    id: 'explorer-1',
+    name: 'First Delivery',
+    ageGroup: '3-5',
+    tier: 'explorer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 300, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1'],
+    optimalTime: 5,
+    optimalCost: 0,
+    hint: 'Tap the house to deliver a gift!',
+  },
+  {
+    id: 'explorer-2',
+    name: 'Two Houses',
+    ageGroup: '3-5',
+    tier: 'explorer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 250, y: 200 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 400, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'house1', to: 'house2', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house2'],
+    optimalTime: 8,
+    optimalCost: 0,
+    hint: 'Visit both houses!',
+  },
+  {
+    id: 'explorer-3',
+    name: 'Choose a Path',
+    ageGroup: '3-5',
+    tier: 'explorer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 300, y: 100 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 300, y: 300 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house2', type: 'clear', baseTime: 6, cost: 0, speedMultiplier: 1.0 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house2'], // Either order works
+    optimalTime: 11,
+    optimalCost: 0,
+    hint: 'You can go to either house first!',
+  },
+];
+
+// === AGES 5-7: PLANNER LEVELS ===
+// Introduce path comparison, visual time differences
+
+export const PLANNER_LEVELS: SantaLevel[] = [
+  {
+    id: 'planner-1',
+    name: 'Snowy or Clear?',
+    ageGroup: '5-7',
+    tier: 'planner',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 350, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house1', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1'],
+    optimalTime: 5,
+    optimalCost: 0,
+    hint: 'The clear path is faster than the snowy path!',
+  },
+  {
+    id: 'planner-2',
+    name: 'Triangle Village',
+    ageGroup: '5-7',
+    tier: 'planner',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 200, y: 300 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 100, y: 150 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 300, y: 150 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house2', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house2'],
+    optimalTime: 13, // Either direction same
+    optimalCost: 0,
+    hint: 'Notice how the snowy path between houses takes longer!',
+  },
+  {
+    id: 'planner-3',
+    name: 'Four Houses',
+    ageGroup: '5-7',
+    tier: 'planner',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 200, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 100, y: 100 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 300, y: 100 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 100, y: 300 }, gifts: 1 },
+      { id: 'house4', type: 'house', position: { x: 300, y: 300 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'start', to: 'house3', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'start', to: 'house4', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'house1', to: 'house2', type: 'snowy', baseTime: 6, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e6', from: 'house3', to: 'house4', type: 'snowy', baseTime: 6, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e7', from: 'house2', to: 'house3', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: null,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'start', 'house2', 'start', 'house3', 'start', 'house4'],
+    optimalTime: 16, // Return to center is optimal here
+    optimalCost: 0,
+    hint: 'Watch out for snowy paths! Sometimes the center is your best friend.',
+  },
+];
+
+// === AGES 8-10: STRATEGIST LEVELS ===
+// Time pressure, blocked paths, requires planning
+
+export const STRATEGIST_LEVELS: SantaLevel[] = [
+  {
+    id: 'strategist-1',
+    name: 'Beat the Clock',
+    ageGroup: '8-10',
+    tier: 'strategist',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 250, y: 100 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 250, y: 300 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 400, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house3', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house2', to: 'house3', type: 'snowy', baseTime: 7, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e5', from: 'house1', to: 'house2', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+    ],
+    timeLimit: 20,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house3', 'house2'], // or other efficient routes
+    optimalTime: 14,
+    optimalCost: 0,
+    hint: 'You have 20 seconds. Plan your route carefully!',
+  },
+  {
+    id: 'strategist-2',
+    name: 'Blocked Path',
+    ageGroup: '8-10',
+    tier: 'strategist',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 250, y: 200 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 400, y: 100 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 400, y: 300 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'house1', to: 'house2', type: 'blocked', baseTime: 999, cost: 0, speedMultiplier: 0 },
+      { id: 'e3', from: 'house1', to: 'house3', type: 'clear', baseTime: 5, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house2', to: 'house3', type: 'clear', baseTime: 4, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'start', to: 'house2', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: 25,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house3', 'house2'],
+    optimalTime: 13,
+    optimalCost: 0,
+    hint: 'Watch out for blocked paths! Find another way.',
+  },
+  {
+    id: 'strategist-3',
+    name: 'Nearby First?',
+    ageGroup: '8-10',
+    tier: 'strategist',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 50, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 150, y: 200 }, gifts: 1, label: 'Close' },
+      { id: 'house2', type: 'house', position: { x: 250, y: 200 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 350, y: 200 }, gifts: 1 },
+      { id: 'house4', type: 'house', position: { x: 450, y: 200 }, gifts: 1, label: 'Far' },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 3, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'house1', to: 'house2', type: 'clear', baseTime: 3, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house2', to: 'house3', type: 'clear', baseTime: 3, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house3', to: 'house4', type: 'clear', baseTime: 3, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'start', to: 'house4', type: 'clear', baseTime: 12, cost: 0, speedMultiplier: 1.0 },
+    ],
+    timeLimit: 18,
+    budget: null,
+    vehiclesAvailable: ['walk'],
+    optimalRoute: ['start', 'house1', 'house2', 'house3', 'house4'],
+    optimalTime: 12,
+    optimalCost: 0,
+    hint: 'Going to nearby houses first often saves time!',
+  },
+];
+
+// === AGES 11-13: OPTIMIZER LEVELS ===
+// Cost-benefit decisions, vehicles, trade-offs
+
+export const OPTIMIZER_LEVELS: SantaLevel[] = [
+  {
+    id: 'optimizer-1',
+    name: 'Toll or Snow?',
+    ageGroup: '11-13',
+    tier: 'optimizer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 350, y: 200 }, gifts: 2 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'snowy', baseTime: 10, cost: 0, speedMultiplier: 0.7 },
+      { id: 'e2', from: 'start', to: 'house1', type: 'toll', baseTime: 4, cost: 5, speedMultiplier: 1.5 },
+    ],
+    timeLimit: 15,
+    budget: 10,
+    vehiclesAvailable: ['walk', 'sleigh'],
+    optimalRoute: ['start', 'house1'],
+    optimalTime: 4,
+    optimalCost: 5,
+    hint: 'The toll road is faster but costs coins. Which do you choose?',
+  },
+  {
+    id: 'optimizer-2',
+    name: 'Vehicle Choice',
+    ageGroup: '11-13',
+    tier: 'optimizer',
+    nodes: [
+      { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
+      { id: 'house1', type: 'house', position: { x: 250, y: 100 }, gifts: 1 },
+      { id: 'house2', type: 'house', position: { x: 250, y: 300 }, gifts: 1 },
+      { id: 'house3', type: 'house', position: { x: 400, y: 200 }, gifts: 1 },
+    ],
+    edges: [
+      { id: 'e1', from: 'start', to: 'house1', type: 'clear', baseTime: 6, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e2', from: 'start', to: 'house2', type: 'clear', baseTime: 6, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e3', from: 'house1', to: 'house3', type: 'clear', baseTime: 6, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e4', from: 'house2', to: 'house3', type: 'clear', baseTime: 6, cost: 0, speedMultiplier: 1.0 },
+      { id: 'e5', from: 'house1', to: 'house2', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
+    ],
+    timeLimit: 15,
+    budget: 10,
+    vehiclesAvailable: ['walk', 'sleigh', 'turbo'],
+    optimalRoute: ['start', 'house1', 'house3', 'house2'],
+    optimalTime: 9, // With sleigh
+    optimalCost: 3,
+    hint: 'A faster vehicle costs more but saves time!',
+  },
+];
+
+// === ALL LEVELS ===
+
+export const ALL_LEVELS: SantaLevel[] = [
+  ...EXPLORER_LEVELS,
+  ...PLANNER_LEVELS,
+  ...STRATEGIST_LEVELS,
+  ...OPTIMIZER_LEVELS,
+];
+
+// === LEVEL SELECTION HELPERS ===
+
+export const getLevelsByAgeGroup = (ageGroup: string): SantaLevel[] => {
+  return ALL_LEVELS.filter(level => level.ageGroup === ageGroup);
+};
+
+export const getLevelsByTier = (tier: string): SantaLevel[] => {
+  return ALL_LEVELS.filter(level => level.tier === tier);
+};
+
+export const getLevelById = (id: string): SantaLevel | undefined => {
+  return ALL_LEVELS.find(level => level.id === id);
+};
+
+export const getNextLevel = (currentId: string): SantaLevel | undefined => {
+  const currentIndex = ALL_LEVELS.findIndex(level => level.id === currentId);
+  if (currentIndex === -1 || currentIndex === ALL_LEVELS.length - 1) {
+    return undefined;
+  }
+  return ALL_LEVELS[currentIndex + 1];
+};

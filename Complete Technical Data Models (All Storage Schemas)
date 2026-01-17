@@ -1,0 +1,209 @@
+All schemas exactly as provided in Part XV:
+JavaScript// USER PROFILE
+const userProfile = {
+  userId: "user_123",
+  displayName: "Olivia",
+  age: 8,
+  ageAtStart: 8,
+  startDate: "2025-01-15",
+  preferences: {
+    audioDescriptions: true,
+    reducedAnimations: false,
+    textSize: "medium",
+    colorBlindMode: false
+  },
+  parentalControls: {
+    dailyTimeLimit: 30,
+    allowedDays: ["monday", "tuesday", "wednesday", "thursday", "friday"],
+    requireParentForNewGames: false
+  },
+  subscription: {
+    tier: "premium",
+    validUntil: "2026-01-15",
+    aiCreditsRemaining: 50
+  }
+};
+await storage.set(`profile:${userId}`, JSON.stringify(userProfile));
+
+// THINKING PROFILE
+const thinkingProfile = {
+  userId: "user_123",
+  currentLevel: {
+    planningHorizon: "2-3 steps",
+    workingMemoryCapacity: "4-5 items",
+    impulseControl: "developing",
+    thinkingStyle: "careful-planner"
+  },
+  skills: {
+    "two-step-planning": {
+      level: "mastered",
+      dateAchieved: "2025-01-10",
+      evidenceCount: 15
+    },
+    "trade-off-evaluation": {
+      level: "developing",
+      progress: 0.6,
+      firstSeen: "2025-01-12"
+    },
+    "systems-thinking": {
+      level: "emerging",
+      progress: 0.2,
+      firstSeen: "2025-01-14"
+    }
+  },
+  patterns: {
+    "checks-fuel-before-distance": {
+      consistency: 0.85,
+      firstDetected: "2025-01-08",
+      trend: "increasing"
+    },
+    "compares-multiple-options": {
+      consistency: 0.70,
+      firstDetected: "2025-01-10",
+      trend: "stable"
+    }
+  },
+  lastUpdated: "2025-01-16T14:30:00Z"
+};
+await storage.set(`thinking:${userId}`, JSON.stringify(thinkingProfile));
+
+// SESSION DATA
+const sessionData = {
+  sessionId: "session_456",
+  userId: "user_123",
+  date: "2025-01-16",
+  startTime: "2025-01-16T14:00:00Z",
+  endTime: "2025-01-16T14:22:00Z",
+  durationSeconds: 1320,
+  gamesPlayed: ["robot-rescue", "garden-planner"],
+  levelsAttempted: [
+    { game: "robot-rescue", level: 7, attempts: 2, completed: true },
+    { game: "robot-rescue", level: 8, attempts: 4, completed: true },
+    { game: "garden-planner", level: 3, attempts: 1, completed: true }
+  ],
+  metrics: {
+    avgPlanningTime: 35,
+    totalDecisions: 12,
+    systematicComparisons: 9,
+    impulsiveChoices: 3,
+    reflectionEngagement: 2,
+    hintsUsed: 1
+  },
+  patternsDetected: ["checks-fuel-before-distance", "compares-paths-systematically"],
+  newPatternsEmerged: ["considers-time-constraint"],
+  improvements: {
+    efficiencyGain: "+15%",
+    planningTimeIncrease: "+10 seconds",
+    consistencyImprovement: "+5%"
+  }
+};
+await storage.set(`session:${userId}:${date}`, JSON.stringify(sessionData));
+
+// GAME PROGRESS
+const gameProgress = {
+  userId: "user_123",
+  gameId: "robot-rescue",
+  levelsCompleted: [1, 2, 3, 4, 5, 6, 7, 8],
+  currentLevel: 9,
+  highestLevelUnlocked: 12,
+  levelStats: {
+    "7": {
+      attempts: 2,
+      firstCompletedDate: "2025-01-16",
+      bestTime: 45,
+      bestEfficiency: 0.92,
+      strategyUsed: "balanced"
+    },
+    "8": {
+      attempts: 4,
+      firstCompletedDate: "2025-01-16",
+      bestTime: 67,
+      bestEfficiency: 0.78,
+      strategyUsed: "careful-planner"
+    }
+  },
+  achievements: [
+    { id: "first-perfect-run", unlockedDate: "2025-01-12" },
+    { id: "discovers-shortcut", unlockedDate: "2025-01-15" }
+  ],
+  planningTokens: 12,
+  lastPlayed: "2025-01-16T14:22:00Z"
+};
+await storage.set(`progress:${userId}:${gameId}`, JSON.stringify(gameProgress));
+
+// MILESTONES
+const milestones = [
+  {
+    id: "milestone_1",
+    date: "2025-01-05",
+    type: "pattern-emerged",
+    event: "first-systematic-comparison",
+    description: "Olivia compared two paths before choosing for the first time",
+    videoClipUrl: "clip_001.mp4",
+    parentNotified: true
+  },
+  {
+    id: "milestone_2",
+    date: "2025-01-12",
+    type: "skill-mastered",
+    event: "two-step-planning-mastered",
+    description: "Consistently plans 2 steps ahead across multiple games",
+    evidenceCount: 15,
+    parentNotified: true
+  },
+  {
+    id: "milestone_3",
+    date: "2025-01-16",
+    type: "novel-strategy",
+    event: "discovers-fuel-management-strategy",
+    description: "Invented a new approach: reserves fuel for final stretch",
+    uniqueness: "first-in-cohort",
+    parentNotified: false
+  }
+];
+await storage.set(`milestones:${userId}`, JSON.stringify(milestones));
+
+// PARENT/TEACHER INSIGHTS
+const insights = {
+  userId: "user_123",
+  generatedDate: "2025-01-16",
+  type: "weekly-summary",
+  summary: "Olivia is developing strong systematic planning skills. This week, she consistently checked resources before making decisions—a sign of growing executive function. Her planning time increased by 40%, which is excellent for her age. She's ready for challenges involving multiple constraints.",
+  conversationStarters: [
+    "I noticed you've been planning more carefully in the game. What helps you decide which path to take?",
+    "You found a really clever solution today where you saved fuel for the end. How did you think of that?",
+    "When you make mistakes in the game, what do you do differently next time?"
+  ],
+  recommendations: [
+    "Unlock 'Garden Planner' to introduce multi-variable thinking",
+    "Consider 'City Transit Architect' when she masters 3-variable trade-offs"
+  ],
+  aiCreditsUsed: 2,
+  cacheExpiry: "2025-01-23"
+};
+await storage.set(`insights:${userId}:weekly`, JSON.stringify(insights), false);
+
+// CLASS/SCHOOL DATA
+const classData = {
+  classId: "class_789",
+  teacherId: "teacher_456",
+  schoolId: "school_012",
+  className: "5th Grade - Ms. Chen",
+  studentIds: ["user_123", "user_124", "user_125", /* ... */],
+  classMetrics: {
+    avgPlanningTime: 28,
+    studentsShowingSystematicPlanning: 18,
+    studentsWithConsistentPatterns: 22,
+    studentsNeedingSupport: 3
+  },
+  skillDistribution: {
+    "two-step-planning": { mastered: 6, developing: 15, emerging: 4 },
+    "trade-off-evaluation": { mastered: 2, developing: 12, emerging: 11 }
+  },
+  alerts: [
+    { studentId: "user_125", type: "needs-support", skill: "multi-step-planning", recommendation: "Consider additional scaffolding or one-on-one check-in" },
+    { studentId: "user_123", type: "exceptional-growth", skill: "optimization", recommendation: "Ready for advanced challenges" }
+  ],
+  lastUpdated: "2025-01-16T15:00:00Z"
+};
+await storage.set(`class:${classId}`, JSON.stringify(classData), true);

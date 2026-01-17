@@ -19,7 +19,8 @@ export type GameModeId =
   | 'tower-hanoi'
   | 'yoga-kids'
   | 'clock-quest'
-  | 'lego';
+  | 'lego'
+  | 'santa-delivery';
 
 export interface GameMode {
   id: GameModeId;
@@ -95,6 +96,15 @@ export const gameModes: GameMode[] = [
     emoji: '🧱',
     description: 'Build amazing creations with LEGO blocks!',
     color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
+    available: true,
+  },
+  {
+    id: 'santa-delivery',
+    title: "Santa's Delivery",
+    subtitle: 'Plan Routes',
+    emoji: '🎅🎄',
+    description: 'Help Santa plan the best routes to deliver gifts!',
+    color: 'bg-gradient-to-br from-red-500 to-red-700',
     available: true,
   },
 ];

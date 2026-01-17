@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { EnableSoundsPrompt } from './EnableSoundsPrompt';
 import PieceStyleSwitcher, { type HanoiPieceStyle } from './PieceStyleSwitcher';
 import { THEME_COLORS } from '@/types/hanoi';
+import ParentHintDialog from './ParentHintDialog';
 
 export type HanoiTier = 'baby' | 'little' | 'clever' | 'master';
 
@@ -47,6 +48,7 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
   });
 
   const [showEnableSoundsPrompt, setShowEnableSoundsPrompt] = useState(false);
+  const [showParentHints, setShowParentHints] = useState(false);
 
   useEffect(() => {
     try {
@@ -128,6 +130,16 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
               {t('game.hanoi.rule1')} {t('game.hanoi.rule2')}
             </p>
 
+            {/* Parent tips CTA (placed under rules for parents to find easily) */}
+            <div className="mb-4">
+              <button
+                onClick={() => setShowParentHints(true)}
+                className="text-sm font-semibold px-3 py-2 rounded-full bg-indigo-50 text-indigo-900 shadow-sm"
+              >
+                Parent tips
+              </button>
+            </div>
+
             <div className="grid gap-3 mb-4">
               {tiers.map((x) => (
                 <button
@@ -199,6 +211,9 @@ const HanoiStartScreen = ({ onStart, onBack }: HanoiStartScreenProps) => {
       </div>
       {showEnableSoundsPrompt && (
         <EnableSoundsPrompt onDone={() => setShowEnableSoundsPrompt(false)} />
+      )}
+      {showParentHints && (
+        <ParentHintDialog open={showParentHints} onOpenChange={setShowParentHints} tier={tier} />
       )}
     </div>
   );
