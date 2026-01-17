@@ -20,9 +20,23 @@ service cloud.firestore {
     // --- Collection Rules ---
 
     // Users Collection
+    // Contains: profile, role, subscriptionStatus, progress (aggregated), playerProfile
+    // Progress sync: scores, unlockedLevels, achievements, totalPlayTimeMinutes, gamesCompleted
     match /users/{userId} {
+      // Allow reading own profile or by admins
       allow read: if isAuthenticated() && (isOwner(userId) || hasRole('teacherAdmin') || hasRole('collegeAdmin'));
-      allow write: if isAuthenticated() && isOwner(userId);
+
+      // Allow authenticated users to update their own profile
+      allow update: if isAuthenticated() && isOwner(userId);
+
+      // Allow unauthenticated users to create legacy profiles (email/WhatsApp login)
+      // These are marked with hasFirebaseAuth: false
+      allow create: if request.auth == null &&
+                      request.resource.data.hasFirebaseAuth == false &&
+                      request.resource.data.role == 'freePlayer';
+
+      // Allow authenticated users to create their Firebase Auth profile
+      allow create: if isAuthenticated() && isOwner(userId);
     }
 
     // Students Collection
@@ -58,6 +72,27 @@ service cloud.firestore {
      match /subscriptions/{subId} {
       allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid);
       allow write: if false; // Only server-side or secure function should write payments
+    }
+
+    // Game Progress (for cloud sync - Phase 2A)
+    match /game_progress/{userId} {
+      // Users can only read/write their own progress
+      allow read, write: if isAuthenticated() && isOwner(userId);
+
+      // Admins can read all progress
+      allow read: if isAuthenticated() && (hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+    }
+
+    // Payment Logs (for debugging and auditing)
+    match /payment_logs/{logId} {
+      // Users can read their own payment logs
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+
+      // Anyone can create payment logs (for client-side reporting)
+      allow create: if true;
+
+      // Admins can read all logs
+      allow read: if isAuthenticated() && (hasRole('admin') || hasRole('teacherAdmin') || hasRole('collegeAdmin'));
     }
   }
 }

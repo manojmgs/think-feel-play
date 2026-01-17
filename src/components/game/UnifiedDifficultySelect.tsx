@@ -62,6 +62,7 @@ const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
   'yoga-kids': { emoji: '🧘‍♂️✨', title: 'Yoga Champs' },
   'clock-quest': { emoji: '⏰🧩', title: 'Clock Quest' },
   'tower-hanoi': { emoji: '🗼🧱', title: 'LEGO Hanoi' },
+  'santa-delivery': { emoji: '🎅🎄', title: "Santa's Delivery" },
 };
 
 const UnifiedDifficultySelect = ({

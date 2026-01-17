@@ -13,7 +13,7 @@ interface ManualPaymentFormProps {
   };
   role?: string;
   amount?: number;
-  onSuccess: () => void;
+  onSuccess: (transactionId: string) => void;
   onBack: () => void;
 }
 
@@ -52,7 +52,8 @@ export const ManualPaymentForm: React.FC<ManualPaymentFormProps> = ({
         amount: amount || 0
       });
 
-      onSuccess();
+      // Pass transaction ID to parent
+      onSuccess(formData.reference);
     } catch (error) {
       console.error(error);
       toast({ title: "Error", description: "Could not submit details. Try again.", variant: "destructive" });

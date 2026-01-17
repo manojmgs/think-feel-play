@@ -126,6 +126,34 @@ export const game = {
     },
   },
 
+  hanoi: {
+    title: 'LEGO Hanoi Turm',
+    startBuilding: 'Starten',
+    howToPlay: 'Wie man spielt',
+    rule1: 'Bewege einen Stein auf einmal.',
+    rule2: 'Ein großer Stein kann nicht auf einem kleineren liegen.',
+    hint: 'Tipp',
+    reset: 'Zurücksetzen',
+    undo: 'Rückgängig',
+    moves: 'Züge',
+    time: 'Zeit',
+    bestPossible: 'Bestmöglich',
+    youWon: 'Du hast den Turm gebaut!',
+    nextChallenge: 'Nächste Herausforderung',
+    replay: 'Erneut spielen',
+    backToGames: 'Zurück zu Spielen',
+    tier: {
+      baby: 'Tiny (3–5) · 2 Steine',
+      little: 'Little (5–8) · 3 Steine',
+      clever: 'Clever (9–12) · 4 Steine',
+      master: 'Master (12–15) · 6 Steine',
+    },
+    tips: {
+      trySmallest: 'Versuche, den kleinsten Stein zu bewegen.',
+      illegalMove: 'Versuche einen anderen Turm.',
+    }
+  },
+
   // UI Elements
   leaderboard: 'Bestenliste',
   skillAnalysis: 'Fähigkeiten-Analyse',

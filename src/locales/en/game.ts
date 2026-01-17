@@ -128,9 +128,10 @@ export const game = {
     replay: 'Replay',
     backToGames: 'Back to Games',
     tier: {
-      starter: 'Starter (5–8) · 3 bricks',
-      builder: 'Builder (8–12) · 4 bricks',
-      strategist: 'Strategist (13–17) · 6 bricks',
+      baby: 'Tiny (3–5) · 2 bricks',
+      little: 'Little (5–8) · 3 bricks',
+      clever: 'Clever (9–12) · 4 bricks',
+      master: 'Master (12–15) · 6 bricks',
     },
     tips: {
       trySmallest: 'Try moving the smallest brick.',

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Integration Test</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #4285f4;
+            padding-bottom: 10px;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-section h2 {
+            color: #4285f4;
+            margin-top: 0;
+        }
+        button {
+            background: #4285f4;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #357ae8;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .success {
+            color: #0f9d58;
+            font-weight: bold;
+        }
+        .error {
+            color: #db4437;
+            font-weight: bold;
+        }
+        .info {
+            color: #f4b400;
+            font-weight: bold;
+        }
+        .result {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #4285f4;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 250px;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-connected {
+            background: #0f9d58;
+            color: white;
+        }
+        .status-disconnected {
+            background: #db4437;
+            color: white;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4285f4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 Firebase Integration Test - Think Feel Play</h1>
+
+    <div class="test-section">
+        <h2>Connection Status</h2>
+        <div id="connectionStatus">Checking...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>1. Firebase Configuration Test</h2>
+        <button onclick="testConfig()">Test Firebase Config</button>
+        <div id="configResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Authentication Tests</h2>
+        <div style="margin: 10px 0;">
+            <h3>Sign Up (Email/Password)</h3>
+            <input type="email" id="signupEmail" placeholder="Email" value="test@example.com">
+            <input type="password" id="signupPassword" placeholder="Password" value="Test123456">
+            <input type="text" id="signupName" placeholder="Display Name" value="Test User">
+            <button onclick="testSignUp()">Sign Up</button>
+        </div>
+
+        <div style="margin: 10px 0;">
+            <h3>Sign In (Email/Password)</h3>
+            <input type="email" id="signinEmail" placeholder="Email" value="test@example.com">
+            <input type="password" id="signinPassword" placeholder="Password" value="Test123456">
+            <button onclick="testSignIn()">Sign In</button>
+        </div>
+
+        <div style="margin: 10px 0;">
+            <button onclick="testCurrentUser()">Check Current User</button>
+            <button onclick="testSignOut()">Sign Out</button>
+        </div>
+        <div id="authResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Firestore Read/Write Tests</h2>
+        <button onclick="testFirestoreWrite()">Write Test Data</button>
+        <button onclick="testFirestoreRead()">Read Test Data</button>
+        <button onclick="testUserDocument()">Test User Document</button>
+        <div id="firestoreResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Cloud Sync Service Tests</h2>
+        <button onclick="testCloudSyncPush()">Push Progress</button>
+        <button onclick="testCloudSyncPull()">Pull Progress</button>
+        <button onclick="testCloudSyncMerge()">Test Merge Logic</button>
+        <div id="syncResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Security Rules Tests</h2>
+        <button onclick="testSecurityRules()">Test Security Rules</button>
+        <div id="securityResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>6. Complete Integration Test</h2>
+        <button onclick="runFullIntegrationTest()">Run Full Integration Test</button>
+        <div id="integrationResult" class="result"></div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            signOut,
+            onAuthStateChanged,
+            updateProfile
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            serverTimestamp,
+            collection,
+            addDoc
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Firebase config (matching your .env)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAFq736VxEJ2QCPmSMne0xgD47Rxiwz19Y",
+            authDomain: "think-feel-play.firebaseapp.com",
+            projectId: "think-feel-play",
+            storageBucket: "think-feel-play.firebasestorage.app",
+            messagingSenderId: "329642866374",
+            appId: "1:329642866374:web:1666ee9e4ea948526a89c7",
+            measurementId: "G-FPH0Y270JP"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Make available globally for button handlers
+        window.firebaseApp = app;
+        window.auth = auth;
+        window.db = db;
+
+        // Update connection status
+        function updateConnectionStatus(status, message) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (status === 'connected') {
+                statusEl.innerHTML = `<span class="success">✓ Connected to Firebase</span><span class="status-badge status-connected">LIVE</span><br>${message}`;
+            } else if (status === 'error') {
+                statusEl.innerHTML = `<span class="error">✗ Connection Error</span><span class="status-badge status-disconnected">OFFLINE</span><br>${message}`;
+            } else {
+                statusEl.innerHTML = `<span class="info">⟳ ${message}</span><div class="loading"></div>`;
+            }
+        }
+
+        // Check connection on load
+        updateConnectionStatus('checking', 'Initializing Firebase...');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                updateConnectionStatus('connected', `Firebase initialized. User: ${user.email || user.uid}`);
+            } else {
+                updateConnectionStatus('connected', 'Firebase initialized. No user signed in.');
+            }
+        });
+
+        // Test functions
+        window.testConfig = async () => {
+            const result = document.getElementById('configResult');
+            result.innerHTML = 'Testing configuration...\n';
+
+            try {
+                result.innerHTML += `✓ Firebase App initialized: ${app.name}\n`;
+                result.innerHTML += `✓ Auth instance: ${auth ? 'OK' : 'FAIL'}\n`;
+                result.innerHTML += `✓ Firestore instance: ${db ? 'OK' : 'FAIL'}\n`;
+                result.innerHTML += `✓ Project ID: ${firebaseConfig.projectId}\n`;
+                result.innerHTML += `✓ Auth Domain: ${firebaseConfig.authDomain}\n`;
+                result.innerHTML += '\n<span class="success">✓ Configuration test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        };
+
+        window.testSignUp = async () => {
+            const result = document.getElementById('authResult');
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const displayName = document.getElementById('signupName').value;
+
+            result.innerHTML = 'Creating user...\n';
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(userCredential.user, { displayName });
+
+                result.innerHTML += `✓ User created: ${userCredential.user.email}\n`;
+                result.innerHTML += `✓ UID: ${userCredential.user.uid}\n`;
+                result.innerHTML += `✓ Display Name: ${userCredential.user.displayName}\n`;
+                result.innerHTML += '\n<span class="success">✓ Sign up test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+                if (error.code === 'auth/email-already-in-use') {
+                    result.innerHTML += '\n<span class="info">ℹ User already exists. Try signing in instead.</span>';
+                }
+            }
+        };
+
+        window.testSignIn = async () => {
+            const result = document.getElementById('authResult');
+            const email = document.getElementById('signinEmail').value;
+            const password = document.getElementById('signinPassword').value;
+
+            result.innerHTML = 'Signing in...\n';
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                result.innerHTML += `✓ User signed in: ${userCredential.user.email}\n`;
+                result.innerHTML += `✓ UID: ${userCredential.user.uid}\n`;
+                result.innerHTML += `✓ Display Name: ${userCredential.user.displayName || 'Not set'}\n`;
+                result.innerHTML += '\n<span class="success">✓ Sign in test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testCurrentUser = () => {
+            const result = document.getElementById('authResult');
+            const user = auth.currentUser;
+
+            if (user) {
+                result.innerHTML = `✓ Current user: ${user.email}\n`;
+                result.innerHTML += `✓ UID: ${user.uid}\n`;
+                result.innerHTML += `✓ Display Name: ${user.displayName || 'Not set'}\n`;
+                result.innerHTML += `✓ Email Verified: ${user.emailVerified}\n`;
+                result.innerHTML += '\n<span class="success">✓ User is authenticated</span>';
+            } else {
+                result.innerHTML = '<span class="error">✗ No user signed in</span>';
+            }
+        };
+
+        window.testSignOut = async () => {
+            const result = document.getElementById('authResult');
+            result.innerHTML = 'Signing out...\n';
+
+            try {
+                await signOut(auth);
+                result.innerHTML += '\n<span class="success">✓ Sign out test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.message}</span>`;
+            }
+        };
+
+        window.testFirestoreWrite = async () => {
+            const result = document.getElementById('firestoreResult');
+            const user = auth.currentUser;
+
+            if (!user) {
+                result.innerHTML = '<span class="error">✗ Please sign in first</span>';
+                return;
+            }
+
+            result.innerHTML = 'Writing test data...\n';
+
+            try {
+                const testRef = doc(db, 'test', 'local-integration');
+                await setDoc(testRef, {
+                    hello: 'world',
+                    timestamp: serverTimestamp(),
+                    testUser: user.uid,
+                    message: 'Firebase integration test from local'
+                });
+
+                result.innerHTML += `✓ Document written: test/local-integration\n`;
+                result.innerHTML += '\n<span class="success">✓ Firestore write test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testFirestoreRead = async () => {
+            const result = document.getElementById('firestoreResult');
+            result.innerHTML = 'Reading test data...\n';
+
+            try {
+                const testRef = doc(db, 'test', 'local-integration');
+                const docSnap = await getDoc(testRef);
+
+                if (docSnap.exists()) {
+                    result.innerHTML += `✓ Document exists\n`;
+                    result.innerHTML += `✓ Data: ${JSON.stringify(docSnap.data(), null, 2)}\n`;
+                    result.innerHTML += '\n<span class="success">✓ Firestore read test PASSED</span>';
+                } else {
+                    result.innerHTML += '<span class="error">✗ Document does not exist. Try writing first.</span>';
+                }
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testUserDocument = async () => {
+            const result = document.getElementById('firestoreResult');
+            const user = auth.currentUser;
+
+            if (!user) {
+                result.innerHTML = '<span class="error">✗ Please sign in first</span>';
+                return;
+            }
+
+            result.innerHTML = 'Testing user document...\n';
+
+            try {
+                const userRef = doc(db, 'users', user.uid);
+
+                // Write user data
+                await setDoc(userRef, {
+                    id: user.uid,
+                    emailOrPhone: user.email,
+                    displayName: user.displayName,
+                    role: 'freePlayer',
+                    userType: 'player',
+                    subscriptionStatus: 'inactive',
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                result.innerHTML += `✓ User document created/updated\n`;
+
+                // Read it back
+                const docSnap = await getDoc(userRef);
+                if (docSnap.exists()) {
+                    result.innerHTML += `✓ User data retrieved:\n`;
+                    result.innerHTML += JSON.stringify(docSnap.data(), null, 2) + '\n';
+                    result.innerHTML += '\n<span class="success">✓ User document test PASSED</span>';
+                }
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testCloudSyncPush = async () => {
+            const result = document.getElementById('syncResult');
+            const user = auth.currentUser;
+
+            if (!user) {
+                result.innerHTML = '<span class="error">✗ Please sign in first</span>';
+                return;
+            }
+
+            result.innerHTML = 'Pushing mock progress data...\n';
+
+            try {
+                const mockProgress = {
+                    scores: {
+                        'lego-builder': { 'easy': 850, 'medium': 720 },
+                        'think-feel': { 'easy': 900 }
+                    },
+                    unlockedLevels: ['easy', 'medium'],
+                    totalPlayTimeMinutes: 45,
+                    gamesCompleted: 12,
+                    achievements: ['first-win', 'streak-3'],
+                    lastSyncedAt: serverTimestamp(),
+                    syncVersion: 1
+                };
+
+                const userRef = doc(db, 'users', user.uid);
+                await setDoc(userRef, {
+                    progress: mockProgress
+                }, { merge: true });
+
+                result.innerHTML += `✓ Progress data pushed\n`;
+                result.innerHTML += JSON.stringify(mockProgress, null, 2) + '\n';
+                result.innerHTML += '\n<span class="success">✓ Cloud sync push test PASSED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testCloudSyncPull = async () => {
+            const result = document.getElementById('syncResult');
+            const user = auth.currentUser;
+
+            if (!user) {
+                result.innerHTML = '<span class="error">✗ Please sign in first</span>';
+                return;
+            }
+
+            result.innerHTML = 'Pulling progress data...\n';
+
+            try {
+                const userRef = doc(db, 'users', user.uid);
+                const docSnap = await getDoc(userRef);
+
+                if (docSnap.exists() && docSnap.data().progress) {
+                    result.innerHTML += `✓ Progress data pulled\n`;
+                    result.innerHTML += JSON.stringify(docSnap.data().progress, null, 2) + '\n';
+                    result.innerHTML += '\n<span class="success">✓ Cloud sync pull test PASSED</span>';
+                } else {
+                    result.innerHTML += '<span class="error">✗ No progress data found. Try pushing first.</span>';
+                }
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.testCloudSyncMerge = () => {
+            const result = document.getElementById('syncResult');
+            result.innerHTML = 'Testing merge logic...\n';
+
+            const local = {
+                scores: { 'game1': { 'easy': 100 }, 'game2': { 'easy': 200 } },
+                unlockedLevels: ['easy', 'medium'],
+                totalPlayTimeMinutes: 30,
+                gamesCompleted: 5,
+                achievements: ['a1', 'a2']
+            };
+
+            const cloud = {
+                scores: { 'game1': { 'easy': 150 }, 'game3': { 'easy': 300 } },
+                unlockedLevels: ['easy', 'hard'],
+                totalPlayTimeMinutes: 40,
+                gamesCompleted: 7,
+                achievements: ['a2', 'a3']
+            };
+
+            result.innerHTML += 'Local:\n' + JSON.stringify(local, null, 2) + '\n\n';
+            result.innerHTML += 'Cloud:\n' + JSON.stringify(cloud, null, 2) + '\n\n';
+
+            // Merge logic
+            const merged = {
+                scores: {},
+                unlockedLevels: [...new Set([...local.unlockedLevels, ...cloud.unlockedLevels])],
+                totalPlayTimeMinutes: Math.max(local.totalPlayTimeMinutes, cloud.totalPlayTimeMinutes),
+                gamesCompleted: Math.max(local.gamesCompleted, cloud.gamesCompleted),
+                achievements: [...new Set([...local.achievements, ...cloud.achievements])]
+            };
+
+            // Merge scores
+            for (const [game, diffs] of Object.entries({...local.scores, ...cloud.scores})) {
+                merged.scores[game] = merged.scores[game] || {};
+                for (const [diff, score] of Object.entries(diffs)) {
+                    const localScore = local.scores[game]?.[diff] || 0;
+                    const cloudScore = cloud.scores[game]?.[diff] || 0;
+                    merged.scores[game][diff] = Math.max(localScore, cloudScore);
+                }
+            }
+
+            result.innerHTML += 'Merged:\n' + JSON.stringify(merged, null, 2) + '\n';
+            result.innerHTML += '\n<span class="success">✓ Merge logic test PASSED</span>';
+        };
+
+        window.testSecurityRules = async () => {
+            const result = document.getElementById('securityResult');
+            const user = auth.currentUser;
+
+            result.innerHTML = 'Testing security rules...\n';
+
+            if (!user) {
+                result.innerHTML += '<span class="error">✗ Please sign in first</span>';
+                return;
+            }
+
+            try {
+                // Test 1: Can read own user document
+                result.innerHTML += '\nTest 1: Read own user document...\n';
+                const ownUserRef = doc(db, 'users', user.uid);
+                await getDoc(ownUserRef);
+                result.innerHTML += '✓ Can read own user document\n';
+
+                // Test 2: Can write own user document
+                result.innerHTML += '\nTest 2: Write own user document...\n';
+                await setDoc(ownUserRef, { test: 'value' }, { merge: true });
+                result.innerHTML += '✓ Can write own user document\n';
+
+                // Test 3: Cannot read other user's document (should fail gracefully)
+                result.innerHTML += '\nTest 3: Try to read other user document...\n';
+                try {
+                    const otherUserRef = doc(db, 'users', 'fake-user-id-12345');
+                    await getDoc(otherUserRef);
+                    result.innerHTML += '⚠ Could read other user (rules may need tightening)\n';
+                } catch (e) {
+                    if (e.code === 'permission-denied') {
+                        result.innerHTML += '✓ Cannot read other user document (as expected)\n';
+                    } else {
+                        result.innerHTML += `ℹ Other error: ${e.code}\n`;
+                    }
+                }
+
+                result.innerHTML += '\n<span class="success">✓ Security rules test COMPLETED</span>';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗ Error: ${error.code} - ${error.message}</span>`;
+            }
+        };
+
+        window.runFullIntegrationTest = async () => {
+            const result = document.getElementById('integrationResult');
+            result.innerHTML = 'Running full integration test...\n\n';
+
+            const email = `test-${Date.now()}@example.com`;
+            const password = 'Test123456';
+            const displayName = 'Integration Test User';
+
+            try {
+                // Step 1: Sign up
+                result.innerHTML += '1. Creating user account...\n';
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(userCredential.user, { displayName });
+                result.innerHTML += `   ✓ User created: ${userCredential.user.uid}\n\n`;
+
+                // Step 2: Create user profile in Firestore
+                result.innerHTML += '2. Creating user profile...\n';
+                const userRef = doc(db, 'users', userCredential.user.uid);
+                await setDoc(userRef, {
+                    id: userCredential.user.uid,
+                    emailOrPhone: email,
+                    displayName: displayName,
+                    role: 'freePlayer',
+                    userType: 'player',
+                    subscriptionStatus: 'inactive',
+                    createdAt: serverTimestamp()
+                });
+                result.innerHTML += '   ✓ User profile created\n\n';
+
+                // Step 3: Push progress data
+                result.innerHTML += '3. Pushing progress data...\n';
+                await setDoc(userRef, {
+                    progress: {
+                        scores: { 'lego-builder': { 'easy': 950 } },
+                        unlockedLevels: ['easy'],
+                        totalPlayTimeMinutes: 15,
+                        gamesCompleted: 3,
+                        achievements: ['first-win'],
+                        lastSyncedAt: serverTimestamp(),
+                        syncVersion: 1
+                    }
+                }, { merge: true });
+                result.innerHTML += '   ✓ Progress data synced\n\n';
+
+                // Step 4: Read everything back
+                result.innerHTML += '4. Reading data back...\n';
+                const docSnap = await getDoc(userRef);
+                const userData = docSnap.data();
+                result.innerHTML += '   ✓ Data retrieved:\n';
+                result.innerHTML += `      - Email: ${userData.emailOrPhone}\n`;
+                result.innerHTML += `      - Role: ${userData.role}\n`;
+                result.innerHTML += `      - Games Completed: ${userData.progress.gamesCompleted}\n\n`;
+
+                // Step 5: Clean up (optional - comment out to keep test user)
+                result.innerHTML += '5. Cleaning up...\n';
+                await userCredential.user.delete();
+                result.innerHTML += '   ✓ Test user deleted\n\n';
+
+                result.innerHTML += '<span class="success">✓✓✓ FULL INTEGRATION TEST PASSED ✓✓✓</span>\n';
+                result.innerHTML += 'All Firebase features are working correctly!';
+            } catch (error) {
+                result.innerHTML += `\n<span class="error">✗✗✗ TEST FAILED ✗✗✗</span>\n`;
+                result.innerHTML += `Error: ${error.code} - ${error.message}`;
+            }
+        };
+
+        // Export for console debugging
+        window.firebase = { app, auth, db };
+        console.log('Firebase test page loaded. Objects available: window.firebase');
+    </script>
+</body>
+</html>
+

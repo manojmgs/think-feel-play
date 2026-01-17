@@ -20,6 +20,7 @@ import YogaGame from './YogaGame'; // Import YogaGame
 import ContactWall from './ContactWall'; // Import ContactWall
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
+import { UserMenu, AuthModal } from '../auth';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings, getStoredQuestions } from '@/data/questions';
 import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
 import { LegoCategory, LegoGame } from '@/data/legoContent';
@@ -29,6 +30,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Volume2, VolumeX, Globe } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCloudSyncOptional } from '@/contexts/CloudSyncContext';
 import { AnalyticsService } from '@/services/AnalyticsService'; // Import Analytics
 import { canAccessDifficulty } from '@/lib/accessControl';
 import { featureFlags } from '@/config/featureFlags';
@@ -43,6 +45,7 @@ import { GAME_CONFIG } from '@/config/gameConfig';
 import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from './SuccessAnimation';
 import TowerHanoiRoute from './tower-hanoi/TowerHanoiRoute';
+import { SantaDeliveryRoute } from './santa-delivery';
 
 type GamePhase =
   | 'profile' 
@@ -63,7 +66,8 @@ type GamePhase =
   | 'lego-playing'
   | 'yoga-playing'
   | 'clock-playing'
-  | 'hanoi';
+  | 'hanoi'
+  | 'santa-delivery';
 
 interface PlayerStats {
   name: string;
@@ -94,6 +98,7 @@ interface SkillTotals {
 const ThinkFeelGame = () => {
   const { isLanguageSelected, language, setLanguage } = useLanguage();
   const { user, loginWithEmailOrPhone } = useAuth(); // Get user from auth
+  const cloudSync = useCloudSyncOptional(); // Cloud sync for progress
   const { feedback, triggerFeedback, clearFeedback } = useSuccessFeedback();
 
   // State
@@ -219,6 +224,8 @@ const ThinkFeelGame = () => {
       setGamePhase('difficulty');
     } else if (mode === 'tower-hanoi') {
       setGamePhase('hanoi');
+    } else if (mode === 'santa-delivery') {
+      setGamePhase('santa-delivery');
     } else if (mode === 'yoga-kids') {
       setGamePhase('yoga-playing');
     } else if (mode === 'clock-quest') {
@@ -586,15 +593,20 @@ const ThinkFeelGame = () => {
         }
     });
 
+    // Trigger cloud sync after game completion (debounced)
+    cloudSync?.pushAfterGame();
+
     setGamePhase('results');
-  }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals, user, gameStartTs]); // Add gameStartTs
+  }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals, user, gameStartTs, cloudSync]); // Add cloudSync
 
   const handleSudokuComplete = useCallback((score: number, correct: number, total: number) => {
     setSudokuScore(score);
     setSudokuCorrect(correct);
     setSudokuTotal(total);
+    // Trigger cloud sync after Sudoku completion
+    cloudSync?.pushAfterGame();
     setGamePhase('sudoku-results');
-  }, []);
+  }, [cloudSync]);
 
   const handlePlayAgain = useCallback(() => {
     handleSelectDifficulty(difficulty);
@@ -642,8 +654,10 @@ const ThinkFeelGame = () => {
         userId: user?.id,
         details: { mode: 'yoga-kids' }
     });
+    // Trigger cloud sync
+    cloudSync?.pushAfterGame();
     setGamePhase('mode-select'); // Go back to start
-  }, [user]);
+  }, [user, cloudSync]);
 
   // Add Clock Quest completion handler
   const handleClockComplete = useCallback((score: number) => {
@@ -651,8 +665,10 @@ const ThinkFeelGame = () => {
         userId: user?.id,
         details: { mode: 'clock-quest', score }
     });
+    // Trigger cloud sync
+    cloudSync?.pushAfterGame();
     setGamePhase('mode-select');
-  }, [user]);
+  }, [user, cloudSync]);
 
   // Get time limit based on difficulty
   const getTimeLimit = () => {
@@ -678,10 +694,11 @@ const ThinkFeelGame = () => {
   // Language toggle button component
   const LanguageToggle = () => {
     // Hide language toggle during active gameplay phases to reduce clutter
-    if (['playing', 'lego-playing', 'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi'].includes(gamePhase)) return null;
+    if (['playing', 'lego-playing', 'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi', 'santa-delivery'].includes(gamePhase)) return null;
 
     return (
-      <div className="fixed top-4 right-4 z-50 flex gap-2">
+      <div className="fixed top-4 right-4 z-50 flex gap-2 items-center">
+        <UserMenu />
         <Button
           variant="outline"
           size="icon"
@@ -886,7 +903,10 @@ const ThinkFeelGame = () => {
         {gamePhase === 'lego-playing' && selectedLegoGame && (
           <LegoBuilder
             game={selectedLegoGame}
-            onComplete={() => setGamePhase('lego-games')}
+            onComplete={() => {
+              cloudSync?.pushAfterGame();
+              setGamePhase('lego-games');
+            }}
             onQuit={() => setGamePhase('lego-games')}
           />
         )}
@@ -908,6 +928,10 @@ const ThinkFeelGame = () => {
 
         {gamePhase === 'hanoi' && (
           <TowerHanoiRoute onBackToModes={() => setGamePhase('mode-select')} />
+        )}
+
+        {gamePhase === 'santa-delivery' && (
+          <SantaDeliveryRoute onBackToModes={() => setGamePhase('mode-select')} />
         )}
       </div>
     </>

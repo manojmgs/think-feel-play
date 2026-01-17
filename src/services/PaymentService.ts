@@ -1,4 +1,5 @@
 import { featureFlags } from '@/config/featureFlags';
+import { getPricingForCountry, type BillingInterval } from '@/config/pricing';
 
 export type PaymentMethod = 'upi' | 'bank_transfer' | 'bizum' | 'wise' | 'revolut' | 'iban' | 'paypal' | 'stripe';
 
@@ -286,5 +287,32 @@ export const PaymentService = {
     } catch (e) {
       return { ok: false, error: 'Failed to contact payment server.', detail: e instanceof Error ? e.message : String(e) };
     }
+  },
+
+  /**
+   * Get regional pricing based on country code
+   * Uses local config (no Firebase read required)
+   */
+  getRegionalPricing: (countryCode: string, billingInterval: BillingInterval = 'year') => {
+    const pricing = getPricingForCountry(countryCode);
+    return {
+      amount: billingInterval === 'year' ? pricing.yearly : pricing.monthly,
+      currency: pricing.currency,
+      currencySymbol: pricing.currencySymbol,
+      interval: billingInterval,
+      trialDays: pricing.trialDays,
+      savings: pricing.yearlySavings,
+      region: pricing.region
+    };
+  },
+
+  /**
+   * Generate a unique reference ID for manual payments
+   */
+  generatePaymentReference: (userId: string): string => {
+    const timestamp = Date.now().toString(36);
+    const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const userPart = userId.substring(0, 4).toUpperCase();
+    return `TFP-${userPart}-${timestamp}-${random}`;
   },
 };

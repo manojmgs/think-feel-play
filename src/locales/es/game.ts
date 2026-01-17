@@ -106,6 +106,34 @@ export const game = {
     },
   },
 
+  hanoi: {
+    title: 'Torre LEGO Hanoi',
+    startBuilding: 'Comenzar a construir',
+    howToPlay: 'Cómo jugar',
+    rule1: 'Mueve un ladrillo a la vez.',
+    rule2: 'Un ladrillo grande no puede colocarse sobre uno más pequeño.',
+    hint: 'Pista',
+    reset: 'Reiniciar',
+    undo: 'Deshacer',
+    moves: 'Movimientos',
+    time: 'Tiempo',
+    bestPossible: 'Mejor posible',
+    youWon: '¡Construiste la torre!',
+    nextChallenge: 'Siguiente desafío',
+    replay: 'Repetir',
+    backToGames: 'Volver a los juegos',
+    tier: {
+      baby: 'Tiny (3–5) · 2 ladrillos',
+      little: 'Little (5–8) · 3 ladrillos',
+      clever: 'Clever (9–12) · 4 ladrillos',
+      master: 'Master (12–15) · 6 ladrillos',
+    },
+    tips: {
+      trySmallest: 'Intenta mover el ladrillo más pequeño.',
+      illegalMove: 'Intenta con otra torre.',
+    }
+  },
+
   // UI Elements
   leaderboard: 'Tabla de Clasificación',
   skillAnalysis: 'Análisis de Habilidades',
