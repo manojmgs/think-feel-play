@@ -35,5 +35,24 @@ export const common = {
   create: 'Erstellen',
   switchProfile: 'Profil wechseln',
   missionStatement: 'Unterstützung von "Growing Little Minds" - Bitte geben Sie die Kontaktdaten Ihrer Eltern an, um PEqUEMENTE zu spielen!',
+
+  // Phase 4: Parent Insights
+  parent: {
+    insights: {
+      title: 'Denkmuster',
+      noData: 'Weiterspielen! Wir werden bald die Denkmuster deines Kindes entdecken.',
+      tip: 'Spiele mindestens 3 Spiele, um Muster zu sehen',
+      topPatterns: 'Top Denkmuster',
+      recentInsights: 'Aktuelle Erkenntnisse',
+      footer: 'Muster basieren auf aktuellen Spielsitzungen. Weiterspielen für mehr Erkenntnisse!',
+      avgThinkTime: 'Durchschnittliche Denkzeit',
+      helpfulChoices: 'Hilfreiche Entscheidungen',
+      reflection: 'Reflexion',
+      confidence: 'Vertrauen',
+      improving: 'Verbessernd',
+      stable: 'Stabil',
+      developing: 'Entwickelnd',
+    },
+  },
 };
 

@@ -9,34 +9,64 @@ import { speakText } from '@/lib/tts';
 import { useEffect, useState } from 'react';
 
 /**
+ * FeedbackOverlay Component - UPDATED per MASTER_DESIGN_FRAMEWORK
+ *
+ * CHANGED from evaluative to informational feedback:
+ * - BEFORE: "Great Job!" / "Try Again!" (evaluative)
+ * - AFTER: "You noticed the pattern!" / "Let's explore what happened" (informational)
+ *
+ * Framework Quote: "Information over Evaluation: 'You used 30% less fuel' not 'Great job!'"
+ * Framework Quote: "'Great job!' after every click → Empty praise is meaningless"
+ */
+
+/**
  * Props for the FeedbackOverlay component
  */
 export interface FeedbackOverlayProps {
-  /** 'success' for correct answers, 'error' for incorrect ones */
+  /** 'success' for helpful choices, 'error' for less helpful ones */
   type: 'success' | 'error';
-  /** Main title (e.g., "Great Job!", "Try Again") */
+  /** Main title - should be INFORMATIONAL not evaluative */
   title?: string;
-  /** Main feedback message or explanation */
+  /** Main feedback message or explanation - should explain WHAT happened */
   message: string;
-  /** Optional secondary message (e.g., "Correct answer was...") */
+  /** Optional secondary message (e.g., "This choice helped because...") */
   subMessage?: string;
-  /** Emoji to display (e.g., 🎉 or 💡) */
+  /** Emoji to display (character reaction, not celebration) */
   emoji?: string;
-  /** Callback when user clicks main action button (Next/Try Again) */
+  /** Callback when user clicks main action button */
   onNext: () => void;
-  /** Optional callback for retry action */
+  /** Optional callback for reflection/explore action */
   onRetry?: () => void;
-  /** Label for the next button (default: "Next") */
+  /** Label for the next button */
   nextLabel?: string;
-  /** Whether to show confetti (defaults to true for success) */
+  /** Whether to show confetti (use sparingly per framework) */
   showConfetti?: boolean;
   /** Whether to auto-play TTS for the feedback */
   autoSpeak?: boolean;
+  /** Skill that was demonstrated (for informational feedback) */
+  skillDemonstrated?: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
 }
 
+// Informational titles based on skill (per MASTER_DESIGN_FRAMEWORK)
+const INFORMATIONAL_SUCCESS_TITLES: Record<string, string> = {
+  'emotion': 'You recognized the feeling!',
+  'logic': 'You found the pattern!',
+  'empathy': 'You understood their perspective!',
+  'problem-solving': 'You found a helpful path!',
+  'default': 'You noticed something important!'
+};
+
+const INFORMATIONAL_ERROR_TITLES: Record<string, string> = {
+  'emotion': "Let's explore this feeling more",
+  'logic': "Let's look at the pattern again",
+  'empathy': "Let's think about their view",
+  'problem-solving': "Let's explore other options",
+  'default': "Let's see what happened"
+};
+
 /**
- * A reusable, approachable feedback overlay for kids.
- * Displays immediately after an answer, featuring animations and clear actions.
+ * A consequence-based feedback overlay for kids.
+ * Shows WHAT happened, not whether it was "right" or "wrong".
  */
 const FeedbackOverlay = ({
   type,
@@ -47,8 +77,9 @@ const FeedbackOverlay = ({
   onNext,
   onRetry,
   nextLabel,
-  showConfetti = true,
+  showConfetti = false, // Default to false - use sparingly per framework
   autoSpeak = true,
+  skillDemonstrated,
 }: FeedbackOverlayProps) => {
   const { t, language } = useLanguage();
   const { playCorrect, playWrong, playClick } = useSoundEffects();
@@ -57,34 +88,46 @@ const FeedbackOverlay = ({
 
   // Determine styles based on feedback type
   const isSuccess = type === 'success';
-  const bgColor = isSuccess ? 'bg-success/10' : 'bg-warning/10';
-  const borderColor = isSuccess ? 'border-success/40' : 'border-warning/40';
-  const textColor = isSuccess ? 'text-green-700' : 'text-orange-700';
+  // Use softer, less judgmental colors
+  const bgColor = isSuccess ? 'bg-emerald-50' : 'bg-amber-50';
+  const borderColor = isSuccess ? 'border-emerald-200' : 'border-amber-200';
+  const textColor = isSuccess ? 'text-emerald-700' : 'text-amber-700';
   const buttonVariant = isSuccess ? 'default' : 'secondary';
 
-  // Default values if props are missing
-  const displayTitle = title || (isSuccess ? t('greatJob') : t('tryAgain'));
-  const displayEmoji = emoji || (isSuccess ? '🎉' : '💡');
-  const actionLabel = nextLabel || t('next');
+  // CHANGED: Use INFORMATIONAL titles instead of evaluative ones
+  const getInformationalTitle = () => {
+    if (title) return title; // Use provided title if explicit
 
-  // Trigger sound effects on mount
-  useEffect(() => {
-    // Only play if just mounted
+    const skill = skillDemonstrated || 'default';
     if (isSuccess) {
-      // Small delay to let animations start first
+      return t(`game.feedback.success.${skill}`) || INFORMATIONAL_SUCCESS_TITLES[skill] || INFORMATIONAL_SUCCESS_TITLES['default'];
+    } else {
+      return t(`game.feedback.explore.${skill}`) || INFORMATIONAL_ERROR_TITLES[skill] || INFORMATIONAL_ERROR_TITLES['default'];
+    }
+  };
+
+  const displayTitle = getInformationalTitle();
+
+  // CHANGED: Use character reaction emojis instead of celebration emojis
+  const displayEmoji = emoji || (isSuccess ? '😊' : '🤔'); // Thinking face, not sad/wrong
+  const actionLabel = nextLabel || (isSuccess ? t('game.feedback.continue') || 'Continue' : t('game.feedback.exploreLabel') || 'Explore');
+
+  // Trigger sound effects on mount (keep sounds but make them gentler)
+  useEffect(() => {
+    if (isSuccess) {
       const timer = setTimeout(() => playCorrect(), 100);
       return () => clearTimeout(timer);
     } else {
-        const timer = setTimeout(() => playWrong(), 100);
-        return () => clearTimeout(timer);
+      // DON'T play "wrong" sound - per framework, failure isn't judgment
+      // Instead, just a gentle neutral sound or nothing
+      // const timer = setTimeout(() => playWrong(), 100);
+      // return () => clearTimeout(timer);
     }
-  }, [type, isSuccess, playCorrect, playWrong]);
+  }, [type, isSuccess, playCorrect]);
 
   // Auto-speak feedback if enabled
   useEffect(() => {
-    // Only auto-speak if both prop and global setting allow it
     if (autoSpeak && soundEnabled && message) {
-        // Small delay to let success sound play first
         const timer = setTimeout(() => {
             speakText(message, language);
         }, 500);
@@ -155,11 +198,11 @@ const FeedbackOverlay = ({
             </div>
           )}
 
-          {/* Action Buttons */}
+          {/* Action Buttons - CHANGED to be consequence-focused, not evaluative */}
           <div className="w-full pt-4 grid gap-3">
              <Button
                 size="lg"
-                className={`w-full text-lg h-14 rounded-2xl shadow-lg transition-transform active:scale-95 ${isSuccess ? 'bg-green-500 hover:bg-green-600' : ''}`}
+                className={`w-full text-lg h-14 rounded-2xl shadow-lg transition-transform active:scale-95 ${isSuccess ? 'bg-emerald-500 hover:bg-emerald-600' : 'bg-amber-500 hover:bg-amber-600'}`}
                 onClick={() => {
                     playClick();
                     onNext();
@@ -169,6 +212,7 @@ const FeedbackOverlay = ({
                 <ArrowRight className="ml-2 h-5 w-5" />
              </Button>
 
+             {/* CHANGED: "Try Again" → "Let's Explore" - per framework principle of enabling, not punishing */}
              {onRetry && !isSuccess && (
                <Button
                   variant="outline"
@@ -180,7 +224,7 @@ const FeedbackOverlay = ({
                   }}
                >
                   <RotateCcw className="mr-2 h-4 w-4" />
-                  {t('tryAgain')}
+                  {t('game.feedback.letsExplore') || "Let's Explore"}
                </Button>
              )}
           </div>

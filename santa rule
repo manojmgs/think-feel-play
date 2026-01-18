@@ -1,0 +1,308 @@
+📜 Level‑Wise Rule Sheets
+
+🟢 LEVEL 1 — “Help Santa Explore”
+Age: 3–5
+Mindset: Curiosity, safety, confidence
+Hidden Concept: DFS (exploration)
+
+🎯 Story
+Santa wakes up in a happy village.
+He wants to visit every house and say hello 🎄
+
+✅ Rules for Kids
+
+Santa can go anywhere
+Santa can go back the same way
+Roads never get tired
+No fuel limit
+Gifts are unlimited
+No wrong moves ☺️
+
+
+🧠 What Kids Learn (Implicit)
+
+Exploring
+Returning safely
+Paths connect places
+
+
+🎓 Teacher Mapping (Do NOT show to kids)
+
+Graph = tree
+No visited tracking
+Pure exploration
+DFS intuition without naming it
+
+
+🏆 Win Condition
+✔ Santa visits every house
+🎉 Confetti always
+
+🟡 LEVEL 2 — “Deliver Nearby Gifts”
+Age: 5–7
+Mindset: Order, predictability
+Hidden Concept: BFS (levels)
+
+🎯 Story
+Some houses are close, some are far.
+Santa wants to deliver gifts to houses nearby first.
+
+✅ Rules for Kids
+
+Santa starts at home 🏠
+Visits closest houses first
+Can still come back
+Roads have no cost
+Game shows delivery order
+
+
+🧠 What Kids Learn
+
+Near vs far
+Step counting
+Order matters
+
+
+🎓 Teacher Mapping
+
+BFS level order traversal
+Implicit queue
+Shortest hops
+
+
+🏆 Win Condition
+✔ All houses get gifts
+⭐ Bonus star for fewer steps
+
+🟠 LEVEL 3 — “Santa Has Limited Energy”
+Age: 7–9
+Mindset: Cause & effect
+Hidden Concept: Weighted graphs
+
+🎯 Story
+Santa gets tired!
+Some roads are long, some are short 🛷
+
+✅ Rules for Kids
+
+Each road costs energy ⚡
+Long roads cost more
+Santa can revisit roads
+Energy bar is visible
+Roads glow when expensive
+
+
+🧠 What Kids Learn
+
+Choices have cost
+Big shortcut ≠ best shortcut
+
+
+🎓 Teacher Mapping
+
+Edge weights
+No shortest path guarantee
+Introduces cost awareness
+
+
+🏆 Win Condition
+✔ Deliver all gifts
+🥈 Bonus for energy left
+
+🔵 LEVEL 4 — “Choose the Right Vehicle”
+Age: 9–11
+Mindset: Strategy
+Hidden Concept: State‑based traversal
+
+🎯 Story
+Santa can choose:
+
+🐢 Slow Sleigh (cheap)
+🚗 Fast Car (expensive)
+🚀 Rocket (very fast, very costly)
+
+
+✅ Rules for Kids
+
+Vehicles change speed/cost
+Vehicle switch only at stations
+Some roads block slow vehicles
+Returning is allowed
+Switching costs energy
+
+
+🧠 What Kids Learn
+
+Planning ahead
+Trade‑offs
+Tools change outcomes
+
+
+🎓 Teacher Mapping
+
+State = (node, vehicle)
+Revisiting node ≠ revisiting state
+Foundation for Dijkstra
+
+
+🏆 Win Condition
+✔ Deliver all gifts
+🏅 Bonus for best vehicle usage
+
+🟣 LEVEL 5 — “Smart Santa”
+Age: 11–13
+Mindset: Optimization
+Hidden Concept: Dijkstra’s algorithm
+
+🎯 Story
+Santa wants to finish using the least energy possible.
+
+✅ Rules for Kids
+
+Roads show cost numbers
+Map previews total cost
+Going back is allowed, but costly
+Game highlights best routes after play
+
+
+🧠 What Kids Learn
+
+Cheapest path ≠ shortest path
+Thinking before acting
+
+
+🎓 Teacher Mapping
+
+Priority queues
+Relaxation of edges
+Visited with cost
+
+
+🏆 Win Condition
+✔ All gifts delivered
+🌟 Gold if minimum energy used
+
+🔴 LEVEL 6 — “Time Is Running Out”
+Age: 13–15
+Mindset: Constraints
+Hidden Concept: Multi‑objective optimization
+
+🎯 Story
+Christmas is coming!
+Santa has fuel AND time limits ⏱️
+
+✅ Rules
+
+Fuel limit
+Time limit
+Not all gifts mandatory
+Partial delivery allowed
+Score = Gifts × Speed × Energy left
+
+
+🧠 What Players Learn
+
+Trade‑offs
+Real‑world limitations
+Prioritization
+
+
+🎓 Teacher Mapping
+
+Knapsack thinking
+Constraint satisfaction
+State‑space search
+
+
+🏆 Win Condition
+🥇 Best score (not necessarily all gifts)
+
+⚫ LEVEL 7 — “Perfect Christmas”
+Age: 15–17
+Mindset: Systems thinking
+Hidden Concept: TSP‑like optimization
+
+🎯 Story
+Santa wants a perfect plan 🌍
+
+✅ Rules
+
+Full map visible
+All deliveries optional
+Return home mandatory
+Repair costs
+Fuel prices fluctuate
+
+
+🧠 What Players Learn
+
+Planning beats reaction
+Perfection is expensive
+Approximation is okay
+
+
+🎓 Teacher Mapping
+
+NP‑Hard intuition
+Heuristics
+A* / greedy strategies
+
+
+🏆 Win Condition
+🎖 Best global solution among attempts
+
+📌 Golden Teaching Rules (Very Important)
+
+Never say algorithm names early
+Let kids fail safely
+Reveal concepts after experience
+Always reward effort
+
+
+🧠 Curriculum Mapping Summary
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+AgeFeels LikeActually Teaching3–5ExploringDFS5–7Near firstBFS7–9EnergyWeighted graphs9–11CarsState space11–13Smart pathsDijkstra13–15LimitsOptimization15–17PerfectionNP problems

@@ -1,24 +1,87 @@
 import { useLanguage } from '@/contexts/LanguageContext';
+
+/**
+ * ScoreBoard Component - REDESIGNED per MASTER_DESIGN_FRAMEWORK
+ *
+ * REMOVED: Numeric score display (violates Commandment #3: "No points for actions")
+ * ADDED: Skill development badges showing progress through patterns
+ *
+ * Framework Quote: "celebrate thinking patterns, not speed"
+ */
+
+interface SkillProgress {
+  emotion: number;
+  logic: number;
+  empathy: number;
+  'problem-solving': number;
+}
+
 interface ScoreBoardProps {
   player1Name: string;
   player2Name: string;
-  player1Score: number;
-  player2Score: number;
+  player1Score: number;        // Kept for internal tracking only, NOT displayed
+  player2Score: number;        // Kept for internal tracking only, NOT displayed
   currentRound: number;
   totalRounds: number;
   isSinglePlayer: boolean;
+  // NEW: Optional skill progress for badge display
+  player1Skills?: SkillProgress;
+  player2Skills?: SkillProgress;
 }
+
+// Skill icons per MASTER_DESIGN_FRAMEWORK skill clusters
+const SKILL_ICONS: Record<keyof SkillProgress, { emoji: string; label: string }> = {
+  emotion: { emoji: '😊', label: 'Emotion' },
+  logic: { emoji: '🧠', label: 'Logic' },
+  empathy: { emoji: '❤️', label: 'Empathy' },
+  'problem-solving': { emoji: '🔧', label: 'Problem' },
+};
+
+// Render skill badges instead of numeric score
+const SkillBadges = ({ skills, totalQuestions: _totalQuestions }: { skills?: SkillProgress; totalQuestions: number }) => {
+  if (!skills) return null;
+
+  const activeSkills = Object.entries(skills).filter(([_, count]) => count > 0);
+
+  if (activeSkills.length === 0) {
+    return (
+      <div className="flex items-center gap-1 text-muted-foreground text-xs">
+        <span>🌱</span>
+        <span>Growing...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 flex-wrap justify-end">
+      {activeSkills.map(([skill, count]) => {
+        const skillInfo = SKILL_ICONS[skill as keyof SkillProgress];
+        return (
+          <div
+            key={skill}
+            className="flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full text-xs font-bold"
+            title={`${skillInfo.label}: ${count} patterns discovered`}
+          >
+            <span>{skillInfo.emoji}</span>
+            <span className="text-primary">{count}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 const ScoreBoard = ({
   player1Name,
   player2Name,
-  player1Score,
-  player2Score,
+  player1Score: _player1Score,      // Internal only - not displayed per framework
+  player2Score: _player2Score,      // Internal only - not displayed per framework
   currentRound,
   totalRounds,
   isSinglePlayer,
+  player1Skills,
+  player2Skills,
 }: ScoreBoardProps) => {
-  const maxScore = Math.max(player1Score, player2Score, 1);
   const { t } = useLanguage();
 
   if (isSinglePlayer) {
@@ -38,9 +101,12 @@ const ScoreBoard = ({
               </p>
             </div>
             
+            {/* CHANGED: Show skill badges instead of numeric score */}
             <div className="text-right">
-              <p className="text-sm text-muted-foreground font-semibold">{t('score')}</p>
-              <p className="text-kid-xl font-black text-player1">{player1Score}</p>
+              <p className="text-sm text-muted-foreground font-semibold mb-1">
+                {t('game.skillsGrowing') || 'Skills Growing'}
+              </p>
+              <SkillBadges skills={player1Skills} totalQuestions={totalRounds} />
             </div>
           </div>
         </div>
@@ -60,15 +126,8 @@ const ScoreBoard = ({
                 {player1Name}
               </span>
             </div>
-            <div className="h-4 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full bg-player1 rounded-full transition-all duration-500"
-                style={{ width: `${(player1Score / maxScore) * 100}%` }}
-              />
-            </div>
-            <p className="text-kid-lg font-black text-player1 mt-1">
-              {player1Score}
-            </p>
+            {/* CHANGED: Show skill badges instead of score bar */}
+            <SkillBadges skills={player1Skills} totalQuestions={totalRounds} />
           </div>
 
           {/* Center - Round indicator */}
@@ -87,15 +146,8 @@ const ScoreBoard = ({
               </span>
               <span className="text-2xl">🦊</span>
             </div>
-            <div className="h-4 bg-muted rounded-full overflow-hidden">
-              <div
-                className="h-full bg-player2 rounded-full transition-all duration-500 ml-auto"
-                style={{ width: `${(player2Score / maxScore) * 100}%` }}
-              />
-            </div>
-            <p className="text-kid-lg font-black text-player2 mt-1">
-              {player2Score}
-            </p>
+            {/* CHANGED: Show skill badges instead of score bar */}
+            <SkillBadges skills={player2Skills} totalQuestions={totalRounds} />
           </div>
         </div>
       </div>

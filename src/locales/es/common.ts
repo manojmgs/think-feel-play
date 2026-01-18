@@ -35,4 +35,23 @@ export const common = {
   changeLanguage: 'Cambiar Idioma',
   create: 'Crear',
   switchProfile: 'Cambiar Perfil',
+
+  // Phase 4: Parent Insights
+  parent: {
+    insights: {
+      title: 'Patrones de Pensamiento',
+      noData: '¡Sigue jugando! Pronto descubriremos los patrones de pensamiento de tu hijo.',
+      tip: 'Juega al menos 3 juegos para ver los patrones',
+      topPatterns: 'Principales Patrones de Pensamiento',
+      recentInsights: 'Ideas Recientes',
+      footer: 'Los patrones se basan en sesiones de juego recientes. ¡Sigue jugando para ver más!',
+      avgThinkTime: 'Tiempo Promedio de Pensamiento',
+      helpfulChoices: 'Elecciones Útiles',
+      reflection: 'Reflexión',
+      confidence: 'confianza',
+      improving: 'Mejorando',
+      stable: 'Estable',
+      developing: 'Desarrollando',
+    },
+  },
 };

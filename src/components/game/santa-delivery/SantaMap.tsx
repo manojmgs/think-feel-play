@@ -10,8 +10,10 @@
 
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 import type { SantaLevel, MapEdge, PathType, SantaGameState } from './types';
-import { PATH_INFO, SANTA_THEME } from './types';
+import { SANTA_THEME } from './types';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface SantaMapProps {
   level: SantaLevel;
@@ -100,6 +102,8 @@ export function SantaMap({
   selectedEdge,
   className,
 }: SantaMapProps) {
+  const { t } = useLanguage();
+
   // Calculate SVG viewBox based on node positions
   const viewBox = useMemo(() => {
     if (level.nodes.length === 0) return '0 0 500 400';
@@ -127,15 +131,6 @@ export function SantaMap({
     return false;
   };
 
-  // Check if a node has been visited
-  const isNodeVisited = (nodeId: string): boolean => {
-    return gameState.visitedNodes.includes(nodeId);
-  };
-
-  // Check if a node is the current position
-  const isCurrentNode = (nodeId: string): boolean => {
-    return gameState.currentNode === nodeId;
-  };
 
   // Render path decorations (snow, toll symbols)
   const renderPathDecoration = (edge: MapEdge, x: number, y: number) => {
@@ -235,7 +230,12 @@ export function SantaMap({
         const pathData = getEdgePath(fromNode.position.x, fromNode.position.y, toNode.position.x, toNode.position.y, edge.type);
 
         return (
-          <g key={edge.id}>
+          <motion.g
+            key={edge.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5 }}
+          >
             {/* Road border/shadow for depth */}
             <path
               d={pathData}
@@ -257,7 +257,7 @@ export function SantaMap({
             />
 
             {/* Visible path */}
-            <path
+            <motion.path
               d={pathData}
               stroke={pathColor}
               strokeWidth={strokeWidth}
@@ -265,15 +265,21 @@ export function SantaMap({
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray={edge.type === 'blocked' ? '10 5' : undefined}
+              initial={false}
+              animate={{
+                stroke: pathColor,
+                strokeWidth: strokeWidth
+              }}
               className={cn(
                 'transition-all duration-300',
-                edge.type !== 'blocked' && 'cursor-pointer hover:filter drop-shadow-md hover:stroke-[lighten(stroke, 10%)]'
+                edge.type !== 'blocked' && 'cursor-pointer hover:filter drop-shadow-md'
               )}
               onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
             />
 
             {/* Path decoration */}
             {renderPathDecoration(edge, midX, midY)}
+
 
             {/* Time indicator (for ages 5+) */}
             {edge.type !== 'blocked' && level.ageGroup !== '3-5' && (
@@ -284,7 +290,7 @@ export function SantaMap({
                 </text>
               </g>
             )}
-          </g>
+          </motion.g>
         );
       })}
 
@@ -292,7 +298,7 @@ export function SantaMap({
       {level.nodes.map((node, index) => {
         // Safe access to gameState
         const visited = gameState.visitedNodes.includes(node.id);
-        const current = gameState.santaLocation === node.id;
+        const current = gameState.currentNode === node.id;
         const nextTarget = gameState.selectedPath.length > 0 &&
                            gameState.selectedPath[gameState.selectedPath.length - 1] === node.id;
 
@@ -308,18 +314,35 @@ export function SantaMap({
 
         return (
           <g
-            key={node.id}
-            transform={`translate(${node.position.x}, ${node.position.y})`}
-            className="cursor-pointer hover:scale-110 transition-transform duration-200"
-            onClick={() => onNodeClick(node.id)}
-            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+             key={node.id}
+             transform={`translate(${node.position.x}, ${node.position.y})`}
+             className="cursor-pointer group"
+             onClick={() => onNodeClick(node.id)}
+          >
+          <motion.g
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 260,
+              damping: 20,
+              delay: index * 0.1
+            }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
           >
             {/* Shadow */}
             <circle cx="0" cy="4" r="30" fill="rgba(0,0,0,0.15)" filter="url(#shadow-sm)" />
 
             {/* Selection Pulse Ring */}
             {current && (
-              <circle cx="0" cy="0" r="40" fill="none" stroke="#eab308" strokeWidth="3" className="animate-ping opacity-75" />
+              <motion.circle
+                cx="0" cy="0" r="40"
+                fill="none" stroke="#eab308" strokeWidth="3"
+                initial={{ scale: 0.8, opacity: 1 }}
+                animate={{ scale: 1.2, opacity: 0 }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              />
             )}
 
             {/* Hover/Next Target Ring */}
@@ -328,7 +351,7 @@ export function SantaMap({
             )}
 
             {/* Main Node Shape */}
-            <circle
+            <motion.circle
               cx="0"
               cy="0"
               r="30"
@@ -336,6 +359,7 @@ export function SantaMap({
               stroke={current ? '#eab308' : visited ? '#22c55e' : '#cbd5e1'}
               strokeWidth={current ? 4 : 3}
               filter={current ? "url(#shadow-lg)" : "url(#shadow-sm)"}
+              layout // Smooth transition for color changes
             />
 
             {/* Icon */}
@@ -354,7 +378,7 @@ export function SantaMap({
                <g transform="translate(0, 48)">
                  <rect x="-30" y="-10" width="60" height="20" rx="10" fill="white" stroke="rgba(0,0,0,0.1)" strokeWidth="1" className="drop-shadow-sm" />
                  <text x="0" y="4" textAnchor="middle" fontSize="10" fill="#475569" fontWeight="900" style={{ letterSpacing: '0.5px' }}>
-                   {node.label || `HOUSE ${houseIndex}`}
+                   {node.label || t('game.houseLabel', { index: houseIndex })}
                  </text>
                </g>
             )}
@@ -375,18 +399,28 @@ export function SantaMap({
 
             {/* Delivery Animation (Flying Gift) when Arrived */}
             {current && node.type !== 'start' && (
-               <g className="animate-bounce" style={{ animationDuration: '1s' }}>
+               <motion.g
+                 initial={{ y: 0, opacity: 1, scale: 0.5 }}
+                 animate={{ y: -50, opacity: 0, scale: 1.5 }}
+                 transition={{ duration: 1, ease: "easeOut" }}
+               >
                 <text x="0" y="-35" fontSize="24">🎁</text>
-               </g>
+               </motion.g>
             )}
 
             {/* Visited checkmark */}
             {visited && node.type !== 'start' && (
-              <g transform="translate(20, 20)">
+              <motion.g
+                transform="translate(20, 20)"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring" }}
+              >
                 <circle cx="0" cy="0" r="11" fill="#22c55e" stroke="white" strokeWidth="2" />
                 <path d="M -4 0 L 0 4 L 4 -4" stroke="white" strokeWidth="2.5" fill="none" />
-              </g>
+              </motion.g>
             )}
+          </motion.g>
           </g>
         );
       })}

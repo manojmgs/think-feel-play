@@ -12,6 +12,7 @@ import { SantaCharacter } from './SantaCharacter';
 import { Clock, Coins, Gift, TrendingUp, Brain, RotateCcw, ArrowRight, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SantaGameResult } from './types';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 import { getLevelById } from './levels';
 
@@ -28,8 +29,6 @@ const formatTime = (seconds: number): string => {
   const secs = seconds % 60;
   return `${mins}m ${secs}s`;
 };
-
-// ...existing code...
 
 // Helper to get house color (matches SantaMap logic)
 const getHouseColor = (nodeId: string, levelId: string) => {
@@ -50,7 +49,15 @@ const formatPlanningTime = (ms: number): string => {
   return `${seconds} second${seconds !== 1 ? 's' : ''}`;
 };
 
-const getEfficiencyMessage = (efficiency: number): { emoji: string; message: string } => {
+const getEfficiencyMessage = (efficiency: number, completed: boolean): { emoji: string; message: string } => {
+  // If delivery wasn't completed, don't show "Perfect" messages
+  if (!completed) {
+    if (efficiency >= 60) return { emoji: '🤔', message: 'Try to visit all houses!' };
+    if (efficiency >= 30) return { emoji: '💪', message: 'Plan a route to all houses!' };
+    return { emoji: '🎯', message: 'Deliver to every house to win!' };
+  }
+
+  // Completed delivery - show normal efficiency feedback
   if (efficiency >= 95) return { emoji: '🌟', message: 'Perfect route!' };
   if (efficiency >= 80) return { emoji: '⭐', message: 'Excellent planning!' };
   if (efficiency >= 60) return { emoji: '👍', message: 'Good job!' };
@@ -58,19 +65,37 @@ const getEfficiencyMessage = (efficiency: number): { emoji: string; message: str
   return { emoji: '💪', message: 'Keep practicing!' };
 };
 
-const getPlanningInsight = (planningTimeMs: number, pathsConsidered: number): string => {
+const getPlanningInsight = (planningTimeMs: number, pathsConsidered: number, completed: boolean, routeChanges: number): string => {
   const seconds = Math.round(planningTimeMs / 1000);
 
-  if (seconds < 3) {
-    return "You jumped right in! Sometimes taking a moment to plan helps.";
+  // Per MASTER_DESIGN_FRAMEWORK: "Information over Evaluation"
+  // Show facts about their thinking process, not judgments
+
+  if (!completed) {
+    // Incomplete delivery - guide toward planning better
+    if (seconds < 5) {
+      return "Quick start! Try planning your full route before pressing Start Delivery.";
+    }
+    return "You started before visiting all houses. Plan a complete route first!";
   }
-  if (seconds < 10 && pathsConsidered > 3) {
-    return `You considered ${pathsConsidered} paths in ${seconds} seconds — thoughtful approach!`;
+
+  // Completed delivery - celebrate their thinking approach
+  if (seconds >= 30 && pathsConsidered >= 3) {
+    return `${seconds}s of careful planning and ${pathsConsidered} options explored — excellent strategic thinking!`;
+  }
+  if (seconds >= 30) {
+    return `${seconds} seconds of planning — you're developing strategic thinking! (+bonus)`;
+  }
+  if (seconds < 5 && routeChanges <= 1) {
+    return "Quick decision! Did you consider other routes?";
+  }
+  if (pathsConsidered >= 4) {
+    return `You explored ${pathsConsidered} different options — great exploration! (+bonus)`;
   }
   if (seconds >= 10) {
-    return `${seconds} seconds of planning — you're developing strategic thinking!`;
+    return `${seconds} seconds of planning before acting. Good approach!`;
   }
-  return `You explored ${pathsConsidered} different options.`;
+  return `You explored ${pathsConsidered} option${pathsConsidered !== 1 ? 's' : ''} before deciding.`;
 };
 
 // Generate efficiency hint comparing player route vs optimal
@@ -113,28 +138,42 @@ const getEfficiencyHint = (result: SantaGameResult, level: ReturnType<typeof get
 };
 
 export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: SantaWinScreenProps) {
-  const efficiencyInfo = getEfficiencyMessage(result.overallEfficiency);
-  const planningInsight = getPlanningInsight(result.planningTimeMs, result.pathsConsidered);
+  const { t } = useLanguage();
+  const efficiencyInfo = getEfficiencyMessage(result.overallEfficiency, result.completed);
+  const planningInsight = getPlanningInsight(result.planningTimeMs, result.pathsConsidered, result.completed, result.routeChanges);
   const level = getLevelById(result.levelId);
   const efficiencyHint = getEfficiencyHint(result, level);
 
+  // Per santa rule blueprint: Explorer tier (ages 3-5) shows NO metrics, only celebration
+  // "🎉 Confetti always", "No wrong moves ☺️"
+  const isExplorerTier = result.tier === 'explorer';
+
+  // Per santa rule Level 2: "⭐ Bonus star for fewer steps"
+  const isPlannerTier = result.tier === 'planner';
+
+  // Per santa rule Level 5: "Game highlights best routes after play"
+  const showBestRouteHint = result.tier === 'optimizer' || result.tier === 'master';
+
   return (
     <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-white overflow-hidden relative">
-      {/* Confetti effect */}
-      {result.completed && (
+      {/* Confetti effect - ALWAYS for explorer tier, otherwise only on completion */}
+      {(result.completed || isExplorerTier) && (
         <div className="absolute inset-0 pointer-events-none">
-          {[...Array(30)].map((_, i) => (
+          {[...Array(isExplorerTier ? 50 : 30)].map((_, i) => (
             <div
               key={i}
               className="absolute animate-fall"
               style={{
                 left: `${Math.random() * 100}%`,
                 animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${3 + Math.random() * 2}s`,
+                animationDuration: `${(isExplorerTier ? 5 : 3) + Math.random() * 2}s`,
                 fontSize: `${16 + Math.random() * 16}px`,
               }}
             >
-              {['🎁', '⭐', '❄️', '🎄'][Math.floor(Math.random() * 4)]}
+              {isExplorerTier
+                ? ['🎁', '⭐', '❄️', '🎄', '🎅', '🦌', '🔔'][Math.floor(Math.random() * 7)]
+                : ['🎁', '⭐', '❄️', '🎄'][Math.floor(Math.random() * 4)]
+              }
             </div>
           ))}
         </div>
@@ -148,47 +187,74 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
             <div className="mb-4">
               <SantaCharacter
                 size="large"
-                emotion={result.completed ? 'proud' : 'tired'}
+                emotion={isExplorerTier ? 'proud' : (result.completed ? 'proud' : 'tired')}
               />
             </div>
 
-            <h1 className={cn(
-              'text-3xl font-black mb-2',
-              result.completed ? 'text-green-600' : 'text-orange-600'
-            )}>
-              {result.completed ? '🎄 All Gifts Delivered! 🎄' : '⏰ Time Ran Out!'}
-            </h1>
+            {/* === EXPLORER TIER (Ages 3-5): Pure celebration, NO metrics === */}
+            {isExplorerTier ? (
+              <>
+                <h1 className="text-3xl font-black mb-4 text-green-600">
+                  🎄 Santa Visited Everyone! 🎄
+                </h1>
+                <p className="text-xl text-gray-600 mb-6">
+                  🎅 Great exploring! Santa is so happy! 🎁
+                </p>
 
-            <p className="text-gray-600 mb-6">
-              {efficiencyInfo.emoji} {efficiencyInfo.message}
-            </p>
+                {/* Big celebration graphic for young children */}
+                <div className="bg-gradient-to-br from-green-100 to-yellow-100 rounded-2xl p-8 mb-6 border-4 border-yellow-300">
+                  <div className="text-6xl mb-4 animate-bounce">🎉</div>
+                  <p className="text-2xl font-black text-green-700">
+                    You did it!
+                  </p>
+                  <p className="text-lg text-green-600 mt-2">
+                    All {result.totalHouses} houses are happy! 🏠
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* === NORMAL TIERS: Show metrics === */}
+                <h1 className={cn(
+                  'text-3xl font-black mb-2',
+                  result.completed ? 'text-green-600' : 'text-orange-600'
+                )}>
+                  {result.completed ? t('game.winAllGifts') || '🎄 All Gifts Delivered! 🎄' : t('game.timeRanOut') || '⏰ Time Ran Out!'}
+                </h1>
 
-            {/* Stats Grid - Game Cards */}
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              {/* Gifts Card */}
-              <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-green-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
-                <div className="absolute top-0 right-0 p-1 opacity-10">
-                  <Gift className="h-16 w-16" />
-                </div>
-                <div className="text-green-600 font-bold mb-1 uppercase tracking-wider text-xs">Delivered</div>
-                <div className="text-3xl font-black text-green-700 flex items-baseline gap-1">
-                  {result.housesDelivered}
-                  <span className="text-sm text-green-400 font-bold">/{result.totalHouses}</span>
-                </div>
-              </div>
+                <p className="text-gray-600 mb-6">
+                  {efficiencyInfo.emoji} {efficiencyInfo.message}
+                </p>
 
-              {/* Time Card */}
-              <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-blue-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
-                <div className="absolute top-0 right-0 p-1 opacity-10">
-                  <Clock className="h-16 w-16" />
-                </div>
-                <div className="text-blue-600 font-bold mb-1 uppercase tracking-wider text-xs">Time</div>
-                <div className="text-3xl font-black text-blue-700">
-                  {formatTime(result.timeUsed)}
-                </div>
-                <div className="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mt-1 font-bold">
-                  Best: {formatTime(result.optimalTime)}
-                </div>
+                {/* Stats Grid - Game Cards */}
+                <div className="grid grid-cols-2 gap-4 mb-8">
+                  {/* Gifts Card */}
+                  <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-green-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
+                    <div className="absolute top-0 right-0 p-1 opacity-10">
+                      <Gift className="h-16 w-16" />
+                    </div>
+                    <div className="text-green-600 font-bold mb-1 uppercase tracking-wider text-xs">{t('game.stats.delivered')}</div>
+                    <div className="text-3xl font-black text-green-700 flex items-baseline gap-1">
+                      {result.housesDelivered}
+                      <span className="text-sm text-green-400 font-bold">/{result.totalHouses}</span>
+                    </div>
+                  </div>
+
+                  {/* Time Card */}
+                  <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-blue-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
+                    <div className="absolute top-0 right-0 p-1 opacity-10">
+                      <Clock className="h-16 w-16" />
+                    </div>
+                    <div className="text-blue-600 font-bold mb-1 uppercase tracking-wider text-xs">{t('game.stats.time')}</div>
+                    <div className="text-3xl font-black text-blue-700">
+                      {formatTime(result.timeUsed)}
+                    </div>
+                    {/* Only show "Best" time comparison for non-planner tiers */}
+                    {!isPlannerTier && (
+                      <div className="text-[10px] bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full mt-1 font-bold">
+                        Best: {formatTime(result.optimalTime)}
+                      </div>
+                    )}
               </div>
 
               {/* Efficiency Card (Full Width if no cost, else half) */}
@@ -199,7 +265,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                 <div className="absolute top-0 right-0 p-1 opacity-10">
                   <TrendingUp className="h-16 w-16" />
                 </div>
-                <div className="text-purple-600 font-bold mb-1 uppercase tracking-wider text-xs">Route Efficiency</div>
+                <div className="text-purple-600 font-bold mb-1 uppercase tracking-wider text-xs">{t('game.stats.routeEfficiency')}</div>
                 <div className="text-4xl font-black text-purple-700 drop-shadow-sm">
                   {Math.round(result.overallEfficiency)}%
                 </div>
@@ -211,7 +277,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                   <div className="absolute top-0 right-0 p-1 opacity-10">
                     <Coins className="h-16 w-16" />
                   </div>
-                  <div className="text-yellow-600 font-bold mb-1 uppercase tracking-wider text-xs">Cost</div>
+                  <div className="text-yellow-600 font-bold mb-1 uppercase tracking-wider text-xs">{t('game.stats.cost')}</div>
                   <div className="text-3xl font-black text-yellow-700">
                     {result.costUsed}
                   </div>
@@ -219,24 +285,35 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
               )}
             </div>
 
+            {/* Planner Tier bonus - Per santa rule Level 2: "⭐ Bonus star for fewer steps" */}
+            {isPlannerTier && result.completed && result.route.length <= (level?.optimalRoute.length || 999) && (
+              <div className="bg-gradient-to-r from-yellow-100 to-amber-100 rounded-2xl p-4 mb-6 border-2 border-yellow-300 text-center">
+                <div className="text-4xl mb-2">⭐</div>
+                <p className="text-lg font-bold text-yellow-700">Bonus Star!</p>
+                <p className="text-sm text-yellow-600">You found a short path!</p>
+              </div>
+            )}
+
             {/* Thinking Insights - Per ARCHITECT.md Commandment #8 */}
+            {/* Only show for strategist+ tiers, not for planner */}
+            {!isPlannerTier && (
             <div className="bg-gray-50 rounded-xl p-4 mb-6 text-left">
               <div className="flex items-center gap-2 text-gray-700 font-bold mb-2">
                 <Brain className="h-5 w-5" />
-                Your Thinking
+                {t('game.santa.ui.yourThinking')}
               </div>
 
               <div className="space-y-2 text-sm text-gray-600">
                 <div className="flex justify-between">
-                  <span>Planning time:</span>
+                  <span>{t('game.thinking.planningTime')}:</span>
                   <span className="font-medium">{formatPlanningTime(result.planningTimeMs)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Paths explored:</span>
+                  <span>{t('game.thinking.pathsExplored')}:</span>
                   <span className="font-medium">{result.pathsConsidered}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Route changes:</span>
+                  <span>{t('game.thinking.routeChanges')}:</span>
                   <span className="font-medium">{result.routeChanges}</span>
                 </div>
               </div>
@@ -245,13 +322,14 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                 {planningInsight}
               </p>
             </div>
+            )}
 
-            {/* Efficiency Improvement Hint */}
-            {efficiencyHint && (
+            {/* Efficiency Improvement Hint - only for optimizer+ per Level 5: "Game highlights best routes after play" */}
+            {showBestRouteHint && efficiencyHint && (
               <div className="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-xl p-4 mb-6 text-left border-2 border-yellow-200">
                 <div className="flex items-center gap-2 text-orange-700 font-bold mb-3">
                   <TrendingUp className="h-5 w-5" />
-                  How to Get 100% Efficiency
+                  {t('game.santa.ui.howToGet100') || 'How to Improve'}
                 </div>
 
                 <div className="space-y-2 text-sm text-gray-700 whitespace-pre-line">
@@ -265,14 +343,65 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                     return null;
                   })}
                 </div>
+              </>
+            )}
+            </>
+            )}
+
+            {/* === PLANNER TIER (Ages 5-7): Post-game time report === */}
+            {isPlannerTier && result.completed && (
+              <div className="mt-6 bg-green-50 rounded-2xl p-4 border-2 border-green-200">
+                <div className="flex items-center gap-2 justify-center mb-2">
+                  <Clock className="h-5 w-5 text-green-600" />
+                  <span className="text-lg font-bold text-green-700">
+                    {t('game.santa.winScreen.planner.timeReport', {
+                      time: result.timeUsed
+                    })}
+                  </span>
+                </div>
+
+                {(() => {
+                  const storageKey = `santa_time_${result.levelId}`;
+                  const previousTimeStr = typeof window !== 'undefined' ? localStorage.getItem(storageKey) : null;
+                  const prevTime = previousTimeStr ? parseInt(previousTimeStr) : null;
+
+                  if (prevTime && result.timeUsed < prevTime) {
+                    const improvement = prevTime - result.timeUsed;
+                    if (typeof window !== 'undefined') {
+                      localStorage.setItem(storageKey, result.timeUsed.toString());
+                    }
+                    return (
+                      <div className="text-center">
+                        <span className="text-sm text-green-600 font-medium">
+                          {t('game.santa.winScreen.planner.fasterThanBefore')}
+                        </span>
+                        <div className="text-xs text-green-500 mt-1">
+                          {t('game.santa.winScreen.planner.improvementMessage', {
+                            diff: improvement
+                          })}
+                        </div>
+                      </div>
+                    );
+                  } else if (!prevTime) {
+                    if (typeof window !== 'undefined') {
+                      localStorage.setItem(storageKey, result.timeUsed.toString());
+                    }
+                    return (
+                      <div className="text-center text-sm text-green-600">
+                        {t('game.santa.winScreen.planner.firstTry')}
+                      </div>
+                    );
+                  }
+                  return null;
+                })()}
               </div>
             )}
 
-            {/* Route visualization */}
+            {/* Route visualization - shown for all tiers */}
             <div className="bg-white/50 rounded-2xl p-4 mb-6 border border-white/50 shadow-inner">
               <div className="text-sm font-black text-gray-700 mb-4 flex items-center justify-center gap-2 uppercase tracking-wide">
                 <Brain className="h-5 w-5 text-purple-500" />
-                Your Journey
+                {t('game.santa.ui.yourJourney')}
               </div>
 
               <div className="flex flex-wrap justify-center gap-2 items-center">
@@ -290,7 +419,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
 
                       <div className="flex flex-col items-center">
                          <span className="text-[10px] uppercase font-bold text-gray-400 mb-1">
-                           Step {index + 1}
+                           {t('game.step')} {index + 1}
                          </span>
 
                          <div
@@ -305,7 +434,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                             "text-xs font-black uppercase tracking-tight",
                             isStart ? "text-green-700" : "text-gray-700"
                           )}>
-                            {isStart ? 'Start' : `House ${houseIndex}`}
+                            {isStart ? t('game.start') : t('game.houseLabel', { index: houseIndex })}
                           </span>
                         </div>
                       </div>
@@ -332,10 +461,10 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                   'active:translate-y-2 active:shadow-none transition-all animate-pulse-subtle'
                 )}
               >
-                <div className="flex items-center gap-3 drop-shadow-md">
-                  <span>Next Level</span>
-                  <ArrowRight className="h-8 w-8 stroke-[3px]" />
-                </div>
+                <span className="flex items-center gap-3 drop-shadow-md">
+                  {t('game.santa.ui.nextLevel')}
+                  <ArrowRight className="h-8 w-8" />
+                </span>
               </Button>
 
               <div className="flex gap-3">
@@ -345,7 +474,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                   className="flex-1 h-14 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-all uppercase tracking-wide"
                 >
                   <RotateCcw className="mr-2 h-5 w-5" />
-                  Replay Level
+                  {t('game.santa.ui.replay')}
                 </Button>
 
                 <Button
@@ -354,7 +483,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                   className="flex-1 h-14 rounded-2xl border-2 border-slate-200 text-slate-500 font-bold hover:bg-slate-50 hover:border-slate-300 hover:text-slate-700 transition-all uppercase tracking-wide"
                 >
                   <Home className="mr-2 h-5 w-5" />
-                  Main Menu
+                  {t('game.santa.ui.menu')}
                 </Button>
               </div>
             </div>
