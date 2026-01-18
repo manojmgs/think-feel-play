@@ -1,0 +1,525 @@
+pequeMente - Complete UI/UX Design Specification
+Little Mind, Big Potential — Professional Mobile Game Architecture
+Version: 1.2
+Date: January 18, 2026
+App Name Analysis (Psychological Perspective):
+
+"peque" (Small/Little): Written in lowercase to visually represent "smallness," approachability, and the child's starting point. Evokes humility and playfulness (appeals to Emotional inputs).
+"Mente" (Mind): Capitalized to signal cognitive growth, strength, and importance (appeals to Rational inputs).
+"Little Mind, Big Potential": The visual contrast in pequeMente (small p, big M) continuously reinforces the core brand promise: starting small but growing big.
+Design Philosophy: Child feels like playing a premium game, Parent sees professional learning analytics
+
+🎯 Design Principles
+For Children:
+Game-First, Not EdTech-First - Looks like a premium mobile game (Pokémon GO, Animal Crossing quality)
+Zero Friction - No complex forms, minimal text, maximum fun
+Immediate Delight - Every interaction = visual feedback + sound + animation
+Age-Adaptive UI Density - 3-year-olds see 80% less UI than 17-year-olds
+For Parents:
+Professional Analytics - School-quality reporting
+Effortless Control - Set once, works forever
+Peace of Mind - Screen time limits, content filters, privacy controls
+Educational Value Proof - See cognitive development in real-time
+🎨 Visual & Technical Design Standards
+Strict Color Palette Enforcement
+To maintain the "Kid-Friendly" psychological safety constraints, all UI components MUST use the defined CSS variables. No arbitrary hex codes or default Tailwind colors allowed for core UI elements.
+
+Required Palette Variables:
+
+--background: (Warm Cream) Main app background
+--primary: (Warm Coral/Orange) Primary actions/buttons
+--secondary: (Soft Teal) Secondary actions & accents
+--accent: (Golden Yellow) Highlights & rewards
+--text-primary: (Soft Brown) All main text (never pure black)
+--success/--error: Softened semantic colors (no harsh reds)
+Viewport & Touch Behavior
+Native App Feel: The browser's default "pinch-to-zoom" must be DISABLED (user-scalable=no). This prevents accidental zooming by children and reinforces the "app" illusion.
+Touch Targets: Minimum 48x48px (physical ~9mm) for all interactable elements.
+PART 1: FIRST-TIME USER EXPERIENCE (FTUE)
+📱 Flow A: Child's First Launch (Ages 3-7)
+Screen 1: Magical Entry Animation (2 seconds, auto-play)
+┌─────────────────────────────────────┐
+│                                     │
+│         [Animated Logo]             │
+│       🌟 pequeMente 🌟             │
+│    Little Mind, Big Potential       │
+│                                     │
+│   [Sparkle particles floating]      │
+│   [Gentle background music]         │
+│                                     │
+│         Loading...                  │
+│        ━━━━━━━━━━━━ 100%           │
+│                                     │
+└─────────────────────────────────────┘
+Design Details:
+
+Full-screen gradient (sky blue → purple)
+Logo scales up with bounce animation (0.5s)
+Particle system: 20-30 stars floating upward
+Sound: Gentle chime + ambient music
+No "Skip" button (builds anticipation)
+Screen 2: Language Selection (Ages 3-7: Visual Only)
+┌─────────────────────────────────────┐
+│  [Avatar mascot waving]              │
+│                                     │
+│   👋 Hello! Hola! नमस्ते!           │
+│                                     │
+│   [Choose Your Language]            │
+│                                     │
+│  ┌──────┐  ┌──────┐  ┌──────┐     │
+│  │ 🇺🇸  │  │ 🇪🇸  │  │ 🇮🇳  │     │
+│  │English│  │Español│  │हिंदी │     │
+│  └──────┘  └──────┘  └──────┘     │
+│                                     │
+│  ┌──────┐  ┌──────┐  ┌──────┐     │
+│  │ 🇫🇷  │  │ 🇩🇪  │  │ 🇦🇪  │     │
+│  │Français│ │Deutsch│ │العربية│     │
+│  └──────┘  └──────┘  └──────┘     │
+│                                     │
+│         [Continue] →                │
+└─────────────────────────────────────┘
+Interaction:
+
+Tap flag = Plays native greeting in that language
+Selected flag: Glows + bounces + confetti burst
+All text instantly updates to chosen language
+"Continue" button pulses gently
+Ages 8-17 Variant:
+
+Add text labels: "Select Language / Seleccionar idioma"
+Smaller flags, more compact grid (4×3)
+Screen 3: Age Selection (Parent-Gated)
+┌─────────────────────────────────────┐
+│  🎂 How old are you?                │
+│                                     │
+│  [Interactive age slider]           │
+│                                     │
+│   3  ●━━━━━━━━━━━━━━━━━━━━━ 17   │
+│        ↑                            │
+│      [5 years old]                  │
+│                                     │
+│  [Character avatar changes          │
+│   based on age selected]            │
+│                                     │
+│   Ages 3-5: Cartoon bunny 🐰       │
+│   Ages 5-7: Adventure kid 🧒       │
+│   Ages 8-10: Smart explorer 🎒     │
+│   Ages 11-13: Tech genius 🤖       │
+│   Ages 14-17: Strategic mind 🧠    │
+│                                     │
+│  [Parent Verification Required]     │
+│  "Is your parent here?"             │
+│   [Yes, ask parent] [I'm parent]    │
+└─────────────────────────────────────┘
+Parent Verification Flow:
+
+┌─────────────────────────────────────┐
+│  👨‍👩‍👧 Parent Check                   │
+│                                     │
+│  Please solve this simple math:     │
+│                                     │
+│        12 + 7 = ?                   │
+│                                     │
+│  ┌─────────────────────────────┐   │
+│  │  [Number input]              │   │
+│  └─────────────────────────────┘   │
+│                                     │
+│  Why? To make sure a grown-up       │
+│  sets up the account safely! 🔒     │
+│                                     │
+│         [Submit Answer]             │
+└─────────────────────────────────────┘
+Screen 4: Avatar Creation (Gamified)
+┌─────────────────────────────────────┐
+│  🎨 Create Your Character!           │
+│                                     │
+│  ┌───────────────────┐              │
+│  │                   │              │
+│  │   [Live Preview]  │              │
+│  │    [Avatar]       │              │
+│  │                   │              │
+│  └───────────────────┘              │
+│                                     │
+│  Skin Tone: ○ ○ ● ○ ○ ○            │
+│  Hair Style: [<] [Current] [>]      │
+│  Hair Color: 🎨 [Color picker]      │
+│  Eyes: 👀 [6 styles]                │
+│  Outfit: 👕 [Age-appropriate]       │
+│  Accessory: 🎩 [Unlockable]         │
+│                                     │
+│  Name: ________________             │
+│        (Max 12 characters)          │
+│                                     │
+│      [Randomize] [Continue] →       │
+└─────────────────────────────────────┘
+Design Details:
+
+Real-time preview updates instantly
+Swipe gestures on mobile (< / > buttons)
+Confetti when "Continue" pressed
+Avatar saved to profile
+Screen 5: Parent Dashboard Setup (One-Time)
+┌─────────────────────────────────────┐
+│  👨‍👩‍👧‍👦 Parent Dashboard Setup        │
+│                                     │
+│  Quick Setup (2 minutes)            │
+│                                     │
+│  1️⃣ Parent Email (Optional)         │
+│  ┌─────────────────────────────┐   │
+│  │ parent@example.com          │   │
+│  └─────────────────────────────┘   │
+│  → Get weekly progress reports      │
+│                                     │
+│  2️⃣ Screen Time Limit               │
+│  ● 30 min/day  ○ 1 hour  ○ 2 hours │
+│  ○ Unlimited                        │
+│                                     │
+│  3️⃣ Content Filters                 │
+│  ☑ Age-appropriate only             │
+│  ☐ Competitive games (leaderboards) │
+│  ☐ Social features (sharing)        │
+│                                     │
+│  [Skip for now] [Save & Continue]   │
+└─────────────────────────────────────┘
+Screen 6: Tutorial Island (Interactive)
+┌─────────────────────────────────────┐
+│  🏝️ Welcome to Thinking Island!      │
+│                                     │
+│  [3D isometric game world]          │
+│  ┌─────────────────────────────┐   │
+│  │     🏰 [Castle]             │   │
+│  │        ↑                    │   │
+│  │    [Bridge locked]          │   │
+│  │        ↑                    │   │
+│  │     👤 You are here          │   │
+│  └─────────────────────────────┘   │
+│                                     │
+│  🧙‍♂️ Wise Owl: "Tap the glowing      │
+│     bridge to start your first      │
+│     thinking challenge!"            │
+│                                     │
+│  [Animated arrow pointing]          │
+│  [Tap anywhere to continue...]      │
+└─────────────────────────────────────┘
+Tutorial Flow:
+
+Tap Bridge → Bridge extends with animation
+Walk to Castle → Character auto-walks (2s)
+First Puzzle → Ultra-simple (2 choices, can't fail)
+Celebration → Confetti + "You did it!" + XP bar fills
+Unlock Games → Game menu appears
+📱 Flow B: Parent's First Launch (Dashboard-First)
+Screen 1: Role Selection
+┌─────────────────────────────────────┐
+│  👋 Welcome to pequeMente            │
+│                                     │
+│  Who's using this device?           │
+│                                     │
+│  ┌────────────────────────────┐    │
+│  │   👶 I'm a Kid              │    │
+│  │   Let's play games!         │    │
+│  └────────────────────────────┘    │
+│                                     │
+│  ┌────────────────────────────┐    │
+│  │   👨‍👩‍👧 I'm a Parent           │    │
+│  │   Manage my child's account │    │
+│  └────────────────────────────┘    │
+│                                     │
+│  ┌────────────────────────────┐    │
+│  │   👩‍🏫 I'm a Teacher           │    │
+│  │   Manage my class           │    │
+│  └────────────────────────────┘    │
+└─────────────────────────────────────┘
+Screen 2: Parent Signup/Login
+┌─────────────────────────────────────┐
+│  🔐 Parent Account                   │
+│                                     │
+│  ┌────────────────────────────┐    │
+│  │ 📧 Email                    │    │
+│  │ parent@example.com          │    │
+│  └────────────────────────────┘    │
+│                                     │
+│  ┌────────────────────────────┐    │
+│  │ 🔑 Password                 │    │
+│  │ ••••••••                    │    │
+│  └────────────────────────────┘    │
+│                                     │
+│  [Sign In] [Create Account]         │
+│                                     │
+│  ────── or sign in with ──────      │
+│                                     │
+│  [Google] [Apple] [Microsoft]       │
+│                                     │
+│  Forgot password?                   │
+└─────────────────────────────────────┘
+PART 2: MAIN APP ARCHITECTURE
+🧠 INTELLIGENT GAME CATEGORIZATION (The "Curicculum Engine")
+To organize the expanding library of games and prepare for "Early DSA" (Data Structures & Algorithms), we structure games into logical clusters. This helps Parents and Teachers assign the right "diet" of thinking skills.
+
+1. Algorithmic Adventures (Early DSA)
+Focus: Steps, Sequences, Recursion, Optimization
+
+Santa's Delivery: Graph theory, Pathfinding, Optimization (Travelling Salesman Problem).
+Tower of Hanoi: Recursion, Stack behavior, Sequential logic.
+Tic-Tac-Toe Pro: Game theory, Prediction, Minimax intuition (Thinking player's turn ahead).
+2. Logic & Math Lab
+Focus: Deduction, Patterns, Probability
+
+Logic Detectives: Deductive reasoning, Boolean logic (True/False).
+Sudoku: Constraints, Pattern recognition.
+Probabilty Playground (NEW): "Dice Duel" or "Spinner" games teaching chance vs. certainty.
+3. Critical Thinking & EQ
+Focus: Perspective Taking, Emotional Intelligence
+
+Think & Feel: Empathy, social scenarios.
+Perspective Puzzles: Rotating objects in mind.
+4. Good Habits (Life OS)
+Focus: Executive Function application in real life
+
+Weekly shifting goals (e.g., "Deep Work", "Hydration", "Reading").
+🎮 Child's Game Interface (Ages 5-7 Example)
+Home Screen: "Thinking Island"
+┌─────────────────────────────────────┐
+│ [Avatar] Liam   ⚡125  🏆12  [⚙️]   │ ← Top bar
+├─────────────────────────────────────┤
+│  📢 [RECOMMENDATION BANNER]         │
+│  "You aced Santa! Try Tower of      │
+│   Hanoi to build stacking skills!"  │
+│      [▶️ PLAY NOW] [x]              │
+├─────────────────────────────────────┤
+│                                     │
+│  🏝️ [3D Isometric Game World]       │
+│                                     │
+│  ┌─────────────────────────────┐   │
+│  │  🏰 Castle (locked)         │   │
+│  │    ↑                        │   │
+│  │  🌉 Bridge 3 ⭐⭐⭐          │   │
+│  │    ↑                        │   │
+│  │  🌉 Bridge 2 ⭐⭐☆          │   │
+│  │    ↑                        │   │
+│  │  🌉 Bridge 1 ⭐⭐⭐ ✅       │   │
+│  │    ↑                        │   │
+│  │  🏠 Home Base (YOU)         │   │
+│  └─────────────────────────────┘   │
+│                                     │
+│  🌱 Good Habits Tracker (Weekly)    │
+│  ┌─────────────────────────────┐   │
+│  │ This Week: "Focus Master"   │   │
+│  │ M [x] T [ ] W [ ] T [ ] F [ ]   │
+│  │ Reward: 🌟 Golden Brain badge    │
+│  └─────────────────────────────┘   │
+│                                     │
+│  [Floating Action Button]           │
+│  ┌─────────────────────────────┐   │
+│  │   🎮 Play Next Challenge     │   │
+│  └─────────────────────────────┘   │
+│                                     │
+│ [🏠] [🎯] [📊] [👥] [⚙️]            │ ← Bottom nav
+└─────────────────────────────────────┘
+Bottom Navigation:
+
+🏠 Home - Main game world
+🎯 Games - Grid of all games
+📊 Progress - Child-friendly stats
+👥 Friends (optional, age 8+)
+⚙️ Settings (parent-locked)
+Game Menu Screen (Categorized View)
+┌─────────────────────────────────────┐
+│ [< Back] 🎮 Game Library             │
+├─────────────────────────────────────┤
+│                                     │
+│ Filter: [All] [Logic] [Algo/DSA]    │
+│                                     │
+│ 📂 Algorithmic Adventures           │
+│ [Scrollable Row]                    │
+│ ┌─────┐  ┌─────┐  ┌─────┐          │
+│ │ 🎅  │  │ 🗼  │  │ ❌⭕ │          │
+│ │Santa│  │Hanoi│  │TicTac│          │
+│ └─────┘  └─────┘  └─────┘          │
+│                                     │
+│ 📂 Logic & Math                     │
+│ [Scrollable Row]                    │
+│ ┌─────┐  ┌─────┐  ┌─────┐          │
+│ │ 🎲  │  │ 🔍  │  │ 🔢  │          │
+│ │Prob.│  │Logic│  │Sudoku│          │
+│ └─────┘  └─────┘  └─────┘          │
+│                                     │
+│ Featured Challenge:                 │
+│ ┌───────────────────────────────┐   │
+│ │ 🎄 Santa's Delivery            │   │
+│ │ Help Santa plan the best route!│   │
+│ │                                │   │
+│ │ [Preview GIF animation]        │   │
+│ │                                │   │
+│ │ Difficulty: ●●○○○              │   │
+│ │ Time: ~10 minutes              │   │
+│ │                                │   │
+│ │     [🎮 Play Now!]              │   │
+│ └───────────────────────────────┘   │
+└─────────────────────────────────────┘
+In-Game UI (Santa Delivery Example)
+┌─────────────────────────────────────┐
+│ [<] 🎅 Santa Lv.2  ⏱️ 20s  🎁 0/3   │ ← Minimal HUD
+├─────────────────────────────────────┤
+│                                     │
+│     [GAME CANVAS - Full screen]     │
+│                                     │
+│   🎅────4s────🏠1                   │
+│    ╲          │                     │
+│     ╲         5s                    │
+│      ╲        │                     │
+│       🏠2     🏠3                   │
+│                                     │
+│                                     │
+│  [Floating UI elements]             │
+│  ┌─────────────────────────────┐   │
+│  │ 💡 Hint: Try shortest path! │   │
+│  └─────────────────────────────┘   │
+│                                     │
+├─────────────────────────────────────┤
+│     [▶️ Start Delivery]              │ ← Sticky CTA
+│     (Disabled until route planned)  │
+└─────────────────────────────────────┘
+Design Principles:
+
+Top HUD: Only essential info (level, time if needed, goals)
+Game Area: 70-80% of screen, zero clutter
+Bottom CTA: Always visible, never scrolls off
+Animations: Smooth 60fps, particle effects on interactions
+👨‍👩‍👧 Parent Dashboard (Professional Analytics)
+Dashboard Home
+┌─────────────────────────────────────────────────────────────┐
+│ [☰] pequeMente - Parent Dashboard             [👤] [🔔] [⚙️] │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│ 👤 Liam's Learning Journey                    Week of Jan 18 │
+│ ────────────────────────────────────────────────────────────│
+│                                                               │
+│ 📊 This Week's Highlights                                    │
+│                                                               │
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
+│ │ 🎯 Sessions  │ │ ⏱️ Screen Time│ │ 🧠 Skills    │         │
+│ │              │ │              │ │              │         │
+│ │      12      │ │   3h 45min   │ │      8       │         │
+│ │   ↑ +3 vs    │ │   ↓ 15min    │ │  developed   │         │
+│ │   last week  │ │   under goal │ │              │         │
+│ └──────────────┘ └──────────────┘ └──────────────┘         │
+│                                                               │
+│ 🎓 Cognitive Development Progress                            │
+│ ────────────────────────────────────────────────────────────│
+│                                                               │
+│ Executive Functions:                                         │
+│ • Working Memory      ████████░░ 80% (Grade-appropriate) ↗   │
+│ • Planning            ██████░░░░ 65% (Strong growth) ↗↗     │
+│ • Inhibition          ████████░░ 85% (Excellent) ✓          │
+│ • Flexibility         ████░░░░░░ 45% (Developing) →         │
+│                                                               │
+│ Thinking Patterns:                                           │
+│ ✅ Checks resources before deciding (emerged 3 weeks ago)    │
+│ ✅ Compares 3+ options systematically (new this week!)       │
+│ ⚠️  Reflects on failures before retrying (needs prompting)   │
+│                                                               │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ 🎬 This Month's WOW Moment                              │ │
+│ │                                                         │ │
+│ │ [VIDEO THUMBNAIL: Liam solving Santa Level 5]          │ │
+│ │                                                         │ │
+│ │ "Watch how Liam discovered the balanced strategy       │ │
+│ │  after trying 4 different approaches!"                 │ │
+│ │                                                         │ │
+│ │ Skill demonstrated: Systematic hypothesis testing      │ │
+│ │                                                         │ │
+│ │            [▶️ Watch Video (1:45)]                       │ │
+│ └─────────────────────────────────────────────────────────┘ │
+│                                                               │
+│ 💬 Conversation Starters (Research-backed)                   │
+│ ────────────────────────────────────────────────────────────│
+│ "I noticed you've been planning more carefully. What helps   │
+│  you decide which path to choose?"                           │
+│                                                               │
+│ "You found a really clever solution in Santa's game today!   │
+│  How did you think of that approach?"                        │
+│                                                               │
+│ [View Full Report] [Share with Teacher] [Export PDF]         │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+🎛️ Game Library Manager (Customize & Control)
+For Parents managing 1-10 kids
+
+┌─────────────────────────────────────────────────────────────┐
+│ [<] Library Control - Liam                      [Save View] │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│ 🪄 Smart Playlist: [Age 5-7 Core ▼]                          │
+│ (Automatically selects age-appropriate games)                 │
+│                                                               │
+│ 📂 Manual Overrides:                                         │
+│                                                               │
+│ Drag to reorder. Uncheck to hide from child's dashboard.      │
+│                                                               │
+│ ⠿ ☑️ 🎅 Santa's Delivery (Algo)   [Difficulty: Normal ▼]     │
+│ ⠿ ☑️ 🗼 Tower of Hanoi (Algo)     [Difficulty: Easy ▼]       │
+│ ⠿ ☑️ 🔍 Logic Detectives (Logic)  [Difficulty: Adaptive ▼]   │
+│ ⠿ ☐ ❌ Tic-Tac-Toe (Strategy)    [Hidden: Too hard yet]     │
+│ ⠿ ☑️ 🎲 Probability (Math)        [New!]                     │
+│                                                               │
+│ 📅 Good Habits Config                                        │
+│ Current Focus: [Focus/Deep Work]                             │
+│ Frequency: [Daily]                                           │
+│ Reward: [15 min extra screen time]                           │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+PART 7: INSTITUTIONAL ARCHITECTURE (B2B SCALABILITY)
+🏛️ Teacher & College Dashboard (The "Command Center")
+Designed for managing scale: 30 students (Class) -> 100 students (Teacher) -> 1000+ students (College/Admin).
+
+1. The Hierarchy
+Institution (College/School District): Global view, license management, aggregated analytics across all teachers.
+Teacher/Admin: Class management, assignment distribution, student progress tracking.
+Student: End user (Child interface).
+2. Teacher Dashboard (Tablet/Desktop Optimized)
+┌─────────────────────────────────────────────────────────────┐
+│ [☰] Institution: St. Mary's | Class: Grade 5-B   [Export]   │
+├─────────────────────────────────────────────────────────────┤
+│                                                               │
+│ 📊 Class Pulse                                               │
+│ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐         │
+│ │ 📉 Struggling│ │ 🚀 Excelling │ │ ⏱️ Avg Time  │         │
+│ │   5 students │ │  12 students │ │   22 min     │         │
+│ └──────────────┘ └──────────────┘ └──────────────┘         │
+│                                                               │
+│ 📋 Bulk Assignments                                          │
+│ "Assign 'Tower of Hanoi - Level 3' to [ Struggling Group ]"   │
+│ [Assign Now]                                                  │
+│                                                               │
+│ 🧒 Student Grid (100+ Students)                              │
+│                                                               │
+│ Name       | Activity | DSA Skill | Logic Skill | Status      │
+│ ───────────┼──────────┼───────────┼─────────────┼────────── │
+│ 1. Aarav   | 🟢 Now   | ████░ 80% | ███░░ 60%   | On Track  │
+│ 2. Sarah   | 🔴 2d ago| ██░░░ 40% | ████░ 80%   | Needs Help│
+│ 3. Mike    | 🟢 Now   | █████ 95% | █████ 90%   | Expert    │
+│ ... (Scroll for more)                                         │
+│                                                               │
+│ [Filter: At Risk] [Filter: High Achievers]                   │
+│                                                               │
+└─────────────────────────────────────────────────────────────┘
+3. Capability Features
+Grouping: Teachers can tag students into groups (e.g., "Visual Learners", "Advanced Algo Group") and assign specific game playlists.
+Sorting/Hiding: Teachers can lock specific games for the entire class until a lesson is taught (e.g., "Unlock 'Probability' on Tuesday").
+Bulk Reports: Generate PDF report cards for 30 students in one click.
+PART 8: TECHNICAL CONSIDERATIONS (CAPACITOR & MOBILE)
+📱 Mobile-Native Features (Capacitor)
+Since the app will run on iOS/Android via Capacitor, we leverage native device features:
+
+Local Notifications:
+"Good Habit" reminders (e.g., "Time to drink water! 💧") even when app is closed.
+"Daily Quest" alerts ("New Logic puzzle is ready!").
+Offline-First Architecture:
+All core assets (sprites, sounds) bundled in the binary.
+Sync progression when back online (Firebase).
+Haptic Feedback:
+Vibrate on delivery success (Santa) or block placement (Hanoi).
+Distinct vibration patterns for "Success" vs "Reflection Gate".
+Deep Linking:
+Teachers send a link ("pequeMente://game/santa/level/5") that opens the specific level directly in the app.
