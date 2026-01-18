@@ -9,17 +9,25 @@ import Leaderboard from './Leaderboard';
 import SkillAnalysis from './SkillAnalysis';
 import GameModeSelect from './GameModeSelect';
 import UnifiedDifficultySelect from './UnifiedDifficultySelect';
-import SudokuGame from './SudokuGame'; // Add missing import
+import SudokuGame from './SudokuGame';
 import SudokuResults from './SudokuResults';
 import LegoCategorySelect from './lego/LegoCategorySelect';
 import LegoGameList from './lego/LegoGameList';
 import LegoBuilder from './lego/LegoBuilder';
 import ClockQuest from './clock-quest/ClockQuestV2';
 import LanguageSelector from './LanguageSelector';
-import YogaGame from './YogaGame'; // Import YogaGame
-import ContactWall from './ContactWall'; // Import ContactWall
+import YogaGame from './YogaGame';
+import ContactWall from './ContactWall';
 import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
+import ReflectionGate, { ReflectionResponse } from './ReflectionGate'; // Phase 2: Reflection Gates
+import ConsequenceCard from './ConsequenceCard'; // Phase 3: Consequence-Based Questions
+import { getConsequenceQuestions, consequenceQuestions } from '@/data/consequenceQuestions';
+import { ConsequenceQuestion } from '@/types/consequence';
+import { ThinkingPatternService } from '@/services/ThinkingPatternService'; // Phase 4: Pattern Tracking
+import { getLocalizedConsequenceQuestions } from '@/services/LocalizedConsequenceService'; // Phase 6: Multi-language
+import { ABTestingService } from '@/services/ABTestingService'; // Phase 7: A/B Testing
+import ParentInsightsCard from './ParentInsightsCard'; // Phase 7: Parent Dashboard
 import { UserMenu, AuthModal } from '../auth';
 import { getRandomQuestions, getStoredSettings, Question, GameSettings, getStoredQuestions } from '@/data/questions';
 import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
@@ -53,7 +61,8 @@ type GamePhase =
   | 'welcome' 
   | 'difficulty' 
   | 'playing' 
-  | 'review' 
+  | 'consequence-playing' // Phase 3: Consequence-based questions
+  | 'review'
   | 'results' 
   | 'leaderboard' 
   | 'skills' 
@@ -141,6 +150,23 @@ const ThinkFeelGame = () => {
 
   // Logic Detectives state
   const [logicStreak, setLogicStreak] = useState(0);
+
+  // PHASE 2: Reflection Gate State (per MASTER_DESIGN_FRAMEWORK)
+  // "Use reflection gates after 2-3 failed attempts"
+  const [consecutiveUnhelpful, setConsecutiveUnhelpful] = useState(0);
+  const [showReflectionGate, setShowReflectionGate] = useState(false);
+  const [pendingQuestionAdvance, setPendingQuestionAdvance] = useState<{
+    correct: boolean;
+    timeLeft: number;
+    selectedIndex: number | null;
+  } | null>(null);
+
+  // PHASE 3: Consequence-Based Questions State
+  const [consequenceQuestionsState, setConsequenceQuestionsState] = useState<ConsequenceQuestion[]>([]);
+  const [currentConsequenceIndex, setCurrentConsequenceIndex] = useState(0);
+
+  // PHASE 7: A/B Testing State
+  const [abTestSessionId, setAbTestSessionId] = useState<string | null>(null);
 
   // LEGO state
   const [selectedLegoCategory, setSelectedLegoCategory] = useState<LegoCategory | null>(null);
@@ -434,7 +460,62 @@ const ThinkFeelGame = () => {
       skills: { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
     });
     playGameStart();
-    setGamePhase('playing');
+
+    // PHASE 7: A/B Testing - Determine if user should see consequence mode
+    const userId = user?.id || currentProfile?.id || 'guest';
+    const useConsequenceMode = featureFlags.consequenceBasedQuestions &&
+      currentGameMode === 'think-feel' &&
+      ABTestingService.shouldUseConsequenceMode(userId);
+
+    // Start A/B test session
+    const sessionId = ABTestingService.startSession('consequence-vs-mcq-v1', userId);
+    setAbTestSessionId(sessionId);
+
+    // PHASE 3: Check if consequence-based questions should be used
+    // Per MASTER_DESIGN_FRAMEWORK: "Decisions must have visible consequences, not right/wrong labels"
+    if (useConsequenceMode) {
+      // Get consequence-based questions for this difficulty
+      // PHASE 6: Use localized questions based on current language
+      // PHASE 7: Extended age groups - map difficulty to age group
+      const ageGroupMap: Record<string, string> = {
+        'easy': '5-7',      // Also includes some 3-5 content
+        'medium': '8-10',
+        'hard': '11-13',
+        'expert': '14-17',  // New! Expert maps to teen content
+      };
+      const ageGroup = ageGroupMap[diff] || '5-7';
+
+      // For easy difficulty, also include 3-5 questions (simpler content)
+      const ageGroups = diff === 'easy' ? ['3-5', '5-7'] : [ageGroup];
+
+      // Get questions for applicable age groups
+      let consequenceQs = getLocalizedConsequenceQuestions(language, {
+        ageGroup: ageGroups[0], // Primary age group
+        difficulty: diff === 'expert' ? 'expert' : diff,
+        count: settings.questionsPerRound,
+      });
+
+      // If not enough questions, try secondary age group
+      if (consequenceQs.length < settings.questionsPerRound && ageGroups.length > 1) {
+        const additionalQs = getLocalizedConsequenceQuestions(language, {
+          ageGroup: ageGroups[1],
+          difficulty: diff,
+          count: settings.questionsPerRound - consequenceQs.length,
+        });
+        consequenceQs = [...consequenceQs, ...additionalQs];
+      }
+
+      if (consequenceQs.length > 0) {
+        setConsequenceQuestionsState(consequenceQs);
+        setCurrentConsequenceIndex(0);
+        setGamePhase('consequence-playing');
+      } else {
+        // Fallback to regular MCQ if no consequence questions available
+        setGamePhase('playing');
+      }
+    } else {
+      setGamePhase('playing');
+    }
 
     // Record precise start timestamp and TRACK GAME PLAY START
     const startTs = Date.now();
@@ -448,6 +529,30 @@ const ThinkFeelGame = () => {
 
   const handleAnswer = useCallback((correct: boolean, timeLeft: number, selectedIndex: number | null) => {
     const question = questions[currentQuestionIndex];
+
+    // PHASE 2: Track consecutive unhelpful choices for Reflection Gate
+    // Per MASTER_DESIGN_FRAMEWORK: "Use reflection gates after 2-3 failed attempts"
+    if (!correct) {
+      const newCount = consecutiveUnhelpful + 1;
+      setConsecutiveUnhelpful(newCount);
+
+      // Trigger reflection gate after 3 consecutive unhelpful choices
+      const threshold = difficulty === 'hard' || difficulty === 'expert' ? 2 : 3;
+
+      if (newCount >= threshold && (currentGameMode === 'think-feel' || currentGameMode === 'logic-detectives')) {
+        setPendingQuestionAdvance({ correct, timeLeft, selectedIndex });
+        setShowReflectionGate(true);
+
+        AnalyticsService.trackEvent('REFLECTION_GATE_TRIGGERED', {
+          userId: user?.id,
+          details: { consecutiveUnhelpful: newCount, questionIndex: currentQuestionIndex, difficulty, gameMode: currentGameMode }
+        });
+
+        return; // Don't advance question yet - wait for reflection
+      }
+    } else {
+      setConsecutiveUnhelpful(0); // Reset counter on helpful choice
+    }
 
     // NEW: Trigger Success Feedback
     if (correct) {
@@ -556,7 +661,56 @@ const ThinkFeelGame = () => {
         }
       }
     }, 500);
-  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound, currentGameMode, logicStreak]);
+  }, [currentPlayer, currentQuestionIndex, questions, difficulty, unlockLevel, isSinglePlayer, gameSettings.questionsPerRound, currentGameMode, logicStreak, consecutiveUnhelpful, user]);
+
+  // PHASE 2: Handle reflection gate completion
+  const handleReflectionComplete = useCallback((response: ReflectionResponse) => {
+    AnalyticsService.trackEvent('REFLECTION_COMPLETED', {
+      userId: user?.id,
+      details: {
+        noticeOption: response.noticeOption,
+        changeStrategy: response.changeStrategy,
+        reflectionTimeMs: response.reflectionTimeMs,
+        meaningfulEngagement: response.meaningfulEngagement,
+      }
+    });
+
+    // Reset consecutive counter and hide gate
+    setConsecutiveUnhelpful(0);
+    setShowReflectionGate(false);
+
+    // Continue with the pending question advance
+    if (pendingQuestionAdvance) {
+      const question = questions[currentQuestionIndex];
+
+      // Simplified: just trigger feedback and advance
+      triggerFeedback('incorrect');
+
+      const newAnswer: PlayerAnswer = {
+        questionIndex: currentQuestionIndex,
+        selectedOptionIndex: pendingQuestionAdvance.selectedIndex,
+        correct: pendingQuestionAdvance.correct,
+        timeLeft: pendingQuestionAdvance.timeLeft,
+      };
+
+      if (currentPlayer === 1) {
+        setPlayer1Answers(prev => [...prev, newAnswer]);
+      } else {
+        setPlayer2Answers(prev => [...prev, newAnswer]);
+      }
+
+      // Advance to next question
+      setTimeout(() => {
+        if (currentQuestionIndex < gameSettings.questionsPerRound - 1) {
+          setCurrentQuestionIndex((prev) => prev + 1);
+        } else {
+          setGamePhase('review');
+        }
+      }, 300);
+
+      setPendingQuestionAdvance(null);
+    }
+  }, [user, pendingQuestionAdvance, questions, currentQuestionIndex, currentPlayer, gameSettings.questionsPerRound, triggerFeedback]);
 
   const handleContinueFromReview = useCallback(() => {
     playVictory();
@@ -598,6 +752,76 @@ const ThinkFeelGame = () => {
 
     setGamePhase('results');
   }, [playVictory, currentProfile, saveGameSession, difficulty, player1Stats, gameSettings.questionsPerRound, skillTotals, user, gameStartTs, cloudSync]); // Add cloudSync
+
+  // PHASE 3: Handle consequence question completion
+  const handleConsequenceComplete = useCallback((result: {
+    questionId: string;
+    choiceId: string;
+    helpfulness: number;
+    thinkingPattern: string;
+    decisionTimeMs: number;
+    helpful: boolean;
+  }) => {
+    const currentQ = consequenceQuestionsState[currentConsequenceIndex];
+
+    // Update stats based on helpfulness
+    const isHelpful = result.helpful;
+    setPlayer1Stats(prev => ({
+      ...prev,
+      correctAnswers: prev.correctAnswers + (isHelpful ? 1 : 0),
+      skills: {
+        ...prev.skills,
+        [currentQ.skill]: prev.skills[currentQ.skill] + (isHelpful ? 1 : 0),
+      },
+    }));
+
+    // PHASE 4: Record thinking session for pattern tracking
+    const userId = user?.id || currentProfile?.id || 'guest';
+    ThinkingPatternService.recordSession(userId, {
+      questionId: result.questionId,
+      decisionTimeMs: result.decisionTimeMs,
+      helpfulness: result.helpfulness,
+      thinkingPattern: result.thinkingPattern,
+      reflectionEngaged: difficulty !== 'easy', // Reflection shown for medium+
+      strategyChanged: false, // TODO: Track if they changed their initial selection
+    });
+
+    // Track analytics
+    AnalyticsService.trackEvent('CONSEQUENCE_CHOICE_MADE', {
+      userId: user?.id,
+      details: {
+        questionId: result.questionId,
+        choiceId: result.choiceId,
+        helpfulness: result.helpfulness,
+        thinkingPattern: result.thinkingPattern,
+        decisionTimeMs: result.decisionTimeMs,
+        skill: currentQ.skill,
+      }
+    });
+
+    // PHASE 7: A/B Test tracking
+    if (abTestSessionId) {
+      ABTestingService.recordQuestionInteraction(abTestSessionId, {
+        started: true,
+        completed: true,
+        reflectionEngaged: difficulty !== 'easy',
+        wasHelpful: isHelpful,
+      });
+    }
+
+    // Move to next question or finish
+    if (currentConsequenceIndex < consequenceQuestionsState.length - 1) {
+      setCurrentConsequenceIndex(prev => prev + 1);
+    } else {
+      // Game complete - go to results
+      // End A/B test session
+      if (abTestSessionId) {
+        ABTestingService.endSession(abTestSessionId);
+      }
+      playVictory();
+      setGamePhase('results');
+    }
+  }, [consequenceQuestionsState, currentConsequenceIndex, user, playVictory, currentProfile, difficulty, abTestSessionId]);
 
   const handleSudokuComplete = useCallback((score: number, correct: number, total: number) => {
     setSudokuScore(score);
@@ -756,6 +980,8 @@ const ThinkFeelGame = () => {
           currentRound={currentQuestionIndex + 1}
           totalRounds={gameSettings.questionsPerRound}
           isSinglePlayer={isSinglePlayer}
+          player1Skills={player1Stats.skills}
+          player2Skills={player2Stats.skills}
         />
       )}
 
@@ -820,8 +1046,54 @@ const ThinkFeelGame = () => {
               questionNumber={currentQuestionIndex + 1}
               totalQuestions={gameSettings.questionsPerRound}
               onQuit={handleGoHome}
+              ageGroup={
+                // Map difficulty to age group for age-appropriate timer
+                // Per MASTER_DESIGN_FRAMEWORK: young children should NOT see timer pressure
+                difficulty === 'easy' ? '5-7' :
+                difficulty === 'medium' ? '8-10' :
+                difficulty === 'hard' ? '11-13' : '14-17'
+              }
             />
+
+            {/* PHASE 2: Reflection Gate - triggers after consecutive unhelpful choices */}
+            {showReflectionGate && (
+              <ReflectionGate
+                recentChoices={[]} // TODO: Pass actual recent choices for display
+                onContinue={handleReflectionComplete}
+                playerName={currentPlayer === 1 ? player1Name : player2Name}
+                currentSkill={questions[currentQuestionIndex]?.skill}
+              />
+            )}
           </>
+        )}
+
+        {/* PHASE 3: Consequence-Based Questions - per MASTER_DESIGN_FRAMEWORK */}
+        {gamePhase === 'consequence-playing' && consequenceQuestionsState.length > 0 && (
+          <div className="pt-8">
+            {/* Progress indicator */}
+            <div className="max-w-2xl mx-auto px-4 mb-4">
+              <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
+                <span className="font-medium">{player1Name}</span>
+                <span>
+                  {currentConsequenceIndex + 1} / {consequenceQuestionsState.length}
+                </span>
+              </div>
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-300 rounded-full"
+                  style={{ width: `${((currentConsequenceIndex + 1) / consequenceQuestionsState.length) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            <ConsequenceCard
+              key={consequenceQuestionsState[currentConsequenceIndex].id}
+              question={consequenceQuestionsState[currentConsequenceIndex]}
+              onComplete={handleConsequenceComplete}
+              onQuit={handleGoHome}
+              showReflection={difficulty !== 'easy'} // Show reflection for ages 8+
+            />
+          </div>
         )}
 
         {gamePhase === 'review' && (
@@ -834,15 +1106,27 @@ const ThinkFeelGame = () => {
         )}
 
         {gamePhase === 'results' && (
-          <GameResults
-            player1Stats={player1Stats}
-            player2Stats={player2Stats}
-            difficulty={difficulty as 'easy' | 'medium' | 'hard'}
-            onPlayAgain={handlePlayAgain}
-            onChangeDifficulty={handleChangeDifficulty}
-            onGoHome={handleGoHome}
-            isSinglePlayer={isSinglePlayer}
-          />
+          <div className="space-y-6">
+            <GameResults
+              player1Stats={player1Stats}
+              player2Stats={player2Stats}
+              difficulty={difficulty as 'easy' | 'medium' | 'hard'}
+              onPlayAgain={handlePlayAgain}
+              onChangeDifficulty={handleChangeDifficulty}
+              onGoHome={handleGoHome}
+              isSinglePlayer={isSinglePlayer}
+            />
+
+            {/* Phase 7: Parent Insights Card - Shows thinking patterns */}
+            {isSinglePlayer && (currentProfile?.id || user?.id) && (
+              <div className="max-w-2xl mx-auto px-4 pb-8">
+                <ParentInsightsCard
+                  userId={currentProfile?.id || user?.id || 'guest'}
+                  playerName={player1Name}
+                />
+              </div>
+            )}
+          </div>
         )}
 
         {gamePhase === 'sudoku-playing' && (

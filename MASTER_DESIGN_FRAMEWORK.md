@@ -566,15 +566,16 @@ Export: Parent-Teacher Summaries | IEP Evidence | Gifted Recommendations
 
 ### Games Built ✅
 
-| Game | Age Range | Skill Cluster | Blueprint Compliance | Gap |
-|------|-----------|---------------|---------------------|-----|
-| **Tower of Hanoi** | 5-17 | Critical Thinking, Planning | 95% | Add multiplayer for 12+ |
-| **Think & Feel** | 5-17 | Critical Thinking, EQ | 90% | Add meta-cognition for 11+ |
-| **Word Sudoku** | 8-17 | Logical Reasoning | 85% | Add reflection screen |
-| **LEGO Builder** | 5-15 | Systems Thinking, Creativity | 80% | Add constraint challenges |
-| **Logic Detectives** | 8-15 | Logical Reasoning, Patterns | 85% | Require explanation before answer |
-| **Yoga Champs** | 5-12 | EQ, Self-Regulation | 75% | Add breathing timer |
-| **Clock Quest** | 5-10 | Practical Skills | 80% | Add scheduling for 9+ |
+| Game | Age Range | Skill Cluster | Blueprint Compliance | Blueprint Alignment Details |
+|------|-----------|---------------|---------------------|----------------------------|
+| **Tower of Hanoi** | 5-17 | Critical Thinking, Planning | 95% | ✅ All ages aligned. Missing: Multiplayer for 12+ identity formation |
+| **Think & Feel** | 5-17 | Critical Thinking, EQ | 90% | ✅ Ages 5-10 perfect. Missing: Meta-cognition prompts for 11+ |
+| **Word Sudoku** | 8-17 | Logical Reasoning | 85% | ✅ Core mechanics aligned. Missing: Pattern-based reflection gates |
+| **LEGO Builder** | 5-15 | Systems Thinking, Creativity | 80% | ✅ Scaffolding good. Missing: Constraint trade-offs for 11+ |
+| **Logic Detectives** | 8-15 | Logical Reasoning, Patterns | 85% | ⚠️ Needs: Explanation requirement (no MCQ guessing) |
+| **Yoga Champs** | 5-12 | EQ, Self-Regulation | 75% | ⚠️ Missing: Ages 3-5 scaffolding, breathing timer |
+| **Clock Quest** | 5-10 | Practical Skills | 80% | ✅ Basic aligned. Missing: Scheduling challenges for 9+ |
+| **Santa Delivery** | 5-13 | Planning, Optimization | 92% | ✅ Timer behavior fixed. Needs: Soft consequences (Phase 3) |
 
 ### Platform Features Built ✅
 

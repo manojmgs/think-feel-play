@@ -35,4 +35,23 @@ export const common = {
   create: 'إنشاء',
   switchProfile: 'تبديل الملف الشخصي',
   missionStatement: 'دعم "Growing Little Minds" - يرجى تقديم معلومات اتصال والديك لبدء لعب PEqUEMENTE!',
+
+  // Phase 4: Parent Insights
+  parent: {
+    insights: {
+      title: 'أنماط التفكير',
+      noData: 'استمر في اللعب! سنكتشف أنماط تفكير طفلك قريبًا.',
+      tip: 'العب 3 ألعاب على الأقل لرؤية الأنماط',
+      topPatterns: 'أهم أنماط التفكير',
+      recentInsights: 'رؤى حديثة',
+      footer: 'تستند الأنماط إلى جلسات اللعب الأخيرة. استمر في اللعب لرؤية المزيد!',
+      avgThinkTime: 'متوسط وقت التفكير',
+      helpfulChoices: 'خيارات مفيدة',
+      reflection: 'التأمل',
+      confidence: 'الثقة',
+      improving: 'يتحسن',
+      stable: 'مستقر',
+      developing: 'يتطور',
+    },
+  },
 };

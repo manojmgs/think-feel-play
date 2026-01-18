@@ -57,10 +57,80 @@ export const game = {
     },
     mastery: 'New Skill!',
   },
+
+  // UPDATED: Consequence-based feedback per MASTER_DESIGN_FRAMEWORK
+  // "Information over Evaluation: 'You used 30% less fuel' not 'Great job!'"
   feedback: {
     try_again: 'Give it another go',
     tap_next: 'Tap Next',
+    continue: 'Continue',
+    exploreLabel: 'Explore',
+    letsExplore: "Let's Explore",
+    // Informational success titles by skill (not "Great Job!")
+    success: {
+      emotion: 'You recognized the feeling!',
+      logic: 'You found the pattern!',
+      empathy: 'You understood their perspective!',
+      'problem-solving': 'You found a helpful path!',
+      default: 'You noticed something important!',
+    },
+    // Informational explore titles by skill (not "Wrong!" or "Try Again!")
+    explore: {
+      emotion: "Let's explore this feeling more",
+      logic: "Let's look at the pattern again",
+      empathy: "Let's think about their view",
+      'problem-solving': "Let's explore other options",
+      default: "Let's see what happened",
+    },
   },
+
+  // Age-appropriate messages
+  takeYourTime: 'Take your time to think!',
+  skillsGrowing: 'Skills Growing',
+
+  // Reflection Gate - Phase 2 per MASTER_DESIGN_FRAMEWORK
+  // "Use reflection gates after 2-3 failed attempts"
+  reflection: {
+    title: "Let's Look at What Happened",
+    subtitle: "Hey {name}, let's think together!",
+    whatDidYouNotice: 'What did you notice?',
+    whatCouldYouTry: 'What could you try differently?',
+    skip: 'Skip for now',
+    next: 'Next',
+    letsGo: "Let's Try My New Idea!",
+    encouragement: 'Taking time to think is a superpower! 🦸',
+    // Notice options
+    notice: {
+      'character-upset': 'The character seemed upset',
+      'situation-harder': 'The situation got more difficult',
+      'chose-quickly': 'I chose quickly without thinking',
+      'didnt-read': "I didn't read all the options",
+      'something-else': 'Something else...',
+    },
+    // Strategy options
+    strategy: {
+      'read-carefully': 'Read more carefully',
+      'think-feelings': 'Think about how others feel',
+      'take-time': 'Take more time before choosing',
+      'look-consequences': 'Think about what might happen',
+    },
+  },
+
+  // Phase 3: Consequence-Based Questions per MASTER_DESIGN_FRAMEWORK
+  consequence: {
+    decisionTime: 'Decision Time',
+    takeYourTime: 'Take your time to think about what might happen',
+    reflection: 'Time to Reflect',
+    patternLearned: 'Pattern Learned',
+    continue: 'Continue',
+    // Situation change messages (NOT right/wrong - just what happened)
+    situation: {
+      improves: 'The situation improved',
+      'stays-same': 'The situation stayed similar',
+      worsens: 'The situation got harder',
+    },
+  },
+
   result: {
     summary: {
       title: 'Summary',
@@ -109,6 +179,12 @@ export const game = {
       subtitle: 'Plan & Build',
       description: 'Move bricks to build the tower — big can’t go on small!',
     },
+    // Santa Delivery game mode
+    'santa-delivery': {
+      title: "Santa's Delivery",
+      subtitle: 'Help Santa plan the best routes',
+      description: "Plan routes, manage time and budget, and help Santa deliver all the gifts!",
+    },
   },
 
   hanoi: {
@@ -139,26 +215,119 @@ export const game = {
     }
   },
 
-  // UI Elements
-  leaderboard: 'Leaderboard',
-  skillAnalysis: 'Skill Analysis',
-  skills: 'Skills',
-  adminAccess: 'Admin Access',
-  learningHistory: 'Learning History',
+  // Santa-specific keys
+  santa: {
+    startScreen: {
+      title: "Santa's Delivery 🎄",
+      subtitle: 'Help Santa plan the best routes!',
+      chooseChallenge: 'Choose Your Challenge',
+      howToPlay: 'How to Play',
+      selectLevelPrompt: 'Select a difficulty level',
+      startGameButton: 'Start Game',
+      planRoute: 'Plan Route',
+    },
 
-  // Main description shown on welcome screen
-  description: 'A fun game for smart thinkers! Answer questions about feelings and thinking to win points!',
+    ui: {
+      howToPlayButton: 'How to Play',
+      startDelivery: 'Start Delivery',
+      resetRoute: 'Reset Route',
+      yourRoute: 'Your Route:',
+      yourThinking: 'Your Thinking',
+      yourJourney: 'Your Journey',
+      nextLevel: 'Next Level',
+      replay: 'Replay',
+      menu: 'Menu',
+      howToGet100: 'How to Get 100% Efficiency',
+      delivering: '🚀 Delivering...',
+    },
 
-  // --- Missing/Welcome screen labels ---
-  bestAnswer: 'Best Answer:',
-  yourAnswer: 'Your Answer:',
-  challenge: 'Challenge! 🌟',
-  onePlayer: '1 Player',
-  twoPlayers: '2 Players',
-  yourName: 'Your Name',
-  player1: 'Player 1',
-  player2: 'Player 2',
-  quickThinking: 'Quick Thinking',
-  feelAndCare: 'Feel & Care',
-  winPoints: 'Win Points',
+    hints: {
+      planningTip: 'Plan your whole route before starting — thinking first saves time!',
+      clearIsFaster: 'Clear roads are faster than snowy roads.',
+      budgetTip: 'Use coins for shortcuts that save the most time.',
+      perf: {
+        bronze: 'Bronze: You did okay, but you can be faster! 🥉',
+        silver: 'Silver: Good job! You were pretty fast! 🥈',
+        gold: 'Gold: Amazing! You delivered with lightning speed! 🥇',
+      },
+      great: 'Great job! Room for small improvements.',
+      good: 'Good effort! Try a different route next time.',
+      keepTrying: 'Keep practicing! You\'ll get better!',
+    },
+
+    // Vehicle names per santa rule Level 4: 🐢 Slow Sleigh, 🚗 Fast Car, 🚀 Rocket
+    vehicles: {
+      walk: { name: 'Walking', emoji: '🚶', description: 'Slow but free' },
+      slowSleigh: { name: 'Slow Sleigh', emoji: '🐢', description: 'Cheap and steady' },
+      fastCar: { name: 'Fast Car', emoji: '🚗', description: 'Fast but expensive' },
+      rocket: { name: 'Rocket', emoji: '🚀', description: 'Very fast, very costly!' },
+    },
+  },
+
+  // Santa Tier card labels
+  santaTiers: {
+    explorer: {
+      title: 'Little Explorer',
+      subtitle: 'Ages 3-5',
+      description: 'Help Santa deliver to nearby houses',
+    },
+    planner: {
+      title: 'Path Planner',
+      subtitle: 'Ages 5-7',
+      description: 'Choose the best path through the village',
+    },
+    strategist: {
+      title: 'Route Strategist',
+      subtitle: 'Ages 8-10',
+      description: 'Beat the clock with smart planning',
+    },
+    optimizer: {
+      title: 'Delivery Optimizer',
+      subtitle: 'Ages 11-13',
+      description: 'Balance time, cost, and efficiency',
+    },
+    master: {
+      title: 'Logistics Master',
+      subtitle: 'Ages 14-17',
+      description: 'Master complex delivery networks',
+    }
+  },
+
+  // Stats labels
+  stats: {
+    delivered: 'Delivered',
+    time: 'Time',
+    completionTime: 'Completion Time',
+    efficiency: 'Route Efficiency',
+    routeEfficiency: 'Route Efficiency',
+    cost: 'Cost',
+  },
+
+  thinking: {
+    planningTime: 'Planning time:',
+    pathsExplored: 'Paths explored:',
+    routeChanges: 'Route changes:',
+  },
+
+  // Path descriptions used in HowToPlayModal
+  paths: {
+    clear: 'Clear Road',
+    clearDescription: 'Fast ⚡ and free 💚. Prefer these when available.',
+    snowy: 'Snowy Road',
+    snowyDescription: 'Slower 🐌 due to snow. Avoid if time is tight.',
+    toll: 'Toll Road',
+    tollDescription: 'Fast but costs coins 💰. Use if you need to save time.',
+    blocked: 'Blocked Road',
+    blockedDescription: 'Cannot be used. Plan around it.',
+  },
+
+  // House label template
+  houseLabel: 'House {index}',
+
+  step: 'Step',
+  start: 'Start',
+
+  // Performance bands
+  // (we will reference these from HowToPlayModal via t('game.santa.hints.perf') etc.)
+  // To keep file organized, we'll ensure these exist under santa.hints - update below by replacing object
 };

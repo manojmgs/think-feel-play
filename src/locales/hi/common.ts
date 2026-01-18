@@ -35,4 +35,23 @@ export const common = {
   create: 'बनाएं',
   switchProfile: 'प्रोफ़ाइल बदलें',
   missionStatement: '"Growing Little Minds" का समर्थन - PEqUEMENTE खेलना शुरू करने के लिए कृपया अपने माता-पिता की संपर्क जानकारी प्रदान करें!',
+
+  // Phase 4: Parent Insights
+  parent: {
+    insights: {
+      title: 'सोचने के पैटर्न',
+      noData: 'खेलते रहो! हम जल्द ही आपके बच्चे के सोचने के पैटर्न खोजेंगे।',
+      tip: 'पैटर्न देखने के लिए कम से कम 3 गेम खेलें',
+      topPatterns: 'शीर्ष सोचने के पैटर्न',
+      recentInsights: 'हाल की जानकारियाँ',
+      footer: 'पैटर्न हाल के गेम सत्रों पर आधारित हैं। अधिक जानकारी के लिए खेलते रहें!',
+      avgThinkTime: 'औसत सोचने का समय',
+      helpfulChoices: 'सहायक विकल्प',
+      reflection: 'प्रतिबिंब',
+      confidence: 'आत्मविश्वास',
+      improving: 'सुधार हो रहा है',
+      stable: 'स्थिर',
+      developing: 'विकासशील',
+    },
+  },
 };

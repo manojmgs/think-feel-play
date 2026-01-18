@@ -7,15 +7,18 @@
  * - MASTER_DESIGN_FRAMEWORK.md: Age-appropriate feedback
  */
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Play, RotateCcw, Clock, Coins, Gift, HelpCircle } from 'lucide-react';
+import { ArrowLeft, Play, RotateCcw, Clock, Gift, HelpCircle, Menu } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
 import { SantaMap } from './SantaMap';
 import { SantaCharacter } from './SantaCharacter';
 import { HowToPlayModal } from './HowToPlayModal';
+import { WeatherOverlay } from './WeatherOverlay';
 import { getLevelById } from './levels';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type {
   SantaLevel,
   SantaGameState,
@@ -35,7 +38,9 @@ const createInitialState = (level: SantaLevel): SantaGameState => ({
   visitedNodes: ['start'],
   selectedPath: ['start'],
   deliveredGifts: 0,
-  totalGifts: level.nodes.reduce((sum, n) => sum + n.gifts, 0),
+  // FIX: Count houses (nodes excluding start), not sum of gifts property
+  // Per santa rule: 1 gift per house, display should show houses visited
+  totalGifts: level.nodes.filter(n => n.type !== 'start').length,
   timeUsed: 0,
   timeRemaining: level.timeLimit,
   costUsed: 0,
@@ -46,14 +51,15 @@ const createInitialState = (level: SantaLevel): SantaGameState => ({
 });
 
 export function SantaGame({ options, onWin, onBack }: SantaGameProps) {
+  const { t } = useLanguage();
   const level = getLevelById(options.levelId);
 
   if (!level) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-sky-100">
         <div className="text-center">
-          <p className="text-xl text-gray-600">Level not found</p>
-          <Button onClick={onBack} className="mt-4">Go Back</Button>
+          <p className="text-xl text-gray-600">{t('game.levelNotFound') || 'Level not found'}</p>
+          <Button onClick={onBack} className="mt-4">{t('common.back')}</Button>
         </div>
       </div>
     );
@@ -75,14 +81,45 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
   const [isAnimating, setIsAnimating] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
+  const { t } = useLanguage();
+
   // Planning time tracking (per ARCHITECT.md Commandment #8)
   const [planningStartTime] = useState(Date.now());
-  const [planningTimeMs, setPlanningTimeMs] = useState(0);
   const [pathsConsidered, setPathsConsidered] = useState(0);
   const [routeChanges, setRouteChanges] = useState(0);
 
+  // NEW: Track total time elapsed from game start (for post-game display)
+  const [totalTimeElapsed, setTotalTimeElapsed] = useState(0);
+
   // Sound effects
   const { playClick, playCorrect, playVictory } = useSoundEffects({ preferSynth: true });
+
+  // NEW: Determine tier-specific UI behavior
+  const isExplorer = level.tier === 'explorer';
+  const isPlanner = level.tier === 'planner';
+  const showLiveTimer = level.tier === 'strategist' || level.tier === 'optimizer' || level.tier === 'master';
+  const showEncouragement = isExplorer || isPlanner;
+
+  // NEW: Timer that counts UP from game start (background tracking for all tiers)
+  useEffect(() => {
+    if (gameState.phase === 'complete' || gameState.phase === 'failed') {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      setTotalTimeElapsed(prev => prev + 1);
+
+      // For strategist+ tiers with time limits, also countdown the displayed timer
+      if (level.timeLimit !== null && gameState.timeRemaining !== null) {
+        setGameState(prev => ({
+          ...prev,
+          timeRemaining: prev.timeRemaining !== null ? Math.max(0, prev.timeRemaining - 1) : null,
+        }));
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [gameState.phase, level.timeLimit, gameState.timeRemaining]);
 
   // Calculate Santa's emotion based on game state
   const getSantaEmotion = useCallback((): SantaEmotion => {
@@ -167,7 +204,6 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
 
     // Record planning time
     const finalPlanningTime = Date.now() - planningStartTime;
-    setPlanningTimeMs(finalPlanningTime);
 
     setIsAnimating(true);
     setGameState(prev => ({ ...prev, phase: 'executing' }));
@@ -175,7 +211,8 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
     // Animate through each step
     let totalTime = 0;
     let totalCost = 0;
-    let deliveredGifts = 0;
+    // FIX: Track unique houses delivered to prevent double-counting on revisits
+    const housesDeliveredSet = new Set<string>();
 
     for (let i = 1; i < gameState.selectedPath.length; i++) {
       const fromNode = gameState.selectedPath[i - 1];
@@ -202,14 +239,14 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
           timeRemaining: level.timeLimit ? level.timeLimit - totalTime : null,
         }));
 
-        // Count gifts
+        // Count gifts - FIX: Only count each house ONCE (1 gift per house rule)
         const targetNode = level.nodes.find(n => n.id === toNode);
-        if (targetNode && targetNode.gifts > 0) {
-          deliveredGifts += targetNode.gifts;
+        if (targetNode && targetNode.type !== 'start' && !housesDeliveredSet.has(toNode)) {
+          housesDeliveredSet.add(toNode);
           playCorrect();
           setGameState(prev => ({
             ...prev,
-            deliveredGifts,
+            deliveredGifts: housesDeliveredSet.size,
           }));
 
           // ✨ Delivery Animation Pause: visual delight
@@ -218,6 +255,9 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
         }
       }
     }
+
+    // FIX: Use housesDeliveredSet.size for accurate count
+    const deliveredGifts = housesDeliveredSet.size;
 
     // Check completion
     const allHousesVisited = level.nodes
@@ -239,23 +279,26 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
     }
 
     // Calculate result
+    const totalHouses = level.nodes.filter(n => n.type !== 'start').length;
+    const deliveryCompletionRate = totalHouses > 0 ? deliveredGifts / totalHouses : 0;
+
     const result: SantaGameResult = {
       levelId: level.id,
       tier: options.tier,
       completed,
       housesDelivered: deliveredGifts,
-      totalHouses: level.nodes.filter(n => n.type !== 'start').length,
+      totalHouses,
       timeUsed: totalTime,
       optimalTime: level.optimalTime,
       costUsed: totalCost,
       optimalCost: level.optimalCost,
       timeEfficiency: level.optimalTime > 0
-        ? Math.max(0, 100 - ((totalTime - level.optimalTime) / level.optimalTime) * 100)
+        ? Math.min(100, Math.max(0, 100 - ((totalTime - level.optimalTime) / level.optimalTime) * 100))
         : 100,
       costEfficiency: level.optimalCost >= 0
         ? (level.optimalCost === 0 && totalCost === 0)
           ? 100
-          : Math.max(0, 100 - ((totalCost - level.optimalCost) / Math.max(1, level.optimalCost)) * 100)
+          : Math.min(100, Math.max(0, 100 - ((totalCost - level.optimalCost) / Math.max(1, level.optimalCost)) * 100))
         : 100,
       overallEfficiency: 0, // Calculated below
       planningTimeMs: finalPlanningTime,
@@ -266,7 +309,39 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
       route: gameState.selectedPath,
     };
 
-    result.overallEfficiency = (result.timeEfficiency + result.costEfficiency) / 2;
+    // Overall efficiency factors in: time, cost, delivery completion, AND planning quality
+    // Per MASTER_DESIGN_FRAMEWORK: "Thou Shalt Make Thinking Visible" + track planning time
+
+    // 1. Base efficiency from time + cost
+    const baseEfficiency = (result.timeEfficiency + result.costEfficiency) / 2;
+
+    // 2. Delivery completion is CRITICAL - if not all houses, efficiency is scaled down
+    // Delivering 1/3 houses = 33% of potential efficiency
+    const completionAdjustedEfficiency = baseEfficiency * deliveryCompletionRate;
+
+    // 3. Planning quality bonus (per framework: reward "thoughtful planning 30+ seconds")
+    // Only applies if delivery was completed - no bonus for incomplete deliveries
+    let planningBonus = 0;
+    if (completed && finalPlanningTime >= 30000) {
+      // Took 30+ seconds to plan = thoughtful approach, small bonus (max 5%)
+      planningBonus = Math.min(5, Math.floor((finalPlanningTime - 30000) / 10000) + 2);
+    } else if (completed && finalPlanningTime >= 10000) {
+      // Took 10-30 seconds = some planning
+      planningBonus = 1;
+    }
+    // Note: Rushing (<10s) gets no bonus, but also no penalty - consequence is natural inefficiency
+
+    // 4. Paths explored bonus (per framework: reward exploration)
+    let explorationBonus = 0;
+    if (completed && pathsConsidered >= 3) {
+      // Explored multiple options before deciding
+      explorationBonus = Math.min(3, pathsConsidered - 2);
+    }
+
+    // Final efficiency: capped at 100%
+    result.overallEfficiency = Math.min(100, Math.round(
+      completionAdjustedEfficiency + planningBonus + explorationBonus
+    ));
 
     // Delay before showing win screen
     setTimeout(() => {
@@ -297,161 +372,251 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
   const santaEmotion = getSantaEmotion();
   const canStartDelivery = gameState.selectedPath.length >= 2 && gameState.phase === 'planning';
 
+  // Mobile Context Menu State
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-sky-100 overflow-hidden font-kid">
+    <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-sky-100 overflow-hidden font-kid select-none">
+
+      {/* GLOBAL: Weather Overlay - Subtle snow for all levels, heavier for hard ones? */}
+      <WeatherOverlay type="snow" intensity={level.tier === 'explorer' ? 'light' : 'medium'} />
+
       {/*
         LAYER 1: GAME CANVAS
-        Centered, aspect-ratio locked, scales to fit without cropping.
+        Takes up maximum screen real estate.
       */}
-      <div className="absolute inset-0 flex items-center justify-center p-4 pb-24 sm:pb-32">
-        <div className="relative w-full h-full max-w-5xl max-h-[85vh] aspect-[4/3] mx-auto">
+      <div className="absolute inset-0 z-0 flex items-center justify-center p-0 pb-32 sm:pb-24">
+        {/* Map Container */}
+        <div className="relative w-full h-full max-w-6xl transition-all duration-500 ease-in-out">
           <SantaMap
             level={level}
             gameState={gameState}
             onNodeClick={handleNodeClick}
             onEdgeClick={handleEdgeClick}
             selectedEdge={selectedEdge}
-            className="w-full h-full drop-shadow-xl"
+            className="w-full h-full"
           />
 
-          {/* Floating Route Display (Attached to Canvas) */}
-          {gameState.selectedPath.length > 1 && (
-            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 bg-white/90 backdrop-blur-md rounded-2xl p-3 shadow-lg max-w-[200px] sm:max-w-xs animate-in slide-in-from-left-2">
-              <div className="text-xs sm:text-sm font-bold text-gray-700 mb-1">Your Route:</div>
-              <div className="flex flex-wrap gap-1">
-                {gameState.selectedPath.map((nodeId, index) => (
-                  <span key={`${nodeId}-${index}`} className="flex items-center">
-                    <span className={cn(
-                      'px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-bold',
-                      nodeId === 'start' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'
-                    )}>
-                      {nodeId === 'start' ? '🎅' : '🏠'}
-                      {nodeId.replace('house', '')}
-                    </span>
-                    {index < gameState.selectedPath.length - 1 && (
-                      <span className="mx-0.5 text-gray-400">→</span>
-                    )}
+          {/* Floating Route Badge - Simplified for Mobile */}
+          <AnimatePresence>
+            {gameState.selectedPath.length > 1 && (
+              <motion.div
+                initial={{ opacity: 0, y: -20, scale: 0.9 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className={cn(
+                  "absolute top-24 left-4 bg-white/90 backdrop-blur-md rounded-2xl p-2 shadow-lg max-w-[150px] sm:max-w-xs z-10",
+                  isExplorer && "top-20" // Adjust for Explorer layout
+                )}
+              >
+                <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 px-1">
+                  {t('game.santa.ui.yourJourney')}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  <span className="text-xl">🎅</span>
+                  <span className="text-gray-400 text-xs flex items-center">→</span>
+                  <span className="text-sm font-bold text-blue-600 bg-blue-50 px-1.5 rounded-md">
+                    {gameState.selectedPath.length - 1} {isExplorer ? '' : 'stops'}
                   </span>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/*
-        LAYER 2: UI OVERLAY
-        Floating elements above the canvas. pointer-events-none allows clicking through to map.
-        Children must re-enable pointer-events-auto.
+        LAYER 2: UI CHROME
+        Fixed Header & Footer logic per UX principles.
       */}
-      <div className="absolute inset-0 pointer-events-none flex flex-col justify-between safe-area-inset">
+      <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between safe-area-inset">
 
-        {/* Header Bar */}
-        <header className="p-2 sm:p-4 flex items-start justify-between pointer-events-auto bg-gradient-to-b from-white/90 to-transparent pb-8">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onBack}
-              className="flex items-center gap-2 bg-white/50 hover:bg-white/80 backdrop-blur shadow-sm rounded-full"
-            >
-              <ArrowLeft className="h-5 w-5" />
-              <span className="hidden sm:inline font-bold">Back</span>
-            </Button>
+        {/* --- HEADER: Low Profile --- */}
+        <motion.header
+          initial={{ y: -100 }}
+          animate={{ y: 0 }}
+          className="p-3 flex items-start justify-between pointer-events-auto"
+        >
+          {/* Back / Menu Button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={onBack}
+            className="h-10 w-10 bg-white/40 hover:bg-white/60 backdrop-blur-md shadow-sm rounded-full text-slate-700"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowHowToPlay(true)}
-              className="flex items-center gap-2 bg-blue-500/90 hover:bg-blue-600 text-white backdrop-blur shadow-sm rounded-full"
-              title="How to Play"
-            >
-              <HelpCircle className="h-5 w-5" />
-              <span className="hidden sm:inline font-bold">How to Play</span>
-            </Button>
-          </div>
+          {/* Level Title & Stats Capsule */}
+          <div className="flex flex-col items-center gap-2">
 
-          <div className="flex items-center gap-2 sm:gap-3 bg-white/90 backdrop-blur-md p-1.5 rounded-full shadow-md border border-white/50">
-            {/* Level Info */}
-            <div className="flex items-center gap-2 px-3 border-r border-gray-200">
-               <SantaCharacter size="small" emotion={santaEmotion} className="h-8 w-8" />
-               <span className="font-bold text-sm sm:text-base text-gray-700 hidden sm:inline">{level.name}</span>
-            </div>
-
-            {/* Stats Capsules */}
-            {level.timeLimit !== null && (
-              <div className={cn(
-                'flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors',
-                gameState.timeRemaining !== null && gameState.timeRemaining < 10
-                  ? 'bg-red-100 text-red-700 animate-pulse'
-                  : 'bg-blue-50 text-blue-700'
-              )}>
-                <Clock className="h-4 w-4" />
-                <span className="font-bold text-sm sm:text-base font-mono">
-                  {gameState.timeRemaining ?? level.timeLimit}s
-                </span>
+            {/* Main Status Capsule */}
+            <div className="flex items-center gap-0.5 bg-white/80 backdrop-blur-md p-1 pl-1.5 rounded-full shadow-lg border border-white/40 ring-1 ring-black/5 mx-auto">
+              {/* Santa Emotional Avatar */}
+              <div className="relative">
+                <SantaCharacter size="small" emotion={santaEmotion} className="h-9 w-9" />
+                {/* Thinking Indicator */}
+                {gameState.phase === 'planning' && gameState.selectedPath.length > 2 && (
+                  <motion.div
+                    initial={{ scale: 0 }} animate={{ scale: 1 }}
+                    className="absolute -top-1 -right-1 text-xs bg-yellow-400 rounded-full w-4 h-4 flex items-center justify-center shadow-sm border border-white"
+                  >
+                    🤔
+                  </motion.div>
+                )}
               </div>
-            )}
 
-            {/* Gifts */}
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700">
-              <Gift className="h-4 w-4" />
-              <span className="font-bold text-sm sm:text-base font-mono">
-                {gameState.deliveredGifts}/{gameState.totalGifts}
-              </span>
+              {/* Age-Specific Stats Display */}
+              {!isExplorer && !isPlanner && (
+                <div className="flex items-center gap-2 px-2 border-l border-gray-200 ml-1">
+                  {/* Timer - ONLY for Strategist+ tiers */}
+                  {showLiveTimer && level.timeLimit !== null && (
+                    <div className={cn(
+                      "flex items-center gap-1 font-mono font-bold text-sm",
+                      gameState.timeRemaining !== null && gameState.timeRemaining < 10 ? "text-red-600 animate-pulse" : "text-slate-600"
+                    )}>
+                      <Clock className="h-3.5 w-3.5" />
+                      {gameState.timeRemaining ?? level.timeLimit}
+                    </div>
+                  )}
+
+                  {/* Divider */}
+                  {showLiveTimer && level.timeLimit !== null && <span className="text-gray-300">|</span>}
+
+                  {/* Gifts */}
+                  <div className={cn("flex items-center gap-1 font-mono font-bold text-sm text-slate-600")}>
+                    <Gift className="h-3.5 w-3.5" />
+                    <span>{gameState.deliveredGifts}/{gameState.totalGifts}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Planner Mode: Show encouragement instead of timer */}
+              {isPlanner && (
+                <div className="flex items-center gap-2 px-2 border-l border-gray-200 ml-1">
+                  <span className="text-xs font-medium text-green-700 whitespace-nowrap">
+                    {t('game.santa.planning.takeYourTime')}
+                  </span>
+                </div>
+              )}
+
+              {/* Explorer Mode: Just show simple level name */}
+              {isExplorer && (
+                <span className="px-3 font-bold text-slate-700 text-sm">
+                  {level.name}
+                </span>
+              )}
             </div>
+
+            {/* Hint Chip (Auto-appears for young kids) */}
+            <AnimatePresence>
+               {isExplorer && level.hint && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="bg-sky-100/90 text-sky-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-sky-200"
+                >
+                  💡 {level.hint}
+                </motion.div>
+              )}
+            </AnimatePresence>
+
           </div>
 
-          <div className="w-[70px] hidden sm:block"></div> {/* Spacer for symmetry */}
-        </header>
+          {/* Context Options Trigger (More Menu) */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className={cn(
+               "h-10 w-10 backdrop-blur-md shadow-sm rounded-full transition-colors",
+               isMenuOpen ? "bg-slate-800 text-white" : "bg-white/40 text-slate-700 hover:bg-white/60"
+            )}
+          >
+            <Menu className="h-6 w-6" />
+          </Button>
+        </motion.header>
 
-        {/* Footer Controls - Bottom Thumb Zone */}
-        <footer className="pointer-events-auto flex flex-col items-center gap-3 p-4 pb-6 sm:pb-8 bg-gradient-to-t from-white/95 via-white/80 to-transparent">
 
-          {/* Hint Toast (for young kids) */}
-          {level.ageGroup === '3-5' && level.hint && (
-            <div className="bg-white/90 backdrop-blur px-4 py-2 rounded-full shadow-sm text-sm text-gray-600 animate-bounce-gentle border border-blue-100">
-              💡 {level.hint}
-            </div>
-          )}
+        {/* --- FOOTER: Critical Action Zone --- */}
+        <div className="pointer-events-auto flex flex-col items-center w-full z-20">
 
-          <div className="flex items-center justify-center gap-4 w-full max-w-xl mx-auto">
-             <Button
-              variant="outline"
-              size="icon"
-              onClick={handleResetRoute}
-              disabled={gameState.selectedPath.length < 2 || isAnimating}
-              className="h-16 w-16 rounded-2xl bg-white shadow-[0_4px_0_0_rgba(0,0,0,0.1)] border-2 border-gray-200 hover:bg-gray-50 hover:border-gray-300 active:shadow-none active:translate-y-[4px] transition-all text-gray-500"
-              title="Reset Route"
-            >
-              <RotateCcw className="h-7 w-7" />
-            </Button>
+          {/* Action Helper / Context Menu (Collapsible) */}
+          <AnimatePresence>
+            {isMenuOpen && (
+              <motion.div
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 20, scale: 0.95 }}
+                className="mb-4 flex gap-3 p-2 bg-white/90 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/50"
+              >
+                <Button
+                   variant="ghost"
+                   className="flex-col gap-1 h-auto py-2 px-4 hover:bg-sky-50 rounded-xl"
+                   onClick={() => setShowHowToPlay(true)}
+                >
+                  <div className="bg-sky-100 p-2 rounded-full text-sky-600">
+                    <HelpCircle className="h-5 w-5" />
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase">Help</span>
+                </Button>
 
+                <div className="w-px bg-gray-200 my-2"></div>
+
+                <Button
+                   variant="ghost"
+                   className="flex-col gap-1 h-auto py-2 px-4 hover:bg-red-50 rounded-xl"
+                   onClick={handleResetRoute}
+                   disabled={gameState.selectedPath.length < 2 || isAnimating}
+                >
+                  <div className={cn("p-2 rounded-full", gameState.selectedPath.length < 2 ? "bg-gray-100 text-gray-400" : "bg-red-100 text-red-600")}>
+                    <RotateCcw className="h-5 w-5" />
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-600 uppercase">Reset</span>
+                </Button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Primary CTA Button (Sticky Bottom) */}
+          <motion.div
+            className="w-full max-w-md px-4 pb-6 sm:pb-8"
+            initial={{ y: 100 }}
+            animate={{ y: 0 }}
+          >
             <Button
               onClick={handleStartDelivery}
               disabled={!canStartDelivery || isAnimating}
               className={cn(
-                'flex-1 h-20 text-xl sm:text-2xl font-black rounded-3xl transition-all transform',
-                'bg-gradient-to-b from-red-500 to-red-600 border-2 border-red-700',
-                'shadow-[0_6px_0_0_#991b1b] hover:shadow-[0_8px_0_0_#991b1b] hover:translate-y-[-2px] hover:brightness-110',
-                'active:shadow-none active:translate-y-[6px] active:border-t-4',
-                'disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none disabled:bg-gray-300 disabled:border-gray-400',
-                isAnimating && 'bg-orange-500 border-orange-700 shadow-[0_6px_0_0_#c2410c]'
+                'w-full h-16 sm:h-20 text-xl sm:text-2xl font-black rounded-[2rem] transition-all relative overflow-hidden group',
+                isAnimating
+                  ? 'bg-gradient-to-r from-orange-400 to-orange-500 border-none shadow-none cursor-default'
+                  : canStartDelivery
+                    ? 'bg-gradient-to-b from-green-500 to-green-600 border-b-4 border-green-700 shadow-[0_8px_20px_rgba(22,163,74,0.4)] hover:translate-y-[1px] hover:border-b-[3px] active:translate-y-[3px] active:border-b-0'
+                    : 'bg-slate-200 text-slate-400 border-b-4 border-slate-300'
               )}
             >
-              <span className="flex items-center justify-center gap-3 drop-shadow-md">
+              {/* Inner Glow Effect */}
+              <div className="absolute inset-0 bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity" />
+
+              <span className="flex items-center justify-center gap-3 drop-shadow-sm relative z-10">
                 {isAnimating ? (
-                  <>🚀 Delivering...</>
+                   <>
+                     <span className="animate-spin text-2xl">❄️</span>
+                     {t('game.santa.ui.delivering')}
+                   </>
                 ) : (
-                  <>
-                    <Play className="h-8 w-8 fill-current" />
-                    START DELIVERY
-                  </>
+                   <>
+                     {canStartDelivery ? <Play className="h-8 w-8 fill-current" /> : <MapIcon className="h-6 w-6 opacity-50" />}
+                     {canStartDelivery ? t('game.santa.ui.startDelivery') : t('game.santa.startScreen.planRoute')}
+                   </>
                 )}
               </span>
             </Button>
-          </div>
-        </footer>
+          </motion.div>
+
+        </div>
       </div>
 
       {/* How to Play Modal */}
@@ -459,5 +624,14 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
     </div>
   );
 }
+
+// Helper icon
+const MapIcon = ({ className }: { className?: string }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+    <line x1="9" x2="9" y1="3" y2="18" />
+    <line x1="15" x2="15" y1="6" y2="21" />
+  </svg>
+);
 
 export default SantaGame;

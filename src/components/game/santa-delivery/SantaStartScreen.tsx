@@ -12,6 +12,8 @@ import { ArrowLeft, Gift, Snowflake, Star, Zap, Trophy, HelpCircle } from 'lucid
 import { cn } from '@/lib/utils';
 import { SantaCharacter } from './SantaCharacter';
 import { HowToPlayModal } from './HowToPlayModal';
+import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type { SantaTier, SantaAgeGroup, SantaStartOptions } from './types';
 
 interface SantaStartScreenProps {
@@ -87,8 +89,14 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
   const [selectedTier, setSelectedTier] = useState<TierCard | null>(null);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
+  const { playGameStart } = useSoundEffects();
+  const { t } = useLanguage();
+
   const handleStart = () => {
     if (selectedTier) {
+      // Play start sound
+      try { playGameStart(); } catch (e) { /* ignore */ }
+
       onStart({
         levelId: `${selectedTier.tier}-1`, // Start with first level of tier
         tier: selectedTier.tier,
@@ -125,7 +133,7 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
           className="flex items-center gap-2 text-gray-700 hover:bg-white/50"
         >
           <ArrowLeft className="h-5 w-5" />
-          <span className="hidden sm:inline">Back</span>
+          <span className="hidden sm:inline">{t('common.back')}</span>
         </Button>
 
         <Button
@@ -133,7 +141,7 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
           className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-lg"
         >
           <HelpCircle className="h-5 w-5" />
-          <span className="font-bold">How to Play</span>
+          <span className="font-bold">{t('game.santa.startScreen.howToPlay')}</span>
         </Button>
       </header>
 
@@ -145,17 +153,17 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
             <SantaCharacter size="large" emotion="excited" />
           </div>
           <h1 className="text-4xl sm:text-5xl font-black text-red-600 mb-2 drop-shadow-lg">
-            🎄 Santa's Delivery 🎄
+            {t('game.santa.startScreen.title')}
           </h1>
           <p className="text-lg text-gray-600">
-            Help Santa plan the best routes!
+            {t('game.santa.startScreen.subtitle')}
           </p>
         </div>
 
         {/* Tier selection */}
         <div className="w-full max-w-4xl">
           <h2 className="text-2xl font-black text-center text-blue-900 mb-6 uppercase tracking-wider drop-shadow-sm">
-            Choose Your Challenge
+            {t('game.santa.startScreen.chooseChallenge')}
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -184,16 +192,16 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
 
                 <div className="text-center w-full">
                   <div className="flex items-center justify-center gap-2 mb-1">
-                    <h3 className="text-xl font-black text-gray-800">{card.title}</h3>
+                    <h3 className="text-xl font-black text-gray-800">{t(`game.santaTiers.${card.tier}.title`)}</h3>
                     <span className="text-2xl animate-bounce-gentle" style={{ animationDelay: '0.5s' }}>{card.emoji}</span>
                   </div>
 
                   <div className="inline-block px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500 mb-3 uppercase tracking-wide">
-                    {card.subtitle}
+                    {t(`game.santaTiers.${card.tier}.subtitle`)}
                   </div>
 
                   <p className="text-sm text-gray-500 font-medium leading-relaxed">
-                    {card.description}
+                    {t(`game.santaTiers.${card.tier}.description`)}
                   </p>
                 </div>
 
@@ -219,10 +227,10 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
                   "active:translate-y-1 active:shadow-none transition-all"
                 )}
                >
-                 START GAME 🚀
+                 {t('game.santa.startScreen.startGameButton')} 🚀
                </Button>
              ) : (
-               <div className="text-gray-400 font-bold animate-pulse">Select a difficulty level above</div>
+               <div className="text-gray-400 font-bold animate-pulse">{t('game.santa.startScreen.selectLevelPrompt')}</div>
              )}
           </div>
         </div>
@@ -232,7 +240,7 @@ export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
           <div className="mt-2 p-4 bg-white/80 backdrop-blur rounded-2xl max-w-md text-center mx-auto border-2 border-green-100 animate-in fade-in slide-in-from-bottom-2">
             <p className="text-sm text-green-800 font-medium">
               <span className="text-xl mr-2">👶</span>
-              <span className="font-bold">Parents:</span> No timer, no failure. Just fun exploration!
+              <span className="font-bold">{t('game.santa.startScreen.howToPlay')}</span>: {t('game.santa.hints.planningTip')}
             </p>
           </div>
         )}

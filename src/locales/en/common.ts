@@ -35,4 +35,23 @@ export const common = {
   create: 'Create',
   switchProfile: 'Switch Profile', // Added here for consistency, though English usually fallback
   missionStatement: 'Supporting "Growing Little Minds" - Please provide your parent\'s contact info to start playing PEqUEMENTE!',
+
+  // Phase 4: Parent Insights
+  parent: {
+    insights: {
+      title: 'Thinking Patterns',
+      noData: "Keep playing! We'll discover your child's thinking patterns soon.",
+      tip: 'Play at least 3 games to see patterns emerge',
+      topPatterns: 'Top Thinking Patterns',
+      recentInsights: 'Recent Insights',
+      footer: 'Patterns are based on recent game sessions. Keep playing to see more insights!',
+      avgThinkTime: 'Avg Think Time',
+      helpfulChoices: 'Helpful Choices',
+      reflection: 'Reflection',
+      confidence: 'confidence',
+      improving: 'Improving',
+      stable: 'Stable',
+      developing: 'Developing',
+    },
+  },
 };

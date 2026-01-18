@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { X, Book, Map, Clock, Coins, Brain, Target, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface HowToPlayModalProps {
   isOpen: boolean;
@@ -16,6 +17,7 @@ interface HowToPlayModalProps {
 
 export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
   const [activeTab, setActiveTab] = useState<'basics' | 'paths' | 'strategy'>('basics');
+  const { t } = useLanguage();
 
   if (!isOpen) return null;
 
@@ -34,9 +36,9 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
 
           <div className="flex items-center gap-3 mb-2">
             <Book className="h-8 w-8" />
-            <h2 className="text-2xl font-black">How to Play</h2>
+            <h2 className="text-2xl font-black">{t('game.santa.startScreen.howToPlay')}</h2>
           </div>
-          <p className="text-red-100 text-sm">Help Santa deliver gifts by planning the best routes!</p>
+          <p className="text-red-100 text-sm">{t('game.santa.startScreen.subtitle')}</p>
         </div>
 
         {/* Tabs */}
@@ -50,7 +52,7 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
                 : 'text-gray-600 hover:text-gray-900'
             )}
           >
-            🎮 Basics
+            🎮 {t('game.santa.startScreen.howToPlay')}
           </button>
           <button
             onClick={() => setActiveTab('paths')}
@@ -61,7 +63,7 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
                 : 'text-gray-600 hover:text-gray-900'
             )}
           >
-            🛣️ Paths
+            🛣️ {t('game.santa.ui.startDelivery')}
           </button>
           <button
             onClick={() => setActiveTab('strategy')}
@@ -72,7 +74,7 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
                 : 'text-gray-600 hover:text-gray-900'
             )}
           >
-            🧠 Strategy
+            🧠 {t('game.santa.ui.yourThinking')}
           </button>
         </div>
 
@@ -85,40 +87,38 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
               <div>
                 <h3 className="text-lg font-black text-gray-800 mb-3 flex items-center gap-2">
                   <Map className="h-5 w-5 text-red-500" />
-                  The Mission
+                  {t('game.santa.startScreen.chooseChallenge')}
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Santa needs to deliver gifts to all the houses before morning! Your job is to plan the fastest route.
+                  {t('game.santa.startScreen.subtitle')}
                 </p>
               </div>
 
               <div className="bg-blue-50 rounded-xl p-4 border border-blue-100">
-                <h4 className="font-bold text-blue-900 mb-2">📝 How to Play:</h4>
+                <h4 className="font-bold text-blue-900 mb-2">📝 {t('game.santa.startScreen.howToPlay')}</h4>
                 <ol className="space-y-2 text-sm text-blue-800">
-                  <li><strong>1. See the Map:</strong> Houses show gift bubbles (🎁). Paths connect them.</li>
-                  <li><strong>2. Plan Your Route:</strong> Tap houses in order. Watch your route build!</li>
-                  <li><strong>3. Lock It In:</strong> Tap "START DELIVERY" when ready.</li>
-                  <li><strong>4. Watch Santa:</strong> He'll follow your exact plan—no changes!</li>
-                  <li><strong>5. Learn & Replay:</strong> See your efficiency and try to beat it!</li>
+                  <li><strong>1. {t('game.santa.ui.yourRoute')}</strong> - {t('game.santa.hints.planningTip')}</li>
+                  <li><strong>2. {t('game.santa.ui.startDelivery')}</strong> - {t('game.santa.hints.clearIsFaster')}</li>
+                  <li><strong>3. {t('game.santa.ui.resetRoute')}</strong> - {t('game.santa.hints.budgetTip')}</li>
                 </ol>
               </div>
 
               <div className="bg-yellow-50 rounded-xl p-4 border border-yellow-200">
                 <h4 className="font-bold text-yellow-900 mb-2 flex items-center gap-2">
                   <Target className="h-4 w-4" />
-                  Important Rule
+                  {t('game.santa.ui.howToGet100') || 'Important Rule'}
                 </h4>
                 <p className="text-sm text-yellow-800">
-                  <strong>Once you start delivery, you can't change the route!</strong> This teaches you to think ahead and plan carefully.
+                  <strong>{t('game.santa.ui.startDelivery')}</strong> - {t('game.santa.hints.planningTip')}
                 </p>
               </div>
 
               <div>
-                <h4 className="font-bold text-gray-800 mb-2">🏠 Reading the Map:</h4>
+                <h4 className="font-bold text-gray-800 mb-2">🏠 {t('game.santa.ui.yourJourney')}</h4>
                 <div className="space-y-2 text-sm text-gray-600">
                   <div className="flex items-center gap-2">
                     <span className="text-xl">🎅</span>
-                    <span><strong>START</strong> - Where Santa begins</span>
+                    <span><strong>{t('game.santa.ui.startDelivery')}</strong> - {t('game.santa.startScreen.subtitle')}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xl">🏠</span>
@@ -133,16 +133,12 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
             </div>
           )}
 
-          {/* Paths Tab */}
+          {/* Paths Tab - simplified to use translations where appropriate */}
           {activeTab === 'paths' && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-black text-gray-800 mb-3">
-                  🛣️ Understanding Path Types
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  Not all roads are equal! Different paths have different speeds and costs.
-                </p>
+                <h3 className="text-lg font-black text-gray-800 mb-3">🛣️ {t('game.santa.ui.startDelivery')}</h3>
+                <p className="text-gray-600 mb-4">{t('game.santa.hints.clearIsFaster')}</p>
               </div>
 
               <div className="space-y-4">
@@ -150,65 +146,45 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
                 <div className="bg-white rounded-xl p-4 border-2 border-amber-200 shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-12 h-1 bg-amber-700 rounded"></div>
-                    <h4 className="font-black text-amber-900">Clear Road</h4>
+                    <h4 className="font-black text-amber-900">{t('game.paths.clear') || 'Clear Road'}</h4>
                   </div>
-                  <p className="text-sm text-gray-600">
-                    <strong>Speed:</strong> Fast ⚡<br />
-                    <strong>Cost:</strong> Free 💚<br />
-                    <strong>Tip:</strong> Always prefer these when available!
-                  </p>
+                  <p className="text-sm text-gray-600">{t('game.paths.clearDescription') || 'Fast and free.'}</p>
                 </div>
 
                 {/* Snowy Path */}
                 <div className="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-12 h-1 bg-blue-400 rounded" style={{ height: '4px', borderRadius: '50%' }}></div>
-                    <h4 className="font-black text-blue-900">Snowy Road ❄️</h4>
+                    <h4 className="font-black text-blue-900">{t('game.paths.snowy') || 'Snowy Road ❄️'}</h4>
                   </div>
-                  <p className="text-sm text-gray-600">
-                    <strong>Speed:</strong> Slow 🐌<br />
-                    <strong>Cost:</strong> Free 💚<br />
-                    <strong>Visual:</strong> Curvy blue path<br />
-                    <strong>Tip:</strong> Takes 30-50% longer. Avoid if you have time pressure!
-                  </p>
+                  <p className="text-sm text-gray-600">{t('game.paths.snowyDescription') || 'Slow - avoid if time pressured.'}</p>
                 </div>
 
                 {/* Toll Road */}
                 <div className="bg-white rounded-xl p-4 border-2 border-yellow-300 shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
                     <Coins className="h-6 w-6 text-yellow-600" />
-                    <h4 className="font-black text-yellow-900">Toll Road 💰</h4>
+                    <h4 className="font-black text-yellow-900">{t('game.paths.toll') || 'Toll Road'}</h4>
                   </div>
-                  <p className="text-sm text-gray-600">
-                    <strong>Speed:</strong> Fast ⚡<br />
-                    <strong>Cost:</strong> Coins required 💰<br />
-                    <strong>Visual:</strong> Gold path with coin symbol<br />
-                    <strong>Tip:</strong> Worth it if you're running out of time!
-                  </p>
+                  <p className="text-sm text-gray-600">{t('game.paths.tollDescription') || 'Fast but costs coins.'}</p>
                 </div>
 
                 {/* Blocked */}
                 <div className="bg-white rounded-xl p-4 border-2 border-red-200 shadow-sm">
                   <div className="flex items-center gap-3 mb-2">
                     <span className="text-2xl">🚧</span>
-                    <h4 className="font-black text-red-900">Blocked Road</h4>
+                    <h4 className="font-black text-red-900">{t('game.paths.blocked') || 'Blocked Road'}</h4>
                   </div>
-                  <p className="text-sm text-gray-600">
-                    <strong>Speed:</strong> Can't use ❌<br />
-                    <strong>Visual:</strong> Red zigzag path<br />
-                    <strong>Tip:</strong> Plan around it—find another route!
-                  </p>
+                  <p className="text-sm text-gray-600">{t('game.paths.blockedDescription') || 'Cannot be used.'}</p>
                 </div>
               </div>
 
               <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
                 <h4 className="font-bold text-purple-900 mb-2 flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  Time Labels
+                  {t('game.timeLeft')}
                 </h4>
-                <p className="text-sm text-purple-800">
-                  Each path shows how many seconds it takes (like "4s" or "6s"). Add them up to estimate your total time!
-                </p>
+                <p className="text-sm text-purple-800">{t('game.santa.hints.clearIsFaster')}</p>
               </div>
             </div>
           )}
@@ -219,63 +195,51 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
               <div>
                 <h3 className="text-lg font-black text-gray-800 mb-3 flex items-center gap-2">
                   <Brain className="h-5 w-5 text-purple-500" />
-                  Winning Strategies
+                  {t('game.santa.ui.yourThinking')}
                 </h3>
-                <p className="text-gray-600 mb-4">
-                  These tips will help you plan better routes and improve your efficiency!
-                </p>
+                <p className="text-gray-600 mb-4">{t('game.santa.hints.planningTip')}</p>
               </div>
 
               <div className="space-y-4">
                 <div className="bg-green-50 rounded-xl p-4 border border-green-200">
-                  <h4 className="font-bold text-green-900 mb-2">✅ Plan Before You Start</h4>
-                  <p className="text-sm text-green-800">
-                    Take a few seconds to look at the whole map. Where are all the houses? Which paths are fastest? Planning saves time!
-                  </p>
+                  <h4 className="font-bold text-green-900 mb-2">✅ {t('game.santa.hints.planningTip')}</h4>
+                  <p className="text-sm text-green-800">{t('game.santa.hints.planningTip')}</p>
                 </div>
 
                 <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                  <h4 className="font-bold text-blue-900 mb-2">🎯 Nearby Houses First</h4>
-                  <p className="text-sm text-blue-800">
-                    Usually, visiting the closest house next is smart. Going far away and coming back wastes time.
-                  </p>
+                  <h4 className="font-bold text-blue-900 mb-2">🎯 {t('game.santa.hints.clearIsFaster')}</h4>
+                  <p className="text-sm text-blue-800">{t('game.santa.hints.clearIsFaster')}</p>
                 </div>
 
                 <div className="bg-yellow-50 rounded-xl p-4 border border-yellow-200">
-                  <h4 className="font-bold text-yellow-900 mb-2">💰 Budget Wisely</h4>
-                  <p className="text-sm text-yellow-800">
-                    If you have limited coins, save them for shortcuts that save the most time. Don't waste coins on short paths!
-                  </p>
+                  <h4 className="font-bold text-yellow-900 mb-2">💰 {t('game.santa.hints.budgetTip')}</h4>
+                  <p className="text-sm text-yellow-800">{t('game.santa.hints.budgetTip')}</p>
                 </div>
 
                 <div className="bg-purple-50 rounded-xl p-4 border border-purple-200">
-                  <h4 className="font-bold text-purple-900 mb-2">🔄 Sometimes Go Back</h4>
-                  <p className="text-sm text-purple-800">
-                    If houses are arranged in a circle around the start, it's often faster to return to the center between deliveries!
-                  </p>
+                  <h4 className="font-bold text-purple-900 mb-2">🔄 {t('game.santa.hints.clearIsFaster')}</h4>
+                  <p className="text-sm text-purple-800">{t('game.santa.hints.clearIsFaster')}</p>
                 </div>
 
                 <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                  <h4 className="font-bold text-red-900 mb-2">⏱️ Watch the Clock</h4>
-                  <p className="text-sm text-red-800">
-                    When you see a time limit (like "20 seconds"), add up path times as you plan. Make sure you can finish in time!
-                  </p>
+                  <h4 className="font-bold text-red-900 mb-2">⏱️ {t('game.timeLeft')}</h4>
+                  <p className="text-sm text-red-800">{t('game.santa.hints.planningTip')}</p>
                 </div>
               </div>
 
               <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-200">
                 <h4 className="font-bold text-purple-900 mb-2 flex items-center gap-2">
                   <TrendingUp className="h-4 w-4" />
-                  Understanding Efficiency
+                  {t('game.santa.ui.yourJourney')}
                 </h4>
                 <p className="text-sm text-purple-800 mb-3">
-                  After each level, you'll see your <strong>efficiency percentage</strong>. This compares your route to the best possible route.
+                  {t('game.santa.ui.yourThinking')} <strong>{t('game.santa.ui.yourJourney')}</strong> {t('game.santa.hints.planningTip')}
                 </p>
                 <ul className="text-xs text-purple-700 space-y-1 ml-4 list-disc">
-                  <li><strong>95-100%:</strong> Excellent! Nearly perfect planning!</li>
-                  <li><strong>80-94%:</strong> Great job! Room for small improvements.</li>
-                  <li><strong>60-79%:</strong> Good effort! Try a different route next time.</li>
-                  <li><strong>Below 60%:</strong> Keep practicing! You'll get better!</li>
+                  <li><strong>95-100%:</strong> {t('game.santa.hints.perf') || 'Excellent! Nearly perfect planning!'}</li>
+                  <li><strong>80-94%:</strong> {t('game.santa.hints.great') || 'Great job! Room for small improvements.'}</li>
+                  <li><strong>60-79%:</strong> {t('game.santa.hints.good') || 'Good effort! Try a different route next time.'}</li>
+                  <li><strong>Below 60%:</strong> {t('game.santa.hints.keepTrying') || 'Keep practicing! You\'ll get better!'}</li>
                 </ul>
               </div>
             </div>
@@ -289,7 +253,7 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
             onClick={onClose}
             className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold py-3 rounded-xl"
           >
-            Got it! Let's Play 🎅
+            {t('game.santa.startScreen.howToPlay')} 🎅
           </Button>
         </div>
 

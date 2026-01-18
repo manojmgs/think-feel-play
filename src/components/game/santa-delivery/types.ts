@@ -39,8 +39,9 @@ export interface MapEdge {
 }
 
 // === Vehicle Types ===
+// Per santa rule Level 4: 🐢 Slow Sleigh (cheap), 🚗 Fast Car (expensive), 🚀 Rocket (very fast, very costly)
 
-export type VehicleType = 'walk' | 'sleigh' | 'turbo' | 'magic';
+export type VehicleType = 'walk' | 'slowSleigh' | 'fastCar' | 'rocket';
 
 export interface Vehicle {
   type: VehicleType;
@@ -60,29 +61,29 @@ export const VEHICLES: Record<VehicleType, Vehicle> = {
     costPerMove: 0,
     description: 'Slow but free',
   },
-  sleigh: {
-    type: 'sleigh',
-    name: 'Sleigh',
-    emoji: '🛷',
-    speedMultiplier: 2.0,
+  slowSleigh: {
+    type: 'slowSleigh',
+    name: 'Slow Sleigh',
+    emoji: '🐢',
+    speedMultiplier: 1.5,
     costPerMove: 1,
-    description: 'Balanced speed and cost',
+    description: 'Cheap and steady',
   },
-  turbo: {
-    type: 'turbo',
-    name: 'Turbo Sleigh',
-    emoji: '🚀',
-    speedMultiplier: 3.0,
+  fastCar: {
+    type: 'fastCar',
+    name: 'Fast Car',
+    emoji: '🚗',
+    speedMultiplier: 2.5,
     costPerMove: 3,
-    description: 'Very fast but expensive',
+    description: 'Fast but expensive',
   },
-  magic: {
-    type: 'magic',
-    name: 'Magic Sleigh',
-    emoji: '✨',
+  rocket: {
+    type: 'rocket',
+    name: 'Rocket',
+    emoji: '🚀',
     speedMultiplier: 4.0,
-    costPerMove: 5,
-    description: 'Fastest but most expensive',
+    costPerMove: 6,
+    description: 'Very fast, very costly!',
   },
 };
 

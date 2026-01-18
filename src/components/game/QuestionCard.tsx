@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Question } from '@/data/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -9,6 +9,23 @@ import Confetti from './Confetti';
 import { speakText } from '@/lib/tts'; // Use robust TTS
 import FeedbackOverlay from './FeedbackOverlay';
 
+/**
+ * QuestionCard Component - UPDATED per MASTER_DESIGN_FRAMEWORK
+ *
+ * Timer visibility is now age-appropriate:
+ * - Ages 3-5, 5-7: NO visible timer (per framework: "❌ DON'T: Add time pressure")
+ * - Ages 8-10: Progress bar only (no numbers)
+ * - Ages 11+: Full numeric timer
+ *
+ * Framework Quote: "Ages 5-7: ❌ DON'T Add time pressure or racing mechanics"
+ */
+
+// Age group type for timer visibility
+type AgeGroup = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+
+// Timer display mode based on age
+type TimerDisplayMode = 'hidden' | 'progress-bar' | 'numeric';
+
 interface QuestionCardProps {
   question: Question;
   currentPlayer: 1 | 2;
@@ -17,7 +34,9 @@ interface QuestionCardProps {
   onAnswer: (correct: boolean, timeLeft: number, selectedIndex: number | null) => void;
   questionNumber: number;
   totalQuestions: number;
-  onQuit?: () => void; // Added onQuit prop
+  onQuit?: () => void;
+  // NEW: Age group for age-appropriate timer display
+  ageGroup?: AgeGroup;
 }
 
 const QuestionCard = ({
@@ -29,8 +48,27 @@ const QuestionCard = ({
   questionNumber,
   totalQuestions,
   onQuit,
+  ageGroup = '8-10', // Default to middle age group
 }: QuestionCardProps) => {
   const { language, t } = useLanguage();
+
+  // Determine timer display mode based on age group (per MASTER_DESIGN_FRAMEWORK)
+  const timerDisplayMode: TimerDisplayMode = useMemo(() => {
+    switch (ageGroup) {
+      case '3-5':
+      case '5-7':
+        // Framework: "Ages 5-7: ❌ DON'T Add time pressure or racing mechanics"
+        return 'hidden';
+      case '8-10':
+        // Progress bar visible but no numbers - less pressure
+        return 'progress-bar';
+      case '11-13':
+      case '14-17':
+      default:
+        // Full timer for older kids who can handle it
+        return 'numeric';
+    }
+  }, [ageGroup]);
 
   const [timeLeft, setTimeLeft] = useState(timeLimit);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -218,18 +256,32 @@ const QuestionCard = ({
       {showConfetti && <Confetti duration={3000} />}
 
       <div className="game-card max-w-3xl w-full slide-up card-glow mt-8">
-        {/* Timer Bar */}
-        <div className="mb-6 pt-6 px-6">
-          <div className="h-5 bg-muted rounded-full overflow-hidden shadow-inner border border-black/5">
-            <div
-              className={`h-full transition-all duration-1000 ease-linear rounded-full ${timerBarColor}`}
-              style={{ width: `${timerPercent}%` }}
-            />
+        {/* Timer Bar - AGE-APPROPRIATE DISPLAY per MASTER_DESIGN_FRAMEWORK */}
+        {timerDisplayMode !== 'hidden' && (
+          <div className="mb-6 pt-6 px-6">
+            <div className="h-5 bg-muted rounded-full overflow-hidden shadow-inner border border-black/5">
+              <div
+                className={`h-full transition-all duration-1000 ease-linear rounded-full ${timerBarColor}`}
+                style={{ width: `${timerPercent}%` }}
+              />
+            </div>
+            {/* Only show numeric time for older kids (11+) */}
+            {timerDisplayMode === 'numeric' && (
+              <p className={`text-center mt-2 text-kid-sm font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-muted-foreground'}`}>
+                ⏱️ {t('timeLeft')}: {timeLeft}
+              </p>
+            )}
           </div>
-          <p className={`text-center mt-2 text-kid-sm font-bold ${isLowTime ? 'text-red-500 animate-pulse' : 'text-muted-foreground'}`}>
-            ⏱️ {t('timeLeft')}: {timeLeft}
-          </p>
-        </div>
+        )}
+
+        {/* For young children (hidden timer), show encouraging message instead */}
+        {timerDisplayMode === 'hidden' && (
+          <div className="mb-4 pt-6 px-6 text-center">
+            <p className="text-kid-sm text-muted-foreground font-medium">
+              🌟 {t('game.takeYourTime') || 'Take your time to think!'}
+            </p>
+          </div>
+        )}
 
         {/* Story & Question with Audio Button */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-6 mx-6 border-2 border-border">
