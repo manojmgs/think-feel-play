@@ -343,7 +343,7 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                     return null;
                   })}
                 </div>
-              </>
+              </div>
             )}
             </>
             )}

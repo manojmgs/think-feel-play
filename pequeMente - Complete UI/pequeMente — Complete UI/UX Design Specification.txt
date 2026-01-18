@@ -1,0 +1,235 @@
+# pequeMente — Complete UI/UX Design Specification
+
+**Little Mind, Big Potential — Premium Game Architecture**
+
+**Version:** 1.3
+**Date:** January 18, 2026
+**Benchmark:** Mathy-style gold standard (game-first, analytics-second)
+
+---
+
+## What’s New in v1.3 (Delta)
+
+* **Age-Scaled Skill Trees** redesigned per cohort (3–5, 6–9, 10–13, 14–17)
+* **Dinner Table Prompts™**: exact UX copy + delivery surfaces
+* **Dual Theme System** finalized (Island ↔ Cyber Core)
+* **Motion & Sound System** standardized (opt-in sound, haptics-first)
+* **Wireframes** expanded for Skill Tree, Feedback Overlay, Parent Prompts
+
+---
+
+# 1) Global Design System (Locked)
+
+## Color Tokens (Strict Enforcement)
+
+* `--background` Warm Cream
+* `--primary` Warm Coral/Orange
+* `--secondary` Soft Teal
+* `--accent` Golden Yellow
+* `--text-primary` Soft Brown
+* `--success / --error` softened semantics
+
+**Rule:** No raw hex, no default Tailwind colors for core UI.
+
+## Motion Tokens
+
+* **Micro**: 120–180ms (tap, hover)
+* **Standard**: 240–320ms (card, modal)
+* **Celebration**: 600–900ms (success)
+* **Easing**: `cubic-bezier(0.22, 1, 0.36, 1)`
+
+## Sound & Haptics
+
+* **Default:** Sound OFF, Haptics ON
+* **Success:** light double-tap vibration
+* **Error/Reflection:** single soft pulse
+* **Music:** ambient loop, -18 LUFS
+
+---
+
+# 2) Dual Theme System
+
+## Theme A: **Thinking Island** (Ages 3–9)
+
+* Rounded cards, soft gradients
+* Mascot-led guidance
+* Large touch targets, minimal text
+
+## Theme B: **Cyber Core** (Ages 10–17)
+
+* Glassmorphism panels
+* Neon accents, grid lines
+* Dense info, fast transitions
+
+**Auto-switch by age** (manual override for parents).
+
+---
+
+# 3) Skill Tree — Visual Redesign by Age
+
+## 3–5: **Path of Lights**
+
+**Metaphor:** stepping stones
+
+```
+(Home) ● — ✨ — ✨ — ⭐ (Goal)
+```
+
+* Linear, no branching
+* One tap = one action
+* Lock icon replaced with dim glow
+
+## 6–9: **Island Bridges**
+
+**Metaphor:** bridges between zones
+
+```
+🏠 → 🌉 → 🏝️ → 🌉 → 🏰
+```
+
+* Soft branching (2 choices max)
+* Stars show mastery, not scores
+
+## 10–13: **Node Constellations**
+
+**Metaphor:** constellations
+
+```
+   ●──●
+  ╱    ╲
+ ●      ●
+  ╲    ╱
+   ●──●
+```
+
+* Prerequisites visible
+* Hover/long-press for skill preview
+
+## 14–17: **Cyber Skill Graph**
+
+**Metaphor:** tech graph
+
+```
+[Algo]──▶[Optimization]
+   │          │
+   ▼          ▼
+[Logic]──▶[Strategy]
+```
+
+* Unlock rules explicit
+* Efficiency badges, no confetti
+
+---
+
+# 4) Feedback Overlay (Kid-Safe)
+
+## Structure
+
+```
+┌──────────────────────────┐
+│ 🎉 Nice thinking!        │
+│                          │
+│ You tried 2 strategies   │
+│ and picked the faster!   │
+│                          │
+│ ⭐ Skill Gained: Planning │
+│                          │
+│ [Continue]               │
+└──────────────────────────┘
+```
+
+**Rules**
+
+* No red flashes
+* No negative words
+* Reflection before retry (ages 8+)
+
+---
+
+# 5) Dinner Table Prompts™ (Exact UX Copy)
+
+## Delivery Surfaces
+
+* **Parent Dashboard Card**
+* **Weekly Email (Optional)**
+* **PDF Export**
+
+## Copy (Age-Tagged)
+
+### Ages 3–5
+
+> “Today your child practiced **waiting and choosing**. Ask: *Which choice felt easier?*”
+
+### Ages 6–9
+
+> “They tried more than one solution today. Ask: *What made you change your plan?*”
+
+### Ages 10–13
+
+> “They compared options before deciding. Ask: *How did you rule out the slower idea?*”
+
+### Ages 14–17
+
+> “They optimized their approach. Ask: *What trade-off did you accept and why?*”
+
+**Tone Rules:** observational, curiosity-driven, never evaluative.
+
+---
+
+# 6) Home Screen (Mobile First)
+
+```
+┌──────────────────────────┐
+│ [Avatar]  ⚡125   ⚙️      │
+├──────────────────────────┤
+│  🌱 Weekly Focus         │
+│  Planning & Patience     │
+├──────────────────────────┤
+│  [Skill Tree Preview]   │
+│                          │
+│  🎮 Play Next            │
+├──────────────────────────┤
+│ 🏠 🎯 📊 👥 ⚙️           │
+└──────────────────────────┘
+```
+
+---
+
+# 7) Parent Dashboard — Prompts Focus
+
+```
+┌──────────────────────────────────┐
+│ 💬 Dinner Table Prompts           │
+│                                  │
+│ "I saw careful planning today." │
+│ Ask: What helped you decide?     │
+│                                  │
+│ [More Prompts] [Export PDF]      │
+└──────────────────────────────────┘
+```
+
+---
+
+# 8) Teacher / Desktop Scaling
+
+* Same components, denser grid
+* Hover replaces long-press
+* CSV & PDF exports
+
+---
+
+# 9) Technical Notes
+
+* **SVG-first** icons & Lottie
+* **Offline-first** assets
+* **Capacitor** haptics + deep links
+
+---
+
+## Design Promise (v1.3)
+
+* Child feels like a **real game**
+* Parent sees **real thinking**
+* Teacher gets **real signals**
+
+**End of v1.3 Specification**

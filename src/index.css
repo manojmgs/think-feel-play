@@ -56,6 +56,30 @@
     /* --gradient-hero: radial-gradient(circle at top left, hsl(200, 30%, 96%), hsl(40, 30%, 98%)); */
     --gradient-hero: linear-gradient(to bottom right, #fdfbf7, #fff0f5);
 
+    /* Theme-Specific Gradients (Design System v2.0) */
+    --gradient-island-bg: linear-gradient(180deg,
+      hsl(200, 80%, 85%) 0%,
+      hsl(170, 60%, 80%) 50%,
+      hsl(40, 80%, 90%) 100%
+    );
+    --gradient-cyber-bg: linear-gradient(180deg,
+      hsl(240, 30%, 12%) 0%,
+      hsl(260, 40%, 18%) 50%,
+      hsl(220, 50%, 15%) 100%
+    );
+    --gradient-island-card: linear-gradient(135deg,
+      hsl(0, 0%, 100%) 0%,
+      hsl(40, 60%, 98%) 100%
+    );
+    --gradient-cyber-card: linear-gradient(135deg,
+      hsla(260, 40%, 25%, 0.8) 0%,
+      hsla(240, 35%, 20%, 0.9) 100%
+    );
+
+    /* Motion Easing (Design System v2.0) */
+    --ease-bounce: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
     --radius: 1.25rem;
 
     /* Mobile Safety */
@@ -389,3 +413,209 @@ html, body {
     display: none !important;
   }
 }
+
+/* =====================================================
+   DUAL THEME ARCHITECTURE (Design System v2.0)
+   Theme A: Thinking Island (Ages 3-9)
+   Theme B: Cyber Core (Ages 10-17)
+   ===================================================== */
+
+/* Theme A: Thinking Island - Soft, rounded, mascot-led */
+.theme-island {
+  --theme-bg: var(--gradient-island-bg);
+  --theme-card-bg: var(--gradient-island-card);
+  --theme-card-radius: 1.5rem;
+  --theme-shadow: 0 8px 32px -8px hsl(var(--primary) / 0.2);
+  --theme-text-size: 1.5rem;
+  --theme-touch-target: 64px;
+  --theme-ui-density: 0.6;
+}
+
+.theme-island body,
+.theme-island .theme-bg {
+  background: var(--gradient-island-bg);
+}
+
+.theme-island .game-card {
+  background: var(--gradient-island-card);
+  border-radius: var(--theme-card-radius);
+  box-shadow: var(--theme-shadow);
+}
+
+.theme-island button,
+.theme-island [role="button"] {
+  min-height: var(--theme-touch-target);
+  font-size: var(--theme-text-size);
+}
+
+/* Theme B: Cyber Core - Glassmorphism, neon, dense */
+.theme-cyber {
+  --theme-bg: var(--gradient-cyber-bg);
+  --theme-card-bg: var(--gradient-cyber-card);
+  --theme-card-radius: 0.75rem;
+  --theme-shadow: 0 4px 20px hsl(260, 80%, 50%, 0.3);
+  --theme-text-size: 1rem;
+  --theme-touch-target: 44px;
+  --theme-ui-density: 1.0;
+
+  /* Override core color variables for dark purple theme */
+  --background: 250 35% 14%;
+  --foreground: 42 85% 75%;
+  --muted: 255 30% 20%;
+  --muted-foreground: 42 60% 60%;
+
+  /* Keep cards light for readability */
+  --card: 40 40% 97%;
+  --card-foreground: 35 50% 25%;
+
+  /* Neon accent overrides for Cyber theme - buttons and highlights */
+  --primary: 180 100% 45%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 280 100% 65%;
+  --accent-foreground: 0 0% 100%;
+
+  /* Border and input for dark theme */
+  --border: 260 30% 30%;
+  --input: 260 30% 25%;
+  --ring: 180 100% 45%;
+
+  /* Royal golden text colors for premium feel */
+  --cyber-gold: 42 85% 55%;
+  --cyber-gold-light: 45 90% 70%;
+  --cyber-gold-dark: 38 80% 40%;
+
+  /* Override the hero gradient for cyber theme */
+  --gradient-hero: linear-gradient(180deg, hsl(240, 30%, 12%) 0%, hsl(260, 40%, 18%) 50%, hsl(220, 50%, 15%) 100%);
+}
+
+/* Ensure the body gets the dark background in Cyber theme */
+html.theme-cyber body,
+body.theme-cyber,
+.theme-cyber body {
+  background: linear-gradient(180deg, hsl(240, 30%, 12%) 0%, hsl(260, 40%, 18%) 50%, hsl(220, 50%, 15%) 100%) !important;
+}
+
+/* Override Tailwind's bg-background class */
+.theme-cyber .bg-background {
+  background-color: hsl(250, 35%, 14%) !important;
+}
+
+/* Override gradient backgrounds that use from-background */
+.theme-cyber .from-background {
+  --tw-gradient-from: hsl(250, 35%, 14%) !important;
+}
+
+.theme-cyber .via-muted {
+  --tw-gradient-via: hsl(255, 30%, 20%) !important;
+}
+
+.theme-cyber .to-background {
+  --tw-gradient-to: hsl(250, 35%, 14%) !important;
+}
+
+/* Royal golden text on dark background areas */
+.theme-cyber .text-foreground,
+.theme-cyber h1,
+.theme-cyber h2,
+.theme-cyber h3,
+.theme-cyber .font-bold {
+  color: hsl(42, 85%, 65%) !important;
+}
+
+.theme-cyber .text-muted-foreground {
+  color: hsl(42, 60%, 55%) !important;
+}
+
+/* Links and interactive text */
+.theme-cyber a:not(.bg-primary):not(.bg-card *),
+.theme-cyber .text-primary {
+  color: hsl(45, 90%, 70%) !important;
+}
+
+/* Ensure cards remain light and readable with explicit colors */
+.theme-cyber .bg-card,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] {
+  background-color: hsl(40, 40%, 97%) !important;
+  color: hsl(35, 50%, 25%) !important;
+}
+
+/* Card headings get a rich brown-gold tone */
+.theme-cyber .bg-card h1,
+.theme-cyber .bg-card h2,
+.theme-cyber .bg-card h3,
+.theme-cyber .bg-card .font-bold,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h1,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h2,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h3,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] .font-bold {
+  color: hsl(35, 60%, 30%) !important;
+}
+
+/* Ensure text inside cards is always dark/readable */
+.theme-cyber .bg-card *,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] * {
+  color: inherit;
+}
+
+.theme-cyber .bg-card .text-muted-foreground,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] .text-muted-foreground {
+  color: hsl(35, 30%, 45%) !important;
+}
+
+/* Game cards should also be light with warm tones */
+.theme-cyber .game-card {
+  background: hsl(40, 40%, 97%) !important;
+  color: hsl(35, 50%, 25%) !important;
+  border-radius: var(--theme-card-radius);
+  box-shadow: var(--theme-shadow);
+}
+
+/* Code/badge elements get golden accent */
+.theme-cyber code,
+.theme-cyber .bg-muted {
+  background: hsl(45, 30%, 90%) !important;
+  color: hsl(38, 70%, 35%) !important;
+}
+
+/* Optional: Dark card variant for Cyber theme (use .cyber-dark-card class explicitly) */
+.theme-cyber .cyber-dark-card {
+  background: hsl(260, 30%, 18%) !important;
+  color: hsl(42, 85%, 70%) !important;
+  border: 1px solid hsl(42, 60%, 50%, 0.3);
+  backdrop-filter: blur(10px);
+}
+
+.theme-cyber .cyber-dark-card .text-muted-foreground {
+  color: hsl(42, 50%, 55%) !important;
+}
+
+.theme-cyber button,
+.theme-cyber [role="button"] {
+  min-height: var(--theme-touch-target);
+  font-size: var(--theme-text-size);
+}
+
+/* Glassmorphism card variant for Cyber theme */
+.theme-cyber .glass-card {
+  background: hsla(260, 40%, 20%, 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsla(260, 60%, 50%, 0.2);
+  box-shadow:
+    0 4px 30px hsla(260, 80%, 50%, 0.2),
+    inset 0 1px 0 hsla(0, 0%, 100%, 0.1);
+}
+
+/* Neon glow effect for Cyber theme */
+.theme-cyber .neon-glow {
+  box-shadow:
+    0 0 10px hsl(var(--primary) / 0.5),
+    0 0 20px hsl(var(--primary) / 0.3),
+    0 0 40px hsl(var(--primary) / 0.1);
+}
+
+.theme-cyber .neon-text {
+  text-shadow:
+    0 0 10px hsl(var(--primary) / 0.8),
+    0 0 20px hsl(var(--primary) / 0.5);
+}
+
