@@ -513,53 +513,138 @@ body.theme-cyber,
   --tw-gradient-to: hsl(250, 35%, 14%) !important;
 }
 
-/* Royal golden text on dark background areas */
-.theme-cyber .text-foreground,
+/* Royal golden text for HEADLINES ONLY on dark background areas */
 .theme-cyber h1,
 .theme-cyber h2,
 .theme-cyber h3,
-.theme-cyber .font-bold {
+.theme-cyber h4,
+.theme-cyber h5,
+.theme-cyber h6,
+.theme-cyber .headline,
+.theme-cyber .title,
+.theme-cyber .section-title,
+.theme-cyber [class*="CardTitle"],
+.theme-cyber .font-extrabold {
   color: hsl(42, 85%, 65%) !important;
 }
 
-.theme-cyber .text-muted-foreground {
-  color: hsl(42, 60%, 55%) !important;
+/* White text for body content, descriptions, labels - NOT golden */
+.theme-cyber .text-foreground,
+.theme-cyber p,
+.theme-cyber span:not(.headline):not(.title),
+.theme-cyber label,
+.theme-cyber td,
+.theme-cyber th,
+.theme-cyber li,
+.theme-cyber .description,
+.theme-cyber .body-text,
+.theme-cyber .content-text {
+  color: #ffffff !important;
 }
 
-/* Links and interactive text */
+/* Muted text stays slightly dimmed white */
+.theme-cyber .text-muted-foreground {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Links and interactive text - golden accent */
 .theme-cyber a:not(.bg-primary):not(.bg-card *),
 .theme-cyber .text-primary {
   color: hsl(45, 90%, 70%) !important;
+}
+
+/* Font-bold in body content should be white, not golden */
+.theme-cyber .font-bold:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
+  color: #ffffff !important;
+}
+
+/* Font-medium for regular emphasis - white */
+.theme-cyber .font-medium:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
+  color: #ffffff !important;
 }
 
 /* Ensure cards remain light and readable with explicit colors */
 .theme-cyber .bg-card,
 .theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] {
   background-color: hsl(40, 40%, 97%) !important;
-  color: hsl(35, 50%, 25%) !important;
+  color: hsl(30, 30%, 35%) !important;
 }
 
-/* Card headings get a rich brown-gold tone */
+/* Card headings - BRIGHTER GOLDEN for titles like "Thinking Island Home" */
 .theme-cyber .bg-card h1,
 .theme-cyber .bg-card h2,
 .theme-cyber .bg-card h3,
-.theme-cyber .bg-card .font-bold,
+.theme-cyber .bg-card h4,
 .theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h1,
 .theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h2,
 .theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h3,
-.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] .font-bold {
-  color: hsl(35, 60%, 30%) !important;
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] h4 {
+  color: hsl(38, 80%, 45%) !important;
+}
+
+/* Card body text - darker for readability */
+.theme-cyber .bg-card p,
+.theme-cyber .bg-card span,
+.theme-cyber .bg-card label,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] p,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] span,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] label {
+  color: hsl(30, 25%, 30%) !important;
 }
 
 /* Ensure text inside cards is always dark/readable */
-.theme-cyber .bg-card *,
-.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] * {
-  color: inherit;
+.theme-cyber .bg-card .font-bold:not(h1):not(h2):not(h3):not(h4),
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] .font-bold:not(h1):not(h2):not(h3):not(h4) {
+  color: hsl(30, 30%, 25%) !important;
 }
 
 .theme-cyber .bg-card .text-muted-foreground,
 .theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] .text-muted-foreground {
-  color: hsl(35, 30%, 45%) !important;
+  color: hsl(30, 20%, 45%) !important;
+}
+
+/* Buttons inside cards - ensure text is visible */
+.theme-cyber .bg-card button,
+.theme-cyber .bg-card [role="button"],
+.theme-cyber .bg-card a[class*="button"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] [role="button"] {
+  color: #ffffff !important;
+}
+
+/* Outline/ghost buttons inside cards need dark text */
+.theme-cyber .bg-card button[class*="outline"],
+.theme-cyber .bg-card button[class*="ghost"],
+.theme-cyber .bg-card button[class*="secondary"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="outline"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="ghost"] {
+  color: hsl(30, 40%, 30%) !important;
+  border-color: hsl(30, 30%, 70%) !important;
+}
+
+/* Buttons with light backgrounds (green-50, purple-50, etc.) need dark text */
+.theme-cyber .bg-card button[class*="bg-green"],
+.theme-cyber .bg-card button[class*="bg-purple"],
+.theme-cyber .bg-card button[class*="bg-blue"],
+.theme-cyber .bg-card button[class*="bg-amber"],
+.theme-cyber .bg-card button[class*="bg-yellow"],
+.theme-cyber .bg-card button[class*="bg-pink"],
+.theme-cyber .bg-card button[class*="bg-rose"],
+.theme-cyber .bg-card button[class*="bg-cyan"],
+.theme-cyber .bg-card button[class*="bg-teal"],
+.theme-cyber .bg-card button[class*="bg-orange"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="bg-green"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="bg-purple"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="bg-blue"],
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button[class*="bg-amber"] {
+  color: hsl(30, 50%, 25%) !important;
+}
+
+/* Ensure button span text inherits properly */
+.theme-cyber .bg-card button span,
+.theme-cyber .bg-card [role="button"] span,
+.theme-cyber [class*="rounded-lg"][class*="border"][class*="shadow"] button span {
+  color: inherit !important;
 }
 
 /* Game cards should also be light with warm tones */
@@ -580,13 +665,30 @@ body.theme-cyber,
 /* Optional: Dark card variant for Cyber theme (use .cyber-dark-card class explicitly) */
 .theme-cyber .cyber-dark-card {
   background: hsl(260, 30%, 18%) !important;
-  color: hsl(42, 85%, 70%) !important;
+  color: #ffffff !important;
   border: 1px solid hsl(42, 60%, 50%, 0.3);
   backdrop-filter: blur(10px);
 }
 
+/* Dark card headlines - golden */
+.theme-cyber .cyber-dark-card h1,
+.theme-cyber .cyber-dark-card h2,
+.theme-cyber .cyber-dark-card h3,
+.theme-cyber .cyber-dark-card h4,
+.theme-cyber .cyber-dark-card .headline,
+.theme-cyber .cyber-dark-card .title {
+  color: hsl(42, 85%, 65%) !important;
+}
+
+/* Dark card body text - white */
+.theme-cyber .cyber-dark-card p,
+.theme-cyber .cyber-dark-card span,
+.theme-cyber .cyber-dark-card label {
+  color: #ffffff !important;
+}
+
 .theme-cyber .cyber-dark-card .text-muted-foreground {
-  color: hsl(42, 50%, 55%) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
 }
 
 .theme-cyber button,
@@ -618,4 +720,532 @@ body.theme-cyber,
     0 0 10px hsl(var(--primary) / 0.8),
     0 0 20px hsl(var(--primary) / 0.5);
 }
+
+/* === TABS STYLING FOR CYBER THEME === */
+/* TabsList container - dark background */
+.theme-cyber [role="tablist"] {
+  background: rgba(30, 30, 50, 0.6) !important;
+  border: 1px solid rgba(212, 168, 83, 0.2) !important;
+}
+
+/* Inactive tabs - white text for visibility */
+.theme-cyber [role="tab"] {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.theme-cyber [role="tab"]:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Active tab - white background with dark text */
+.theme-cyber [role="tab"][data-state="active"] {
+  background: #ffffff !important;
+  color: hsl(30, 40%, 25%) !important;
+}
+
+/* Tab icons should inherit text color */
+.theme-cyber [role="tab"] svg {
+  color: inherit !important;
+}
+
+/* === DROPDOWN/SELECT STYLING FOR CYBER THEME === */
+/* Select trigger button */
+.theme-cyber [role="combobox"],
+.theme-cyber select,
+.theme-cyber [data-radix-popper-content-wrapper] [role="listbox"],
+.theme-cyber [cmdk-list] {
+  background: hsl(260, 30%, 20%) !important;
+  color: #ffffff !important;
+  border-color: rgba(212, 168, 83, 0.3) !important;
+}
+
+/* Dropdown menu/popover content */
+.theme-cyber [role="listbox"],
+.theme-cyber [data-radix-menu-content],
+.theme-cyber [data-radix-select-content],
+.theme-cyber [data-radix-popper-content-wrapper] > div {
+  background: hsl(260, 30%, 18%) !important;
+  border: 1px solid rgba(212, 168, 83, 0.3) !important;
+}
+
+/* Dropdown options */
+.theme-cyber [role="option"],
+.theme-cyber [role="menuitem"],
+.theme-cyber [cmdk-item] {
+  color: #ffffff !important;
+}
+
+.theme-cyber [role="option"]:hover,
+.theme-cyber [role="option"][data-highlighted],
+.theme-cyber [role="menuitem"]:hover,
+.theme-cyber [cmdk-item][data-selected] {
+  background: rgba(212, 168, 83, 0.2) !important;
+  color: #ffffff !important;
+}
+
+/* Selected option checkmark */
+.theme-cyber [role="option"][data-state="checked"],
+.theme-cyber [role="option"][aria-selected="true"] {
+  background: rgba(212, 168, 83, 0.3) !important;
+  color: hsl(42, 85%, 70%) !important;
+}
+
+/* Option text spans */
+.theme-cyber [role="option"] span,
+.theme-cyber [role="menuitem"] span {
+  color: inherit !important;
+}
+
+/* === HEADER STYLING FOR CYBER THEME === */
+.theme-cyber header {
+  background: rgba(30, 30, 50, 0.95) !important;
+  border-color: rgba(212, 168, 83, 0.2) !important;
+  backdrop-filter: blur(12px);
+}
+
+.theme-cyber header h1,
+.theme-cyber header .font-bold {
+  color: hsl(42, 85%, 65%) !important;
+}
+
+.theme-cyber header p,
+.theme-cyber header span {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.theme-cyber header button {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.theme-cyber header button:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Badge inside header */
+.theme-cyber header [class*="Badge"],
+.theme-cyber header .badge {
+  background: rgba(212, 168, 83, 0.15) !important;
+  color: hsl(42, 85%, 70%) !important;
+  border-color: rgba(212, 168, 83, 0.3) !important;
+}
+
+/* === ENHANCED TABS FOR CYBER THEME === */
+.theme-cyber [role="tablist"] {
+  background: rgba(30, 30, 50, 0.8) !important;
+  border: 1px solid rgba(212, 168, 83, 0.2) !important;
+  padding: 4px !important;
+  border-radius: 12px !important;
+}
+
+/* Tab triggers - inactive state */
+.theme-cyber [role="tab"] {
+  color: rgba(255, 255, 255, 0.7) !important;
+  border-radius: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.theme-cyber [role="tab"] svg {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.theme-cyber [role="tab"] span {
+  color: inherit !important;
+}
+
+/* Tab triggers - hover state */
+.theme-cyber [role="tab"]:hover:not([data-state="active"]) {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.theme-cyber [role="tab"]:hover:not([data-state="active"]) svg {
+  color: #ffffff !important;
+}
+
+/* Tab triggers - active state */
+.theme-cyber [role="tab"][data-state="active"] {
+  background: hsl(40, 40%, 97%) !important;
+  color: hsl(30, 40%, 25%) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+}
+
+.theme-cyber [role="tab"][data-state="active"] svg {
+  color: hsl(38, 80%, 45%) !important;
+}
+
+.theme-cyber [role="tab"][data-state="active"] span {
+  color: hsl(30, 40%, 25%) !important;
+}
+
+/* === FTUE SCREENS STYLING FOR CYBER THEME === */
+/* Main FTUE container - ensure proper background */
+.theme-cyber .min-h-screen {
+  background: linear-gradient(180deg, hsl(240, 30%, 12%) 0%, hsl(260, 40%, 18%) 50%, hsl(220, 50%, 15%) 100%);
+}
+
+/* Language selection buttons - make them visible */
+.theme-cyber [class*="rounded-2xl"][class*="border"] {
+  background: rgba(40, 35, 60, 0.9) !important;
+  border-color: rgba(212, 168, 83, 0.4) !important;
+}
+
+.theme-cyber [class*="rounded-2xl"][class*="border"]:hover {
+  border-color: rgba(212, 168, 83, 0.7) !important;
+  background: rgba(50, 45, 70, 0.95) !important;
+}
+
+/* Selected language button */
+.theme-cyber [class*="rounded-2xl"][class*="border-primary"] {
+  border-color: hsl(42, 85%, 55%) !important;
+  background: rgba(212, 168, 83, 0.15) !important;
+}
+
+/* FTUE titles - golden */
+.theme-cyber .min-h-screen h1,
+.theme-cyber .min-h-screen h2 {
+  color: hsl(42, 85%, 65%) !important;
+}
+
+/* FTUE body text - white */
+.theme-cyber .min-h-screen p,
+.theme-cyber .min-h-screen .text-muted-foreground {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Language button text - white and visible */
+.theme-cyber .min-h-screen button .font-bold,
+.theme-cyber .min-h-screen button span.font-bold {
+  color: #ffffff !important;
+}
+
+/* Language name in button */
+.theme-cyber .min-h-screen button span:not(.font-bold) {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* Ensure emojis/flags are visible */
+.theme-cyber .min-h-screen button .text-4xl,
+.theme-cyber .min-h-screen button .text-3xl {
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Continue button in FTUE */
+.theme-cyber .min-h-screen > div > button[class*="w-full"],
+.theme-cyber .min-h-screen button.w-full {
+  background: linear-gradient(135deg, hsl(42, 85%, 50%), hsl(38, 80%, 45%)) !important;
+  color: hsl(260, 30%, 15%) !important;
+  border: none !important;
+}
+
+.theme-cyber .min-h-screen > div > button[class*="w-full"]:hover,
+.theme-cyber .min-h-screen button.w-full:hover {
+  background: linear-gradient(135deg, hsl(42, 85%, 55%), hsl(38, 80%, 50%)) !important;
+}
+
+/* Back button in FTUE */
+.theme-cyber .min-h-screen button.text-sm {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.theme-cyber .min-h-screen button.text-sm:hover {
+  color: #ffffff !important;
+}
+
+/* === FTUE SPECIFIC TEXT CLASSES === */
+/* Welcome title - golden for both themes, highly visible */
+.welcome-title {
+  color: hsl(var(--foreground));
+  text-shadow: none;
+}
+
+.theme-cyber .welcome-title {
+  color: hsl(42, 85%, 65%) !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Language subtitle - white in cyber theme */
+.language-subtitle {
+  color: hsl(var(--muted-foreground));
+}
+
+.theme-cyber .language-subtitle {
+  color: rgba(255, 255, 255, 0.85) !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Language button text - ensure visibility */
+.theme-cyber .min-h-screen [class*="rounded-2xl"] .font-bold {
+  color: #ffffff !important;
+}
+
+.theme-cyber .min-h-screen [class*="rounded-2xl"] span {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Selected language button has golden text */
+.theme-cyber .min-h-screen [class*="rounded-2xl"][class*="border-primary"] .font-bold,
+.theme-cyber .min-h-screen [class*="rounded-2xl"][class*="shadow-kid-glow"] .font-bold {
+  color: hsl(42, 85%, 70%) !important;
+}
+
+/* =====================================================
+   THEME C: ACADEMIC - Professional Institutional Theme
+   Clean, sophisticated design for prestigious schools
+   ===================================================== */
+
+.theme-academic {
+  --theme-card-radius: 0.5rem;
+  --theme-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --theme-text-size: 0.875rem;
+  --theme-touch-target: 40px;
+  --theme-ui-density: 1.2;
+
+  /* Professional color palette - Navy and Slate */
+  --background: 210 20% 98%;
+  --foreground: 215 25% 20%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 215 25% 20%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 25% 20%;
+
+  /* Professional navy blue primary */
+  --primary: 215 70% 45%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Subtle teal secondary */
+  --secondary: 185 40% 50%;
+  --secondary-foreground: 0 0% 100%;
+
+  /* Clean grays */
+  --muted: 210 15% 95%;
+  --muted-foreground: 215 15% 50%;
+
+  /* Sophisticated accent - deep teal */
+  --accent: 180 50% 40%;
+  --accent-foreground: 0 0% 100%;
+
+  --border: 214 20% 88%;
+  --input: 214 20% 88%;
+  --ring: 215 70% 45%;
+
+  /* Academic gradients */
+  --gradient-hero: linear-gradient(180deg, hsl(210, 20%, 98%) 0%, hsl(210, 25%, 95%) 100%);
+}
+
+/* Academic theme body background */
+html.theme-academic body,
+body.theme-academic,
+.theme-academic body {
+  background: linear-gradient(180deg, hsl(210, 20%, 98%) 0%, hsl(210, 25%, 95%) 100%) !important;
+  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.theme-academic .bg-background {
+  background-color: hsl(210, 20%, 98%) !important;
+}
+
+/* Academic theme - clean card styling */
+.theme-academic .bg-card,
+.theme-academic [class*="Card"] {
+  background-color: #ffffff !important;
+  border: 1px solid hsl(214, 20%, 90%) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important;
+  border-radius: 0.5rem !important;
+}
+
+/* Headlines in Academic theme - Navy blue, professional */
+.theme-academic h1,
+.theme-academic h2,
+.theme-academic h3,
+.theme-academic h4 {
+  color: hsl(215, 40%, 25%) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em;
+}
+
+/* Body text - slate gray for readability */
+.theme-academic p,
+.theme-academic span,
+.theme-academic label,
+.theme-academic .text-foreground {
+  color: hsl(215, 20%, 35%) !important;
+}
+
+.theme-academic .text-muted-foreground {
+  color: hsl(215, 15%, 55%) !important;
+}
+
+/* Professional buttons */
+.theme-academic button[class*="bg-primary"],
+.theme-academic [class*="Button"][class*="default"] {
+  background: linear-gradient(180deg, hsl(215, 70%, 50%) 0%, hsl(215, 70%, 42%) 100%) !important;
+  border: none !important;
+  font-weight: 500 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.theme-academic button[class*="outline"],
+.theme-academic button[class*="ghost"] {
+  color: hsl(215, 70%, 45%) !important;
+  border-color: hsl(215, 70%, 45%) !important;
+}
+
+/* Academic tabs - clean and minimal */
+.theme-academic [role="tablist"] {
+  background: hsl(210, 15%, 95%) !important;
+  border: 1px solid hsl(214, 20%, 90%) !important;
+  border-radius: 0.5rem !important;
+  padding: 3px !important;
+}
+
+.theme-academic [role="tab"] {
+  color: hsl(215, 20%, 45%) !important;
+  font-weight: 500 !important;
+  border-radius: 0.375rem !important;
+}
+
+.theme-academic [role="tab"]:hover:not([data-state="active"]) {
+  color: hsl(215, 25%, 35%) !important;
+  background: hsl(210, 15%, 92%) !important;
+}
+
+.theme-academic [role="tab"][data-state="active"] {
+  background: #ffffff !important;
+  color: hsl(215, 70%, 45%) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
+}
+
+.theme-academic [role="tab"] svg {
+  color: inherit !important;
+}
+
+/* Academic header */
+.theme-academic header {
+  background: #ffffff !important;
+  border-bottom: 1px solid hsl(214, 20%, 90%) !important;
+}
+
+.theme-academic header h1,
+.theme-academic header .font-bold {
+  color: hsl(215, 40%, 25%) !important;
+}
+
+.theme-academic header p,
+.theme-academic header span {
+  color: hsl(215, 15%, 55%) !important;
+}
+
+/* Academic badges */
+.theme-academic [class*="Badge"] {
+  font-weight: 500 !important;
+  border-radius: 0.25rem !important;
+}
+
+/* Academic progress bars */
+.theme-academic [role="progressbar"] {
+  background-color: hsl(210, 15%, 92%) !important;
+  border-radius: 0.25rem !important;
+}
+
+.theme-academic [role="progressbar"] > div {
+  background: linear-gradient(90deg, hsl(185, 50%, 45%) 0%, hsl(185, 55%, 50%) 100%) !important;
+  border-radius: 0.25rem !important;
+}
+
+/* Academic dropdowns */
+.theme-academic [role="listbox"],
+.theme-academic [data-radix-popper-content-wrapper] > div {
+  background: #ffffff !important;
+  border: 1px solid hsl(214, 20%, 90%) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+.theme-academic [role="option"] {
+  color: hsl(215, 20%, 35%) !important;
+}
+
+.theme-academic [role="option"]:hover,
+.theme-academic [role="option"][data-highlighted] {
+  background: hsl(215, 70%, 95%) !important;
+  color: hsl(215, 70%, 40%) !important;
+}
+
+.theme-academic [role="option"][data-state="checked"] {
+  background: hsl(215, 70%, 95%) !important;
+  color: hsl(215, 70%, 40%) !important;
+}
+
+/* Academic inputs */
+.theme-academic input,
+.theme-academic textarea,
+.theme-academic select {
+  border: 1px solid hsl(214, 20%, 85%) !important;
+  background: #ffffff !important;
+  color: hsl(215, 25%, 25%) !important;
+  border-radius: 0.375rem !important;
+}
+
+.theme-academic input:focus,
+.theme-academic textarea:focus {
+  border-color: hsl(215, 70%, 55%) !important;
+  box-shadow: 0 0 0 3px hsla(215, 70%, 50%, 0.1) !important;
+}
+
+/* Academic cards inside cards maintain clean look */
+.theme-academic .bg-card .bg-muted {
+  background: hsl(210, 15%, 96%) !important;
+}
+
+/* Academic FTUE screens */
+.theme-academic .min-h-screen {
+  background: linear-gradient(180deg, hsl(210, 20%, 98%) 0%, hsl(210, 25%, 95%) 100%) !important;
+}
+
+.theme-academic .welcome-title {
+  color: hsl(215, 40%, 25%) !important;
+}
+
+.theme-academic .language-subtitle {
+  color: hsl(215, 20%, 45%) !important;
+}
+
+/* Academic competition/assignment cards - subtle colored borders */
+.theme-academic .border-green-200 {
+  border-color: hsl(150, 50%, 75%) !important;
+}
+
+.theme-academic .border-red-200 {
+  border-color: hsl(0, 50%, 80%) !important;
+}
+
+.theme-academic .border-blue-200 {
+  border-color: hsl(215, 50%, 80%) !important;
+}
+
+/* No rounded corners on everything - more professional */
+.theme-academic .rounded-2xl {
+  border-radius: 0.5rem !important;
+}
+
+.theme-academic .rounded-xl {
+  border-radius: 0.375rem !important;
+}
+
+.theme-academic .rounded-lg {
+  border-radius: 0.375rem !important;
+}
+
+/* Academic - reduce playful animations */
+.theme-academic .animate-pulse-subtle {
+  animation: none !important;
+}
+
+.theme-academic .animate-bounce {
+  animation: none !important;
+}
+
+
 

@@ -4,6 +4,7 @@
  * Manages age-based theme switching between:
  * - Thinking Island (ages 3-9): Soft, rounded, mascot-led
  * - Cyber Core (ages 10-17): Glassmorphism, neon, dense
+ * - Academic (all ages): Professional, clean, institutional
  *
  * Part of Design System v2.0
  *
@@ -24,7 +25,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 // ============================================
 
 export type AgeGroup = '3-5' | '6-9' | '10-13' | '14-17';
-export type ThemeName = 'island' | 'cyber';
+export type ThemeName = 'island' | 'cyber' | 'academic';
 
 export interface ThemeContextValue {
   /** Current age group */
@@ -35,12 +36,14 @@ export interface ThemeContextValue {
   themeClass: string;
   /** Update the age group */
   setAgeGroup: (age: AgeGroup) => void;
-  /** Parent can override the derived theme */
+  /** Parent/Teacher can override the derived theme */
   overrideTheme: (theme: ThemeName | null) => void;
   /** Whether theme is currently overridden by parent */
   isOverridden: boolean;
   /** Get theme-aware values */
-  getThemeValue: <T>(islandValue: T, cyberValue: T) => T;
+  getThemeValue: <T>(islandValue: T, cyberValue: T, academicValue?: T) => T;
+  /** Available themes */
+  availableThemes: { name: ThemeName; label: string; description: string }[];
 }
 
 interface ThemeProviderProps {
@@ -57,6 +60,12 @@ interface ThemeProviderProps {
 
 const STORAGE_KEY_AGE = 'pequemente_age_group';
 const STORAGE_KEY_THEME_OVERRIDE = 'pequemente_theme_override';
+
+export const AVAILABLE_THEMES: { name: ThemeName; label: string; description: string }[] = [
+  { name: 'island', label: 'Thinking Island', description: 'Playful, colorful theme for younger children (Ages 3-9)' },
+  { name: 'cyber', label: 'Cyber Core', description: 'Modern dark theme with golden accents (Ages 10-17)' },
+  { name: 'academic', label: 'Academic', description: 'Professional, clean theme for institutions' },
+];
 
 // ============================================
 // Helper Functions
@@ -123,7 +132,7 @@ function setStoredAgeGroup(ageGroup: AgeGroup): void {
 function getStoredThemeOverride(): ThemeName | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY_THEME_OVERRIDE);
-    if (stored && ['island', 'cyber'].includes(stored)) {
+    if (stored && ['island', 'cyber', 'academic'].includes(stored)) {
       return stored as ThemeName;
     }
     return null;
@@ -192,8 +201,10 @@ export function ThemeProvider({
   }, [forceTheme]);
 
   // Helper to get theme-aware values
-  const getThemeValue = useCallback(<T,>(islandValue: T, cyberValue: T): T => {
-    return theme === 'island' ? islandValue : cyberValue;
+  const getThemeValue = useCallback(<T,>(islandValue: T, cyberValue: T, academicValue?: T): T => {
+    if (theme === 'island') return islandValue;
+    if (theme === 'academic') return academicValue ?? cyberValue;
+    return cyberValue;
   }, [theme]);
 
   // Apply theme class to document root
@@ -201,13 +212,13 @@ export function ThemeProvider({
     const root = document.documentElement;
 
     // Remove old theme classes
-    root.classList.remove('theme-island', 'theme-cyber');
+    root.classList.remove('theme-island', 'theme-cyber', 'theme-academic');
 
     // Add new theme class
     root.classList.add(themeClass);
 
     // Also add to body for broader coverage
-    document.body.classList.remove('theme-island', 'theme-cyber');
+    document.body.classList.remove('theme-island', 'theme-cyber', 'theme-academic');
     document.body.classList.add(themeClass);
 
     return () => {
@@ -224,6 +235,7 @@ export function ThemeProvider({
     overrideTheme,
     isOverridden,
     getThemeValue,
+    availableThemes: AVAILABLE_THEMES,
   }), [ageGroup, theme, themeClass, setAgeGroup, overrideTheme, isOverridden, getThemeValue]);
 
   return (

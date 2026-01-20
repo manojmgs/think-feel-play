@@ -11,6 +11,10 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SkillTreeDemo from "./pages/SkillTreeDemo";
+import FTUEDemo from "./pages/FTUEDemo";
+import AppDemo from "./pages/AppDemo";
+import PrivacyDemo from "./pages/PrivacyDemo";
+import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +32,10 @@ const App = () => (
                   <Routes>
                     <Route path="/" element={<Index />} />
                     <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
+                    <Route path="/ftue-demo" element={<FTUEDemo />} />
+                    <Route path="/app-demo" element={<AppDemo />} />
+                    <Route path="/privacy-demo" element={<PrivacyDemo />} />
+                    <Route path="/teacher" element={<TeacherDashboard />} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

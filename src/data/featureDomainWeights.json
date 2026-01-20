@@ -1,0 +1,82 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-01-20T00:00:00Z",
+  "ageGroups": {
+    "3-5": {
+      "profile": { "EQ": 50, "Cog": 25, "Beh": 25 },
+      "features": {
+        "Life Stories": { "Cog": 20, "EQ": 5 },
+        "Thinking Games": { "Cog": 5, "Beh": 5 },
+        "Expression Engine": { "EQ": 25, "Beh": 10 },
+        "Patience Module": { "EQ": 10, "Beh": 10 },
+        "Time Mastery": { "Cog": 5, "Beh": 5 },
+        "Multilingual & Voice": { "EQ": 10, "Cog": 5 },
+        "Teacher Content Co-Creation": { "EQ": 5, "Cog": 5 },
+        "Parent/Teacher Dashboard": { "Beh": 5 },
+        "Creative Lab": { "EQ": 5, "Cog": 5 },
+        "Financial Literacy": {},
+        "Digital Mastery": {},
+        "Wellness Module": { "Beh": 10, "EQ": 10 },
+        "Resilience Module": { "EQ": 10, "Beh": 10 },
+        "Community & Values": { "EQ": 10, "Beh": 5 }
+      }
+    },
+    "6-10": {
+      "profile": { "Cog": 40, "EQ": 35, "Beh": 25 },
+      "features": {
+        "Life Stories": { "Cog": 30, "EQ": 10 },
+        "Thinking Games": { "Cog": 20, "Beh": 10 },
+        "Expression Engine": { "EQ": 20, "Beh": 10 },
+        "Patience Module": { "EQ": 10, "Beh": 15 },
+        "Time Mastery": { "Cog": 10, "Beh": 10 },
+        "Multilingual & Voice": { "EQ": 10, "Cog": 10 },
+        "Teacher Content Co-Creation": { "EQ": 5, "Cog": 10 },
+        "Parent/Teacher Dashboard": { "Beh": 5 },
+        "Creative Lab": { "EQ": 10, "Cog": 10 },
+        "Financial Literacy": { "Cog": 5, "Beh": 5 },
+        "Digital Mastery": { "Cog": 5, "Beh": 5 },
+        "Wellness Module": { "Beh": 10, "EQ": 10 },
+        "Resilience Module": { "EQ": 10, "Beh": 10 },
+        "Community & Values": { "EQ": 10, "Beh": 10 }
+      }
+    },
+    "11-14": {
+      "profile": { "Cog": 45, "EQ": 30, "Beh": 25 },
+      "features": {
+        "Life Stories": { "Cog": 35, "EQ": 10 },
+        "Thinking Games": { "Cog": 25, "Beh": 10 },
+        "Expression Engine": { "EQ": 15, "Beh": 10 },
+        "Patience Module": { "EQ": 10, "Beh": 15 },
+        "Time Mastery": { "Cog": 15, "Beh": 10 },
+        "Multilingual & Voice": { "EQ": 10, "Cog": 15 },
+        "Teacher Content Co-Creation": { "EQ": 5, "Cog": 10 },
+        "Parent/Teacher Dashboard": { "Beh": 5 },
+        "Creative Lab": { "EQ": 10, "Cog": 15 },
+        "Financial Literacy": { "Cog": 10, "Beh": 10 },
+        "Digital Mastery": { "Cog": 10, "Beh": 10 },
+        "Wellness Module": { "Beh": 10, "EQ": 10 },
+        "Resilience Module": { "EQ": 15, "Beh": 10 },
+        "Community & Values": { "EQ": 15, "Beh": 10 }
+      }
+    },
+    "15-17": {
+      "profile": { "Cog": 50, "EQ": 25, "Beh": 25 },
+      "features": {
+        "Life Stories": { "Cog": 40, "EQ": 10 },
+        "Thinking Games": { "Cog": 30, "Beh": 10 },
+        "Expression Engine": { "EQ": 10, "Beh": 10 },
+        "Patience Module": { "EQ": 5, "Beh": 20 },
+        "Time Mastery": { "Cog": 20, "Beh": 10 },
+        "Multilingual & Voice": { "EQ": 10, "Cog": 20 },
+        "Teacher Content Co-Creation": { "EQ": 5, "Cog": 10 },
+        "Parent/Teacher Dashboard": { "Beh": 5 },
+        "Creative Lab": { "EQ": 10, "Cog": 20 },
+        "Financial Literacy": { "Cog": 15, "Beh": 10 },
+        "Digital Mastery": { "Cog": 15, "Beh": 10 },
+        "Wellness Module": { "Beh": 10, "EQ": 10 },
+        "Resilience Module": { "EQ": 15, "Beh": 10 },
+        "Community & Values": { "EQ": 15, "Beh": 10 }
+      }
+    }
+  }
+}
