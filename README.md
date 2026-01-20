@@ -1,12 +1,30 @@
-# Think-Feel-Play
+# Think-Feel-Play (pequeMente)
 
 **Think-Feel-Play** is an interactive educational platform designed to help children develop emotional intelligence (EQ) and logical reasoning (IQ) through engaging gameplay.
 
+> **"Little Mind, Big Potential"** — The world's first Thinking Operating System
+
 ## 📚 Documentation
 
-*   [**Product Vision & User Guide**](./PRODUCT_VISION.md): Complete overview of the product, target audience, features, and future roadmap.
-*   [**Technical Documentation**](./TECHNICAL_DOCS.md): Architecture, data models, and development guide.
-*   [**Admin Content Guide**](./ADMIN_CONTENT_GUIDE.md): Instructions for managing game content.
+| Document | Description |
+|----------|-------------|
+| [**Design System v2.1**](./DESIGN_SYSTEM.md) | Colors, typography, motion, themes |
+| [**Master Design Framework v3.1**](./MASTER_DESIGN_FRAMEWORK.md) | Product vision, age-specific design |
+| [**Implementation Status**](./IMPLEMENTATION_STATUS.md) | Component completion tracking |
+| [**UX Spec Implementation Notes**](./docs/UX_SPEC_IMPLEMENTATION_NOTES.md) | Spec-to-code mapping |
+| [Technical Documentation](./TECHNICAL_DOCS.md) | Architecture, data models |
+| [Admin Content Guide](./ADMIN_CONTENT_GUIDE.md) | Content management |
+
+## 🎮 Demo Pages
+
+Start the dev server and visit these URLs:
+
+| URL | Description |
+|-----|-------------|
+| `/ftue-demo` | First-Time User Experience (10-step onboarding) |
+| `/app-demo` | Main App Architecture (Home, Games, Dashboards) |
+| `/privacy-demo` | Privacy Compliance (COPPA/GDPR) |
+| `/skill-tree-demo` | Skill Tree Component (4 age variants) |
 
 ## 🚀 Quick Start
 
@@ -36,11 +54,20 @@
 
 ## 🌟 Key Features
 
-*   **Think & Feel**: Social-emotional learning scenarios.
-*   **Logic Detectives**: Cognitive puzzles and pattern recognition.
-*   **Spanish Sudoku**: Language learning meets logic.
-*   **Admin Panel**: robust content management system with multi-language support.
-*   **Privacy First**: Local storage only - no data tracking.
+### Games
+*   **Think & Feel**: Social-emotional learning scenarios
+*   **Tower of Hanoi**: Planning and problem-solving
+*   **Santa Delivery**: Route optimization (BFS/DFS)
+*   **Logic Detectives**: Cognitive puzzles
+*   **Word Sudoku**: Language + logic
+
+### Platform
+*   **FTUE Onboarding**: COPPA-compliant 10-step flow
+*   **Privacy Compliance**: GDPR, UK AADC, India DPDP, UAE
+*   **Parent Dashboard**: Professional analytics
+*   **Teacher Dashboard**: Class management (B2B)
+*   **Skill Tree**: 4 age-adaptive variants
+*   **Multi-Language**: EN, ES, HI, DE, AR (with RTL)
 
 ## 🛠️ Tech Stack
 
@@ -48,6 +75,8 @@
 *   Vite
 *   Tailwind CSS
 *   Shadcn UI
+*   Framer Motion
+*   Firebase (Auth, Firestore)
 
 ---
 

@@ -804,6 +804,7 @@ Focus: Executive Function in real life
 
 ## 14. File Reference
 
+### Core System Files
 | File | Purpose | Status |
 |------|---------|--------|
 | `src/index.css` | CSS custom properties, keyframes, component classes, theme classes | ✅ Complete |
@@ -813,8 +814,48 @@ Focus: Executive Function in real life
 | `src/hooks/useSoundEffects.ts` | Sound effects hook (legacy) | ✅ Exists |
 | `src/hooks/useDeviceFeedback.ts` | Unified sound + haptics | ✅ Complete |
 | `src/contexts/ThemeContext.tsx` | Age-based theme switching | ✅ Complete |
+
+### FTUE (First-Time User Experience) Components
+| File | Purpose | Status |
+|------|---------|--------|
+| `src/components/ftue/SplashScreen.tsx` | Magical entry animation (2-3s) | ✅ Complete |
+| `src/components/ftue/RoleSelection.tsx` | Kid/Parent/Teacher selection | ✅ Complete |
+| `src/components/ftue/LanguageSelection.tsx` | Visual language picker with flags | ✅ Complete |
+| `src/components/ftue/AgeSelection.tsx` | Age slider with avatar preview | ✅ Complete |
+| `src/components/ftue/AvatarCreation.tsx` | Character customization | ✅ Complete |
+| `src/components/ftue/ParentSetup.tsx` | Screen time, filters config | ✅ Complete |
+| `src/components/ftue/TutorialIsland.tsx` | Interactive game tutorial | ✅ Complete |
+| `src/components/ftue/FTUEFlow.tsx` | COPPA-compliant orchestrator | ✅ Complete |
+
+### Privacy Compliance Components (COPPA/GDPR)
+| File | Purpose | Status |
+|------|---------|--------|
+| `src/components/privacy/ParentVerification.tsx` | Firebase email verification | ✅ Complete |
+| `src/components/privacy/PrivacyPolicy.tsx` | Plain language policy display | ✅ Complete |
+| `src/components/privacy/ConsentCheckboxes.tsx` | Granular consent collection | ✅ Complete |
+| `src/components/privacy/ParentDataRights.tsx` | View/Download/Delete data | ✅ Complete |
+
+### Main App Architecture Components
+| File | Purpose | Status |
+|------|---------|--------|
+| `src/components/home/ThinkingIslandHome.tsx` | Child's main game world | ✅ Complete |
+| `src/components/home/GameLibrary.tsx` | Categorized game menu | ✅ Complete |
 | `src/components/game/SkillTree.tsx` | Adaptive skill tree (4 variants) | ✅ Complete |
-| `src/pages/SkillTreeDemo.tsx` | Interactive demo page | ✅ Complete |
+
+### Dashboard Components
+| File | Purpose | Status |
+|------|---------|--------|
+| `src/components/dashboard/ParentDashboard.tsx` | Professional parent analytics | ✅ Complete |
+| `src/components/dashboard/TeacherDashboard.tsx` | Class management (B2B) | ✅ Complete |
+| `src/components/dashboard/LibraryControl.tsx` | Parent game library manager | ✅ Complete |
+
+### Demo Pages
+| File | Purpose | URL |
+|------|---------|-----|
+| `src/pages/SkillTreeDemo.tsx` | Skill tree component demo | `/skill-tree-demo` |
+| `src/pages/FTUEDemo.tsx` | FTUE flow demo | `/ftue-demo` |
+| `src/pages/AppDemo.tsx` | Main app architecture demo | `/app-demo` |
+| `src/pages/PrivacyDemo.tsx` | Privacy compliance demo | `/privacy-demo` |
 
 ---
 
@@ -824,7 +865,8 @@ Focus: Executive Function in real life
 |---------|------|---------|
 | 1.2 | Jan 2026 | UX Specification v1.2 (v1 architecture) |
 | 1.3 | Jan 2026 | Age-scaled skill trees, motion system, dual themes |
-| **2.0** | Jan 2026 | **Consolidated canonical design system** |
+| 2.0 | Jan 2026 | Consolidated canonical design system |
+| **2.1** | Jan 18, 2026 | **FTUE flow, Privacy compliance (COPPA/GDPR), Main app architecture, Dashboards** |
 
 ---
 
