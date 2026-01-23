@@ -11,9 +11,11 @@ import GameModeSelect from './GameModeSelect';
 import UnifiedDifficultySelect from './UnifiedDifficultySelect';
 import SudokuGame from './SudokuGame';
 import SudokuResults from './SudokuResults';
-import LegoCategorySelect from './lego/LegoCategorySelect';
-import LegoGameList from './lego/LegoGameList';
-import LegoBuilder from './lego/LegoBuilder';
+import ComingSoonCard from './ComingSoonCard';
+// LEGO Builder is currently disabled (Coming Soon)
+// import LegoCategorySelect from './lego/LegoCategorySelect';
+// import LegoGameList from './lego/LegoGameList';
+// import LegoBuilder from './lego/LegoBuilder';
 import ClockQuest from './clock-quest/ClockQuestV2';
 import LanguageSelector from './LanguageSelector';
 import YogaGame from './YogaGame';
@@ -22,16 +24,14 @@ import AdminLogin from '../admin/AdminLogin';
 import AdminPanel from '../admin/AdminPanel';
 import ReflectionGate, { ReflectionResponse } from './ReflectionGate'; // Phase 2: Reflection Gates
 import ConsequenceCard from './ConsequenceCard'; // Phase 3: Consequence-Based Questions
-import { getConsequenceQuestions, consequenceQuestions } from '@/data/consequenceQuestions';
+import ConsequenceQuestionsAPI from '@/api/consequenceQuestions';
 import { ConsequenceQuestion } from '@/types/consequence';
 import { ThinkingPatternService } from '@/services/ThinkingPatternService'; // Phase 4: Pattern Tracking
-import { getLocalizedConsequenceQuestions } from '@/services/LocalizedConsequenceService'; // Phase 6: Multi-language
 import { ABTestingService } from '@/services/ABTestingService'; // Phase 7: A/B Testing
 import ParentInsightsCard from './ParentInsightsCard'; // Phase 7: Parent Dashboard
-import { UserMenu, AuthModal } from '../auth';
-import { getRandomQuestions, getStoredSettings, Question, GameSettings, getStoredQuestions } from '@/data/questions';
+import { UserMenu } from '../auth';
+import { getStoredSettings, Question, GameSettings, getStoredQuestions } from '@/data/questions';
 import { GameModeId, DifficultyLevel, thinkFeelTimeLimits } from '@/data/contentTemplates';
-import { LegoCategory, LegoGame } from '@/data/legoContent';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { usePlayerProfile, PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -47,32 +47,33 @@ import { toast } from 'sonner';
 
 // Added imports for multi-lang questions
 import { getStoredMultiLangQuestions, getLocalizedQuestion } from '@/data/multiLangQuestions';
-import { logicQuestions } from '@/data/games/logicQuestions';
 import { selectQuestionsForRound } from '@/services/game/QuestionSelector';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from './SuccessAnimation';
 import TowerHanoiRoute from './tower-hanoi/TowerHanoiRoute';
 import { SantaDeliveryRoute } from './santa-delivery';
+import ScenarioCard from './ScenarioCard';
+import ScenarioQuestionsAPI from '@/api/scenarioQuestions';
+import type { ScenarioQuestion } from '@/types/scenarioQuestions';
 
 type GamePhase =
-  | 'profile' 
+  | 'profile'
   | 'mode-select'
-  | 'welcome' 
-  | 'difficulty' 
-  | 'playing' 
-  | 'consequence-playing' // Phase 3: Consequence-based questions
+  | 'welcome'
+  | 'difficulty'
+  | 'playing'
+  | 'consequence-playing'
+  | 'scenario-playing'
   | 'review'
-  | 'results' 
-  | 'leaderboard' 
-  | 'skills' 
-  | 'admin-login' 
+  | 'results'
+  | 'leaderboard'
+  | 'skills'
+  | 'admin-login'
   | 'admin'
   | 'sudoku-playing'
   | 'sudoku-results'
-  | 'lego-category'
-  | 'lego-games'
-  | 'lego-playing'
+  | 'lego-coming-soon'
   | 'yoga-playing'
   | 'clock-playing'
   | 'hanoi'
@@ -165,13 +166,17 @@ const ThinkFeelGame = () => {
   const [consequenceQuestionsState, setConsequenceQuestionsState] = useState<ConsequenceQuestion[]>([]);
   const [currentConsequenceIndex, setCurrentConsequenceIndex] = useState(0);
 
+  // Logic Detectives (ScenarioQuestions) State
+  const [scenarioQuestionsState, setScenarioQuestionsState] = useState<ScenarioQuestion[]>([]);
+  const [currentScenarioIndex, setCurrentScenarioIndex] = useState(0);
+
   // PHASE 7: A/B Testing State
   const [abTestSessionId, setAbTestSessionId] = useState<string | null>(null);
 
   // LEGO state
-  const [selectedLegoCategory, setSelectedLegoCategory] = useState<LegoCategory | null>(null);
-  const [selectedLegoGame, setSelectedLegoGame] = useState<LegoGame | null>(null);
-  
+  // const [selectedLegoCategory, setSelectedLegoCategory] = useState<LegoCategory | null>(null);
+  // const [selectedLegoGame, setSelectedLegoGame] = useState<LegoGame | null>(null);
+
   const [gameStartTs, setGameStartTs] = useState<number | null>(null);
   const { enabled: soundEnabled, toggleSound, playGameStart, playVictory } = useSoundEffects();
   const {
@@ -244,7 +249,8 @@ const ThinkFeelGame = () => {
     if (mode === 'think-feel') {
       setGamePhase('welcome');
     } else if (mode === 'lego') {
-      setGamePhase('lego-category');
+      // LEGO Builder is not production-ready yet.
+      setGamePhase('lego-coming-soon');
     } else if (mode === 'logic-detectives') {
       setIsSinglePlayer(true);
       setGamePhase('difficulty');
@@ -262,16 +268,7 @@ const ThinkFeelGame = () => {
     }
   }, []);
 
-  // LEGO handlers
-  const handleSelectLegoCategory = useCallback((category: LegoCategory) => {
-    setSelectedLegoCategory(category);
-    setGamePhase('lego-games');
-  }, []);
-
-  const handleSelectLegoGame = useCallback((game: LegoGame) => {
-    setSelectedLegoGame(game);
-    setGamePhase('lego-playing');
-  }, []);
+  // LEGO handlers removed while disabled
 
   const handleStartGame = useCallback((p1: string, p2: string | null, singlePlayer: boolean) => {
     setIsSinglePlayer(singlePlayer);
@@ -338,6 +335,18 @@ const ThinkFeelGame = () => {
 
     setDifficulty(diff);
     
+    // Logic Detectives now uses ScenarioQuestions (Blueprint v3.1).
+    if (currentGameMode === 'logic-detectives') {
+      // Map difficulty → ageBand (core target 8–15)
+      const ageBand = diff === 'expert' || diff === 'hard' ? '12-15' : '8-12';
+      const scenarioQs = ScenarioQuestionsAPI.list({ ageBand, count: getStoredSettings().questionsPerRound });
+      setScenarioQuestionsState(scenarioQs);
+      setCurrentScenarioIndex(0);
+      playGameStart();
+      setGamePhase('scenario-playing');
+      return;
+    }
+
     if (currentGameMode === 'spanish-sudoku') {
       playGameStart();
       setGamePhase('sudoku-playing');
@@ -355,70 +364,28 @@ const ThinkFeelGame = () => {
     // Prefer multi-language questions if available
     let gameQuestions: Question[];
     try {
-      if (currentGameMode === 'logic-detectives') {
-        // Logic Detectives Mode
-        // 1. Get all available logic questions (System + User)
-        // System: logicQuestions (MultiLang)
-        // User: getStoredQuestions() (SingleLang) -> We need to be careful here.
-        // The previous implementation mixed types.
-        // Let's standardize: Convert everything to localized `Question` objects first, then select.
+      // Think & Feel Mode (Logic Detectives handled above via ScenarioQuestions)
+      const multiLangSystem = getStoredMultiLangQuestions();
+      // Filter out logic questions from multi-lang system set
+      const systemTF = multiLangSystem
+        .filter(q => !q.id.startsWith('logic-'))
+        .map(q => getLocalizedQuestion(q, language));
 
-        // System Logic Questions (Localized)
-        const systemLogic = logicQuestions.map(q => getLocalizedQuestion(q, language));
+      const allStored = getStoredQuestions();
+      const userTF = allStored.filter(q =>
+        q.skill !== 'logic' &&
+        q.id.startsWith(GAME_CONFIG.USER_ID_PREFIX)
+      );
 
-        // User Logic Questions (Already Localized/Single)
-        // We filter stored questions for 'logic' skill and ensure they are user-created (custom ID)
-        const allStored = getStoredQuestions(); // This now returns System+User from repo, but we want to be explicit
-        // Actually repo returns merged. But `logicQuestions` file is separate.
-        // Let's get ONLY user questions from storage to avoid duplication if repo merges defaultQuestions.
-        // `getStoredQuestions` returns `defaultQuestions` + `userQuestions`.
-        // `defaultQuestions` are Think & Feel mostly.
+      const allTFCandidates = [...systemTF, ...userTF];
 
-        const userLogic = allStored.filter(q =>
-            q.skill === 'logic' &&
-            q.id.startsWith(GAME_CONFIG.USER_ID_PREFIX)
-        );
-
-        // Combine for selection pool
-        const allLogicCandidates = [...systemLogic, ...userLogic];
-
-        // Use Selector
-        gameQuestions = selectQuestionsForRound(
-            allLogicCandidates,
-            questionDifficulty,
-            (q) => q.skill === 'logic', // Redundant filter but safe
-            questionCount,
-            language
-        );
-
-        setLogicStreak(0);
-      } else {
-        // Think & Feel Mode
-        // System: getStoredMultiLangQuestions() (which returns sample/system ones)
-        // User: getStoredQuestions() (SingleLang)
-
-        const multiLangSystem = getStoredMultiLangQuestions();
-        // Filter out logic questions from multi-lang system set
-        const systemTF = multiLangSystem
-            .filter(q => !q.id.startsWith('logic-'))
-            .map(q => getLocalizedQuestion(q, language));
-
-        const allStored = getStoredQuestions();
-        const userTF = allStored.filter(q =>
-            q.skill !== 'logic' &&
-            q.id.startsWith(GAME_CONFIG.USER_ID_PREFIX)
-        );
-
-        const allTFCandidates = [...systemTF, ...userTF];
-
-        gameQuestions = selectQuestionsForRound(
-            allTFCandidates,
-            questionDifficulty,
-            (q) => q.skill !== 'logic',
-            questionCount,
-            language
-        );
-      }
+      gameQuestions = selectQuestionsForRound(
+        allTFCandidates,
+        questionDifficulty,
+        (q) => q.skill !== 'logic',
+        questionCount,
+        language
+      );
     } catch (e) {
       // Fallback to existing questions on any error
       console.warn('Error loading questions, falling back to defaults', e);
@@ -427,7 +394,7 @@ const ThinkFeelGame = () => {
       const all = getStoredQuestions();
       const filtered = all.filter(q => {
           const diffMatch = q.difficulty === questionDifficulty;
-          const skillMatch = currentGameMode === 'logic-detectives' ? q.skill === 'logic' : q.skill !== 'logic';
+          const skillMatch = q.skill !== 'logic';
           return diffMatch && skillMatch;
       });
 
@@ -464,8 +431,7 @@ const ThinkFeelGame = () => {
     // PHASE 7: A/B Testing - Determine if user should see consequence mode
     const userId = user?.id || currentProfile?.id || 'guest';
     const useConsequenceMode = featureFlags.consequenceBasedQuestions &&
-      currentGameMode === 'think-feel' &&
-      ABTestingService.shouldUseConsequenceMode(userId);
+      currentGameMode === 'think-feel';
 
     // Start A/B test session
     const sessionId = ABTestingService.startSession('consequence-vs-mcq-v1', userId);
@@ -489,7 +455,7 @@ const ThinkFeelGame = () => {
       const ageGroups = diff === 'easy' ? ['3-5', '5-7'] : [ageGroup];
 
       // Get questions for applicable age groups
-      let consequenceQs = getLocalizedConsequenceQuestions(language, {
+      let consequenceQs = ConsequenceQuestionsAPI.listLocalized(language, {
         ageGroup: ageGroups[0], // Primary age group
         difficulty: diff === 'expert' ? 'expert' : diff,
         count: settings.questionsPerRound,
@@ -497,7 +463,7 @@ const ThinkFeelGame = () => {
 
       // If not enough questions, try secondary age group
       if (consequenceQs.length < settings.questionsPerRound && ageGroups.length > 1) {
-        const additionalQs = getLocalizedConsequenceQuestions(language, {
+        const additionalQs = ConsequenceQuestionsAPI.listLocalized(language, {
           ageGroup: ageGroups[1],
           difficulty: diff,
           count: settings.questionsPerRound - consequenceQs.length,
@@ -836,6 +802,17 @@ const ThinkFeelGame = () => {
     handleSelectDifficulty(difficulty);
   }, [difficulty, handleSelectDifficulty]);
 
+  const handleScenarioComplete = useCallback(
+    (_result: any) => {
+      if (currentScenarioIndex < scenarioQuestionsState.length - 1) {
+        setCurrentScenarioIndex((i) => i + 1);
+      } else {
+        setGamePhase('results');
+      }
+    },
+    [currentScenarioIndex, scenarioQuestionsState.length]
+  );
+
   const handleChangeDifficulty = useCallback(() => {
     setGamePhase('difficulty');
   }, []);
@@ -918,7 +895,7 @@ const ThinkFeelGame = () => {
   // Language toggle button component
   const LanguageToggle = () => {
     // Hide language toggle during active gameplay phases to reduce clutter
-    if (['playing', 'lego-playing', 'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi', 'santa-delivery'].includes(gamePhase)) return null;
+    if (['playing', 'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi', 'santa-delivery'].includes(gamePhase)) return null;
 
     return (
       <div className="fixed top-4 right-4 z-50 flex gap-2 items-center">
@@ -1169,31 +1146,15 @@ const ThinkFeelGame = () => {
         )}
 
         {/* LEGO Module */}
-        {gamePhase === 'lego-category' && (
-          <LegoCategorySelect
-            onSelectCategory={handleSelectLegoCategory}
+        {gamePhase === 'lego-coming-soon' && (
+          <ComingSoonCard
+            title="LEGO Builder"
+            subtitle="Coming Soon"
+            description="This game is still being built. We’ll bring it back once it matches Blueprint v3.1."
             onBack={handleGoHome}
           />
         )}
 
-        {gamePhase === 'lego-games' && selectedLegoCategory && (
-          <LegoGameList
-            category={selectedLegoCategory}
-            onSelectGame={handleSelectLegoGame}
-            onBack={() => setGamePhase('lego-category')}
-          />
-        )}
-
-        {gamePhase === 'lego-playing' && selectedLegoGame && (
-          <LegoBuilder
-            game={selectedLegoGame}
-            onComplete={() => {
-              cloudSync?.pushAfterGame();
-              setGamePhase('lego-games');
-            }}
-            onQuit={() => setGamePhase('lego-games')}
-          />
-        )}
 
         {gamePhase === 'yoga-playing' && (
           <YogaGame
@@ -1216,6 +1177,14 @@ const ThinkFeelGame = () => {
 
         {gamePhase === 'santa-delivery' && (
           <SantaDeliveryRoute onBackToModes={() => setGamePhase('mode-select')} />
+        )}
+
+        {gamePhase === 'scenario-playing' && scenarioQuestionsState.length > 0 && scenarioQuestionsState[currentScenarioIndex] && (
+          <ScenarioCard
+            question={scenarioQuestionsState[currentScenarioIndex]}
+            onComplete={handleScenarioComplete}
+            onQuit={handleGoHome}
+          />
         )}
       </div>
     </>

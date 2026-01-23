@@ -202,7 +202,7 @@ const QuestionCard = ({
         playWrong();
         // For incorrect: NO popup, just red shake + highlight correct one.
         // We set showFeedback(true) to trigger the CSS states (red for wrong, green for correct).
-        setShowFeedback(true);
+        setShowFeedback(false);
 
         // Pause to let them see the correct answer, then move on.
         setTimeout(() => {

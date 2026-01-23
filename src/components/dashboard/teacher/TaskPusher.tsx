@@ -38,6 +38,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAuth } from '@/contexts/AuthContext';
+import { hasPresenterFacility } from '@/utils/presenter';
 
 // Import realistic mock data
 import mockData from '@/services/realisticMockData';
@@ -92,6 +94,9 @@ interface TaskPusherProps {
   teacherId: string;
   students: Student[];
   onTaskCreated?: (task: PushedTask) => void;
+  // optional controlled presenter toggle for demo pages
+  presenterEnabled?: boolean;
+  onPresenterEnabledChange?: (v: boolean) => void;
 }
 
 // Sample templates
@@ -160,7 +165,21 @@ export function TaskPusher({
   teacherId,
   students,
   onTaskCreated,
+  presenterEnabled: presenterEnabledProp,
+  onPresenterEnabledChange,
 }: TaskPusherProps) {
+  const auth = useAuth();
+
+  // Use controlled prop if provided, otherwise local state
+  const [localRoomSettings, setLocalRoomSettings] = useState({ presenterEnabled: true });
+  const roomSettings = presenterEnabledProp !== undefined ? { presenterEnabled: presenterEnabledProp } : localRoomSettings;
+  const setRoomSettings = (s: { presenterEnabled: boolean }) => {
+    if (onPresenterEnabledChange) onPresenterEnabledChange(s.presenterEnabled);
+    setLocalRoomSettings(s);
+  };
+
+  const canUsePresenter = hasPresenterFacility(auth.user, roomSettings);
+
   const [tasks, setTasks] = useState<PushedTask[]>(() => convertMockTasksToPushedTasks());
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<PushedTask | null>(null);
@@ -260,10 +279,19 @@ export function TaskPusher({
             Push poems, stories, or tasks for students to respond to
           </p>
         </div>
-        <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
-          <Plus className="w-4 h-4" />
-          Push New Content
-        </Button>
+        <div className="flex items-center gap-2">
+          {canUsePresenter && (
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-muted-foreground">Live Present</label>
+              <input type="checkbox" checked={roomSettings.presenterEnabled} onChange={(e) => setRoomSettings({ presenterEnabled: e.target.checked })} />
+            </div>
+          )}
+
+          <Button onClick={() => setIsCreateOpen(true)} className="gap-2">
+            <Plus className="w-4 h-4" />
+            Push New Content
+          </Button>
+        </div>
       </div>
 
       {/* Quick Stats */}

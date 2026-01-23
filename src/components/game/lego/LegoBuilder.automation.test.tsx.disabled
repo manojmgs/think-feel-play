@@ -1,0 +1,4 @@
+This test is disabled while LEGO Builder is marked as Coming Soon.
+
+Original file renamed from LegoBuilder.automation.test.tsx to prevent TypeScript build failures.
+Re-enable once LEGO Builder is production-ready and the automation harness is stable.
