@@ -421,6 +421,9 @@ const MultiLangQuestionManager = () => {
             <SelectItem value="all">All Game Modes</SelectItem>
             <SelectItem value="think-feel">🧠❤️ Think & Feel</SelectItem>
             <SelectItem value="logic-detectives">🕵️‍♂️🔍 Logic Detectives</SelectItem>
+            <SelectItem value="lego" disabled>
+              🧱 LEGO Builder (Coming Soon)
+            </SelectItem>
           </SelectContent>
         </Select>
 

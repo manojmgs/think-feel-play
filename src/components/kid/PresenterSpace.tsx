@@ -11,7 +11,7 @@
  * @see docs/TEACHER_DASHBOARD_PLAN.md
  */
 
-import { useState, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen, Video, Mic, Send, ChevronRight, Clock,
@@ -25,6 +25,8 @@ import { Progress } from '@/components/ui/progress';
 import { VideoRecorder } from './VideoRecorder';
 import { AudioRecorder } from './AudioRecorder';
 import MediaPresenter from './MediaPresenter';
+import { useAuth } from '@/contexts/AuthContext';
+import { hasPresenterFacility } from '@/utils/presenter';
 
 // Types
 export interface PresentedTask {
@@ -66,6 +68,9 @@ interface PresenterSpaceProps {
   ageGroup: '3-5' | '6-9' | '10-13' | '14-17';
   tasks?: PresentedTask[];
   onTaskComplete?: (taskId: string, submission: Omit<TaskSubmission, 'id' | 'taskId'>) => void;
+  // optional controlled presenter state (demo wiring)
+  presenterEnabled?: boolean;
+  onPresenterEnabledChange?: (v: boolean) => void;
 }
 
 // Sample tasks for demo
@@ -125,13 +130,27 @@ A rainbow made just for you!`,
   },
 ];
 
-export function PresenterSpace({
+export const PresenterSpace: React.FC<PresenterSpaceProps> = ({
   childId,
   childName,
   ageGroup,
   tasks = SAMPLE_TASKS,
   onTaskComplete,
-}: PresenterSpaceProps) {
+  presenterEnabled: presenterEnabledProp,
+  onPresenterEnabledChange,
+}: PresenterSpaceProps) => {
+  const auth = useAuth();
+
+  // controlled prop fallback
+  const [localRoomSettings, setLocalRoomSettings] = useState({ presenterEnabled: false });
+  const roomSettings = presenterEnabledProp !== undefined ? { presenterEnabled: presenterEnabledProp } : localRoomSettings;
+  const setRoomSettings = (s: { presenterEnabled: boolean }) => {
+    if (onPresenterEnabledChange) onPresenterEnabledChange(s.presenterEnabled);
+    setLocalRoomSettings(s);
+  };
+
+  const canUsePresenter = hasPresenterFacility(auth.user, roomSettings);
+
   const [selectedTask, setSelectedTask] = useState<PresentedTask | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingType, setRecordingType] = useState<'video' | 'audio' | null>(null);
@@ -220,6 +239,20 @@ export function PresenterSpace({
               ? `You have ${groupedTasks.new.length} new ${groupedTasks.new.length === 1 ? 'task' : 'tasks'}!`
               : 'All caught up! Great job! 🎉'}
           </p>
+        </div>
+
+        {/* Presenter toggle visible to teachers/admins so they can enable presenter for this room */}
+        <div className="flex items-center gap-2">
+          {canUsePresenter && (
+            <div className="flex items-center gap-2">
+              <label className="text-sm text-muted-foreground">Presenter</label>
+              <input
+                type="checkbox"
+                checked={roomSettings.presenterEnabled}
+                onChange={(e) => setRoomSettings({ presenterEnabled: e.target.checked })}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -487,6 +520,6 @@ export function PresenterSpace({
       </AnimatePresence>
     </div>
   );
-}
+};
 
 export default PresenterSpace;

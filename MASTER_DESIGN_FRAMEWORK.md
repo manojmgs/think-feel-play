@@ -23,247 +23,49 @@
 4. [Ages 3-5: Explorers](#ages-3-5-explorers)
 5. [Ages 5-7: Causal Thinkers](#ages-5-7-causal-thinkers)
 6. [Ages 8-10: Strategic Planners](#ages-8-10-strategic-planners)
-7. [Ages 11-13: Systems Thinkers](#ages-11-13-systems-thinkers)
-8. [Ages 14-17: Mastery & Meta-Cognition](#ages-14-17-mastery--meta-cognition)
 
-### PART III: GAME DESIGN FRAMEWORK
-9. [Puzzle Anatomy & Progression](#puzzle-design-framework)
-10. [The WOW Moment Architecture](#the-wow-moment-architecture)
-11. [Hint & Reflection Systems](#hint--reflection-systems)
+## ScenarioQuestions — ageBand (8–12 | 12–15) — Rules & UX
 
-### PART IV: STAKEHOLDER EXPERIENCE
-12. [Child Dashboard](#child-dashboard)
-13. [Parent Dashboard](#parent-dashboard)
-14. [Teacher/School Dashboard](#teacherschool-dashboard)
+### Purpose
+- Precisely target Logic Detectives content to developmental bands ("8–12" and "12–15") without changing existing `AgeGroup` fields used elsewhere.
+- `ageBand` is a content/design parameter only (ScenarioQuestions-only) and is additive to `AgeGroup`.
 
-### PART V: EXECUTION
-15. [Current Implementation Status](#current-implementation-status)
-16. [Development Roadmap](#development-roadmap)
-17. [Technical Architecture](#technical-architecture)
-18. [Monetization Strategy](#monetization-strategy)
-19. [Success Metrics & KPIs](#success-metrics--kpis)
+### Canonical Rules (ScenarioQuestions-only)
+- `ageBand` values: `"8-12" | "12-15"`. All ScenarioQuestions must include `ageBand`.
+- Attempt storage: attempts are tracked **per question instance** (reset whenever the scenario changes).
 
-### PART VI: CHECKLISTS
-20. [The Ten Commandments](#the-ten-commandments-of-thinking-games)
-21. [Pre-Design Checklist](#pre-design-checklist)
-22. [Design Review Checklist](#design-review-checklist)
-23. [Post-Launch Checklist](#post-launch-checklist)
+#### Reflection Gate (canonical)
+- Attempts 1–3 are free instant retries.
+- Attempt 4+ requires completing the reflection gate to unlock additional retries.
+  - `reflectionGate.triggersAfter = 3` (gate opens on attempt 4)
+  - Gate responses are tracked for analytics.
 
----
+#### One-sentence rationale UX (soft)
+- After each choice, show a **non-blocking** prompt: “One sentence (optional): Why do you think this helps most?”
+- Applies to both `ageBand: "8-12"` and `ageBand: "12-15"`.
 
-# PART I: VISION & CORE PHILOSOPHY
+#### Post-solution analysis (12–15)
+- Required for `ageBand === "12-15"`.
+- Show **brief positive summary** by default + **optional deep-dive** CTA (“Tap for full breakdown”).
+- Never show metrics during active play—only after completion.
 
-## The Three Pillars
+#### Tokens & multipliers
+- Planning tokens are **session-scoped** and apply **only** to ScenarioQuestions with `ageBand === "12-15"`.
+- Retry spend rule (ScenarioQuestions 12–15): retries after the reflection gate cost tokens (attempt 4+).
+- All multipliers use floor rounding.
+  - Engine constant: `MULTIPLIER_ROUNDING = 'floor'`
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                    THE THREE PILLARS                                │
-├─────────────────────────────────────────────────────────────────────┤
-│                                                                     │
-│  1. MAKE THINKING VISIBLE                                          │
-│     • Every decision leaves a trace                                │
-│     • Patterns emerge over time                                    │
-│     • Growth is undeniable and shareable                           │
-│                                                                     │
-│  2. ELIMINATE GUESSING, ENABLE DISCOVERY                           │
-│     • No multiple-choice shortcuts                                 │
-│     • Consequences teach better than corrections                   │
-│     • Failure is information, not judgment                         │
-│                                                                     │
-│  3. BUILD IDENTITY, NOT JUST SKILLS                                │
-│     • Children don't "use the app" — they become "thinkers"        │
-│     • Progress compounds into a cognitive passport                 │
-│     • Leaving means losing their thinking history                  │
-│                                                                     │
-└─────────────────────────────────────────────────────────────────────┘
-```
+#### Foreign language mode interaction
+- If `foreignLanguageMode=true`, default `domain.primary = "language"` unless explicitly overridden.
+- Consequence-phase text is **single-language only** (no full-translation toggle during consequence playback).
 
-## The Non-Negotiable Design Principles
+#### Backwards compatibility
+- Do NOT change or remove the existing `AgeGroup` field used by other games/systems.
+- Do NOT retrofit ScenarioQuestions `ageBand` rules into other game modes unless explicitly specified.
 
-| Principle | What It Means | What It PROHIBITS |
-|-----------|---------------|-------------------|
-| **Consequence over Correction** | World reacts to decisions; no "right/wrong" labels | MCQs, green checkmarks, red X's |
-| **Information over Evaluation** | "You used 30% less fuel" not "Great job!" | Stars, points for actions, "Excellent!" |
-| **Reflection over Repetition** | Pause and think after failure | Instant retry buttons, "Try again" loops |
-| **Growth over Performance** | Compare to past self, never to peers | Public leaderboards, class rankings |
-| **Autonomy within Structure** | Meaningful choices, clear boundaries | Forced paths OR overwhelming freedom |
-
-## What We Are NOT Building
-
-| Common EdTech Pattern | Why We Reject It |
-|-----------------------|------------------|
-| ❌ MCQ-based quizzes | Encourages guessing, not thinking |
-| ❌ Points/XP for every action | Extrinsic motivation kills curiosity |
-| ❌ Global leaderboards | Creates anxiety, not learning |
-| ❌ Streak systems that punish | Shame prevents reflection |
-| ❌ "Great job!" after every click | Empty praise is meaningless |
-| ❌ Instant retries without reflection | No schema modification happens |
-| ❌ One-size-fits-all difficulty | Ignores developmental stages |
-
----
-
-# PART II: AGE-SPECIFIC DESIGN BIBLE
-
-## Ages 3-5: Explorers
-
-### Cognitive Reality
-| Factor | Capability |
-|--------|------------|
-| Working Memory | 2-3 items maximum |
-| Planning Horizon | 1 step ("if I do this, then that") |
-| Attention Span | 3-8 minutes on engaging tasks |
-| Impulse Control | Emerging but fragile |
-
-### Design Rules
-
-**✅ DO:**
-- Use drag-and-drop, touch-to-activate mechanics
-- Show immediate visual consequences (<2 seconds)
-- Use bright, animated characters that react instantly
-- Provide unlimited retries with cheerful "Let's try another way!"
-- Limit choices to **2 options max** per decision
-- Use cause-effect without any costs or penalties
-- Celebrate exploration: "You found a new path!"
-
-**❌ DON'T:**
-- Introduce any form of failure or loss
-- Use timers, countdowns, or time pressure
-- Show multiple variables simultaneously
-- Delay feedback beyond 2-3 seconds
-- Use abstract symbols (numbers, text-heavy UI)
-- Include any competitive elements
-- Require more than 1-step planning
-
-### Skills to Develop
-
-| Category | Skills |
-|----------|--------|
-| **Critical Thinking & EQ** | Emotion recognition, cause-effect awareness, pattern noticing |
-| **Logical Thinking** | Sequential ordering, binary logic (open/closed), spatial reasoning |
-
-### Game Concepts for 3-5
-
-| Game | Mechanic | Wow Moment | Parent Insight |
-|------|----------|------------|----------------|
-| **Bunny's Garden Path** | Drag arrows to guide bunny | Bunny shows emotions based on path | "Emma notices when paths don't work" |
-| **Shape Sorter World** | Tap shapes to see where they fit | Shapes transform into story elements | "Marcus matches properties without trial-and-error" |
-| **Color Mix Explorer** | Pour colors into jars | Magical color transformations | "Sophia experimented with 12 combinations" |
-
----
-
-## Ages 5-7: Causal Thinkers
-
-### Cognitive Reality
-| Factor | Capability |
-|--------|------------|
-| Working Memory | 3-4 items |
-| Planning Horizon | 2 steps ahead with support |
-| Attention Span | 5-15 minutes |
-| Impulse Control | Developing; can pause when prompted |
-
-### The Critical Rule
-> **Still need <3 second causal links between action and outcome**
-
-### Design Rules
-
-**✅ DO:**
-- Use "arrange-before-go" UI (plan path, then press "Play")
-- Show INSTANT visual feedback as plan executes
-- Introduce ONE variable at a time (distance, THEN fuel, THEN obstacles)
-- Make costs visual and concrete (fuel gauge, energy bar)
-- Provide supportive narration: "Hmm, that path ran out of fuel. What if we tried the shorter one?"
-- Allow comparison: Show both paths side-by-side
-- Use unlimited retries with quick reset
-
-**❌ DON'T:**
-- Use end-of-level summaries as primary feedback
-- Introduce multiple costs/variables simultaneously
-- Add time pressure or racing mechanics
-- Use points, stars, or scores for actions
-- Delay feedback beyond 3 seconds
-
-### Cost Introduction Sequence (CRITICAL)
-
-| Phase | Levels | What Happens |
-|-------|--------|--------------|
-| **Phase 1** | 1-5 | NO costs. Pure path-finding. Binary outcomes (reachable/blocked). |
-| **Phase 2** | 6-10 | Single cost awareness. Introduce fuel. Visual gauge. Still no failure—just shows difference. |
-| **Phase 3** | 11-15 | Cost consequences. NOW "not enough fuel = stuck." Recoverable. |
-| **Phase 4** | 16+ | Second variable. Add time or distance. Show both costs before choosing. |
-
-### Game Concepts for 5-7
-
-| Game | Mechanic | Parent Insight | School Value |
-|------|----------|----------------|--------------|
-| **Robot Rescue Paths** | Arrange 3-5 path tiles, then press "Go" | "Liam checks battery before choosing paths!" | Visual proof of sequential reasoning |
-| **Garden Planner** | Place plants with sun/water/space needs | "Zoe considers multiple needs before acting" | Perspective-taking, systems awareness |
-| **Treasure Map Navigator** | Draw route on map from start to treasure | "Olivia compared 4 routes before choosing—she's optimizing!" | Computational thinking |
-
----
-
-## Ages 8-10: Strategic Planners
-
-### Cognitive Reality
-| Factor | Capability |
-|--------|------------|
-| Working Memory | 4-5 items |
-| Planning Horizon | 3-4 steps with support |
-| Attention Span | 20-30 minutes |
-| Impulse Control | More robust; can apply simple strategies |
-
-### The Critical Rule
-> **Can connect patterns across trials, but need visual summaries**
-
-### Design Rules
-
-**✅ DO:**
-- Provide immediate micro-feedback (+/- resources shown)
-- Add periodic pattern summaries: "You've rushed 3 times and lost resources each time"
-- Use **reflection gates** after 2-3 failed attempts
-- Show multiple strategies: "You can go fast, safe, or balanced"
-- Make trade-offs explicit before choosing
-- Track improvement over time: "Your planning time increased from 12s to 45s"
-
-**❌ DON'T:**
-- Provide ONLY immediate feedback without pattern highlights
-- Use streak systems that reset on single mistakes
-- Allow unlimited instant retries without reflection
-- Make all levels equally hard (some should be "breather" levels)
-
-### Reflection-Gate System (CRITICAL)
-
-```
-Attempt 1: Free retry, instant reset
-Attempt 2: Free retry, instant reset
-Attempt 3: REFLECTION GATE appears:
-
-  "Let's look at what happened:"
-  [Shows replay of last attempt with highlighting]
-  
-  "What did you notice?"
-  - I ran out of fuel
-  - I went too fast
-  - I didn't check the path
-  
-  "What could you try differently?"
-  [Child selects or types one thing to change]
-  
-  THEN: Retry unlocked with "Let's try your new idea!"
-```
-
-**Why this works:**
-- Not a punishment—it's a pattern-recognition tool
-- Forces schema modification (accommodation)
-- Makes thinking explicit
-- Tracks whether child actually changes strategy
-
-### Game Concepts for 8-10
-
-| Game | Trade-offs | Reflection | School Value |
-|------|------------|------------|--------------|
-| **Supply Run Manager** | Fast=risky, slow=miss deadlines, balanced=medium | After 2 failures: decision pattern analysis | Optimization, math (rate/time/distance) |
-| **Ecosystem Builder** | Food chains → water → reproduction → seasons | Seasonal summary shows long-term patterns | Systems thinking, science curriculum |
-| **Mystery Island Navigator** | Exploration vs efficiency, thorough vs fast | Overhead map shows missed opportunities | Scientific method |
+### Rationale (brief)
+- Keeps developmental guidance in PART II (closest to designers).
+- Enables precise banding + UX tuning while preserving legacy buckets and analytics.
 
 ---
 
@@ -285,7 +87,7 @@ Attempt 3: REFLECTION GATE appears:
 **✅ DO:**
 - Provide multi-level feedback: Local (immediate) + Session + Cross-session trends
 - Show systemic consequences: Early decisions affect later possibilities
-- Use **resource-based retry systems**: "Retries cost planning tokens"
+- Use **resource-based retry systems** where appropriate (see ScenarioQuestions 12–15 token rules)
 - Introduce hidden variables and uncertainty
 - Provide dashboards and logs for self-analysis
 - Frame challenges as puzzles, not performance tests
@@ -299,6 +101,8 @@ Attempt 3: REFLECTION GATE appears:
 
 ### Resource-Based Retry System
 
+> Note: The canonical implementation for Planning Tokens is defined in the ScenarioQuestions section above (ageBand 12–15). Avoid introducing conflicting retry thresholds in other sections.
+
 ```
 "Planning Tokens": Meta-resource for strategic thinking
 
@@ -309,7 +113,7 @@ EARNING tokens:
 + Improved from last attempt
 
 USING tokens:
-- Each retry after 2nd attempt costs 1 token
+- Each retry after the reflection gate (attempt 4+) costs 1 token
 - Spend 2 tokens to see "strategy hint" (not solution)
 - Spend 3 tokens to unlock "challenge mode"
 

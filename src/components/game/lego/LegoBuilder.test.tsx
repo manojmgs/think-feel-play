@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
+import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import LegoBuilder from './LegoBuilder';
 import { legoGames } from '@/data/legoContent';
+import { withTestProviders } from '@/test/testProviders';
 
 // Mock dependencies
 vi.mock('@/hooks/useSoundEffects', () => ({
@@ -16,19 +18,24 @@ vi.mock('@/hooks/useSoundEffects', () => ({
 }));
 
 vi.mock('@/components/ui/button', () => ({
-  Button: ({ onClick, children }: any) => (
-    <button onClick={onClick}>{children}</button>
-  ),
+  Button: (props: any) => {
+    return <button onClick={props.onClick}>{props.children}</button>;
+  },
 }));
 
-vi.mock('lucide-react', () => ({
-  Volume2: () => <span>Volume2</span>,
-  VolumeX: () => <span>VolumeX</span>,
-  RotateCcw: () => <span>RotateCcw</span>,
-  Check: () => <span>Check</span>,
-  Sparkles: () => <span>Sparkles</span>,
-  Home: () => <span>Home</span>,
-}));
+// Replace the current lucide-react mock with a partial mock so any icon used by HintButton (MousePointerClick, MessageCircle, Lightbulb, X, etc.) still exists.
+vi.mock('lucide-react', async () => {
+  const actual = await vi.importActual<typeof import('lucide-react')>('lucide-react');
+  return {
+    ...actual,
+    Volume2: () => <span>Volume2</span>,
+    VolumeX: () => <span>VolumeX</span>,
+    RotateCcw: () => <span>RotateCcw</span>,
+    Check: () => <span>Check</span>,
+    Sparkles: () => <span>Sparkles</span>,
+    Home: () => <span>Home</span>,
+  };
+});
 
 vi.mock('../Confetti', () => ({
   default: () => <div>Confetti</div>,
@@ -44,27 +51,25 @@ describe('LegoBuilder', () => {
     const mockOnQuit = vi.fn();
 
     it('renders the game title', () => {
-        render(
+        render(withTestProviders(
             <LegoBuilder
                 game={mockGame}
                 onComplete={mockOnComplete}
                 onQuit={mockOnQuit}
             />
-        );
-        // expect(screen.getByText(mockGame.title)).toBeInTheDocument();
-        expect(screen.getByText(mockGame.title)).toBeTruthy(); // Fallback to basic assertion
+        ));
+        expect(screen.getByText(mockGame.title)).toBeTruthy();
     });
 
     it('renders the tray with available blocks', () => {
-         render(
+         render(withTestProviders(
             <LegoBuilder
                 game={mockGame}
                 onComplete={mockOnComplete}
                 onQuit={mockOnQuit}
             />
-        );
-        // We expect blocks to be in the tray
-        const blocks = screen.getAllByText(/./); // Just matching any text content of blocks (emojis)
+        ));
+        const blocks = screen.getAllByText(/./);
         expect(blocks.length).toBeGreaterThan(0);
     });
 

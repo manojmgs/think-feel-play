@@ -96,7 +96,8 @@ export const gameModes: GameMode[] = [
     emoji: '🧱',
     description: 'Build amazing creations with LEGO blocks!',
     color: 'bg-gradient-to-br from-yellow-400 to-orange-500',
-    available: true,
+    available: false,
+    comingSoon: true,
   },
   {
     id: 'santa-delivery',

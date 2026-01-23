@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect } from 'react';
 import { AgePresetSelector } from './AgePresetSelector';
 import { engine } from '../rules/RuleEngine';
@@ -9,12 +10,39 @@ export const App: React.FC = () => {
   const [teacherId, setTeacherId] = useState<string>('teacher-123');
   const [selected, setSelected] = useState<any>(null);
   const [overrides, setOverrides] = useState<Record<string, any>>({});
-  const [view, setView] = useState<'teacher' | 'presenter-demo' | 'presenter-live'>('teacher');
+
+  // Read initial view from query param `view` (deep-link support)
+  const getInitialView = (): 'teacher' | 'presenter-demo' | 'presenter-live' => {
+    try {
+      const p = new URL(window.location.href).searchParams.get('view');
+      if (p === 'presenter-demo' || p === 'presenter-live' || p === 'teacher') return p;
+    } catch (e) {
+      // ignore and fallback
+    }
+    return 'teacher';
+  };
+
+  const [view, setView] = useState<'teacher' | 'presenter-demo' | 'presenter-live'>(getInitialView);
 
   useEffect(() => {
     setSelected(engine.getSelected());
     setOverrides((engine as any).getAllOverridesForTeacher(teacherId));
   }, [teacherId]);
+
+  // Keep the `view` query param in sync with the current view for deep linking/bookmarks
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (view) {
+        url.searchParams.set('view', view);
+      } else {
+        url.searchParams.delete('view');
+      }
+      window.history.replaceState({}, '', url.toString());
+    } catch (e) {
+      // ignore
+    }
+  }, [view]);
 
   const handleSelect = (sel: any) => {
     console.log('Preset selected', sel);
