@@ -11,7 +11,7 @@
 
 import { useCallback, useState } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { SantaStartScreen } from './SantaStartScreen';
 import { SantaGame } from './SantaGame';
 import { SantaWinScreen } from './SantaWinScreen';

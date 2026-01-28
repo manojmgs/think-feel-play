@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import DemoBanner from '@/components/demo/DemoBanner';
 
 // Sample skills for demo
 const DEMO_SKILLS: SkillNode[] = [
@@ -104,6 +105,7 @@ export default function SkillTreeDemo() {
 
   return (
     <div className="min-h-screen p-4 md:p-8">
+      <DemoBanner />
       {/* Header */}
       <div className="max-w-4xl mx-auto mb-8">
         <Link to="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-4">

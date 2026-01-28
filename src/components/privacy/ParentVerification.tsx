@@ -16,7 +16,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail, Shield, CheckCircle, AlertCircle,
-  RefreshCw, ArrowRight, Loader2
+  RefreshCw, Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -90,17 +90,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       feedbackSuccess();
     } catch (error: unknown) {
       console.error('Error sending verification:', error);
-
-      // For demo/development, simulate success
-      if (process.env.NODE_ENV === 'development') {
-        console.log('DEV MODE: Simulating email verification sent');
-        localStorage.setItem('pequemente_parent_email_for_verification', email);
-        setStep('verification-sent');
-        setResendCooldown(60);
-        feedbackSuccess();
-        return;
-      }
-
       setEmailError('Failed to send verification email. Please try again.');
       feedbackError();
     } finally {
@@ -129,25 +118,10 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       feedbackSuccess();
     } catch (error) {
       console.error('Error resending verification:', error);
-
-      // For demo, simulate success
-      if (process.env.NODE_ENV === 'development') {
-        setResendCooldown(60);
-        feedbackSuccess();
-        return;
-      }
-
       feedbackError();
     } finally {
       setIsLoading(false);
     }
-  };
-
-  // For demo: Skip verification button (development only)
-  const handleDevSkipVerification = () => {
-    feedbackSuccess();
-    setStep('verified');
-    setTimeout(() => onVerified(email || 'demo@example.com'), 1000);
   };
 
   const handleCheckVerification = async () => {
@@ -165,14 +139,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         feedbackSuccess();
         setTimeout(() => onVerified(email), 1500);
       } else {
-        // For demo, allow manual verification
-        if (process.env.NODE_ENV === 'development') {
-          setStep('verified');
-          feedbackSuccess();
-          setTimeout(() => onVerified(email), 1500);
-          return;
-        }
-
         feedbackError();
       }
     } catch (error) {
@@ -212,8 +178,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
               <p className="text-sm text-blue-800 flex items-start gap-2">
                 <Shield className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>
-                  <strong>Why we need this:</strong> US COPPA law and international privacy regulations
-                  require us to obtain verifiable parental consent before collecting any data from children.
+                  <strong>Why we need this:</strong> We comply with US COPPA, EU GDPR, and UK Age Appropriate Design Code (Children's Code) to protect children's privacy. Parental consent is required before collecting any data from children under 13 (US) or 16 (EU/UK).
                 </span>
               </p>
             </div>
@@ -258,16 +223,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 )}
                 Send Verification Email
               </Button>
-
-              {/* Dev skip button */}
-              {process.env.NODE_ENV === 'development' && (
-                <button
-                  onClick={handleDevSkipVerification}
-                  className="w-full text-xs text-muted-foreground hover:text-foreground underline mt-2"
-                >
-                  [DEV] Skip verification
-                </button>
-              )}
             </div>
 
             {/* Back button */}
@@ -344,6 +299,21 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 )}
                 I've Verified My Email
               </Button>
+
+              {/* Skip verification for local testing with emulator */}
+              {import.meta.env.DEV && (
+                <Button
+                  onClick={() => {
+                    feedbackSuccess();
+                    setStep('verified');
+                    setTimeout(() => onVerified(email), 1500);
+                  }}
+                  variant="ghost"
+                  className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                >
+                  🔧 Skip (Dev/Emulator Only)
+                </Button>
+              )}
 
               <Button
                 onClick={handleResendVerification}

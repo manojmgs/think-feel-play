@@ -57,7 +57,7 @@ const GameNavigation = ({
               className="w-full h-14 text-kid-base font-bold rounded-2xl bg-primary hover:bg-primary/90"
             >
               <RotateCcw className="mr-2 h-5 w-5" />
-              {t('resume')}
+              {t('common.resume')}
             </Button>
             <Button
               onClick={onHome}
@@ -86,7 +86,7 @@ const GameNavigation = ({
                 className="h-12 px-4 rounded-2xl"
               >
                 <ChevronLeft className="h-5 w-5 mr-1" />
-                {t('back')}
+                {t('common.back')}
               </Button>
             ) : (
               <Button
@@ -96,7 +96,7 @@ const GameNavigation = ({
                 className="h-12 px-4 rounded-2xl"
               >
                 <Home className="h-5 w-5 mr-1" />
-                {t('home')}
+                {t('common.home')}
               </Button>
             )}
           </div>

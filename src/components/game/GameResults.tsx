@@ -4,18 +4,7 @@ import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from './SuccessAnimation';
 import FeedbackOverlay from './FeedbackOverlay';
 import { useState, useEffect } from 'react';
-
-interface PlayerStats {
-  name: string;
-  score: number;
-  correctAnswers: number;
-  skills: {
-    emotion: number;
-    logic: number;
-    empathy: number;
-    'problem-solving': number;
-  };
-}
+import type { PlayerStats } from './domain/thinkFeelTypes';
 
 interface GameResultsProps {
   player1Stats: PlayerStats;
@@ -67,10 +56,10 @@ const GameResults = ({
        {showCelebration && (
             <FeedbackOverlay
                 type="success"
-                title={t('amazingThinkingChampion')}
-                message={t('greatJob')}
+                title={t('game.amazingThinkingChampion')}
+                message={t('game.greatJob')}
                 onNext={() => setShowCelebration(false)}
-                nextLabel={t('continue')}
+                nextLabel={t('game.feedback.continue')}
                 autoSpeak={true}
             />
        )}
@@ -81,20 +70,20 @@ const GameResults = ({
              <>
                <span className="text-7xl emoji-bounce inline-block">🌟</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
-                {t('greatJob')}, {player1Stats.name}!
+                {t('game.greatJob')}, {player1Stats.name}!
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                {t('youScored')} <span className="font-black text-player1">{player1Stats.score}</span> {t('points')}
+                {t('game.youScored')} <span className="font-black text-player1">{player1Stats.score}</span> {t('game.points')}
               </p>
              </>
            ) : isTie ? (
              <>
                <span className="text-7xl emoji-bounce inline-block">🤝</span>
               <h2 className="text-kid-2xl md:text-kid-3xl font-black text-foreground mt-4">
-                {t('itsATie')}
+                {t('game.itsATie')}
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                {t('bothPlayersAmazing')}
+                {t('game.bothPlayersAmazing')}
               </p>
              </>
            ) : (
@@ -104,10 +93,10 @@ const GameResults = ({
                 <span className={isPlayer1Winner ? 'text-player1' : 'text-player2'}>
                   {winner?.name}
                 </span>
-                {' '}{t('wins')}
+                {' '}{t('game.wins')}
               </h2>
               <p className="text-kid-lg text-muted-foreground">
-                {t('amazingThinkingChampion')}
+                {t('game.amazingThinkingChampion')}
               </p>
              </>
            )}
@@ -119,9 +108,9 @@ const GameResults = ({
             <div className="p-6 rounded-3xl border-4 border-player1/30 bg-player1/5 max-w-md mx-auto">
               <div className="text-4xl mb-3">🦁</div>
               <h3 className="text-kid-lg font-black text-player1">{player1Stats.name}</h3>
-              <p className="text-kid-2xl font-black text-foreground">{player1Stats.score} {t('points')}</p>
+              <p className="text-kid-2xl font-black text-foreground">{player1Stats.score} {t('game.points')}</p>
               <p className="text-kid-sm text-muted-foreground">
-                {player1Stats.correctAnswers} {t('correctAnswers')}
+                {player1Stats.correctAnswers} {t('game.correctAnswers')}
               </p>
               
               {/* Skill breakdown */}
@@ -153,10 +142,10 @@ const GameResults = ({
                   {player.name}
                 </h3>
                 <p className="text-kid-2xl font-black text-foreground">
-                  {player.score} {t('points')}
+                  {player.score} {t('game.points')}
                 </p>
                 <p className="text-kid-sm text-muted-foreground">
-                  {player.correctAnswers} {t('correctAnswers')}
+                  {player.correctAnswers} {t('game.correctAnswers')}
                 </p>
                 
                 {/* Skill breakdown */}
@@ -192,12 +181,12 @@ const GameResults = ({
         {/* Encouragement */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-8">
           <p className="text-kid-lg font-bold text-foreground">
-            🌈 {t('game.greatJobBoth')}
+            🌈 {isSinglePlayer ? t('game.greatJob') + '!' : t('game.greatJobBoth')}
           </p>
           <p className="text-kid-base text-muted-foreground mt-2">
             {t('game.encourageLine1')}
             {" "}
-            {t('game.encourageLine2')}
+            {isSinglePlayer ? t('game.keepPlaying') || 'Keep playing and learning!' : t('game.encourageLine2')}
           </p>
         </div>
 

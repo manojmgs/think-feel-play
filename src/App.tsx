@@ -15,6 +15,8 @@ import FTUEDemo from "./pages/FTUEDemo";
 import AppDemo from "./pages/AppDemo";
 import PrivacyDemo from "./pages/PrivacyDemo";
 import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
+import { ParentDashboard } from "./components/dashboard/ParentDashboard";
+import DemoVerification from "@/components/demo/DemoVerification";
 
 const queryClient = new QueryClient();
 
@@ -35,7 +37,9 @@ const App = () => (
                     <Route path="/ftue-demo" element={<FTUEDemo />} />
                     <Route path="/app-demo" element={<AppDemo />} />
                     <Route path="/privacy-demo" element={<PrivacyDemo />} />
+                    <Route path="/demo/verify" element={<DemoVerification />} />
                     <Route path="/teacher" element={<TeacherDashboard />} />
+                    <Route path="/parent" element={<ParentDashboard />} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

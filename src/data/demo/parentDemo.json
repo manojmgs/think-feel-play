@@ -1,0 +1,98 @@
+{
+  "profiles": [
+    {
+      "id": "parent-sarah-001",
+      "name": "Sarah Johnson",
+      "email": "sarah.johnson@test.com",
+      "phone": "+1-555-0101",
+      "children": ["kid-emma-001", "kid-lucas-001", "kid-mia-001"],
+      "createdAt": "2026-01-15T09:00:00.000Z",
+      "settings": {
+        "screenTimeLimits": {
+          "kid-emma-001": 30,
+          "kid-lucas-001": 45,
+          "kid-mia-001": 60
+        },
+        "notifications": true,
+        "weeklyReports": true
+      }
+    },
+    {
+      "id": "parent-michael-001",
+      "name": "Michael Chen",
+      "email": "michael.chen@test.com",
+      "phone": "+1-555-0102",
+      "children": ["kid-noah-001", "kid-olivia-001"],
+      "createdAt": "2026-01-16T08:00:00.000Z",
+      "settings": {
+        "screenTimeLimits": {
+          "kid-noah-001": 30,
+          "kid-olivia-001": 45
+        },
+        "notifications": true,
+        "weeklyReports": true
+      }
+    }
+  ],
+  "teacherConnections": [
+    {
+      "parentId": "parent-sarah-001",
+      "teacherId": "teacher-anderson-001",
+      "childIds": ["kid-emma-001", "kid-lucas-001", "kid-mia-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-17T10:00:00.000Z"
+    },
+    {
+      "parentId": "parent-sarah-001",
+      "teacherId": "teacher-roberts-001",
+      "childIds": ["kid-lucas-001", "kid-mia-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-18T11:00:00.000Z"
+    },
+    {
+      "parentId": "parent-sarah-001",
+      "teacherId": "teacher-lee-001",
+      "childIds": ["kid-mia-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-19T09:00:00.000Z"
+    },
+    {
+      "parentId": "parent-michael-001",
+      "teacherId": "teacher-anderson-001",
+      "childIds": ["kid-noah-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-17T14:00:00.000Z"
+    },
+    {
+      "parentId": "parent-michael-001",
+      "teacherId": "teacher-roberts-001",
+      "childIds": ["kid-olivia-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-18T15:00:00.000Z"
+    },
+    {
+      "parentId": "parent-michael-001",
+      "teacherId": "teacher-lee-001",
+      "childIds": ["kid-olivia-001"],
+      "status": "approved",
+      "approvedAt": "2026-01-19T10:00:00.000Z"
+    }
+  ],
+  "insights": {
+    "parent-sarah-001": {
+      "summary": "Your children are making great progress! Emma shows strong empathy skills, Lucas excels at logical thinking, and Mia demonstrates advanced analytical abilities.",
+      "recommendations": [
+        "Encourage Emma to explore more problem-solving games",
+        "Lucas might enjoy the Clock Quest challenge",
+        "Mia is ready for expert-level content"
+      ]
+    },
+    "parent-michael-001": {
+      "summary": "Noah and Olivia are developing well! Noah shows curiosity and kindness, while Olivia demonstrates strong analytical skills.",
+      "recommendations": [
+        "Noah would benefit from more logic games",
+        "Olivia is ready for advanced math challenges"
+      ]
+    }
+  }
+}

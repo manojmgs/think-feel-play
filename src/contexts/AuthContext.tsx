@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, ReactNode } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { userMetadataService } from '@/services/UserMetadataService';
 import { getTrialEndDate, isTrialExpired, getTrialDaysRemaining as calcTrialDaysRemaining, getCountryFromLocale } from '@/config/pricing';
@@ -11,6 +11,7 @@ import {
   GoogleAuthProvider,
   signOut as firebaseSignOut,
   updateProfile,
+  sendEmailVerification,
   RecaptchaVerifier,
   signInWithPhoneNumber,
   User as FirebaseUser
@@ -47,8 +48,7 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  // Legacy methods (kept for backward compatibility)
-  loginWithEmailOrPhone: (input: string, displayName?: string) => Promise<void>;
+  // Legacy method removed in strict mode
   loginAdmin: (username: string) => Promise<void>;
   logout: () => Promise<void>;
   // New Firebase Auth methods
@@ -56,6 +56,9 @@ interface AuthContextType {
   signUpWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithPhone: (phoneNumber: string) => Promise<string | null>;
+  // Verification helpers
+  resendClientVerification: () => Promise<boolean>;
+  requestServerVerification: (email?: string) => Promise<{ link?: string } | null>;
   // Premium & Admin
   upgradeToPremium: (paymentDetails?: Record<string, unknown>) => Promise<void>;
   upgradeAdminRole: (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => Promise<void>;
@@ -80,7 +83,7 @@ type PaymentDetails = {
 
 // --- Context Definition ---
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const STORAGE_KEY = 'userProfile';
 const SUB_STATUS_KEY = 'subscriptionStatusCache_v1';
@@ -93,9 +96,7 @@ const generateId = () => {
   return Math.random().toString(36).substring(2, 15);
 };
 
-// Validation helpers
-const isValidEmail = (email: string) => /\S+@\S+\.\S+/.test(email);
-const isValidPhone = (phone: string) => /^\d{8,15}$/.test(phone.replace(/\D/g, ''));
+// Validation helpers (legacy local-login removed in strict mode)
 
 // Google Auth Provider
 const googleProvider = new GoogleAuthProvider();
@@ -198,6 +199,35 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   };
 
+  // --- Sync User with Backend MariaDB ---
+  // This ensures the user exists in the backend database (auto-creates on first call)
+  const syncUserWithBackend = async (fbUser: FirebaseUser) => {
+    try {
+      const token = await fbUser.getIdToken();
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/users/me`,
+        {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'X-API-Version': '1.0.0',
+          },
+        }
+      );
+      if (response.ok) {
+        console.log('[AuthContext] ✅ User synced with backend database');
+        return true;
+      } else {
+        console.warn('[AuthContext] Backend sync returned:', response.status);
+        return false;
+      }
+    } catch (e) {
+      console.warn('[AuthContext] Failed to sync user with backend:', e);
+      return false;
+    }
+  };
+
   // --- Save User to Firestore ---
   const saveUserToFirestore = async (profile: UserProfile, isNewUser = false) => {
     if (!profile.firebaseUid) return;
@@ -279,11 +309,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // Cache locally
         localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
 
+        // Sync user with backend MariaDB (auto-creates user record if needed)
+        void syncUserWithBackend(fbUser);
+
         // Refresh subscription status
         const cached = loadCachedSubscriptionStatus(profile.id);
         if (cached) {
           setUser(prev => ({ ...prev, subscriptionStatus: cached }));
         }
+        // NOTE: refreshSubscriptionStatus is defined in this component; keeping this call in-place is safe.
         void refreshSubscriptionStatus({ force: true });
 
         // Track session
@@ -295,46 +329,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       } else {
         // User is signed out
         setFirebaseUser(null);
-
-        // Check for legacy localStorage profile
+        // Strict mode: no legacy localStorage auth. Always reset to anonymous.
         try {
-          const stored = localStorage.getItem(STORAGE_KEY);
-          if (stored) {
-            const parsedUser = JSON.parse(stored);
-            if (parsedUser && parsedUser.id && parsedUser.role && !parsedUser.firebaseUid) {
-              // Legacy user without Firebase auth - keep them logged in temporarily
-              setUser(parsedUser);
-            } else {
-              // Reset to anonymous
-              setUser({
-                id: generateId(),
-                role: 'anonymous',
-                userType: 'player',
-              });
-            }
-          } else {
-            setUser({
-              id: generateId(),
-              role: 'anonymous',
-              userType: 'player',
-            });
-          }
-        } catch (error) {
-          console.error("Failed to parse user profile", error);
           localStorage.removeItem(STORAGE_KEY);
-          setUser({
-            id: generateId(),
-            role: 'anonymous',
-            userType: 'player',
-          });
+        } catch {
+          // ignore
         }
+
+        setUser({
+          id: generateId(),
+          role: 'anonymous',
+          userType: 'player',
+        });
       }
 
       setIsLoading(false);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [refreshSubscriptionStatus]);
 
   // Persist user changes to localStorage
   useEffect(() => {
@@ -365,6 +378,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Update display name
     await updateProfile(result.user, { displayName });
 
+    // Send verification email (emulator will accept this and production sends real email)
+    try {
+      await sendEmailVerification(result.user);
+    } catch (e) {
+      console.warn('[AuthContext] sendEmailVerification failed', e);
+    }
+
     const profile: UserProfile = {
       id: result.user.uid,
       firebaseUid: result.user.uid,
@@ -385,6 +405,38 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       displayName,
       details: { method: 'email' }
     });
+  };
+
+  // Client-side resend (uses Firebase client SDK)
+  const resendClientVerification = async (): Promise<boolean> => {
+    try {
+      const current = auth.currentUser as FirebaseUser | null;
+      if (!current) return false;
+      await sendEmailVerification(current);
+      return true;
+    } catch (e) {
+      console.warn('[AuthContext] resendClientVerification failed', e);
+      return false;
+    }
+  };
+
+  // Server-side request (generate link via admin SDK) — useful for emulator
+  const requestServerVerification = async (email?: string): Promise<{ link?: string } | null> => {
+    try {
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+      const headers: Record<string,string> = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const body = email ? JSON.stringify({ email }) : JSON.stringify({});
+      const res = await fetch('/api/v1/users/send-verification', { method: 'POST', headers, body });
+      if (!res.ok) {
+        console.warn('[AuthContext] requestServerVerification non-ok', await res.text());
+        return null;
+      }
+      return await res.json();
+    } catch (e) {
+      console.warn('[AuthContext] requestServerVerification failed', e);
+      return null;
+    }
   };
 
   // Google Sign In
@@ -423,80 +475,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
 
       // Store confirmation result for verification
-      (window as any).confirmationResult = confirmationResult;
+      (window as unknown as { confirmationResult?: unknown }).confirmationResult = confirmationResult;
 
       return confirmationResult.verificationId;
     } catch (error) {
       console.error('Phone sign in error:', error);
       throw error;
     }
-  };
-
-  // Legacy: Login with Email or Phone (for backward compatibility with ContactWall)
-  const loginWithEmailOrPhone = async (input: string, displayName?: string) => {
-    const isEmail = isValidEmail(input);
-    const isPhone = isValidPhone(input);
-
-    if (!isEmail && !isPhone) {
-      throw new Error("Invalid email or phone number format.");
-    }
-
-    // For legacy flow, create a local profile (user should upgrade to full Firebase auth later)
-    const newUser: UserProfile = {
-      id: generateId(),
-      emailOrPhone: input,
-      role: 'freePlayer',
-      userType: 'player',
-      subscriptionStatus: 'inactive',
-      displayName: displayName || null,
-    };
-
-    setUser(newUser);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newUser));
-    cacheSubscriptionStatus(newUser.id, 'inactive');
-
-    // Save to Firestore for tracking (even without Firebase Auth)
-    try {
-      // Collect metadata for legacy users too
-      const metadata = await userMetadataService.getCompleteMetadata();
-
-      await setDoc(doc(db, 'users', newUser.id), {
-        id: newUser.id,
-        emailOrPhone: input,
-        displayName: displayName || null,
-        photoURL: null,
-        role: 'freePlayer',
-        userType: 'player',
-        subscriptionStatus: 'inactive',
-        authMethod: isEmail ? 'email_legacy' : 'phone_legacy',
-        hasFirebaseAuth: false,
-        // Metadata
-        deviceType: metadata.deviceType,
-        platform: metadata.platform,
-        language: metadata.language,
-        screen: metadata.screen,
-        userAgent: metadata.userAgent,
-        ip: metadata.ip,
-        city: metadata.city,
-        country: metadata.country,
-        countryCode: metadata.countryCode,
-        timezone: metadata.timezone,
-        firstLoginTimestamp: metadata.timestamp,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      }, { merge: true });
-
-      console.log('[AuthContext] Legacy user saved with metadata:', newUser.id);
-    } catch (e) {
-      console.warn('[AuthContext] Failed to save legacy user to Firestore', e);
-    }
-
-    AnalyticsService.trackEvent('LOGIN', {
-      userId: newUser.id,
-      emailOrPhone: input,
-      displayName: newUser.displayName,
-      details: { method: isEmail ? 'email_legacy' : 'phone_legacy' }
-    });
   };
 
   // Admin Login
@@ -865,20 +850,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         firebaseUser,
         isLoading,
         isAuthenticated,
-        loginWithEmailOrPhone,
         loginAdmin,
         logout,
         signInWithEmail,
         signUpWithEmail,
         signInWithGoogle,
         signInWithPhone,
+        resendClientVerification,
+        requestServerVerification,
         upgradeToPremium,
         upgradeAdminRole,
         refreshSubscriptionStatus,
         startTrial,
         isTrialActive: isTrialActiveCheck,
         getTrialDaysRemaining: getTrialDaysRemainingValue,
-        getUserCountryCode
+        getUserCountryCode,
       }}
     >
       {children}
@@ -886,13 +872,4 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   );
 };
 
-// --- Hook ---
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
+// NOTE: useAuth hook moved to its own file for react-refresh compliance.

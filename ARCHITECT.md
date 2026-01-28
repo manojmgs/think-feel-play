@@ -806,6 +806,16 @@ These files are the **Single Source of Truth**. Always check them before coding:
 
 ---
 
+# TODO / Backlog (Architecture)
+
+- **Local-first persistence, modular adapters**
+  - [ ] Review/decide whether to keep or defer `BrowserLocalStorageAdapter` unit tests (currently low priority).
+  - [ ] Standardize a pattern for local caching to reduce Firebase reads/writes (TTL, idempotent writes, debounced flush).
+  - [ ] Extract other local-first repositories (e.g., insights cache, leaderboard cache) behind `domain/ports/*` + `infra/*` adapters.
+
+
+---
+
 # 18. OUTPUT FORMAT FOR AI ASSISTANTS
 
 When generating code, use this format:

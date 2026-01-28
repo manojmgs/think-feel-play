@@ -3,6 +3,7 @@ import { gameModes, GameModeId } from '@/data/contentTemplates';
 import FloatingElements from './FloatingElements';
 import { Lock } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 interface GameModeSelectProps {
   playerName: string;
@@ -47,6 +48,9 @@ const GameModeSelect = ({
           count={12}
         />
       </div>
+
+      {/* Language Switcher */}
+      <LanguageSwitcherFloat />
 
       {/* Scrollable Content Container */}
       <div className="relative z-10 w-full h-full overflow-y-auto safe-area-inset">

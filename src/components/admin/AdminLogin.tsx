@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext'; // Import context
+import { useAuth } from '@/contexts/useAuth';
 
 interface AdminLoginProps {
   onLogin: (role?: string) => void;
@@ -15,12 +15,10 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { t } = useLanguage();
-  const { loginAdmin } = useAuth(); // Use auth hook
+  const { loginAdmin } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Hardcoded credentials for demo purposes (Authentication Phase only)
-    // Logic: Authenticate -> loginAdmin (sets default role) -> onLogin (UI transition)
 
     const validCreds = [
       { u: 'admin', p: 'admin123' },
@@ -34,7 +32,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
 
     if (confirm) {
       await loginAdmin(username);
-      onLogin(); // Tell parent component to switch view
+      onLogin();
     } else {
       setError(t('invalidCredentials'));
     }

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, RefreshCw, CheckCircle } from 'lucide-react';
+import DemoBanner from '@/components/demo/DemoBanner';
 
 export default function FTUEDemo() {
   const [showFTUE, setShowFTUE] = useState(false);
@@ -40,6 +41,7 @@ export default function FTUEDemo() {
   return (
     <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-2xl mx-auto">
+        <DemoBanner />
         {/* Header */}
         <div className="mb-8">
           <Link 

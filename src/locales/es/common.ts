@@ -54,4 +54,21 @@ export const common = {
       developing: 'Desarrollando',
     },
   },
+
+  demoBannerTitle: 'Modo Demo',
+  demoBanner: 'Datos de demostración — no son reales. Los datos pueden ser usados de forma anónima para promoción.',
+  demo: {
+    verify: {
+      title: 'Verificación de Demo',
+      subtitle: 'Proporcione un correo electrónico o teléfono y acepte nuestra política de demostración para continuar.',
+      requireContact: 'Por favor proporcione un correo electrónico o número de teléfono.',
+      invalidEmail: 'Por favor proporcione una dirección de correo electrónico válida.',
+      invalidPhone: 'Por favor proporcione un número de teléfono válido (dígitos, puede comenzar con +).',
+      acceptPolicy: 'Debe aceptar la política de demostración para continuar.',
+      emailPlaceholder: 'Correo electrónico (opcional)',
+      phonePlaceholder: 'Teléfono con código de país (opcional)',
+      policyText: 'Acepto la Política de Demostración (los datos pueden usarse de forma anónima para promoción).',
+      continue: 'Continuar a la Demo',
+    }
+  },
 };

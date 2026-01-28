@@ -12,11 +12,12 @@ import {
   sudokuHintsAllowed,
 } from '@/data/contentTemplates';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { canAccessDifficulty } from '@/lib/accessControl';
 import { toast } from 'sonner';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { featureFlags } from '@/config/featureFlags'; // Import feature flags
+import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 interface UnifiedDifficultySelectProps {
   gameMode: GameModeId;
@@ -136,6 +137,9 @@ const UnifiedDifficultySelect = ({
 
   return (
     <div className={`min-h-screen bg-gradient-to-br from-background via-muted to-background p-4 flex flex-col items-center animate-in fade-in duration-500 ${direction === 'rtl' ? 'rtl' : 'ltr'}`}>
+      {/* Language Switcher */}
+      <LanguageSwitcherFloat />
+
       <div className="game-card w-full max-w-md mx-auto text-center slide-up px-3 sm:px-6 py-6 sm:py-8 shadow-sm">
         {/* Game Title */}
         <div className="mb-4 sm:mb-6">

@@ -8,11 +8,12 @@
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { cloudSyncService, CloudProgress, CloudPlayerProfile } from '@/services/storage/cloudSyncService';
 import { progressAggregator } from '@/services/storage/progressAggregator';
 import { historyRepository } from '@/services/storage/historyRepository';
 import { playerRepository } from '@/services/storage/playerRepository';
+import { toGameSession } from '@/hooks/usePlayerProfile';
 
 // --- Types ---
 
@@ -85,7 +86,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
 
       // 2. Aggregate local data
       const historyRecords = historyRepository.getHistory();
-      const sessions = playerRepository.getSessions();
+      const sessions = playerRepository.getSessions().map(toGameSession);
       const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
       // 3. Merge if cloud data exists
@@ -147,7 +148,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
       try {
         // Aggregate fresh local data
         const historyRecords = historyRepository.getHistory();
-        const sessions = playerRepository.getSessions();
+        const sessions = playerRepository.getSessions().map(toGameSession);
         const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
         // If we have cloud progress, merge with it
@@ -204,7 +205,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
 
       // Aggregate local
       const historyRecords = historyRepository.getHistory();
-      const sessions = playerRepository.getSessions();
+      const sessions = playerRepository.getSessions().map(toGameSession);
       const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
       // Merge and push
@@ -273,4 +274,3 @@ export const useCloudSync = (): UseCloudSyncReturn => {
     cloudProgress,
   };
 };
-

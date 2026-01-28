@@ -1,10 +1,10 @@
 # 🧠 THE THINKING OPERATING SYSTEM
 ## Master Design Framework for Think-Feel-Play
-### Version 3.1 — The Definitive Blueprint
+### Version 3.4 — The Definitive Blueprint
 
-**Last Updated:** January 18, 2026  
+**Last Updated:** January 26, 2026  
 **Status:** Active — Single Source of Truth  
-**Authors:** Manoj Singh (CEO) + Co-Founder Team  
+**Authors:** Manoj Singh (CEO) + Product Owner + QA + Technical Architect  
 
 ---
 
@@ -18,11 +18,451 @@
 1. [Vision & Core Philosophy](#part-i-vision--core-philosophy)
 2. [The Non-Negotiable Design Principles](#the-non-negotiable-design-principles)
 3. [What We Are NOT Building](#what-we-are-not-building)
+4. [Configuration Management](#configuration-management)
+5. [Database Architecture](#database-architecture)
 
 ### PART II: AGE-SPECIFIC DESIGN BIBLE
 4. [Ages 3-5: Explorers](#ages-3-5-explorers)
 5. [Ages 5-7: Causal Thinkers](#ages-5-7-causal-thinkers)
 6. [Ages 8-10: Strategic Planners](#ages-8-10-strategic-planners)
+
+---
+
+## 🔧 CONFIGURATION MANAGEMENT
+
+**Added:** January 26, 2026  
+**Implementation:** `src/config/questionConfig.ts`  
+**Status:** Single Source of Truth for All Constants
+
+### Purpose
+
+All system constants, categories, age groups, difficulty levels, limits, and shared values are now managed from a **centralized configuration file**. This eliminates hard-coded values throughout the codebase and ensures consistency across all components.
+
+### Core Principle
+
+> **"Never hard-code what can be configured. One source of truth for all constants."**
+
+### Configuration Structure
+
+#### 1. Question Categories (Game Modes)
+
+```typescript
+QUESTION_CATEGORIES = {
+  THINK_FEEL: 'think-feel',
+  LOGIC_DETECTIVES: 'logic-detectives',
+  LANGUAGE_GAMES: 'language-games',
+  SPANISH_SUDOKU: 'spanish-sudoku',
+  MATH_CHALLENGES: 'math-challenges',
+  CREATIVE_THINKING: 'creative-thinking',
+  CUSTOM: 'custom',
+}
+```
+
+**Display Names & Colors:**
+- Think & Feel (Purple)
+- Logic Detectives (Blue)
+- Language Games (Green)
+- Spanish Sudoku (Yellow)
+- Math Challenges (Red)
+- Creative Thinking (Pink)
+- Custom (Gray)
+
+**Default Allowed Categories:**
+- Ages 3-7: Think & Feel, Language Games
+- Ages 8-10: Think & Feel, Logic Detectives, Language Games
+- Ages 11+: Think & Feel, Logic Detectives, Math Challenges, Creative Thinking
+
+#### 2. Age Groups
+
+```typescript
+AGE_GROUPS = {
+  TINY_EXPLORERS: '3-5',
+  EARLY_EXPLORERS: '5-7',
+  YOUNG_THINKERS: '8-10',
+  PRETEENS: '11-13',
+  TEENS: '14-17',
+}
+```
+
+**Helper Function:**
+```typescript
+getAgeGroupFromAge(7) → '5-7'
+```
+
+**Display Names:**
+- Tiny Explorers (3-5)
+- Early Explorers (5-7)
+- Young Thinkers (8-10)
+- Preteens (11-13)
+- Teens (14-17)
+
+#### 3. Difficulty Levels
+
+```typescript
+DIFFICULTY_LEVELS = {
+  EASY: 'easy',
+  MEDIUM: 'medium',
+  HARD: 'hard',
+  EXPERT: 'expert',
+}
+```
+
+**Colors:** Green (easy), Yellow (medium), Orange (hard), Red (expert)
+
+**Default Max Difficulty by Age:**
+- Ages 3-5: Easy
+- Ages 5-7: Medium
+- Ages 8-10: Medium
+- Ages 11-13: Hard
+- Ages 14-17: Expert
+
+#### 4. Parental Controls & Limits
+
+```typescript
+PARENTAL_CONTROLS = {
+  MAX_CHILDREN_PER_PARENT: 10,
+  MAX_STUDENTS_PER_TEACHER: 100,
+  DEFAULT_DAILY_TIME_LIMIT: 30, // minutes
+  MIN_DAILY_TIME_LIMIT: 10,
+  MAX_DAILY_TIME_LIMIT: 120, // 2 hours
+}
+```
+
+#### 5. Question Pool Requirements
+
+```typescript
+QUESTION_POOL_REQUIREMENTS = {
+  MIN_QUESTIONS_PER_POOL: 10,
+  RECOMMENDED_QUESTIONS_PER_POOL: 15,
+  OPTIMAL_QUESTIONS_PER_POOL: 25,
+  MIN_QUESTIONS_BEFORE_REPEAT: {
+    '3-5': 5,
+    '5-7': 5,
+    '8-10': 10,
+    '11-13': 10,
+    '14-17': 20,
+  },
+}
+```
+
+**Anti-Repetition Gaps:**
+- Ages 3-7: Minimum 5 questions before repeat
+- Ages 8-13: Minimum 10 questions before repeat
+- Ages 14+: Minimum 20 questions before repeat
+
+#### 6. Avatar Options
+
+```typescript
+AVATAR_OPTIONS = [
+  '👶', '👧', '👦', '🧒',
+  '👨', '👩', '😊', '🌟',
+  '🎨', '📚', '🚀', '⚽',
+  '🎭', '🎮', '🎸', '🏀',
+] // 16 options
+
+DEFAULT_AVATAR = '👶'
+```
+
+#### 7. Supported Languages
+
+```typescript
+SUPPORTED_LANGUAGES = {
+  ENGLISH: 'en',
+  SPANISH: 'es',
+  HINDI: 'hi',
+  ARABIC: 'ar',
+  GERMAN: 'de',
+}
+
+DEFAULT_LANGUAGE = 'en'
+```
+
+**Display Names & Flags:**
+- 🇬🇧 English
+- 🇪🇸 Spanish
+- 🇮🇳 Hindi
+- 🇸🇦 Arabic
+- 🇩🇪 German
+
+### Usage Rules
+
+#### ✅ DO:
+1. **Always import from configuration:**
+   ```typescript
+   import { QUESTION_CATEGORIES, AGE_GROUPS } from '@/config/questionConfig';
+   ```
+
+2. **Use constants instead of strings:**
+   ```typescript
+   // ✅ CORRECT
+   if (category === QUESTION_CATEGORIES.THINK_FEEL) { ... }
+   
+   // ❌ WRONG
+   if (category === 'think-feel') { ... }
+   ```
+
+3. **Use helper functions for derived values:**
+   ```typescript
+   // ✅ CORRECT
+   const ageGroup = getAgeGroupFromAge(7); // '5-7'
+   
+   // ❌ WRONG
+   const ageGroup = age <= 5 ? '3-5' : age <= 7 ? '5-7' : '8-10';
+   ```
+
+4. **Use display name maps for UI text:**
+   ```typescript
+   // ✅ CORRECT
+   <span>{CATEGORY_DISPLAY_NAMES[category]}</span>
+   
+   // ❌ WRONG
+   <span>{category === 'think-feel' ? 'Think & Feel' : 'Other'}</span>
+   ```
+
+5. **Use validation functions:**
+   ```typescript
+   if (isValidCategory(userInput)) {
+     // Safe to use
+   }
+   ```
+
+#### ❌ DON'T:
+1. Hard-code category names (`'think-feel'`, `'logic-detectives'`)
+2. Hard-code age groups (`'3-5'`, `'5-7'`)
+3. Hard-code limits (`10`, `100`)
+4. Hard-code colors (`'bg-purple-500/10'`)
+5. Duplicate constant definitions
+6. Create manual age group detection logic
+
+### Benefits
+
+1. **Single Source of Truth:** One file to change values
+2. **Type Safety:** Full TypeScript autocomplete and compile-time checks
+3. **Easy Extensibility:** Add new category by updating one file
+4. **Consistency:** Same values used everywhere
+5. **Maintainability:** Clear structure, well-documented
+6. **Age-Appropriate Defaults:** Smart helper functions
+
+### Example: Before vs After
+
+**❌ BEFORE (Hard-Coded):**
+```typescript
+// Scattered throughout codebase
+const categories = ['think-feel', 'logic-detectives', 'language-games'];
+const maxChildren = 10;
+const avatar = '👶';
+const ageGroup = age <= 5 ? '3-5' : age <= 7 ? '5-7' : '8-10';
+```
+
+**✅ AFTER (Configuration-Driven):**
+```typescript
+import {
+  DEFAULT_ALLOWED_CATEGORIES,
+  PARENTAL_CONTROLS,
+  DEFAULT_AVATAR,
+  getAgeGroupFromAge,
+} from '@/config/questionConfig';
+
+const categories = DEFAULT_ALLOWED_CATEGORIES;
+const maxChildren = PARENTAL_CONTROLS.MAX_CHILDREN_PER_PARENT;
+const avatar = DEFAULT_AVATAR;
+const ageGroup = getAgeGroupFromAge(age);
+```
+
+### Implementation Status
+
+**Completed:**
+- ✅ Configuration file created (`src/config/questionConfig.ts`)
+- ✅ Parent dashboard fully migrated
+- ✅ Parent service fully migrated
+- ✅ Parent types fully migrated
+
+**In Progress:**
+- ⏳ Teacher dashboard migration
+- ⏳ Game component migration
+- ⏳ Question data file migration
+
+**Documentation:**
+- ✅ `CONFIGURATION_MANAGEMENT.md` - Detailed guide
+- ✅ `CONFIGURATION_CENTRALIZATION_COMPLETE.md` - Implementation summary
+- ✅ Inline JSDoc comments in `questionConfig.ts`
+
+### Future Enhancements
+
+1. **Admin UI for Configuration:**
+   - Change limits without code deployment
+   - Add/remove categories
+   - Modify colors and display names
+   - Adjust requirements
+
+2. **Multi-Tenant Configuration:**
+   - School-specific limits
+   - Custom categories per institution
+   - Branded colors
+
+3. **A/B Testing:**
+   - Test different limits
+   - Measure engagement impact
+   - Optimize settings based on data
+
+---
+
+## 🗄️ DATABASE ARCHITECTURE
+
+**Added:** January 26, 2026  
+**Status:** Production Ready  
+**Implementation:** `backend/` folder + Docker  
+
+### Architecture Overview
+
+PequeMente uses a **hybrid database architecture**:
+
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| **Primary Database** | MariaDB 10.11 | Relational data (users, profiles, sessions, questions) |
+| **Authentication** | Firebase Auth | OAuth, Email/Password, Phone auth |
+| **Push Notifications** | Firebase Cloud Messaging | Real-time notifications to parents/teachers |
+| **Offline Cache** | localStorage | Immediate access, sync when online |
+
+### Why MariaDB?
+
+1. **Relational Power:** SQL queries for analytics, aggregations, joins
+2. **Data Integrity:** Foreign keys, constraints, transactions
+3. **Cost-Effective:** Self-hosted or managed (~$10-20/month)
+4. **Scalability:** Proven for millions of records
+5. **Flexibility:** JSON columns for flexible data (skills, settings)
+
+### Database Schema
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────────┐
+│   users     │◄────│  profiles   │◄────│  game_sessions  │
+│ (firebase)  │     │ (kids)      │     │  (plays)        │
+└─────────────┘     └─────────────┘     └─────────────────┘
+      │                   │                     │
+      │                   │                     │
+      ▼                   ▼                     ▼
+┌─────────────┐     ┌─────────────┐     ┌─────────────────┐
+│ assignments │     │teacher_     │     │question_history │
+│ (tasks)     │     │students     │     │(anti-repeat)    │
+└─────────────┘     └─────────────┘     └─────────────────┘
+```
+
+#### Core Tables
+
+| Table | Purpose | Key Fields |
+|-------|---------|------------|
+| `users` | Parent/Teacher accounts (linked to Firebase) | firebase_uid, email, role, fcm_token |
+| `profiles` | Kid profiles (up to 10 per parent) | name, age, age_group, parental_controls JSON |
+| `game_sessions` | Individual game plays | profile_id, game_type, difficulty, score, skills JSON |
+| `question_history` | Anti-repetition tracking | profile_id, question_id, is_correct, played_at |
+| `teacher_students` | Teacher-student relationships | teacher_user_id, student_profile_id, status |
+| `assignments` | Teacher assignments | title, target_profiles, game_type, due_date |
+| `custom_questions` | Teacher/parent created questions | question_data JSON, content_hash, translations JSON |
+| `analytics_events` | Event tracking | event_type, details JSON, created_at |
+| `notifications` | Push notification logs | title, body, is_read, sent_at |
+
+### Backend API
+
+**Technology Stack:**
+- Express.js + TypeScript
+- Sequelize ORM
+- Firebase Admin SDK
+- Docker for containerization
+
+**API Endpoints (v1):**
+```
+/api/v1/users          - User management
+/api/v1/profiles       - Kid profiles CRUD
+/api/v1/sessions       - Game session tracking
+/api/v1/assignments    - Teacher assignments
+/api/v1/questions      - Custom questions + history
+/api/v1/analytics      - Event tracking + reports
+/api/v1/notifications  - Push notifications
+```
+
+### Authentication Flow
+
+```
+┌─────────────┐     ┌─────────────┐     ┌─────────────┐
+│  Frontend   │────►│ Firebase    │────►│  Backend    │
+│  (React)    │     │ Auth        │     │  API        │
+└─────────────┘     └─────────────┘     └─────────────┘
+      │                   │                     │
+      │ 1. Login          │ 2. ID Token         │ 3. Verify Token
+      │                   │                     │    (firebase-admin)
+      ▼                   ▼                     ▼
+    User ◄───────── Auth State ──────────► Protected Data
+```
+
+1. User authenticates via Firebase (Google, Email, Phone)
+2. Frontend gets Firebase ID token
+3. Frontend sends token in `Authorization: Bearer <token>` header
+4. Backend verifies token using `firebase-admin.auth().verifyIdToken()`
+5. Request proceeds with verified user context
+
+### Data Sync Strategy
+
+**Online-First with Graceful Degradation:**
+
+1. **Primary:** API calls to backend (source of truth)
+2. **Fallback:** localStorage cache for offline access
+3. **Sync:** Background sync when connection restored
+
+```typescript
+// src/services/api/ApiClient.ts handles this
+async function apiRequest(endpoint, options) {
+  try {
+    return await fetch(API_URL + endpoint, options);
+  } catch (error) {
+    // Fall back to localStorage cache
+    return getFromCache(endpoint);
+  }
+}
+```
+
+### Docker Setup
+
+**Local Development:**
+```bash
+# Start all services (MariaDB, Backend, Adminer)
+docker-compose up -d
+
+# Access:
+# - API: http://localhost:3001
+# - Database Admin: http://localhost:8081
+# - Frontend: http://localhost:8080 (separate npm run dev)
+```
+
+**Production (Hostinger VPS):**
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+### Files Reference
+
+| File | Purpose |
+|------|---------|
+| `docker-compose.yml` | Local development stack |
+| `backend/Dockerfile` | Backend container |
+| `backend/src/app.ts` | Express entry point |
+| `backend/src/config/database.ts` | Sequelize config |
+| `backend/src/models/` | Sequelize models |
+| `backend/src/routes/` | API routes |
+| `backend/sql/init/` | Schema + seed data |
+| `src/services/api/ApiClient.ts` | Frontend API client |
+| `docs/HOSTINGER_DEPLOYMENT.md` | Deployment guide |
+
+### Security Considerations
+
+1. **Firebase token verification** on every protected endpoint
+2. **Rate limiting** (100 requests/15 min per IP)
+3. **CORS** configured for allowed origins only
+4. **Helmet.js** for security headers
+5. **Input validation** via Sequelize validators
+6. **SQL injection prevention** via parameterized queries (ORM)
+
+---
 
 ## ScenarioQuestions — ageBand (8–12 | 12–15) — Rules & UX
 
@@ -54,6 +494,72 @@
 - Retry spend rule (ScenarioQuestions 12–15): retries after the reflection gate cost tokens (attempt 4+).
 - All multipliers use floor rounding.
   - Engine constant: `MULTIPLIER_ROUNDING = 'floor'`
+
+##### Token Calculation: Worked Examples
+
+**Example 1: Math Domain, Thoughtful Planning**
+```javascript
+{
+  baseReward: 1,
+  domainMultiplier: 1.2,  // Math
+  languageBonus: null,
+  applyMultiplier: true
+}
+// Calculation: floor(1 × 1.2) = floor(1.2) = 1 token ✅
+```
+
+**Example 2: Language Domain, Efficient Solution**
+```javascript
+{
+  baseReward: 1,
+  domainMultiplier: 0.9,  // Language
+  languageBonus: null,
+  applyMultiplier: true
+}
+// Calculation: floor(1 × 0.9) = floor(0.9) = 0 tokens ✅
+// (Encourages trying even if not perfect)
+```
+
+**Example 3: Math Domain + Spanish Mode, Thoughtful Planning**
+```javascript
+{
+  baseReward: 1,
+  domainMultiplier: 1.2,  // Math
+  languageBonus: 0.1,     // Spanish mode
+  applyMultiplier: true
+}
+// Step 1: Effective multiplier = 1.2 × (1 + 0.1) = 1.2 × 1.1 = 1.32
+// Step 2: floor(1 × 1.32) = floor(1.32) = 1 token ✅
+```
+
+**Example 4: Novel Strategy (ANY Domain)**
+```javascript
+{
+  baseReward: 2,
+  domainMultiplier: 1.2,  // Math (doesn't matter)
+  languageBonus: null,
+  applyMultiplier: false  // Innovation bypasses multiplier
+}
+// Calculation: 2 tokens (no multiplier applied) ✅
+// (Creativity always rewarded at base rate)
+```
+
+##### Edge Cases & Safety Net
+
+**Case 1: Calculation Error**
+```javascript
+if (result === NaN || result === undefined || result < 0) {
+  return 0; // Fail gracefully, never negative tokens
+}
+```
+
+**Case 2: Retry When tokens < 3 (Safety Net)**
+```javascript
+if (currentTokens < 3) {
+  retryCost = 0; // FREE retry to prevent lockout
+  showMessage("Free retry (learning mode)");
+}
+```
 
 #### Foreign language mode interaction
 - If `foreignLanguageMode=true`, default `domain.primary = "language"` unless explicitly overridden.
@@ -334,33 +840,109 @@ Olivia is ready for multi-variable problems. Consider unlocking "City Transit."
 
 ## Teacher/School Dashboard
 
-**Purpose:** Class-level insights + individual tracking
+### 🎯 PHASE 1: VIEW-ONLY ANALYTICS (MVP)
+**Launch Target:** Q2 2026  
+**Purpose:** Enable teachers to SEE student thinking patterns without managing content
 
+**Status:** ✅ Core infrastructure built (100%) | ⚠️ Phase 1 features need refinement
+
+#### Features (Must-Have for MVP)
+
+**1. Class Overview Dashboard**
 ```
-CLASS THINKING PROFILE - 5th Grade, Ms. Chen
+📊 CLASS THINKING PROFILE - 5th Grade, Ms. Chen
+🌐 [Language Switcher - Top Right]
+
+This Week:
+- 24/28 students active (86%)
+- Avg 3.2 sessions per student
+- Avg 18 minutes per session
+
+Domain Performance Heatmap:
+Critical Thinking: ████████░░ 8/10
+Social-Emotional: ██████████ 10/10
+Math:             ██████░░░░ 6/10
 
 Planning Skills Distribution:
-Advanced: 6 students (24%)  ████████
+Advanced:    6 students (24%)  ████████
 Developing: 15 students (60%) ████████████████████████████
-Emerging: 4 students (16%)   █████████
+Emerging:    4 students (16%)   █████████
 
 Thinking Patterns Across Class:
-- 80% now plan before acting (up from 45% in September)
-- 60% demonstrate systematic comparison (up from 30%)
-- 40% show flexible strategy adaptation (up from 15%)
+✓ 80% now plan before acting (up from 45% in September) ↗
+✓ 60% demonstrate systematic comparison (up from 30%) ↗
+✓ 40% show flexible strategy adaptation (up from 15%) ↗
 
 Curriculum Alignment:
 ✓ Sequential reasoning (Math: algorithms)
 ✓ Trade-off evaluation (Social Studies: decision-making)
 ✓ Systems thinking (Science: ecosystems)
+```
+
+**2. Individual Student Insights**
+```
+👤 Sofia Martinez (Age 9)
+🌐 [Language Switcher Available]
+
+This Month:
+✓ Planning time increased 40% (8s → 12s avg)
+✓ Novel strategies discovered: 3
+✓ Reflection quality: High (85th percentile)
+
+Strengths: Empathy, Strategic Planning
+Growth Areas: Time Management, Multi-Variable Reasoning
+
+Recent Reflection (Logic Detective):
+"I learned that checking all clues first saves time later.
+I used to rush and had to start over."
 
 Individual Alerts:
 🟡 Aiden: Struggling with multi-step planning; recommend scaffolding
 🟢 Maya: Exceptional growth in optimization; ready for advanced
 🔵 Class-wide: Ready for probabilistic reasoning introduction
-
-Export: Parent-Teacher Summaries | IEP Evidence | Gifted Recommendations
 ```
+
+**3. Export Capabilities**
+- CSV export (all students, all metrics)
+- Printable 1-page "Thinking Profile" per student (PDF)
+- Screenshot-friendly dashboards (share with parents)
+- IEP Evidence reports
+- Gifted program recommendations
+
+**Features (Nice-to-Have - Phase 2):**
+- Content assignment (teacher creates playlists)
+- Differentiation tools (assign different levels to different students)
+- Parent-teacher messaging (in-app)
+
+**Out of Scope (Phase 1):**
+- ❌ Custom scenario creation
+- ❌ Grading/scoring features
+- ❌ Class leaderboards (anti-pattern)
+- ❌ Real-time gameplay monitoring (privacy concern)
+
+---
+
+### 🔮 PHASE 2: CONTENT ASSIGNMENT (Post-Launch)
+**Target:** Q3 2026  
+**Purpose:** Enable teachers to ASSIGN specific content
+
+**Planned Features:**
+- Curated collections ("Week 5 Logic Puzzles")
+- Assign to class or individuals
+- Track completion rates
+- Suggest content based on analytics patterns
+- Differentiation tools
+
+---
+
+### 🌟 PHASE 3: CUSTOM CONTENT CREATION (Future)
+**Target:** 2027  
+**Purpose:** Enable teachers to CREATE scenarios
+
+**Planned Features:**
+- Template-based scenario builder
+- Community sharing marketplace
+- Admin approval workflow for public scenarios
 
 ---
 
@@ -764,6 +1346,793 @@ If the answer is **NO to any**, redesign until it's yes.
 
 ---
 
+---
+
+# PART VII: IMPLEMENTATION ACTION PLAN
+
+## Current Question Pool Status (January 24, 2026)
+
+### ConsequenceQuestions (Think & Feel - EQ Focus)
+
+| Age Group | Count | Status | Target | Gap |
+|-----------|-------|--------|--------|-----|
+| **3-5** | TBD | ⚠️ Needs audit | 10-15 | - |
+| **5-7** | 5 | ⚠️ Need more | 15-20 | -10 to -15 |
+| **8-10** | 5 | ⚠️ Need more | 15-20 | -10 to -15 |
+| **11-13** | 3 | ❌ Critical gap | 15-20 | -12 to -17 |
+| **14-17** | 4 | ❌ Critical gap | 20-30 | -16 to -26 |
+
+**Files**:
+- `src/data/consequenceQuestions.ts` (base questions)
+- `src/data/consequenceQuestionsExtended.ts` (additional 5-13)
+- `src/data/consequenceQuestionsAge3to5.ts` (preschool)
+- `src/data/consequenceQuestionsAge14to17.ts` (teens)
+
+### ScenarioQuestions (Logic Detectives - Reasoning Focus)
+
+| Age Band | Count | Status | Target |
+|----------|-------|--------|--------|
+| **8-12** | Multiple | ✅ Good | Maintain |
+| **12-15** | Multiple | ✅ Good | Maintain |
+
+**Files**:
+- `src/data/scenarioQuestions/logicDetectives.ts`
+- `src/data/scenarioQuestions/packs.ts`
+
+### Legacy Questions (MCQ Format)
+
+| File | Status | Action |
+|------|--------|--------|
+| `src/data/questions.ts` | ⚠️ Legacy | Keep as fallback, DO NOT add new |
+
+---
+
+## Immediate Action Items (Priority Order)
+
+### 🔴 P0 - BLOCKING (This Week)
+
+#### 1. Add More ConsequenceQuestions
+**Target**: Bring each age group to minimum viable pool
+
+**Ages 14-17** (CRITICAL):
+- [ ] Add 16-26 more questions
+- [ ] Topics: Identity, Ethics, Social media, Peer pressure, Future planning, Relationships
+- [ ] Complexity: Multi-stakeholder, Long-term consequences, Abstract reasoning
+
+**Ages 11-13** (HIGH):
+- [ ] Add 12-17 more questions  
+- [ ] Topics: Group dynamics, Academic integrity, Social media, Leadership, Responsibility
+- [ ] Complexity: Systems thinking, Hidden variables, Multi-step consequences
+
+**Ages 8-10** (MEDIUM):
+- [ ] Add 10-15 more questions
+- [ ] Topics: Peer conflicts, Team projects, Family dynamics, Problem-solving
+- [ ] Complexity: Trade-offs, Multiple stakeholders, Planning
+
+**Ages 5-7** (MEDIUM):
+- [ ] Add 10-15 more questions
+- [ ] Topics: Sharing, Turn-taking, Emotion regulation, Simple conflicts
+- [ ] Complexity: Simple cause-effect, 2-3 step chains
+
+#### 2. Fix Browser Cache Issue
+- [ ] Verify new ConsequenceCard layout appears (after cache clear)
+- [ ] Add cache-busting to build process
+- [ ] Update deployment script with version hash
+
+#### 3. Add Language Switcher Component
+- [ ] Create `LanguageSwitcherFloat.tsx` component
+- [ ] Add to `ConsequenceCard.tsx`
+- [ ] Add to `ScenarioCard.tsx`  
+- [ ] Add to `QuestionCard.tsx`
+- [ ] Test all language switches work during gameplay
+
+### 🟡 P1 - HIGH (Next 2 Weeks)
+
+#### 4. Verify Translation Completeness
+- [ ] Audit all consequence questions for translations
+- [ ] Check German translations (missing consequenceQuestions.ts)
+- [ ] Verify RTL support for Arabic
+- [ ] Test language switching preserves game state
+
+#### 5. Optimize Timing for Younger Ages
+- [ ] Reduce setup phase from 8s to 5-6s for ages 5-7
+- [ ] Add "Skip" button for all phases
+- [ ] Make timing configurable per age group
+
+#### 6. Update Age-Difficulty Mapping
+- [ ] Implement `getDifficultyForAge()` logic
+- [ ] Map age 14-17 to "expert" difficulty
+- [ ] Update UI to show appropriate difficulty options per age
+- [ ] Test routing works for all age groups
+
+### 🟢 P2 - MEDIUM (Next Month)
+
+#### 7. Add Meta-Statistics for Ages 14-17
+- [ ] Track thinking patterns over time
+- [ ] Show "Your thinking style" analysis
+- [ ] Add portfolio-building features
+- [ ] Implement "Create Your Challenge" mode
+
+#### 8. Phase Out Legacy questions.ts
+- [ ] Add deprecation warnings in code
+- [ ] Monitor usage analytics
+- [ ] Plan migration timeline (6 months)
+- [ ] Create "Quick Quiz" mode as alternative
+
+#### 9. Enhance Reflection System
+- [ ] Add structured debriefs for 14-17
+- [ ] Implement root-cause analysis prompts
+- [ ] Track reflection quality metrics
+- [ ] Show insight progression over time
+
+---
+
+## Question Creation Guidelines
+
+### Template Structure
+
+All new ConsequenceQuestions must follow this structure:
+
+```typescript
+{
+  id: 'unique-id',
+  scenario: {
+    setup: "Rich, detailed context (2-3 sentences)",
+    character: "Character name" OR "You" (for 14-17),
+    emotion: "happy" | "sad" | "worried" | "conflicted" | etc.,
+    otherCharacters: ["Character1", "Character2"], // optional
+  },
+  challenge: "Clear decision point question",
+  choices: [
+    {
+      id: 'a',
+      action: "Specific action the character can take",
+      consequence: {
+        immediate: "What happens right away (1-2 sentences)",
+        characterReaction: "happy" | "sad" | "relieved" | etc.,
+        situationChange: "improves" | "worsens" | "stays-same",
+        longTermHint: "What might happen later (optional)", // For 11+
+      },
+      thinkingPattern: "Label the thinking strategy used",
+      helpfulness: 1-5, // 5 = most helpful
+      emoji: "🎯", // Visual indicator
+    },
+    // ... 3-4 total choices
+  ],
+  reflection: {
+    prompt: "Open-ended question to promote metacognition",
+    insightToReveal: "Key learning insight",
+  },
+  skill: "empathy" | "emotion" | "problem-solving" | "logic",
+  ageGroup: "5-7" | "8-10" | "11-13" | "14-17",
+  difficulty: "easy" | "medium" | "hard" | "expert",
+  tags: ["tag1", "tag2"], // For filtering
+}
+```
+
+### Age-Specific Requirements
+
+**Ages 5-7 (Easy)**:
+- Character names (not "You")
+- Simple 1-2 step consequences
+- Clear emotional reactions
+- Visual emojis for choices
+- 3-4 choices maximum
+
+**Ages 8-10 (Medium)**:
+- Character names or "You"
+- 2-3 step consequence chains
+- Trade-offs introduced
+- 4 choices
+- Planning elements
+
+**Ages 11-13 (Hard)**:
+- "You" or character names
+- Multi-step consequences
+- Systems thinking required
+- Hidden variables
+- Long-term hints
+- 4-5 choices
+
+**Ages 14-17 (Expert)**:
+- Always use "You" (2nd person)
+- Multi-stakeholder scenarios
+- Ethical dilemmas (no clear "right" answer)
+- Long-term consequence chains (weeks/months)
+- Abstract reasoning required
+- Meta-cognitive reflection prompts
+- 4-5 nuanced choices
+
+---
+
+## Technical Debt & Cleanup
+
+### Files to Review/Delete
+
+**Review for Deletion**:
+- [ ] `/pequeMente - Complete UI/` - Old UI reference folder
+- [ ] `/mock-server/` - If not used in development
+- [ ] Old game files if no longer used
+
+**Keep**:
+- [ ] `/scripts/` - Build and deployment scripts
+- [ ] All test files
+- [ ] Documentation files
+
+### Code Quality
+
+- [ ] Add TypeScript strict mode checks
+- [ ] Fix all ESLint warnings
+- [ ] Add JSDoc comments to key functions
+- [ ] Improve error handling
+- [ ] Add loading states
+- [ ] Add error boundaries
+
+---
+
+## Testing Requirements
+
+### Unit Tests
+
+- [ ] Test age-difficulty mapping logic
+- [ ] Test consequence question filtering
+- [ ] Test language switching
+- [ ] Test skip button functionality
+- [ ] Maintain 90%+ coverage
+
+### E2E Tests
+
+- [ ] Update teacher dashboard tests (✅ 10/10 passing)
+- [ ] Update parent dashboard tests (✅ 12/12 passing)
+- [ ] Add FTUE flow tests for all roles
+- [ ] Test gameplay for each age group
+- [ ] Test language switching during gameplay
+
+### Manual Testing Checklist
+
+**For each age group (5-7, 8-10, 11-13, 14-17)**:
+- [ ] Load appropriate questions
+- [ ] Display correct UI elements
+- [ ] Timing feels appropriate
+- [ ] Reflection prompts match age
+- [ ] Language switching works
+- [ ] Progress saves correctly
+- [ ] Analytics track properly
+
+---
+
+## Success Metrics
+
+### Content Coverage
+
+| Metric | Current | Target | Status |
+|--------|---------|--------|--------|
+| Total ConsequenceQuestions | ~17 | 60-80 | ❌ 26% |
+| Ages 14-17 questions | 4 | 20-30 | ❌ 13-20% |
+| Ages 11-13 questions | 3 | 15-20 | ❌ 15-20% |
+| Ages 8-10 questions | 5 | 15-20 | ❌ 25-33% |
+| Ages 5-7 questions | 5 | 15-20 | ❌ 25-33% |
+
+### Implementation Milestones
+
+- [ ] **Week 1**: Add 20 questions (ages 14-17)
+- [ ] **Week 2**: Add 15 questions (ages 11-13)  
+- [ ] **Week 3**: Add 15 questions (ages 8-10, 5-7)
+- [ ] **Week 4**: Language switcher + translations
+- [ ] **Month 2**: Meta-statistics for teens
+- [ ] **Month 3**: Full testing and polish
+
+---
+
+# PART VII-B: ERROR STATES & GRACEFUL DEGRADATION
+
+## Missing Asset Handling
+
+**Behavior when asset fails to load:**
+
+| Asset Type | Fallback Behavior | User Experience |
+|------------|------------------|-----------------|
+| Character image | Show `character_silhouette.png` | No broken images |
+| Background image | Show `gradient_blue.png` (theme color) | Clean placeholder |
+| Sound file | Continue without audio, show 🔇 icon | Silent but functional |
+| Animation | Show static placeholder | No animation crash |
+| VFX particle | Skip effect, continue gameplay | Graceful skip |
+
+**Implementation:**
+- Log all missing assets to analytics (track content gaps)
+- Show parent notification if > 5 assets missing in session
+- Preload placeholders on app start (always available)
+
+```typescript
+class AssetManager {
+  private placeholders = {
+    'char': '/assets/placeholders/character_silhouette.png',
+    'bg': '/assets/placeholders/gradient_blue.png',
+    'obj': '/assets/placeholders/square_gray.png',
+    'ui': '/assets/placeholders/button_wireframe.png',
+    'sfx': '/assets/placeholders/silence.mp3',
+    'vfx': '/assets/placeholders/no_effect.json',
+    'music': '/assets/placeholders/silence_ambient.mp3'
+  };
+
+  get(path: string) {
+    const fullPath = `/assets/${path}`;
+    if (this.assetExists(fullPath)) return fullPath;
+    
+    const type = path.split('/')[0];
+    return this.placeholders[type] || this.placeholders['obj'];
+  }
+}
+```
+
+---
+
+## API & Network Failures
+
+| Failure Type | Immediate Action | Recovery Strategy |
+|--------------|-----------------|-------------------|
+| Analytics upload fails | Queue locally in IndexedDB | Batch retry on next session |
+| Question pool fetch fails | Use cached offline pool (10 scenarios minimum) | Show "Playing offline" indicator |
+| Profile sync fails | Queue changes locally | Show offline indicator, retry on reconnect |
+| Audio CDN down | Use Web Speech API (ages 8+) OR show alert (ages 3-7) | Fallback audio system |
+
+---
+
+## Audio Narration Fallbacks (AGE-CRITICAL)
+
+### Ages 3-7 (Audio CRITICAL)
+
+```typescript
+if (audioFailsToLoad && ageGroup <= '5-7') {
+  // Block gameplay
+  showParentAlert({
+    icon: '🔊',
+    title: 'Audio Required',
+    message: 'Audio is essential for this age group. Please check your connection.',
+    actions: [
+      { label: 'Try Again', action: 'retry' },
+      { label: 'Skip to Silent Mode', action: 'silent', logsAs: 'degraded-experience' }
+    ]
+  });
+}
+```
+
+### Ages 8+ (Audio OPTIONAL)
+
+```typescript
+if (audioFailsToLoad && ageGroup >= '8-10') {
+  // Continue in text-only mode
+  showNotification({
+    icon: '🔇',
+    message: 'Audio unavailable. Continuing in silent mode.',
+    position: 'top-right'
+  });
+  enableCaptions();
+  trackSession({ mode: 'silent' });
+}
+```
+
+---
+
+## Reflection Gate Edge Cases
+
+| Scenario | Current Behavior | Expected Behavior |
+|----------|-----------------|-------------------|
+| Page refresh during gate | ❓ Undefined | Gate persists (localStorage) |
+| Network loss during reflection | ❓ Undefined | Queue responses locally, submit on reconnect |
+| Token calculation error | ❓ Undefined | Default to FREE retry (safety-first) |
+| Multiple devices editing same profile | ❓ Undefined | Firebase conflict resolution (last-write-wins) |
+
+**Implementation:**
+
+```typescript
+class ReflectionGateManager {
+  private getKey(scenarioId: string, profileId: string): string {
+    return `reflection-gate:${profileId}:${scenarioId}`;
+  }
+  
+  saveAttemptCount(scenarioId: string, profileId: string, attempts: number) {
+    localStorage.setItem(this.getKey(scenarioId, profileId), String(attempts));
+  }
+  
+  getAttemptCount(scenarioId: string, profileId: string): number {
+    const stored = localStorage.getItem(this.getKey(scenarioId, profileId));
+    return stored ? parseInt(stored, 10) : 0;
+  }
+  
+  shouldShowGate(scenarioId: string, profileId: string): boolean {
+    const attempts = this.getAttemptCount(scenarioId, profileId);
+    return attempts >= 3; // Gate appears on attempt 4
+  }
+}
+```
+
+---
+
+## Token System Error Handling
+
+**Safety-First Principle:**
+
+```typescript
+function calculateTokenReward(params: TokenParams): number {
+  try {
+    if (!params.applyMultiplier) {
+      return params.baseReward; // Innovation always gets base
+    }
+    
+    const effectiveMultiplier = params.languageBonus 
+      ? params.domainMultiplier * (1 + params.languageBonus)
+      : params.domainMultiplier;
+    
+    const result = Math.floor(params.baseReward * effectiveMultiplier);
+    
+    if (isNaN(result) || result < 0) {
+      console.error('Token calculation error', params);
+      return 0; // Fail gracefully
+    }
+    
+    return result;
+  } catch (error) {
+    console.error('Token calculation exception', error);
+    return 0; // Safety-first: default to free
+  }
+}
+
+// Retry cost with safety net
+function getRetryCost(currentTokens: number, attemptNumber: number): number {
+  if (attemptNumber <= 3) return 0; // First 3 attempts free
+  if (currentTokens < 3) return 0; // Safety net: prevent lockout
+  return 1; // Standard retry cost
+}
+```
+
+---
+
+# PART IV-B: FTUE (FIRST-TIME USER EXPERIENCE)
+
+## Universal Language Access Principle 🌐
+
+**CRITICAL REQUIREMENT: Language switcher must be available at EVERY stage of the app**
+
+### Implementation Rules
+
+**1. Persistent Language Switcher Component**
+```typescript
+interface LanguageSwitcherProps {
+  position: 'top-right' | 'top-left' | 'bottom-right' | 'floating';
+  size: 'small' | 'medium' | 'large';
+  disabled?: boolean; // Only during consequence playback
+  tooltip?: string;
+}
+
+// Available at ALL times:
+const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({ position, disabled }) => {
+  return (
+    <div className={`language-switcher ${position} ${disabled ? 'disabled' : ''}`}>
+      <button 
+        onClick={toggleLanguage}
+        disabled={disabled}
+        title={disabled ? 'Finish consequence to change language' : 'Change language'}
+      >
+        🌐 {currentLanguage.toUpperCase()}
+      </button>
+      {/* Dropdown: EN | ES | HI | AR | DE */}
+    </div>
+  );
+};
+```
+
+**2. Language Switcher Placement by Screen**
+
+| Screen/Phase | Position | State | Notes |
+|-------------|----------|-------|-------|
+| Welcome Screen | Top-right | ✅ Enabled | First thing user sees |
+| Role Selection | Top-right | ✅ Enabled | Parent/Teacher/Child choice |
+| Parent Verification | Top-right | ✅ Enabled | Essential for non-English speakers |
+| Privacy Policy | Top-right | ✅ Enabled | CRITICAL: Legal text must be readable |
+| Age Selection | Top-right | ✅ Enabled | Age labels in chosen language |
+| Avatar Creation | Top-right | ✅ Enabled | Character names/descriptions |
+| Game Library | Top-right | ✅ Enabled | Game titles/descriptions |
+| Scenario Setup | Top-right | ✅ Enabled | Scenario text toggleable |
+| **Consequence Playing** | Top-right | ❌ **Disabled (grayed)** | **Immersion - no toggle during consequence** |
+| Reflection Gate | Top-right | ✅ Enabled | Questions/responses in chosen language |
+| Post-Game Review | Top-right | ✅ Enabled | Summary available in both languages |
+| Parent Dashboard | Top-right | ✅ Enabled | Insights in parent's preferred language |
+| Teacher Dashboard | Top-right | ✅ Enabled | Reports in teacher's preferred language |
+| Settings | Built-in | ✅ Enabled | Primary language settings |
+
+**3. Language Toggle UI States**
+
+```typescript
+type GamePhase = 
+  | 'scenario-setup'
+  | 'choice-selection'
+  | 'consequence-playing'  // ONLY phase where toggle is disabled
+  | 'reflection-gate'
+  | 'post-game-review';
+
+function getLanguageToggleState(phase: GamePhase): ToggleState {
+  if (phase === 'consequence-playing') {
+    return {
+      enabled: false,
+      visible: true,
+      tooltip: 'Finish this consequence to change language',
+      visualStyle: 'grayed-dimmed'
+    };
+  }
+  
+  return {
+    enabled: true,
+    visible: true,
+    tooltip: 'Change language',
+    visualStyle: 'active-blue'
+  };
+}
+```
+
+**4. Vocabulary Hover (Always Available)**
+
+Even during consequence playback, vocabulary hover works:
+
+```typescript
+// Long-press or hover on ANY word
+<span 
+  className="translatable-word"
+  onLongPress={() => showVocabularyPopup(word)}
+  onMouseEnter={() => showVocabularyPopup(word)}
+>
+  {word}
+</span>
+
+// Vocabulary popup (non-blocking, doesn't pause game)
+interface VocabularyPopup {
+  primaryWord: string;      // e.g., "compartir"
+  translation: string;       // e.g., "to share"
+  audio: string;            // Native speaker pronunciation
+  exampleSentence?: string; // Age 8+
+  culturalNote?: string;    // Age 11+
+  etymology?: string;       // Age 14+
+}
+```
+
+---
+
+## Parent Onboarding: 90 Seconds to "Aha!" 💡
+
+**Goal:** Parent understands "This makes my child's thinking visible" in < 2 minutes
+
+**Critical Success Metric:** 80% of parents who watch demo complete profile creation
+
+### Flow
+
+**Step 1: Welcome Screen (10 seconds)**
+
+```
+┌──────────────────────────────────────────┐
+│  🌐 [Language Switcher - Top Right]      │
+│                                          │
+│     🧠 Think-Feel-Play                   │
+│                                          │
+│   The Thinking Operating System          │
+│                                          │
+│  "Watch your child's thinking come alive"│
+│                                          │
+│     [▶ Watch 60-Second Demo]             │
+│     [ Skip to Setup → ]                  │
+└──────────────────────────────────────────┘
+```
+
+**Step 2: Demo Video (60 seconds)**
+
+**Script (Voiceover - Available in all 5 languages):**
+```
+0:00-0:10 → "This is Maya. She's 8 years old."
+            [Show: Child looking at Santa Delivery scenario]
+
+0:10-0:20 → "Watch what happens when she makes a choice..."
+            [Show: Child clicks path, sleigh runs out of fuel]
+
+0:20-0:30 → "Notice: Maya pauses. She's not frustrated—she's thinking."
+            [Show: Child's face in "thinking" expression, 5 second pause]
+
+0:30-0:40 → "She tries a different approach. This time, she checks fuel first."
+            [Show: Child succeeds, celebration animation]
+
+0:40-0:50 → "Over time, you'll see patterns emerge."
+            [Show: Parent dashboard with graph "Planning time increased 40%"]
+
+0:50-0:60 → "This isn't just a game. It's your child's thinking, made visible."
+            [Show: App logo + CTA]
+```
+
+**Step 3: Profile Creation (20 seconds)**
+
+```
+┌──────────────────────────────────────────┐
+│  🌐 [Language Switcher - Top Right]      │
+│                                          │
+│  Let's create your child's profile       │
+│                                          │
+│  Child's Name: [____________]            │
+│  Age:          [▼ Select age]            │
+│  Avatar:       [🐻 🦊 🐰 🦁 🐼 ...]      │
+│  Language:     [▼ English (detected)]    │
+│                                          │
+│  📝 Note: You can change language        │
+│      anytime using the 🌐 button         │
+│                                          │
+│     [ Start Thinking! ]                  │
+└──────────────────────────────────────────┘
+```
+
+---
+
+## Child Onboarding: Immediate Delight ✨
+
+**Goal:** Child feels agency and joy in first 30 seconds
+
+**Critical Success Metric:** 90% of children who create profile complete first scenario
+
+### Flow
+
+**Step 1: Avatar Selection (15 seconds)**
+
+```
+┌──────────────────────────────────────────┐
+│  🌐 [Language Switcher - Top Right]      │
+│                                          │
+│  [No text - pure visual interface]       │
+│                                          │
+│  [🐻 Touch to see me dance!]             │
+│  [🦊 Touch to see me play!]              │
+│  [🐰 Touch to see me hop!]               │
+│  [🦁 Touch to see me roar!]              │
+│                                          │
+│  [Each touch = full animation + sound]   │
+└──────────────────────────────────────────┘
+```
+
+**Step 2: First Scenario (Auto-Selected by Age)**
+
+| Age | First Scenario | Why This One | Language Note |
+|-----|---------------|--------------|---------------|
+| 3-5 | "Teddy has a cookie..." | Pure cause-effect, no failure | Text + audio narration |
+| 5-7 | "Santa's path" (1 obstacle) | Immediate visual feedback | Simple sentences |
+| 8-10 | "Detective Maya finds 3 clues" | Simple deduction, clear win | Vocabulary hover available |
+| 11+ | "City water contamination" | Systems thinking sample | Full immersion mode |
+
+**Step 3: First Wow Moment (30 seconds)**
+
+- Consequence plays with FULL animation + sound
+- Character reacts expressively (happy/sad/surprised)
+- Celebration: "You're thinking!" (NOT "Great job!")
+- Parent notification: "Sofia just completed her first scenario!"
+
+---
+
+## Language Persistence & Sync
+
+**Cross-Device Language Preference:**
+
+```typescript
+interface UserLanguagePreference {
+  userId: string;
+  primaryLanguage: 'en' | 'es' | 'hi' | 'ar' | 'de';
+  secondaryLanguage?: 'en' | 'es' | 'hi' | 'ar' | 'de';
+  showBothLanguages: boolean; // Ages 3-7 default true
+  lastUpdated: timestamp;
+}
+
+// Sync to Firebase
+function saveLanguagePreference(pref: UserLanguagePreference) {
+  db.collection('users').doc(pref.userId).update({
+    'preferences.language': pref
+  });
+}
+
+// Load on app start
+function loadLanguagePreference(userId: string): UserLanguagePreference {
+  const saved = db.collection('users').doc(userId).get();
+  return saved.preferences?.language || getDeviceLanguage();
+}
+```
+
+---
+
+# PART V-B: VIRAL GROWTH STRATEGY
+
+## "Share Thinking Moment" Feature 📤
+
+**Goal:** Parent shares child's insight → drives organic growth via WhatsApp/social
+
+**Success Metric:** 10% of parents share ≥1 Thinking Moment per month
+
+### Trigger Logic
+
+```typescript
+function shouldOfferShare(session: GameSession): boolean {
+  return (
+    session.ageGroup >= "8-10" && // Reflection quality trackable
+    session.reflectionQuality >= 0.8 && // High-quality response
+    session.sessionCount >= 5 && // Not first session (avoid spam)
+    session.novelStrategyDiscovered === true && // "Aha!" moment happened
+    session.lastShareOffered > 7 // days (don't spam)
+  );
+}
+```
+
+### Shareable Asset (Auto-Generated in Parent's Language)
+
+**Example:**
+
+```
+┌────────────────────────────────────────┐
+│ 🧠 Sofia (Age 9) just discovered       │
+│    a novel problem-solving strategy!   │
+│                                        │
+│ [Avatar] [Scenario Thumbnail]          │
+│                                        │
+│ "I learned that planning longer        │
+│  actually saves time later."           │
+│                                        │
+│ Her planning time improved 40% this    │
+│ month on Think-Feel-Play.              │
+│                                        │
+│ 👉 See how we make thinking visible    │
+│    [Try Free →]                        │
+└────────────────────────────────────────┘
+```
+
+**Share Channels:**
+- ✅ WhatsApp (primary - used by 90% of target market)
+- ✅ Instagram Stories (with link sticker)
+- ✅ Facebook (auto-post option)
+- ✅ Copy link (for SMS, email)
+
+### Landing Page (Multi-Language)
+
+**URL:** `thinkfeelplay.com/{lang}/shared/sofia-thinking-moment-abc123`
+
+**Structure:**
+1. Hero: Show shared thinking moment (full detail) in shared language
+2. Language switcher: Detect visitor's language, offer switch
+3. Video: 60-second product demo (auto-dubbed in visitor's language)
+4. Social Proof: "Join 50,000 families making thinking visible"
+5. CTA: "Start your 7-day free trial"
+
+**Success Metric:** 15% of landing page visitors start trial
+
+---
+
+## Family Learning Loop (Multi-Child Households) 👨‍👩‍👧‍👦
+
+**Goal:** Sibling influence drives adoption within household
+
+### Parent Dashboard Feature: "Family Learning"
+
+```
+┌────────────────────────────────────────┐
+│ 👨‍👩‍👧‍👦 FAMILY LEARNING                    │
+│                                        │
+│ Emma (7) and Liam (10) both love       │
+│ Logic Detectives! 🔍                   │
+│                                        │
+│ Shared Vocabulary (Spanish):           │
+│ • compartir (to share) - used 3×       │
+│ • ayudar (to help) - used 2×           │
+│ • pensar (to think) - used 5×          │
+│                                        │
+│ 💡 Try this: Use "compartir" at dinner │
+│    tonight and celebrate together!     │
+│                                        │
+│ [View Full Family Stats →]             │
+└────────────────────────────────────────┘
+```
+
+**Success Metric:** 30% of households with 2+ children activate both profiles
+
+---
+
 ## Document History
 
 | Version | Date | Author | Changes |
@@ -771,10 +2140,12 @@ If the answer is **NO to any**, redesign until it's yes.
 | 1.0 | Dec 2025 | Manoj Singh | Initial PRD |
 | 2.0 | Jan 14, 2026 | Co-Founder Team | Blueprint alignment |
 | 3.0 | Jan 16, 2026 | Co-Founder Team | Integrated Approach.txt framework, age-specific design bible, complete checklists |
-| **3.1** | **Jan 18, 2026** | **Co-Founder Team** | **FTUE flow implementation, Privacy compliance (COPPA/GDPR/UK AADC/India DPDP/UAE), Main app architecture, Parent & Teacher dashboards** |
+| 3.1 | Jan 18, 2026 | Co-Founder Team | FTUE flow implementation, Privacy compliance (COPPA/GDPR/UK AADC/India DPDP/UAE), Main app architecture, Parent & Teacher dashboards |
+| 3.2 | Jan 24, 2026 | Implementation Team | Added Part VII: Implementation Action Plan, Current question pool status, Immediate action items, Question creation guidelines, Technical debt tracking, Success metrics |
+| **3.3** | **Jan 25, 2026** | **Product Owner + QA + Architect** | **🔴 MAJOR UPDATE: Added Part VII-B (Error States & Graceful Degradation), Part IV-B (FTUE with Universal Language Access), Part V-B (Viral Growth Strategy), Token calculation examples with safety nets, Language switcher requirements at EVERY app stage, Reflection gate persistence, Audio fallback strategies** |
 
 ---
 
 *This document supersedes all previous versions. All design decisions must reference this blueprint.*
 
-*Next Review: February 1, 2026*
+*Next Review: February 15, 2026*

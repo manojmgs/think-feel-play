@@ -24,6 +24,7 @@ export { LanguageSelection } from './LanguageSelection';
 export { AgeSelection } from './AgeSelection';
 export { AvatarCreation, type AvatarConfig } from './AvatarCreation';
 export { ParentSetup, type ParentSettings } from './ParentSetup';
+export { TeacherSetup } from './TeacherSetup';
 export { TutorialIsland } from './TutorialIsland';
 
 // Main orchestrator
@@ -36,4 +37,3 @@ export {
   ConsentCheckboxes,
   type ConsentSettings
 } from '@/components/privacy';
-

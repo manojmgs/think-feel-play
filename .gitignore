@@ -1,13 +1,133 @@
 # See https://help.github.com/articles/ignoring-files/
-#
-# Existing ignores...
 
-# Local env files
+# =============================================================================
+# DEPENDENCIES
+# =============================================================================
+node_modules/
+.pnp/
+.pnp.js
+
+# =============================================================================
+# BUILD OUTPUTS
+# =============================================================================
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# =============================================================================
+# LOCAL ENV FILES
+# =============================================================================
 .env
 .env.*
 !.env.example
 !.env.local.example
 
-# Netlify local
-.netlify/
+# =============================================================================
+# IDE & EDITOR FILES
+# =============================================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-workspace
+*.sublime-project
 
+# =============================================================================
+# OS FILES
+# =============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# =============================================================================
+# LOGS & DEBUG
+# =============================================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =============================================================================
+# TESTING
+# =============================================================================
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# =============================================================================
+# CACHING
+# =============================================================================
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.tscache
+
+# =============================================================================
+# NETLIFY / VERCEL / DEPLOYMENT
+# =============================================================================
+.netlify/
+.vercel/
+
+# =============================================================================
+# FIREBASE
+# =============================================================================
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+database-debug.log
+
+# =============================================================================
+# MISC
+# =============================================================================
+*.pem
+*.local
+.turbo
+
+# Package manager lock files (keep only one)
+# Uncomment if you want to ignore lock files
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# =============================================================================
+# BACKEND SPECIFIC (if applicable)
+# =============================================================================
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/*.log
+backend/build_output.txt
+backend/tsc_output.txt
+backend/resp_dev.json
+
+# =============================================================================
+# TEMP/DEV FILES (response dumps, screenshots, etc.)
+# =============================================================================
+response.json
+response2.json
+resp3.json
+resp4.json
+dev_mark_resp.json
+screenshots/
+scripts/screenshot.png
+
+# Generated translation files
+src/locales/**/*.generated.ts

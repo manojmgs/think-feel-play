@@ -1,6 +1,6 @@
 // filepath: src/components/ui/TrialBanner.tsx
 import React from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { Clock, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 

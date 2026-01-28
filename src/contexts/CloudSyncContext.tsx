@@ -10,11 +10,12 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { cloudSyncService, CloudProgress, CloudPlayerProfile } from '@/services/storage/cloudSyncService';
 import { progressAggregator } from '@/services/storage/progressAggregator';
 import { historyRepository } from '@/services/storage/historyRepository';
 import { playerRepository } from '@/services/storage/playerRepository';
+import { toGameSession } from '@/hooks/usePlayerProfile';
 
 // --- Types ---
 
@@ -59,9 +60,13 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   // Load last sync timestamp on mount
   useEffect(() => {
-    const stored = localStorage.getItem(LAST_SYNC_KEY);
-    if (stored) {
-      setLastSyncedAt(new Date(stored));
+    try {
+      const stored = localStorage.getItem(LAST_SYNC_KEY);
+      if (stored) {
+        setLastSyncedAt(new Date(stored));
+      }
+    } catch {
+      // localStorage blocked (incognito/tracking prevention) - ignore
     }
   }, []);
 
@@ -80,7 +85,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
       // 2. Aggregate local data
       const historyRecords = historyRepository.getHistory();
-      const sessions = playerRepository.getSessions();
+      const sessions = playerRepository.getSessions().map(toGameSession);
       const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
       // 3. Merge if cloud data exists
@@ -101,7 +106,9 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
       // 5. Update state
       const now = new Date();
-      localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+      try {
+        localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+      } catch { /* ignore */ }
 
       setCloudProgress(finalProgress);
       setLastSyncedAt(now);
@@ -157,7 +164,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
       try {
         // Aggregate fresh local data
         const historyRecords = historyRepository.getHistory();
-        const sessions = playerRepository.getSessions();
+        const sessions = playerRepository.getSessions().map(toGameSession);
         const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
         // If we have cloud progress, merge with it
@@ -171,7 +178,9 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
         await cloudSyncService.pushProgress(uid, finalProgress);
 
         const now = new Date();
-        localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+        try {
+          localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+        } catch { /* ignore */ }
 
         setCloudProgress(finalProgress);
         setLastSyncedAt(now);
@@ -215,7 +224,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
       // Aggregate local
       const historyRecords = historyRepository.getHistory();
-      const sessions = playerRepository.getSessions();
+      const sessions = playerRepository.getSessions().map(toGameSession);
       const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
 
       // Merge and push
@@ -226,7 +235,9 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
       await cloudSyncService.pushProgress(uid, finalProgress);
 
       const now = new Date();
-      localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+      try {
+        localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+      } catch { /* ignore */ }
 
       setCloudProgress(finalProgress);
       setLastSyncedAt(now);

@@ -45,6 +45,7 @@ export { MetricsCalculator, metricsCalculator } from './MetricsCalculator';
 export { ScoreAggregator, scoreAggregator } from './ScoreAggregator';
 export { TrendAnalyzer, trendAnalyzer } from './TrendAnalyzer';
 export { InsightGenerator, insightGenerator } from './InsightGenerator';
+export { SubSkillEvaluator, subSkillEvaluator } from './SubSkillEvaluator';
 
 // ============================================================================
 // UNIFIED API
@@ -54,6 +55,12 @@ import { metricsCalculator, MetricsCalculator } from './MetricsCalculator';
 import { scoreAggregator, ScoreAggregator } from './ScoreAggregator';
 import { trendAnalyzer, TrendAnalyzer } from './TrendAnalyzer';
 import { insightGenerator, InsightGenerator } from './InsightGenerator';
+import { subSkillEvaluator, SubSkillEvaluator } from './SubSkillEvaluator';
+import type {
+  QuestionSetEvaluation,
+  FocusRecommendation,
+  SubSkillSnapshot,
+} from './SubSkillEvaluator';
 import {
   GameResult,
   ChildMetrics,
@@ -68,6 +75,14 @@ import {
   BehavioralMetrics,
   TIME_RANGES,
 } from './types';
+import type {
+  SubSkillMetricScore,
+  SubSkillScores,
+  SubSkillTestResult,
+  ExtendedChildMetrics,
+  QuestionSet,
+} from '@/types/skills';
+import type { MainSkillId, SubSkillId } from '@/config/skillsConfig';
 
 /**
  * Unified Rule Engine API
@@ -282,6 +297,92 @@ export const RuleEngine = {
       behavioral: metrics.behavioral.overall.score,
       overall: metrics.overallScore,
     };
+  },
+
+  // ============================================================================
+  // SUB-SKILL EVALUATION (Phase 5)
+  // ============================================================================
+
+  /**
+   * Evaluate performance on a specific sub-skill
+   */
+  evaluateSubSkillPerformance(
+    childId: string,
+    childAge: number,
+    subSkill: SubSkillId,
+    results: GameResult[]
+  ): SubSkillMetricScore {
+    return subSkillEvaluator.evaluateSubSkillPerformance(childId, childAge, subSkill, results);
+  },
+
+  /**
+   * Get complete sub-skill mastery map for a child
+   */
+  getSubSkillMasteryMap(
+    childId: string,
+    childAge: number,
+    results: GameResult[]
+  ): SubSkillScores {
+    return subSkillEvaluator.getSubSkillMasteryMap(childId, childAge, results);
+  },
+
+  /**
+   * Identify sub-skills needing attention (score < threshold)
+   */
+  identifyWeakSubSkills(
+    childId: string,
+    childAge: number,
+    results: GameResult[],
+    threshold?: number
+  ): SubSkillId[] {
+    return subSkillEvaluator.identifyWeakSubSkills(childId, childAge, results, threshold);
+  },
+
+  /**
+   * Get adaptive recommendation for next focus area
+   */
+  recommendNextFocus(
+    childId: string,
+    childAge: number,
+    results: GameResult[],
+    mainSkill?: MainSkillId
+  ): FocusRecommendation {
+    return subSkillEvaluator.recommendNextFocus(childId, childAge, results, mainSkill);
+  },
+
+  /**
+   * Evaluate performance on a question set
+   */
+  evaluateQuestionSetPerformance(
+    childId: string,
+    childAge: number,
+    questionSet: QuestionSet,
+    results: SubSkillTestResult[]
+  ): QuestionSetEvaluation {
+    return subSkillEvaluator.evaluateQuestionSetPerformance(childId, childAge, questionSet, results);
+  },
+
+  /**
+   * Get extended child metrics with sub-skill breakdown
+   */
+  getExtendedChildMetrics(
+    childId: string,
+    childAge: number,
+    results: GameResult[]
+  ): ExtendedChildMetrics {
+    return subSkillEvaluator.getExtendedChildMetrics(childId, childAge, results);
+  },
+
+  /**
+   * Get a snapshot of all sub-skill performance (for UI display)
+   */
+  getSubSkillSnapshots(
+    childId: string,
+    childAge: number,
+    results: GameResult[],
+    mainSkill?: MainSkillId
+  ): SubSkillSnapshot[] {
+    return subSkillEvaluator.getSubSkillSnapshots(childId, childAge, results, mainSkill);
   },
 
   // ============================================================================

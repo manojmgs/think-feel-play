@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import FloatingElements from './FloatingElements';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
+import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 interface WelcomeScreenProps {
   onStartGame: (player1Name: string, player2Name: string | null, isSinglePlayer: boolean) => void;
@@ -25,49 +26,27 @@ const WelcomeScreen = ({
   onSwitchProfile,
 }: WelcomeScreenProps) => {
   const { t } = useLanguage();
-  const { user, loginWithEmailOrPhone, logout } = useAuth();
+  const { user, logout, firebaseUser } = useAuth();
   const [player1Input, setPlayer1Input] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
   const [playerMode, setPlayerMode] = useState<'select' | '1p' | '2p' | null>(null);
-  const [emailInput, setEmailInput] = useState(''); // This now stores email OR phone
-  const [showEmailInput, setShowEmailInput] = useState(!user || user.role === 'anonymous');
 
-  // If user has contact info, they are "logged in" for our purposes
-  const isLoggedIn = user && user.emailOrPhone;
+  // Strict auth: user is considered logged in only when Firebase user exists.
+  const isLoggedIn = !!firebaseUser;
 
   const handleStart = () => {
-    // Directly start single player game if mode is 1p, using existing profile name if input is empty or matches default
-    const p1 = player1Input.trim() || playerName;
-
     if (playerMode === '1p') {
       onStartGame(playerName, null, true); // Always use profile name for 1p if available
     } else {
       const p2 = player2Name.trim() || 'Player 2';
-      // For 2p, allow overriding p1 if they really typed something different, otherwise profile name
       const finalP1 = player1Input.trim() ? player1Input.trim() : playerName;
       onStartGame(finalP1, p2, false);
     }
   };
 
-  const handleLogin = async () => {
-    if (!emailInput) {
-        toast({ title: "Input Required", description: "Please enter a valid email or phone number", variant: 'destructive'});
-        return;
-    }
-    try {
-        await loginWithEmailOrPhone(emailInput);
-        toast({title: "Success", description: "Logged in successfully!"});
-        setShowEmailInput(false);
-    } catch (e: unknown) {
-        const message = e instanceof Error ? e.message : String(e);
-        toast({title: "Login Failed", description: message || "Could not log in with that input", variant: 'destructive'});
-    }
-  }
-
   const handleLogout = () => {
-    logout();
+    void logout();
     toast({ title: "Logged Out", description: "See you next time!" });
-    // The ThinkFeelGame component will automatically detect the state change and show ContactWall
   }
 
   // Skip name input screen for 1p if we already have a profile
@@ -87,6 +66,9 @@ const WelcomeScreen = ({
         count={10}
       />
       
+      {/* Language Switcher */}
+      <LanguageSwitcherFloat />
+
       <div className="game-card max-w-2xl w-full text-center slide-up card-glow relative z-10">
         {/* Title with emoji animation */}
         <div className="mb-4 sm:mb-6 relative">
@@ -136,7 +118,7 @@ const WelcomeScreen = ({
                Logged in as
              </div>
              <div className="font-bold text-primary mb-2">
-               {user.emailOrPhone}
+               {firebaseUser?.email || user.displayName || 'Signed in'}
              </div>
              <Button
                 variant="outline"
@@ -146,24 +128,6 @@ const WelcomeScreen = ({
              >
                 Log Out
              </Button>
-          </div>
-        ) : showEmailInput ? (
-          <div className="mb-6 slide-up" style={{ animationDelay: '0.4s' }}>
-             {/* Fallback for manual login if somehow ContactWall was bypassed or specifically requested */}
-            <div className="flex gap-2 max-w-sm mx-auto">
-              <input
-                type="text"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder={t('common.emailPlaceholder') || "Enter Email or Phone"}
-                className="flex-1 px-4 py-2 rounded-xl text-kid-base border-2 border-primary/20 bg-background"
-                onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
-                data-testid="login-email"
-              />
-              <Button onClick={handleLogin} variant="secondary" data-testid="login-submit">
-                {t('common.login') || "Login"}
-              </Button>
-            </div>
           </div>
         ) : null}
 
@@ -180,14 +144,20 @@ const WelcomeScreen = ({
                 <span className="text-kid-sm sm:text-kid-lg">{t('game.onePlayer') || '1 Player'}</span>
               </Button>
               {multiplayerEnabled && (
-                <Button
-                  onClick={() => setPlayerMode('2p')}
-                  className="py-6 sm:py-8 px-4 sm:px-8 rounded-2xl sm:rounded-3xl bg-gradient-calm hover:opacity-90 transition-all btn-bounce shadow-kid-lg flex flex-col items-center gap-2 stagger-item"
-                  style={{ animationDelay: '0.2s' }}
-                >
-                  <span className="text-3xl sm:text-4xl">🦁🦊</span>
-                  <span className="text-kid-sm sm:text-kid-lg">{t('game.twoPlayers') || '2 Players'}</span>
-                </Button>
+                <div className="relative">
+                  <Button
+                    onClick={() => {}}
+                    disabled
+                    className="w-full py-6 sm:py-8 px-4 sm:px-8 rounded-2xl sm:rounded-3xl bg-gradient-calm opacity-60 cursor-not-allowed shadow-kid-lg flex flex-col items-center gap-2 stagger-item"
+                    style={{ animationDelay: '0.2s' }}
+                  >
+                    <span className="text-3xl sm:text-4xl">🦁🦊</span>
+                    <span className="text-kid-sm sm:text-kid-lg">{t('game.twoPlayers') || '2 Players'}</span>
+                  </Button>
+                  <span className="absolute top-2 right-2 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-1 rounded-full shadow-md">
+                    {t('common.comingSoon') || 'Coming Soon'}
+                  </span>
+                </div>
               )}
             </div>
 

@@ -14,6 +14,7 @@
  */
 
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Menu, Download, Search, Filter, Users, Clock,
@@ -44,6 +45,7 @@ import { CompetitionBuilder } from './teacher/CompetitionBuilder';
 import { TaskPusher } from './teacher/TaskPusher';
 import { DataViewsPanel } from './teacher/DataViewsPanel';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
+import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
 
 // Import mock data services
 import { getMockTeacherData, StudentWithMetrics } from '@/services/mockTeacherData';
@@ -72,6 +74,8 @@ export function TeacherDashboard({
   onExport,
   onOpenMenu,
 }: TeacherDashboardProps) {
+  const navigate = useNavigate();
+
   // Get mock data (consistent across re-renders)
   const mockData = useMemo(() => getMockTeacherData(), []);
 
@@ -145,9 +149,10 @@ export function TeacherDashboard({
           return b.metrics.overallScore - a.metrics.overallScore;
         case 'lastActivity':
           return b.lastActivity.getTime() - a.lastActivity.getTime();
-        case 'status':
+        case 'status': {
           const statusOrder = { 'at-risk': 0, 'needs-help': 1, 'on-track': 2, 'expert': 3 };
           return statusOrder[a.status] - statusOrder[b.status];
+        }
         default:
           return 0;
       }
@@ -207,14 +212,18 @@ export function TeacherDashboard({
 
   return (
     <div className="min-h-screen bg-muted/30">
+      {/* Language Switcher - Available on all dashboard screens */}
+      <LanguageSwitcherFloat />
+
       {/* Header - Mobile First Design */}
       <header className="bg-card/95 backdrop-blur-sm border-b border-border px-3 sm:px-4 py-3 sticky top-0 z-10 shadow-sm">
         <div className="flex items-center justify-between max-w-6xl mx-auto">
           <div className="flex items-center gap-2 sm:gap-3">
             <button
-              onClick={onOpenMenu}
+              onClick={() => navigate('/')}
               className="p-2 hover:bg-muted rounded-lg transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
-              aria-label="Open menu"
+              aria-label="Back to home"
+              title="Back to Home"
             >
               <Menu className="w-5 h-5 text-foreground" />
             </button>
@@ -224,12 +233,16 @@ export function TeacherDashboard({
             </div>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Teacher name */}
+            <span className="hidden md:block text-sm text-muted-foreground mr-2">
+              👋 {teacherName}
+            </span>
             <Badge variant="outline" className="text-xs px-2 py-1 bg-muted/50">
               <span className="sm:hidden">{studentCount}</span>
               <span className="hidden sm:inline">{studentCount}/{MAX_FREE_STUDENTS}</span>
             </Badge>
             <ThemeSwitcher variant="dropdown" />
-            <Button variant="ghost" size="icon" className="min-h-[44px] min-w-[44px]">
+            <Button variant="ghost" size="icon" className="min-h-[44px] min-w-[44px]" title="Settings">
               <Settings className="w-5 h-5" />
             </Button>
           </div>

@@ -20,7 +20,57 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
-      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
+  },
+  // Domain boundary: domain code must be pure and not import UI/framework/infrastructure directly.
+  {
+    files: ["src/**/domain/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: [
+                // UI + app framework
+                "react",
+                "react-dom",
+                "**/components/**",
+                "**/contexts/**",
+                "**/hooks/**",
+                // Infrastructure + effects
+                "**/services/**",
+              ],
+              message:
+                "Domain modules must stay pure: don't import UI/framework/services/contexts/hooks. Use ports/adapters and pass dependencies in.",
+            },
+            {
+              group: ["**/infra/**"],
+              message:
+                "Domain modules must not import infra. Define a port in domain and implement it in infra.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // Infra boundary: infra can depend on domain + services, but must not pull UI components.
+  {
+    files: ["src/**/infra/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["**/components/**"],
+              message:
+                "Infra modules should not import UI components. Return plain data/types and let UI render.",
+            },
+          ],
+        },
+      ],
     },
   },
 );

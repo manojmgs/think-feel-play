@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from '@/hooks/use-toast';
 import { AuthModal } from '@/components/auth';
@@ -8,7 +8,7 @@ import { MetadataDebug } from '@/components/debug/MetadataDebug';
 
 const ContactWall = () => {
   const { t } = useLanguage();
-  const { loginWithEmailOrPhone, signInWithGoogle } = useAuth();
+  const { signInWithGoogle } = useAuth();
   const [inputStr, setInputStr] = useState('');
   const [name, setName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -16,32 +16,14 @@ const ContactWall = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inputStr.trim()) {
-      toast({
-        title: "Required",
-        description: "Please enter your email or WhatsApp number",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      await loginWithEmailOrPhone(inputStr, name || undefined);
-      toast({
-        title: "Success",
-        description: "Contact info saved!",
-      });
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : "Invalid format";
-      toast({
-        title: "Error",
-        description: errorMessage,
-        variant: "destructive"
-      });
-    } finally {
-      setIsLoading(false);
-    }
+    // Strict mode: do not create a local-only user.
+    // We keep the fields for UX, but require real Firebase auth via modal/Google.
+    toast({
+      title: 'Sign-in required',
+      description: 'Please sign in (email/phone or Google) to continue.',
+      variant: 'destructive'
+    });
+    setShowAuthModal(true);
   };
 
   const handleGoogleSignIn = async () => {
@@ -79,10 +61,10 @@ const ContactWall = () => {
 
           <div className="space-y-2">
             <h2 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              {t('welcome')}
+              {t('common.welcome')}
             </h2>
             <p className="text-muted-foreground">
-              {t('missionStatement')}
+              {t('common.missionStatement')}
             </p>
           </div>
 
@@ -190,7 +172,7 @@ const ContactWall = () => {
       </div>
 
       {/* Debug component - remove in production */}
-      <MetadataDebug />
+      {import.meta.env.DEV && <MetadataDebug />}
     </div>
   );
 };

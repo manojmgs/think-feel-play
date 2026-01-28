@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import type { ScenarioQuestion, ScenarioChoice } from '@/types/scenarioQuestions';
 import { Button } from '@/components/ui/button';
+import LanguageSwitcherFloat from './LanguageSwitcherFloat';
 // applyDomainMultiplier will be used when we implement token earning rules.
 
 type Phase = 'scenario' | 'challenge' | 'choices' | 'result' | 'rationale' | 'gate' | 'complete' | 'analysis';
@@ -122,20 +123,30 @@ export default function ScenarioCard({
   }, [question.reflectionGate?.questions]);
 
   const header = (
-    <div className="flex items-center justify-between">
-      <div>
-        <div className="text-sm text-muted-foreground">Logic Detectives • ageBand {question.ageBand} • {question.difficulty}</div>
-        <div className="text-lg font-bold">{question.challenge}</div>
+    <div className="flex items-center justify-between bg-gradient-to-r from-purple-50 to-blue-50 p-4 rounded-t-2xl border-b-2 border-purple-200">
+      <div className="flex-1">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-2xl">🔍</span>
+          <span className="text-sm font-semibold text-purple-600">Logic Detectives</span>
+          <span className="text-xs text-gray-500 px-2 py-1 bg-white rounded-full">{question.difficulty}</span>
+        </div>
+        <h2 className="text-xl font-bold text-gray-800">{question.challenge}</h2>
       </div>
-      <div className="flex gap-2">
+      <div className="flex gap-2 items-center">
         {tokenEnabled && (
-          <div className="text-sm text-muted-foreground flex items-center gap-2">
-            <span className="font-semibold">Tokens</span>
-            <span className="px-2 py-1 rounded-full bg-muted">{effectivePlanningTokens?.available}/{effectivePlanningTokens?.max}</span>
+          <div className="flex items-center gap-2 bg-white rounded-full px-4 py-2 shadow-sm border border-purple-200">
+            <span className="text-2xl">🪙</span>
+            <span className="text-base font-bold text-purple-600">
+              {effectivePlanningTokens?.available}/{effectivePlanningTokens?.max}
+            </span>
           </div>
         )}
         {onQuit && (
-          <Button variant="outline" onClick={onQuit}>
+          <Button
+            variant="outline"
+            onClick={onQuit}
+            className="rounded-full bg-white hover:bg-gray-100 border-purple-200"
+          >
             Quit
           </Button>
         )}
@@ -477,6 +488,9 @@ export default function ScenarioCard({
           </div>
         )}
       </div>
+
+      {/* Language Switcher */}
+      <LanguageSwitcherFloat />
     </div>
   );
 }

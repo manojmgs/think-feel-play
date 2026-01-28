@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -49,13 +49,15 @@ export const UserMenu: React.FC<UserMenuProps> = ({ className }) => {
     return (
       <>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           onClick={() => setShowAuthModal(true)}
-          className={className}
+          className={`${className} text-sm`}
+          title="Parent/Teacher Dashboard - Sign in to track progress and access reports"
         >
-          <User className="w-4 h-4 mr-2" />
-          Sign In
+          <User className="w-4 h-4 mr-1" />
+          <span className="hidden sm:inline">For Parents</span>
+          <span className="sm:hidden">👨‍👩‍👧</span>
         </Button>
         <AuthModal
           isOpen={showAuthModal}

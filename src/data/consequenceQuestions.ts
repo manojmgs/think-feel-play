@@ -8,6 +8,13 @@
 
 import { ConsequenceQuestion } from '@/types/consequence';
 
+// Import all age-specific question sets
+import { consequenceQuestionsAges3to7Easy } from './consequenceQuestionsAges3to7Easy';
+import { additionalConsequenceQuestions } from './consequenceQuestionsExtended';
+import { consequenceQuestionsAge3to5 } from './consequenceQuestionsAge3to5';
+import { consequenceQuestionsAge11to13 } from './consequenceQuestionsAge11to13';
+import { consequenceQuestionsAge14to17 } from './consequenceQuestionsAge14to17';
+
 export const consequenceQuestions: ConsequenceQuestion[] = [
   // ============================================
   // EMPATHY QUESTIONS - Ages 5-7, Easy
@@ -381,16 +388,14 @@ export const consequenceQuestions: ConsequenceQuestion[] = [
   },
 ];
 
-// Import extended questions for all age groups
-import { additionalConsequenceQuestions } from './consequenceQuestionsExtended';
-import { consequenceQuestionsAge3to5 } from './consequenceQuestionsAge3to5';
-import { consequenceQuestionsAge14to17 } from './consequenceQuestionsAge14to17';
 
 // Combined pool of all consequence questions (all age groups)
 const allConsequenceQuestions = [
   ...consequenceQuestions,
+  ...consequenceQuestionsAges3to7Easy, // NEW: Easy questions for young kids!
   ...additionalConsequenceQuestions,
   ...consequenceQuestionsAge3to5,
+  ...consequenceQuestionsAge11to13,
   ...consequenceQuestionsAge14to17,
 ];
 

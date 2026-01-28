@@ -1,6 +1,9 @@
 import type { ScenarioQuestion } from '@/types/scenarioQuestions';
 import { DOMAINS } from '@/constants/domains';
 
+// Import easy-level questions for ages 3-7
+import { scenarioQuestionsAges3to7Easy } from '../scenarioQuestionsAges3to7Easy';
+
 /**
  * Logic Detectives (ScenarioQuestions) — v1 pack
  * Target: ageBand 8–12 and 12–15 only (per Blueprint v3.1)
@@ -517,3 +520,10 @@ export const logicDetectiveScenarioQuestions: ScenarioQuestion[] = [
     ],
   },
 ];
+
+// Export combined array including easy-level questions for younger kids
+export const allLogicDetectiveQuestions: ScenarioQuestion[] = [
+  ...scenarioQuestionsAges3to7Easy, // Easy questions for ages 3-7
+  ...logicDetectiveScenarioQuestions, // Regular questions for ages 8+
+];
+

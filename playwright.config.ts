@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  globalSetup: './e2e/global-setup.ts',
   timeout: 120000,
   expect: {
     timeout: 5000,
@@ -13,7 +14,7 @@ export default defineConfig({
   reporter: 'list',
 
   use: {
-    baseURL: 'http://localhost:8080',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173',
     headless: true,
     viewport: { width: 1280, height: 800 },
     actionTimeout: 10000,
@@ -21,6 +22,10 @@ export default defineConfig({
     video: 'retain-on-failure',
     launchOptions: {
       slowMo: 0,
+    },
+    // Make app bypass auth wall during Playwright runs
+    extraHTTPHeaders: {
+      ...(process.env.PLAYWRIGHT_E2E_HEADER ? { 'x-pequemente-e2e': '1' } : {}),
     },
   },
 
@@ -32,8 +37,8 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run dev',
-    port: 8080,
+    command: 'npm run dev -- --port 8081',
+    port: 8081,
     reuseExistingServer: true,
     timeout: 120000,
   },

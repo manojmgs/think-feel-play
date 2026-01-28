@@ -1,13 +1,13 @@
 // filepath: src/components/game/clock-quest/ClockQuestV2.tsx
 // Clock Quest V2 - Complete Rewrite with all new features
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import {
   Star, ArrowLeft, BookOpen, Trophy, Volume2, VolumeX,
-  Globe, Zap, Award, Sun, Moon, Clock,
-  ChevronRight, Info, Coins
+  Globe, Zap, Award, ChevronRight, Info, Coins
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import InteractiveClock from './InteractiveClock';
@@ -17,8 +17,10 @@ import ClockQuestParentHintDialog from './ClockQuestParentHintDialog';
 import SoundOnboardingDialog from '../SoundOnboardingDialog';
 import Confetti from '../Confetti';
 import FeedbackOverlay from '../FeedbackOverlay';
-import { TIER_LESSONS, BADGES, generateQuestions, ROMAN_NUMERALS, CITIES } from './data';
+import { TIER_LESSONS, BADGES, generateQuestions } from './data';
 import type { AgeTier, GameScreen, ClockMode, Season, PlayerProgress, ClockQuestion } from './types';
+import { APP_CONFIG } from '@/config/appConfig';
+import { recordSeconds, canStartSession, remainingSeconds } from '@/services/playtimeLimit';
 
 interface ClockQuestV2Props {
   playerName: string;
@@ -73,11 +75,15 @@ export function ClockQuestV2({ playerName, onQuit, onComplete }: ClockQuestV2Pro
   const [questions, setQuestions] = useState<ClockQuestion[]>([]);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string } | null>(null);
 
-  // UI state
+  // UI toggles missing earlier
   const [showParentHints, setShowParentHints] = useState(false);
   const [showSoundOnboard, setShowSoundOnboard] = useState(false);
   const [showBadges, setShowBadges] = useState(false);
   const [dstAnimation, setDstAnimation] = useState<'spring-forward' | 'fall-back' | null>(null);
+
+  // Playtime tracking for demo/guest profiles
+  const playtimeAccRef = useRef<number>(0);
+  const playtimeIntervalRef = useRef<number | null>(null);
 
   // Current lesson data
   const currentLesson = TIER_LESSONS[ageTier];
@@ -93,7 +99,9 @@ export function ClockQuestV2({ playerName, onQuit, onComplete }: ClockQuestV2Pro
     try {
       const seen = localStorage.getItem('thinkfeel_sound_seen_clockquest');
       if (!seen) setShowSoundOnboard(true);
-    } catch {}
+    } catch (e) {
+      console.warn('clockquest sound check failed', e);
+    }
   }, []);
 
   // Generate questions when starting quiz
@@ -593,6 +601,69 @@ export function ClockQuestV2({ playerName, onQuit, onComplete }: ClockQuestV2Pro
       )}
     </AnimatePresence>
   );
+
+  // Start/stop playtime when entering quiz/expert/global challenge screens
+  useEffect(() => {
+    const playingScreens = new Set(['quiz', 'expert-mode', 'global-challenge']);
+    const isPlaying = playingScreens.has(screen);
+    function currentProfileId() {
+      try {
+        const g = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+        return g ? JSON.parse(g).id : 'guest-1';
+      } catch { return 'guest-1'; }
+    }
+    const profileId = currentProfileId();
+
+    if (isPlaying) {
+      try {
+        if (!canStartSession(profileId)) {
+          const rem = remainingSeconds(profileId);
+          alert(`Demo daily limit reached. ${Math.ceil(rem / 60)} minutes remaining.`);
+          onQuit();
+          return;
+        }
+
+        playtimeAccRef.current = 0;
+        playtimeIntervalRef.current = window.setInterval(() => {
+          playtimeAccRef.current += 1;
+          if (playtimeAccRef.current >= 5) {
+            recordSeconds(profileId, playtimeAccRef.current);
+            playtimeAccRef.current = 0;
+          }
+        }, 1000) as unknown as number;
+      } catch (e) {
+        console.warn('ClockQuest playtime start failed', e);
+      }
+    } else {
+      try {
+        if (playtimeIntervalRef.current) {
+          clearInterval(playtimeIntervalRef.current);
+          playtimeIntervalRef.current = null;
+        }
+        if (playtimeAccRef.current > 0) {
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      } catch (e) {
+        console.warn('ClockQuest playtime stop failed', e);
+      }
+    }
+
+    return () => {
+      try {
+        if (playtimeIntervalRef.current) {
+          clearInterval(playtimeIntervalRef.current);
+          playtimeIntervalRef.current = null;
+        }
+        if (playtimeAccRef.current > 0) {
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      } catch (e) {
+        console.warn('ClockQuest playtime cleanup failed', e);
+      }
+    };
+  }, [screen, onQuit]);
 
   return (
     <div className="min-h-[100dvh] bg-gradient-to-b from-indigo-100 to-purple-100 flex flex-col items-center safe-area-inset p-4 sm:p-6 overflow-y-auto">

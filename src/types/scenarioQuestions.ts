@@ -96,4 +96,37 @@ export type ScenarioQuestion = {
   rationalePrompt?: { enabled: true; soft: true };
   reflectionGate?: ReflectionGateConfig;
   postSolutionAnalysis?: PostSolutionAnalysis;
+
+  // ============================================
+  // NEW: Granular Skill Tagging (Phase 1)
+  // @see SKILL_BASED_QUESTION_SYSTEM.md
+  // ============================================
+
+  /** Main skill category: EQ or LOGIC */
+  mainSkill?: 'EQ' | 'LOGIC';
+
+  /** Specific sub-skill being tested */
+  subSkill?: string;
+
+  /** Competencies tested by this question */
+  competencies?: string[];
+
+  /** Question presentation type */
+  questionType?: string;
+
+  // ============================================
+  // NEW: Translation & Source Support
+  // ============================================
+
+  /** Original language this question was created in */
+  originalLanguage?: string;
+
+  /** Source of this question */
+  source?: 'system' | 'teacher' | 'parent';
+
+  /** Creator ID (for teacher/parent questions) */
+  creatorId?: string;
+
+  /** Tags for organization */
+  tags?: string[];
 };

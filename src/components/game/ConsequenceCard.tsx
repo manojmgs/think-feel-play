@@ -13,6 +13,7 @@ import {
 } from '@/types/consequence';
 import { Volume2, ArrowRight, RotateCcw } from 'lucide-react';
 import { speakText } from '@/lib/tts';
+import LanguageSwitcherFloat from './LanguageSwitcherFloat';
 
 // CENTRALIZED TIMING CONFIG - change these values here or pass `timings` prop to the component
 export interface TimingConfig {
@@ -224,13 +225,34 @@ const ConsequenceCard = ({
                     exit={{ opacity: 0 }}
                     className="p-6"
                 >
-                  <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
-                    <span className="text-3xl">{EMOTION_EMOJIS[question.scenario.emotion]}</span>
-                    <div>
-                      <p className="font-bold text-gray-800">{question.scenario.character}</p>
-                      <p className="text-sm text-gray-500">{question.challenge}</p>
+                  {/* Scenario Setup - Story Context */}
+                  <div className="mb-4 pb-4 border-b border-gray-100">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xl">📖</span>
+                      <h3 className="text-sm font-bold text-primary">Story Time</h3>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <span className="text-3xl flex-shrink-0">{EMOTION_EMOJIS[question.scenario.emotion]}</span>
+                      <div>
+                        <p className="font-bold text-gray-800">{question.scenario.character}</p>
+                        <p className="text-base text-gray-700 leading-relaxed mt-1">
+                          {question.scenario.setup}
+                        </p>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Decision Time Header */}
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">🤔</span>
+                    <h3 className="text-sm font-bold text-amber-600">
+                      {t('game.consequence.decisionTime') || 'Decision Time!'}
+                    </h3>
+                  </div>
+
+                  <p className="text-base text-gray-700 font-medium mb-4 pl-7">
+                    {question.challenge}
+                  </p>
 
                   <div className="space-y-3">
                     {question.choices.map((choice, index) => (
@@ -261,8 +283,8 @@ const ConsequenceCard = ({
                     ))}
                   </div>
 
-                  <p className="text-center text-sm text-gray-400 mt-4">
-                    {t('game.consequence.takeYourTime') || 'Take your time to think about what might happen'}
+                  <p className="text-center text-sm text-gray-400 mt-4 italic">
+                    💭 {t('game.consequence.takeYourTime') || 'Take your time to think about what might happen'}
                   </p>
                 </motion.div>
             )}
@@ -389,6 +411,9 @@ const ConsequenceCard = ({
             )}
           </AnimatePresence>
         </motion.div>
+
+        {/* Language Switcher - Disabled during consequence playback for immersion */}
+        <LanguageSwitcherFloat disabled={phase === 'consequence'} />
       </div>
   );
 };

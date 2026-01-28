@@ -3,12 +3,18 @@ import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from '@/components/ui/button';
 import { PaymentService } from '@/services/PaymentService';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 
 // Load Stripe outside of component (preferred) — but allow runtime init when missing
 let publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY as string | undefined;
 
+// By default, disable Stripe on localhost to avoid browser Tracking Prevention noise.
+// Enable explicitly by setting VITE_ENABLE_STRIPE=true.
+const ENABLE_STRIPE = (import.meta.env.VITE_ENABLE_STRIPE || '').toString().toLowerCase() === 'true';
+const IS_LOCALHOST = typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
 // TEMPORARY CLIENT FALLBACK (only publishable key, safe for client):
+// NOTE: Disabled unless ENABLE_STRIPE=true to avoid accidentally loading Stripe during local QA.
 const CLIENT_FALLBACK_PUBLISHABLE_KEY = 'pk_live_51So2Em9qrmo5WtYoCnyDsdEwv1k1S6d4VJwgjV8msqZFqyF8MIzvTl5DgXOY7Q3WUmsr5BsUdBCeYiMz2g7EEMxd00iEuexfQS';
 
 const isValidPublishableKey = (k: string | undefined) => {
@@ -24,9 +30,11 @@ if (import.meta.env.PROD) {
 }
 
 // stripePromise may be resolved at build-time (if key present) or set at runtime via fetch
-let stripePromise: Promise<Stripe | null> = isValidPublishableKey(publishableKey)
-  ? loadStripe(publishableKey!)
-  : Promise.resolve(null);
+let stripePromise: Promise<Stripe | null> = (!ENABLE_STRIPE && IS_LOCALHOST)
+  ? Promise.resolve(null)
+  : (isValidPublishableKey(publishableKey)
+      ? loadStripe(publishableKey!)
+      : Promise.resolve(null));
 
 // Runtime helper: attempt to fetch publishable key from server endpoint
 async function fetchPublishableKeyRuntime(): Promise<string | null> {

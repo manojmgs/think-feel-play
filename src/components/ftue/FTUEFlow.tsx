@@ -26,6 +26,7 @@ import { LanguageSelection } from './LanguageSelection';
 import { AgeSelection } from './AgeSelection';
 import { AvatarCreation, type AvatarConfig } from './AvatarCreation';
 import { ParentSetup, type ParentSettings } from './ParentSetup';
+import { TeacherSetup } from './TeacherSetup';
 import { TutorialIsland } from './TutorialIsland';
 
 // Privacy Components (COPPA/GDPR Compliance)
@@ -34,6 +35,7 @@ import { PrivacyPolicy } from '@/components/privacy/PrivacyPolicy';
 import { ConsentCheckboxes, type ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 
 import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
 
 type FTUEStep =
   | 'splash'
@@ -45,6 +47,7 @@ type FTUEStep =
   | 'age'
   | 'avatar'
   | 'parent-setup'
+  | 'teacher-setup'
   | 'tutorial'
   | 'complete';
 
@@ -52,6 +55,7 @@ export interface FTUEState {
   currentStep: FTUEStep;
   role: UserRole | null;
   parentEmail: string | null;           // NEW: Verified parent email
+  teacherEmail?: string | null;        // NEW: Teacher email captured during FTUE
   consentSettings: ConsentSettings | null;  // NEW: Consent choices
   language: string;
   age: number;
@@ -64,8 +68,9 @@ export interface FTUEState {
 const STORAGE_KEY = 'pequemente_ftue_state';
 const COMPLETED_KEY = 'pequemente_ftue_completed';
 
+// Start at 'role' step since GameLoadingScreen already provides the splash experience
 const initialState: FTUEState = {
-  currentStep: 'splash',
+  currentStep: 'role',
   role: null,
   parentEmail: null,
   consentSettings: null,
@@ -89,8 +94,8 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // If splash was the last step, restart there
-        if (parsed.currentStep === 'splash') {
+        // If splash or role was the last step, restart at role
+        if (parsed.currentStep === 'splash' || parsed.currentStep === 'role') {
           return initialState;
         }
         return parsed;
@@ -128,6 +133,8 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     // For kids, require parent verification first (COPPA compliance)
     if (role === 'kid') {
       goToStep('parent-verification');
+    } else if (role === 'teacher') {
+      goToStep('teacher-setup');
     } else {
       // Parents and teachers go directly to language
       goToStep('language');
@@ -176,6 +183,12 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('tutorial');
   };
 
+  const handleTeacherSetupComplete = (data: { email: string; age?: number }) => {
+    updateState({ teacherEmail: data.email });
+    // Optionally store teacher age in user metadata later
+    goToStep('language');
+  };
+
   const handleTutorialComplete = () => {
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
 
@@ -193,7 +206,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   const goBack = useCallback((fromStep: FTUEStep) => {
     const stepOrder: FTUEStep[] = [
       'splash', 'role', 'parent-verification', 'privacy-policy', 'consent',
-      'language', 'age', 'avatar', 'parent-setup', 'tutorial'
+      'language', 'age', 'avatar', 'parent-setup', 'teacher-setup', 'tutorial'
     ];
     const currentIndex = stepOrder.indexOf(fromStep);
     if (currentIndex > 1) { // Don't go back to splash
@@ -202,7 +215,11 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   }, [goToStep]);
 
   return (
-    <AnimatePresence mode="wait">
+    <>
+      {/* Language Switcher - Available during all onboarding steps */}
+      <LanguageSwitcherFloat />
+
+      <AnimatePresence mode="wait">
       {state.currentStep === 'splash' && (
         <motion.div
           key="splash"
@@ -329,6 +346,20 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
         </motion.div>
       )}
 
+      {state.currentStep === 'teacher-setup' && (
+        <motion.div
+          key="teacher-setup"
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -50 }}
+        >
+          <TeacherSetup
+            onComplete={handleTeacherSetupComplete}
+            onBack={() => goBack('teacher-setup')}
+          />
+        </motion.div>
+      )}
+
       {state.currentStep === 'tutorial' && (
         <motion.div
           key="tutorial"
@@ -344,6 +375,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
         </motion.div>
       )}
     </AnimatePresence>
+    </>
   );
 }
 
