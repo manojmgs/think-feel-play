@@ -179,8 +179,9 @@ Parents must be able to:
 
 1. ✅ Enhanced UI with color psychology
 2. ✅ Added note about per-child settings
-3. ⏳ Store settings in localStorage per-child (profileId key)
-4. ⏳ Load settings when editing existing profile
+3. ✅ **NEW: ChildSettingsModal** - Access settings from Parent Dashboard
+4. ✅ Store settings in localStorage per-child (profileId key)
+5. ⏳ Sync settings to backend when API is ready
 
 ---
 
@@ -199,10 +200,11 @@ Parents must be able to:
 
 ## 🔗 Related Files
 
-- `src/components/ftue/ParentSetup.tsx` - Settings UI ✅ Enhanced
+- `src/components/ftue/ParentSetup.tsx` - Settings UI during FTUE ✅ Enhanced
+- `src/components/dashboard/ChildSettingsModal.tsx` - Settings UI in Dashboard ✅ **NEW**
 - `src/components/ftue/FTUEFlow.tsx` - State management
 - `src/hooks/usePlayerProfile.ts` - Profile management
-- `src/components/dashboard/ParentDashboard.tsx` - Settings view
+- `src/components/dashboard/ParentDashboard.tsx` - Settings access ✅ Clock button added
 - `backend/src/routes/profiles.ts` - API routes (to be updated)
 
 ---

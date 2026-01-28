@@ -523,7 +523,7 @@ export function ConversationStartersWidget({
           {displayStarters.map((starter, index) => (
             <div
               key={index}
-              className="p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg text-sm text-foreground italic hover:from-primary/10 hover:to-secondary/10 transition-colors cursor-pointer"
+              className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl text-sm text-slate-700 italic hover:from-amber-100 hover:to-orange-100 transition-colors cursor-pointer shadow-sm"
             >
               "{starter}"
             </div>
@@ -557,9 +557,9 @@ export function RecommendationsWidget({ recommendations, animationDelay = 0.7 }:
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: animationDelay }}
     >
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50">
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
+          <CardTitle className="text-lg flex items-center gap-2 text-slate-800">
             ✨ Recommended Next Steps
           </CardTitle>
         </CardHeader>
@@ -569,15 +569,15 @@ export function RecommendationsWidget({ recommendations, animationDelay = 0.7 }:
               {recommendations.map((rec, index) => (
                 <div
                   key={index}
-                  className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border"
+                  className="flex items-start gap-3 p-3 bg-white rounded-xl border border-slate-200 shadow-sm"
                 >
                   <span className="text-2xl">{rec.emoji}</span>
                   <div className="flex-1">
-                    <p className="font-medium text-sm">{rec.title}</p>
-                    <p className="text-xs text-muted-foreground">{rec.description}</p>
+                    <p className="font-medium text-sm text-slate-800">{rec.title}</p>
+                    <p className="text-xs text-slate-600">{rec.description}</p>
                   </div>
                   {rec.action && (
-                    <Button variant="outline" size="sm" className="shrink-0">
+                    <Button variant="default" size="sm" className="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white">
                       {rec.action}
                     </Button>
                   )}
@@ -585,7 +585,7 @@ export function RecommendationsWidget({ recommendations, animationDelay = 0.7 }:
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">
+            <p className="text-sm text-slate-600 text-center py-4">
               Keep playing to get personalized recommendations!
             </p>
           )}

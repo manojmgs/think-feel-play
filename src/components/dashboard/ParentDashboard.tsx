@@ -38,6 +38,7 @@ import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader,
 import { playerRepository } from '@/services/storage/playerRepository';
 import { toast } from '@/hooks/use-toast';
 import { ParentDataRights } from '@/components/privacy/ParentDataRights';
+import { ChildSettingsModal } from '@/components/dashboard/ChildSettingsModal';
 
 // Import modular widgets
 import {
@@ -111,6 +112,7 @@ export function ParentDashboard({
   const [gameProgress, setGameProgress] = useState<GameProgress[]>([]);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [showPrivacySettings, setShowPrivacySettings] = useState(false);
+  const [showChildSettings, setShowChildSettings] = useState(false);
 
   // ========== DERIVED VALUES ==========
   const selectedChild = useMemo(() => {
@@ -545,16 +547,17 @@ export function ParentDashboard({
   }
 
   // ========== RENDER ==========
+  // Parent Dashboard always uses light/professional theme regardless of child's age
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 theme-island">
       <LanguageSwitcherFloat />
 
-      {/* Header */}
-      <header className="bg-card border-b border-border px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+      {/* Header - Professional Style */}
+      <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-sm">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/')}
-            className="p-2 hover:bg-muted rounded-lg transition-colors"
+            className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
             title="Back to Home"
           >
             <Home className="w-5 h-5" />
@@ -573,8 +576,15 @@ export function ParentDashboard({
           </button>
           <button
             className="p-2 hover:bg-muted rounded-lg"
+            onClick={() => setShowChildSettings(true)}
+            title="Child Settings (Screen Time, Filters)"
+          >
+            <Clock className="w-5 h-5" />
+          </button>
+          <button
+            className="p-2 hover:bg-muted rounded-lg"
             onClick={() => setShowPrivacySettings(true)}
-            title="Privacy Settings"
+            title="Privacy & Data Settings"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -713,6 +723,32 @@ export function ParentDashboard({
             }}
           />
         </div>
+      )}
+
+      {/* Child Settings Modal - Screen Time, Content Filters */}
+      {showChildSettings && selectedChild && (
+        <ChildSettingsModal
+          childName={selectedChild.name}
+          childAge={selectedChild.age || 6}
+          onClose={() => setShowChildSettings(false)}
+          onSave={(settings) => {
+            // Save settings to localStorage per-child
+            try {
+              const key = `pequemente_child_settings_${selectedChild.id}`;
+              localStorage.setItem(key, JSON.stringify({
+                ...settings,
+                updatedAt: new Date().toISOString()
+              }));
+              toast({
+                title: 'Settings Saved',
+                description: `${selectedChild.name}'s settings have been updated.`,
+              });
+            } catch (e) {
+              console.error('Failed to save child settings:', e);
+            }
+            setShowChildSettings(false);
+          }}
+        />
       )}
     </div>
   );

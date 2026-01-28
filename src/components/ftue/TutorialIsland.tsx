@@ -1,27 +1,22 @@
 /**
- * TutorialIsland - Welcome to Thinking Island!
+ * TutorialIsland - Quick Playful Intro (3 seconds)
  *
- * FTUE Screen 6: Interactive tutorial with game world preview
+ * FTUE Final Screen: Fun animated intro before starting the game
+ *
+ * Vision: "Building Great Little Minds" - Show kids they're about to
+ * embark on an adventure that makes them smarter, kinder, and more creative!
  *
  * Features:
- * - 3D isometric game world view
- * - Wise Owl mascot guide
- * - Tap the glowing bridge to start
- * - Walk to castle animation
- * - First ultra-simple puzzle (can't fail)
- * - Celebration with confetti + XP
- * - Unlock games at the end
- *
- * Part of FTUE (First-Time User Experience)
+ * - 3-second playful animation
+ * - Encouraging messages
+ * - Auto-starts the game
+ * - No user action required (but can tap to skip)
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { Button } from '@/components/ui/button';
 import Confetti from '@/components/game/Confetti';
-import Sparkles from '@/components/game/Sparkles';
-import { GameControls } from '@/components/game/GameControls';
 
 interface TutorialIslandProps {
   playerName: string;
@@ -29,331 +24,231 @@ interface TutorialIslandProps {
   onComplete: () => void;
 }
 
-type TutorialStep =
-  | 'welcome'
-  | 'tap-bridge'
-  | 'walking'
-  | 'first-puzzle'
-  | 'celebration'
-  | 'complete';
+// Encouraging messages that rotate
+const encouragingMessages = [
+  { emoji: '🧠', text: 'Ready to become a super thinker?' },
+  { emoji: '💡', text: 'Your brain is about to level up!' },
+  { emoji: '🌟', text: 'Time to shine bright!' },
+  { emoji: '🚀', text: 'Adventure awaits!' },
+];
 
 export function TutorialIsland({ playerName, playerAvatar, onComplete }: TutorialIslandProps) {
-  const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
-  const [step, setStep] = useState<TutorialStep>('welcome');
+  const { feedbackSuccess } = useDeviceFeedback();
+  const [phase, setPhase] = useState<'hello' | 'countdown' | 'launch'>('hello');
   const [showConfetti, setShowConfetti] = useState(false);
-  const [xpEarned, setXpEarned] = useState(0);
+  const [countdown, setCountdown] = useState(3);
+  const [messageIndex] = useState(() => Math.floor(Math.random() * encouragingMessages.length));
 
-  const handleTapBridge = () => {
-    feedbackClick();
-    setStep('walking');
+  const message = encouragingMessages[messageIndex];
 
-    // Simulate walking animation
-    setTimeout(() => {
-      setStep('first-puzzle');
-    }, 2000);
-  };
+  // Auto-progress through phases
+  useEffect(() => {
+    const timers: NodeJS.Timeout[] = [];
 
-  const handlePuzzleChoice = (correct: boolean) => {
-    feedbackClick();
-    // Both choices lead to success (can't fail tutorial)
-    setShowConfetti(true);
-    setXpEarned(50);
-    feedbackSuccess();
-    setStep('celebration');
+    // Phase 1: Hello (0-1.2s)
+    timers.push(setTimeout(() => setPhase('countdown'), 1200));
 
-    setTimeout(() => {
-      setStep('complete');
-    }, 2500);
-  };
+    // Phase 2: Countdown 3 (1.2s)
+    timers.push(setTimeout(() => setCountdown(3), 1200));
+    timers.push(setTimeout(() => setCountdown(2), 1800));
+    timers.push(setTimeout(() => setCountdown(1), 2400));
 
-  const handleComplete = () => {
+    // Phase 3: Launch (3s)
+    timers.push(setTimeout(() => {
+      setPhase('launch');
+      setShowConfetti(true);
+      feedbackSuccess();
+    }, 3000));
+
+    // Complete (3.8s)
+    timers.push(setTimeout(() => {
+      onComplete();
+    }, 3800));
+
+    return () => timers.forEach(t => clearTimeout(t));
+  }, [onComplete, feedbackSuccess]);
+
+  // Tap to skip
+  const handleTapToSkip = () => {
     feedbackSuccess();
     onComplete();
   };
 
-  const handleQuit = () => {
-    if (confirm('Are you sure you want to quit the tutorial?')) {
-      onComplete();
-    }
-  };
-
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Game Controls */}
-      <GameControls
-        onQuit={handleQuit}
-        showBack={false}
-        showQuit={true}
-        showLanguage={true}
-        showVoice={true}
-        showFullscreen={true}
-        position="top-right"
-        variant="game"
-      />
-
-      {/* Background gradient */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          background: 'linear-gradient(180deg, hsl(200, 80%, 75%) 0%, hsl(150, 60%, 70%) 50%, hsl(40, 70%, 80%) 100%)',
-        }}
-      />
-
-      {/* Sparkles overlay */}
-      <div className="absolute inset-0 z-5 pointer-events-none">
-        <Sparkles count={15} />
+    <motion.div
+      className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center"
+      onClick={handleTapToSkip}
+      style={{
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+      }}
+    >
+      {/* Floating background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-4xl opacity-20"
+            initial={{
+              x: Math.random() * 100 + '%',
+              y: Math.random() * 100 + '%',
+              scale: 0.5 + Math.random() * 0.5,
+            }}
+            animate={{
+              y: [null, '-20%'],
+              rotate: [0, 360],
+            }}
+            transition={{
+              duration: 5 + Math.random() * 5,
+              repeat: Infinity,
+              ease: 'linear',
+              delay: Math.random() * 2,
+            }}
+          >
+            {['⭐', '✨', '💫', '🌟', '💡', '🧠', '🎯', '🏆'][i % 8]}
+          </motion.div>
+        ))}
       </div>
 
-      {/* Confetti */}
+      {/* Confetti on launch */}
       <AnimatePresence>
         {showConfetti && <Confetti />}
       </AnimatePresence>
 
-      {/* Main content */}
-      <div className="relative z-10 min-h-screen flex flex-col p-4 safe-area-inset">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-4"
-        >
-          <h1 className="text-2xl sm:text-3xl font-black text-white drop-shadow-lg flex items-center justify-center gap-2">
-            🏝️ Welcome to Thinking Island!
-          </h1>
-        </motion.div>
-
-        {/* Game World View */}
-        <div className="flex-1 flex flex-col items-center justify-center">
-          {/* Island Map */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative w-full max-w-sm bg-card/90 backdrop-blur rounded-3xl p-6 shadow-2xl"
-          >
-            {/* Castle at top */}
+      {/* Main Content */}
+      <div className="relative z-10 text-center px-6">
+        <AnimatePresence mode="wait">
+          {/* Phase 1: Hello with Avatar */}
+          {phase === 'hello' && (
             <motion.div
-              className="text-center mb-4"
-              animate={step === 'walking' || step === 'first-puzzle' ? { scale: [1, 1.1, 1] } : {}}
-              transition={{ duration: 1, repeat: step === 'walking' ? Infinity : 0 }}
+              key="hello"
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 1.5, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="flex flex-col items-center"
             >
-              <span className="text-5xl">🏰</span>
-              <p className="text-xs text-muted-foreground mt-1">
-                {step === 'welcome' ? '(locked)' : step === 'complete' ? '✅ Unlocked!' : 'Castle'}
-              </p>
-            </motion.div>
-
-            {/* Path with bridges */}
-            <div className="flex flex-col items-center gap-2">
-              {/* Bridge 3 */}
-              <div className="flex items-center gap-2">
-                <span className="text-3xl opacity-50">🌉</span>
-                <span className="text-xs text-muted-foreground">Bridge 3 ⭐⭐⭐</span>
-              </div>
-              <div className="w-1 h-4 bg-muted rounded-full" />
-
-              {/* Bridge 2 */}
-              <div className="flex items-center gap-2">
-                <span className="text-3xl opacity-50">🌉</span>
-                <span className="text-xs text-muted-foreground">Bridge 2 ⭐⭐☆</span>
-              </div>
-              <div className="w-1 h-4 bg-muted rounded-full" />
-
-              {/* Bridge 1 - Interactive */}
-              <motion.button
-                onClick={handleTapBridge}
-                disabled={step !== 'welcome' && step !== 'tap-bridge'}
-                className={`flex items-center gap-2 p-2 rounded-xl transition-all ${
-                  step === 'welcome' || step === 'tap-bridge'
-                    ? 'bg-primary/20 cursor-pointer'
-                    : step === 'complete'
-                    ? 'bg-green-500/20'
-                    : ''
-                }`}
-                animate={step === 'welcome' || step === 'tap-bridge' ? {
-                  boxShadow: [
-                    '0 0 0 0 hsl(var(--primary) / 0)',
-                    '0 0 20px 10px hsl(var(--primary) / 0.3)',
-                    '0 0 0 0 hsl(var(--primary) / 0)',
-                  ],
-                } : {}}
-                transition={{ duration: 1.5, repeat: Infinity }}
+              {/* Avatar with glow */}
+              <motion.div
+                className="relative"
+                animate={{
+                  scale: [1, 1.1, 1],
+                }}
+                transition={{ duration: 0.5, repeat: Infinity }}
               >
-                <span className="text-3xl">🌉</span>
-                <span className="text-xs font-bold">
-                  {step === 'complete' ? 'Bridge 1 ⭐⭐⭐ ✅' : 'Bridge 1 (Tap me!)'}
+                <div className="absolute inset-0 bg-white/30 rounded-full blur-xl scale-150" />
+                <span className="text-9xl relative z-10 drop-shadow-2xl">
+                  {playerAvatar || '🧒'}
                 </span>
-              </motion.button>
-              <div className="w-1 h-4 bg-muted rounded-full" />
-
-              {/* Player position */}
-              <motion.div
-                className="flex items-center gap-2"
-                animate={step === 'walking' ? { y: [-80, 0] } : {}}
-                transition={{ duration: 2, ease: 'easeInOut' }}
-              >
-                <span className="text-4xl">{playerAvatar}</span>
-                <div className="text-left">
-                  <p className="text-sm font-bold">{playerName}</p>
-                  <p className="text-xs text-muted-foreground">🏠 Home Base</p>
-                </div>
               </motion.div>
-            </div>
-          </motion.div>
 
-          {/* Mascot Dialog */}
-          <AnimatePresence mode="wait">
-            {(step === 'welcome' || step === 'tap-bridge') && (
-              <motion.div
-                key="welcome-dialog"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                className="mt-6 flex items-start gap-3 bg-card/95 backdrop-blur rounded-2xl p-4 shadow-lg max-w-sm"
+              {/* Name greeting */}
+              <motion.h1
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="text-4xl font-black text-white mt-6 drop-shadow-lg"
               >
-                <motion.span
-                  className="text-4xl"
-                  animate={{ rotate: [0, 10, -10, 0] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                >
-                  🦉
-                </motion.span>
-                <div>
-                  <p className="font-bold text-foreground">Wise Owl</p>
-                  <p className="text-sm text-muted-foreground">
-                    "Tap the glowing bridge to start your first thinking challenge!"
-                  </p>
-                </div>
-              </motion.div>
-            )}
+                Hi, {playerName}! 👋
+              </motion.h1>
+            </motion.div>
+          )}
 
-            {step === 'walking' && (
+          {/* Phase 2: Countdown 3, 2, 1 */}
+          {phase === 'countdown' && (
+            <motion.div
+              key={`countdown-${countdown}`}
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              exit={{ scale: 2, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+              className="flex flex-col items-center"
+            >
+              {/* Big countdown number */}
               <motion.div
-                key="walking-dialog"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="mt-6 text-center"
+                className="relative"
+                animate={{
+                  scale: [1, 1.2, 1],
+                }}
+                transition={{ duration: 0.3 }}
               >
-                <motion.div
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 0.5, repeat: Infinity }}
-                  className="text-4xl mb-2"
-                >
-                  🚶
-                </motion.div>
-                <p className="text-white font-bold drop-shadow">Walking to the castle...</p>
+                <span className="text-[12rem] font-black text-white drop-shadow-2xl" style={{
+                  textShadow: '0 0 60px rgba(255,255,255,0.5), 0 0 120px rgba(255,200,0,0.3)'
+                }}>
+                  {countdown}
+                </span>
               </motion.div>
-            )}
 
-            {step === 'first-puzzle' && (
-              <motion.div
-                key="puzzle-dialog"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                className="mt-6 bg-card rounded-2xl p-5 shadow-lg max-w-sm text-center"
+              {/* Encouraging message below */}
+              <motion.p
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.1 }}
+                className="text-xl sm:text-2xl font-bold text-white/80 mt-2 drop-shadow-lg"
               >
-                <h3 className="text-lg font-black text-foreground mb-3">
-                  🧩 First Challenge!
-                </h3>
-                <p className="text-muted-foreground mb-4">
-                  Which path looks shorter to the castle?
-                </p>
-                <div className="flex gap-3">
-                  <Button
-                    onClick={() => handlePuzzleChoice(true)}
-                    className="flex-1 h-14 text-lg"
-                  >
-                    🛤️ Left Path
-                  </Button>
-                  <Button
-                    onClick={() => handlePuzzleChoice(true)}
-                    variant="secondary"
-                    className="flex-1 h-14 text-lg"
-                  >
-                    🛤️ Right Path
-                  </Button>
-                </div>
-                <p className="text-xs text-muted-foreground mt-3">
-                  (Both paths lead to success! 😊)
-                </p>
-              </motion.div>
-            )}
+                {countdown === 3 ? message.text : countdown === 2 ? 'Get ready...' : 'Here we go!'}
+              </motion.p>
+            </motion.div>
+          )}
 
-            {step === 'celebration' && (
-              <motion.div
-                key="celebration-dialog"
-                initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                className="mt-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl p-6 shadow-lg max-w-sm text-center text-white"
+          {/* Phase 3: Launch */}
+          {phase === 'launch' && (
+            <motion.div
+              key="launch"
+              initial={{ scale: 0 }}
+              animate={{ scale: [0, 1.2, 1] }}
+              className="flex flex-col items-center"
+            >
+              {/* Rocket animation */}
+              <motion.span
+                className="text-9xl drop-shadow-2xl"
+                animate={{
+                  y: [0, -20, -100],
+                  scale: [1, 1.2, 0.5],
+                  rotate: [0, 0, 15],
+                }}
+                transition={{ duration: 0.8, ease: 'easeIn' }}
               >
-                <motion.div
-                  animate={{ rotate: [0, 360] }}
-                  transition={{ duration: 1 }}
-                  className="text-6xl mb-3"
-                >
-                  🎉
-                </motion.div>
-                <h3 className="text-2xl font-black mb-2">You did it!</h3>
-                <p className="mb-4">You completed your first challenge!</p>
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ delay: 0.5, type: 'spring' }}
-                  className="bg-white/20 rounded-xl p-3"
-                >
-                  <p className="text-sm">XP Earned</p>
-                  <p className="text-3xl font-black">+{xpEarned} ⚡</p>
-                </motion.div>
-              </motion.div>
-            )}
+                🚀
+              </motion.span>
 
-            {step === 'complete' && (
-              <motion.div
-                key="complete-dialog"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 text-center max-w-sm"
+              {/* Let's Go! */}
+              <motion.h1
+                initial={{ scale: 0 }}
+                animate={{ scale: [0, 1.3, 1] }}
+                transition={{ delay: 0.1, type: 'spring' }}
+                className="text-5xl font-black text-white mt-4 drop-shadow-lg"
               >
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  className="bg-card rounded-2xl p-6 shadow-lg"
-                >
-                  <span className="text-5xl block mb-3">🎮</span>
-                  <h3 className="text-xl font-black text-foreground mb-2">
-                    Games Unlocked!
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    You're ready to explore Thinking Island and play awesome games!
-                  </p>
-                  <Button
-                    onClick={handleComplete}
-                    size="lg"
-                    className="w-full h-14 text-lg font-bold rounded-xl"
-                  >
-                    Start Playing! 🚀
-                  </Button>
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Tap to continue hint */}
-        {step === 'welcome' && (
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="text-center text-white/80 text-sm"
-          >
-            👆 Tap the glowing bridge to start
-          </motion.p>
-        )}
+                Let's GO! 🎮
+              </motion.h1>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </div>
+
+      {/* Tap to skip hint */}
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.6 }}
+        transition={{ delay: 1 }}
+        className="absolute bottom-8 text-white/60 text-sm"
+      >
+        Tap anywhere to start now
+      </motion.p>
+
+      {/* Progress dots */}
+      <div className="absolute bottom-16 flex gap-2">
+        {['hello', 'countdown', 'launch'].map((p) => (
+          <motion.div
+            key={p}
+            className={`w-3 h-3 rounded-full ${
+              phase === p ? 'bg-white' : 'bg-white/30'
+            }`}
+            animate={phase === p ? { scale: [1, 1.3, 1] } : {}}
+            transition={{ duration: 0.3 }}
+          />
+        ))}
+      </div>
+    </motion.div>
   );
 }
 
