@@ -21,6 +21,7 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
+import { useTheme } from '@/contexts/ThemeContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ChevronLeft, ChevronRight, Shuffle, Sparkles } from 'lucide-react';
@@ -61,6 +62,8 @@ const baseAvatars: Record<string, string[]> = {
 
 export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationProps) {
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
+  const { theme } = useTheme();
+  const isDark = theme === 'cyber';
   const [showConfetti, setShowConfetti] = useState(false);
 
   const avatars = baseAvatars[ageGroup] || baseAvatars['6-9'];
@@ -272,10 +275,10 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
         </motion.div>
 
         {/* Customization Options */}
-        <div className="game-card p-4 mb-4 space-y-4">
+        <div className={`rounded-2xl p-4 mb-4 space-y-4 ${isDark ? 'bg-gray-900/80 backdrop-blur border border-gray-700' : 'bg-card shadow-xl border border-border'}`}>
           {/* Avatar Base Selection */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+            <label className={`text-sm font-bold mb-2 block flex items-center gap-2 ${isDark ? 'text-white' : 'text-foreground'}`}>
               <span>🎭</span> Pick Your Face
             </label>
             <div className="flex justify-center gap-2 flex-wrap">
@@ -287,8 +290,12 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                   onClick={() => updateConfig('emoji', emoji)}
                   className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl transition-all duration-200
                     ${config.emoji === emoji 
-                      ? 'bg-gradient-to-br from-purple-100 to-pink-100 border-3 border-purple-400 shadow-lg ring-2 ring-purple-200' 
-                      : 'bg-gray-50 border-2 border-gray-200 hover:border-purple-300 hover:bg-purple-50'}`}
+                      ? isDark 
+                        ? 'bg-purple-500/30 border-3 border-purple-400 shadow-lg ring-2 ring-purple-500/50' 
+                        : 'bg-gradient-to-br from-purple-100 to-pink-100 border-3 border-purple-400 shadow-lg ring-2 ring-purple-200'
+                      : isDark
+                        ? 'bg-gray-800 border-2 border-gray-600 hover:border-purple-400 hover:bg-gray-700'
+                        : 'bg-gray-50 border-2 border-gray-200 hover:border-purple-300 hover:bg-purple-50'}`}
                 >
                   <motion.span
                     animate={config.emoji === emoji ? {
@@ -306,7 +313,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
 
           {/* Accessory Selection with arrows */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+            <label className={`text-sm font-bold mb-2 block flex items-center gap-2 ${isDark ? 'text-white' : 'text-foreground'}`}>
               <span>✨</span> Add Some Flair
             </label>
             <div className="flex items-center justify-center gap-3">
@@ -315,7 +322,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                   variant="outline"
                   size="icon"
                   onClick={() => cycleOption('accessory', accessories, -1)}
-                  className="rounded-full h-12 w-12 border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50"
+                  className={`rounded-full h-12 w-12 border-2 ${isDark ? 'border-purple-500/50 hover:border-purple-400 hover:bg-purple-500/20' : 'border-purple-200 hover:border-purple-400 hover:bg-purple-50'}`}
                 >
                   <ChevronLeft className="w-6 h-6 text-purple-500" />
                 </Button>
@@ -326,7 +333,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                 initial={{ scale: 0.5, rotate: -180, opacity: 0 }}
                 animate={{ scale: 1, rotate: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                className="w-20 h-20 bg-gradient-to-br from-yellow-50 to-amber-100 rounded-2xl flex items-center justify-center border-2 border-amber-200 shadow-lg"
+                className={`w-20 h-20 rounded-2xl flex items-center justify-center border-2 shadow-lg ${isDark ? 'bg-amber-500/20 border-amber-500/50' : 'bg-gradient-to-br from-yellow-50 to-amber-100 border-amber-200'}`}
               >
                 <motion.span
                   className="text-4xl"
@@ -345,7 +352,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                   variant="outline"
                   size="icon"
                   onClick={() => cycleOption('accessory', accessories, 1)}
-                  className="rounded-full h-12 w-12 border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50"
+                  className={`rounded-full h-12 w-12 border-2 ${isDark ? 'border-purple-500/50 hover:border-purple-400 hover:bg-purple-500/20' : 'border-purple-200 hover:border-purple-400 hover:bg-purple-50'}`}
                 >
                   <ChevronRight className="w-6 h-6 text-purple-500" />
                 </Button>
@@ -355,7 +362,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
 
           {/* Outfit Selection with arrows */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+            <label className={`text-sm font-bold mb-2 block flex items-center gap-2 ${isDark ? 'text-white' : 'text-foreground'}`}>
               <span>👕</span> Pick Your Style
             </label>
             <div className="flex items-center justify-center gap-3">
@@ -364,7 +371,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                   variant="outline"
                   size="icon"
                   onClick={() => cycleOption('outfit', outfits, -1)}
-                  className="rounded-full h-12 w-12 border-2 border-green-200 hover:border-green-400 hover:bg-green-50"
+                  className={`rounded-full h-12 w-12 border-2 ${isDark ? 'border-green-500/50 hover:border-green-400 hover:bg-green-500/20' : 'border-green-200 hover:border-green-400 hover:bg-green-50'}`}
                 >
                   <ChevronLeft className="w-6 h-6 text-green-500" />
                 </Button>
@@ -375,7 +382,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                 initial={{ scale: 0.5, y: 20, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 15 }}
-                className="w-20 h-20 bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl flex items-center justify-center border-2 border-green-200 shadow-lg"
+                className={`w-20 h-20 rounded-2xl flex items-center justify-center border-2 shadow-lg ${isDark ? 'bg-green-500/20 border-green-500/50' : 'bg-gradient-to-br from-green-50 to-emerald-100 border-green-200'}`}
               >
                 <motion.span
                   className="text-4xl"
@@ -394,7 +401,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
                   variant="outline"
                   size="icon"
                   onClick={() => cycleOption('outfit', outfits, 1)}
-                  className="rounded-full h-12 w-12 border-2 border-green-200 hover:border-green-400 hover:bg-green-50"
+                  className={`rounded-full h-12 w-12 border-2 ${isDark ? 'border-green-500/50 hover:border-green-400 hover:bg-green-500/20' : 'border-green-200 hover:border-green-400 hover:bg-green-50'}`}
                 >
                   <ChevronRight className="w-6 h-6 text-green-500" />
                 </Button>
@@ -403,8 +410,8 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
           </div>
 
           {/* Name Input - Kid Friendly */}
-          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-4 border-2 border-amber-200">
-            <label className="text-sm font-bold text-amber-700 mb-2 block flex items-center gap-2">
+          <div className={`rounded-xl p-4 border-2 ${isDark ? 'bg-amber-900/20 border-amber-500/50' : 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200'}`}>
+            <label className={`text-sm font-bold mb-2 block flex items-center gap-2 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
               <span className="text-lg">👋</span> What should we call you?
             </label>
             <Input
@@ -413,9 +420,9 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
               onChange={(e) => updateConfig('name', e.target.value.slice(0, 12))}
               placeholder="Type your name here!"
               maxLength={12}
-              className="text-center text-xl font-bold h-14 border-2 border-amber-300 focus:border-amber-500 rounded-xl"
+              className={`text-center text-xl font-bold h-14 border-2 rounded-xl ${isDark ? 'bg-gray-800 border-amber-500/50 text-white placeholder:text-gray-500 focus:border-amber-400' : 'border-amber-300 focus:border-amber-500'}`}
             />
-            <p className="text-xs text-amber-600 text-center mt-2 font-medium">
+            <p className={`text-xs text-center mt-2 font-medium ${isDark ? 'text-amber-400' : 'text-amber-600'}`}>
               {config.name.length > 0 ? (
                 <span className="flex items-center justify-center gap-1">
                   ✨ Nice to meet you, <strong>{config.name}</strong>! ✨
@@ -457,7 +464,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="text-center text-amber-600 text-sm mt-3 font-medium"
+            className={`text-center text-sm mt-3 font-medium ${isDark ? 'text-amber-400' : 'text-amber-600'}`}
           >
             ☝️ Don't forget to tell us your name!
           </motion.p>
@@ -467,7 +474,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
         {onBack && (
           <button
             onClick={onBack}
-            className="block mx-auto mt-4 text-sm text-muted-foreground hover:text-foreground"
+            className={`block mx-auto mt-4 text-sm ${isDark ? 'text-gray-400 hover:text-gray-200' : 'text-muted-foreground hover:text-foreground'}`}
           >
             ← Back
           </button>

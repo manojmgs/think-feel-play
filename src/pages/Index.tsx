@@ -45,6 +45,48 @@ const Index = () => {
   const handleFTUEComplete = async (state: FTUEState) => {
     setShowFTUE(false);
 
+    // For KIDS: Create local profile from FTUE data so ThinkFeelGame can use it
+    if (state.role === 'kid' && state.avatar) {
+      try {
+        // Storage keys used by playerRepository
+        const PROFILES_KEY = 'thinkfeel_profiles';
+        const DEVICE_KEY = 'thinkfeel_device_id';
+
+        // Get or create device ID
+        let deviceId = localStorage.getItem(DEVICE_KEY);
+        if (!deviceId) {
+          deviceId = `device_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          localStorage.setItem(DEVICE_KEY, deviceId);
+        }
+
+        // Create the profile in the format playerRepository expects
+        const profileId = `ftue_${Date.now()}`;
+        const newProfile = {
+          id: profileId,
+          name: state.avatar.name || 'Player',
+          avatar: state.avatar.emoji || '🧒',
+          createdAt: new Date().toISOString(),
+          deviceId: deviceId,
+          age: state.age || 6,
+          synced: false,
+        };
+
+        // Get existing profiles and add the new one
+        const existingProfilesStr = localStorage.getItem(PROFILES_KEY);
+        const existingProfiles = existingProfilesStr ? JSON.parse(existingProfilesStr) : [];
+        existingProfiles.push(newProfile);
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(existingProfiles));
+
+        console.log('[Index] Created kid profile from FTUE:', newProfile.name);
+      } catch (e) {
+        console.warn('Failed to create kid profile from FTUE:', e);
+      }
+
+      // Force reload to pick up the new profile
+      window.location.reload();
+      return;
+    }
+
     // Strict mode: only persist to backend when we have a real Firebase-authenticated user.
     try {
       if (user.role === 'anonymous') {
