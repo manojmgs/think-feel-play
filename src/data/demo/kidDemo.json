@@ -1,0 +1,259 @@
+{
+  "profiles": [
+    {
+      "id": "kid-emma-001",
+      "name": "Emma Johnson",
+      "age": 6,
+      "ageGroup": "6-9",
+      "avatar": "🦄",
+      "parentId": "parent-sarah-001",
+      "parentEmail": "sarah.johnson@test.com",
+      "teachers": ["teacher-anderson-001"],
+      "createdAt": "2026-01-15T10:00:00.000Z",
+      "progress": {
+        "gamesPlayed": 5,
+        "totalXP": 150,
+        "skills": {
+          "emotion": 45,
+          "empathy": 52,
+          "logic": 30,
+          "problemSolving": 38
+        },
+        "thinkingPatterns": ["Empathetic Helper", "Creative Thinker"],
+        "lastPlayed": "2026-01-25T14:30:00.000Z"
+      }
+    },
+    {
+      "id": "kid-lucas-001",
+      "name": "Lucas Johnson",
+      "age": 9,
+      "ageGroup": "6-9",
+      "avatar": "🦁",
+      "parentId": "parent-sarah-001",
+      "parentEmail": "sarah.johnson@test.com",
+      "teachers": ["teacher-anderson-001", "teacher-roberts-001"],
+      "createdAt": "2026-01-15T10:05:00.000Z",
+      "progress": {
+        "gamesPlayed": 8,
+        "totalXP": 280,
+        "skills": {
+          "emotion": 40,
+          "empathy": 45,
+          "logic": 65,
+          "problemSolving": 58
+        },
+        "thinkingPatterns": ["Logical Thinker", "Problem Solver"],
+        "lastPlayed": "2026-01-25T15:00:00.000Z"
+      }
+    },
+    {
+      "id": "kid-mia-001",
+      "name": "Mia Johnson",
+      "age": 13,
+      "ageGroup": "11-13",
+      "avatar": "🎨",
+      "parentId": "parent-sarah-001",
+      "parentEmail": "sarah.johnson@test.com",
+      "teachers": ["teacher-anderson-001", "teacher-roberts-001", "teacher-lee-001"],
+      "createdAt": "2026-01-15T10:10:00.000Z",
+      "progress": {
+        "gamesPlayed": 12,
+        "totalXP": 520,
+        "skills": {
+          "emotion": 72,
+          "empathy": 78,
+          "logic": 85,
+          "problemSolving": 80
+        },
+        "thinkingPatterns": ["Strategic Thinker", "Deep Analyzer", "Empathetic Leader"],
+        "planningTime": 45,
+        "decisionSpeed": "thoughtful",
+        "lastPlayed": "2026-01-25T16:30:00.000Z"
+      }
+    },
+    {
+      "id": "kid-noah-001",
+      "name": "Noah Chen",
+      "age": 7,
+      "ageGroup": "6-9",
+      "avatar": "🚀",
+      "parentId": "parent-michael-001",
+      "parentEmail": "michael.chen@test.com",
+      "teachers": ["teacher-anderson-001"],
+      "createdAt": "2026-01-16T09:00:00.000Z",
+      "progress": {
+        "gamesPlayed": 4,
+        "totalXP": 120,
+        "skills": {
+          "emotion": 42,
+          "empathy": 48,
+          "logic": 35,
+          "problemSolving": 40
+        },
+        "thinkingPatterns": ["Curious Explorer", "Kind Helper"],
+        "lastPlayed": "2026-01-25T11:00:00.000Z"
+      }
+    },
+    {
+      "id": "kid-olivia-001",
+      "name": "Olivia Chen",
+      "age": 11,
+      "ageGroup": "11-13",
+      "avatar": "🌟",
+      "parentId": "parent-michael-001",
+      "parentEmail": "michael.chen@test.com",
+      "teachers": ["teacher-roberts-001", "teacher-lee-001"],
+      "createdAt": "2026-01-16T09:05:00.000Z",
+      "progress": {
+        "gamesPlayed": 10,
+        "totalXP": 380,
+        "skills": {
+          "emotion": 58,
+          "empathy": 62,
+          "logic": 75,
+          "problemSolving": 70
+        },
+        "thinkingPatterns": ["Analytical Mind", "Creative Problem Solver"],
+        "planningTime": 38,
+        "decisionSpeed": "balanced",
+        "lastPlayed": "2026-01-25T13:45:00.000Z"
+      }
+    }
+  ],
+  "games": [
+    {
+      "id": "think-feel",
+      "title": "Think & Feel",
+      "description": "A game to help kids understand and manage emotions.",
+      "questions": [
+        {
+          "id": "q1",
+          "text": "Kitten dropped all her crayons on the floor. Crayons are everywhere!",
+          "choices": ["Help pick them up", "Ignore", "Laugh"],
+          "correct": 0
+        },
+        {
+          "id": "q2",
+          "text": "Puppy is sad because he lost his favorite toy. What should you do?",
+          "choices": ["Ignore Puppy", "Laugh at Puppy", "Help Puppy find the toy"],
+          "correct": 2
+        },
+        {
+          "id": "q3",
+          "text": "The sun is shining, and the birds are singing. How does this make you feel?",
+          "choices": ["Happy", "Sleepy", "Angry"],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "text": "You have two cookies, and your friend has none. Your friend looks sad. What do you do?",
+          "choices": ["Eat both cookies", "Share one cookie with your friend", "Give both cookies to your friend"],
+          "correct": 1
+        },
+        {
+          "id": "q5",
+          "text": "It's raining, and you wanted to play outside. What do you feel?",
+          "choices": ["Happy", "Sad", "Angry"],
+          "correct": 1
+        }
+      ]
+    },
+    {
+      "id": "logic-detectives",
+      "title": "Logic Detectives",
+      "description": "A game to develop logical thinking and problem-solving skills.",
+      "questions": [
+        {
+          "id": "q1",
+          "text": "If you have one apple and I give you two more, how many apples do you have?",
+          "choices": ["One", "Two", "Three"],
+          "correct": 2
+        },
+        {
+          "id": "q2",
+          "text": "What is half of 2 + 2?",
+          "choices": ["1", "2", "3"],
+          "correct": 1
+        },
+        {
+          "id": "q3",
+          "text": "If it takes 5 cats 5 minutes to catch 5 mice, how long will it take 10 cats to catch 10 mice?",
+          "choices": ["5 minutes", "10 minutes", "15 minutes"],
+          "correct": 0
+        },
+        {
+          "id": "q4",
+          "text": "A train leaves the station and travels 60 miles per hour. How far will it travel in 3 hours?",
+          "choices": ["180 miles", "200 miles", "240 miles"],
+          "correct": 0
+        },
+        {
+          "id": "q5",
+          "text": "If you multiply this number by 2, you get 10. What is the number?",
+          "choices": ["2", "5", "10"],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "gameSessions": [
+    {
+      "id": "session-emma-1",
+      "kidId": "kid-emma-001",
+      "gameId": "think-feel",
+      "difficulty": "easy",
+      "score": 85,
+      "questionsAnswered": 5,
+      "correctAnswers": 4,
+      "helpfulChoices": 4,
+      "duration": 420,
+      "completedAt": "2026-01-25T14:30:00.000Z"
+    },
+    {
+      "id": "session-lucas-1",
+      "kidId": "kid-lucas-001",
+      "gameId": "logic-detectives",
+      "difficulty": "medium",
+      "score": 92,
+      "questionsAnswered": 5,
+      "correctAnswers": 5,
+      "duration": 380,
+      "completedAt": "2026-01-25T15:00:00.000Z"
+    },
+    {
+      "id": "session-mia-1",
+      "kidId": "kid-mia-001",
+      "gameId": "think-feel",
+      "difficulty": "hard",
+      "score": 95,
+      "questionsAnswered": 5,
+      "correctAnswers": 5,
+      "helpfulChoices": 5,
+      "duration": 450,
+      "completedAt": "2026-01-25T16:30:00.000Z"
+    },
+    {
+      "id": "session-noah-1",
+      "kidId": "kid-noah-001",
+      "gameId": "think-feel",
+      "difficulty": "easy",
+      "score": 78,
+      "questionsAnswered": 5,
+      "correctAnswers": 4,
+      "helpfulChoices": 3,
+      "duration": 480,
+      "completedAt": "2026-01-25T11:00:00.000Z"
+    },
+    {
+      "id": "session-olivia-1",
+      "kidId": "kid-olivia-001",
+      "gameId": "logic-detectives",
+      "difficulty": "medium",
+      "score": 88,
+      "questionsAnswered": 5,
+      "correctAnswers": 4,
+      "duration": 400,
+      "completedAt": "2026-01-25T13:45:00.000Z"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ import { MultiLangQuestion, getStoredMultiLangQuestions, saveMultiLangQuestions 
 import { toast } from '@/hooks/use-toast';
 import { useLanguage, SupportedLanguage } from '@/contexts/LanguageContext';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { UpgradeModal } from '@/components/ui/UpgradeModal';
 
 const MultiLangQuestionManager = () => {

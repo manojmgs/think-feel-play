@@ -130,86 +130,175 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md"
       >
-        {/* Header */}
-        <div className="text-center mb-6">
-          <motion.span
-            className="text-4xl inline-block"
-            animate={{ rotate: [0, 10, -10, 0] }}
+        {/* Header - More playful */}
+        <div className="text-center mb-4">
+          <motion.div
+            className="text-5xl inline-block mb-2"
+            animate={{
+              rotate: [0, 10, -10, 10, 0],
+              scale: [1, 1.1, 1, 1.1, 1]
+            }}
             transition={{ duration: 2, repeat: Infinity }}
           >
             🎨
-          </motion.span>
-          <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-            Create Your Character!
+          </motion.div>
+          <h1 className="text-2xl sm:text-3xl font-black text-foreground bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+            Design Your Hero!
           </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Make it look just like you! ✨
+          </p>
         </div>
 
-        {/* Avatar Preview */}
+        {/* Avatar Preview - Enhanced with layered elements */}
         <motion.div
-          className="relative mx-auto mb-6"
+          className="relative mx-auto mb-4"
           initial={{ scale: 0.8 }}
           animate={{ scale: 1 }}
         >
-          <div className="w-40 h-40 mx-auto bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20
-                          rounded-3xl flex items-center justify-center shadow-kid-lg border-4 border-card">
-            <motion.div
-              key={config.emoji}
-              initial={{ scale: 0, rotate: -20 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ type: 'spring', stiffness: 300 }}
-              className="relative"
-            >
-              <span className="text-7xl">{config.emoji}</span>
-
-              {/* Accessory overlay */}
-              <motion.span
-                key={config.accessory}
-                initial={{ scale: 0, y: -10 }}
-                animate={{ scale: 1, y: 0 }}
-                className="absolute -top-4 -right-2 text-3xl"
-              >
-                {accessories[config.accessory]}
-              </motion.span>
-            </motion.div>
-          </div>
-
-          {/* Decorative sparkles */}
+          {/* Floating sparkles around avatar */}
           <motion.span
-            animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            className="absolute top-2 left-4 text-2xl"
+            animate={{
+              y: [0, -10, 0],
+              opacity: [0.3, 1, 0.3],
+              scale: [0.8, 1.2, 0.8]
+            }}
+            transition={{ duration: 2, repeat: Infinity, delay: 0 }}
+            className="absolute -top-2 left-8 text-2xl pointer-events-none"
           >
             ✨
           </motion.span>
           <motion.span
-            animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
-            transition={{ duration: 2.5, repeat: Infinity }}
-            className="absolute bottom-2 right-4 text-xl"
+            animate={{
+              y: [0, -8, 0],
+              opacity: [0.3, 1, 0.3],
+              scale: [0.8, 1.1, 0.8]
+            }}
+            transition={{ duration: 2.5, repeat: Infinity, delay: 0.5 }}
+            className="absolute top-4 -right-2 text-xl pointer-events-none"
           >
             ⭐
           </motion.span>
+          <motion.span
+            animate={{
+              y: [0, -6, 0],
+              opacity: [0.3, 1, 0.3],
+              rotate: [0, 180, 360]
+            }}
+            transition={{ duration: 3, repeat: Infinity, delay: 1 }}
+            className="absolute bottom-8 -left-4 text-lg pointer-events-none"
+          >
+            💫
+          </motion.span>
+
+          {/* Main avatar container with glow effect */}
+          <div className="relative">
+            {/* Glow background */}
+            <motion.div
+              animate={{
+                scale: [1, 1.05, 1],
+                opacity: [0.5, 0.8, 0.5]
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="absolute inset-0 bg-gradient-to-br from-purple-400/30 via-pink-400/30 to-orange-400/30 rounded-3xl blur-xl"
+            />
+
+            {/* Avatar frame */}
+            <div className="relative w-44 h-44 mx-auto bg-gradient-to-br from-white via-purple-50 to-pink-50
+                            rounded-3xl flex items-center justify-center shadow-2xl border-4 border-white overflow-hidden">
+
+              {/* Outfit background layer */}
+              <motion.div
+                key={`outfit-${config.outfit}`}
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="absolute bottom-0 left-0 right-0 h-16 flex items-end justify-center"
+              >
+                <span className="text-5xl opacity-80">{outfits[config.outfit]}</span>
+              </motion.div>
+
+              {/* Main face emoji */}
+              <motion.div
+                key={config.emoji}
+                initial={{ scale: 0, rotate: -20 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 300 }}
+                className="relative z-10"
+              >
+                <motion.span
+                  className="text-8xl block"
+                  animate={{
+                    y: [0, -3, 0],
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  {config.emoji}
+                </motion.span>
+              </motion.div>
+
+              {/* Accessory positioned on head */}
+              <motion.div
+                key={`accessory-${config.accessory}`}
+                initial={{ scale: 0, y: -20, rotate: -30 }}
+                animate={{
+                  scale: 1,
+                  y: 0,
+                  rotate: [-5, 5, -5],
+                }}
+                transition={{
+                  scale: { type: 'spring', stiffness: 500 },
+                  rotate: { duration: 2, repeat: Infinity }
+                }}
+                className="absolute -top-1 left-1/2 -translate-x-1/2 z-20"
+              >
+                <span className="text-4xl drop-shadow-lg">{accessories[config.accessory]}</span>
+              </motion.div>
+            </div>
+          </div>
+
+          {/* Name badge under avatar */}
+          {config.name.trim() && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-3 text-center"
+            >
+              <span className="inline-block px-4 py-1.5 bg-gradient-to-r from-amber-400 to-orange-400
+                              text-white font-bold rounded-full text-sm shadow-lg">
+                {config.name}
+              </span>
+            </motion.div>
+          )}
         </motion.div>
 
         {/* Customization Options */}
-        <div className="game-card p-4 mb-6 space-y-4">
+        <div className="game-card p-4 mb-4 space-y-4">
           {/* Avatar Base Selection */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block">
-              Choose Your Look
+            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+              <span>🎭</span> Pick Your Face
             </label>
             <div className="flex justify-center gap-2 flex-wrap">
               {avatars.map((emoji, index) => (
                 <motion.button
                   key={index}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{ scale: 1.15, rotate: [0, -5, 5, 0] }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => updateConfig('emoji', emoji)}
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl
+                  className={`w-14 h-14 rounded-2xl flex items-center justify-center text-3xl transition-all duration-200
                     ${config.emoji === emoji 
-                      ? 'bg-primary/20 border-2 border-primary' 
-                      : 'bg-muted border-2 border-transparent'}`}
+                      ? 'bg-gradient-to-br from-purple-100 to-pink-100 border-3 border-purple-400 shadow-lg ring-2 ring-purple-200' 
+                      : 'bg-gray-50 border-2 border-gray-200 hover:border-purple-300 hover:bg-purple-50'}`}
                 >
-                  {emoji}
+                  <motion.span
+                    animate={config.emoji === emoji ? {
+                      y: [0, -3, 0],
+                      scale: [1, 1.1, 1]
+                    } : {}}
+                    transition={{ duration: 1, repeat: Infinity }}
+                  >
+                    {emoji}
+                  </motion.span>
                 </motion.button>
               ))}
             </div>
@@ -217,89 +306,123 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
 
           {/* Accessory Selection with arrows */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block">
-              Accessory
+            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+              <span>✨</span> Add Some Flair
             </label>
-            <div className="flex items-center justify-center gap-4">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => cycleOption('accessory', accessories, -1)}
-                className="rounded-full"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
+            <div className="flex items-center justify-center gap-3">
+              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => cycleOption('accessory', accessories, -1)}
+                  className="rounded-full h-12 w-12 border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50"
+                >
+                  <ChevronLeft className="w-6 h-6 text-purple-500" />
+                </Button>
+              </motion.div>
 
               <motion.div
                 key={config.accessory}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="w-16 h-16 bg-muted rounded-xl flex items-center justify-center text-3xl"
+                initial={{ scale: 0.5, rotate: -180, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                className="w-20 h-20 bg-gradient-to-br from-yellow-50 to-amber-100 rounded-2xl flex items-center justify-center border-2 border-amber-200 shadow-lg"
               >
-                {accessories[config.accessory]}
+                <motion.span
+                  className="text-4xl"
+                  animate={{
+                    rotate: [0, 10, -10, 0],
+                    scale: [1, 1.1, 1]
+                  }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  {accessories[config.accessory]}
+                </motion.span>
               </motion.div>
 
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => cycleOption('accessory', accessories, 1)}
-                className="rounded-full"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
+              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => cycleOption('accessory', accessories, 1)}
+                  className="rounded-full h-12 w-12 border-2 border-purple-200 hover:border-purple-400 hover:bg-purple-50"
+                >
+                  <ChevronRight className="w-6 h-6 text-purple-500" />
+                </Button>
+              </motion.div>
             </div>
           </div>
 
           {/* Outfit Selection with arrows */}
           <div>
-            <label className="text-sm font-bold text-foreground mb-2 block">
-              Outfit
+            <label className="text-sm font-bold text-foreground mb-2 block flex items-center gap-2">
+              <span>👕</span> Pick Your Style
             </label>
-            <div className="flex items-center justify-center gap-4">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => cycleOption('outfit', outfits, -1)}
-                className="rounded-full"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </Button>
+            <div className="flex items-center justify-center gap-3">
+              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => cycleOption('outfit', outfits, -1)}
+                  className="rounded-full h-12 w-12 border-2 border-green-200 hover:border-green-400 hover:bg-green-50"
+                >
+                  <ChevronLeft className="w-6 h-6 text-green-500" />
+                </Button>
+              </motion.div>
 
               <motion.div
                 key={config.outfit}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="w-16 h-16 bg-muted rounded-xl flex items-center justify-center text-3xl"
+                initial={{ scale: 0.5, y: 20, opacity: 0 }}
+                animate={{ scale: 1, y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+                className="w-20 h-20 bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl flex items-center justify-center border-2 border-green-200 shadow-lg"
               >
-                {outfits[config.outfit]}
+                <motion.span
+                  className="text-4xl"
+                  animate={{
+                    y: [0, -5, 0],
+                    scale: [1, 1.05, 1]
+                  }}
+                  transition={{ duration: 1.5, repeat: Infinity }}
+                >
+                  {outfits[config.outfit]}
+                </motion.span>
               </motion.div>
 
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => cycleOption('outfit', outfits, 1)}
-                className="rounded-full"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </Button>
+              <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => cycleOption('outfit', outfits, 1)}
+                  className="rounded-full h-12 w-12 border-2 border-green-200 hover:border-green-400 hover:bg-green-50"
+                >
+                  <ChevronRight className="w-6 h-6 text-green-500" />
+                </Button>
+              </motion.div>
             </div>
           </div>
 
-          {/* Name Input */}
-          <div>
-            <label className="text-sm font-bold text-foreground mb-2 block">
-              What's your name?
+          {/* Name Input - Kid Friendly */}
+          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-4 border-2 border-amber-200">
+            <label className="text-sm font-bold text-amber-700 mb-2 block flex items-center gap-2">
+              <span className="text-lg">👋</span> What should we call you?
             </label>
             <Input
               type="text"
               value={config.name}
               onChange={(e) => updateConfig('name', e.target.value.slice(0, 12))}
-              placeholder="Enter your name"
+              placeholder="Type your name here!"
               maxLength={12}
-              className="text-center text-lg font-bold h-12"
+              className="text-center text-xl font-bold h-14 border-2 border-amber-300 focus:border-amber-500 rounded-xl"
             />
-            <p className="text-xs text-muted-foreground text-center mt-1">
-              {config.name.length}/12 characters
+            <p className="text-xs text-amber-600 text-center mt-2 font-medium">
+              {config.name.length > 0 ? (
+                <span className="flex items-center justify-center gap-1">
+                  ✨ Nice to meet you, <strong>{config.name}</strong>! ✨
+                </span>
+              ) : (
+                `${config.name.length}/12 characters`
+              )}
             </p>
           </div>
         </div>
@@ -309,21 +432,36 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
           <Button
             variant="outline"
             onClick={randomize}
-            className="flex-1 h-12 rounded-xl"
+            className="flex-1 h-14 rounded-xl border-2 border-purple-300 hover:bg-purple-50 hover:border-purple-400 text-purple-600 font-bold"
           >
-            <Shuffle className="w-4 h-4 mr-2" />
-            Randomize
+            <Shuffle className="w-5 h-5 mr-2" />
+            Surprise Me! 🎲
           </Button>
 
           <Button
             onClick={handleComplete}
             disabled={!config.name.trim()}
-            className="flex-1 h-12 rounded-xl"
+            className={`flex-1 h-14 rounded-xl font-bold text-lg shadow-lg transition-all ${
+              config.name.trim() 
+                ? 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600' 
+                : 'opacity-50'
+            }`}
           >
-            <Sparkles className="w-4 h-4 mr-2" />
-            Continue →
+            <Sparkles className="w-5 h-5 mr-2" />
+            Let's Go! 🚀
           </Button>
         </div>
+
+        {/* Hint if name not entered */}
+        {!config.name.trim() && (
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-center text-amber-600 text-sm mt-3 font-medium"
+          >
+            ☝️ Don't forget to tell us your name!
+          </motion.p>
+        )}
 
         {/* Back button */}
         {onBack && (

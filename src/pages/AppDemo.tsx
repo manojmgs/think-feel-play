@@ -10,19 +10,38 @@
  * Access at /app-demo
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ThinkingIslandHome } from '@/components/home/ThinkingIslandHome';
 import { GameLibrary } from '@/components/home/GameLibrary';
 import { ParentDashboard, TeacherDashboard, LibraryControl } from '@/components/dashboard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Home, Gamepad2, BarChart3, GraduationCap, Settings2 } from 'lucide-react';
+import DemoBanner from '@/components/demo/DemoBanner';
+import { remainingSeconds, canStartSession, recordSeconds } from '@/services/playtimeLimit';
+import { APP_CONFIG } from '@/config/appConfig';
 
 type DemoView = 'selector' | 'home' | 'games' | 'parent-dashboard' | 'teacher-dashboard' | 'library-control';
 
 export default function AppDemo() {
   const [currentView, setCurrentView] = useState<DemoView>('selector');
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    // Strict mode: demo is disabled. Redirect away.
+    if (!APP_CONFIG.DEMO_MODE) {
+      navigate('/', { replace: true });
+      return;
+    }
+
+    // Ensure demo verification before showing demo pages
+    const verified = localStorage.getItem(APP_CONFIG.DEMO_VERIFIED_KEY);
+    const policy = localStorage.getItem(APP_CONFIG.DEMO_POLICY_ACCEPTED_KEY);
+    if (!verified || !policy) {
+      navigate('/demo/verify');
+    }
+  }, [navigate]);
 
   // Sample user data
   const playerData = {
@@ -35,7 +54,23 @@ export default function AppDemo() {
 
   const handlePlayGame = (gameId: string) => {
     console.log('Play game:', gameId);
-    alert(`Opening game: ${gameId}`);
+    // Demo playtime enforcement
+    try {
+      const guestJson = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+      const profileId = guestJson ? JSON.parse(guestJson).id : 'guest-1';
+      if (!canStartSession(profileId)) {
+        const rem = remainingSeconds(profileId);
+        alert(`You have ${Math.ceil(rem / 60)} minutes remaining today. Demo daily limit reached.`);
+        return;
+      }
+
+      // Simulate starting a game: record 60 seconds for demo purposes
+      recordSeconds(profileId, 60);
+      alert(`Opening game: ${gameId} (1 minute recorded for demo)`);
+    } catch (e) {
+      console.warn('Demo playtime check failed', e);
+      alert(`Opening game: ${gameId}`);
+    }
   };
 
   const renderView = () => {
@@ -74,6 +109,7 @@ export default function AppDemo() {
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <DemoBanner />
             <ParentDashboard
               childName={playerData.name}
               childAvatar={playerData.avatar}
@@ -91,6 +127,7 @@ export default function AppDemo() {
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
+            <DemoBanner />
             <TeacherDashboard
               institutionName="St. Mary's School"
               className="Grade 5-B"
@@ -117,6 +154,7 @@ export default function AppDemo() {
         return (
           <div className="min-h-screen p-4 md:p-8">
             <div className="max-w-2xl mx-auto">
+              <DemoBanner />
               {/* Header */}
               <div className="mb-8">
                 <Link

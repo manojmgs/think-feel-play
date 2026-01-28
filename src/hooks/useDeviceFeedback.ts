@@ -58,27 +58,58 @@ export interface DeviceFeedbackReturn {
 }
 
 // ============================================
-// Sound Assets
+// Sound Assets (lazy-loaded to avoid blocking app startup)
 // ============================================
 
-const sounds = {
-  click: new Howl({
+const soundConfigs = {
+  click: {
     src: ['https://assets.mixkit.co/sfx/preview/mixkit-mechanical-crate-pick-up-3154.mp3'],
     volume: 0.4,
-  }),
-  success: new Howl({
+  },
+  success: {
     src: ['https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'],
     volume: 0.5,
-  }),
-  error: new Howl({
+  },
+  error: {
     src: ['https://assets.mixkit.co/sfx/preview/mixkit-click-error-1110.mp3'],
-    volume: 0.2, // Lower volume for less frustration
-  }),
-  magic: new Howl({
+    volume: 0.2,
+  },
+  magic: {
     src: ['https://assets.mixkit.co/sfx/preview/mixkit-fairy-teleport-868.mp3'],
     volume: 0.4,
-  }),
+  },
 };
+
+// Lazy-loaded sound instances
+const deviceSoundInstances: Partial<Record<keyof typeof soundConfigs, Howl>> = {};
+
+// Helper to get or create a sound instance with error handling
+function getDeviceSound(name: keyof typeof soundConfigs): Howl | null {
+  if (!deviceSoundInstances[name]) {
+    try {
+      const config = soundConfigs[name];
+      deviceSoundInstances[name] = new Howl({
+        ...config,
+        html5: true,
+        preload: false,
+        onloaderror: () => {
+          console.warn(`[DeviceFeedback] Failed to load ${name}`);
+        },
+      });
+    } catch (e) {
+      return null;
+    }
+  }
+  return deviceSoundInstances[name] || null;
+}
+
+// Safe play function
+function safePlayDevice(name: keyof typeof soundConfigs): void {
+  try {
+    const sound = getDeviceSound(name);
+    if (sound) sound.play();
+  } catch (e) { /* non-critical */ }
+}
 
 // ============================================
 // Haptics Helper
@@ -162,8 +193,8 @@ export function useDeviceFeedback(options: DeviceFeedbackOptions = {}): DeviceFe
     setSoundEnabledState(enabled);
     setStoredBoolean(STORAGE_KEY_SOUND, enabled);
 
-    // Mute/unmute all Howler sounds
-    Object.values(sounds).forEach(s => s.mute(!enabled));
+    // Mute/unmute all loaded Howler sounds
+    Object.values(deviceSoundInstances).forEach(s => s?.mute(!enabled));
   }, []);
 
   const setHapticsEnabled = useCallback((enabled: boolean) => {
@@ -173,7 +204,7 @@ export function useDeviceFeedback(options: DeviceFeedbackOptions = {}): DeviceFe
 
   // Initialize sound muting on mount
   useEffect(() => {
-    Object.values(sounds).forEach(s => s.mute(!soundEnabled));
+    Object.values(deviceSoundInstances).forEach(s => s?.mute(!soundEnabled));
   }, [soundEnabled]);
 
   // ========================================
@@ -182,25 +213,25 @@ export function useDeviceFeedback(options: DeviceFeedbackOptions = {}): DeviceFe
 
   const playSuccess = useCallback(() => {
     if (soundEnabled) {
-      sounds.success.play();
+      safePlayDevice('success');
     }
   }, [soundEnabled]);
 
   const playError = useCallback(() => {
     if (soundEnabled) {
-      sounds.error.play();
+      safePlayDevice('error');
     }
   }, [soundEnabled]);
 
   const playClick = useCallback(() => {
     if (soundEnabled) {
-      sounds.click.play();
+      safePlayDevice('click');
     }
   }, [soundEnabled]);
 
   const playMagic = useCallback(() => {
     if (soundEnabled) {
-      sounds.magic.play();
+      safePlayDevice('magic');
     }
   }, [soundEnabled]);
 

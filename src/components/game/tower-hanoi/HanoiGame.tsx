@@ -20,10 +20,12 @@ import {
   getHanoiPersonalBest
 } from '@/services/game/HanoiPersonalBestService';
 import { AnalyticsService } from '@/services/AnalyticsService';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import type { HanoiState, HanoiTheme, PenguinEmotion } from '@/types/hanoi';
 import { THEME_COLORS } from '@/types/hanoi';
 import type { HanoiStartOptions, HanoiTier } from './HanoiStartScreen';
+import { APP_CONFIG } from '@/config/appConfig';
+import { recordSeconds, canStartSession, remainingSeconds } from '@/services/playtimeLimit';
 
 export type HanoiGameResult = {
     tier: HanoiTier;
@@ -59,6 +61,9 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
   const [puzzleDisplayTime] = useState<number>(Date.now());
   const [firstMoveTime, setFirstMoveTime] = useState<number | null>(null);
   const planningTimeRef = useRef<number>(0);
+  // Playtime enforcement for demo/guest profiles: batch-record seconds every 5s
+  const playtimeAccRef = useRef<number>(0);
+  const playtimeIntervalRef = useRef<number | null>(null);
 
   const themeColors = THEME_COLORS[theme];
 
@@ -214,6 +219,65 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
     planningTimeRef.current = 0;
   };
 
+  // Start and manage demo playtime recording
+  useEffect(() => {
+    try {
+      const guestJson = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+      const profileId = guestJson ? JSON.parse(guestJson).id : 'guest-1';
+
+      // If no time left, prevent playing
+      if (!canStartSession(profileId)) {
+        const rem = remainingSeconds(profileId);
+        alert(`Demo daily limit reached. ${Math.ceil(rem / 60)} minutes remaining.`);
+        onBack();
+        return;
+      }
+
+      // Start interval to accumulate seconds and persist in batches
+      playtimeAccRef.current = 0;
+      playtimeIntervalRef.current = window.setInterval(() => {
+        playtimeAccRef.current += 1;
+        if (playtimeAccRef.current >= 5) {
+          // record in 5s batches
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      }, 1000) as unknown as number;
+
+      return () => {
+        if (playtimeIntervalRef.current) {
+          clearInterval(playtimeIntervalRef.current);
+        }
+        if (playtimeAccRef.current > 0) {
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      };
+    } catch (e) {
+      console.warn('Playtime tracking init failed', e);
+    }
+  }, []);
+
+  // When puzzle is solved, flush any accumulated playtime immediately
+  useEffect(() => {
+    if (state.isSolved) {
+      try {
+        const guestJson = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+        const profileId = guestJson ? JSON.parse(guestJson).id : 'guest-1';
+        if (playtimeIntervalRef.current) {
+          clearInterval(playtimeIntervalRef.current);
+          playtimeIntervalRef.current = null;
+        }
+        if (playtimeAccRef.current > 0) {
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      } catch (e) {
+        console.warn('Flush playtime on win failed', e);
+      }
+    }
+  }, [state.isSolved]);
+
   const handleWinConfirm = () => {
       const timeMs = Date.now() - startTime;
       const planningTimeMs = planningTimeRef.current;
@@ -231,6 +295,22 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         planningTimeMs,
         options.tier
       );
+
+      // Ensure any remaining playtime is flushed before reporting win
+      try {
+        const guestJson = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+        const profileId = guestJson ? JSON.parse(guestJson).id : 'guest-1';
+        if (playtimeIntervalRef.current) {
+          clearInterval(playtimeIntervalRef.current);
+          playtimeIntervalRef.current = null;
+        }
+        if (playtimeAccRef.current > 0) {
+          recordSeconds(profileId, playtimeAccRef.current);
+          playtimeAccRef.current = 0;
+        }
+      } catch (e) {
+        console.warn('Flush playtime before win failed', e);
+      }
 
       onWin({
         tier: options.tier,

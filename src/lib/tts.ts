@@ -48,48 +48,128 @@ export const speakText = (
     }
   };
 
+  // Helper to detect iOS/iPhone
+  const isIOS = () => {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  };
+
   // Helper to actually speak
   const doSpeak = (voices: SpeechSynthesisVoice[]) => {
     // Sanitize text
     const cleaned = removeEmojis(text || '');
     const utterance = new SpeechSynthesisUtterance(cleaned);
 
-    // Default rate/pitch settings for kids
-    utterance.rate = 0.9;
-    utterance.pitch = 1.1;
+    // Optimize rate/pitch for mobile devices (especially iOS)
+    const isiOS = isIOS();
+    utterance.rate = isiOS ? 0.85 : 0.9; // Slightly slower on iOS for clarity
+    utterance.pitch = isiOS ? 1.0 : 1.1; // Natural pitch on iOS
+    utterance.volume = 1.0;
 
     // Normalize requested locale
     const { locale: normalizedLocale, baseLang } = normalizeLocale(languageCode || 'en');
 
-    // --- VOICE SELECTION LOGIC ---
-    // 1) Exact locale match
-    let selectedVoice = voices.find(v => v.lang === normalizedLocale);
+    // --- ENHANCED VOICE SELECTION LOGIC ---
+    let selectedVoice: SpeechSynthesisVoice | undefined;
 
-    // 2) Loose match: any voice whose lang starts with base language (es-*, ar-*, hi-*)
+    // iOS-specific high-quality voice selection
+    if (isiOS) {
+      // iOS has premium voices - prioritize them
+      const iosQualityVoices = voices.filter(v =>
+        v.localService && // Local voices are higher quality
+        (v.lang.startsWith(baseLang) || v.lang === normalizedLocale)
+      );
+
+      if (iosQualityVoices.length > 0) {
+        // Prefer compact or enhanced voices on iOS
+        selectedVoice = iosQualityVoices.find(v =>
+          v.name.toLowerCase().includes('enhanced') ||
+          v.name.toLowerCase().includes('premium')
+        ) || iosQualityVoices[0];
+      }
+    }
+
+    // 1) Exact locale match
+    if (!selectedVoice) {
+      selectedVoice = voices.find(v => v.lang === normalizedLocale && v.localService);
+    }
+
+    // 2) Loose match: any LOCAL voice whose lang starts with base language
+    if (!selectedVoice) {
+      selectedVoice = voices.find(v =>
+        v.lang && v.lang.startsWith(baseLang) && v.localService
+      );
+    }
+
+    // 3) Fallback to any voice with matching language (even remote)
     if (!selectedVoice) {
       selectedVoice = voices.find(v => v.lang && v.lang.startsWith(baseLang));
     }
 
-    // 3) Name-based heuristics for better quality voices (platform-specific)
+    // 4) Name-based heuristics for better quality voices (platform-specific)
     if (!selectedVoice) {
-      // Hindi heuristics
+      // English - prefer Samantha (iOS) or Google UK/US
+      if (baseLang === 'en') {
+        selectedVoice = voices.find(v =>
+          v.name && (
+            v.name.includes('Samantha') || // iOS premium voice
+            v.name.includes('Karen') || // iOS female voice
+            v.name.includes('Daniel') || // iOS male voice
+            v.name.includes('Google UK') ||
+            v.name.includes('Google US')
+          )
+        );
+      }
+
+      // Hindi heuristics - iOS has Lekha
       if (baseLang === 'hi') {
         selectedVoice = voices.find(v =>
-          (v.name && (v.name.includes('Lekha') || v.name.includes('Rishi') || v.name.includes('Hemant') || v.name.includes('Google Hindi')))
+          v.name && (
+            v.name.includes('Lekha') || // iOS Hindi voice (best)
+            v.name.includes('Rishi') ||
+            v.name.includes('Hemant') ||
+            v.name.includes('Google Hindi')
+          )
         );
       }
 
-      // Arabic heuristics
+      // Arabic heuristics - iOS has Maged
       if (baseLang === 'ar') {
         selectedVoice = voices.find(v =>
-          v.name && (v.name.includes('Maged') || v.name.includes('Laila') || v.name.includes('Tarik') || /\u0627\u0644\u0639\u0631\u0628\u064a\u0629/.test(v.name))
+          v.name && (
+            v.name.includes('Maged') || // iOS Arabic voice (best)
+            v.name.includes('Laila') ||
+            v.name.includes('Tarik') ||
+            /\u0627\u0644\u0639\u0631\u0628\u064a\u0629/.test(v.name) ||
+            v.name.includes('Google Arabic')
+          )
         );
       }
 
-      // Spanish heuristics
+      // Spanish heuristics - iOS has Monica, Juan
       if (baseLang === 'es') {
         selectedVoice = voices.find(v =>
-          v.name && (v.name.toLowerCase().includes('espa') || v.name.toLowerCase().includes('spanish') || v.name.toLowerCase().includes('ana') || v.name.toLowerCase().includes('carlos') || v.name.toLowerCase().includes('diego') || v.name.toLowerCase().includes('maria'))
+          v.name && (
+            v.name.includes('Monica') || // iOS Spanish voice (best)
+            v.name.includes('Juan') || // iOS Spanish male
+            v.name.includes('Paulina') || // iOS Spanish Mexico
+            v.name.toLowerCase().includes('espa') ||
+            v.name.toLowerCase().includes('spanish') ||
+            v.name.toLowerCase().includes('diego') ||
+            v.name.toLowerCase().includes('maria') ||
+            v.name.includes('Google Spanish')
+          )
+        );
+      }
+
+      // German heuristics - iOS has Anna
+      if (baseLang === 'de') {
+        selectedVoice = voices.find(v =>
+          v.name && (
+            v.name.includes('Anna') || // iOS German voice
+            v.name.includes('Google Deutsch') ||
+            v.name.toLowerCase().includes('german')
+          )
         );
       }
     }
@@ -108,13 +188,44 @@ export const speakText = (
     }
 
     if (DEBUG_TTS) {
-      console.debug('TTS request:', { requested: languageCode, normalizedLocale, baseLang, voicesCount: voices.length, voices: voices.map(v => ({ name: v.name, lang: v.lang })) });
+      console.debug('TTS request:', {
+        requested: languageCode,
+        normalizedLocale,
+        baseLang,
+        voicesCount: voices.length,
+        isiOS,
+        voices: voices.map(v => ({
+          name: v.name,
+          lang: v.lang,
+          localService: v.localService,
+          default: v.default
+        }))
+      });
     }
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
       utterance.lang = selectedVoice.lang || normalizedLocale;
-      if (DEBUG_TTS) console.debug('TTS selected voice:', { name: selectedVoice.name, lang: selectedVoice.lang });
+
+      // Cache preferred voice for faster future lookups
+      try {
+        const cacheKey = `tts_voice_${baseLang}`;
+        localStorage.setItem(cacheKey, JSON.stringify({
+          name: selectedVoice.name,
+          lang: selectedVoice.lang,
+          timestamp: Date.now()
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+
+      if (DEBUG_TTS) {
+        console.debug('TTS selected voice:', {
+          name: selectedVoice.name,
+          lang: selectedVoice.lang,
+          localService: selectedVoice.localService
+        });
+      }
     } else {
       // If no native voice found:
       // - If a cloud TTS endpoint is configured, prefer it for higher-quality language support
@@ -133,14 +244,35 @@ export const speakText = (
     if (onStart) utterance.onstart = onStart;
     if (onEnd) utterance.onend = onEnd;
 
+    // iOS-specific: Add retry logic for common iOS TTS failures
+    let retryCount = 0;
+    const maxRetries = isiOS ? 2 : 0;
+
     // Make sure we handle errors and cleanup state
     utterance.onerror = (e) => {
         console.error('TTS Error', e);
+
+        // iOS sometimes fails with 'interrupted' error - retry once
+        if (isiOS && retryCount < maxRetries &&
+            (e as SpeechSynthesisErrorEvent).error === 'interrupted') {
+          retryCount++;
+          console.warn(`TTS retry attempt ${retryCount}/${maxRetries}`);
+          synth.cancel();
+          setTimeout(() => synth.speak(utterance), 100);
+          return;
+        }
+
         if (onError) onError();
         else if (onEnd) onEnd(); // Fallback to end state so UI doesn't get stuck
     };
 
-    synth.speak(utterance);
+    // iOS-specific: Ensure synthesis doesn't get stuck
+    if (isiOS) {
+      // iOS sometimes needs a tiny delay before speaking
+      setTimeout(() => synth.speak(utterance), 50);
+    } else {
+      synth.speak(utterance);
+    }
   };
 
   // --- ASYNC VOICE LOADING ---

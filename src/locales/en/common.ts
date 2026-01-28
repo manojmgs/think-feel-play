@@ -10,7 +10,7 @@ export const common = {
   quit: 'Quit',
   createProfile: 'Create Profile',
   selectProfile: 'Select Profile',
-  guestPlayer: 'Play as Guest',
+  guestPlayer: 'Login as Guest',
   enterName: 'Enter your name',
   chooseAvatar: 'Choose your avatar',
   switchPlayer: 'Switch Player',
@@ -53,5 +53,21 @@ export const common = {
       stable: 'Stable',
       developing: 'Developing',
     },
+  },
+  demoBannerTitle: 'Demo Mode',
+  demoBanner: 'Demo data — not live. Data may be used in anonymized form for promotion.',
+  demo: {
+    verify: {
+      title: 'Demo Verification',
+      subtitle: 'Provide an email or phone and accept our demo policy to continue.',
+      requireContact: 'Please provide an email or phone number.',
+      invalidEmail: 'Please provide a valid email address.',
+      invalidPhone: 'Please provide a valid phone number (digits, may start with +).',
+      acceptPolicy: 'You must accept the demo policy to continue.',
+      emailPlaceholder: 'Email (optional)',
+      phonePlaceholder: 'Phone with country code (optional)',
+      policyText: 'I accept the Demo Policy (data may be used in anonymized form for promotion).',
+      continue: 'Continue to Demo',
+    }
   },
 };

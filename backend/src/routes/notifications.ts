@@ -1,0 +1,162 @@
+/**
+ * Notifications Routes
+ */
+
+import { Router, Request, Response } from 'express';
+import { Notification, User } from '../models';
+import { asyncHandler, ApiError } from '../middleware/errorHandler';
+import { sendPushNotification } from '../config/firebase-admin';
+import { Op } from 'sequelize';
+
+const router = Router();
+
+/**
+ * GET /api/v1/notifications - Get notifications for current user
+ */
+router.get('/', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  if (!user) {
+    throw ApiError.notFound('User');
+  }
+
+  const { unread_only, limit = 50 } = req.query;
+
+  const whereClause: Record<string, unknown> = { user_id: user.id };
+  if (unread_only === 'true') {
+    whereClause.is_read = false;
+  }
+
+  const notifications = await Notification.findAll({
+    where: whereClause,
+    order: [['created_at', 'DESC']],
+    limit: parseInt(limit as string)
+  });
+
+  // Count unread
+  const unreadCount = await Notification.count({
+    where: { user_id: user.id, is_read: false }
+  });
+
+  res.json({
+    notifications,
+    unreadCount
+  });
+}));
+
+/**
+ * POST /api/v1/notifications - Create and send notification
+ */
+router.post('/', asyncHandler(async (req: Request, res: Response) => {
+  const { user_id, title, body, notification_type, data, send_push } = req.body;
+
+  if (!user_id || !title || !notification_type) {
+    throw ApiError.badRequest('user_id, title, and notification_type are required');
+  }
+
+  // Create notification record
+  const notification = await Notification.create({
+    user_id,
+    title,
+    body,
+    notification_type,
+    data
+  });
+
+  // Send push notification if requested and user has FCM token
+  if (send_push) {
+    const targetUser = await User.findByPk(user_id);
+    if (targetUser?.fcm_token) {
+      const result = await sendPushNotification(
+        targetUser.fcm_token,
+        title,
+        body || '',
+        data ? Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])) : undefined
+      );
+
+      if (result) {
+        await notification.update({ is_sent: true, sent_at: new Date() });
+      }
+    }
+  }
+
+  res.status(201).json(notification);
+}));
+
+/**
+ * PUT /api/v1/notifications/:id/read - Mark notification as read
+ */
+router.put('/:id/read', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  if (!user) {
+    throw ApiError.notFound('User');
+  }
+
+  const notification = await Notification.findOne({
+    where: { id: req.params.id, user_id: user.id }
+  });
+
+  if (!notification) {
+    throw ApiError.notFound('Notification');
+  }
+
+  await notification.update({ is_read: true, read_at: new Date() });
+
+  res.json(notification);
+}));
+
+/**
+ * PUT /api/v1/notifications/read-all - Mark all notifications as read
+ */
+router.put('/read-all', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  if (!user) {
+    throw ApiError.notFound('User');
+  }
+
+  const [updated] = await Notification.update(
+    { is_read: true, read_at: new Date() },
+    { where: { user_id: user.id, is_read: false } }
+  );
+
+  res.json({ success: true, markedAsRead: updated });
+}));
+
+/**
+ * DELETE /api/v1/notifications/:id - Delete notification
+ */
+router.delete('/:id', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  if (!user) {
+    throw ApiError.notFound('User');
+  }
+
+  const notification = await Notification.findOne({
+    where: { id: req.params.id, user_id: user.id }
+  });
+
+  if (!notification) {
+    throw ApiError.notFound('Notification');
+  }
+
+  await notification.destroy();
+
+  res.json({ success: true, message: 'Notification deleted' });
+}));
+
+export default router;

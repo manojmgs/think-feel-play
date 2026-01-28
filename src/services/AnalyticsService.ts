@@ -1,6 +1,7 @@
 // filepath: c:\Users\Manoj.Singh\IdeaProjects\think-feel-play\src\services\AnalyticsService.ts
 import { db } from '@/config/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { featureFlags } from '@/config/featureFlags';
 
 interface LogData {
   event: string;
@@ -19,6 +20,43 @@ interface GameDetails {
 }
 
 const ANALYTICS_ENDPOINT = 'http://localhost:4000/api/log';
+
+// Essential events that are always logged when firebaseLogging is enabled
+const ESSENTIAL_EVENTS = new Set([
+  'GAME_START',
+  'GAME_COMPLETE',
+  'PROFILE_CREATED',
+  'PROFILE_DELETED',
+  'PROFILE_SYNCED',
+  'LOGIN_SUCCESS',
+  'LOGIN_FAILED',
+  'LOGOUT',
+  'PAYMENT_SUCCESS',
+  'PAYMENT_FAILED',
+  'ERROR',
+  'AUTH_ERROR',
+]);
+
+/**
+ * Check if an event should be logged to Firestore
+ * - If firebaseLogging is disabled, nothing is logged
+ * - Essential events are always logged when firebaseLogging is enabled
+ * - Other events require analyticsVerbose to be true
+ */
+function shouldLogToFirestore(eventName: string): boolean {
+  // Master switch - if disabled, no Firestore logging
+  if (!featureFlags.firebaseLogging) {
+    return false;
+  }
+
+  // Essential events are always logged when master switch is on
+  if (ESSENTIAL_EVENTS.has(eventName)) {
+    return true;
+  }
+
+  // Non-essential events require verbose mode
+  return featureFlags.analyticsVerbose;
+}
 
 export const AnalyticsService = {
 
@@ -52,11 +90,10 @@ export const AnalyticsService = {
       // Keep console log for local debugging
       console.log(`[Analytics] Sending ${eventName} for ${data.displayName || data.emailOrPhone || 'anon'}`);
 
-      // Also log to Firestore if db is available
+      // Also log to Firestore if db is available AND logging is enabled for this event
       try {
-         // We do this in parallel, fire & forget
-         // Only if db is initialized
-         if (db) {
+         // Only log to Firestore if the feature flag allows it
+         if (db && shouldLogToFirestore(eventName)) {
              addDoc(collection(db, 'analytics'), {
                  ...payload,
                  serverTimestamp: serverTimestamp()

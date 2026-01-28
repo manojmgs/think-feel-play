@@ -21,6 +21,7 @@ import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { Button } from '@/components/ui/button';
 import Confetti from '@/components/game/Confetti';
 import Sparkles from '@/components/game/Sparkles';
+import { GameControls } from '@/components/game/GameControls';
 
 interface TutorialIslandProps {
   playerName: string;
@@ -70,8 +71,26 @@ export function TutorialIsland({ playerName, playerAvatar, onComplete }: Tutoria
     onComplete();
   };
 
+  const handleQuit = () => {
+    if (confirm('Are you sure you want to quit the tutorial?')) {
+      onComplete();
+    }
+  };
+
   return (
     <div className="min-h-screen relative overflow-hidden">
+      {/* Game Controls */}
+      <GameControls
+        onQuit={handleQuit}
+        showBack={false}
+        showQuit={true}
+        showLanguage={true}
+        showVoice={true}
+        showFullscreen={true}
+        position="top-right"
+        variant="game"
+      />
+
       {/* Background gradient */}
       <div
         className="absolute inset-0 z-0"

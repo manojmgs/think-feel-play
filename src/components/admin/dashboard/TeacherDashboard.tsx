@@ -1,6 +1,6 @@
 // filepath: src/components/admin/dashboard/TeacherDashboard.tsx
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { TeacherService, Student } from '@/services/TeacherService';
 import { StudentCard } from './StudentCard';
 import { AddStudentForm } from './AddStudentForm';
@@ -106,4 +106,3 @@ export const TeacherDashboard = () => {
         </div>
     );
 };
-

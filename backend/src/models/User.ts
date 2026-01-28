@@ -1,0 +1,105 @@
+/**
+ * User Model
+ */
+
+import { DataTypes, Model, InferAttributes, InferCreationAttributes, CreationOptional } from 'sequelize';
+import { sequelize } from '../config/database';
+
+class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
+  declare id: CreationOptional<number>;
+  declare firebase_uid: string;
+  declare email: CreationOptional<string | null>;
+  declare phone: CreationOptional<string | null>;
+  declare display_name: CreationOptional<string | null>;
+  declare age: CreationOptional<number | null>;
+  declare role: CreationOptional<'parent' | 'teacher' | 'admin' | 'guest'>;
+  declare avatar: CreationOptional<string>;
+  declare language: CreationOptional<string>;
+  declare fcm_token: CreationOptional<string | null>;
+  declare is_active: CreationOptional<boolean>;
+  declare readonly created_at: CreationOptional<Date>;
+  declare readonly updated_at: CreationOptional<Date>;
+}
+
+User.init(
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true
+    },
+    firebase_uid: {
+      type: DataTypes.STRING(128),
+      allowNull: false,
+      unique: true
+    },
+    age: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      validate: {
+        min: 18,
+        max: 100
+      }
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      unique: true,
+      validate: {
+        isEmail: true
+      }
+    },
+    phone: {
+      type: DataTypes.STRING(20),
+      allowNull: true
+    },
+    display_name: {
+      type: DataTypes.STRING(100),
+      allowNull: true
+    },
+    role: {
+      type: DataTypes.ENUM('parent', 'teacher', 'admin', 'guest'),
+      allowNull: false,
+      defaultValue: 'parent'
+    },
+    avatar: {
+      type: DataTypes.STRING(10),
+      allowNull: false,
+      defaultValue: '👶'
+    },
+    language: {
+      type: DataTypes.STRING(5),
+      allowNull: false,
+      defaultValue: 'en'
+    },
+    fcm_token: {
+      type: DataTypes.TEXT,
+      allowNull: true
+    },
+    is_active: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
+    created_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    },
+    updated_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    }
+  },
+  {
+    sequelize,
+    tableName: 'users',
+    timestamps: true,
+    underscored: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at'
+  }
+);
+
+export default User;

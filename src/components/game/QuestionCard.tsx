@@ -8,6 +8,7 @@ import Sparkles from './Sparkles';
 import Confetti from './Confetti';
 import { speakText } from '@/lib/tts'; // Use robust TTS
 import FeedbackOverlay from './FeedbackOverlay';
+import LanguageSwitcherFloat from './LanguageSwitcherFloat';
 
 /**
  * QuestionCard Component - UPDATED per MASTER_DESIGN_FRAMEWORK
@@ -285,7 +286,26 @@ const QuestionCard = ({
 
         {/* Story & Question with Audio Button */}
         <div className="bg-muted/50 rounded-3xl p-6 mb-6 mx-6 border-2 border-border">
-          <div className="flex items-start gap-3 mb-4">
+          {/* Scenario Context Header */}
+          {question.story && question.story.length > 0 && (
+            <div className="mb-4 pb-4 border-b border-border/50">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-2xl">📖</span>
+                <h3 className="text-kid-base font-bold text-primary">Story Time</h3>
+              </div>
+              <p className="text-kid-lg md:text-kid-xl font-medium text-foreground leading-relaxed">
+                {question.story}
+              </p>
+            </div>
+          )}
+
+          {/* Decision Time Header */}
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-2xl">🤔</span>
+            <h3 className="text-kid-base font-bold text-amber-600">Decision Time!</h3>
+          </div>
+
+          <div className="flex items-start gap-3">
             <Button
               onClick={readQuestion}
               variant="outline"
@@ -296,21 +316,18 @@ const QuestionCard = ({
               <Volume2 className="h-5 w-5" />
             </Button>
             <div className="flex-1">
-              <p className="text-kid-lg md:text-kid-xl font-bold text-foreground mb-2">
-                {question.story}
-              </p>
-              <p className="text-kid-base md:text-kid-lg text-foreground/80">
+              <p className="text-kid-lg md:text-kid-xl font-bold text-foreground">
                 ❓ {question.question}
               </p>
             </div>
           </div>
-          <p className="text-kid-xs text-muted-foreground text-center">
+          <p className="text-kid-xs text-muted-foreground text-center mt-3">
             👆 {t('tapToHear')}
           </p>
         </div>
 
         {/* Answer Options with Audio */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 px-6">
           {question.options.map((option, index) => (
             <div
               key={index}
@@ -345,6 +362,13 @@ const QuestionCard = ({
           ))}
         </div>
 
+        {/* Encouraging hint text */}
+        <div className="text-center mt-6 mb-4 px-6">
+          <p className="text-kid-sm text-muted-foreground italic">
+            💭 Take your time to think about what might happen
+          </p>
+        </div>
+
         {/* Enhanced Feedback - REPLACED BY OVERLAY */}
          <div className="hidden">
            {/* Old feedback logic suppressed */}
@@ -365,6 +389,9 @@ const QuestionCard = ({
         */}
 
       </div>
+
+      {/* Language Switcher */}
+      <LanguageSwitcherFloat />
     </div>
   );
 };

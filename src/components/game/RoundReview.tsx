@@ -1,13 +1,7 @@
 import { Question } from '@/data/questions';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-interface PlayerAnswer {
-  questionIndex: number;
-  selectedOptionIndex: number | null;
-  correct: boolean;
-  timeLeft: number;
-}
+import type { PlayerAnswer } from './domain/thinkFeelTypes';
 
 interface RoundReviewProps {
   questions: Question[];

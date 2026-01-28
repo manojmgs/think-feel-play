@@ -6,30 +6,65 @@ interface SoundEffectsOptions {
   preferSynth?: boolean;
 }
 
-// Sound assets (using placeholders or base64 if real files aren't available)
-// For now, we'll keep using Howler for better management, even if we might swap sources
-const sounds = {
-  snap: new Howl({
-    src: ['https://assets.mixkit.co/sfx/preview/mixkit-mechanical-crate-pick-up-3154.mp3'], // Plastic-like snap (placeholder URL)
+// Sound configuration (lazy-loaded to avoid blocking app startup)
+const soundConfigs = {
+  snap: {
+    src: ['https://assets.mixkit.co/sfx/preview/mixkit-mechanical-crate-pick-up-3154.mp3'],
     volume: 0.5,
-  }),
-  pop: new Howl({
-    src: ['https://assets.mixkit.co/sfx/preview/mixkit-bubble-pop-sliding-2364.mp3'], // Bubble pop
+  },
+  pop: {
+    src: ['https://assets.mixkit.co/sfx/preview/mixkit-bubble-pop-sliding-2364.mp3'],
     volume: 0.4,
-  }),
-  magic: new Howl({
-    src: ['https://assets.mixkit.co/sfx/preview/mixkit-fairy-teleport-868.mp3'], // Magic sparkle
+  },
+  magic: {
+    src: ['https://assets.mixkit.co/sfx/preview/mixkit-fairy-teleport-868.mp3'],
     volume: 0.4,
-  }),
-  victory: new Howl({
-    src: ['https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'], // Victory
+  },
+  victory: {
+    src: ['https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'],
     volume: 0.5,
-  }),
-  wrong: new Howl({
-    src: ['https://assets.mixkit.co/sfx/preview/mixkit-click-error-1110.mp3'], // Subtle error
-    volume: 0.2, // Lower volume for less frustration
-  })
+  },
+  wrong: {
+    src: ['https://assets.mixkit.co/sfx/preview/mixkit-click-error-1110.mp3'],
+    volume: 0.2,
+  }
 };
+
+// Lazy-loaded sound instances (created on first use, not at module load)
+const soundInstances: Partial<Record<keyof typeof soundConfigs, Howl>> = {};
+
+// Helper to get or create a sound instance with error handling
+function getSound(name: keyof typeof soundConfigs): Howl | null {
+  if (!soundInstances[name]) {
+    try {
+      const config = soundConfigs[name];
+      soundInstances[name] = new Howl({
+        ...config,
+        html5: true, // Use HTML5 Audio for better cross-origin support
+        preload: false, // Don't preload - load on first play
+        onloaderror: () => {
+          console.warn(`[Sound] Failed to load ${name} - audio disabled for this sound`);
+        },
+      });
+    } catch (e) {
+      console.warn(`[Sound] Failed to create ${name}:`, e);
+      return null;
+    }
+  }
+  return soundInstances[name] || null;
+}
+
+// Safe play function that handles errors gracefully
+function safePlay(name: keyof typeof soundConfigs): void {
+  try {
+    const sound = getSound(name);
+    if (sound) {
+      sound.play();
+    }
+  } catch (e) {
+    // Silently ignore - audio is non-critical
+  }
+}
 
 export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
   const [enabled, setEnabled] = useState(() => {
@@ -67,11 +102,11 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
       // ignore localStorage failures
     }
 
-    // Mute/unmute all sounds globally for Howler
+    // Mute/unmute all loaded sounds globally for Howler
     if (enabled) {
-      Object.values(sounds).forEach(s => s.mute(false));
+      Object.values(soundInstances).forEach(s => s?.mute(false));
     } else {
-      Object.values(sounds).forEach(s => s.mute(true));
+      Object.values(soundInstances).forEach(s => s?.mute(true));
     }
 
     // Lazy create AudioContext when enabled and synth preference is on
@@ -149,36 +184,44 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
       return;
     }
     try {
-      sounds.snap.rate(0.9 + Math.random() * 0.2); // Slight pitch variation for "organic" feel
-      sounds.snap.play();
+      const sound = getSound('snap');
+      if (sound) {
+        sound.rate(0.9 + Math.random() * 0.2); // Slight pitch variation for "organic" feel
+        sound.play();
+      }
     } catch (e) {
-      console.warn('Audio playback error', e);
+      // Audio playback error - non-critical
     }
   }, [enabled, preferSynth, playSynth]);
 
   const playPop = useCallback(() => {
       if (!enabled) return;
       if (preferSynth) { playSynth('click'); return; }
-      sounds.pop.rate(0.8 + Math.random() * 0.4);
-      sounds.pop.play();
+      try {
+        const sound = getSound('pop');
+        if (sound) {
+          sound.rate(0.8 + Math.random() * 0.4);
+          sound.play();
+        }
+      } catch (e) { /* non-critical */ }
   }, [enabled, preferSynth, playSynth]);
 
   const playVictory = useCallback(() => {
     if (!enabled) return;
     if (preferSynth) { playSynth('win'); return; }
-    sounds.victory.play();
+    safePlay('victory');
   }, [enabled, preferSynth, playSynth]);
 
   const playMagic = useCallback(() => {
     if (!enabled) return;
     if (preferSynth) { playSynth('pick'); return; }
-    sounds.magic.play();
+    safePlay('magic');
   }, [enabled, preferSynth, playSynth]);
 
   const playWrong = useCallback(() => {
     if (!enabled) return;
     if (preferSynth) { playSynth('invalid'); return; }
-    sounds.wrong.play();
+    safePlay('wrong');
   }, [enabled, preferSynth, playSynth]);
 
   const playTone = useCallback((frequency: number, duration = 0.2) => {
@@ -204,7 +247,7 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
   const playClick = useCallback(() => {
     if (!enabled) return;
     if (preferSynth) { playSynth('click'); return; }
-    try { sounds.pop.play(); } catch (e) { console.warn(e); }
+    safePlay('pop');
   }, [enabled, preferSynth, playSynth]);
 
   const playTimerWarning = useCallback(() => {}, []);
@@ -212,7 +255,7 @@ export const useSoundEffects = (options: SoundEffectsOptions = {}) => {
   const playGameStart = useCallback(() => {
      if (!enabled) return;
      if (preferSynth) { playSynth('win'); return; }
-     sounds.magic.play();
+     safePlay('magic');
   }, [enabled, preferSynth, playSynth]);
 
 

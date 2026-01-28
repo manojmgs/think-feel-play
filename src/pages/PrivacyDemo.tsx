@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Shield, FileText, CheckSquare, Database, RefreshCw } from 'lucide-react';
+import DemoBanner from '@/components/demo/DemoBanner';
 
 type DemoView =
   | 'selector'
@@ -173,6 +174,7 @@ export default function PrivacyDemo() {
   // Selector view
   return (
     <div className="min-h-screen p-4 md:p-8">
+      <DemoBanner />
       <div className="max-w-2xl mx-auto">
         {/* Header */}
         <div className="mb-8">

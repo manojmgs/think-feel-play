@@ -8,7 +8,7 @@ import { Question, getStoredQuestions, saveQuestions, defaultQuestions } from '@
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { isSystemQuestion } from '@/config/gameConfig';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { shouldShowUpsell, canCreateContent } from '@/lib/accessControl';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { featureFlags } from '@/config/featureFlags';

@@ -317,6 +317,462 @@ export const consequenceQuestionsAge14to17: ConsequenceQuestion[] = [
     difficulty: "expert",
     tags: ["life-decisions", "autonomy", "future-planning"],
   },
+
+  // ============================================
+  // Social Media: Authenticity vs Curated Image
+  // ============================================
+  {
+    id: 'teen-social-media-1',
+    scenario: {
+      setup: "You've been curating your social media to show only the highlights. A close friend posts vulnerably about their struggles with anxiety. Your post about 'perfect summer vibes' goes up the same day. You notice the contrast and wonder if you're being authentic.",
+      character: "You",
+      emotion: "conflicted",
+      otherCharacters: ["Friend", "Social Circle"],
+    },
+    challenge: "How do you approach your online presence going forward?",
+    choices: [
+      {
+        id: 'a',
+        action: "Delete the 'perfect' post and share something honest about your own challenges",
+        consequence: {
+          immediate: "Some people are surprised. Your friend messages 'thank you for being real.' A few others share their own struggles. You feel more connected.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Authenticity creates space for deeper connections, though it feels vulnerable at first",
+        },
+        thinkingPattern: "Authentic self-disclosure + Vulnerability",
+        helpfulness: 5,
+        emoji: "💭",
+      },
+      {
+        id: 'b',
+        action: "Keep posting highlights but add occasional 'real talk' posts for balance",
+        consequence: {
+          immediate: "Your feed feels more balanced. Some followers appreciate the realness, others scroll past. You maintain both sides of yourself.",
+          characterReaction: "calm",
+          situationChange: "improves",
+          longTermHint: "Finding a middle ground allows you to be yourself while respecting your comfort zone",
+        },
+        thinkingPattern: "Balanced approach + Gradual authenticity",
+        helpfulness: 4,
+        emoji: "⚖️",
+      },
+      {
+        id: 'c',
+        action: "Continue as before - everyone knows social media isn't 'real life'",
+        consequence: {
+          immediate: "Your feed stays polished. But you notice feeling disconnected from friends who are being more vulnerable. You wonder if anyone knows the real you.",
+          characterReaction: "worried",
+          situationChange: "stays-same",
+          longTermHint: "Maintaining a curated image can feel safe but may prevent authentic connection",
+        },
+        thinkingPattern: "Self-protection through curation",
+        helpfulness: 2,
+        emoji: "📸",
+      },
+      {
+        id: 'd',
+        action: "Take a break from social media to figure out who you are without it",
+        consequence: {
+          immediate: "The first few days feel weird. Then you notice you're more present. You realize how much mental energy went into curating your image.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Sometimes stepping back helps you reconnect with your authentic self",
+        },
+        thinkingPattern: "Self-awareness + Boundary-setting",
+        helpfulness: 5,
+        emoji: "🌱",
+      },
+    ],
+    reflection: {
+      prompt: "How does your online persona relate to your authentic self? What are you protecting or projecting?",
+      insightToReveal: "The tension between authenticity and curation on social media reflects a deeper question: Who am I when no one's watching?",
+    },
+    skill: "empathy",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["social-media", "authenticity", "identity", "vulnerability", "mental-health"],
+  },
+
+  // ============================================
+  // Environmental Ethics: Individual vs Systemic Change
+  // ============================================
+  {
+    id: 'teen-environment-1',
+    scenario: {
+      setup: "You've learned about climate change and want to make a difference. You notice your school uses tons of single-use plastics. You could change your own habits, organize a student campaign, or acknowledge that individual action feels meaningless compared to corporate pollution.",
+      character: "You",
+      emotion: "frustrated",
+      otherCharacters: ["School Administration", "Student Body", "Local Community"],
+    },
+    challenge: "Where do you focus your energy?",
+    choices: [
+      {
+        id: 'a',
+        action: "Start a student-led campaign to make your school zero-waste",
+        consequence: {
+          immediate: "You present a proposal to the principal. It's slow at first, but 15 students join. After 3 months, the cafeteria reduces plastic by 60%.",
+          characterReaction: "proud",
+          situationChange: "improves",
+          longTermHint: "Systemic change starts with organized collective action, even if it starts small",
+        },
+        thinkingPattern: "Systems thinking + Collective action",
+        helpfulness: 5,
+        emoji: "♻️",
+      },
+      {
+        id: 'b',
+        action: "Focus on your own choices - bring reusable containers, bike to school, reduce consumption",
+        consequence: {
+          immediate: "Your habits change. You feel good about your choices. A few friends notice and follow. But the school waste stays the same.",
+          characterReaction: "calm",
+          situationChange: "stays-same",
+          longTermHint: "Personal choices matter for values and modeling, but don't create systemic change alone",
+        },
+        thinkingPattern: "Personal integrity + Modeling",
+        helpfulness: 3,
+        emoji: "🚴",
+      },
+      {
+        id: 'c',
+        action: "Research and share information about corporate responsibility instead",
+        consequence: {
+          immediate: "You post well-researched content. Some people engage. You feel informed but notice the disconnect between awareness and action.",
+          characterReaction: "frustrated",
+          situationChange: "stays-same",
+          longTermHint: "Information is necessary but not sufficient for change",
+        },
+        thinkingPattern: "Education-focused approach",
+        helpfulness: 2,
+        emoji: "📚",
+      },
+      {
+        id: 'd',
+        action: "Do all three - change your habits, educate others, AND organize collective action",
+        consequence: {
+          immediate: "It's exhausting at first. But combining personal practice, education, and organizing creates momentum. Others see you 'walk the talk' and join.",
+          characterReaction: "determined",
+          situationChange: "improves",
+          longTermHint: "Real change requires consistency across personal, social, and systemic levels",
+        },
+        thinkingPattern: "Multi-level systems approach",
+        helpfulness: 5,
+        emoji: "🌍",
+      },
+    ],
+    reflection: {
+      prompt: "How do you balance personal responsibility with the need for systemic change?",
+      insightToReveal: "The most effective change happens when individual actions align with collective organizing and systemic advocacy.",
+    },
+    skill: "problem-solving",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["environment", "systems-thinking", "activism", "leadership", "ethics"],
+  },
+
+  // ============================================
+  // Mental Health: Asking for Help
+  // ============================================
+  {
+    id: 'teen-mental-health-1',
+    scenario: {
+      setup: "You've been feeling overwhelmed for weeks - trouble sleeping, losing interest in things you used to love, feeling like you're just going through motions. You know you should probably talk to someone but feel like you 'should' be able to handle it yourself.",
+      character: "You",
+      emotion: "worried",
+      otherCharacters: ["Parent", "School Counselor", "Close Friend"],
+    },
+    challenge: "What do you do about how you've been feeling?",
+    choices: [
+      {
+        id: 'a',
+        action: "Tell a parent honestly: 'I think I need to talk to someone professional about how I'm feeling'",
+        consequence: {
+          immediate: "Your parent is worried but grateful you spoke up. They help you find a therapist. The first session is awkward, but by the third, you start feeling less alone.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Getting professional help early prevents things from getting worse and teaches you emotional literacy",
+        },
+        thinkingPattern: "Help-seeking + Self-advocacy",
+        helpfulness: 5,
+        emoji: "💚",
+      },
+      {
+        id: 'b',
+        action: "Talk to the school counselor first to see if it's 'serious enough' for therapy",
+        consequence: {
+          immediate: "The counselor listens and validates your feelings. They explain that what you're describing sounds like it would benefit from professional support. They help you make a plan.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "There's no threshold for 'serious enough' - if you're struggling, you deserve support",
+        },
+        thinkingPattern: "Cautious help-seeking",
+        helpfulness: 4,
+        emoji: "🗣️",
+      },
+      {
+        id: 'c',
+        action: "Try self-help first - meditation apps, exercise, better sleep habits",
+        consequence: {
+          immediate: "Some things help a little. Exercise feels good temporarily. But the heaviness doesn't really lift. You wonder if you're just not trying hard enough.",
+          characterReaction: "frustrated",
+          situationChange: "stays-same",
+          longTermHint: "Self-care is important but isn't always enough for mental health challenges",
+        },
+        thinkingPattern: "Self-reliance approach",
+        helpfulness: 2,
+        emoji: "🧘",
+      },
+      {
+        id: 'd',
+        action: "Tell a close friend and see how they think you should handle it",
+        consequence: {
+          immediate: "Your friend is supportive but doesn't know what to say. They suggest you talk to an adult. Talking helped you feel less alone, but you still need professional support.",
+          characterReaction: "calm",
+          situationChange: "stays-same",
+          longTermHint: "Friends are important support, but trained professionals have tools that peers don't",
+        },
+        thinkingPattern: "Peer support seeking",
+        helpfulness: 3,
+        emoji: "👥",
+      },
+    ],
+    reflection: {
+      prompt: "What made it hard to ask for help? What changed when you finally did (or didn't)?",
+      insightToReveal: "Asking for help isn't weakness - it's self-awareness. Mental health is health, and treating it early makes a huge difference.",
+    },
+    skill: "emotion",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["mental-health", "help-seeking", "self-care", "vulnerability", "wellness"],
+  },
+
+  // ============================================
+  // Diversity & Inclusion: Speaking Up
+  // ============================================
+  {
+    id: 'teen-diversity-1',
+    scenario: {
+      setup: "During lunch, someone at your table makes a casually racist joke. People laugh uncomfortably. You notice your friend who's the target of the stereotype looks down and quiet. No one says anything.",
+      character: "You",
+      emotion: "conflicted",
+      otherCharacters: ["Friend", "Joke-Teller", "Lunch Group"],
+    },
+    challenge: "What do you do in this moment?",
+    choices: [
+      {
+        id: 'a',
+        action: "Say immediately: 'That's not cool' and change the subject",
+        consequence: {
+          immediate: "There's awkward silence. The joke-teller looks defensive. But your friend catches your eye and mouths 'thank you.' Others look relieved someone spoke up.",
+          characterReaction: "nervous",
+          situationChange: "improves",
+          longTermHint: "Quick intervention stops harm and shows you won't be a bystander, even when it's uncomfortable",
+        },
+        thinkingPattern: "Immediate boundary-setting",
+        helpfulness: 4,
+        emoji: "🛑",
+      },
+      {
+        id: 'b',
+        action: "Check in with your friend privately after lunch",
+        consequence: {
+          immediate: "Your friend appreciates you asking, but wishes someone had said something in the moment. They felt alone when everyone laughed.",
+          characterReaction: "sad",
+          situationChange: "stays-same",
+          longTermHint: "Private support helps but doesn't address the public harm or set group norms",
+        },
+        thinkingPattern: "Private support without public stance",
+        helpfulness: 3,
+        emoji: "💬",
+      },
+      {
+        id: 'c',
+        action: "Pull the joke-teller aside later and explain why it wasn't okay",
+        consequence: {
+          immediate: "They're defensive at first, but in private they listen better. They didn't realize the impact. They awkwardly apologize to your friend the next day.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Private education can work but requires the harmed person to wait for resolution",
+        },
+        thinkingPattern: "Educational intervention",
+        helpfulness: 4,
+        emoji: "👨‍🏫",
+      },
+      {
+        id: 'd',
+        action: "Say nothing - you don't want to make it worse or seem 'too sensitive'",
+        consequence: {
+          immediate: "The conversation continues. Your friend leaves early. That night they text: 'does anyone even care?' You feel guilty for staying silent.",
+          characterReaction: "guilty",
+          situationChange: "worsens",
+          longTermHint: "Silence in the face of harm can feel like agreement to those being harmed",
+        },
+        thinkingPattern: "Bystander effect",
+        helpfulness: 1,
+        emoji: "🙈",
+      },
+    ],
+    reflection: {
+      prompt: "What makes it hard to speak up in the moment? What would you need to do it next time?",
+      insightToReveal: "Being an ally means using your voice even when it's uncomfortable - especially when it's uncomfortable.",
+    },
+    skill: "empathy",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["diversity", "inclusion", "allyship", "courage", "social-justice"],
+  },
+
+  // ============================================
+  // Relationships: Healthy Boundaries
+  // ============================================
+  {
+    id: 'teen-relationships-1',
+    scenario: {
+      setup: "You've been dating someone for 3 months. They're great most of the time, but lately they text constantly, get upset if you don't respond quickly, and make comments about your friends 'taking you away from them.' It feels like affection but also... pressure?",
+      character: "You",
+      emotion: "conflicted",
+      otherCharacters: ["Partner", "Close Friend", "Parent"],
+    },
+    challenge: "How do you handle this situation?",
+    choices: [
+      {
+        id: 'a',
+        action: "Have a direct conversation: 'I care about you, but I need some space to have my own life too'",
+        consequence: {
+          immediate: "They get upset and say you don't care anymore. After some tough conversations, they either respect your boundaries (healthy) or guilt-trip you (red flag).",
+          characterReaction: "nervous",
+          situationChange: "improves",
+          longTermHint: "Healthy relationships can handle boundary conversations; toxic ones resist them",
+        },
+        thinkingPattern: "Boundary-setting + Direct communication",
+        helpfulness: 5,
+        emoji: "💬",
+      },
+      {
+        id: 'b',
+        action: "Talk to a trusted adult or friend about whether this behavior is normal",
+        consequence: {
+          immediate: "They help you see this is controlling behavior, not love. They support you in having the boundary conversation or ending the relationship if needed.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Outside perspective helps you see patterns you might normalize",
+        },
+        thinkingPattern: "Seeking perspective + Reality-testing",
+        helpfulness: 5,
+        emoji: "🤝",
+      },
+      {
+        id: 'c',
+        action: "Try to be more available to make them happy and reduce the tension",
+        consequence: {
+          immediate: "They're happy when you're available, but the demands increase. You start skipping activities with friends. You feel more isolated.",
+          characterReaction: "anxious",
+          situationChange: "worsens",
+          longTermHint: "Accommodating controlling behavior reinforces it and erodes your sense of self",
+        },
+        thinkingPattern: "People-pleasing + Boundary erosion",
+        helpfulness: 1,
+        emoji: "😟",
+      },
+      {
+        id: 'd',
+        action: "End the relationship - you recognize these as warning signs",
+        consequence: {
+          immediate: "It's painful and they try to guilt you. But you feel lighter almost immediately. Friends say you seem like yourself again.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Ending an unhealthy relationship early protects your wellbeing and models self-respect",
+        },
+        thinkingPattern: "Self-protection + Red flag recognition",
+        helpfulness: 5,
+        emoji: "🚪",
+      },
+    ],
+    reflection: {
+      prompt: "How do you know the difference between healthy closeness and controlling behavior?",
+      insightToReveal: "Healthy love feels secure and expansive. Controlling behavior feels anxious and restrictive. Trust your gut when something feels off.",
+    },
+    skill: "empathy",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["relationships", "boundaries", "red-flags", "self-respect", "healthy-relationships"],
+  },
+
+  // ============================================
+  // Substance Use: Peer Pressure & Decision Making
+  // ============================================
+  {
+    id: 'teen-substance-1',
+    scenario: {
+      setup: "You're at a party where people are drinking. Your close friends aren't pressuring you, but it's there. You've never drunk before. Part of you is curious, part feels like you should know your own mind, and part worries about consequences.",
+      character: "You",
+      emotion: "conflicted",
+      otherCharacters: ["Friends", "Host", "Ride Home"],
+    },
+    challenge: "How do you navigate this situation?",
+    choices: [
+      {
+        id: 'a',
+        action: "Decide clearly ahead of time: 'I'm not drinking tonight' and stick to it",
+        consequence: {
+          immediate: "A few people offer, you say 'I'm good' and they move on. You have fun sober. You drive friends home safely. You feel good about your choice.",
+          characterReaction: "proud",
+          situationChange: "improves",
+          longTermHint: "Pre-committing to a choice makes it easier to stick to it in the moment",
+        },
+        thinkingPattern: "Pre-commitment + Autonomous decision-making",
+        helpfulness: 5,
+        emoji: "💪",
+      },
+      {
+        id: 'b',
+        action: "Have one drink to see what it's like, but set a clear limit",
+        consequence: {
+          immediate: "You try it, don't like it much. You switch to soda. The experience demystifies it. You realize you can make choices without peer pressure.",
+          characterReaction: "calm",
+          situationChange: "stays-same",
+          longTermHint: "Experimenting with clear boundaries can satisfy curiosity while maintaining control",
+        },
+        thinkingPattern: "Controlled experimentation + Self-monitoring",
+        helpfulness: 3,
+        emoji: "🤔",
+      },
+      {
+        id: 'c',
+        action: "Leave the party - you're not comfortable with the situation",
+        consequence: {
+          immediate: "You text a parent for a ride. Friends understand. You feel relieved at home. You realize you don't need to stay in situations that don't feel right.",
+          characterReaction: "relieved",
+          situationChange: "improves",
+          longTermHint: "Removing yourself from pressure situations is a strong form of self-advocacy",
+        },
+        thinkingPattern: "Exit strategy + Self-protection",
+        helpfulness: 5,
+        emoji: "🚪",
+      },
+      {
+        id: 'd',
+        action: "Go along with what others are doing to avoid standing out",
+        consequence: {
+          immediate: "You drink more than planned. You feel sick. You can't drive home. You wake up regretting it and wondering why you didn't stick to your values.",
+          characterReaction: "regretful",
+          situationChange: "worsens",
+          longTermHint: "Abandoning your values for social acceptance often leads to regret and lost self-trust",
+        },
+        thinkingPattern: "Conformity + Peer pressure response",
+        helpfulness: 1,
+        emoji: "😔",
+      },
+    ],
+    reflection: {
+      prompt: "What helps you make decisions that align with your values when there's social pressure?",
+      insightToReveal: "Real confidence comes from knowing your values and acting on them, even when it means standing out.",
+    },
+    skill: "problem-solving",
+    ageGroup: "14-17",
+    difficulty: "expert",
+    tags: ["substance-use", "peer-pressure", "decision-making", "values", "self-advocacy"],
+  },
 ];
 
 export default consequenceQuestionsAge14to17;

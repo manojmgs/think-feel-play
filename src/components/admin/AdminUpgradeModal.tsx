@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { PaymentService, PaymentMethod } from '@/services/PaymentService';
 import { toast } from '@/hooks/use-toast';
 import { Check, School, GraduationCap, Users } from 'lucide-react';

@@ -61,6 +61,82 @@ const continueText: Record<SupportedLanguage, string> = {
   ar: 'استمر',
 };
 
+// ============================================================================
+// LANGUAGE BUTTON COMPONENT - Reusable, Mobile-First
+// ============================================================================
+interface LanguageButtonProps {
+  lang: LanguageOption;
+  isSelected: boolean;
+  isYoungerChild: boolean;
+  index: number;
+  onSelect: (code: SupportedLanguage) => void;
+}
+
+function LanguageButton({ lang, isSelected, isYoungerChild, index, onSelect }: LanguageButtonProps) {
+  return (
+    <motion.button
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.05 * index }}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.97 }}
+      onClick={() => onSelect(lang.code)}
+      className={`relative flex flex-col items-center justify-center p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 active:scale-95 ${
+        isSelected
+          ? 'border-green-400 bg-gradient-to-br from-green-50 to-emerald-50 shadow-lg ring-2 ring-green-200'
+          : 'border-gray-200 bg-white/80 hover:border-amber-300 hover:bg-amber-50/50'
+      }`}
+    >
+      {/* Selected checkmark badge */}
+      <AnimatePresence>
+        {isSelected && (
+          <motion.div
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            exit={{ scale: 0 }}
+            className="absolute -top-1.5 -right-1.5 w-5 h-5 sm:w-6 sm:h-6 bg-green-500 rounded-full flex items-center justify-center shadow-md"
+          >
+            <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" strokeWidth={3} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Country Code Badge (small, top-left) */}
+      <span className={`absolute top-1 left-1.5 text-[9px] sm:text-[10px] font-bold px-1 py-0.5 rounded ${
+        isSelected ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+      }`}>
+        {lang.code.toUpperCase()}
+      </span>
+
+      {/* Flag - Large and prominent */}
+      <motion.span
+        className={`${isYoungerChild ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl'} mb-1 drop-shadow-sm`}
+        animate={isSelected ? {
+          scale: [1, 1.15, 1],
+          rotate: [0, 5, -5, 0],
+        } : {}}
+        transition={{ duration: 0.5 }}
+      >
+        {lang.flag}
+      </motion.span>
+
+      {/* Native language name */}
+      <span className={`font-bold text-center leading-tight ${
+        isYoungerChild ? 'text-xs sm:text-sm' : 'text-[11px] sm:text-xs'
+      } ${isSelected ? 'text-green-700' : 'text-gray-700'}`}>
+        {lang.nativeName}
+      </span>
+
+      {/* English name subtitle (for non-English, older kids) */}
+      {!isYoungerChild && lang.code !== 'en' && (
+        <span className="text-[9px] sm:text-[10px] text-gray-400 mt-0.5">
+          {lang.name}
+        </span>
+      )}
+    </motion.button>
+  );
+}
+
 export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps) {
   const { language, setLanguage } = useLanguage();
   const { ageGroup } = useTheme();
@@ -130,75 +206,39 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
         </p>
       </motion.div>
 
-      {/* Language Grid */}
+      {/* Language Grid - Mobile First: 2 columns on mobile, 3 on tablet+ */}
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.3 }}
-        className={`grid gap-3 w-full max-w-md mb-8 ${
-          isYoungerChild 
-            ? 'grid-cols-2 sm:grid-cols-3' 
-            : 'grid-cols-3 sm:grid-cols-4'
-        }`}
+        className="w-full max-w-lg px-2"
       >
-        {languages.map((lang, index) => {
-          const isSelected = selectedLang === lang.code;
-
-          return (
-            <motion.button
+        {/* Primary row - 3 main languages */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-2 sm:mb-3">
+          {languages.slice(0, 3).map((lang, index) => (
+            <LanguageButton
               key={lang.code}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 * index }}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => handleSelectLanguage(lang.code)}
-              className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border-3 transition-all duration-300 ${
-                isSelected
-                  ? 'border-primary bg-primary/10 shadow-kid-glow'
-                  : 'border-border bg-card hover:border-primary/50'
-              } ${isYoungerChild ? 'min-h-[100px]' : 'min-h-[80px]'}`}
-            >
-              {/* Selected checkmark */}
-              <AnimatePresence>
-                {isSelected && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center"
-                  >
-                    <Check className="w-4 h-4 text-white" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Flag */}
-              <motion.span
-                className={`${isYoungerChild ? 'text-4xl' : 'text-3xl'} mb-1`}
-                animate={isSelected ? {
-                  scale: [1, 1.2, 1],
-                  rotate: [0, 5, -5, 0],
-                } : {}}
-                transition={{ duration: 0.5 }}
-              >
-                {lang.flag}
-              </motion.span>
-
-              {/* Language name */}
-              <span className={`font-bold ${isYoungerChild ? 'text-sm' : 'text-xs'} text-foreground`}>
-                {lang.nativeName}
-              </span>
-
-              {/* English name for older kids */}
-              {!isYoungerChild && lang.code !== 'en' && (
-                <span className="text-[10px] text-muted-foreground">
-                  {lang.name}
-                </span>
-              )}
-            </motion.button>
-          );
-        })}
+              lang={lang}
+              isSelected={selectedLang === lang.code}
+              isYoungerChild={isYoungerChild}
+              index={index}
+              onSelect={handleSelectLanguage}
+            />
+          ))}
+        </div>
+        {/* Secondary row - additional languages (centered) */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-[66%] mx-auto">
+          {languages.slice(3).map((lang, index) => (
+            <LanguageButton
+              key={lang.code}
+              lang={lang}
+              isSelected={selectedLang === lang.code}
+              isYoungerChild={isYoungerChild}
+              index={index + 3}
+              onSelect={handleSelectLanguage}
+            />
+          ))}
+        </div>
       </motion.div>
 
       {/* Continue Button */}
@@ -206,12 +246,12 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md mt-6 sm:mt-8 px-2"
       >
         <Button
           onClick={handleContinue}
           size="lg"
-          className="w-full h-14 text-lg font-bold rounded-2xl animate-pulse-subtle"
+          className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg"
         >
           {continueText[selectedLang] || continueText.en} →
         </Button>

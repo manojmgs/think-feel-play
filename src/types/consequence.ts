@@ -19,7 +19,15 @@ export type EmotionType =
   | 'relieved'
   | 'worried'
   | 'proud'
-  | 'confused';
+  | 'confused'
+  | 'conflicted'  // For complex moral/social dilemmas (ages 11+)
+  | 'nervous'     // For anxiety-inducing situations
+  | 'guilty'      // For ethical/moral conflicts
+  | 'anxious'     // Similar to worried but more intense
+  | 'determined'  // For goal-oriented, motivated states
+  | 'regretful'   // For reflecting on poor choices
+  | 'hurt'        // For emotional pain from social situations
+  | 'overwhelmed'; // For too many commitments/stressors
 
 // How the situation changes after a choice
 export type SituationChange = 'improves' | 'stays-same' | 'worsens';
@@ -132,7 +140,7 @@ export interface ConsequenceQuestion {
   /** Optional reflection prompt for ages 8+ */
   reflection?: ReflectionPrompt;
 
-  /** Primary skill being practiced */
+  /** Primary skill being practiced (legacy field) */
   skill: SkillType;
 
   /** Target age group */
@@ -146,6 +154,40 @@ export interface ConsequenceQuestion {
 
   /** Optimal time for this scenario in seconds */
   optimalTimeSeconds?: number;
+
+  // ============================================
+  // NEW: Granular Skill Tagging (Phase 1)
+  // @see SKILL_BASED_QUESTION_SYSTEM.md
+  // ============================================
+
+  /** Main skill category: EQ (Emotional Intelligence) or LOGIC (Logical Reasoning) */
+  mainSkill?: 'EQ' | 'LOGIC';
+
+  /** Specific sub-skill being tested (e.g., 'EQ_EMPATHY', 'LOGIC_CAUSE_EFFECT') */
+  subSkill?: string;
+
+  /** Competencies tested by this question */
+  competencies?: string[];
+
+  /** Question presentation type for this age group */
+  questionType?: 'image-choice' | 'drag-drop' | 'yes-no' | 'emotion-face' |
+    'scenario-choice' | 'sequence-ordering' | 'pattern-completion' | 'what-next' |
+    'multi-step' | 'open-response' | 'strategy-game' | 'what-would-you-do' |
+    'case-study' | 'debate' | 'system-diagram' | 'evidence-evaluation' |
+    'ethical-dilemma' | 'multi-variable' | 'source-evaluation' | 'argument-construction';
+
+  // ============================================
+  // NEW: Translation Support
+  // ============================================
+
+  /** Original language this question was created in */
+  originalLanguage?: string;
+
+  /** Source of this question */
+  source?: 'system' | 'teacher' | 'parent';
+
+  /** Creator ID (for teacher/parent questions) */
+  creatorId?: string;
 }
 
 /**
@@ -175,6 +217,14 @@ export const EMOTION_EMOJIS: Record<EmotionType, string> = {
   worried: '😟',
   proud: '🥹',
   confused: '😕',
+  conflicted: '😔',  // Torn between options
+  nervous: '😰',     // Anxious/uneasy
+  guilty: '😞',      // Regretful/ashamed
+  anxious: '😨',     // More intense worry
+  determined: '😤',  // Resolute/focused
+  regretful: '😔',   // Wishing things were different
+  hurt: '💔',        // Emotionally wounded
+  overwhelmed: '😵', // Too much to handle
 };
 
 /**

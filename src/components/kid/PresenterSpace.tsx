@@ -25,7 +25,7 @@ import { Progress } from '@/components/ui/progress';
 import { VideoRecorder } from './VideoRecorder';
 import { AudioRecorder } from './AudioRecorder';
 import MediaPresenter from './MediaPresenter';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { hasPresenterFacility } from '@/utils/presenter';
 
 // Types

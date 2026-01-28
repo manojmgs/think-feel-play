@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Question",
+  "type": "object",
+  "required": ["id","ageBand","mainSkill","presentationType","scenario","choices","createdBy","createdAt"],
+  "properties": {
+    "id": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1, "default": 1 },
+    "contentHash": { "type": "string" },
+    "ageBand": { "type": "string" },
+    "mainSkill": { "type": "string" },
+    "subSkills": { "type": "array", "items": { "type": "string" } },
+    "presentationType": { "type": "string" },
+    "scenario": { "type": "object" },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id","action","consequence"],
+        "properties": {
+          "id": { "type": "string" },
+          "action": { "type": "string" },
+          "consequence": {
+            "type": "object",
+            "properties": {
+              "immediate": { "type": "string" },
+              "longTermHint": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "translations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "scenario": { "type": "object" },
+          "choices": { "type": "array" }
+        }
+      }
+    },
+    "translationStatus": { "type": "string", "enum": ["original-only","pending-review","approved"] },
+    "createdBy": { "type": "string" },
+    "createdAt": { "type": "number" }
+  }
+}

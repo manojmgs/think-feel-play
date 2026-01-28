@@ -1,0 +1,293 @@
+{
+  "profiles": [
+    {
+      "id": "teacher-anderson-001",
+      "name": "Ms. Anderson",
+      "email": "teacher.anderson@school.com",
+      "phone": "+1-555-0201",
+      "institution": "St. Mary's School",
+      "class": "Grade 5-B",
+      "subject": "EQ & Social-Emotional Learning",
+      "students": ["kid-emma-001", "kid-lucas-001", "kid-mia-001", "kid-noah-001"],
+      "createdAt": "2026-01-14T08:00:00.000Z"
+    },
+    {
+      "id": "teacher-roberts-001",
+      "name": "Mr. Roberts",
+      "email": "teacher.roberts@school.com",
+      "phone": "+1-555-0202",
+      "institution": "St. Mary's School",
+      "class": "Grade 5-B",
+      "subject": "Logic & Problem Solving",
+      "students": ["kid-lucas-001", "kid-mia-001", "kid-olivia-001"],
+      "createdAt": "2026-01-14T09:00:00.000Z"
+    },
+    {
+      "id": "teacher-lee-001",
+      "name": "Ms. Lee",
+      "email": "teacher.lee@school.com",
+      "phone": "+1-555-0203",
+      "institution": "St. Mary's School",
+      "class": "Advanced Math",
+      "subject": "Math & Reasoning (Ages 11+)",
+      "students": ["kid-mia-001", "kid-olivia-001"],
+      "ageRestriction": { "min": 11 },
+      "createdAt": "2026-01-14T10:00:00.000Z"
+    }
+  ],
+  "assignments": [
+    {
+      "id": "assignment-001",
+      "teacherId": "teacher-anderson-001",
+      "title": "Weekly Empathy Challenge",
+      "description": "Focus on helpful choices and think about how others feel.",
+      "gameId": "think-feel",
+      "questionCount": 10,
+      "difficulty": "mixed",
+      "assignedTo": ["kid-emma-001", "kid-lucas-001", "kid-mia-001", "kid-noah-001"],
+      "dueDate": "2026-02-02T23:59:59.000Z",
+      "createdAt": "2026-01-26T08:00:00.000Z",
+      "status": "active"
+    },
+    {
+      "id": "assignment-002",
+      "teacherId": "teacher-roberts-001",
+      "title": "Detective Skills Practice",
+      "description": "Use clues and logic to solve mysteries.",
+      "gameId": "logic-detectives",
+      "questionCount": 8,
+      "difficulty": "medium",
+      "assignedTo": ["kid-lucas-001", "kid-mia-001", "kid-olivia-001"],
+      "dueDate": "2026-01-31T23:59:59.000Z",
+      "createdAt": "2026-01-26T09:00:00.000Z",
+      "status": "active"
+    },
+    {
+      "id": "assignment-003",
+      "teacherId": "teacher-anderson-001",
+      "title": "Ms. Anderson's Special Questions",
+      "description": "Custom questions created by your teacher.",
+      "gameId": "think-feel",
+      "questionCount": 3,
+      "difficulty": "custom",
+      "useCustomQuestions": true,
+      "customQuestionIds": ["custom-q1", "custom-q2", "custom-q3"],
+      "assignedTo": ["kid-emma-001", "kid-lucas-001"],
+      "dueDate": "2026-01-29T23:59:59.000Z",
+      "createdAt": "2026-01-26T10:00:00.000Z",
+      "status": "active"
+    },
+    {
+      "id": "assignment-004",
+      "teacherId": "teacher-lee-001",
+      "title": "Clock Quest Challenge",
+      "description": "Master time-telling skills with fun challenges.",
+      "gameId": "clock-quest",
+      "questionCount": 5,
+      "difficulty": "medium",
+      "assignedTo": ["kid-mia-001", "kid-olivia-001"],
+      "dueDate": "2026-01-30T23:59:59.000Z",
+      "createdAt": "2026-01-26T11:00:00.000Z",
+      "status": "active"
+    }
+  ],
+  "customQuestions": [
+    {
+      "id": "custom-q1",
+      "teacherId": "teacher-anderson-001",
+      "type": "consequence",
+      "scenario": "Jamie sees a classmate sitting alone at lunch. The classmate looks sad.",
+      "choices": [
+        { "id": "a", "text": "Invite them to join your table", "helpfulness": 5 },
+        { "id": "b", "text": "Ignore them and eat with friends", "helpfulness": 1 },
+        { "id": "c", "text": "Wave at them from far away", "helpfulness": 3 },
+        { "id": "d", "text": "Tell the teacher", "helpfulness": 2 }
+      ],
+      "ageGroup": "8-10",
+      "skill": "empathy",
+      "createdAt": "2026-01-26T10:30:00.000Z"
+    },
+    {
+      "id": "custom-q2",
+      "teacherId": "teacher-anderson-001",
+      "type": "consequence",
+      "scenario": "Your friend accidentally breaks your favorite toy. They look very sorry and scared.",
+      "choices": [
+        { "id": "a", "text": "Yell at them and say they're not your friend anymore", "helpfulness": 1 },
+        { "id": "b", "text": "Take a deep breath and tell them it's okay, accidents happen", "helpfulness": 5 },
+        { "id": "c", "text": "Cry and run away", "helpfulness": 2 },
+        { "id": "d", "text": "Ask them to buy you a new toy", "helpfulness": 3 }
+      ],
+      "ageGroup": "6-8",
+      "skill": "emotion",
+      "createdAt": "2026-01-26T10:35:00.000Z"
+    },
+    {
+      "id": "custom-q3",
+      "teacherId": "teacher-anderson-001",
+      "type": "consequence",
+      "scenario": "You see someone drop their books in the hallway. Everyone is rushing to class.",
+      "choices": [
+        { "id": "a", "text": "Keep walking, you'll be late for class", "helpfulness": 2 },
+        { "id": "b", "text": "Stop and help them pick up their books", "helpfulness": 5 },
+        { "id": "c", "text": "Laugh at them", "helpfulness": 1 },
+        { "id": "d", "text": "Tell a teacher someone needs help", "helpfulness": 4 }
+      ],
+      "ageGroup": "8-10",
+      "skill": "empathy",
+      "createdAt": "2026-01-26T10:40:00.000Z"
+    }
+  ],
+  "submissions": [
+    {
+      "id": "submission-001",
+      "assignmentId": "assignment-001",
+      "studentId": "kid-emma-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 0, "timeSpent": 25 },
+        { "questionIndex": 1, "choiceIndex": 2, "timeSpent": 18 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 12 },
+        { "questionIndex": 3, "choiceIndex": 1, "timeSpent": 22 },
+        { "questionIndex": 4, "choiceIndex": 1, "timeSpent": 15 }
+      ],
+      "score": 85,
+      "helpfulChoices": 4,
+      "thinkingPattern": "Empathetic Helper",
+      "completedAt": "2026-01-26T14:30:00.000Z",
+      "status": "submitted",
+      "teacherFeedback": {
+        "text": "Great job, Emma! You showed strong empathy. Keep thinking about how others feel!",
+        "emoji": "⭐",
+        "addedAt": "2026-01-26T16:00:00.000Z"
+      }
+    },
+    {
+      "id": "submission-002",
+      "assignmentId": "assignment-001",
+      "studentId": "kid-lucas-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 0, "timeSpent": 15 },
+        { "questionIndex": 1, "choiceIndex": 2, "timeSpent": 12 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 10 },
+        { "questionIndex": 3, "choiceIndex": 1, "timeSpent": 14 },
+        { "questionIndex": 4, "choiceIndex": 1, "timeSpent": 11 }
+      ],
+      "score": 92,
+      "helpfulChoices": 5,
+      "thinkingPattern": "Logical Thinker",
+      "completedAt": "2026-01-26T15:00:00.000Z",
+      "status": "submitted",
+      "teacherFeedback": {
+        "text": "Excellent logical thinking, Lucas! Try to also consider emotions in your decisions.",
+        "emoji": "🌟",
+        "addedAt": "2026-01-26T16:10:00.000Z"
+      }
+    },
+    {
+      "id": "submission-003",
+      "assignmentId": "assignment-001",
+      "studentId": "kid-mia-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 0, "timeSpent": 20 },
+        { "questionIndex": 1, "choiceIndex": 2, "timeSpent": 18 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 15 },
+        { "questionIndex": 3, "choiceIndex": 1, "timeSpent": 22 },
+        { "questionIndex": 4, "choiceIndex": 1, "timeSpent": 19 }
+      ],
+      "score": 95,
+      "helpfulChoices": 5,
+      "thinkingPattern": "Strategic Thinker",
+      "completedAt": "2026-01-26T16:30:00.000Z",
+      "status": "submitted",
+      "teacherFeedback": {
+        "text": "Outstanding work, Mia! Your responses show deep understanding and maturity.",
+        "emoji": "🏆",
+        "addedAt": "2026-01-26T17:00:00.000Z"
+      }
+    },
+    {
+      "id": "submission-004",
+      "assignmentId": "assignment-001",
+      "studentId": "kid-noah-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 0, "timeSpent": 30 },
+        { "questionIndex": 1, "choiceIndex": 2, "timeSpent": 25 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 20 },
+        { "questionIndex": 3, "choiceIndex": 1, "timeSpent": 28 },
+        { "questionIndex": 4, "choiceIndex": 2, "timeSpent": 22 }
+      ],
+      "score": 78,
+      "helpfulChoices": 3,
+      "thinkingPattern": "Curious Explorer",
+      "completedAt": "2026-01-26T11:00:00.000Z",
+      "status": "submitted"
+    },
+    {
+      "id": "submission-005",
+      "assignmentId": "assignment-002",
+      "studentId": "kid-lucas-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 2, "timeSpent": 18 },
+        { "questionIndex": 1, "choiceIndex": 1, "timeSpent": 15 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 22 },
+        { "questionIndex": 3, "choiceIndex": 0, "timeSpent": 20 },
+        { "questionIndex": 4, "choiceIndex": 1, "timeSpent": 12 }
+      ],
+      "score": 88,
+      "thinkingPattern": "Problem Solver",
+      "completedAt": "2026-01-26T15:30:00.000Z",
+      "status": "submitted"
+    },
+    {
+      "id": "submission-006",
+      "assignmentId": "assignment-002",
+      "studentId": "kid-olivia-001",
+      "answers": [
+        { "questionIndex": 0, "choiceIndex": 2, "timeSpent": 16 },
+        { "questionIndex": 1, "choiceIndex": 1, "timeSpent": 14 },
+        { "questionIndex": 2, "choiceIndex": 0, "timeSpent": 18 },
+        { "questionIndex": 3, "choiceIndex": 0, "timeSpent": 15 },
+        { "questionIndex": 4, "choiceIndex": 1, "timeSpent": 10 }
+      ],
+      "score": 90,
+      "thinkingPattern": "Analytical Mind",
+      "completedAt": "2026-01-26T13:45:00.000Z",
+      "status": "submitted"
+    }
+  ],
+  "classReports": [
+    {
+      "id": "report-001",
+      "teacherId": "teacher-anderson-001",
+      "assignmentId": "assignment-001",
+      "title": "Weekly Empathy Challenge - Class Report",
+      "generatedAt": "2026-01-26T18:00:00.000Z",
+      "summary": {
+        "totalStudents": 4,
+        "completed": 4,
+        "completionRate": 100,
+        "averageScore": 87.5,
+        "averageTime": 420
+      },
+      "topPerformers": [
+        { "studentId": "kid-mia-001", "score": 95 },
+        { "studentId": "kid-lucas-001", "score": 92 },
+        { "studentId": "kid-emma-001", "score": 85 }
+      ],
+      "skillBreakdown": {
+        "empathy": 85,
+        "emotion": 80,
+        "problemSolving": 75,
+        "logic": 70
+      },
+      "thinkingPatternDistribution": {
+        "Empathetic Helper": 2,
+        "Logical Thinker": 1,
+        "Strategic Thinker": 1,
+        "Curious Explorer": 1
+      },
+      "sharedWithParents": true,
+      "sharedAt": "2026-01-26T18:30:00.000Z"
+    }
+  ]
+}

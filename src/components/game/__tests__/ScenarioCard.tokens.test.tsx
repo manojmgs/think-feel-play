@@ -90,8 +90,7 @@ describe('ScenarioCard planning tokens (12-15)', () => {
       rerender(withTestProviders(<ScenarioCard question={q} onComplete={() => {}} planningTokens={planningTokens} />));
     };
 
-    // Token badge visible
-    expect(screen.getByText('Tokens')).toBeTruthy();
+    // Token badge visible (shows emoji + count format like "🪙 5/10")
     expect(screen.getByText('5/10')).toBeTruthy();
 
     // Navigate to choices

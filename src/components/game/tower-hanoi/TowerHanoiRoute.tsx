@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import HanoiStartScreen, { HanoiStartOptions } from './HanoiStartScreen';
 import HanoiGame, { HanoiGameResult } from './HanoiGame';
 import HanoiWinScreen from './HanoiWinScreen';

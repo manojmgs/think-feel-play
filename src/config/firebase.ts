@@ -26,8 +26,13 @@ const useEmulator = (import.meta.env.VITE_FIREBASE_USE_EMULATOR ?? 'false') === 
 if (import.meta.env.DEV && useEmulator) {
   // http://localhost:9099
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
-  connectFirestoreEmulator(db, '127.0.0.1', 8081);
-  console.log("🔥 Connected to Firebase Auth & Firestore Emulator");
+
+  // Firestore emulator runs on 8080 by default in the emulator suite.
+  // Allow override so local setups stay flexible.
+  const fsPort = Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT ?? 8080);
+  connectFirestoreEmulator(db, '127.0.0.1', fsPort);
+
+  console.log("🔥 Connected to Firebase Auth & Firestore Emulator", { fsPort });
 } else if (import.meta.env.DEV && !useEmulator) {
   console.log("⚠️ DEV mode and not using emulator — connecting to production Firebase for local testing");
 }

@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Mail, Clock, Shield, ChevronRight, SkipForward } from 'lucide-react';
+import { Mail, Clock, Shield, ChevronRight, SkipForward, CalendarDays } from 'lucide-react';
 
 interface ParentSetupProps {
   childName: string;
@@ -34,6 +34,7 @@ export interface ParentSettings {
   ageAppropriateOnly: boolean;
   allowCompetitive: boolean;
   allowSocial: boolean;
+  parentAge?: number;
 }
 
 const screenTimeLimits = [
@@ -52,6 +53,7 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
     ageAppropriateOnly: true,
     allowCompetitive: false,
     allowSocial: false,
+    parentAge: undefined,
   });
 
   const updateSettings = <K extends keyof ParentSettings>(key: K, value: ParentSettings[K]) => {
@@ -93,16 +95,16 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
           </p>
         </div>
 
-        <div className="game-card p-5 space-y-6">
-          {/* Step 1: Email */}
-          <div>
+        <div className="game-card p-5 space-y-5">
+          {/* Step 1: Email - Blue for trust/communication */}
+          <div className="bg-gradient-to-r from-blue-50 to-sky-50 rounded-xl p-4 border border-blue-200">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-sm font-bold text-primary">1</span>
+              <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center shadow-sm">
+                <span className="text-sm font-bold text-white">1</span>
               </div>
-              <Label className="text-base font-bold flex items-center gap-2">
+              <Label className="text-base font-bold flex items-center gap-2 text-blue-800">
                 <Mail className="w-4 h-4" />
-                Parent Email (Optional)
+                Weekly Progress Reports
               </Label>
             </div>
             <Input
@@ -110,20 +112,20 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
               value={settings.email}
               onChange={(e) => updateSettings('email', e.target.value)}
               placeholder="parent@example.com"
-              className="h-12"
+              className="h-12 border-blue-200 focus:border-blue-400"
             />
-            <p className="text-xs text-muted-foreground mt-1 ml-1">
-              → Get weekly progress reports
+            <p className="text-xs text-blue-600 mt-2 ml-1 flex items-center gap-1">
+              📧 Get updates on {childName}'s learning journey
             </p>
           </div>
 
-          {/* Step 2: Screen Time */}
-          <div>
+          {/* Step 2: Screen Time - Amber for mindfulness/balance */}
+          <div className="bg-gradient-to-r from-amber-50 to-yellow-50 rounded-xl p-4 border border-amber-200">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-sm font-bold text-primary">2</span>
+              <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center shadow-sm">
+                <span className="text-sm font-bold text-white">2</span>
               </div>
-              <Label className="text-base font-bold flex items-center gap-2">
+              <Label className="text-base font-bold flex items-center gap-2 text-amber-800">
                 <Clock className="w-4 h-4" />
                 Screen Time Limit
               </Label>
@@ -137,54 +139,68 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
                   onClick={() => updateSettings('screenTimeLimit', limit.value)}
                   className={`p-3 rounded-xl text-left transition-all border-2 ${
                     settings.screenTimeLimit === limit.value
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border bg-card hover:border-primary/50'
+                      ? 'border-amber-500 bg-amber-100 shadow-md'
+                      : 'border-amber-200 bg-white hover:border-amber-400'
                   }`}
                 >
-                  <div className="font-bold text-sm">{limit.label}</div>
-                  <div className="text-[10px] text-muted-foreground">{limit.description}</div>
+                  <div className={`font-bold text-sm ${settings.screenTimeLimit === limit.value ? 'text-amber-800' : 'text-gray-700'}`}>
+                    {limit.label}
+                  </div>
+                  <div className="text-[10px] text-amber-600">{limit.description}</div>
                 </motion.button>
               ))}
             </div>
           </div>
 
-          {/* Step 3: Content Filters */}
-          <div>
+          {/* Step 3: Content Filters - Green for safety/protection */}
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-sm font-bold text-primary">3</span>
+              <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center shadow-sm">
+                <span className="text-sm font-bold text-white">3</span>
               </div>
-              <Label className="text-base font-bold flex items-center gap-2">
+              <Label className="text-base font-bold flex items-center gap-2 text-green-800">
                 <Shield className="w-4 h-4" />
                 Content Filters
               </Label>
             </div>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50">
+            <div className="space-y-2">
+              {/* Age-appropriate - Always recommended */}
+              <div className={`flex items-center space-x-3 p-3 rounded-xl border-2 transition-all ${
+                settings.ageAppropriateOnly 
+                  ? 'bg-green-100 border-green-400' 
+                  : 'bg-white border-green-200'
+              }`}>
                 <Checkbox
                   id="age-appropriate"
                   checked={settings.ageAppropriateOnly}
                   onCheckedChange={(checked) =>
                     updateSettings('ageAppropriateOnly', checked as boolean)
                   }
+                  className="data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
                 />
                 <div className="flex-1">
-                  <Label htmlFor="age-appropriate" className="font-medium cursor-pointer">
-                    Age-appropriate only
+                  <Label htmlFor="age-appropriate" className="font-bold cursor-pointer text-green-800">
+                    Age-appropriate only ✓
                   </Label>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-green-600">
                     Only show content for {childName}'s age
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50">
+              {/* Competitive - Optional */}
+              <div className={`flex items-center space-x-3 p-3 rounded-xl border-2 transition-all ${
+                settings.allowCompetitive 
+                  ? 'bg-amber-50 border-amber-300' 
+                  : 'bg-white border-gray-200'
+              }`}>
                 <Checkbox
                   id="competitive"
                   checked={settings.allowCompetitive}
                   onCheckedChange={(checked) =>
                     updateSettings('allowCompetitive', checked as boolean)
                   }
+                  className="data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
                 />
                 <div className="flex-1">
                   <Label htmlFor="competitive" className="font-medium cursor-pointer">
@@ -196,13 +212,19 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
                 </div>
               </div>
 
-              <div className="flex items-center space-x-3 p-3 rounded-lg bg-muted/50">
+              {/* Social - Requires caution */}
+              <div className={`flex items-center space-x-3 p-3 rounded-xl border-2 transition-all ${
+                settings.allowSocial 
+                  ? 'bg-purple-50 border-purple-300' 
+                  : 'bg-white border-gray-200'
+              }`}>
                 <Checkbox
                   id="social"
                   checked={settings.allowSocial}
                   onCheckedChange={(checked) =>
                     updateSettings('allowSocial', checked as boolean)
                   }
+                  className="data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500"
                 />
                 <div className="flex-1">
                   <Label htmlFor="social" className="font-medium cursor-pointer">
@@ -215,6 +237,40 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
               </div>
             </div>
           </div>
+
+          {/* Step 4: Parent Age (optional) - Gray/subtle for optional */}
+          <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+            <div className="flex items-center gap-2 mb-3">
+              <div className="w-8 h-8 rounded-full bg-gray-400 flex items-center justify-center shadow-sm">
+                <span className="text-sm font-bold text-white">4</span>
+              </div>
+              <Label className="text-base font-bold flex items-center gap-2 text-gray-600">
+                <CalendarDays className="w-4 h-4" />
+                Parent Age <span className="text-xs font-normal">(optional)</span>
+              </Label>
+            </div>
+            <Input
+              type="number"
+              value={settings.parentAge ?? ''}
+              onChange={(e) => updateSettings('parentAge', e.target.value ? Number(e.target.value) : undefined)}
+              placeholder="e.g. 35"
+              className="h-12 border-gray-200"
+            />
+            <p className="text-xs text-gray-500 mt-2 ml-1">
+              💡 Helps us personalize tips and notifications for you
+            </p>
+          </div>
+
+          {/* Note about per-child settings */}
+          <div className="bg-blue-50/50 rounded-lg p-3 border border-blue-100">
+            <p className="text-xs text-blue-700 flex items-start gap-2">
+              <span className="text-base">👶</span>
+              <span>
+                These settings are for <strong>{childName}</strong> only.
+                You can set different limits for each child from the Parent Dashboard.
+              </span>
+            </p>
+          </div>
         </div>
 
         {/* Action Buttons */}
@@ -222,7 +278,7 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
           <Button
             variant="outline"
             onClick={handleSkip}
-            className="flex-1 h-12 rounded-xl"
+            className="flex-1 h-14 rounded-xl border-2 border-gray-300 hover:border-gray-400 text-gray-600"
           >
             <SkipForward className="w-4 h-4 mr-2" />
             Skip for now
@@ -230,10 +286,10 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSet
 
           <Button
             onClick={handleComplete}
-            className="flex-1 h-12 rounded-xl"
+            className="flex-1 h-14 rounded-xl bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-lg font-bold text-base"
           >
-            Save & Continue
-            <ChevronRight className="w-4 h-4 ml-2" />
+            Save Settings
+            <ChevronRight className="w-5 h-5 ml-2" />
           </Button>
         </div>
 

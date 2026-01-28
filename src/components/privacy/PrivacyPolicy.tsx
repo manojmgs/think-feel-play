@@ -106,9 +106,9 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
                 <li>• <strong>Parent email</strong> (for account verification and reports)</li>
               </ul>
             </div>
-            <div className="bg-red-50 rounded-lg p-4">
-              <p className="font-bold text-red-800 mb-2">❌ We DO NOT collect:</p>
-              <ul className="space-y-1 text-red-700">
+            <div className="bg-purple-50 rounded-lg p-4">
+              <p className="font-bold text-purple-800 mb-2">🛡️ We DO NOT collect:</p>
+              <ul className="space-y-1 text-purple-700">
                 <li>• Full name, address, or phone number</li>
                 <li>• Photos, videos, or voice recordings</li>
                 <li>• Location data (GPS is never used)</li>
@@ -279,9 +279,9 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
         className="space-y-4"
       >
         <div
-          className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-colors ${
+          className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-300 ${
             hasScrolledToBottom 
-              ? 'bg-card border-border' 
+              ? 'bg-amber-50/50 border-amber-200 shadow-sm' 
               : 'bg-muted/50 border-muted opacity-60'
           }`}
         >
@@ -293,7 +293,7 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
               setHasReadPolicy(checked as boolean);
             }}
             disabled={!hasScrolledToBottom}
-            className="mt-0.5"
+            className="mt-0.5 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
           />
           <label
             htmlFor="read-policy"
@@ -303,7 +303,9 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
               I have read and understood this privacy policy
             </span>
             <p className="text-xs text-muted-foreground mt-1">
-              You must scroll to the bottom and check this box to continue.
+              {hasScrolledToBottom
+                ? '✓ Great! Check the box to continue.'
+                : 'Scroll to the bottom to enable this option.'}
             </p>
           </label>
         </div>
@@ -313,9 +315,13 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
           onClick={handleAccept}
           disabled={!canAccept}
           size="lg"
-          className="w-full h-14 text-lg font-bold rounded-xl"
+          className={`w-full h-14 text-lg font-bold rounded-xl transition-all duration-300 ${
+            canAccept 
+              ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg' 
+              : ''
+          }`}
         >
-          {canAccept ? 'Continue to Consent' : 'Please read the policy above'}
+          {canAccept ? '✓ Continue' : 'Please read the policy above ↑'}
         </Button>
 
         {/* Back button */}

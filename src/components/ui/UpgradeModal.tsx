@@ -4,7 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PaymentService, PaymentOption, PaymentMethod } from '@/services/PaymentService';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Check, Loader2, Sparkles, Clock, Shield } from 'lucide-react';
 import StripePaymentModal from '@/components/ui/StripePaymentModal';

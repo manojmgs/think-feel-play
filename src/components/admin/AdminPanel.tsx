@@ -8,7 +8,7 @@ import GameSettingsPanel from './GameSettingsPanel';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { runMigrations } from '@/services/storage/migrations';
 import { toast } from '@/hooks/use-toast';
-import { useAuth } from '@/contexts/AuthContext'; // Import auth
+import { useAuth } from '@/contexts/useAuth';
 import { featureFlags } from '@/config/featureFlags'; // Import flags
 import { BookOpen, Trophy, School, Loader2 } from 'lucide-react'; // Added Loader2
 import { shouldShowUpsell } from '@/lib/accessControl';

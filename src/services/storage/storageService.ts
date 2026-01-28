@@ -6,12 +6,21 @@ export interface StorageService {
 }
 
 export class LocalStorageService implements StorageService {
+  private static loggedKeys = new Set<string>();
+
+  private logOnce(key: string, action: string, error: unknown) {
+    const tag = `${action}:${key}`;
+    if (LocalStorageService.loggedKeys.has(tag)) return;
+    LocalStorageService.loggedKeys.add(tag);
+    console.warn(`[storage] ${action} failed for key "${key}" (will silence repeats).`, error);
+  }
+
   getItem<T>(key: string): T | null {
     try {
       const item = localStorage.getItem(key);
       return item ? JSON.parse(item) : null;
     } catch (error) {
-      console.error(`Error getting item ${key} from localStorage`, error);
+      this.logOnce(key, 'getItem', error);
       return null;
     }
   }
@@ -20,7 +29,7 @@ export class LocalStorageService implements StorageService {
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (error) {
-      console.error(`Error setting item ${key} to localStorage`, error);
+      this.logOnce(key, 'setItem', error);
     }
   }
 
@@ -28,7 +37,7 @@ export class LocalStorageService implements StorageService {
     try {
       localStorage.removeItem(key);
     } catch (error) {
-      console.error(`Error removing item ${key} from localStorage`, error);
+      this.logOnce(key, 'removeItem', error);
     }
   }
 
@@ -36,10 +45,10 @@ export class LocalStorageService implements StorageService {
     try {
       localStorage.clear();
     } catch (error) {
-      console.error('Error clearing localStorage', error);
+      // global, log once
+      this.logOnce('__all__', 'clear', error);
     }
   }
 }
 
 export const storageService = new LocalStorageService();
-

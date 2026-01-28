@@ -27,6 +27,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<SupportedLanguage>('en');
   const [isLanguageSelected, setIsLanguageSelected] = useState(false);
 
+  console.log('[LanguageProvider] Current language state:', language);
+
   // Get current language config
   const currentLangConfig = supportedLanguages.find(l => l.code === language) || supportedLanguages[0];
   const direction = currentLangConfig.direction;
@@ -56,11 +58,15 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, [language, direction]);
 
   const setLanguage = (lang: SupportedLanguage | null) => {
+    console.log('[LanguageContext] setLanguage called with:', lang);
     if (lang) {
+      console.log('[LanguageContext] Setting language to:', lang);
       setLanguageState(lang);
       setIsLanguageSelected(true);
       storageService.setItem(LANGUAGE_STORAGE_KEY, lang);
+      console.log('[LanguageContext] Language saved to storage:', lang);
     } else {
+      console.log('[LanguageContext] Clearing language selection');
       setIsLanguageSelected(false);
       storageService.removeItem(LANGUAGE_STORAGE_KEY);
     }

@@ -16,9 +16,9 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useLanguage } from '@/contexts/LanguageContext';
 import { Settings, X, Zap, Trophy, Home, Target, BarChart3, Users, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { startGameSafe } from '@/services/gameStarter';
 
 interface ThinkingIslandHomeProps {
   playerName: string;
@@ -88,8 +88,7 @@ export function ThinkingIslandHome({
   onOpenSettings,
 }: ThinkingIslandHomeProps) {
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
-  const { theme, ageGroup } = useTheme();
-  const { t } = useLanguage();
+  const { ageGroup } = useTheme();
 
   const [showRecommendation, setShowRecommendation] = useState(true);
   const [activeNav, setActiveNav] = useState<'home' | 'games' | 'progress' | 'friends' | 'settings'>('home');
@@ -124,12 +123,19 @@ export function ThinkingIslandHome({
 
   const handlePlayRecommendation = () => {
     feedbackSuccess();
+    const res = startGameSafe(SAMPLE_RECOMMENDATION.gameId);
+    if (!res.allowed) {
+      alert(res.message || 'Daily demo limit reached');
+      return;
+    }
     onPlayGame(SAMPLE_RECOMMENDATION.gameId);
   };
 
   const handleBridgeClick = (bridge: Bridge) => {
     if (!bridge.locked) {
       feedbackClick();
+      const res = startGameSafe(`level-${bridge.id}`);
+      if (!res.allowed) { alert(res.message || 'Daily demo limit reached'); return; }
       onPlayGame(`level-${bridge.id}`);
     }
   };
@@ -329,7 +335,11 @@ export function ThinkingIslandHome({
         className="fixed bottom-24 right-4"
       >
         <Button
-          onClick={() => onPlayGame('next-challenge')}
+          onClick={() => {
+            const res = startGameSafe('next-challenge');
+            if (!res.allowed) { alert(res.message || 'Daily demo limit reached'); return; }
+            onPlayGame('next-challenge');
+          }}
           size="lg"
           className="rounded-full w-16 h-16 shadow-lg bg-gradient-to-br from-primary to-secondary"
         >

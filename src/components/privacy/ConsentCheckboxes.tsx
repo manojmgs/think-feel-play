@@ -16,7 +16,6 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, Check, Info, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 
 interface ConsentCheckboxesProps {
@@ -88,7 +87,7 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
     setConsents(prev => ({ ...prev, [id]: checked }));
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     // Validate required consents
     if (!consents.learningAnalytics) {
       feedbackError();
@@ -114,66 +113,84 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
       console.error('Failed to store consent settings:', e);
     }
 
+    // Also sync to backend for audit trail (fire-and-forget)
+    try {
+      const { auth } = await import('@/config/firebase');
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+      if (token) {
+        fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/users/consent`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(consentSettings),
+        }).catch(err => console.warn('Failed to sync consent to backend:', err));
+      }
+    } catch (e) {
+      // Non-blocking - local storage is the primary source
+      console.warn('Backend consent sync skipped:', e);
+    }
+
     onComplete(consentSettings);
   };
 
   const canProceed = consents.learningAnalytics && consents.isParentGuardian;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 safe-area-inset">
+    <div className="min-h-screen flex flex-col p-4 safe-area-inset">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md mx-auto"
       >
-        {/* Header */}
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center mb-3">
-            <Shield className="w-8 h-8 text-primary" />
+        {/* Header - Compact for mobile */}
+        <div className="text-center mb-5">
+          <div className="w-14 h-14 mx-auto bg-gradient-to-br from-amber-100 to-orange-100 rounded-full flex items-center justify-center mb-2 shadow-sm">
+            <Shield className="w-7 h-7 text-amber-600" />
           </div>
-          <h1 className="text-2xl font-black text-foreground">Your Consent</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-xl font-black text-foreground">Your Consent Choices</h1>
+          <p className="text-xs text-muted-foreground mt-1">
             Choose what data we can collect and how we use it
           </p>
         </div>
 
-        {/* Consent Options */}
-        <div className="space-y-3 mb-6">
+        {/* Consent Options - Card style with better touch targets */}
+        <div className="space-y-2.5 mb-4">
           {CONSENT_OPTIONS.map((option, index) => (
             <motion.div
               key={option.id}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 * index }}
-              className={`p-4 rounded-xl border-2 transition-colors ${
+              transition={{ delay: 0.05 * index }}
+              onClick={() => !option.required && handleConsentChange(option.id, !consents[option.id])}
+              className={`p-3.5 rounded-xl border-2 transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                 consents[option.id]
-                  ? 'bg-primary/5 border-primary/30'
-                  : 'bg-card border-border'
+                  ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300 shadow-sm'
+                  : 'bg-white border-gray-200 hover:border-gray-300'
               }`}
             >
               <div className="flex items-start gap-3">
-                <Checkbox
-                  id={option.id}
-                  checked={consents[option.id]}
-                  onCheckedChange={(checked) =>
-                    handleConsentChange(option.id, checked as boolean)
-                  }
-                  disabled={option.required && consents[option.id]}
-                  className="mt-0.5"
-                />
-                <div className="flex-1">
+                <div className={`w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 transition-all ${
+                  consents[option.id] 
+                    ? 'bg-green-500 text-white shadow-sm' 
+                    : 'bg-gray-100 border-2 border-gray-300'
+                }`}>
+                  {consents[option.id] && <Check className="w-4 h-4" />}
+                </div>
+                <div className="flex-1 min-w-0">
                   <label
                     htmlFor={option.id}
-                    className="font-medium text-foreground cursor-pointer flex items-center gap-2"
+                    className="font-semibold text-foreground cursor-pointer flex items-center gap-2 text-sm"
                   >
-                    {option.title}
+                    <span className="truncate">{option.title}</span>
                     {option.required && (
-                      <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded font-bold flex-shrink-0">
                         Required
                       </span>
                     )}
                   </label>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                     {option.description}
                   </p>
                 </div>
@@ -182,62 +199,65 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
           ))}
         </div>
 
-        {/* Parent Confirmation */}
+        {/* Parent Confirmation - Prominent card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className={`p-4 rounded-xl border-2 mb-6 ${
+          transition={{ delay: 0.3 }}
+          onClick={() => handleConsentChange('isParentGuardian', !consents.isParentGuardian)}
+          className={`p-4 rounded-xl border-2 mb-4 cursor-pointer active:scale-[0.98] transition-all duration-200 ${
             consents.isParentGuardian
-              ? 'bg-green-50 border-green-300'
-              : 'bg-amber-50 border-amber-300'
+              ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-400 shadow-md'
+              : 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-300'
           }`}
         >
           <div className="flex items-start gap-3">
-            <Checkbox
-              id="isParentGuardian"
-              checked={consents.isParentGuardian}
-              onCheckedChange={(checked) =>
-                handleConsentChange('isParentGuardian', checked as boolean)
-              }
-              className="mt-0.5"
-            />
+            <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 transition-all ${
+              consents.isParentGuardian 
+                ? 'bg-green-500 text-white shadow-sm' 
+                : 'bg-amber-200 border-2 border-amber-400'
+            }`}>
+              {consents.isParentGuardian ? (
+                <Check className="w-5 h-5" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-amber-700" />
+              )}
+            </div>
             <div className="flex-1">
               <label
                 htmlFor="isParentGuardian"
-                className="font-bold text-foreground cursor-pointer flex items-center gap-2"
+                className="font-bold text-foreground cursor-pointer text-sm"
               >
-                {consents.isParentGuardian ? (
-                  <Check className="w-4 h-4 text-green-600" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 text-amber-600" />
-                )}
                 I confirm I am the parent or legal guardian
               </label>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                 I have the authority to consent on behalf of my child and have read the privacy policy.
               </p>
             </div>
           </div>
         </motion.div>
 
-        {/* Info Note */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-6">
-          <p className="text-xs text-blue-800 flex items-start gap-2">
-            <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
+        {/* Info Note - Compact */}
+        <div className="bg-blue-50/80 border border-blue-200 rounded-lg p-2.5 mb-4">
+          <p className="text-[11px] text-blue-700 flex items-start gap-2">
+            <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
             <span>
-              You can change these settings anytime in <strong>Settings → Privacy</strong>.
+              You can change these settings anytime from your <strong>Parent Dashboard</strong>.
               We'll ask again before collecting any new types of data.
             </span>
           </p>
         </div>
 
-        {/* Continue Button */}
+        {/* Continue Button - Large touch target */}
         <Button
           onClick={handleContinue}
           disabled={!canProceed}
           size="lg"
-          className="w-full h-14 text-lg font-bold rounded-xl"
+          className={`w-full h-14 text-base font-bold rounded-xl transition-all duration-300 ${
+            canProceed 
+              ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg active:scale-[0.98]' 
+              : 'opacity-60'
+          }`}
         >
           {canProceed ? (
             <>
@@ -245,7 +265,7 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
               Confirm & Continue
             </>
           ) : (
-            'Please complete required items'
+            'Please confirm you are a parent ↑'
           )}
         </Button>
 
