@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 interface ChildSettingsModalProps {
   childName: string;
   childAge: number;
+  childId?: string | number;
   onClose: () => void;
   onSave: (settings: ChildSettings) => void;
 }
@@ -43,7 +44,7 @@ function getRecommendedLimit(age: number): number {
   return 120;
 }
 
-export function ChildSettingsModal({ childName, childAge, onClose, onSave }: ChildSettingsModalProps) {
+export function ChildSettingsModal({ childName, childAge, childId, onClose, onSave }: ChildSettingsModalProps) {
   const [settings, setSettings] = useState<ChildSettings>({
     screenTimeLimit: getRecommendedLimit(childAge),
     ageAppropriateOnly: true,
@@ -54,11 +55,12 @@ export function ChildSettingsModal({ childName, childAge, onClose, onSave }: Chi
   // Load existing settings from localStorage
   useEffect(() => {
     try {
-      // Try to find existing settings - check multiple possible keys
+      // Prefer stable per-child key by id, fallback to name key for legacy
       const keys = [
+        childId !== undefined ? `pequemente_child_settings_${childId}` : null,
         `pequemente_child_settings_${childName}`,
         'pequemente_ftue_state',
-      ];
+      ].filter(Boolean) as string[];
 
       for (const key of keys) {
         const stored = localStorage.getItem(key);
@@ -89,7 +91,7 @@ export function ChildSettingsModal({ childName, childAge, onClose, onSave }: Chi
     } catch (e) {
       console.error('Failed to load child settings:', e);
     }
-  }, [childName, childAge]);
+  }, [childName, childAge, childId]);
 
   const updateSetting = <K extends keyof ChildSettings>(key: K, value: ChildSettings[K]) => {
     setSettings(prev => ({ ...prev, [key]: value }));
@@ -195,7 +197,7 @@ export function ChildSettingsModal({ childName, childAge, onClose, onSave }: Chi
                     id="age-appropriate"
                     checked={settings.ageAppropriateOnly}
                     onCheckedChange={(checked) => updateSetting('ageAppropriateOnly', checked as boolean)}
-                    className="data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
+                    className="border-green-400 data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
                   />
                   <div className="flex-1">
                     <Label htmlFor="age-appropriate" className="font-bold cursor-pointer text-green-800 flex items-center gap-1">
@@ -218,13 +220,13 @@ export function ChildSettingsModal({ childName, childAge, onClose, onSave }: Chi
                     id="competitive"
                     checked={settings.allowCompetitive}
                     onCheckedChange={(checked) => updateSetting('allowCompetitive', checked as boolean)}
-                    className="data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
+                    className="border-amber-400 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
                   />
                   <div className="flex-1">
-                    <Label htmlFor="competitive" className="font-medium cursor-pointer">
+                    <Label htmlFor="competitive" className="font-medium cursor-pointer text-gray-800">
                       Competitive games
                     </Label>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-600">
                       Allow leaderboards and rankings
                     </p>
                   </div>
@@ -240,13 +242,13 @@ export function ChildSettingsModal({ childName, childAge, onClose, onSave }: Chi
                     id="social"
                     checked={settings.allowSocial}
                     onCheckedChange={(checked) => updateSetting('allowSocial', checked as boolean)}
-                    className="data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500"
+                    className="border-purple-400 data-[state=checked]:bg-purple-500 data-[state=checked]:border-purple-500"
                   />
                   <div className="flex-1">
-                    <Label htmlFor="social" className="font-medium cursor-pointer">
+                    <Label htmlFor="social" className="font-medium cursor-pointer text-gray-800">
                       Social features
                     </Label>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-gray-600">
                       Allow sharing and friends
                     </p>
                   </div>

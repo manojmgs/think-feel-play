@@ -7,9 +7,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { MultiLangQuestion, getStoredMultiLangQuestions, saveMultiLangQuestions } from '@/data/multiLangQuestions';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage, SupportedLanguage } from '@/contexts/LanguageContext';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ApiClient from '@/services/api/ApiClient';
+import type { DifficultyLevel } from '@/data/contentTemplates';
 import { useAuth } from '@/contexts/useAuth';
 import { UpgradeModal } from '@/components/ui/UpgradeModal';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 const MultiLangQuestionManager = () => {
   const { t } = useLanguage();
@@ -119,7 +122,7 @@ const MultiLangQuestionManager = () => {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
         const content = e.target?.result as string;
         const importedQuestions = JSON.parse(content);
@@ -128,7 +131,52 @@ const MultiLangQuestionManager = () => {
           throw new Error('Invalid format: Expected an array of questions');
         }
 
-        // Basic validation of structure
+        // If user is teacher/admin/parent, call backend import endpoint
+        if (user && (user.role === 'teacherAdmin' || user.role === 'admin' || user.role === 'parentAdmin')) {
+          // Build translations payload: an array of { questionId, lang, translation }
+          const translationsPayload: { questionId: string; lang: string; translation: unknown; provenance?: string }[] = [];
+
+          for (const q of importedQuestions) {
+            const qId = q.id; // expect existing id like 'custom-123' or numeric
+            if (!qId) {
+              continue; // skip items without id for backend import
+            }
+
+            // For each supported language other than English, if present, prepare translation
+            const langs = Object.keys((q as any).story || {}).filter((l) => l !== 'en');
+            for (const lang of langs) {
+              const translation = {
+                story: (q as any).story?.[lang],
+                question: (q as any).question?.[lang],
+                options: ((q as any).options || []).map((opt: any) => ({
+                  text: opt?.text?.[lang] || '',
+                  emoji: opt?.emoji,
+                  isCorrect: opt?.isCorrect,
+                  feedback: opt?.feedback?.[lang] || '',
+                  wrongReason: opt?.wrongReason?.[lang] || ''
+                }))
+              } as unknown;
+
+              translationsPayload.push({ questionId: qId, lang, translation, provenance: 'human' });
+            }
+          }
+
+          if (translationsPayload.length === 0) {
+            toast({ title: 'No translations found', description: 'No non-English translations were present in the file.', variant: 'destructive' });
+            return;
+          }
+
+          const resp = await ApiClient.questions.importTranslations({ translations: translationsPayload });
+          if (resp.error) {
+            toast({ title: 'Import failed', description: resp.error, variant: 'destructive' });
+          } else {
+            toast({ title: '✅ Import submitted', description: `Processed ${translationsPayload.length} translations.` });
+          }
+
+          return;
+        }
+
+        // Basic validation of structure (legacy local import)
         const validQuestions = importedQuestions.filter((q: any) =>
           q.story && q.question && Array.isArray(q.options) && q.options.length === 4
         );
@@ -139,9 +187,9 @@ const MultiLangQuestionManager = () => {
 
         // Assign new IDs to avoid conflicts with preloaded questions
         const newQuestions = validQuestions.map((q: any) => ({
-          ...q,
-          id: `custom-import-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
-        }));
+           ...q,
+           id: `custom-import-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+         }));
 
         const updated = [...questions, ...newQuestions];
         setQuestions(updated);
@@ -196,7 +244,6 @@ const MultiLangQuestionManager = () => {
     }
 
     if (field === 'wrongReason') {
-        // @ts-ignore
         newOptions[index][field][editingLang] = value;
     } else {
         newOptions[index][field][editingLang] = value;
@@ -208,7 +255,7 @@ const MultiLangQuestionManager = () => {
   const updateOptionMeta = (index: number, field: 'emoji' | 'isCorrect', value: string | boolean) => {
     if (!selectedQuestion) return;
     const newOptions = [...selectedQuestion.options];
-    // @ts-ignore
+    // @ts-expect-error - field is 'emoji' | 'isCorrect', assign dynamically
     newOptions[index][field] = value;
 
     // If setting correct, uncheck others
@@ -241,7 +288,7 @@ const MultiLangQuestionManager = () => {
               <Label>Skill Category</Label>
               <Select
                 value={selectedQuestion.skill}
-                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, skill: v})}
+                onValueChange={(v: string) => setSelectedQuestion({...selectedQuestion, skill: v})}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -257,7 +304,7 @@ const MultiLangQuestionManager = () => {
               <Label>Difficulty</Label>
               <Select
                 value={selectedQuestion.difficulty}
-                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, difficulty: v})}
+                onValueChange={(v: DifficultyLevel) => setSelectedQuestion({...selectedQuestion, difficulty: v})}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -272,7 +319,7 @@ const MultiLangQuestionManager = () => {
               <Label>Age Group</Label>
               <Select
                 value={selectedQuestion.ageGroup || '5-8'}
-                onValueChange={(v: any) => setSelectedQuestion({...selectedQuestion, ageGroup: v})}
+                onValueChange={(v: string) => setSelectedQuestion({...selectedQuestion, ageGroup: v})}
               >
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>

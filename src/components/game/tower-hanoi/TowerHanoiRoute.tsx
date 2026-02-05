@@ -1,9 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { useAuth } from '@/contexts/useAuth';
+import { UnifiedSessionService, createHanoiSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import HanoiStartScreen, { HanoiStartOptions } from './HanoiStartScreen';
 import HanoiGame, { HanoiGameResult } from './HanoiGame';
 import HanoiWinScreen from './HanoiWinScreen';
+import ReflectionGate, { type ReflectionResponse } from '@/components/game/ReflectionGate';
 
 interface TowerHanoiRouteProps {
   onBackToModes: () => void;
@@ -16,9 +18,13 @@ interface TowerHanoiRouteProps {
 const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
   const { user } = useAuth();
 
-  const [phase, setPhase] = useState<'start' | 'playing' | 'win'>('start');
+  const profileId = getCurrentProfileId(user?.id);
+
+  const [phase, setPhase] = useState<'start' | 'playing' | 'win' | 'reflection'>('start');
   const [options, setOptions] = useState<HanoiStartOptions | null>(null);
   const [result, setResult] = useState<HanoiGameResult | null>(null);
+
+  const [pendingReflection, setPendingReflection] = useState(false);
 
   const handleStart = useCallback(
     (opts: HanoiStartOptions) => {
@@ -38,13 +44,67 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
     (res: HanoiGameResult) => {
       setResult(res);
       setPhase('win');
+
+      // Track analytics
       AnalyticsService.trackEvent('HANOI_WIN', {
         userId: user?.id,
         emailOrPhone: user?.emailOrPhone,
         details: res,
       });
+
+      // Save session to unified storage for parent dashboard
+      try {
+        console.log('[TowerHanoiRoute] Saving session with profileId:', profileId);
+
+        const sessionInput = createHanoiSession(profileId, {
+          disks: res.disks,
+          moves: res.moves,
+          optimal: res.optimal,
+          timeMs: res.timeMs,
+          tier: res.tier,
+        });
+
+        UnifiedSessionService.saveSession(sessionInput);
+        console.log('[TowerHanoiRoute] Session saved for parent dashboard');
+      } catch (err) {
+        console.warn('[TowerHanoiRoute] Failed to save session:', err);
+      }
+
+      // Auto reflection after win (Duolingo-like: help after success, not during celebration)
+      setPendingReflection(true);
     },
-    [user]
+    [profileId, user]
+  );
+
+  useEffect(() => {
+    if (phase !== 'win') return;
+    if (!pendingReflection) return;
+
+    const t = window.setTimeout(() => {
+      setPhase('reflection');
+      setPendingReflection(false);
+    }, 800);
+
+    return () => window.clearTimeout(t);
+  }, [pendingReflection, phase]);
+
+  const handleReflectionContinue = useCallback(
+    (resp: ReflectionResponse) => {
+      AnalyticsService.trackEvent('HANOI_REFLECTION_COMPLETED', {
+        userId: user?.id,
+        details: {
+          profileId,
+          disks: result?.disks,
+          moves: result?.moves,
+          optimal: result?.optimal,
+          reflection: resp,
+        },
+      });
+
+      // Return to start screen (next challenge) after reflection
+      setPhase('start');
+    },
+    [profileId, result, user?.id]
   );
 
   if (phase === 'start') {
@@ -53,6 +113,30 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
 
   if (phase === 'playing' && options) {
     return <HanoiGame options={options} onBack={() => setPhase('start')} onWin={handleWin} />;
+  }
+
+  if (phase === 'reflection' && result) {
+    return (
+      <>
+        <HanoiWinScreen
+          result={result}
+          onReplay={() => setPhase('playing')}
+          onNext={() => setPhase('start')}
+          onBackToGames={onBackToModes}
+        />
+
+        <ReflectionGate
+          recentChoices={[]}
+          onContinue={handleReflectionContinue}
+          playerName={user?.displayName || 'Friend'}
+          currentPillar={'LOGIC'}
+          currentSubSkillId={'LOGIC_STRATEGIC'}
+          subscriptionTier={'free'}
+          profileId={profileId}
+          playerAge={8}
+        />
+      </>
+    );
   }
 
   if (phase === 'win' && options && result) {

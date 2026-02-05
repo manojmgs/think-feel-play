@@ -58,6 +58,7 @@ const getDifficultyDetails = (mode: GameModeId, level: DifficultyLevel) => {
 const gameTitles: Record<GameModeId, { emoji: string; title: string }> = {
   'think-feel': { emoji: '🧠❤️', title: 'Think & Feel' },
   'spanish-sudoku': { emoji: '🧩', title: 'Word Sudoku' },
+  'language-games': { emoji: '🎤📚', title: 'LanguageBee' },
   'lego': { emoji: '🧱', title: 'LEGO Builder' },
   'logic-detectives': { emoji: '🕵️‍♂️🔍', title: 'Logic Detectives' },
   'yoga-kids': { emoji: '🧘‍♂️✨', title: 'Yoga Champs' },

@@ -20,6 +20,7 @@ export type UserRole = 'kid' | 'parent' | 'teacher';
 
 interface RoleSelectionProps {
   onRoleSelect: (role: UserRole) => void;
+  onTryDemo?: () => void; // Optional demo button callback
 }
 
 const roles: {
@@ -67,6 +68,8 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageChildAccount: "Manage my child's account",
     imATeacher: "I'm a Teacher",
     manageMyClass: "Manage my class",
+    tryDemo: "🎮 Try Demo - No account needed",
+    orTryDemo: "or try our demo first",
   },
   es: {
     welcome: 'Bienvenido a pequeMente',
@@ -77,6 +80,8 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageChildAccount: 'Gestionar la cuenta de mi hijo',
     imATeacher: 'Soy un Maestro',
     manageMyClass: 'Gestionar mi clase',
+    tryDemo: "🎮 Probar Demo - Sin cuenta necesaria",
+    orTryDemo: "o prueba nuestra demo primero",
   },
   hi: {
     welcome: 'pequeMente में आपका स्वागत है',
@@ -87,10 +92,12 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageChildAccount: 'मेरे बच्चे का खाता प्रबंधित करें',
     imATeacher: 'मैं एक शिक्षक हूं',
     manageMyClass: 'मेरी कक्षा प्रबंधित करें',
+    tryDemo: "🎮 डेमो आज़माएं - कोई खाता नहीं चाहिए",
+    orTryDemo: "या पहले हमारा डेमो आज़माएं",
   },
 };
 
-export function RoleSelection({ onRoleSelect }: RoleSelectionProps) {
+export function RoleSelection({ onRoleSelect, onTryDemo }: RoleSelectionProps) {
   const { feedbackClick } = useDeviceFeedback();
   const { language } = useLanguage();
 
@@ -169,6 +176,33 @@ export function RoleSelection({ onRoleSelect }: RoleSelectionProps) {
           </motion.button>
         ))}
       </div>
+
+      {/* Try Demo Button */}
+      {onTryDemo && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="w-full max-w-md mt-6"
+        >
+          <div className="text-center mb-3">
+            <span className="text-sm text-muted-foreground">{getText('orTryDemo')}</span>
+          </div>
+          <motion.button
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              feedbackClick();
+              onTryDemo();
+            }}
+            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500
+                       text-white font-bold text-lg shadow-lg hover:shadow-xl
+                       transition-all duration-200 flex items-center justify-center gap-2"
+          >
+            {getText('tryDemo')}
+          </motion.button>
+        </motion.div>
+      )}
 
       {/* Footer decoration */}
       <motion.div

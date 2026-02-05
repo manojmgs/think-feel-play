@@ -14,3 +14,15 @@ export const isSystemQuestion = (id: string): boolean => {
   return GAME_CONFIG.SYSTEM_ID_PREFIXES.some(prefix => id.startsWith(prefix));
 };
 
+// ---------------------------------------------------------------------------
+// Game helpers (canonical IDs are in skillsConfig.GAME_DEFINITIONS)
+// ---------------------------------------------------------------------------
+
+export type GameCategory = 'eq' | 'logic' | 'language' | 'strategy' | 'coming-soon';
+
+export const DIFFICULTY_MAP: Record<string, number> = {
+  easy: 2,
+  medium: 3,
+  hard: 4,
+  expert: 5,
+};

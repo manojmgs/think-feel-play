@@ -17,9 +17,13 @@ vi.mock('react-router-dom', async () => {
 
 // Mock auth context
 let authState: { user: any; isLoading: boolean };
-vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => authState,
-}));
+vi.mock('@/contexts/AuthContext', async () => {
+  const actual = await vi.importActual<typeof import('@/contexts/AuthContext')>('@/contexts/AuthContext');
+  return {
+    ...actual,
+    useAuth: () => authState,
+  };
+});
 
 import TeacherEntryGuard from './TeacherEntryGuard';
 

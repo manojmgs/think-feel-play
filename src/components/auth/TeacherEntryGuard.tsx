@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { AuthContext } from '@/contexts/AuthContext';
+import { useContext, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/useAuth';
 
 /**
  * TeacherEntryGuard
@@ -12,7 +12,11 @@ import { useAuth } from '@/contexts/useAuth';
  * - `user.userType`: 'teacher-admin' | 'parent-admin' | 'college-admin' | ...
  */
 export default function TeacherEntryGuard() {
-  const { user, isLoading } = useAuth();
+  // Some unit tests render this guard without an AuthProvider. Treat that as anonymous.
+  const authCtx = useContext(AuthContext);
+  const user = authCtx?.user ?? { role: 'anonymous', userType: 'player' };
+  const isLoading = authCtx?.isLoading ?? false;
+
   const navigate = useNavigate();
   const location = useLocation();
 

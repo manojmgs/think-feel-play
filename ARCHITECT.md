@@ -1,10 +1,10 @@
 # 🏗️ ARCHITECT: The Definitive Engineering & Design Bible
 ## Think-Feel-Play — "The Thinking Operating System"
 
-**Version:** 2.0  
-**Last Updated:** January 17, 2026  
+**Version:** 3.0  
+**Last Updated:** February 1, 2026  
 **Status:** Active — Binding for All Development  
-**Owner:** Co-Founder Team  
+**Owner:** Co-Founder Team + Child Psychologist + Education Specialist
 
 ---
 
@@ -48,10 +48,14 @@ The world's first **Thinking Operating System** — a platform that makes cognit
 | **Teachers** | Class-level cognitive insights; IEP evidence |
 | **Schools** | 21st-century skills measurement; curriculum alignment |
 
+## Global Product Positioning
+> We are not building for one country. We are building for **every parent and every teacher on Earth** who wants their child to think better. Singapore's structured mastery. Finland's intrinsic motivation. India's scale. The Middle East's family-first values. Multilingual + TTS from day one — not an afterthought. Five languages. One platform.
+
 ## Success Looks Like
 - Child says: *"This game is fun!"*
 - Parent says: *"I can finally see how my child thinks!"*
 - Teacher says: *"This shows what tests cannot."*
+- The world says: *"This is how every child should learn to think."*
 
 ---
 
@@ -126,13 +130,22 @@ These are **absolute laws**. Any code violating these gets rejected in review.
 | **Animation** | Framer Motion | Smooth, age-appropriate animations |
 | **State** | React Context + TanStack Query | Local + server state management |
 | **Routing** | React Router v6 | Client-side navigation |
-| **Backend** | Firebase (Auth, Firestore) | Auth + real-time database |
-| **Serverless** | Netlify Functions | Payment processing, webhooks |
+| **Auth** | Firebase Auth | Google, Email, Phone OAuth |
+| **Primary DB** | MariaDB 10.11 (via Express backend) | Relational data: users, profiles, sessions, questions, suggestions |
+| **Real-time / Signals** | Firebase Firestore | Auth token refresh signals, push-notification triggers only |
+| **Backend API** | Express.js + TypeScript + Sequelize | All game logic, AI proxy, TTS proxy, suggestion engine |
+| **Hosting (frontend)** | Netlify | Static SPA + edge functions |
+| **Hosting (backend)** | Hostinger VPS (Docker) | Express API server |
+| **Serverless** | Netlify Functions | Payment webhooks |
 | **Payments** | Stripe + Manual flows | Regional pricing support |
-| **Hosting** | Netlify | Static site + edge functions |
-| **Audio** | Howler.js | Cross-browser sound effects |
+| **Sound FX** | Howler.js | Cross-browser in-game sound effects (NOT TTS) |
+| **TTS — Primary** | Web Speech API | Browser-native, zero-cost, all 5 languages. Free for all tiers. |
+| **TTS — Premium** | ElevenLabs (server proxy) | High-quality child voices. Premium tier only. Key never reaches browser. |
+| **AI Layer** | Anthropic Claude (server proxy) | Rule Engine first; AI is optional narration / summary on top. Key never reaches browser. |
 | **Forms** | React Hook Form + Zod | Typed forms with validation |
 | **Testing** | Vitest + Playwright | Unit + E2E testing |
+
+> **⚠️ DB Resolution:** Firebase Firestore is **NOT** the primary database. MariaDB 10.11 is. Firestore handles Auth token signals and push-notification triggers only. All game progress, questions, suggestions, and AI logs live in MariaDB via the Express API. localStorage caches locally; syncs to MariaDB on reconnect.
 
 ## Approved Package Categories
 Only install packages for:
@@ -147,6 +160,8 @@ Only install packages for:
 - State libraries (Redux, Zustand) — React Context is sufficient
 - CSS frameworks (Bootstrap, Material UI) — we use Tailwind + shadcn
 - Analytics that track children (no Google Analytics for child data)
+- Client-side AI SDKs that expose API keys — all AI calls route through Express backend only
+- TTS libraries that download large voice packs — Web Speech API is browser-native and sufficient for the free tier
 
 ---
 
@@ -158,28 +173,35 @@ Only install packages for:
 ├─────────────────────────────────────────────────────────────────────┤
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐ │
 │  │    Pages    │  │  Components │  │   Contexts  │  │   Hooks     │ │
-│  │  (Routes)   │  │  (UI + Game)│  │  (State)    │  │  (Logic)    │ │
+│  │  (Routes)   │  │  (UI+Game+  │  │  (Auth,     │  │  (Logic,    │ │
+│  │             │  │   TTS UI)   │  │   TTS,Lang) │  │   TTS,Sug.) │ │
 │  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘ │
 │         └─────────────────┴─────────────────┴─────────────────┘     │
 │                                    │                                │
 │  ┌─────────────────────────────────▼────────────────────────────┐   │
 │  │                        Services Layer                         │   │
-│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐        │   │
-│  │  │ Analytics    │  │ CloudSync    │  │ Payment      │        │   │
-│  │  │ Service      │  │ Service      │  │ Service      │        │   │
-│  │  └──────────────┘  └──────────────┘  └──────────────┘        │   │
+│  │  ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌───────────┐    │   │
+│  │  │ Analytics │ │ CloudSync │ │  Payment  │ │    TTS    │    │   │
+│  │  │  Service  │ │  Service  │ │  Service  │ │  Service  │    │   │
+│  │  └───────────┘ └───────────┘ └───────────┘ └───────────┘    │   │
+│  │  ┌───────────┐ ┌───────────┐                                 │   │
+│  │  │Suggestion │ │    AI     │                                 │   │
+│  │  │  Engine   │ │  Service  │  (proxy to backend — key        │   │
+│  │  └───────────┘ └───────────┘   never in browser)            │   │
 │  └──────────────────────────────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────┘
                                     │
                                     ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│                         BACKEND (Firebase + Netlify)                │
+│                   BACKEND (Express + MariaDB + Firebase Auth)        │
 ├─────────────────────────────────────────────────────────────────────┤
 │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐     │
-│  │ Firebase Auth   │  │ Firestore DB    │  │ Netlify         │     │
-│  │ (Google, Email, │  │ (Users,         │  │ Functions       │     │
-│  │  Phone)         │  │  Progress,      │  │ (Payments,      │     │
-│  │                 │  │  Analytics)     │  │  Webhooks)      │     │
+│  │ Firebase Auth   │  │   MariaDB 10.11 │  │  Express API    │     │
+│  │ (Google, Email, │  │ (Users,         │  │ (Game logic,    │     │
+│  │  Phone)         │  │  Progress,      │  │  AI proxy,      │     │
+│  │                 │  │  Questions,     │  │  TTS proxy,     │     │
+│  │                 │  │  Suggestions,   │  │  Suggestion     │     │
+│  │                 │  │  AI logs)       │  │  Engine)        │     │
 │  └─────────────────┘  └─────────────────┘  └─────────────────┘     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -187,18 +209,26 @@ Only install packages for:
 ## Data Flow Principles
 
 1. **Rule Engine First, AI Second**
-   - Deterministic logic (win/lose, level unlock) → Rule Engine
-   - Natural language summaries, recommendations → AI (optional)
+    - All deterministic logic runs first: win/lose, level unlock, skill mastery detection, suggestion triggers. This is the Rule Engine. It always runs. It is always deterministic.
+    - AI (Anthropic) is an optional layer on top: natural-language narration, parent insight summaries, conversation starters. Premium only. Never touches the child directly without an explicit parent consent flag.
+    - If the AI call fails or returns confidence < 0.6 → fall back silently to Rule Engine output. The child never sees an error or a degraded experience.
+    - AI calls route through the Express backend only. The Anthropic key never reaches the browser.
 
-2. **Offline-First**
-   - localStorage as primary storage
-   - Cloud sync as backup/cross-device
-   - Queue operations when offline
+2. **TTS First, Text Second (Ages 3-7)**
+    - Ages 3-5: scenario text auto-plays on screen load. The child cannot proceed until audio completes. If TTS fails → block gameplay, alert parent.
+    - Ages 5-7: auto-plays after a 3-second pause (lets the child absorb visuals first). Same block-on-failure rule.
+    - Ages 8+: text is primary. TTS is on-demand via a tap icon. Failure is silent — no block needed.
 
-3. **Privacy by Design**
-   - Minimal data collection
-   - Age-appropriate consent
-   - No selling of child data (ever)
+3. **Offline-First**
+    - localStorage as primary local cache
+    - MariaDB (via Express API) as source of truth
+    - Queue write operations when offline; flush on reconnect
+
+4. **Privacy by Design**
+    - Minimal data collection
+    - Age-appropriate consent
+    - No selling of child data (ever)
+    - AI outputs logged (`AIOutputLog`) and filtered before display; logs auto-purge after 30 days (COPPA)
 
 ---
 
@@ -206,63 +236,84 @@ Only install packages for:
 
 ```
 src/
-├── components/           # Reusable UI components
-│   ├── ui/              # shadcn/ui base components
-│   ├── game/            # Game-specific components
-│   │   ├── tower-hanoi/ # Tower of Hanoi game
-│   │   ├── clock-quest/ # Clock Quest game
-│   │   ├── lego/        # LEGO Builder game
-│   │   └── [game-name]/ # Each game gets its own folder
-│   ├── admin/           # Admin panel components
-│   ├── auth/            # Authentication components
-│   ├── dashboard/       # Child/Parent/Teacher dashboards
-│   └── feedback/        # Feedback & reflection components
+├── components/                # Reusable UI components
+│   ├── ui/                   # shadcn/ui base components
+│   ├── game/                 # Game-specific components
+│   │   ├── tower-hanoi/      # Tower of Hanoi (EQ + Logic)
+│   │   ├── clock-quest/      # Clock Quest (Logic)
+│   │   ├── lego/             # LEGO Builder (Logic)
+│   │   ├── money-matters/    # 💰 Financial Literacy pillar (FIN)
+│   │   ├── real-world/       # 🏠 Life Mastery pillar (LIFE)
+│   │   ├── tech-detectives/  # 💻 Digital & Tech Thinking pillar (TECH)
+│   │   ├── community-builder/# 🤝 Social & Civic Responsibility pillar (CIVIC)
+│   │   └── [game-name]/      # Each new game gets its own folder
+│   ├── admin/                # Admin panel components
+│   ├── auth/                 # Authentication components
+│   ├── dashboard/            # Child / Parent / Teacher dashboards
+│   ├── feedback/             # Feedback & reflection components
+│   └── tts/                  # TTS player controls, fallback UI, parent-alert overlay
 │
-├── config/              # App configuration
-│   ├── firebase.ts      # Firebase config
-│   ├── featureFlags.ts  # Feature toggles
-│   ├── pricing.ts       # Regional pricing
-│   └── gameConfig.ts    # Game-wide settings
+├── config/                   # App configuration
+│   ├── firebase.ts           # Firebase config (Auth only)
+│   ├── featureFlags.ts       # Feature toggles
+│   ├── pricing.ts            # Regional pricing
+│   ├── gameConfig.ts         # Game-wide settings
+│   ├── questionConfig.ts     # ⭐ SINGLE SOURCE OF TRUTH — all skill IDs, sub-skill IDs, age eligibility, difficulty caps
+│   └── ttsConfig.ts          # TTS engine selection, voice map per language, speed-by-age
 │
-├── contexts/            # React Context providers
-│   ├── AuthContext.tsx  # Authentication state
-│   ├── LanguageContext.tsx
-│   └── CloudSyncContext.tsx
+├── contexts/                 # React Context providers
+│   ├── AuthContext.tsx        # Authentication state
+│   ├── LanguageContext.tsx    # Active language + locale data
+│   ├── CloudSyncContext.tsx   # Sync state
+│   └── TTSContext.tsx         # Global TTS playback state (only one utterance at a time)
 │
-├── data/                # Static data & content
-│   ├── games/           # Game-specific questions/content
+├── data/                     # Static data & content
+│   ├── games/                # Game-specific questions/content
+│   ├── realLifeSkills/       # Scenario content for FIN, LIFE, TECH, CIVIC pillars
+│   ├── suggestionTemplates.ts# Conversation-starter & real-world activity templates
 │   └── contentTemplates.ts
 │
-├── hooks/               # Custom React hooks
+├── hooks/                    # Custom React hooks
 │   ├── useSoundEffects.ts
 │   ├── usePlayerProfile.ts
-│   └── useReflectionGate.ts  # (To implement)
+│   ├── useReflectionGate.ts
+│   ├── useTTS.ts             # speak(text, options) — age-aware, language-aware, fallback-aware
+│   └── useSuggestions.ts     # Fetch + display parent/teacher suggestions
 │
-├── lib/                 # Utility functions
-│   ├── utils.ts         # General utilities
-│   ├── hanoiEngine.ts   # Tower of Hanoi game logic
-│   └── accessControl.ts # Permission checks
+├── lib/                      # Utility functions & core engines
+│   ├── utils.ts              # General utilities
+│   ├── hanoiEngine.ts        # Tower of Hanoi game logic
+│   ├── accessControl.ts      # Permission checks
+│   └── suggestionEngine.ts   # Rule Engine: deterministically generates suggestions from session data
 │
-├── locales/             # i18n translations
-│   ├── en.json
-│   ├── es.json
-│   └── hi.json
+├── locales/                  # i18n — ALL 5 languages
+│   ├── en.json               # English
+│   ├── es.json               # Spanish
+│   ├── hi.json               # Hindi
+│   ├── ar.json               # Arabic (RTL)
+│   └── de.json               # German
 │
-├── pages/               # Route pages
+├── pages/                    # Route pages
 │   └── Index.tsx
 │
-├── services/            # External service integrations
+├── services/                 # External service integrations
 │   ├── AnalyticsService.ts
 │   ├── PaymentService.ts
-│   ├── storage/         # Storage services
+│   ├── TTSService.ts         # Orchestrates: Web Speech API → ElevenLabs proxy → fallback
+│   ├── SuggestionService.ts  # Fetches / caches suggestions from backend
+│   ├── AIService.ts          # Proxies AI requests through Express backend (key never here)
+│   ├── storage/              # Storage services
 │   │   ├── cloudSyncService.ts
 │   │   ├── storageService.ts
 │   │   └── progressAggregator.ts
-│   └── game/            # Game-specific services
+│   └── game/                 # Game-specific services
 │       └── QuestionSelector.ts
 │
-└── types/               # TypeScript type definitions
+└── types/                    # TypeScript type definitions
     ├── hanoi.ts
+    ├── skills.ts             # SkillPillar, SkillProgress, SuggestionRecord — all 6 pillars
+    ├── tts.ts                # TTSConfig, TTSUtterance, TTSCacheRecord
+    ├── ai.ts                 # AIRequest, AIResponse, AIOutputLog
     └── index.ts
 ```
 
@@ -424,6 +475,10 @@ const PLANNING_TIME_MIN_MS = 5000;
 - [ ] Bright colors, large touch targets (min 48x48px)
 - [ ] No text-heavy UI
 - [ ] Immediate visual consequences
+- [ ] 🔊 **TTS MANDATORY** — scenario text auto-plays on screen load. Child cannot proceed until audio finishes.
+- [ ] 🔊 If TTS fails → block gameplay. Show parent alert: *"Audio is required. Please check your device volume."*
+- [ ] 🔊 Choice labels are spoken when the child taps them (before selection confirms)
+- [ ] Reflection responses: emotion-face taps only. No typing required.
 
 ### Ages 5-7 (Causal Thinkers)
 - [ ] "Arrange-before-go" UI pattern
@@ -431,6 +486,10 @@ const PLANNING_TIME_MIN_MS = 5000;
 - [ ] Visual fuel/resource gauges
 - [ ] Supportive narration
 - [ ] Unlimited retries with quick reset
+- [ ] 🔊 **TTS MANDATORY** — auto-plays after a 3-second pause (lets child absorb visuals first)
+- [ ] 🔊 If TTS fails → block gameplay. Same parent alert as ages 3-5.
+- [ ] 🔊 Reflection prompt spoken by character voice. Child can tap-to-record voice OR tap emotion faces.
+- [ ] Skill pillars FIN, LIFE, CIVIC available at this age — all scenarios must be concrete and visual
 
 ### Ages 8-10 (Strategic Planners)
 - [ ] Reflection gate after 3 failed attempts
@@ -438,6 +497,9 @@ const PLANNING_TIME_MIN_MS = 5000;
 - [ ] Planning time tracking
 - [ ] Multiple strategy options visible
 - [ ] Trade-offs made explicit
+- [ ] 🔊 TTS optional — tap the 💬 icon to hear any on-screen text. Text always visible.
+- [ ] All 6 skill pillars available. TECH and CIVIC scenarios unlock at this age.
+- [ ] Suggestion engine may recommend next challenge or remediation for this child
 
 ### Ages 11-13 (Systems Thinkers)
 - [ ] Resource-based retry system ("Thinking Tokens")
@@ -445,6 +507,9 @@ const PLANNING_TIME_MIN_MS = 5000;
 - [ ] Hidden variables allowed
 - [ ] Self-analysis dashboards
 - [ ] ⚠️ No public leaderboards
+- [ ] 🔊 TTS optional — text-first design. Tap 💬 to hear on demand.
+- [ ] Advanced sub-skills unlock: FIN_BASIC_INVESTMENT, TECH_AI_LITERACY, CIVIC_VOTING_DECISIONS
+- [ ] AI-generated conversation starters visible to parent on dashboard (Premium only)
 
 ### Ages 14-17 (Mastery & Meta-Cognition)
 - [ ] Self-managed challenge settings
@@ -452,6 +517,9 @@ const PLANNING_TIME_MIN_MS = 5000;
 - [ ] Meta-statistics ("Your planning improved 40%")
 - [ ] Portfolio building explicit
 - [ ] Root-cause analysis after failures
+- [ ] 🔊 TTS optional — text-first. Child controls audio entirely.
+- [ ] Expert sub-skills: LOGIC_METACOGNITION, LOGIC_FORMAL, FIN_TRADE_OFFS at highest difficulty
+- [ ] AI insights available in parent dashboard; child's portfolio may include AI-summarised growth (Premium)
 
 ---
 
@@ -473,7 +541,7 @@ const PLANNING_TIME_MIN_MS = 5000;
 
 ### Touch Targets
 - **Ages 3-7:** Minimum 56x56px
-- **Ages 8-10:** Minimum 48x48px  
+- **Ages 8-10:** Minimum 48x48px
 - **Ages 11+:** Minimum 44x44px (standard)
 
 ### Animation Guidelines
@@ -491,11 +559,13 @@ const PLANNING_TIME_MIN_MS = 5000;
 - "You failed"
 
 ### ✅ DO SAY (Informative)
-- "The penguin reached the ice shelf!"
-- "That path used 30% less fuel"
-- "Let's see what happens..."
-- "The bridge wasn't strong enough this time"
-- "You planned for 23 seconds before starting"
+- "The penguin reached the ice shelf!" — 🔊 auto-plays ages 3-7
+- "That path used 30% less fuel" — 🔊 auto-plays ages 3-7
+- "Let's see what happens..." — 🔊 auto-plays ages 3-7
+- "The bridge wasn't strong enough this time" — 🔊 auto-plays ages 3-7
+- "You planned for 23 seconds before starting" — 🔊 tap-to-hear ages 8+
+
+> **Locale Rule:** Every string that appears on a game screen MUST exist in all 5 locale files (en, es, hi, ar, de). Every string shown to ages ≤ 7 MUST trigger TTS. No exceptions.
 
 ## Required UI States
 
@@ -560,6 +630,72 @@ interface ThinkingProfile {
 }
 ```
 
+### Skill Progress
+```typescript
+type SkillPillar = 'EQ' | 'LOGIC' | 'FIN' | 'LIFE' | 'TECH' | 'CIVIC';
+
+interface SkillProgress {
+  pillar: SkillPillar;
+  subSkillId: string;                       // e.g. 'FIN_SAVING_VS_SPENDING'
+  masteryLevel: 'struggling' | 'learning' | 'proficient' | 'mastered';
+  lastSessionScore: number;                 // 0-1
+  sessionCount: number;
+  firstSeenAt: string;
+  lastUpdatedAt: string;
+}
+```
+
+### Suggestion Record
+```typescript
+type SuggestionType =
+  | 'next-challenge'
+  | 'remedial-focus'
+  | 'real-world-activity'
+  | 'conversation-starter';
+
+interface SuggestionRecord {
+  id: string;
+  childProfileId: string;
+  type: SuggestionType;
+  confidence: number;                       // 0-1, from Rule Engine
+  message: string;                          // Localised display text
+  action?: { gameId: string; level: number };
+  dismissed: boolean;
+  actedOn: boolean;
+  createdAt: string;
+  expiresAt: string;                        // Suggestions expire after 48 h
+  generatedBy: 'rule-engine' | 'ai';        // AI path is Premium only
+}
+```
+
+### TTS Cache Record
+```typescript
+interface TTSCacheRecord {
+  key: string;                              // hash(text + language + voiceId)
+  audioBlob: Blob;                          // Cached audio for offline play
+  language: string;
+  durationMs: number;
+  createdAt: string;
+  // Eviction: LRU, max 50 entries per child profile
+}
+```
+
+### AI Output Log
+```typescript
+interface AIOutputLog {
+  id: string;
+  childProfileId: string;
+  promptType: 'suggestion' | 'narration' | 'insight';
+  inputSummary: string;                     // NOT the full prompt (privacy)
+  rawOutput: string;                        // What the AI returned
+  filteredOutput: string;                   // After childSafetyFilter()
+  confidenceScore: number;
+  usedInProduct: boolean;                   // Did it pass the filter and get displayed?
+  createdAt: string;
+  // Auto-purge after 30 days — COPPA compliance
+}
+```
+
 ### Analytics Event
 ```typescript
 interface AnalyticsEvent {
@@ -578,12 +714,15 @@ interface AnalyticsEvent {
 
 ## Storage Strategy
 
-| Data Type | Primary Storage | Backup | Sync Frequency |
-|-----------|-----------------|--------|----------------|
-| User Profile | Firestore | — | On change |
-| Game Progress | localStorage | Firestore | On game complete |
-| Session Analytics | Firestore | — | Real-time |
-| Preferences | localStorage | Firestore | On change |
+| Data Type | Primary Storage | Cache | Sync Frequency |
+|-----------|-----------------|-------|----------------|
+| User Profile | MariaDB | localStorage | On change |
+| Game Progress | MariaDB | localStorage | On game complete |
+| Session Analytics | MariaDB | — | On session end |
+| Suggestions | MariaDB | localStorage | On dashboard open |
+| AI Output Logs | MariaDB | — | Real-time (write-through) |
+| TTS Audio Cache | localStorage | — | No sync (regenerate on demand) |
+| Preferences | MariaDB | localStorage | On change |
 
 ---
 
@@ -613,13 +752,29 @@ interface AuthRequirements {
 - Sanitize before Firestore writes
 - Rate limiting on all API endpoints
 
+## AI Security Rules
+- [ ] Anthropic API key stored ONLY in Express backend `.env` — never in any `VITE_*` variable
+- [ ] Every AI output passes through `childSafetyFilter()` before it is stored or displayed
+- [ ] AI output logs (`AIOutputLog`) auto-purge after 30 days — COPPA compliance
+- [ ] AI is never called for ages < 8 unless the parent has explicitly enabled AI insights in dashboard settings
+- [ ] Prompt injection defence: all child/user input is sanitised before being included in any AI prompt
+- [ ] Fallback rule: if the AI call fails or returns `confidenceScore < 0.6`, the Rule Engine output is used silently. The child never sees an error.
+
+## TTS Security Rules
+- [ ] TTS reads ONLY strings that exist in the locale JSON files — never raw user input, never unfiltered AI output
+- [ ] Premium TTS (ElevenLabs) key is stored server-side only; audio is fetched via a signed proxy endpoint
+- [ ] TTS audio cache is per child profile and is cleared on profile deletion
+
 ## Environment Variables
 ```bash
 # Never commit these
 VITE_FIREBASE_API_KEY=
 VITE_STRIPE_PUBLIC_KEY=
-STRIPE_SECRET_KEY=          # Server-side only
-FIREBASE_SERVICE_ACCOUNT=   # Server-side only
+STRIPE_SECRET_KEY=              # Server-side only
+FIREBASE_SERVICE_ACCOUNT=       # Server-side only
+ANTHROPIC_API_KEY=              # Server-side only — AI calls
+ELEVENLABS_API_KEY=             # Server-side only — Premium TTS
+ELEVENLABS_PROXY_SECRET=        # Signs TTS audio download URLs
 ```
 
 ---
@@ -663,6 +818,54 @@ describe('HanoiGame', () => {
 });
 ```
 
+### Real-Life Skill Scenario Tests (template for FIN / LIFE / TECH / CIVIC)
+```typescript
+describe('MoneyMattersScenario', () => {
+  // 1. TTS behaviour matches age
+  it('auto-plays scenario text for ages 3-7');
+  it('does NOT auto-play for ages 8+; requires tap');
+  it('blocks gameplay and alerts parent if TTS fails for ages 3-7');
+
+  // 2. Consequence chain — no "correct/wrong"
+  it('shows the correct consequence for each decision path');
+  it('never renders the words "correct" or "wrong"');
+
+  // 3. Skill tracking
+  it('records the correct sub-skill ID (e.g. FIN_SAVING_VS_SPENDING) on completion');
+  it('updates SkillProgress.masteryLevel after 3 sessions at proficient+');
+
+  // 4. Localisation completeness
+  it('renders without text overflow in all 5 languages');
+  it('selects the TTS voice that matches the active language');
+});
+```
+
+### TTS Service Tests
+```typescript
+describe('TTSService', () => {
+  it('uses Web Speech API by default');
+  it('falls back to ElevenLabs when Web Speech is unavailable');
+  it('enters visual-only mode when both engines fail (ages 8+)');
+  it('blocks gameplay and triggers parent alert when both engines fail (ages 3-7)');
+  it('applies the correct speed from TTS_SPEED_BY_AGE config');
+  it('never reads raw user input — only localised strings from locale files');
+  it('selects the child voice for ages ≤ 10 and the adult voice for ages 11+');
+});
+```
+
+### Suggestion Engine Tests
+```typescript
+describe('SuggestionEngine', () => {
+  it('triggers "next-challenge" when mastery ≥ 80% for 3 consecutive sessions');
+  it('triggers "remedial-focus" when attempt count rises AND planning time drops');
+  it('generates a "real-world-activity" from SKILL_TO_REALLIFE_MAP for the active sub-skill');
+  it('generates a "conversation-starter" after the child completes a new pillar scenario');
+  it('respects anti-spam cap: max 3 suggestions per day to parents');
+  it('expires suggestions after 48 hours');
+  it('never generates suggestions for sub-skills the child has not yet played');
+});
+```
+
 ---
 
 # 13. PERFORMANCE & ACCESSIBILITY
@@ -675,6 +878,9 @@ describe('HanoiGame', () => {
 | Time to Interactive | < 3s | Lighthouse |
 | Bundle Size (gzipped) | < 200KB initial | Build output |
 | Animation FPS | 60fps | DevTools |
+| TTS first-word latency | < 500ms (Web Speech API) / < 1.5s (ElevenLabs) | `performance.now()` |
+| AI suggestion generation | < 2s (Rule Engine) / < 4s (AI layer, Premium) | API response timer |
+| Suggestion card render | < 300ms after data arrives | React Profiler |
 
 ## Accessibility Requirements (WCAG 2.1 AA)
 
@@ -749,11 +955,19 @@ Before writing ANY code, answer these questions:
 - [ ] What "wow moment" does this create?
 - [ ] How does this make thinking visible?
 - [ ] What does the parent dashboard show?
+- [ ] Which of the 6 skill pillars does this feature serve? (EQ / LOGIC / FIN / LIFE / TECH / CIVIC)
+- [ ] Does the suggestion engine need to know about this feature? If so, is it registered in `SKILL_TO_REALLIFE_MAP`?
 
-## 4. Quality Checks
-- [ ] What tests are needed?
+## 4. TTS & Multilingual
+- [ ] Does this screen show text to ages 3-7? → TTS must fire automatically.
+- [ ] Does this screen show text to ages 8+? → Add a tap-to-hear 💬 button.
+- [ ] Are all new strings added to ALL 5 locale files (en, es, hi, ar, de)?
+- [ ] If the active language is Arabic → is the RTL layout correct?
+
+## 5. Quality Checks
+- [ ] What tests are needed? (Include a TTS-trigger test if the screen targets ages ≤ 7)
 - [ ] What accessibility requirements apply?
-- [ ] What are the performance implications?
+- [ ] What are the performance implications? (TTS latency? AI latency?)
 
 ---
 
@@ -775,6 +989,10 @@ Every PR must pass these checks:
 - [ ] No MCQ patterns
 - [ ] Age-appropriate for target audience
 - [ ] No public leaderboards for < 11
+- [ ] 🔊 TTS: mandatory auto-play verified for ages 3-7; tap-to-hear button present for ages 8+
+- [ ] 🌐 All new strings present in all 5 locale files (en, es, hi, ar, de)
+- [ ] 🤖 AI: every AI output is filtered through `childSafetyFilter()` before display
+- [ ] 💡 Suggestion Engine: any new skill or game is registered in `SKILL_TO_REALLIFE_MAP` if it maps to a real-world activity
 
 ## Quality
 - [ ] Has unit tests for new functions
@@ -791,27 +1009,80 @@ Every PR must pass these checks:
 
 # 17. FRAMEWORK FILES REFERENCE
 
-These files are the **Single Source of Truth**. Always check them before coding:
+These 18 files are the **Single Source of Truth**. Always check them before coding.
 
-| File | Contains | When to Reference |
-|------|----------|-------------------|
-| `MASTER_DESIGN_FRAMEWORK.md` | Complete design philosophy | Every feature decision |
-| `Complete Age-Specific Design Rules` | Cognitive rules per age | Any UI/UX work |
-| `FAQ for Your Team` | Quick answers + Ten Commandments | Daily reference |
-| `Rule Engine Algorithms` | Pattern detection pseudocode | Analytics features |
-| `Complete Technical Data Models` | All storage schemas | Any data work |
-| `Monetization Strategy` | Tier definitions, ethics | Payment features |
-| `Full Game Design Template` | Game design checklist | New game development |
-| `DEVELOPMENT_PLAN_PHASE1.md` | Current sprint tasks | Daily prioritization |
+### Layer 0 — Binding Law (read first, non-negotiable)
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 1 | `ARCHITECT.md` ← **this file** | Tech stack, coding standards, Ten Commandments, age rules, security, testing | Every PR |
+| 2 | `MASTER_DESIGN_FRAMEWORK.md` | Product philosophy, age design bible, monetisation, error states, FTUE | Every feature decision |
+
+### Layer 1 — Skill & Progress Engine
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 3 | `SKILL_BASED_QUESTION_SYSTEM.md` | 24 sub-skills taxonomy, question-set architecture, coverage tracking | Any question or skill work |
+| 4 | `SELF_COMPARISON_SYSTEM.md` | Week-over-week progress calc, growth charts, mastery timeline | Any progress or dashboard work |
+
+### Layer 2 — Real-Life Skills Expansion
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 5 | `REAL_LIFE_SKILLS_TAXONOMY.md` | 4 new pillars (FIN, LIFE, TECH, CIVIC), all sub-skill IDs, age bands | New game or new skill |
+| 6 | `REAL_LIFE_QUESTION_BANK_SPEC.md` | Scenario blueprints for every new sub-skill | Writing scenario content |
+| 7 | `SKILL_TAXONOMY_MASTER_CONFIG.ts` | Single config: all IDs, age eligibility, difficulty caps | Any code that imports skill data |
+
+### Layer 3 — AI Integration
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 8 | `AI_INTEGRATION_BLUEPRINT.md` | Where AI is allowed / banned, architecture, safety constraints | Any AI feature |
+| 9 | `AI_SAFETY_AND_GUARDRAILS.md` | Hard safety rules, prompt injection defence, child-safe filter spec | Before shipping any AI code |
+
+### Layer 4 — Pedagogy & Psychology
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 10 | `PEDAGOGY_REFERENCE.md` | Singapore + Finland principles mapped to product rules | Game design decisions |
+| 11 | `AGE_COGNITIVE_PROFILES.md` | Developmental psychology per age band | Feedback timing, UI complexity, retry behaviour |
+
+### Layer 5 — Dashboards
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 12 | `PARENT_DASHBOARD_SPEC.md` | Cards, suggestion widgets, wow-moment triggers | Any parent dashboard work |
+| 13 | `TEACHER_DASHBOARD_SPEC.md` | Heatmaps, teacher alerts, IEP exports | Any teacher dashboard work |
+
+### Layer 6 — Data & Backend
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 14 | `DATA_MODELS_V2.md` | Updated TypeScript interfaces + MariaDB schema | Any DB or type work |
+| 15 | `API_ENDPOINTS_V2.md` | All new / modified API routes | Any API work |
+
+### Layer 7 — Quality Gates
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 16 | `TEST_STRATEGY.md` | Required test cases per pillar per age band | Before writing tests |
+| 17 | `ACCESSIBILITY_AND_PERFORMANCE_CHECKLIST.md` | WCAG checks + perf budgets for new UIs | Before shipping |
+
+### Layer 8 — Deployment & Rollout
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 18 | `ROLLOUT_PLAN.md` | Feature-flag strategy, A/B testing, AI kill-switch | Before deploying new skills or AI |
+
+### Quick Decision Tree
+```
+NEW GAME or NEW SKILL?   → Read: 5, 6, 7, then 1, 2
+AI-related?              → Read: 8, 9, then 1
+DASHBOARD change?        → Read: 12 or 13, then 4, 14
+DATABASE or API change?  → Read: 14, 15, then 3
+TEST or DEPLOY task?     → Read: 16, 17, or 18
+Not sure?                → Start here (doc 1). It points you everywhere.
+```
 
 ---
 
 # TODO / Backlog (Architecture)
 
 - **Local-first persistence, modular adapters**
-  - [ ] Review/decide whether to keep or defer `BrowserLocalStorageAdapter` unit tests (currently low priority).
-  - [ ] Standardize a pattern for local caching to reduce Firebase reads/writes (TTL, idempotent writes, debounced flush).
-  - [ ] Extract other local-first repositories (e.g., insights cache, leaderboard cache) behind `domain/ports/*` + `infra/*` adapters.
+    - [ ] Review/decide whether to keep or defer `BrowserLocalStorageAdapter` unit tests (currently low priority).
+    - [ ] Standardize a pattern for local caching to reduce Firebase reads/writes (TTL, idempotent writes, debounced flush).
+    - [ ] Extract other local-first repositories (e.g., insights cache, leaderboard cache) behind `domain/ports/*` + `infra/*` adapters.
 
 
 ---
@@ -822,9 +1093,12 @@ When generating code, use this format:
 
 ```markdown
 === FRAMEWORK ALIGNMENT ===
-• Files referenced: [list relevant framework files]
+• Files referenced: [list relevant framework files by # from the 18-doc map]
 • Commandments verified: [which of the 10 apply]
 • Age group: [target age band]
+• Skill pillar(s): [EQ | LOGIC | FIN | LIFE | TECH | CIVIC]
+• TTS behaviour: [auto-play | tap-to-hear | not applicable] — mandatory check for ages ≤ 7
+• AI involved?: [yes — output filtered | no]
 
 === IMPLEMENTATION ===
 
@@ -846,12 +1120,107 @@ Used by: [consumers]
 
 ---
 
+---
+
+# 19. THE 6 SKILL PILLARS QUICK REFERENCE
+
+Every game, question, and suggestion maps to exactly one pillar. This table is the fast lookup the coding agent uses when it needs to know "what pillar am I in?" without hunting through other docs.
+
+| Pillar | Name | Game Mode | Sub-Skill IDs | Min Age | Tier |
+|--------|------|-----------|---------------|---------|------|
+| `EQ` | Emotional Intelligence | Think & Feel | EQ_EMOTION_AWARENESS, EQ_SELF_AWARENESS, EQ_EMOTION_UNDERSTANDING, EQ_SELF_REGULATION, EQ_EMPATHY, EQ_SOCIAL_SKILLS, EQ_CONFLICT_RESOLUTION, EQ_RELATIONSHIPS, EQ_ETHICS, EQ_RESILIENCE | 3 | Free |
+| `LOGIC` | Logical Reasoning | Logic Detectives | LOGIC_CLASSIFICATION, LOGIC_PATTERNS, LOGIC_COMPARING, LOGIC_CAUSE_EFFECT, LOGIC_CONDITIONAL, LOGIC_PROBLEM_SOLVING, LOGIC_DEDUCTIVE, LOGIC_INDUCTIVE, LOGIC_SYSTEMS, LOGIC_CRITICAL, LOGIC_HYPOTHESIS, LOGIC_STRATEGIC, LOGIC_METACOGNITION, LOGIC_FORMAL | 3 | Free |
+| `FIN` | Financial Literacy | Money Matters | FIN_COUNTING_MONEY, FIN_EARNING_CONCEPT, FIN_SAVING_VS_SPENDING, FIN_BUDGETING, FIN_TRADE_OFFS, FIN_NEEDS_VS_WANTS, FIN_GIVING_SHARING, FIN_BASIC_INVESTMENT | 3 | **Premium** |
+| `LIFE` | Life Mastery | Real World | LIFE_DAILY_PLANNING, LIFE_SIMPLE_COOKING, LIFE_TIME_MANAGEMENT, LIFE_SAFETY_AWARENESS, LIFE_HEALTH_DECISIONS, LIFE_HOUSEHOLD_TASKS, LIFE_GOAL_SETTING, LIFE_PROBLEM_SOLVING_REAL | 3 | **Premium** |
+| `TECH` | Digital & Tech Thinking | Tech Detectives | TECH_ONLINE_SAFETY, TECH_STRANGER_DANGER, TECH_SCREEN_TIME, TECH_HOW_APPS_WORK, TECH_DATA_PRIVACY, TECH_FAKE_NEWS, TECH_CODING_THINKING, TECH_AI_LITERACY | 5 | **Premium** |
+| `CIVIC` | Social & Civic Responsibility | Community Builder | CIVIC_FAIRNESS, CIVIC_TEAMWORK, CIVIC_HELPING_OTHERS, CIVIC_ENVIRONMENT, CIVIC_CULTURAL_RESPECT, CIVIC_LEADERSHIP, CIVIC_VOTING_DECISIONS, CIVIC_GLOBAL_AWARENESS | 3 | **Premium** |
+
+> **Import rule:** All pillar and sub-skill IDs live in `src/config/questionConfig.ts`. Never hard-code them anywhere else in the codebase.
+
+---
+
+# 20. TTS ENGINEERING RULES
+
+TTS is a first-class architectural system, not an add-on. These rules are binding.
+
+## Engine Fallback Chain
+```
+1. Web Speech API          → Free. Browser-native. All 5 languages. Primary for ALL tiers.
+2. ElevenLabs (proxy)      → Premium only. Better child voices. Audio fetched via signed backend proxy.
+3. Visual-only fallback    → Ages 8+: show enlarged text, disable audio silently.
+   Ages 3-7: BLOCKED — see Mandatory table below.
+```
+
+## Mandatory vs Optional by Age
+| Age Band | TTS Behaviour | If TTS Fails |
+|----------|---------------|--------------|
+| 3-5 | 🔊 **Auto-play on screen load.** Child cannot proceed until audio finishes. | Block gameplay. Show parent alert: *"Audio is required. Please check device volume."* |
+| 5-7 | 🔊 **Auto-play after 3 s pause.** Gives child time to absorb visuals first. | Block gameplay. Same parent alert as above. |
+| 8-10 | Tap 💬 icon to hear. Text always visible. | Continue silently. No alert. |
+| 11-13 | Tap 💬 icon. Text-first design. | Continue silently. |
+| 14-17 | Tap 💬 icon. Child controls audio entirely. | Continue silently. |
+
+## Speed Configuration
+```typescript
+// src/config/ttsConfig.ts
+const TTS_SPEED_BY_AGE: Record<string, number> = {
+  '3-5':  0.75,   // Slower — young children need processing time
+  '5-7':  0.85,
+  '8-10': 1.0,
+  '11-13':1.0,
+  '14-17':1.0,
+};
+```
+
+## What TTS Is Allowed to Read
+| ✅ Allowed | ❌ Forbidden |
+|------------|--------------|
+| Localised strings from locale JSON files | Raw user input (anything the child typed) |
+| Scenario setup text | Unfiltered AI output (must pass `childSafetyFilter` first) |
+| Choice-option labels | Any string not present in a locale file |
+| Consequence narration | Parent or teacher names |
+| Hint text | Debug or error messages |
+| Suggestion text on parent dashboard | |
+
+## Voice Map
+```typescript
+// src/config/ttsConfig.ts
+// Child voice for ages ≤ 10; adult voice for ages 11+ and all dashboard text
+const VOICE_MAP: Record<string, { child: string; adult: string }> = {
+  en: { child: 'en-GB-Female-Child', adult: 'en-GB-Female' },
+  es: { child: 'es-ES-Female-Child', adult: 'es-ES-Female' },
+  hi: { child: 'hi-IN-Female-Child', adult: 'hi-IN-Female' },
+  ar: { child: 'ar-SA-Female-Child', adult: 'ar-SA-Female' },
+  de: { child: 'de-DE-Female-Child', adult: 'de-DE-Female' },
+};
+```
+
+## Hook Usage Pattern
+```typescript
+// Every game screen that displays text to a child must use this hook:
+const { speak, isSpeaking, ttsAvailable } = useTTS();
+
+// On scenario load — ages 3-7 auto-trigger; ages 8+ wait for user tap
+useEffect(() => {
+  if (child.ageGroup === '3-5') {
+    speak(scenarioText, { lang: activeLanguage });
+  } else if (child.ageGroup === '5-7') {
+    const timer = setTimeout(() => speak(scenarioText, { lang: activeLanguage }), 3000);
+    return () => clearTimeout(timer);
+  }
+  // ages 8+: speak() is called from the 💬 button's onClick
+}, [scenarioText]);
+```
+
+---
+
 ## Document History
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | Jan 2026 | — | Initial template |
 | 2.0 | Jan 17, 2026 | Co-Founder Team | Complete redesign with concrete standards |
+| **3.0** | **Feb 1, 2026** | **Co-Founder + Child Psychologist + Education Specialist** | **Major update — 48 gaps closed. Resolved MariaDB vs Firestore conflict (MariaDB is primary DB; Firestore reduced to Auth signals only). Added TTS to tech stack (Web Speech API primary + ElevenLabs premium proxy). Added AI layer (Anthropic via Express proxy; key never in browser). Expanded architecture diagram with TTSService, SuggestionEngine, AIService. Full directory restructure: 4 new pillar game folders, TTS component folder, all configs (questionConfig, ttsConfig), TTSContext, all 5 locale files, useTTS + useSuggestions hooks, suggestionEngine in lib, 3 new services, 3 new type files, realLifeSkills data folder. Age checklists: TTS mandatory flags on 3-5 and 5-7 with block-on-failure rules; tap-to-hear noted for 8+; skill-pillar availability and suggestion-engine notes on every age band. UI/UX: DO SAY examples annotated with TTS age behaviour; locale completeness rule added. Data Models: defined SkillProgress (6 pillars), SuggestionRecord, TTSCacheRecord, AIOutputLog; Storage Strategy updated to MariaDB-primary. Security: AI guardrails (key isolation, childSafetyFilter, 30-day purge, consent gate); TTS content-filter rules; 3 new env vars. Testing: 3 new test templates (real-life scenario, TTSService, SuggestionEngine). Performance: TTS + AI latency targets added. Pre-Coding Checklist: skill-pillar question, full TTS & Multilingual section. Code Review: TTS, AI, locale, suggestion-engine checks. Framework Files Reference: replaced 8-file table with full 18-document layered architecture + decision tree. Output Format: added skill-pillar, TTS-behaviour, AI-involved fields. New sections: 19 (6 Skill Pillars Quick Reference) and 20 (TTS Engineering Rules).** |
 
 ---
 

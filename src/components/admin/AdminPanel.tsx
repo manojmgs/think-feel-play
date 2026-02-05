@@ -9,10 +9,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { runMigrations } from '@/services/storage/migrations';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
-import { featureFlags } from '@/config/featureFlags'; // Import flags
-import { BookOpen, Trophy, School, Loader2 } from 'lucide-react'; // Added Loader2
+import { Trophy, School } from 'lucide-react';
+import { runMigrationAndQueueTranslations } from '@/services/translation/migrationRunner';
+import { runAutoTranslateAll } from '@/services/translation/autoTranslateRunner';
 import { shouldShowUpsell } from '@/lib/accessControl';
 import { AdminUpgradeModal } from './AdminUpgradeModal';
+import { TranslationsAdmin } from './TranslationsAdmin';
 
 interface AdminPanelProps {
   onLogout: () => void;
@@ -107,6 +109,12 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
             >
               🛠️ {t('admin.settings')}
             </TabsTrigger>
+           <TabsTrigger
+              value="translations"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
+            >
+              🌐 Translations
+           </TabsTrigger>
           </TabsList>
 
           <TabsContent value="questions">
@@ -157,7 +165,23 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
                <Button variant="outline" size="sm" onClick={handleManualMigration}>
                  Run System Migration
                </Button>
+               <Button variant="outline" size="sm" onClick={() => { runMigrationAndQueueTranslations(['es','hi']); toast({ title: 'Queued translations', description: 'Translation requests queued for es & hi' }); }} className="ml-3">
+                Migrate Questions → Multi-lang
+               </Button>
+               <Button variant="outline" size="sm" onClick={async () => {
+                 const res = await runAutoTranslateAll(['es','hi']);
+                 const drafted = res.filter(r => r.status === 'drafted').length;
+                 const skipped = res.filter(r => r.status === 'skipped').length;
+                 const errored = res.filter(r => r.status === 'error').length;
+                 toast({ title: 'MT Run Complete', description: `Drafted: ${drafted}, Skipped: ${skipped}, Errors: ${errored}` });
+               }} className="ml-3">
+                Auto-Translate (AI Drafts)
+               </Button>
             </div>
+          </TabsContent>
+
+          <TabsContent value="translations">
+            <TranslationsAdmin />
           </TabsContent>
         </Tabs>
       </div>

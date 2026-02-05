@@ -6,10 +6,10 @@ type PlayerProfile = { id: string; synced?: boolean; [key: string]: unknown };
 
 type PendingSyncItem = {
   id: string;
-  type: 'create' | 'delete';
-  localId?: string; // for create
-  payload?: Record<string, unknown>; // for create: { name, avatar, age }
-  serverId?: string; // for delete
+  type: 'create' | 'delete' | 'update';
+  localId?: string; // for create/update
+  payload?: Record<string, unknown>; // for create/update: { name, avatar, age } or update fields
+  serverId?: string; // for delete/update (optional)
   createdAt: string;
 };
 

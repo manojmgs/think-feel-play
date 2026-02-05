@@ -17,6 +17,7 @@ import PrivacyDemo from "./pages/PrivacyDemo";
 import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
 import { ParentDashboard } from "./components/dashboard/ParentDashboard";
 import DemoVerification from "@/components/demo/DemoVerification";
+import AdminPanel from '@/components/admin/AdminPanel';
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,8 @@ const App = () => (
                     <Route path="/demo/verify" element={<DemoVerification />} />
                     <Route path="/teacher" element={<TeacherDashboard />} />
                     <Route path="/parent" element={<ParentDashboard />} />
+                    {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
+                    <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
                     {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>

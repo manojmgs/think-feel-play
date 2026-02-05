@@ -5,6 +5,10 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { toast } from '@/hooks/use-toast';
 import { AuthModal } from '@/components/auth';
 import { MetadataDebug } from '@/components/debug/MetadataDebug';
+import { APP_CONFIG, FEATURES } from '@/config/appConfig';
+
+// Minimal local ID generator for demo/local profiles
+const makeId = (prefix = 'local') => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 
 const ContactWall = () => {
   const { t } = useLanguage();
@@ -16,8 +20,42 @@ const ContactWall = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Strict mode: do not create a local-only user.
-    // We keep the fields for UX, but require real Firebase auth via modal/Google.
+    const trimmed = inputStr.trim();
+    const trimmedName = name.trim();
+
+    // Basic validation: require either an email-like string or a phone-like string
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    const isPhone = /^\+?[0-9\s-]{7,15}$/.test(trimmed);
+
+    if (!isEmail && !isPhone) {
+      toast({ title: 'Please enter a valid email or phone number', variant: 'destructive' });
+      return;
+    }
+
+    // If demo mode or feature enabled, allow local simulation (persist userProfile)
+    if (APP_CONFIG.DEMO_MODE || FEATURES.enableDemoMode) {
+      const userProfile = {
+        id: makeId('user'),
+        emailOrPhone: trimmed,
+        role: 'freePlayer',
+        userType: 'player',
+        displayName: trimmedName || 'Guest Parent'
+      } as const;
+
+      try {
+        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+        toast({ title: 'Welcome!', description: 'You can now continue to the game.' });
+        // Reload so AuthContext picks up the simulated profile
+        setTimeout(() => location.reload(), 300);
+        return;
+      } catch (e) {
+        console.error('Failed to save local user profile', e);
+        toast({ title: 'Error', description: 'Failed to save profile locally.', variant: 'destructive' });
+        return;
+      }
+    }
+
+    // Production/strict mode: require real Firebase auth via modal/Google.
     toast({
       title: 'Sign-in required',
       description: 'Please sign in (email/phone or Google) to continue.',

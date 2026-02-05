@@ -196,7 +196,8 @@ export const ApiClient = {
       }
       const query = '?' + new URLSearchParams(qp).toString();
       return apiRequest<{ questions: CustomQuestion[] }>(`/questions/for-profile${query}`);
-    }
+    },
+    importTranslations: (payload: { translations: unknown[] }) => apiRequest('/questions/custom/import-translations', { method: 'POST', body: payload }),
   },
 
   // --- Analytics ---
@@ -220,7 +221,54 @@ export const ApiClient = {
   },
 
   // --- Health Check ---
-  health: () => apiRequest<HealthStatus>('/health', { skipAuth: true })
+  health: () => apiRequest<HealthStatus>('/health', { skipAuth: true }),
+
+  // --- LanguageBee (Phase 2 / MariaDB-backed) ---
+  languagebee: {
+    ping: () => apiRequest<{ ok: true }>('/languagebee/ping'),
+
+    // Word schedules (SRS)
+    getSchedules: (profileId: number) => apiRequest<LanguageBeeScheduleDto[]>(`/languagebee/profiles/${profileId}/schedules`),
+    getWordsDue: (profileId: number) => apiRequest<string[]>(`/languagebee/profiles/${profileId}/words-due`),
+    upsertSchedule: (schedule: LanguageBeeScheduleDto) => apiRequest<{ ok: true }>('/languagebee/schedules', { method: 'POST', body: schedule }),
+    batchUpsertSchedules: (schedules: LanguageBeeScheduleDto[]) =>
+      apiRequest<{ ok: true }>('/languagebee/schedules/batch', { method: 'POST', body: { schedules } }),
+
+    // Sessions
+    saveSession: (results: unknown) => apiRequest<{ sessionDbId: number }>('/languagebee/sessions', { method: 'POST', body: results }),
+    getRecentSessions: (profileId: number, limit: number) =>
+      apiRequest<unknown[]>(`/languagebee/profiles/${profileId}/sessions?limit=${limit}`),
+    getSessionStats: (profileId: number, range: { start: string; end: string }) =>
+      apiRequest<unknown>(
+        `/languagebee/profiles/${profileId}/session-stats?start=${encodeURIComponent(range.start)}&end=${encodeURIComponent(range.end)}`
+      ),
+
+    // Mastery
+    getMastery: (profileId: number) => apiRequest<LanguageBeeWordMasteryDto[]>(`/languagebee/profiles/${profileId}/mastery`),
+    getProgress: (profileId: number) => apiRequest<LanguageBeeProgressDto>(`/languagebee/profiles/${profileId}/progress`),
+    getMasteredWords: (profileId: number) => apiRequest<string[]>(`/languagebee/profiles/${profileId}/mastered-words`),
+
+    // Parent custom words
+    getParentCustomWords: (parentUserId: number, profileId?: number) => {
+      const qp = new URLSearchParams();
+      qp.set('parentUserId', String(parentUserId));
+      if (profileId != null) qp.set('profileId', String(profileId));
+      return apiRequest<LanguageBeeParentCustomWordDto[]>(`/languagebee/parent/custom-words?${qp.toString()}`);
+    },
+    addParentCustomWord: (word: Omit<LanguageBeeParentCustomWordDto, 'id' | 'createdAt' | 'updatedAt'>) =>
+      apiRequest<{ id: number }>('/languagebee/parent/custom-words', { method: 'POST', body: word }),
+    updateParentCustomWord: (id: number, updates: Partial<LanguageBeeParentCustomWordDto>) =>
+      apiRequest<{ ok: true }>(`/languagebee/parent/custom-words/${id}`, { method: 'PUT', body: updates }),
+    deleteParentCustomWord: (id: number) => apiRequest<{ ok: true }>(`/languagebee/parent/custom-words/${id}`, { method: 'DELETE' }),
+
+    // Teacher assignments
+    getTeacherAssignments: (teacherUserId: number) =>
+      apiRequest<LanguageBeeTeacherAssignmentDto[]>(`/languagebee/teacher/assignments?teacherUserId=${teacherUserId}`),
+    createTeacherAssignment: (assignment: Omit<LanguageBeeTeacherAssignmentDto, 'id' | 'createdAt' | 'updatedAt'>) =>
+      apiRequest<{ id: number }>('/languagebee/teacher/assignments', { method: 'POST', body: assignment }),
+    updateTeacherAssignmentProgress: (assignmentId: number, updates: { completionPercent: number; isCompleted: boolean }) =>
+      apiRequest<{ ok: true }>(`/languagebee/teacher/assignments/${assignmentId}/progress`, { method: 'PATCH', body: updates }),
+  }
 };
 
 // ============================================
@@ -455,6 +503,83 @@ export interface ParentAnalytics {
     skills: Record<string, number>;
     recentSessions: GameSession[];
   }>;
+}
+
+export interface LanguageBeeScheduleDto {
+  wordId: string;
+  profileId: number;
+  stage: 'new' | 'learning' | 'review' | 'mastered';
+  interval: number;
+  easeFactor: number;
+  nextReviewDate: string; // ISO string
+  consecutiveCorrect: number;
+  totalAttempts: number;
+  lastAttemptDate: string; // ISO string
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LanguageBeeProgressDto {
+  totalWordsSeen: number;
+  wordsMastered: number;
+  masteryPercent: number;
+  totalSessions: number;
+  avgAccuracy: number;
+  totalTimeMinutes: number;
+  currentStreakDays: number;
+}
+
+export interface LanguageBeeWordMasteryDto {
+  id: number;
+  profileId: number;
+  wordId: string;
+  seenCount: number;
+  correctCount: number;
+  sentenceUsageCount: number;
+  pronunciationAttempts: number;
+  pronunciationAccuracyAvg: number | null;
+  isMastered: boolean;
+  masteryAchievedAt: string | null;
+  gameStats: Record<string, { seen: number; correct: number }>;
+  firstSeenAt: string;
+  lastPracticed: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LanguageBeeParentCustomWordDto {
+  id: number;
+  parentUserId: number;
+  profileId: number | null;
+  wordId: string;
+  term: string;
+  definition: string;
+  category: string;
+  exampleSentence?: string;
+  imageUrl?: string;
+  audioUrl?: string;
+  priority: number;
+  ageGroup: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LanguageBeeTeacherAssignmentDto {
+  id: number;
+  teacherUserId: number;
+  studentProfileId: number;
+  wordIds: string[];
+  assignmentName: string | null;
+  instructions: string | null;
+  assignedDate: string;
+  dueDate: string | null;
+  priority: 'low' | 'normal' | 'high' | 'urgent';
+  isCompleted: boolean;
+  completedAt: string | null;
+  completionPercent: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export default ApiClient;

@@ -138,6 +138,7 @@ export function ThinkFeelRoutes(props: ThinkFeelRoutesProps): {
               onContinue={onReflectionContinue}
               playerName={currentPlayer === 1 ? player1Name : player2Name}
               currentSkill={currentQuestion?.skill}
+              profileId={insightsUserId ? String(insightsUserId) : undefined}
             />
           )}
         </>

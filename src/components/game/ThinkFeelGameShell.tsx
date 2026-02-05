@@ -25,7 +25,8 @@ export type GamePhaseShell =
   | 'yoga-playing'
   | 'clock-playing'
   | 'hanoi'
-  | 'santa-delivery';
+  | 'santa-delivery'
+  | 'language-games'; // NEW: LanguageBee module
 
 export interface ThinkFeelGameShellProps {
   // Chrome
@@ -61,6 +62,7 @@ export interface ThinkFeelGameShellProps {
   hanoi?: ReactNode;
   santaDelivery?: ReactNode;
   scenarioPlaying?: ReactNode;
+  languageGames?: ReactNode; // NEW: LanguageBee
 }
 
 export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
@@ -87,6 +89,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
     hanoi,
     santaDelivery,
     scenarioPlaying,
+    languageGames, // NEW: LanguageBee
   } = props;
 
   return (
@@ -116,6 +119,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
         {gamePhase === 'hanoi' && hanoi}
         {gamePhase === 'santa-delivery' && santaDelivery}
         {gamePhase === 'scenario-playing' && scenarioPlaying}
+        {gamePhase === 'language-games' && languageGames}
       </div>
     </>
   );

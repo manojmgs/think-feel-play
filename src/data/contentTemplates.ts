@@ -1,6 +1,7 @@
 import { storageService } from '@/services/storage/storageService';
 import { UserRole } from '@/contexts/AuthContext';
 import { SupportedLanguage } from '@/contexts/i18n';
+import type { SkillLiteral } from '@/types/skillType';
 
 // ============================================
 // CONTENT TEMPLATE SYSTEM
@@ -20,7 +21,8 @@ export type GameModeId =
   | 'yoga-kids'
   | 'clock-quest'
   | 'lego'
-  | 'santa-delivery';
+  | 'santa-delivery'
+  | 'language-games'; // NEW: LanguageBee module
 
 export interface GameMode {
   id: GameModeId;
@@ -108,6 +110,15 @@ export const gameModes: GameMode[] = [
     color: 'bg-gradient-to-br from-red-500 to-red-700',
     available: true,
   },
+  {
+    id: 'language-games',
+    title: 'LanguageBee',
+    subtitle: 'Learn Words & Speak',
+    emoji: '🎤📚',
+    description: 'Practice pronunciation, match words, and build vocabulary!',
+    color: 'bg-gradient-to-br from-green-400 to-blue-500',
+    available: true,
+  },
 ];
 
 // ============================================
@@ -170,7 +181,7 @@ export interface ThinkFeelQuestion {
   story: string;
   question: string;
   options: ThinkFeelOption[];
-  skill: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
+  skill: SkillLiteral;
   difficulty: DifficultyLevel;
   theme?: string; // Optional theme grouping
 }

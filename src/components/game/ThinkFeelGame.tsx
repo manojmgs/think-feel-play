@@ -28,6 +28,7 @@ import { ProfileRoutes } from './routes/ProfileRoutes';
 import { ThinkFeelRoutes } from './routes/ThinkFeelRoutes';
 import { SudokuRoutes } from './routes/SudokuRoutes';
 import { MiniGameRoutes } from './routes/MiniGameRoutes';
+import { LanguageBeeRoute } from './routes/LanguageBeeRoute';
 import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 import ScoreBoard from './ScoreBoard';
@@ -45,9 +46,10 @@ import { defaultUnlockedLevels } from './domain/unlockedLevelsRepository';
 import type { ConsequenceQuestion } from '@/types/consequence';
 import type { ScenarioQuestion } from '@/types/scenarioQuestions';
 import type { ReflectionResponse } from './ReflectionGate';
+import { UnifiedSessionService, createThinkFeelSession, createSudokuSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 
 const ThinkFeelGame = () => {
-  const { language, isLanguageSelected } = useLanguage();
+  const { language } = useLanguage();
   const { user } = useAuth();
   const {
     profiles,
@@ -59,6 +61,7 @@ const ThinkFeelGame = () => {
     saveGameSession,
     getLeaderboard,
     getSkillAnalysis,
+    ensureDemoProfile,
   } = usePlayerProfile();
 
   const {
@@ -107,7 +110,7 @@ const ThinkFeelGame = () => {
 
   // UI state
   const [showLanguagePicker, setShowLanguagePicker] = useState(false);
-  const [showReflectionGate, setShowReflectionGate] = useState(false);
+  const [showReflectionGate, _setShowReflectionGate] = useState(false);
   const [feedback] = useState<unknown>(null);
 
   // Playtime tracking for demo/guest profiles: batch-record every 5s while playing
@@ -243,10 +246,15 @@ const ThinkFeelGame = () => {
   // Profile handlers
   // ---------------------------------------------------------------------------
   const handleCreateProfile = useCallback(
-    (name: string, avatar: string) => {
-      createProfile(name, avatar);
-      setPlayer1Name(name);
-      setGamePhase('mode-select');
+    async (name: string, avatar: string, age?: number) => {
+      try {
+        await createProfile(name, avatar, typeof age === 'number' ? age : undefined);
+        setPlayer1Name(name);
+        setGamePhase('mode-select');
+      } catch (err) {
+        // If createProfile throws (e.g., permission denied), show console and keep on profile screen
+        console.warn('[handleCreateProfile] failed to create profile', err);
+      }
     },
     [createProfile]
   );
@@ -261,9 +269,28 @@ const ThinkFeelGame = () => {
   );
 
   const handleContinueAsGuest = useCallback(() => {
+    // If we're in kid demo mode, ensure a demo profile exists so we don't hit parent-only createProfile.
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      const role = raw ? (JSON.parse(raw) as { role?: string }).role : null;
+      if (role === 'kid') {
+        void ensureDemoProfile('kid').then((p) => {
+          if (p) {
+            selectProfile(p);
+            setPlayer1Name(p.name);
+          } else {
+            setPlayer1Name('Guest');
+          }
+          setGamePhase('mode-select');
+        });
+        return;
+      }
+    } catch {
+      // ignore
+    }
     setPlayer1Name('Guest');
     setGamePhase('mode-select');
-  }, []);
+  }, [ensureDemoProfile, selectProfile]);
 
   const handleBackFromProfile = useCallback(() => {
     // No-op for now (profile is entry point)
@@ -281,6 +308,7 @@ const ThinkFeelGame = () => {
       'yoga-kids': 'yoga-playing',
       'clock-quest': 'clock-playing',
       'santa-delivery': 'santa-delivery',
+      'language-games': 'language-games', // NEW: LanguageBee
       lego: 'lego-coming-soon',
     };
 
@@ -406,7 +434,9 @@ const ThinkFeelGame = () => {
   }, []);
 
   const handleReflectionContinue = useCallback((_response: ReflectionResponse) => {
-    setShowReflectionGate(false);
+    // Keep legacy flow: close the gate and continue.
+    // Note: detailed reflection analytics is handled inside ReflectionGate/useAnswerHandler in other flows.
+    _setShowReflectionGate(false);
     setCurrentQuestionIndex((prev) => prev + 1);
   }, []);
 
@@ -418,6 +448,7 @@ const ThinkFeelGame = () => {
     setGamePhase('results');
 
     if (currentProfile) {
+      // Save to existing session storage
       saveGameSession({
         playerId: currentProfile.id,
         playerName: player1Name,
@@ -428,6 +459,24 @@ const ThinkFeelGame = () => {
         skills: player1Stats.skills,
         skillTotals,
       });
+
+      // Also save to unified session storage for parent dashboard
+      try {
+        const unifiedProfileId = getCurrentProfileId(String(currentProfile.id));
+        console.log('[ThinkFeelGame] Saving session with profileId:', unifiedProfileId);
+
+        const sessionInput = createThinkFeelSession(unifiedProfileId, {
+          score: player1Stats.score,
+          correctAnswers: player1Stats.correctAnswers,
+          totalQuestions: questions.length,
+          difficulty: difficulty as 'easy' | 'medium' | 'hard',
+          skills: player1Stats.skills,
+        });
+        UnifiedSessionService.saveSession(sessionInput);
+        console.log('[ThinkFeelGame] Session saved for parent dashboard');
+      } catch (err) {
+        console.warn('[ThinkFeelGame] Failed to save unified session:', err);
+      }
     }
   }, [currentProfile, player1Name, difficulty, player1Stats, questions.length, skillTotals, saveGameSession, playVictory]);
 
@@ -511,7 +560,7 @@ const ThinkFeelGame = () => {
         setCurrentConsequenceIndex((prev) => prev + 1);
       }
     },
-    [currentConsequenceIndex, consequenceQuestions.length, playCorrect, playVictory, currentProfile, player1Name, difficulty, player1Stats, skillTotals, saveGameSession]
+    [currentConsequenceIndex, consequenceQuestions.length, playCorrect, playVictory, currentProfile, player1Name, difficulty, player1Stats, saveGameSession]
   );
 
   // ---------------------------------------------------------------------------
@@ -551,7 +600,27 @@ const ThinkFeelGame = () => {
     setSudokuTotal(total);
     playVictory();
     setGamePhase('sudoku-results');
-  }, [playVictory]);
+
+    // Save to unified session storage for parent dashboard
+    if (currentProfile) {
+      try {
+        const unifiedProfileId = getCurrentProfileId(String(currentProfile.id));
+        console.log('[Sudoku] Saving session with profileId:', unifiedProfileId);
+
+        const sessionInput = createSudokuSession(unifiedProfileId, {
+          score,
+          correctCells: correct,
+          totalCells: total,
+          timeSeconds: 300, // Approximate
+          difficulty: difficulty as 'easy' | 'medium' | 'hard',
+        });
+        UnifiedSessionService.saveSession(sessionInput);
+        console.log('[Sudoku] Session saved for parent dashboard');
+      } catch (err) {
+        console.warn('[Sudoku] Failed to save session:', err);
+      }
+    }
+  }, [playVictory, currentProfile, difficulty]);
 
   // ---------------------------------------------------------------------------
   // Mini-game handlers
@@ -576,6 +645,7 @@ const ThinkFeelGame = () => {
   const handlePickLanguage = useCallback(() => {
     setShowLanguagePicker(true);
   }, []);
+  void handlePickLanguage;
 
   // ---------------------------------------------------------------------------
   // Build route nodes
@@ -656,6 +726,28 @@ const ThinkFeelGame = () => {
     onYogaComplete: handleYogaComplete,
     onClockComplete: handleClockComplete,
   });
+
+  // LanguageBee route
+  const languageBeeRoute = (
+    <LanguageBeeRoute
+      profileId={currentProfile?.id || user?.id || 'guest'}
+      childName={currentProfile?.name || player1Name}
+      ageBand={(() => {
+        // PlayerProfile is minimal (no ageBand). If server profile includes age in the future,
+        // map it here. For now, default to the target age band for LanguageBee.
+        const maybeAge = (currentProfile as unknown as { age?: number } | null | undefined)?.age;
+        if (typeof maybeAge === 'number') {
+          if (maybeAge <= 5) return '3-5';
+          if (maybeAge <= 7) return '5-7';
+          if (maybeAge <= 10) return '8-10';
+          if (maybeAge <= 13) return '11-13';
+          return '14-17';
+        }
+        return '8-10';
+      })()}
+      onExit={handleBackToModes}
+    />
+  );
 
   // ---------------------------------------------------------------------------
   // Chrome components
@@ -758,19 +850,20 @@ const ThinkFeelGame = () => {
         profile={profileRoutes.profile}
         modeSelect={profileRoutes.modeSelect}
         welcome={profileRoutes.welcome}
-      difficulty={profileRoutes.difficulty}
-      playing={thinkFeelRoutes.playing}
-      consequencePlaying={thinkFeelRoutes.consequencePlaying}
-      review={thinkFeelRoutes.review}
-      results={thinkFeelRoutes.results}
-      scenarioPlaying={thinkFeelRoutes.scenarioPlaying}
-      sudokuPlaying={sudokuRoutes.sudokuPlaying}
-      sudokuResults={sudokuRoutes.sudokuResults}
-      yogaPlaying={miniGameRoutes.yogaPlaying}
-      clockPlaying={miniGameRoutes.clockPlaying}
-      hanoi={miniGameRoutes.hanoi}
-      santaDelivery={miniGameRoutes.santaDelivery}
-    />
+        difficulty={profileRoutes.difficulty}
+        playing={thinkFeelRoutes.playing}
+        consequencePlaying={thinkFeelRoutes.consequencePlaying}
+        review={thinkFeelRoutes.review}
+        results={thinkFeelRoutes.results}
+        scenarioPlaying={thinkFeelRoutes.scenarioPlaying}
+        sudokuPlaying={sudokuRoutes.sudokuPlaying}
+        sudokuResults={sudokuRoutes.sudokuResults}
+        yogaPlaying={miniGameRoutes.yogaPlaying}
+        clockPlaying={miniGameRoutes.clockPlaying}
+        hanoi={miniGameRoutes.hanoi}
+        santaDelivery={miniGameRoutes.santaDelivery}
+        languageGames={languageBeeRoute}
+      />
     </>
   );
 };

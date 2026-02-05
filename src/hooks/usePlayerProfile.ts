@@ -4,6 +4,7 @@ import { ApiClient } from '@/services/api/ApiClient';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
 import { auth } from '@/config/firebase';
+import { isParentPinSet } from '@/services/parent/parentPinService';
 
 // Refine PlayerProfile interface to ensure alignment with backend data
 export interface PlayerProfile {
@@ -14,6 +15,7 @@ export interface PlayerProfile {
   deviceId: string; // Device ID associated with the profile
   serverId?: string; // Optional server-side ID
   synced?: boolean; // Whether the profile is synced to the server
+  age?: number; // Optional: child's age (3-17)
 }
 
 // Refine GameSession interface to ensure alignment with backend data
@@ -129,6 +131,7 @@ export function toPlayerProfile(obj: unknown): PlayerProfile {
     deviceId: typeof o.deviceId === 'string' ? o.deviceId : getDeviceId(),
     serverId: o.serverId ? String(o.serverId) : undefined,
     synced: typeof o.synced === 'boolean' ? o.synced : false,
+    age: typeof o.age === 'number' ? o.age : (typeof o.age === 'string' && !isNaN(Number(o.age)) ? Number(o.age) : undefined),
   };
 }
 
@@ -139,6 +142,65 @@ export const usePlayerProfile = () => {
   const [sessions, setSessions] = useState<GameSession[]>([]);
   const [deviceId, setDeviceId] = useState<string>('');
 
+  // Demo metadata helper (set by GuestDemoFlow)
+  const getActiveDemoRole = (): 'kid' | 'parent' | 'teacher' | null => {
+    // Demo is only "active" if:
+    // 1) demo metadata exists
+    // 2) the current Firebase user is the demo user (email matches demoEmail)
+    // This prevents demo metadata from leaking into normal logins.
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return null;
+      const meta = JSON.parse(raw) as { role?: string; demoEmail?: string; isDemo?: boolean };
+      const role = meta?.role;
+      if (!(role === 'kid' || role === 'parent' || role === 'teacher')) return null;
+
+      const currentEmail = auth.currentUser?.email || null;
+      if (!meta?.isDemo || !meta?.demoEmail || !currentEmail) return null;
+      if (currentEmail !== meta.demoEmail) return null;
+
+      return role;
+    } catch {
+      return null;
+    }
+  };
+
+  const ensureDemoProfile = useCallback(async (role: 'kid' | 'parent' | 'teacher') => {
+    // Kid/Teacher demo should always have a playable profile without requiring parent permissions.
+    // Parent demo can still use the parent-managed flow; we don't auto-create here.
+    if (role === 'parent') {
+      return null;
+    }
+
+    const id = getDeviceId();
+    const localProfiles = playerRepository.getProfiles().map(toPlayerProfile);
+
+    // Find an existing demo profile for this device
+    const existing = localProfiles.find(p => p.deviceId === id && p.id.startsWith('demo_'));
+    if (existing) {
+      setProfiles(localProfiles);
+      setCurrentProfile(existing);
+      return existing;
+    }
+
+    // Create a new local demo profile
+    const demoId = `demo_${role}_${Date.now()}`;
+    const newProfile: PlayerProfile = {
+      id: demoId,
+      name: role === 'teacher' ? 'Demo Teacher' : 'Demo Kid',
+      avatar: role === 'teacher' ? '👩‍🏫' : '🧒',
+      createdAt: new Date().toISOString(),
+      deviceId: id,
+      synced: false,
+    };
+
+    const merged = [...localProfiles, newProfile];
+    setProfiles(merged);
+    playerRepository.saveProfiles(merged.map(fromPlayerProfile));
+    setCurrentProfile(newProfile);
+    return newProfile;
+  }, []);
+
   // Load data on mount
   useEffect(() => {
     const id = getDeviceId();
@@ -146,16 +208,36 @@ export const usePlayerProfile = () => {
 
     // Load local profiles first (instant)
     const localProfiles = playerRepository.getProfiles().map(toPlayerProfile);
-    setProfiles(localProfiles);
 
-    // Auto-select profile for this device
-    const deviceProfile = localProfiles.find(p => p.deviceId === id);
+    // Filter out orphaned demo profiles (demo profiles that don't belong to the current demo session)
+    const demoRole = getActiveDemoRole();
+    const filteredProfiles = localProfiles.filter(p => {
+      // Keep non-demo profiles
+      if (!p.id.startsWith('demo_')) return true;
+      // Keep demo profiles ONLY if we're in an active demo session
+      return !!demoRole;
+    });
+
+    setProfiles(filteredProfiles);
+
+    // Auto-select profile for this device (from filtered list)
+    const deviceProfile = filteredProfiles.find(p => p.deviceId === id);
     if (deviceProfile) {
       setCurrentProfile(deviceProfile);
     }
 
     const savedSessions = playerRepository.getSessions();
     setSessions(savedSessions.map(toGameSession));
+
+    // If user is in demo mode for kid/teacher, ensure a demo profile exists.
+    if (demoRole === 'kid' || demoRole === 'teacher') {
+      void ensureDemoProfile(demoRole);
+    }
+
+    // Clean up orphaned demo profiles from localStorage if not in demo mode
+    if (!demoRole && filteredProfiles.length !== localProfiles.length) {
+      playerRepository.saveProfiles(filteredProfiles.map(fromPlayerProfile));
+    }
 
     // Also fetch profiles from backend and merge (async)
     const fetchBackendProfiles = async () => {
@@ -168,6 +250,11 @@ export const usePlayerProfile = () => {
         // Strict mode: if not authenticated, backend will 401/403. Don't keep trying.
         if (response.status === 401 || response.status === 403) {
           console.info('[usePlayerProfile] Skipping backend profile fetch (auth required).');
+          return;
+        }
+        // If rate limited, stop trying and use local profiles only
+        if (response.status === 429) {
+          console.warn('[usePlayerProfile] Backend rate limited (429). Using local profiles only.');
           return;
         }
         if (response.data && Array.isArray(response.data)) {
@@ -242,6 +329,7 @@ export const usePlayerProfile = () => {
           deviceId: getDeviceId(),
           serverId: String(sp.id),
           synced: true,
+          age: typeof sp.age === 'number' ? (sp.age as number) : (typeof sp.age === 'string' && !isNaN(Number(sp.age)) ? Number(sp.age) : undefined),
         } as PlayerProfile;
       });
 
@@ -288,15 +376,86 @@ export const usePlayerProfile = () => {
   }, [syncProfilesWithServer]);
 
   const createProfile = useCallback(async (name: string, avatar: string, age = 6) => {
-    // Require parent role to create profiles
-    const isParent = !!user && (user.role === 'parentAdmin' || (user as { userType?: string }).userType === 'parent-admin');
-    if (!isParent) {
-      toast({ title: 'Permission denied', description: 'Only parents can create child profiles', variant: 'destructive' });
-      throw new Error('Only parents can create child profiles');
+    // Permission check: allow parent/teacher admins OR authenticated users with existing profiles
+    const userWithType = user as { role?: string; userType?: string; firebaseUid?: string } | null;
+    const localProfiles = playerRepository.getProfiles();
+
+    console.log('[createProfile] Checking permissions...', {
+      userExists: !!user,
+      userId: user?.id,
+      userRole: user?.role,
+      userType: userWithType?.userType,
+      hasFirebaseAuth: !!userWithType?.firebaseUid,
+      existingProfilesCount: localProfiles.length,
+      fullUser: user
+    });
+
+    const isParent = !!user && (user.role === 'parentAdmin' || userWithType?.userType === 'parent-admin');
+    const isTeacher = !!user && (user.role === 'teacherAdmin' || userWithType?.userType === 'teacher-admin');
+    // Also allow authenticated users who already have profiles (they are the parent who created them)
+    const isAuthenticatedWithProfiles = !!user && !!userWithType?.firebaseUid && user.role !== 'anonymous' && localProfiles.length > 0;
+    // Allow authenticated users who have set a parent PIN (completed onboarding as parent)
+    const isAuthenticatedWithParentPin = !!user && !!userWithType?.firebaseUid && user.role !== 'anonymous' && isParentPinSet();
+    // Allow users who completed FTUE as parent and have PIN set (even if anonymous - local-first mode)
+    const isFtueParentWithPin = (() => {
+      if (!isParentPinSet()) return false;
+      try {
+        const ftueState = localStorage.getItem('pequemente_ftue_state');
+        if (!ftueState) return false;
+        const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean };
+        return parsed.role === 'parent' && parsed.parentPinSet === true;
+      } catch {
+        return false;
+      }
+    })();
+    // Allow demo users (parent/teacher demo) to create profiles for demo purposes
+    const isDemoParentOrTeacher = (() => {
+      try {
+        const raw = localStorage.getItem('pequemente_demo_metadata');
+        if (!raw) return false;
+        const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
+        return !!meta?.isDemo && (meta.role === 'parent' || meta.role === 'teacher');
+      } catch {
+        return false;
+      }
+    })();
+
+    console.log('[createProfile] Permission check:', { isParent, isTeacher, isAuthenticatedWithProfiles, isAuthenticatedWithParentPin, isFtueParentWithPin, isDemoParentOrTeacher });
+
+    const canCreate = isParent || isTeacher || isAuthenticatedWithProfiles || isAuthenticatedWithParentPin || isFtueParentWithPin || isDemoParentOrTeacher;
+
+    if (!canCreate) {
+      console.error('[createProfile] Permission denied - user is not a parent or teacher', { user });
+
+      // Provide more specific error messages based on user state
+      const hasFirebaseAuth = !!userWithType?.firebaseUid;
+      const isAnonymous = !user || user.role === 'anonymous';
+
+      if (isAnonymous || !hasFirebaseAuth) {
+        toast({
+          title: 'Sign in required',
+          description: 'Please sign in as a parent to create child profiles.',
+          variant: 'destructive'
+        });
+        throw new Error('Please sign in as a parent to create child profiles');
+      } else if (!isParentPinSet()) {
+        toast({
+          title: 'Parent PIN required',
+          description: 'Set up your Parent PIN in the parent portal first.',
+          variant: 'destructive'
+        });
+        throw new Error('Set up your Parent PIN first');
+      } else {
+        toast({
+          title: 'Permission denied',
+          description: 'Only parents or teachers can create profiles',
+          variant: 'destructive'
+        });
+        throw new Error('Only parents or teachers can create profiles');
+      }
     }
 
     // Enforce max 10 profiles locally
-    const localProfiles = playerRepository.getProfiles();
     if (localProfiles.length >= 10) {
       toast({ title: 'Profile limit', description: 'Maximum 10 profiles allowed per parent/device', variant: 'destructive' });
       throw new Error('Maximum 10 profiles allowed per device');
@@ -311,6 +470,7 @@ export const usePlayerProfile = () => {
       createdAt: new Date().toISOString(),
       deviceId: getDeviceId(),
       synced: false,
+      age: typeof age === 'number' ? age : 6,
     };
 
     const updatedProfiles = [...profiles, newProfile];
@@ -404,7 +564,7 @@ export const usePlayerProfile = () => {
     return true;
   }, [profiles, currentProfile, syncProfilesWithServer]);
 
-  const updateProfile = useCallback((profileId: string, updates: Partial<Pick<PlayerProfile, 'name' | 'avatar'>>) => {
+  const updateProfile = useCallback((profileId: string, updates: Partial<Pick<PlayerProfile, 'name' | 'avatar' | 'age'>>) => {
     const updatedProfiles = profiles.map(p =>
       p.id === profileId ? { ...p, ...updates } : p
     );
@@ -414,6 +574,35 @@ export const usePlayerProfile = () => {
     if (currentProfile?.id === profileId) {
       setCurrentProfile(prev => prev ? { ...prev, ...updates } : null);
     }
+    // Best-effort background sync: if profile has serverId and auth is available, try updating server record
+    (async () => {
+      try {
+        const target = updatedProfiles.find(p => p.id === profileId);
+        if (!target) return;
+        // If we have a serverId, attempt to update server-side (strict mode)
+        if (target.serverId && auth.currentUser) {
+          const payload: Record<string, unknown> = {};
+          if (updates.name !== undefined) payload.name = updates.name;
+          if (updates.avatar !== undefined) payload.avatar = updates.avatar;
+          if (updates.age !== undefined) payload.age = updates.age;
+          // Only make a network call if we have meaningful payload
+          if (Object.keys(payload).length > 0) {
+            try {
+              await ApiClient.profiles.update(Number(target.serverId), payload);
+              // mark as synced
+              const post = playerRepository.getProfiles().map(p => p.id === profileId ? { ...p, synced: true } : p);
+              playerRepository.saveProfiles(post);
+              setProfiles(post.map(toPlayerProfile));
+            } catch (e) {
+              // enqueue for retry if update fails
+              try { playerRepository.addPendingSync({ type: 'update', localId: profileId, payload }); } catch { /* ignore */ }
+            }
+          }
+        }
+      } catch (e) {
+        // ignore background errors
+      }
+    })();
   }, [profiles, currentProfile]);
 
   const selectProfile = useCallback((profile: PlayerProfile) => {
@@ -584,19 +773,16 @@ export const usePlayerProfile = () => {
     profiles,
     currentProfile,
     sessions,
-    deviceId,
     avatars,
     createProfile,
     deleteProfile,
     updateProfile,
     selectProfile,
     saveGameSession,
-    getPlayerSessions,
-    getDeviceProfiles,
     getLeaderboard,
     getSkillAnalysis,
     syncProfilesWithServer,
-    processPendingSyncs,
+    ensureDemoProfile,
   };
 };
 
@@ -610,5 +796,6 @@ function fromPlayerProfile(profile: PlayerProfile): { id: string; synced?: boole
     deviceId: profile.deviceId,
     serverId: profile.serverId,
     synced: profile.synced,
+    age: profile.age,
   };
 }

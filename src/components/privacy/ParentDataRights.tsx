@@ -37,49 +37,121 @@ interface DataCategory {
   name: string;
   description: string;
   icon: React.ReactNode;
-  sampleData: Record<string, unknown>;
+  data: Record<string, unknown>;
 }
 
-// Sample data structure (in production, fetch from Firebase)
-const DATA_CATEGORIES: DataCategory[] = [
-  {
-    id: 'profile',
-    name: 'Profile Information',
-    description: 'Basic account details',
-    icon: <User className="w-5 h-5" />,
-    sampleData: {
-      firstName: 'Liam',
-      ageRange: '6-9',
-      avatar: '🦁',
-      createdAt: '2025-12-01',
-      lastActive: '2026-01-18',
+// Helper to get real data from localStorage
+function getRealDataCategories(childName: string, childAvatar: string): DataCategory[] {
+  // Get profiles from localStorage
+  const profilesStr = localStorage.getItem('thinkfeel_profiles') || '[]';
+  const profiles = JSON.parse(profilesStr);
+  const currentProfile = profiles.find((p: { name: string }) => p.name === childName) || profiles[0] || {};
+
+  // Get sessions from localStorage
+  const sessionsStr = localStorage.getItem('thinkfeel_sessions') || '[]';
+  const sessions = JSON.parse(sessionsStr);
+  const childSessions = sessions.filter((s: { playerName: string }) => s.playerName === childName);
+
+  // Calculate stats from sessions
+  const gamesPlayed = childSessions.length;
+  const totalPlayTimeMs = childSessions.reduce((acc: number, s: { duration?: number }) => acc + (s.duration || 0), 0);
+  const totalPlayTimeMin = Math.round(totalPlayTimeMs / 60000);
+  const hours = Math.floor(totalPlayTimeMin / 60);
+  const mins = totalPlayTimeMin % 60;
+  const totalPlayTimeStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+
+  // Get consent settings
+  const consentStr = localStorage.getItem('pequemente_consent_settings') || '{}';
+  const consent = JSON.parse(consentStr);
+
+  // Get FTUE state for age info and parent email
+  const ftueStr = localStorage.getItem('pequemente_ftue_state') || '{}';
+  const ftue = JSON.parse(ftueStr);
+
+  // Get actual child name from multiple sources
+  const actualChildName = childName !== 'Your Child'
+    ? childName
+    : (ftue.avatar?.name || currentProfile.name || 'Not set');
+
+  // Get actual avatar
+  const actualAvatar = childAvatar !== '🧒'
+    ? childAvatar
+    : (ftue.avatar?.emoji || currentProfile.avatar || '🧒');
+
+  // Get parent email from multiple sources
+  const parentEmail = ftue.parentEmail || consent.parentEmail || 'Not provided';
+
+  // Calculate skill averages from sessions
+  const skillScores: Record<string, number[]> = {};
+  childSessions.forEach((s: { skills?: Record<string, number> }) => {
+    if (s.skills) {
+      Object.entries(s.skills).forEach(([skill, score]) => {
+        if (!skillScores[skill]) skillScores[skill] = [];
+        skillScores[skill].push(score as number);
+      });
+    }
+  });
+
+  const skillAverages: Record<string, number> = {};
+  Object.entries(skillScores).forEach(([skill, scores]) => {
+    skillAverages[skill] = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  });
+
+  return [
+    {
+      id: 'profile',
+      name: 'Profile Information',
+      description: 'Basic account details',
+      icon: <User className="w-5 h-5" />,
+      data: {
+        childName: actualChildName,
+        age: ftue.age || currentProfile.age || 'Not set',
+        avatar: actualAvatar,
+        parentEmail: parentEmail,
+        createdAt: currentProfile.createdAt ? new Date(currentProfile.createdAt).toLocaleDateString() : 'Unknown',
+        deviceId: currentProfile.deviceId || 'Local device',
+      },
     },
-  },
-  {
-    id: 'progress',
-    name: 'Game Progress',
-    description: 'Levels completed and achievements',
-    icon: <Check className="w-5 h-5" />,
-    sampleData: {
-      gamesPlayed: 45,
-      totalPlayTime: '12h 30m',
-      levelsCompleted: 28,
-      achievements: ['First Steps', 'Quick Thinker', 'Problem Solver'],
+    {
+      id: 'progress',
+      name: 'Game Progress',
+      description: 'Sessions and play time',
+      icon: <Check className="w-5 h-5" />,
+      data: {
+        gamesPlayed: gamesPlayed || 0,
+        totalPlayTime: totalPlayTimeStr || '0m',
+        lastPlayed: childSessions.length > 0
+          ? new Date(childSessions[childSessions.length - 1].date || Date.now()).toLocaleDateString()
+          : 'Never',
+        averageScore: childSessions.length > 0
+          ? Math.round(childSessions.reduce((acc: number, s: { score?: number }) => acc + (s.score || 0), 0) / childSessions.length)
+          : 0,
+      },
     },
-  },
-  {
-    id: 'analytics',
-    name: 'Learning Analytics',
-    description: 'Skill development and patterns',
-    icon: <Settings className="w-5 h-5" />,
-    sampleData: {
-      logicSkill: 75,
-      planningSkill: 60,
-      memorySkill: 80,
-      thinkingPatterns: ['Checks resources first', 'Compares options'],
+    {
+      id: 'analytics',
+      name: 'Learning Analytics',
+      description: 'Skill development tracking',
+      icon: <Settings className="w-5 h-5" />,
+      data: Object.keys(skillAverages).length > 0
+        ? skillAverages
+        : { message: 'Play more games to see skill analytics!' },
     },
-  },
-];
+    {
+      id: 'consent',
+      name: 'Consent & Permissions',
+      description: 'What you agreed to share',
+      icon: <Shield className="w-5 h-5" />,
+      data: {
+        learningAnalytics: consent.learningAnalytics ?? true,
+        weeklyReports: consent.weeklyReports ?? false,
+        schoolSharing: consent.schoolSharing ?? false,
+        aiInsights: consent.aiInsights ?? false,
+        consentDate: consent.consentDate ? new Date(consent.consentDate).toLocaleDateString() : 'Not recorded',
+      },
+    },
+  ];
+}
 
 type ViewMode = 'overview' | 'view-data' | 'delete-confirm';
 
@@ -93,6 +165,9 @@ export function ParentDataRights({
   const { feedbackClick, feedbackSuccess, feedbackError } = useDeviceFeedback();
   const [viewMode, setViewMode] = useState<ViewMode>('overview');
   const [isDownloading, setIsDownloading] = useState(false);
+
+  // Get real data categories
+  const dataCategories = getRealDataCategories(childName, childAvatar);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
@@ -108,7 +183,7 @@ export function ParentDataRights({
     setIsDownloading(true);
 
     try {
-      // Compile all data
+      // Compile all real data
       const exportData = {
         exportDate: new Date().toISOString(),
         childProfile: {
@@ -116,11 +191,12 @@ export function ParentDataRights({
           avatar: childAvatar,
         },
         parentEmail,
-        categories: DATA_CATEGORIES.reduce((acc, cat) => {
-          acc[cat.id] = cat.sampleData;
+        categories: dataCategories.reduce((acc, cat) => {
+          acc[cat.id] = cat.data;
           return acc;
         }, {} as Record<string, unknown>),
         consentSettings: JSON.parse(localStorage.getItem('pequemente_consent_settings') || '{}'),
+        rawSessions: JSON.parse(localStorage.getItem('thinkfeel_sessions') || '[]'),
       };
 
       // Create and download JSON file
@@ -183,15 +259,15 @@ export function ParentDataRights({
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 pb-20">
+    <div className="min-h-screen max-h-screen overflow-y-auto bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 pb-20">
       {/* Header */}
-      <header className="bg-card border-b border-border px-4 py-3 flex items-center gap-3 sticky top-0 z-10">
-        <button onClick={onBack} className="p-2 hover:bg-muted rounded-lg">
-          <ArrowLeft className="w-5 h-5" />
+      <header className="bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center gap-3 sticky top-0 z-10 shadow-sm">
+        <button onClick={onBack} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+          <ArrowLeft className="w-5 h-5 text-slate-600" />
         </button>
         <div>
-          <h1 className="font-bold text-foreground">My Child's Data</h1>
-          <p className="text-xs text-muted-foreground">Manage {childName}'s privacy</p>
+          <h1 className="font-bold text-slate-800">My Child's Data</h1>
+          <p className="text-xs text-slate-500">Manage {childName}'s privacy</p>
         </div>
       </header>
 
@@ -206,15 +282,15 @@ export function ParentDataRights({
               className="space-y-6"
             >
               {/* Child Profile Card */}
-              <Card>
+              <Card className="bg-white shadow-sm">
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-3xl">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-3xl shadow-lg">
                       {childAvatar}
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-foreground">{childName}</h2>
-                      <p className="text-sm text-muted-foreground">
+                      <h2 className="text-xl font-bold text-slate-800">{childName}</h2>
+                      <p className="text-sm text-slate-500">
                         Parent: {parentEmail}
                       </p>
                     </div>
@@ -226,15 +302,15 @@ export function ParentDataRights({
               <div className="grid grid-cols-2 gap-3">
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2"
+                  className="h-auto py-4 flex-col gap-2 bg-white hover:bg-slate-50 border-slate-200"
                   onClick={() => setViewMode('view-data')}
                 >
                   <Eye className="w-6 h-6 text-blue-500" />
-                  <span className="font-medium">View All Data</span>
+                  <span className="font-medium text-slate-700">View All Data</span>
                 </Button>
                 <Button
                   variant="outline"
-                  className="h-auto py-4 flex-col gap-2"
+                  className="h-auto py-4 flex-col gap-2 bg-white hover:bg-slate-50 border-slate-200"
                   onClick={handleDownloadData}
                   disabled={isDownloading}
                 >
@@ -243,23 +319,23 @@ export function ParentDataRights({
                   ) : (
                     <Download className="w-6 h-6 text-green-500" />
                   )}
-                  <span className="font-medium">Download Data</span>
+                  <span className="font-medium text-slate-700">Download Data</span>
                 </Button>
               </div>
 
               {/* Privacy Settings */}
-              <Card>
+              <Card className="bg-white shadow-sm">
                 <CardHeader>
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Shield className="w-5 h-5 text-primary" />
+                  <CardTitle className="text-base flex items-center gap-2 text-slate-800">
+                    <Shield className="w-5 h-5 text-orange-500" />
                     Privacy Settings
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium text-sm">Weekly Email Reports</p>
-                      <p className="text-xs text-muted-foreground">Receive progress summaries</p>
+                      <p className="font-medium text-sm text-slate-700">Weekly Email Reports</p>
+                      <p className="text-xs text-slate-500">Receive progress summaries</p>
                     </div>
                     <Switch
                       checked={privacySettings.weeklyReports}
@@ -268,8 +344,8 @@ export function ParentDataRights({
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium text-sm">School/Teacher Sharing</p>
-                      <p className="text-xs text-muted-foreground">Allow teachers to view progress</p>
+                      <p className="font-medium text-sm text-slate-700">School/Teacher Sharing</p>
+                      <p className="text-xs text-slate-500">Allow teachers to view progress</p>
                     </div>
                     <Switch
                       checked={privacySettings.schoolSharing}
@@ -278,8 +354,8 @@ export function ParentDataRights({
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="font-medium text-sm">Future AI Features</p>
-                      <p className="text-xs text-muted-foreground">AI-powered insights (coming soon)</p>
+                      <p className="font-medium text-sm text-slate-700">Future AI Features</p>
+                      <p className="text-xs text-slate-500">AI-powered insights (coming soon)</p>
                     </div>
                     <Switch
                       checked={privacySettings.futureAI}
@@ -290,7 +366,7 @@ export function ParentDataRights({
               </Card>
 
               {/* Delete Account */}
-              <Card className="border-red-200">
+              <Card className="bg-white shadow-sm border-red-200">
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2 text-red-600">
                     <Trash2 className="w-5 h-5" />
@@ -298,7 +374,7 @@ export function ParentDataRights({
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">
+                  <p className="text-sm text-slate-600 mb-4">
                     Permanently delete {childName}'s account and all associated data.
                     This action cannot be undone.
                   </p>
@@ -314,14 +390,14 @@ export function ParentDataRights({
               </Card>
 
               {/* Contact Support */}
-              <Card>
+              <Card className="bg-white shadow-sm">
                 <CardContent className="pt-6">
-                  <p className="text-sm text-muted-foreground mb-3">
+                  <p className="text-sm text-slate-600 mb-3">
                     Need to correct data or have questions?
                   </p>
                   <a
                     href="mailto:privacy@pequemente.com"
-                    className="text-primary font-medium hover:underline flex items-center gap-2"
+                    className="text-blue-600 font-medium hover:underline flex items-center gap-2"
                   >
                     <Mail className="w-4 h-4" />
                     privacy@pequemente.com
@@ -348,23 +424,23 @@ export function ParentDataRights({
                 Back to Overview
               </Button>
 
-              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                <FileJson className="w-5 h-5 text-primary" />
-                All Collected Data
+              <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <FileJson className="w-5 h-5 text-blue-500" />
+                All Collected Data for {childName}
               </h2>
 
-              {DATA_CATEGORIES.map((category) => (
-                <Card key={category.id}>
+              {dataCategories.map((category) => (
+                <Card key={category.id} className="bg-white shadow-sm">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-base flex items-center gap-2">
+                    <CardTitle className="text-base flex items-center gap-2 text-slate-800">
                       {category.icon}
                       {category.name}
                     </CardTitle>
-                    <p className="text-xs text-muted-foreground">{category.description}</p>
+                    <p className="text-xs text-slate-500">{category.description}</p>
                   </CardHeader>
                   <CardContent>
-                    <pre className="bg-muted rounded-lg p-3 text-xs overflow-x-auto">
-                      {JSON.stringify(category.sampleData, null, 2)}
+                    <pre className="bg-slate-100 rounded-lg p-3 text-xs overflow-x-auto text-slate-700">
+                      {JSON.stringify(category.data, null, 2)}
                     </pre>
                   </CardContent>
                 </Card>

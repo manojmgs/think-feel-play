@@ -22,6 +22,7 @@ import usersRouter from './routes/users';
 import questionsRouter from './routes/questions';
 import notificationsRouter from './routes/notifications';
 import devRouter from './routes/dev';
+import languageBeeRouter from './routes/languagebee';
 
 // Import middleware
 import { authMiddleware, requireVerifiedEmail } from './middleware/authMiddleware';
@@ -144,6 +145,7 @@ app.use('/api/v1/assignments', authMiddleware, requireVerifiedEmail(), assignmen
 app.use('/api/v1/questions', authMiddleware, requireVerifiedEmail(), questionsRouter);
 app.use('/api/v1/analytics', authMiddleware, requireVerifiedEmail(), analyticsRouter);
 app.use('/api/v1/notifications', authMiddleware, requireVerifiedEmail(), notificationsRouter);
+app.use('/api/v1/languagebee', authMiddleware, languageBeeRouter);
 
 // Dev-only utilities
 if (

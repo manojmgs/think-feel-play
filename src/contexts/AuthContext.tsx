@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import React, { useState, useEffect, useRef, ReactNode, useCallback } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { userMetadataService } from '@/services/UserMetadataService';
 import { getTrialEndDate, isTrialExpired, getTrialDaysRemaining as calcTrialDaysRemaining, getCountryFromLocale } from '@/config/pricing';
@@ -16,60 +16,34 @@ import {
   signInWithPhoneNumber,
   User as FirebaseUser
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, serverTimestamp, increment, updateDoc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
+import { AuthContext as CoreAuthContext, AuthContextType, UserProfile, UserRole, UserType, SubscriptionStatus } from './AuthCore';
 
-// --- Types ---
+// Re-export types for backward compatibility
+export type { UserProfile, UserRole, UserType, SubscriptionStatus } from './AuthCore';
 
-export type UserRole = 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
-export type SubscriptionStatus = 'active' | 'trial' | 'inactive' | 'expired';
-export type UserType = 'player' | 'parent-admin' | 'teacher-admin' | 'college-admin';
-export type BillingInterval = 'month' | 'year';
+// Export the actual context so other modules importing from '@/contexts/AuthContext' get it
+export const AuthContext = CoreAuthContext as React.Context<AuthContextType | undefined>;
 
-export interface UserProfile {
-  id: string;
-  emailOrPhone?: string;
-  role: UserRole;
-  userType: UserType;
-  subscriptionStatus?: SubscriptionStatus;
-  displayName?: string | null;
-  photoURL?: string | null;
-  firebaseUid?: string; // Firebase Auth UID
-  // Trial & Subscription fields
-  trialStartedAt?: string | null;
-  trialEndsAt?: string | null;
-  billingInterval?: BillingInterval;
-  subscriptionExpiresAt?: string | null;
-  countryCode?: string;
-}
+// Storage keys and helpers
+const STORAGE_KEY = 'userProfile';
+const SUB_STATUS_KEY = 'subscriptionStatusCache_v1';
 
-interface AuthContextType {
-  user: UserProfile;
-  firebaseUser: FirebaseUser | null;
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  // Legacy method removed in strict mode
-  loginAdmin: (username: string) => Promise<void>;
-  logout: () => Promise<void>;
-  // New Firebase Auth methods
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (email: string, password: string, displayName: string) => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
-  signInWithPhone: (phoneNumber: string) => Promise<string | null>;
-  // Verification helpers
-  resendClientVerification: () => Promise<boolean>;
-  requestServerVerification: (email?: string) => Promise<{ link?: string } | null>;
-  // Premium & Admin
-  upgradeToPremium: (paymentDetails?: Record<string, unknown>) => Promise<void>;
-  upgradeAdminRole: (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => Promise<void>;
-  refreshSubscriptionStatus: (opts?: { force?: boolean }) => Promise<SubscriptionStatus>;
-  // Trial methods
-  startTrial: (trialDays: number) => Promise<void>;
-  isTrialActive: () => boolean;
-  getTrialDaysRemaining: () => number;
-  getUserCountryCode: () => string;
-}
+// Simple ID generator for fallback
+const generateId = () => {
+  if (typeof crypto !== 'undefined') {
+    try {
+      const c = crypto as unknown as { randomUUID?: () => string };
+      if (typeof c.randomUUID === 'function') return c.randomUUID();
+    } catch {
+      // ignore
+    }
+  }
+  return Math.random().toString(36).substring(2, 15);
+};
 
+// Payment details type
 type PaymentDetails = {
   method?: string;
   amount?: number;
@@ -80,23 +54,6 @@ type PaymentDetails = {
   billingInterval?: 'month' | 'year';
   sku?: string;
 };
-
-// --- Context Definition ---
-
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-const STORAGE_KEY = 'userProfile';
-const SUB_STATUS_KEY = 'subscriptionStatusCache_v1';
-
-// Simple ID generator for fallback
-const generateId = () => {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return Math.random().toString(36).substring(2, 15);
-};
-
-// Validation helpers (legacy local-login removed in strict mode)
 
 // Google Auth Provider
 const googleProvider = new GoogleAuthProvider();
@@ -115,7 +72,89 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const isAuthenticated = user.role !== 'anonymous' && !!firebaseUser;
 
-  // --- Subscription Status Helpers ---
+  // --- Refs/guards (single canonical definitions) ---
+  // Sync guards
+  const syncAttemptsRef = useRef<Map<string, number>>(new Map());
+  const syncingRef = useRef<Set<string>>(new Set()); // Prevent simultaneous syncs for same user
+  const MAX_SYNC_ATTEMPTS = 1; // Only try once, then give up (avoid loops/rate limit)
+
+  // Login tracking guard
+  const loginTrackedRef = useRef<Set<string>>(new Set()); // Ensure we only increment once per session
+
+  // Auth callback guard
+  const lastFbUidRef = useRef<string | null>(null); // Avoid re-processing same FB user repeatedly
+  // Keep a ref for refreshSubscriptionStatus to avoid re-subscribing auth listener
+  const refreshSubscriptionStatusRef = useRef<typeof refreshSubscriptionStatus | null>(null);
+
+  // --- Track login in Firestore and backend ---
+  const trackLogin = async (profile: UserProfile) => {
+    if (!profile || !profile.firebaseUid) return;
+    const uid = profile.firebaseUid;
+
+    // Avoid duplicate tracking in same session
+    if (loginTrackedRef.current.has(uid)) {
+      console.debug('[AuthContext] Login already tracked for user, skipping:', uid);
+      return;
+    }
+    loginTrackedRef.current.add(uid);
+
+    // Fire-and-forget: update Firestore login count and last login
+    try {
+      const userRef = doc(db, 'users', uid);
+      // Use updateDoc if document exists, otherwise setDoc with merge
+      const snap = await getDoc(userRef);
+      if (snap.exists()) {
+        await updateDoc(userRef, {
+          loginCount: increment(1),
+          lastLoginAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(userRef, {
+          id: profile.id,
+          firebaseUid: uid,
+          displayName: profile.displayName || null,
+          emailOrPhone: profile.emailOrPhone || null,
+          role: profile.role,
+          userType: profile.userType,
+          loginCount: 1,
+          lastLoginAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+        }, { merge: true });
+      }
+      console.log('[AuthContext] ✅ Login count incremented in Firestore for', uid);
+    } catch (e) {
+      console.warn('[AuthContext] Failed to increment login count in Firestore', e);
+    }
+
+    // Try backend increment endpoint (non-blocking, guarded)
+    try {
+      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+      if (token) {
+        // Respect backend rate limiting: only attempt once per session (loginTrackedRef)
+        void fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/users/me/login`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'X-API-Version': '1.0.0',
+          },
+          body: JSON.stringify({ timestamp: new Date().toISOString() }),
+        }).then(res => {
+          if (!res.ok) {
+            console.warn('[AuthContext] Backend login increment returned non-ok', res.status);
+          } else {
+            console.log('[AuthContext] ✅ Backend login incremented');
+          }
+        }).catch(err => {
+          console.warn('[AuthContext] Backend login increment failed', err);
+        });
+      }
+    } catch (e) {
+      console.warn('[AuthContext] Failed to call backend login increment', e);
+    }
+  };
+
+  // --- Subscription Status Helpers (canonical implementations) ---
   const loadCachedSubscriptionStatus = (userId: string): SubscriptionStatus | null => {
     try {
       const raw = localStorage.getItem(SUB_STATUS_KEY);
@@ -136,7 +175,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const fetchSubscriptionStatusOnce = async (userId: string): Promise<SubscriptionStatus> => {
+  const fetchSubscriptionStatusOnce = useCallback(async (userId: string): Promise<SubscriptionStatus> => {
     try {
       const snap = await getDoc(doc(db, 'subscriptions', userId));
       if (!snap.exists()) return 'inactive';
@@ -146,9 +185,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.warn('[AuthContext] fetchSubscriptionStatusOnce failed', e);
       return loadCachedSubscriptionStatus(userId) || 'inactive';
     }
-  };
+  }, []);
 
-  const refreshSubscriptionStatus = async (opts?: { force?: boolean }): Promise<SubscriptionStatus> => {
+  const refreshSubscriptionStatus = useCallback(async (opts?: { force?: boolean }): Promise<SubscriptionStatus> => {
     if (!user || user.role === 'anonymous') return 'inactive';
 
     const cached = loadCachedSubscriptionStatus(user.id);
@@ -160,25 +199,45 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     cacheSubscriptionStatus(user.id, status);
     setUser((prev) => ({ ...prev, subscriptionStatus: status }));
     return status;
-  };
+  }, [user, fetchSubscriptionStatusOnce]);
+
+  // Keep ref to refreshSubscriptionStatus up-to-date so the auth listener can call it
+  useEffect(() => { refreshSubscriptionStatusRef.current = refreshSubscriptionStatus; }, [refreshSubscriptionStatus]);
 
   // --- Firebase User to UserProfile Conversion ---
   const firebaseUserToProfile = async (fbUser: FirebaseUser): Promise<UserProfile> => {
     const userId = fbUser.uid;
+
+    // CRITICAL: Read custom claims from Firebase Auth token (where Admin SDK sets them)
+    let customClaims: Record<string, unknown> = {};
+    try {
+      const idTokenResult = await fbUser.getIdTokenResult();
+      customClaims = idTokenResult.claims;
+      console.log('[AuthContext] Custom claims from token:', customClaims);
+    } catch (e) {
+      console.warn('[AuthContext] Failed to get custom claims from token', e);
+    }
 
     // Try to get existing user data from Firestore
     try {
       const userDoc = await getDoc(doc(db, 'users', userId));
       if (userDoc.exists()) {
         const userData = userDoc.data();
+
+        // Priority: custom claims from token > Firestore data > defaults
+        const role = (customClaims.role as UserRole) || userData.role || 'freePlayer';
+        const userType = (customClaims.userType as UserType) || userData.userType || 'player';
+
+        console.log('[AuthContext] User profile resolved:', { role, userType, fromClaims: !!customClaims.role });
+
         return {
           id: userId,
           firebaseUid: fbUser.uid,
           emailOrPhone: fbUser.email || fbUser.phoneNumber || undefined,
           displayName: fbUser.displayName || userData.displayName || null,
           photoURL: fbUser.photoURL || userData.photoURL || null,
-          role: userData.role || 'freePlayer',
-          userType: userData.userType || 'player',
+          role,
+          userType,
           subscriptionStatus: userData.subscriptionStatus || 'inactive',
         };
       }
@@ -186,22 +245,44 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.warn('[AuthContext] Failed to fetch user from Firestore', e);
     }
 
-    // Default profile for new users
+    // Default profile for new users (also check custom claims)
+    const role = (customClaims.role as UserRole) || 'freePlayer';
+    const userType = (customClaims.userType as UserType) || 'player';
+
+    console.log('[AuthContext] New user profile with custom claims:', { role, userType });
+
     return {
       id: userId,
       firebaseUid: fbUser.uid,
       emailOrPhone: fbUser.email || fbUser.phoneNumber || undefined,
       displayName: fbUser.displayName || null,
       photoURL: fbUser.photoURL || null,
-      role: 'freePlayer',
-      userType: 'player',
+      role,
+      userType,
       subscriptionStatus: 'inactive',
     };
   };
 
+
   // --- Sync User with Backend MariaDB ---
   // This ensures the user exists in the backend database (auto-creates on first call)
   const syncUserWithBackend = async (fbUser: FirebaseUser) => {
+    const userId = fbUser.uid;
+
+    // Skip if already syncing for this user
+    if (syncingRef.current.has(userId)) {
+      console.warn('[AuthContext] ⚠️ Sync already in progress for user:', userId);
+      return false;
+    }
+
+    // Skip if we've already tried too many times
+    const attempts = syncAttemptsRef.current.get(userId) || 0;
+    if (attempts >= MAX_SYNC_ATTEMPTS) {
+      console.warn('[AuthContext] ⚠️ Max sync attempts reached for user:', userId);
+      return false;
+    }
+
+    syncingRef.current.add(userId); // Mark as syncing
     try {
       const token = await fbUser.getIdToken();
       const response = await fetch(
@@ -215,15 +296,28 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           },
         }
       );
+
       if (response.ok) {
         console.log('[AuthContext] ✅ User synced with backend database');
+        syncAttemptsRef.current.set(userId, 0); // Reset counter on success
+        syncingRef.current.delete(userId);
         return true;
+      } else if (response.status === 429) {
+        // Rate limited - give up immediately (don't retry)
+        console.warn('[AuthContext] Backend rate limited (429). Skipping sync.');
+        syncAttemptsRef.current.set(userId, MAX_SYNC_ATTEMPTS);
+        syncingRef.current.delete(userId);
+        return false;
       } else {
         console.warn('[AuthContext] Backend sync returned:', response.status);
+        syncAttemptsRef.current.set(userId, MAX_SYNC_ATTEMPTS);
+        syncingRef.current.delete(userId);
         return false;
       }
     } catch (e) {
       console.warn('[AuthContext] Failed to sync user with backend:', e);
+      syncAttemptsRef.current.set(userId, MAX_SYNC_ATTEMPTS);
+      syncingRef.current.delete(userId);
       return false;
     }
   };
@@ -295,12 +389,50 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const clearDemoLocalStateIfNotMatchingUser = (fbUser: FirebaseUser | null) => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return;
+      const meta = JSON.parse(raw) as { demoEmail?: string; isDemo?: boolean };
+      const currentEmail = fbUser?.email || null;
+      // If a real user signs in (or different email), demo state must not apply.
+      if (!meta?.isDemo || !meta?.demoEmail || !currentEmail || currentEmail !== meta.demoEmail) {
+        localStorage.removeItem('pequemente_demo_metadata');
+        localStorage.removeItem('pequemente_demo_verified');
+        localStorage.removeItem('pequemente_demo_policy_accepted');
+      }
+    } catch {
+      // If parsing fails, clear to be safe
+      try {
+        localStorage.removeItem('pequemente_demo_metadata');
+        localStorage.removeItem('pequemente_demo_verified');
+        localStorage.removeItem('pequemente_demo_policy_accepted');
+      } catch {
+        // ignore
+      }
+    }
+  };
+
   // --- Firebase Auth State Listener ---
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
       setIsLoading(true);
 
       if (fbUser) {
+        // Ensure demo metadata can't leak into real users
+        clearDemoLocalStateIfNotMatchingUser(fbUser);
+
+        // If we've already processed this exact Firebase UID in this session, skip heavy work.
+        if (lastFbUidRef.current === fbUser.uid) {
+          console.debug('[AuthContext] Skipping repeated onAuthStateChanged for same UID:', fbUser.uid);
+          setFirebaseUser(fbUser);
+          setIsLoading(false);
+          return;
+        }
+
+        // Mark this UID as processed for this session
+        lastFbUidRef.current = fbUser.uid;
+
         // User is signed in
         setFirebaseUser(fbUser);
         const profile = await firebaseUserToProfile(fbUser);
@@ -308,6 +440,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
         // Cache locally
         localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+
+        // Track login (Firestore + backend) - non-blocking
+        void trackLogin(profile);
 
         // Sync user with backend MariaDB (auto-creates user record if needed)
         void syncUserWithBackend(fbUser);
@@ -317,8 +452,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (cached) {
           setUser(prev => ({ ...prev, subscriptionStatus: cached }));
         }
-        // NOTE: refreshSubscriptionStatus is defined in this component; keeping this call in-place is safe.
-        void refreshSubscriptionStatus({ force: true });
+        // Refresh subscription status (stable via useCallback)
+        void refreshSubscriptionStatusRef.current?.({ force: true });
 
         // Track session
         AnalyticsService.trackEvent('SESSION_RESTORE', {
@@ -328,6 +463,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         });
       } else {
         // User is signed out
+        // Clear last processed UID so future sign-ins will be processed
+        lastFbUidRef.current = null;
+        // Clear demo keys on sign-out
+        try {
+          localStorage.removeItem('pequemente_demo_metadata');
+          localStorage.removeItem('pequemente_demo_verified');
+          localStorage.removeItem('pequemente_demo_policy_accepted');
+        } catch {
+          // ignore
+        }
+
         setFirebaseUser(null);
         // Strict mode: no legacy localStorage auth. Always reset to anonymous.
         try {
@@ -347,7 +493,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
 
     return () => unsubscribe();
-  }, [refreshSubscriptionStatus]);
+  }, []);
 
   // Persist user changes to localStorage
   useEffect(() => {
@@ -372,17 +518,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Email/Password Sign Up
-  const signUpWithEmail = async (email: string, password: string, displayName: string): Promise<void> => {
+  const signUpWithEmail = async (email: string, password: string, displayName: string, skipEmailVerification?: boolean): Promise<void> => {
     const result = await createUserWithEmailAndPassword(auth, email, password);
 
     // Update display name
     await updateProfile(result.user, { displayName });
 
     // Send verification email (emulator will accept this and production sends real email)
-    try {
-      await sendEmailVerification(result.user);
-    } catch (e) {
-      console.warn('[AuthContext] sendEmailVerification failed', e);
+    // Skip for demo accounts to prevent screen hang
+    if (!skipEmailVerification) {
+      try {
+        await sendEmailVerification(result.user);
+      } catch (e) {
+        console.warn('[AuthContext] sendEmailVerification failed', e);
+      }
     }
 
     const profile: UserProfile = {
@@ -512,6 +661,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(SUB_STATUS_KEY);
+    // Clear demo local state explicitly
+    localStorage.removeItem('pequemente_demo_metadata');
+    localStorage.removeItem('pequemente_demo_verified');
+    localStorage.removeItem('pequemente_demo_policy_accepted');
     setFirebaseUser(null);
     setUser({
       id: generateId(),

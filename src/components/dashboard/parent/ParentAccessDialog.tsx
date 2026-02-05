@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Lock, Shield, Settings, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ChildProfile } from '@/types/parentQuestions';
+import { isParentPinSet, verifyParentPin } from '@/services/parent/parentPinService';
 
 interface ParentAccessDialogProps {
   open: boolean;
@@ -34,8 +35,6 @@ interface ParentAccessDialogProps {
   onUpdateProfile: (updates: Partial<ChildProfile>) => void;
   onExitToParent: () => void;
 }
-
-const DEFAULT_PIN = '1234'; // In production, this should be stored securely per parent
 
 export function ParentAccessDialog({
   open,
@@ -49,7 +48,13 @@ export function ParentAccessDialog({
   const [activeTab, setActiveTab] = useState('permissions');
 
   const handlePinSubmit = () => {
-    if (pin === DEFAULT_PIN) {
+    if (!isParentPinSet()) {
+      toast.error('Parent PIN not set yet');
+      setPin('');
+      return;
+    }
+
+    if (verifyParentPin(pin)) {
       setIsAuthenticated(true);
       toast.success('Access granted');
     } else {
@@ -95,6 +100,7 @@ export function ParentAccessDialog({
   };
 
   if (!isAuthenticated) {
+    const pinSet = isParentPinSet();
     return (
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent className="sm:max-w-md">
@@ -104,7 +110,9 @@ export function ParentAccessDialog({
               Parent Access
             </DialogTitle>
             <DialogDescription>
-              Enter your PIN to access parent controls
+              {pinSet
+                ? 'Enter your PIN to access parent controls'
+                : 'Set a Parent PIN in onboarding to unlock parent controls'}
             </DialogDescription>
           </DialogHeader>
 
@@ -117,9 +125,10 @@ export function ParentAccessDialog({
                 maxLength={4}
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                placeholder="Enter 4-digit PIN"
+                placeholder={pinSet ? 'Enter 4-digit PIN' : 'PIN not set'}
                 onKeyDown={(e) => e.key === 'Enter' && handlePinSubmit()}
                 autoFocus
+                disabled={!pinSet}
               />
             </div>
 
@@ -127,15 +136,17 @@ export function ParentAccessDialog({
               <Button onClick={handleClose} variant="outline" className="flex-1">
                 Cancel
               </Button>
-              <Button onClick={handlePinSubmit} className="flex-1">
+              <Button onClick={handlePinSubmit} className="flex-1" disabled={!pinSet}>
                 <Lock className="w-4 h-4 mr-2" />
                 Unlock
               </Button>
             </div>
 
-            <p className="text-xs text-muted-foreground text-center">
-              Default PIN: 1234 (change in parent dashboard)
-            </p>
+            {!pinSet && (
+              <p className="text-xs text-muted-foreground text-center">
+                Parent PIN is required to protect settings from kids.
+              </p>
+            )}
           </div>
         </DialogContent>
       </Dialog>
