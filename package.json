@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run generate:skill-taxonomy && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "mock-server": "node mock-server/server.cjs",
@@ -17,7 +17,10 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
-    "test:e2e:install": "playwright install"
+    "test:e2e:install": "playwright install",
+    "audit:translations": "ts-node src/tools/runTranslationAudit.ts",
+    "generate:skill-taxonomy": "node scripts/generate-skill-taxonomy-runtime.mjs",
+    "extract:skill-taxonomy-json": "node scripts/extract-skill-taxonomy-json.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -110,6 +113,7 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.38.0",
     "vite": "^5.4.19",
-    "vitest": "^4.0.17"
+    "vitest": "^4.0.17",
+    "ts-node": "^10.9.1"
   }
 }

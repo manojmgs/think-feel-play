@@ -2,13 +2,12 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Question } from '@/data/questions';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { Volume2, X } from 'lucide-react';
+import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Sparkles from './Sparkles';
 import Confetti from './Confetti';
 import { speakText } from '@/lib/tts'; // Use robust TTS
-import FeedbackOverlay from './FeedbackOverlay';
 import LanguageSwitcherFloat from './LanguageSwitcherFloat';
+import { contentRepository } from '@/services/storage/contentRepository';
 
 /**
  * QuestionCard Component - UPDATED per MASTER_DESIGN_FRAMEWORK
@@ -42,13 +41,13 @@ interface QuestionCardProps {
 
 const QuestionCard = ({
   question,
-  currentPlayer,
-  playerName,
+  currentPlayer: _currentPlayer,
+  playerName: _playerName,
   timeLimit,
   onAnswer,
-  questionNumber,
-  totalQuestions,
-  onQuit,
+  questionNumber: _questionNumber,
+  totalQuestions: _totalQuestions,
+  onQuit: _onQuit,
   ageGroup = '8-10', // Default to middle age group
 }: QuestionCardProps) => {
   const { language, t } = useLanguage();
@@ -74,8 +73,8 @@ const QuestionCard = ({
   const [timeLeft, setTimeLeft] = useState(timeLimit);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [showSparkles, setShowSparkles] = useState(false);
+  const [_isCorrect, setIsCorrect] = useState(false);
+  const [_showSparkles, setShowSparkles] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState<string | null>(null);
   const { enabled: soundEnabled, playCorrect, playWrong, playClick, playTimerWarning, playTimeUp } = useSoundEffects();
@@ -237,22 +236,31 @@ const QuestionCard = ({
     return 'opacity-50 ' + baseColors[index];
   };
 
-  const correctOption = question.options.find(o => o.isCorrect);
-  const selectedOption = selectedAnswer !== null ? question.options[selectedAnswer] : null;
+  const _correctOption = question.options.find(o => o.isCorrect);
+  const _selectedOption = selectedAnswer !== null ? question.options[selectedAnswer] : null;
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 perspective-1000 relative">
-      {/* Close/Exit Button explicitly on card area */}
-      <div className="absolute -top-12 right-0 md:hidden z-50">
-         <Button
-            variant="secondary"
-            size="icon"
-            className="rounded-full shadow-md bg-background border border-border"
-            onClick={() => onQuit ? onQuit() : window.location.reload()}
-         >
-            <X className="h-5 w-5" />
-         </Button>
-      </div>
+      {/* Provenance badge for localized translations */}
+      {(() => {
+        try {
+          const ml = contentRepository.getMultiLangQuestions();
+          const q = ml.find(x => x.id === question.id);
+          const provenance = q?.provenance || (question as any).provenance || 'human';
+          if (provenance === 'ai' || provenance === 'mixed') {
+            return (
+              <div className="absolute top-3 left-3 z-40">
+                <span className={`text-xs px-2 py-1 rounded-full ${provenance === 'ai' ? 'bg-yellow-100 text-yellow-800' : 'bg-purple-100 text-purple-800'}`}>
+                  {provenance === 'ai' ? 'AI-Trans.' : 'AI+Human'}
+                </span>
+              </div>
+            );
+          }
+        } catch (err) {
+          // swallow errors for provenance badge
+        }
+        return null;
+      })()}
 
       {showConfetti && <Confetti duration={3000} />}
 

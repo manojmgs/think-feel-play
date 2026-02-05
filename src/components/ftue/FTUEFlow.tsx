@@ -22,17 +22,21 @@ import { motion, AnimatePresence } from 'framer-motion';
 // FTUE Components
 import { SplashScreen } from './SplashScreen';
 import { RoleSelection, type UserRole } from './RoleSelection';
+import { GuestDemoFlow } from './GuestDemoFlow';
 import { LanguageSelection } from './LanguageSelection';
 import { AgeSelection } from './AgeSelection';
 import { AvatarCreation, type AvatarConfig } from './AvatarCreation';
 import { ParentSetup, type ParentSettings } from './ParentSetup';
 import { TeacherSetup } from './TeacherSetup';
 import { TutorialIsland } from './TutorialIsland';
+import { ParentPinSetup } from './ParentPinSetup';
 
 // Privacy Components (COPPA/GDPR Compliance)
 import { ParentVerification } from '@/components/privacy/ParentVerification';
 import { PrivacyPolicy } from '@/components/privacy/PrivacyPolicy';
 import { ConsentCheckboxes, type ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
+import { setParentPin, pushParentPinToCloud } from '@/services/parent/parentPinService';
+import { isFTUECompleted, resetFTUE } from './ftueState';
 
 import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
@@ -40,10 +44,11 @@ import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
 type FTUEStep =
   | 'splash'
   | 'role'
-  | 'parent-verification'  // NEW: COPPA requirement
-  | 'privacy-policy'       // NEW: GDPR requirement
-  | 'consent'              // NEW: Granular consent
+  | 'parent-verification'
+  | 'privacy-policy'
+  | 'consent'
   | 'language'
+  | 'parent-pin'
   | 'age'
   | 'avatar'
   | 'parent-setup'
@@ -63,6 +68,7 @@ export interface FTUEState {
   avatar: AvatarConfig | null;
   parentSettings: ParentSettings | null;
   tutorialCompleted: boolean;
+  parentPinSet?: boolean;
 }
 
 const STORAGE_KEY = 'pequemente_ftue_state';
@@ -80,6 +86,7 @@ const initialState: FTUEState = {
   avatar: null,
   parentSettings: null,
   tutorialCompleted: false,
+  parentPinSet: false,
 };
 
 interface FTUEFlowProps {
@@ -88,6 +95,7 @@ interface FTUEFlowProps {
 
 export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   const { setAgeGroup } = useTheme();
+  const [showDemoFlow, setShowDemoFlow] = useState(false);
   const [state, setState] = useState<FTUEState>(() => {
     // Try to restore from localStorage
     try {
@@ -128,6 +136,40 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('role');
   };
 
+  // Handler for "Try Demo" button
+  const handleTryDemo = () => {
+    setShowDemoFlow(true);
+  };
+
+  // Handler when demo flow completes
+  const handleDemoComplete = (role: UserRole) => {
+    // Update state with demo info
+    updateState({
+      role,
+      currentStep: 'complete',
+      tutorialCompleted: true,
+    });
+
+    // Mark FTUE as completed
+    try {
+      localStorage.setItem(COMPLETED_KEY, 'true');
+    } catch {
+      // Ignore
+    }
+
+    onComplete({
+      ...state,
+      role,
+      currentStep: 'complete',
+      tutorialCompleted: true,
+    });
+  };
+
+  // Handler to cancel demo and go back to role selection
+  const handleDemoCancel = () => {
+    setShowDemoFlow(false);
+  };
+
   const handleRoleSelect = (role: UserRole) => {
     updateState({ role });
     // For kids, require parent verification first (COPPA compliance)
@@ -160,7 +202,22 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
 
   const handleLanguageComplete = (language: string) => {
     updateState({ language });
-    goToStep('age');
+    goToStep('parent-pin');
+  };
+
+  const handleParentPinComplete = (pin: string) => {
+    try {
+      setParentPin(pin);
+      updateState({ parentPinSet: true });
+
+      // Best-effort cloud sync (single write when changed; TTL-gated inside service).
+      // We don't have auth context here; authenticated flows can call pushParentPinToCloud.
+      void pushParentPinToCloud; // keep import for future wiring without extra writes.
+
+      goToStep('age');
+    } catch {
+      // If storage fails, keep user on this step; UI will show toast.
+    }
   };
 
   const handleAgeComplete = (age: number, ageGroup: AgeGroup) => {
@@ -231,14 +288,26 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
         </motion.div>
       )}
 
-      {state.currentStep === 'role' && (
+      {state.currentStep === 'role' && !showDemoFlow && (
         <motion.div
           key="role"
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -50 }}
         >
-          <RoleSelection onRoleSelect={handleRoleSelect} />
+          <RoleSelection onRoleSelect={handleRoleSelect} onTryDemo={handleTryDemo} />
+        </motion.div>
+      )}
+
+      {/* Guest Demo Flow */}
+      {showDemoFlow && (
+        <motion.div
+          key="demo-flow"
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -50 }}
+        >
+          <GuestDemoFlow onDemoComplete={handleDemoComplete} onCancel={handleDemoCancel} />
         </motion.div>
       )}
 
@@ -297,6 +366,20 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           <LanguageSelection
             onComplete={handleLanguageComplete}
             onBack={() => goBack('language')}
+          />
+        </motion.div>
+      )}
+
+      {state.currentStep === 'parent-pin' && (
+        <motion.div
+          key="parent-pin"
+          initial={{ opacity: 0, x: 50 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -50 }}
+        >
+          <ParentPinSetup
+            onComplete={handleParentPinComplete}
+            onBack={() => goBack('parent-pin')}
           />
         </motion.div>
       )}
@@ -378,28 +461,3 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     </>
   );
 }
-
-/**
- * Check if FTUE has been completed
- */
-export function isFTUECompleted(): boolean {
-  try {
-    return localStorage.getItem(COMPLETED_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Reset FTUE state (for testing or re-onboarding)
- */
-export function resetFTUE(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(COMPLETED_KEY);
-  } catch {
-    // Ignore
-  }
-}
-
-export default FTUEFlow;

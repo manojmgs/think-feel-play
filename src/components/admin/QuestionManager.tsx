@@ -12,6 +12,8 @@ import { useAuth } from '@/contexts/useAuth';
 import { shouldShowUpsell, canCreateContent } from '@/lib/accessControl';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { featureFlags } from '@/config/featureFlags';
+import React from 'react';
+import type { SkillLiteral } from '@/types/skillType';
 
 const QuestionManager = () => {
   const { t } = useLanguage();
@@ -284,7 +286,7 @@ const QuestionManager = () => {
               <Label className="text-kid-base font-bold">🎯 {t('storyLabel')}</Label>
               <Select
                 value={selectedQuestion.skill}
-                onValueChange={(value: 'emotion' | 'logic' | 'empathy' | 'problem-solving') =>
+                onValueChange={(value: SkillLiteral) =>
                   setSelectedQuestion({ ...selectedQuestion, skill: value })
                 }
               >

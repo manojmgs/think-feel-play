@@ -26,7 +26,9 @@ export type GamePhase =
   | 'hanoi'
   | 'santa-delivery';
 
-export type SkillKey = 'emotion' | 'logic' | 'empathy' | 'problem-solving';
+import type { SkillLiteral } from '@/types/skillType';
+
+export type SkillKey = SkillLiteral;
 
 export type SkillTotals = Record<SkillKey, number>;
 

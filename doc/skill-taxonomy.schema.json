@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "pequeMente Skill Taxonomy",
+  "type": "object",
+  "required": ["version", "pillars", "subSkills"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string" },
+    "updated": { "type": "string" },
+    "pillars": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "name", "tier", "minAge", "subSkillIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "gameMode": { "type": "string" },
+          "description": { "type": "string" },
+          "tier": { "enum": ["free", "premium"] },
+          "minAge": { "type": "number" },
+          "color": { "type": "string" },
+          "icon": { "type": "string" },
+          "subSkillIds": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "subSkills": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "name", "pillar", "tier", "minAge", "maxAge"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "pillar": { "type": "string" },
+          "tier": { "enum": ["free", "premium"] },
+          "minAge": { "type": "number" },
+          "maxAge": { "type": "number" },
+          "description": { "type": "string" },
+          "coreCompetencies": { "type": "array", "items": { "type": "string" } },
+          "allowedQuestionTypes": { "type": "array", "items": { "type": "string" } },
+          "difficulties": { "type": "object" },
+          "gameMode": { "type": "string" }
+        }
+      }
+    }
+  }
+}

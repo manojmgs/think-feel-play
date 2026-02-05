@@ -2,18 +2,19 @@ import { useState, useCallback } from 'react';
 import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { speakText, stopSpeaking } from '@/lib/tts';
+import { speakText } from '@/lib/tts';
 
 interface VoiceButtonProps {
   text: string;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   label?: string;
+  onSpoken?: () => void;
 }
 
 // Simple browser-based TTS for now (no Cloud required)
 // Can be upgraded to ElevenLabs later with Cloud
-const VoiceButton = ({ text, size = 'md', className = '', label }: VoiceButtonProps) => {
+const VoiceButton = ({ text, size = 'md', className = '', label, onSpoken }: VoiceButtonProps) => {
   const { language, t } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -21,11 +22,14 @@ const VoiceButton = ({ text, size = 'md', className = '', label }: VoiceButtonPr
     speakText(
       text,
       language,
-      () => setIsPlaying(true),  // onStart
-      () => setIsPlaying(false), // onEnd
-      () => setIsPlaying(false)  // onError
+      () => {
+        setIsPlaying(true);
+        onSpoken?.();
+      },
+      () => setIsPlaying(false),
+      () => setIsPlaying(false)
     );
-  }, [text, language]);
+  }, [text, language, onSpoken]);
 
   const sizeClasses = {
     sm: 'h-10 w-10 text-lg',
@@ -46,51 +50,5 @@ const VoiceButton = ({ text, size = 'md', className = '', label }: VoiceButtonPr
   );
 };
 
-interface ReadAloudSectionProps {
-  questionText: string;
-  storyText?: string;
-  answerOptions?: string[];
-}
-
-// Combined component for reading question + answers
-export const ReadAloudSection = ({ questionText, storyText, answerOptions }: ReadAloudSectionProps) => {
-  const { t, language } = useLanguage();
-  const [isReadingAll, setIsReadingAll] = useState(false);
-
-  const readAll = useCallback(() => {
-    stopSpeaking();
-
-    const fullText = [
-      storyText,
-      questionText,
-      answerOptions?.length ? (
-          language === 'es' ? 'Las respuestas son: ' :
-          language === 'hi' ? '\u0909\u0924\u094d\u0924\u0930 \u0939\u0948\u0902: ' :
-          'The answers are: '
-      ) + answerOptions.join('. ') : '',
-    ].filter(Boolean).join('. ');
-
-    speakText(
-      fullText,
-      language,
-      () => setIsReadingAll(true),
-      () => setIsReadingAll(false),
-      () => setIsReadingAll(false)
-    );
-  }, [questionText, storyText, answerOptions, language]);
-
-  return (
-    <div className="flex items-center gap-2 justify-center mb-4">
-      <Button
-        onClick={readAll}
-        variant="outline"
-        className={`h-12 px-4 rounded-full ${isReadingAll ? 'bg-primary text-primary-foreground animate-pulse' : ''}`}
-      >
-        <Volume2 className="h-5 w-5 mr-2" />
-        {t('tapToHear')} 🔊
-      </Button>
-    </div>
-  );
-};
 
 export default VoiceButton;

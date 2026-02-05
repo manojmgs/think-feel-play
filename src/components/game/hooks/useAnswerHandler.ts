@@ -262,6 +262,9 @@ export function useAnswerHandler(params: UseAnswerHandlerParams): UseAnswerHandl
           changeStrategy: response.changeStrategy,
           reflectionTimeMs: response.reflectionTimeMs,
           meaningfulEngagement: response.meaningfulEngagement,
+          pillar: response.pillar,
+          subSkillId: response.subSkillId,
+          ttsPlayed: response.ttsPlayed,
         },
       });
 

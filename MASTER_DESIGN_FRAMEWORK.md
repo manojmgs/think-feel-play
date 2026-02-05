@@ -1,10 +1,10 @@
 # 🧠 THE THINKING OPERATING SYSTEM
 ## Master Design Framework for Think-Feel-Play
-### Version 3.4 — The Definitive Blueprint
+### Version 4.0 — The Definitive Blueprint
 
-**Last Updated:** January 26, 2026  
+**Last Updated:** February 1, 2026  
 **Status:** Active — Single Source of Truth  
-**Authors:** Manoj Singh (CEO) + Product Owner + QA + Technical Architect  
+**Authors:** Manoj Singh (CEO) + Product Owner + QA + Technical Architect + Child Psychologist + Education Specialist
 
 ---
 
@@ -184,6 +184,64 @@ DEFAULT_LANGUAGE = 'en'
 - 🇸🇦 Arabic
 - 🇩🇪 German
 
+#### 8. Text-to-Speech (TTS) Configuration
+
+> **Why this exists:** Ages 3-7 cannot read. Ages 8+ in non-native languages need audio support. Finland's model: every child hears the language before they read it. This is non-negotiable for a global product.
+
+```typescript
+TTS_CONFIG = {
+  // Primary engine: Web Speech API (zero cost, browser-native)
+  // Fallback engine: ElevenLabs or similar (premium voices, better quality)
+  primaryEngine: 'web-speech-api',
+  fallbackEngine: 'elevenlabs',           // Premium tier only
+
+  // Voice selection per language
+  voices: {
+    'en': { child: 'en-GB-Female-Child', adult: 'en-GB-Female' },
+    'es': { child: 'es-ES-Female-Child', adult: 'es-ES-Female' },
+    'hi': { child: 'hi-IN-Female-Child', adult: 'hi-IN-Female' },
+    'ar': { child: 'ar-SA-Female-Child', adult: 'ar-SA-Female' },
+    'de': { child: 'de-DE-Female-Child', adult: 'de-DE-Female' },
+  },
+
+  // When TTS is MANDATORY vs optional (by age)
+  mandatoryForAges: ['3-5', '5-7'],       // Cannot play without audio
+  optionalForAges: ['8-10', '11-13', '14-17'],
+
+  // Speed by age
+  speedByAge: {
+    '3-5': 0.75,    // Slower — processing time
+    '5-7': 0.85,
+    '8-10': 1.0,
+    '11-13': 1.0,
+    '14-17': 1.0,
+  },
+
+  // Parent dashboard: TTS reads insights aloud (accessibility)
+  parentDashboardTTS: true,
+  teacherDashboardTTS: true,
+}
+```
+
+**TTS Trigger Rules:**
+| Screen | Ages 3-5 | Ages 5-7 | Ages 8-10 | Ages 11+ |
+|--------|----------|----------|-----------|----------|
+| Scenario setup text | 🔊 Auto-play | 🔊 Auto-play | 🔊 Tap-to-play | 🔊 Tap-to-play |
+| Choice options | 🔊 Auto-play on hover | 🔊 Tap-to-play | 🔊 Tap-to-play | Optional |
+| Consequence narration | 🔊 Auto-play | 🔊 Auto-play | 🔊 Auto-play | 🔊 Tap-to-play |
+| Reflection prompt | 🔊 Auto-play | 🔊 Auto-play | 🔊 Tap-to-play | Optional |
+| Parent dashboard insights | — | — | 🔊 Tap-to-play | 🔊 Tap-to-play |
+| Teacher dashboard alerts | — | — | 🔊 Tap-to-play | 🔊 Tap-to-play |
+
+**Fallback Chain (if TTS fails):**
+```
+1. Try primary engine (Web Speech API)
+2. If fails → try fallback engine (ElevenLabs, Premium only)
+3. If fails → show large-text + visual-only mode
+4. If ages 3-7 → block gameplay, show parent alert (audio is critical)
+5. If ages 8+ → continue in silent mode with captions enabled
+```
+
 ### Usage Rules
 
 #### ✅ DO:
@@ -290,20 +348,20 @@ const ageGroup = getAgeGroupFromAge(age);
 ### Future Enhancements
 
 1. **Admin UI for Configuration:**
-   - Change limits without code deployment
-   - Add/remove categories
-   - Modify colors and display names
-   - Adjust requirements
+    - Change limits without code deployment
+    - Add/remove categories
+    - Modify colors and display names
+    - Adjust requirements
 
 2. **Multi-Tenant Configuration:**
-   - School-specific limits
-   - Custom categories per institution
-   - Branded colors
+    - School-specific limits
+    - Custom categories per institution
+    - Branded colors
 
 3. **A/B Testing:**
-   - Test different limits
-   - Measure engagement impact
-   - Optimize settings based on data
+    - Test different limits
+    - Measure engagement impact
+    - Optimize settings based on data
 
 ---
 
@@ -311,7 +369,7 @@ const ageGroup = getAgeGroupFromAge(age);
 
 **Added:** January 26, 2026  
 **Status:** Production Ready  
-**Implementation:** `backend/` folder + Docker  
+**Implementation:** `backend/` folder + Docker
 
 ### Architecture Overview
 
@@ -477,8 +535,8 @@ docker-compose -f docker-compose.prod.yml up -d
 #### Reflection Gate (canonical)
 - Attempts 1–3 are free instant retries.
 - Attempt 4+ requires completing the reflection gate to unlock additional retries.
-  - `reflectionGate.triggersAfter = 3` (gate opens on attempt 4)
-  - Gate responses are tracked for analytics.
+    - `reflectionGate.triggersAfter = 3` (gate opens on attempt 4)
+    - Gate responses are tracked for analytics.
 
 #### One-sentence rationale UX (soft)
 - After each choice, show a **non-blocking** prompt: “One sentence (optional): Why do you think this helps most?”
@@ -493,7 +551,7 @@ docker-compose -f docker-compose.prod.yml up -d
 - Planning tokens are **session-scoped** and apply **only** to ScenarioQuestions with `ageBand === "12-15"`.
 - Retry spend rule (ScenarioQuestions 12–15): retries after the reflection gate cost tokens (attempt 4+).
 - All multipliers use floor rounding.
-  - Engine constant: `MULTIPLIER_ROUNDING = 'floor'`
+    - Engine constant: `MULTIPLIER_ROUNDING = 'floor'`
 
 ##### Token Calculation: Worked Examples
 
@@ -700,6 +758,206 @@ Ready to try 'partially hidden'? This develops hypothesis-testing skills."
 
 ---
 
+
+---
+
+# PART II-B: REAL-LIFE SKILLS EXPANSION
+
+> **Why this exists:** EQ and Logic are the thinking foundation. But a child who can solve abstract puzzles but cannot handle money, navigate social pressure, or think about tomorrow is incomplete. Singapore's model demands "real-world application" at every stage. Finland says learning must connect to life. This part adds 4 new skill pillars that ground the Thinking OS in actual life.
+
+> **Co-founder note:** This is also our global product moat. Every country has math curricula. Nobody has a system that teaches kids to handle real life *while* developing thinking. This is what parents in Singapore, Finland, India, Spain, UAE, and Germany will pay for — and what teachers will fight to get into schools.
+
+---
+
+## The 6 Skill Pillars (Complete System)
+
+| # | Pillar | Game Mode | What It Teaches | Why It Matters |
+|---|--------|-----------|-----------------|----------------|
+| 1 | **Emotional Intelligence (EQ)** | Think & Feel | Feelings, empathy, relationships | Already built |
+| 2 | **Logical Reasoning** | Logic Detectives | Critical thinking, patterns | Already built |
+| 3 | **Financial Literacy** | Money Matters | Earning, saving, spending, trade-offs | Kids handle money by age 6 in Singapore |
+| 4 | **Life Mastery** | Real World | Planning, cooking, time, health, safety | Finland: life skills = school subject |
+| 5 | **Digital & Tech Thinking** | Tech Detectives | Online safety, how tech works, data | Every child is online by age 8 |
+| 6 | **Social & Civic Responsibility** | Community Builder | Teamwork, fairness, citizenship | Singapore: social harmony is a national priority |
+
+---
+
+## Pillar 3: Financial Literacy — "Money Matters"
+
+### Why kids need this NOW
+- Singapore teaches financial literacy from age 6 (mandatory in schools)
+- Finland integrates money math into real-world problem sets by age 8
+- 70% of adults globally are financially illiterate — this starts in childhood
+- Parents everywhere say: "Nobody taught me money. I don't want that for my child."
+
+### Sub-Skills by Age
+
+| Sub-Skill ID | Name | Ages | What the child actually does |
+|-------------|------|------|------------------------------|
+| `FIN_COUNTING_MONEY` | Counting & Recognizing Money | 3-7 | Identifies coins/notes, counts to buy a toy |
+| `FIN_EARNING_CONCEPT` | Understanding Earning | 5-10 | "You did a chore → you earned this. How will you use it?" |
+| `FIN_SAVING_VS_SPENDING` | Save or Spend? | 5-12 | Chooses: buy now vs save for something bigger |
+| `FIN_BUDGETING` | Simple Budgeting | 8-14 | Plans a week with a fixed amount — what fits? |
+| `FIN_TRADE_OFFS` | Trade-off Decisions | 8-17 | "You can have A or B. Which gives more value? Why?" |
+| `FIN_NEEDS_VS_WANTS` | Needs vs Wants | 5-13 | Sorts items: "The family needs milk. Do we need candy?" |
+| `FIN_GIVING_SHARING` | Giving & Sharing Money | 8-17 | Decides how to split money for a group gift — fairness |
+| `FIN_BASIC_INVESTMENT` | Where Money Grows | 11-17 | Simulates: save in jar vs put in bank — which wins after 1 year? |
+
+### Scenario Examples (not MCQ — consequence-based)
+
+**Age 5-7: "The Toy Shop"**
+```
+Setup: You have 5 coins. The toy costs 3 coins. The snack costs 2 coins.
+Decision: What do you buy first?
+→ If toy first: You have 2 coins left. The snack costs 2. You can have both! 🎉
+→ If snack first: You eat it. Now you have 3 coins. You buy the toy. Same result! 🎉
+→ Twist (next round): Now you have 5 coins. Toy costs 4, snack costs 3. What now?
+   → This time you CANNOT have both. The child discovers scarcity.
+Reflection: "What changed? Why couldn't you have both this time?"
+```
+
+**Age 11-13: "School Trip Budget"**
+```
+Setup: Your class has €200 for a trip. Bus costs €80. Museum entry: €60. Lunch: €40. 
+       But 5 kids can't afford their share. The class needs to decide.
+Decision: Do you (a) skip lunch to include everyone, (b) ask the school for more money, 
+          (c) find a free museum, (d) do a fundraiser first?
+→ Each choice has a 3-step consequence chain showing real outcomes.
+→ No "right" answer — trade-offs are the learning.
+```
+
+**Age 14-17: "Your First 100€"**
+```
+Setup: You earned €100 from tutoring. Inflation is 3% this year.
+       Option A: Keep under your bed. Option B: Put in savings (1.5% interest).
+       Option C: Buy crypto (could double OR lose everything).
+Decision: The child allocates across options.
+→ Fast-forward 1 year: see what each €1 became.
+→ Reflection: "What risk did you take? Was it worth it? What would you change?"
+```
+
+---
+
+## Pillar 4: Life Mastery — "Real World"
+
+### Why kids need this NOW
+- Finland: "Life skills" (kotitalous) is a mandatory school subject for ALL genders from age 7
+- Singapore: Practical skills are part of the holistic education model
+- Parents globally report: "My teenager cannot cook, plan their day, or handle basic emergencies"
+- This pillar makes abstract planning concrete — kids plan real things
+
+### Sub-Skills by Age
+
+| Sub-Skill ID | Name | Ages | What the child actually does |
+|-------------|------|------|------------------------------|
+| `LIFE_DAILY_PLANNING` | Planning Your Day | 5-14 | Arranges activities in a realistic schedule with time limits |
+| `LIFE_SIMPLE_COOKING` | Cooking & Nutrition | 5-17 | Follows recipe steps, understands healthy choices |
+| `LIFE_TIME_MANAGEMENT` | Time Management | 7-17 | Estimates how long tasks take — then sees if they were right |
+| `LIFE_SAFETY_AWARENESS` | Safety & Emergencies | 5-14 | "What do you do if...?" — fire, lost, stranger, injury |
+| `LIFE_HEALTH_DECISIONS` | Health & Wellbeing | 8-17 | Sleep, exercise, screen time — sees consequences of choices |
+| `LIFE_HOUSEHOLD_TASKS` | Helping at Home | 3-10 | Sorts laundry, sets table — sequence and responsibility |
+| `LIFE_GOAL_SETTING` | Setting & Tracking Goals | 10-17 | Sets a 2-week goal, breaks it down, tracks progress |
+| `LIFE_PROBLEM_SOLVING_REAL` | Real-World Problem Solving | 8-17 | "The car broke down. It's raining. You have 30 minutes." |
+
+### Scenario Examples
+
+**Age 3-5: "Help Teddy Get Ready"**
+```
+Setup: Teddy needs to get dressed for school. Here are 6 items.
+       [Shoes] [Socks] [Shirt] [Pants] [Jacket] [Hat]
+Decision: Drag items in the right order.
+→ If shoes before socks: Shoes slide on over bare feet! Teddy's feet hurt. 😢
+→ Correct order: Each item clicks into place with a happy sound. ✨
+→ This teaches sequencing through real-life consequence, not abstract logic.
+```
+
+**Age 8-10: "Plan Saturday"**
+```
+Setup: You have 6 hours. Tasks: homework (1.5h), lunch (30min), 
+       play with friend (2h), help mom clean (1h). 
+       Friend arrives at 2pm. You wake at 10am.
+Decision: Arrange tasks on a timeline.
+→ If homework last: Friend is waiting, you feel rushed, homework is bad.
+→ If homework first: You finish, play guilt-free, help mom after.
+→ The system shows the FEELING at each time slot, not just "correct/wrong."
+```
+
+---
+
+## Pillar 5: Digital & Tech Thinking — "Tech Detectives"
+
+### Why kids need this NOW
+- 93% of children aged 3-17 are online (WHO 2024 estimate)
+- Singapore: "Media Literacy" is mandatory from age 6
+- Finland: Digital citizenship taught from age 7
+- Parents' #1 fear: "Is my child safe online?" — we can teach them to protect themselves
+
+### Sub-Skills by Age
+
+| Sub-Skill ID | Name | Ages | What the child actually does |
+|-------------|------|------|------------------------------|
+| `TECH_ONLINE_SAFETY` | Online Safety | 5-14 | Identifies safe vs unsafe situations in scenarios |
+| `TECH_STRANGER_DANGER` | Talking to Strangers Online | 5-12 | "This person asked for your address. What do you do?" |
+| `TECH_SCREEN_TIME` | Screen Time Awareness | 7-14 | Sees how time passes — plans screen vs non-screen |
+| `TECH_HOW_APPS_WORK` | How Apps & Websites Work | 8-14 | Simple mental model: input → processing → output |
+| `TECH_DATA_PRIVACY` | My Data, My Choice | 10-17 | "This app wants your birthday. Should you give it?" |
+| `TECH_FAKE_NEWS` | Real vs Fake Information | 10-17 | Evaluates a "news headline" — is it trustworthy? |
+| `TECH_CODING_THINKING` | Computational Thinking | 8-17 | Breaks problems into steps — the thinking behind code |
+| `TECH_AI_LITERACY` | Understanding AI | 11-17 | "AI wrote this. Can you tell? Is it always right?" |
+
+### Scenario Example
+
+**Age 10-12: "The New Friend"**
+```
+Setup: Someone online says "Hey! I'm 11 too. Want to be friends?" 
+       They know your name. They ask where you go to school.
+Decision: What do you do?
+→ A) Tell them your school (consequence: stranger knows where you are)
+→ B) Ask a parent first (consequence: safe, parent helps you decide)
+→ C) Say nothing and block (consequence: safe, but maybe they were real?)
+→ D) Ask THEM questions back (consequence: they get suspicious and disappear)
+→ Reflection: "How do you know if someone online is telling the truth?"
+```
+
+---
+
+## Pillar 6: Social & Civic Responsibility — "Community Builder"
+
+### Why kids need this NOW
+- Singapore: Social harmony education is a national priority from age 5
+- Finland: Collaborative learning and civic responsibility from age 7
+- The world needs kids who think about others, not just themselves
+- This is also our school sales story: "21st century skills" always includes citizenship
+
+### Sub-Skills by Age
+
+| Sub-Skill ID | Name | Ages | What the child actually does |
+|-------------|------|------|------------------------------|
+| `CIVIC_FAIRNESS` | Understanding Fairness | 3-10 | "Is this fair? Why or why not?" — resource distribution |
+| `CIVIC_TEAMWORK` | Working as a Team | 5-14 | Collaborative puzzles where individual success = team failure |
+| `CIVIC_HELPING_OTHERS` | Helping & Volunteering | 5-13 | Chooses how to help — sees the impact |
+| `CIVIC_ENVIRONMENT` | Caring for the Environment | 7-17 | Sees long-term impact of small daily choices |
+| `CIVIC_CULTURAL_RESPECT` | Respecting Differences | 7-17 | Scenarios with diverse characters — perspective-taking |
+| `CIVIC_LEADERSHIP` | Simple Leadership | 10-17 | "Your group needs a plan. You're in charge. What do you do?" |
+| `CIVIC_VOTING_DECISIONS` | How Decisions Are Made Together | 11-17 | Simulates group decision-making — majority, consensus, trade-offs |
+| `CIVIC_GLOBAL_AWARENESS` | Understanding the World | 11-17 | "A drought in country X affects your food prices. Why?" |
+
+---
+
+## How New Skills Map to Existing Architecture
+
+| New Pillar | Main Skill ID | Game Mode | Question Type Pattern | Integrates With |
+|------------|---------------|-----------|----------------------|-----------------|
+| Financial Literacy | `FIN` | Money Matters | consequence-based (same as Think & Feel) | SKILL_BASED_QUESTION_SYSTEM coverage tracker |
+| Life Mastery | `LIFE` | Real World | sequence + consequence | Tower of Hanoi engine (planning) |
+| Digital & Tech | `TECH` | Tech Detectives | scenario-choice + what-would-you-do | Logic Detectives engine |
+| Social & Civic | `CIVIC` | Community Builder | consequence + collaborative | Think & Feel engine |
+
+> **Key principle:** New skills use the SAME game engines and question-serving infrastructure. We add content and sub-skill definitions — we do NOT rebuild the platform.
+
+
+---
+
 # PART III: GAME DESIGN FRAMEWORK
 
 ## Puzzle Design Framework
@@ -751,6 +1009,15 @@ Ready to try 'partially hidden'? This develops hypothesis-testing skills."
 | **11-13** | "My city is unique and mine!" (identity) | "He's optimizing across 5 variables!" | "Computational thinking in action" |
 | **14-17** | "This reveals who I am as a thinker" (self-knowledge) | "Portfolio-ready for college" | "Complex reasoning we can't get from tests" |
 
+### Wow Moments From the New Real-Life Pillars
+
+| Pillar | Child's Wow | Parent's Wow | Teacher's Wow |
+|--------|-------------|--------------|---------------|
+| **Financial Literacy** | "I figured out I can't have BOTH!" (scarcity discovery) | "She planned the grocery list herself!" | "He applied budgeting to a class project" |
+| **Life Mastery** | "I planned the WHOLE day and it worked!" (agency) | "He cooked breakfast without help!" | "She broke a project into real steps" |
+| **Digital & Tech** | "I caught the fake news!" (detective feeling) | "He knows what to do if a stranger messages" | "They understand how algorithms work" |
+| **Social & Civic** | "We ALL agreed — that's fair!" (collective win) | "She volunteered to help without being asked" | "The class solved it together without fighting" |
+
 ### Universal Wow Elements
 
 1. **Visual Magic**: Professional animations, particle effects, expressive characters
@@ -758,6 +1025,7 @@ Ready to try 'partially hidden'? This develops hypothesis-testing skills."
 3. **Narrative Integration**: Real storytelling, decisions shape outcomes
 4. **Surprise & Discovery**: Hidden shortcuts, Easter eggs, "aha!" moments
 5. **Shareability**: Moments worth showing, portfolio-building, parent highlights
+6. **Real-Life Transfer**: Parent sees child apply game learning in actual life — this is the deepest wow
 
 ---
 
@@ -765,15 +1033,23 @@ Ready to try 'partially hidden'? This develops hypothesis-testing skills."
 
 ### Philosophy
 > **Hints reveal thinking process, not answers**
+> **All hints are TTS-readable.** Ages 3-7: auto-spoken. Ages 8+: tap-to-hear. This is not optional — a child who cannot read must still receive hints.
 
 ### Age-Specific Hint Approaches
 
-| Age | Hint Type | Example |
-|-----|-----------|---------|
-| **5-7** | Scaffolding | "See these two paths? What's different?" |
-| **8-10** | Guiding Questions | "Did you check fuel before choosing?" |
-| **11-13** | Strategic Prompts | "What if speed isn't the only goal?" |
-| **14-17** | Meta-Cognitive | "What assumptions are you making?" |
+| Age | Hint Type | Example | TTS Behavior |
+|-----|-----------|---------|--------------|
+| **3-5** | Visual + Audio | Character says: "Hmm, which one is bigger?" | 🔊 Auto-plays with character voice |
+| **5-7** | Scaffolding | "See these two paths? What's different?" | 🔊 Auto-plays after 3-second pause |
+| **8-10** | Guiding Questions | "Did you check fuel before choosing?" | 🔊 Tap the 💬 icon to hear |
+| **11-13** | Strategic Prompts | "What if speed isn't the only goal?" | 🔊 Tap to hear. Text always visible. |
+| **14-17** | Meta-Cognitive | "What assumptions are you making?" | 🔊 Optional. Text-first design. |
+
+### Reflection Gate — TTS Integration
+- Ages 3-5: Reflection prompt is **spoken by the character** with simple words. Child responds by tapping an emotion face (no typing needed).
+- Ages 5-7: Prompt spoken + shown as simple text. Child can tap-to-record a voice response OR tap emotion faces.
+- Ages 8-10: Prompt shown as text with tap-to-hear. Child types or voice-records response.
+- Ages 11+: Text-first. Optional TTS. Child types response.
 
 ---
 
@@ -943,6 +1219,320 @@ Individual Alerts:
 - Template-based scenario builder
 - Community sharing marketplace
 - Admin approval workflow for public scenarios
+
+---
+
+
+---
+
+# PART IV-C: INTELLIGENT SUGGESTION ENGINE
+
+> **Why this exists:** Today the dashboards SHOW data. But parents and teachers don't know what to DO with it. A parent sees "Planning time: 12 seconds" — so what? A teacher sees "Aiden struggles with multi-step" — now what? This engine answers both questions automatically. It is the difference between a product that impresses once and a product that becomes indispensable every week.
+
+> **Co-founder note:** This is our retention weapon. Parents who get a useful suggestion on Monday and see their child act on it by Wednesday will NEVER cancel. Teachers who get a "this student needs X" alert and see it work will fight to keep us in their school. Singapore and Finland both do this in teacher training — we automate it.
+
+---
+
+## What the Engine Suggests (4 categories)
+
+| Category | Who sees it | Example |
+|----------|-------------|---------|
+| **Next Challenge** | Parent + Teacher | "Sofia mastered 2-step planning. She's ready for trade-off puzzles. Try: Santa Delivery Level 7" |
+| **Remedial Focus** | Parent + Teacher | "Liam keeps rushing. His planning time dropped 30%. Suggested: 3 sessions of Clock Quest before moving forward" |
+| **Real-World Activity** | Parent only | "This week Sofia learned about saving vs spending. Tonight's dinner idea: Let her plan the grocery list with a €10 budget" |
+| **Conversation Starter** | Parent only | "Sofia discovered that checking fuel first saves time. Ask her: 'Have you ever noticed that planning ahead helps in real life too?'" |
+
+---
+
+## Architecture: How Suggestions Are Generated
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    DATA INPUTS                              │
+│  • Child's last 5 sessions (what they played, how)         │
+│  • Sub-skill coverage status (what's pending)              │
+│  • Mastery levels per sub-skill                            │
+│  • Thinking patterns detected by Rule Engine               │
+│  • Age + difficulty current level                          │
+│  • Parent's previous suggestion acceptance rate            │
+└──────────────────────────┬──────────────────────────────────┘
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│                RULE ENGINE (deterministic)                  │
+│  → Mastery check: sub-skill score ≥ 80% for 3 sessions?   │
+│  → Struggle check: attempts increasing, planning time ↓?  │
+│  → Coverage check: which sub-skills are pending?           │
+│  → Readiness check: is child ready for next difficulty?    │
+│  → Real-life mapping: what life scenario matches today?    │
+└──────────────────────────┬──────────────────────────────────┘
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│         AI LAYER (optional, Premium only)                   │
+│  → Generates natural-language suggestion text               │
+│  → Personalizes conversation starters                       │
+│  → Creates real-world activity ideas from game patterns     │
+│  Input: Rule Engine output + child profile                  │
+│  Output: 1-3 suggestions in parent's language              │
+│  Guardrail: AI output filtered before display              │
+└──────────────────────────┬──────────────────────────────────┘
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│              DELIVERY (where suggestions appear)            │
+│  Parent Dashboard: "💡 Suggested for Sofia today"          │
+│  Teacher Dashboard: "🔔 3 students need attention"         │
+│  Push Notification: Morning nudge (opt-in only)            │
+│  Email Digest: Weekly summary (opt-in only)                │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Suggestion Rules (Rule Engine — deterministic, no AI needed)
+
+### Rule 1: "Ready to Level Up"
+```typescript
+function isReadyForNextLevel(child: ChildProfile): Suggestion | null {
+  const recentSessions = getLastNSessions(child.id, 5);
+  const currentSkill = getCurrentFocusSkill(child);
+  
+  // Child mastered current sub-skill (≥80% across 3+ sessions)
+  const masteryScores = recentSessions
+    .filter(s => s.subSkill === currentSkill)
+    .map(s => s.score);
+  
+  const avgMastery = average(masteryScores);
+  const sessionCount = masteryScores.length;
+  
+  if (avgMastery >= 0.80 && sessionCount >= 3) {
+    const nextSkill = getNextSubSkillInSequence(child);
+    const suggestedGame = mapSkillToGame(nextSkill, child.ageGroup);
+    
+    return {
+      type: 'next-challenge',
+      confidence: avgMastery,                    // Higher = stronger suggestion
+      message: `${child.name} mastered "${currentSkill}". Ready for "${nextSkill}".`,
+      action: { game: suggestedGame.id, level: suggestedGame.startLevel },
+      priority: 'high',
+      readableForAge: child.ageGroup             // TTS reads this to child if age ≤ 7
+    };
+  }
+  return null;
+}
+```
+
+### Rule 2: "Needs Support"
+```typescript
+function needsSupport(child: ChildProfile): Suggestion | null {
+  const recentSessions = getLastNSessions(child.id, 5);
+  
+  // Struggle signal: attempts increasing AND planning time decreasing
+  const avgAttempts = average(recentSessions.map(s => s.attempts));
+  const planningTimeTrend = getTrend(recentSessions.map(s => s.planningTimeMs));
+  
+  if (avgAttempts > 3.5 && planningTimeTrend === 'decreasing') {
+    const weakSkill = findWeakestSubSkill(child);
+    const remediationGame = getRemediationGame(weakSkill, child.ageGroup);
+    
+    return {
+      type: 'remedial-focus',
+      confidence: 0.9,
+      message: `${child.name} is rushing through decisions. Suggest 3 sessions of "${remediationGame.name}" to rebuild planning habits.`,
+      action: { game: remediationGame.id, sessionTarget: 3 },
+      priority: 'urgent',
+      teacherAlert: true                         // Show in teacher dashboard too
+    };
+  }
+  return null;
+}
+```
+
+### Rule 3: "Real-World Activity" (Parent Only)
+```typescript
+function suggestRealWorldActivity(child: ChildProfile): Suggestion | null {
+  const lastSession = getLastSession(child.id);
+  if (!lastSession) return null;
+  
+  // Map what the child learned in-game → a real-life activity
+  const realLifeMapping = SKILL_TO_REALLIFE_MAP[lastSession.subSkill];
+  
+  if (realLifeMapping) {
+    const activity = selectActivityForAge(realLifeMapping, child.ageGroup);
+    
+    return {
+      type: 'real-world-activity',
+      confidence: 0.85,
+      message: activity.parentInstruction,       // e.g., "Tonight: let Sofia plan dinner with a budget"
+      context: activity.whyItMatters,            // e.g., "She just learned trade-offs in Money Matters"
+      priority: 'normal',
+      ttsReadable: true                          // Parent can listen to this
+    };
+  }
+  return null;
+}
+```
+
+### Rule 4: "Conversation Starter"
+```typescript
+// Triggered when child shows a NEW thinking pattern
+function generateConversationStarter(child: ChildProfile): Suggestion | null {
+  const newPattern = detectNewThinkingPattern(child);
+  
+  if (newPattern) {
+    // Templates mapped to patterns — no AI needed for basic version
+    const template = CONVERSATION_TEMPLATES[newPattern.type];
+    const starter = template.replace('{name}', child.name)
+                            .replace('{pattern}', newPattern.description);
+    
+    return {
+      type: 'conversation-starter',
+      confidence: 0.8,
+      message: starter,
+      suggestedTiming: 'evening',                // After dinner, relaxed
+      priority: 'normal',
+      ttsReadable: true
+    };
+  }
+  return null;
+}
+```
+
+---
+
+## Real-Life Activity Mapping (Skill → Parent Activity)
+
+| In-Game Skill Learned | Real-World Activity for Parent | Age |
+|------------------------|-------------------------------|-----|
+| Save vs Spend (FIN) | "Help me plan what to buy at the shop with €5" | 5-7 |
+| Trade-offs (FIN) | "We can have pizza OR dessert tonight. You decide." | 8-10 |
+| Budgeting (FIN) | "Here's €20 for the week. Plan your meals." | 11-13 |
+| Planning a day (LIFE) | "Plan tomorrow's morning routine — write it down" | 7-10 |
+| Cooking steps (LIFE) | "Help me make breakfast. I'll tell you the steps." | 5-8 |
+| Goal setting (LIFE) | "Pick one thing to learn this month. How will you do it?" | 10-14 |
+| Online safety (TECH) | "Show me what you'd do if a stranger messaged you" | 8-12 |
+| Fairness (CIVIC) | "You and your sibling share 6 cookies. How?" | 3-7 |
+| Teamwork (CIVIC) | "You and a friend plan a surprise party together" | 7-12 |
+| Environment (CIVIC) | "Let's count how much water we use this morning" | 8-14 |
+| Empathy (EQ) | "How do you think [sibling/friend] felt when...?" | 5-10 |
+| Conflict resolution (EQ) | "Remember when you and [friend] disagreed? What worked?" | 8-14 |
+
+---
+
+## Teacher Suggestion Rules (Classroom-Level)
+
+### Alert 1: "Student Needs Scaffolding"
+```
+Trigger: Student attempts > 5 on same sub-skill across 3 sessions
+Display: 🟡 "[Name] is struggling with [sub-skill]. 
+         Suggested: Use the scaffolding prompt in class:
+         '{hint text for this sub-skill and age}'"
+```
+
+### Alert 2: "Student Ready for Advanced"
+```
+Trigger: Student mastery ≥ 90% on 3+ sub-skills, no new challenge in 5 sessions
+Display: 🟢 "[Name] is ready for advanced content. 
+         Suggested: Unlock [specific game + level] or assign [specific scenario]"
+```
+
+### Alert 3: "Class-Wide Pattern"
+```
+Trigger: >60% of class struggles with same sub-skill
+Display: 🔵 "60% of your class struggles with [sub-skill]. 
+         Suggested class activity: [linked lesson plan]
+         Suggested game: [specific game assignment for whole class]"
+```
+
+### Alert 4: "Assignment Suggestion"
+```
+Trigger: Teacher views student who completed a skill cycle
+Display: 💡 "[Name] just finished the Logic cycle. 
+         Suggested homework: Assign 'Financial Trade-off' scenario 
+         (connects logic to real life — Singapore model)"
+```
+
+---
+
+## Suggestion Delivery: What Parents Actually See
+
+```
+┌──────────────────────────────────────────────────┐
+│  🔊 [Tap to listen]                              │  ← TTS reads suggestions
+│                                                  │
+│  💡 SUGGESTED FOR SOFIA TODAY                    │
+│                                                  │
+│  ┌────────────────────────────────────────────┐  │
+│  │ 🎯 She's ready for a new challenge!        │  │
+│  │ Sofia mastered "checking resources first." │  │
+│  │ Try: Santa Delivery Level 7                │  │  ← Tap to auto-start
+│  │ [Start Now →]          [Maybe Later]       │  │
+│  └────────────────────────────────────────────┘  │
+│                                                  │
+│  ┌────────────────────────────────────────────┐  │
+│  │ 🏠 Tonight's Real-World Idea               │  │
+│  │ Sofia just learned about trade-offs.       │  │
+│  │ Try: "Let her pick tonight's dinner        │  │
+│  │ from 3 options within a budget of €8."     │  │
+│  │ [Why this works ▼]                         │  │  ← Expandable explanation
+│  └────────────────────────────────────────────┘  │
+│                                                  │
+│  ┌────────────────────────────────────────────┐  │
+│  │ 💬 Conversation Starter                    │  │
+│  │ "Sofia, you got much better at planning   │  │
+│  │  this week. What helped you think more    │  │
+│  │  carefully before choosing?"              │  │
+│  │ 💡 Best time: after dinner, relaxed       │  │
+│  └────────────────────────────────────────────┘  │
+└──────────────────────────────────────────────────┘
+```
+
+---
+
+## Suggestion Delivery: What Teachers Actually See
+
+```
+┌──────────────────────────────────────────────────┐
+│  📊 CLASS ALERTS — Ms. Chen's 5th Grade          │
+│                                                  │
+│  🟡 NEEDS ATTENTION (2 students)                 │
+│  ├─ Aiden: Struggling with multi-step planning  │
+│  │   → Suggested: 3 sessions of Clock Quest     │  ← Tap to assign
+│  │   → Classroom prompt: "Before you start,     │
+│  │     list all the steps. How many are there?" │
+│  └─ Maya: Rushing through decisions (↓ 40%)     │
+│      → Suggested: Slow-mode Santa Delivery      │
+│                                                  │
+│  🟢 READY TO ADVANCE (3 students)               │
+│  ├─ Sofia: Mastered Logic basics → unlock Lvl 7 │  ← Tap to assign
+│  ├─ James: Ready for Financial Literacy intro   │
+│  └─ Priya: Suggest adding Tech Detectives       │
+│                                                  │
+│  🔵 CLASS-WIDE                                   │
+│  └─ 65% struggle with time estimation           │
+│      → Suggested class activity: [Link]         │  ← Links to lesson plan
+│      → Suggested group assignment: [Link]       │
+│                                                  │
+│  💡 ASSIGNMENT IDEAS                             │
+│  → 3 students finished EQ cycle this week       │
+│    Suggested: Assign "Real World Planning"      │  ← Cross-pillar suggestion
+│    (connects their EQ growth to life skills)   │
+└──────────────────────────────────────────────────┘
+```
+
+---
+
+## Suggestion Frequency & Anti-Spam Rules
+
+| Rule | Why |
+|------|-----|
+| Max 3 suggestions per day per parent | Overwhelm kills engagement |
+| Max 1 "urgent" alert per day | Urgent loses meaning if daily |
+| Real-world activity: max 1 per day | Parent needs time to act |
+| Conversation starter: max 3 per week | Forced conversations feel fake |
+| If parent dismisses 3 in a row: reduce to 1/day | Respect their signal |
+| If parent acts on suggestion: increase slightly next week | Reward engagement |
+| Teacher alerts: max 5 per week | Teachers are busy |
+| All suggestions respect language preference | TTS + text in chosen language |
+
 
 ---
 
@@ -1143,10 +1733,18 @@ Dashboard Display (Child/Parent/Teacher)
 
 | Tier | Price | What's Included |
 |------|-------|-----------------|
-| **Free: Explorers** | €0 | Full games, basic analytics, 10 levels/game |
-| **Premium: Thinkers** | €14.99/mo or €143.90/yr | Unlimited levels, AI insights, Thinking Journey, video replay |
-| **Pro: Educators** | €29.99/mo | Up to 30 students, class dashboard, export reports |
-| **School** | Custom | Unlimited students, admin tools, white-label |
+| **Free: Explorers** | €0 | EQ + Logic games, basic analytics, 10 levels/game, TTS (Web Speech API), basic suggestions |
+| **Premium: Thinkers** | €14.99/mo or €143.90/yr | Unlimited levels, **all 6 skill pillars** (incl. Financial Literacy, Life Mastery, Digital & Tech, Social & Civic), AI insights, premium TTS voices, **full Suggestion Engine** (real-world activities + conversation starters), Thinking Journey, video replay |
+| **Pro: Educators** | €29.99/mo | Everything in Premium + up to 30 students, class dashboard, export reports, **teacher suggestion alerts**, assignment recommendations, IEP evidence |
+| **School** | Custom | Unlimited students, admin tools, white-label, **all pillars unlocked for all students**, dedicated TTS + AI support |
+
+> **What's free vs paid (clear):**
+> - TTS basic (Web Speech API): Free for all ages
+> - TTS premium voices (ElevenLabs): Premium+
+> - Real-Life Skills (pillars 3-6): Premium+
+> - Basic suggestions (next challenge): Free
+> - Full suggestion engine (real-world activities, conversation starters): Premium+
+> - AI-generated insights: Premium+
 
 ### Regional Pricing
 
@@ -1206,31 +1804,31 @@ Dashboard Display (Child/Parent/Teacher)
 ## The Ten Commandments of Thinking Games
 
 1. **Thou Shalt Not Use Multiple Choice**
-   - Decisions must have visible consequences, not right/wrong labels
+    - Decisions must have visible consequences, not right/wrong labels
 
 2. **Thou Shalt Make Feedback Age-Appropriate**
-   - <3 sec for ages 5-7; layered for 8+; long-horizon for 14+
+    - <3 sec for ages 5-7; layered for 8+; long-horizon for 14+
 
 3. **Thou Shalt Not Reward Quantity Over Quality**
-   - No points for actions; celebrate thinking patterns, not speed
+    - No points for actions; celebrate thinking patterns, not speed
 
 4. **Thou Shalt Enable, Not Punish, Failure**
-   - Failure is data; reflection is growth; shame is banned
+    - Failure is data; reflection is growth; shame is banned
 
 5. **Thou Shalt Build Identity, Not Just Skills**
-   - Children become "thinkers"; progress is personal; history matters
+    - Children become "thinkers"; progress is personal; history matters
 
 6. **Thou Shalt Compare Only to Past Self**
-   - Growth charts, not rankings; personal bests, not leaderboards
+    - Growth charts, not rankings; personal bests, not leaderboards
 
 7. **Thou Shalt Layer Complexity Gradually**
-   - One variable at a time; master before adding
+    - One variable at a time; master before adding
 
 8. **Thou Shalt Make Thinking Visible**
-   - Analytics reveal patterns; parents see what matters
+    - Analytics reveal patterns; parents see what matters
 
 9. **Thou Shalt Create Wow Moments**
-   - For child (agency), parent (visible growth), school (measurable outcomes)
+    - For child (agency), parent (visible growth), school (measurable outcomes)
 
 10. **Thou Shalt Be Ethical Always**
     - Privacy sacred, data secure, no exploitation
@@ -1400,7 +1998,7 @@ If the answer is **NO to any**, redesign until it's yes.
 - [ ] Complexity: Multi-stakeholder, Long-term consequences, Abstract reasoning
 
 **Ages 11-13** (HIGH):
-- [ ] Add 12-17 more questions  
+- [ ] Add 12-17 more questions
 - [ ] Topics: Group dynamics, Academic integrity, Social media, Leadership, Responsibility
 - [ ] Complexity: Systems thinking, Hidden variables, Multi-step consequences
 
@@ -1422,7 +2020,7 @@ If the answer is **NO to any**, redesign until it's yes.
 #### 3. Add Language Switcher Component
 - [ ] Create `LanguageSwitcherFloat.tsx` component
 - [ ] Add to `ConsequenceCard.tsx`
-- [ ] Add to `ScenarioCard.tsx`  
+- [ ] Add to `ScenarioCard.tsx`
 - [ ] Add to `QuestionCard.tsx`
 - [ ] Test all language switches work during gameplay
 
@@ -1616,7 +2214,7 @@ All new ConsequenceQuestions must follow this structure:
 ### Implementation Milestones
 
 - [ ] **Week 1**: Add 20 questions (ages 14-17)
-- [ ] **Week 2**: Add 15 questions (ages 11-13)  
+- [ ] **Week 2**: Add 15 questions (ages 11-13)
 - [ ] **Week 3**: Add 15 questions (ages 8-10, 5-7)
 - [ ] **Week 4**: Language switcher + translations
 - [ ] **Month 2**: Meta-statistics for teens
@@ -2143,6 +2741,7 @@ function shouldOfferShare(session: GameSession): boolean {
 | 3.1 | Jan 18, 2026 | Co-Founder Team | FTUE flow implementation, Privacy compliance (COPPA/GDPR/UK AADC/India DPDP/UAE), Main app architecture, Parent & Teacher dashboards |
 | 3.2 | Jan 24, 2026 | Implementation Team | Added Part VII: Implementation Action Plan, Current question pool status, Immediate action items, Question creation guidelines, Technical debt tracking, Success metrics |
 | **3.3** | **Jan 25, 2026** | **Product Owner + QA + Architect** | **🔴 MAJOR UPDATE: Added Part VII-B (Error States & Graceful Degradation), Part IV-B (FTUE with Universal Language Access), Part V-B (Viral Growth Strategy), Token calculation examples with safety nets, Language switcher requirements at EVERY app stage, Reflection gate persistence, Audio fallback strategies** |
+| **4.0** | **Feb 1, 2026** | **Co-Founder + Child Psychologist + Education Specialist** | **🔴 MAJOR UPDATE: Added Part II-B (Real-Life Skills Expansion — 4 new pillars: Financial Literacy, Life Mastery, Digital & Tech Thinking, Social & Civic Responsibility with full sub-skill taxonomy and scenario examples). Added Part IV-C (Intelligent Suggestion Engine — parent real-world activities, conversation starters, teacher alerts, assignment recommendations, anti-spam rules). Added TTS Configuration (Section 8 under Languages — mandatory for ages 3-7, full trigger rules, fallback chain, speed by age). Updated Hint & Reflection Systems with TTS integration per age. Expanded WOW Moments to cover new pillars. Updated Monetization tiers to reflect new features. Singapore/Finland pedagogy principles embedded throughout.** |
 
 ---
 

@@ -1,10 +1,11 @@
-import React from 'react';
+import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 
 import { useAnswerHandler } from '../useAnswerHandler';
 
 import type { Question, GameSettings } from '@/data/questions';
+import type { SkillLiteral } from '@/types/skillType';
 
 vi.mock('@/services/AnalyticsService', () => ({
   AnalyticsService: {
@@ -18,7 +19,7 @@ const baseSettings: GameSettings = {
   timeLimits: { easy: 30, medium: 25, hard: 20 },
 };
 
-function makeQuestion(skill: 'emotion' | 'logic' | 'empathy' | 'problem-solving'): Question {
+function makeQuestion(skill: SkillLiteral): Question {
   return {
     id: 'q1',
     difficulty: 'easy',

@@ -5,11 +5,17 @@ import { PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import FloatingElements from './FloatingElements';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
+import { useAuth } from '@/contexts/useAuth';
+import { toast } from '@/hooks/use-toast';
+import { GuestDemoFlow, type UserRole as DemoUserRole } from '@/components/ftue/GuestDemoFlow';
+import { ParentPinPromptDialog } from '@/components/parent/ParentPinPromptDialog';
+import { isParentPinSet } from '@/services/parent/parentPinService';
 
 interface PlayerProfileProps {
   profiles: PlayerProfileType[];
   avatars: string[];
-  onCreateProfile: (name: string, avatar: string) => void;
+  // age is optional for backward compatibility, but we'll pass it when available
+  onCreateProfile: (name: string, avatar: string, age?: number) => void | Promise<void>;
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBack?: () => void;
@@ -24,33 +30,226 @@ const PlayerProfile = ({
   onBack,
 }: PlayerProfileProps) => {
   const { t } = useLanguage();
+  const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<'select' | 'create'>(profiles.length > 0 ? 'select' : 'create');
   const [name, setName] = useState('');
   const [selectedAvatar, setSelectedAvatar] = useState(avatars[0]);
-  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
-
-  // Update mode when profiles change (important for when profiles load asynchronously)
-  useEffect(() => {
-    if (profiles.length > 0 && mode === 'create') {
-      setMode('select');
+  const [selectedAge, setSelectedAge] = useState<number>(() => {
+    // default to FTUE age if present, otherwise 6
+    try {
+      const raw = localStorage.getItem('pequemente_ftue_state');
+      if (!raw) return 6;
+      const parsed = JSON.parse(raw) as { age?: number };
+      return typeof parsed.age === 'number' ? parsed.age : 6;
+    } catch {
+      return 6;
     }
-  }, [profiles.length, mode]);
+  });
+  const ageOptions = [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [showGuestDemoFlow, setShowGuestDemoFlow] = useState(false);
+  const [showParentPinPrompt, setShowParentPinPrompt] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'parent-portal' | 'create-profile' | null>(null);
+  const [pinVerifiedForCreate, setPinVerifiedForCreate] = useState(false);
 
-  const handleCreate = () => {
-    if (name.trim()) {
-      onCreateProfile(name, selectedAvatar);
+  // Only auto-switch to select mode when profiles load for the first time (not when user manually switches to create)
+  const [hasInitialized, setHasInitialized] = useState(false);
+  useEffect(() => {
+    if (!hasInitialized && profiles.length > 0) {
+      setMode('select');
+      setHasInitialized(true);
+    }
+  }, [profiles.length, hasInitialized]);
+
+  const handleCreate = async () => {
+    console.log('[PlayerProfile] handleCreate called', { name, creating, mode, pinVerifiedForCreate });
+    if (!name.trim() || creating) return;
+
+    // In create mode, we're already past PIN verification (or user doesn't need it)
+    // So proceed directly to create the profile
+    // PIN check only happens when transitioning FROM select mode TO create mode
+
+    try {
+      setCreating(true);
+      // Pass selectedAge explicitly so parent can set age during creation
+      await Promise.resolve((onCreateProfile as unknown as (n: string, a: string, age?: number) => void | Promise<void>)(name, selectedAvatar, selectedAge));
+      // Reset PIN verification state after successful creation
+      setPinVerifiedForCreate(false);
+    } catch (err) {
+      console.error('[PlayerProfile] onCreateProfile failed:', err);
+    } finally {
+      setCreating(false);
     }
   };
 
   const handleLoginAsGuest = () => {
-    // Strict mode: demo is disabled, so guest flow always continues locally.
-    onContinueAsGuest();
+    // Anonymous or logged-in user clicking Guest starts demo flow
+    setShowGuestDemoFlow(true);
   };
+
+  const handleGuestDemoComplete = (role: DemoUserRole) => {
+    setShowGuestDemoFlow(false);
+
+    // Route to appropriate demo view
+    if (role === 'kid') {
+      // Kid demo: continue to game
+      onContinueAsGuest();
+    } else if (role === 'parent') {
+      // Parent demo: navigate to parent portal
+      navigate('/parent', { replace: true });
+    } else if (role === 'teacher') {
+      // Teacher demo: navigate to teacher portal
+      navigate('/teacher', { replace: true });
+    }
+  };
+
+  const handleGuestDemoCancel = () => {
+    setShowGuestDemoFlow(false);
+  };
+
+  const isTeacher = user.role === 'teacherAdmin' || user.userType === 'teacher-admin';
+  const isParent = user.role === 'parentAdmin' || user.userType === 'parent-admin';
+
+  // Check if user completed FTUE as parent with PIN set (even if anonymous)
+  const isFtueParentWithPin = (() => {
+    if (!isParentPinSet()) return false;
+    try {
+      const ftueState = localStorage.getItem('pequemente_ftue_state');
+      if (!ftueState) return false;
+      const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean };
+      return parsed.role === 'parent' && parsed.parentPinSet === true;
+    } catch {
+      return false;
+    }
+  })();
+
+  // Allow profile creation if:
+  // 1) User is a parent/teacher admin, OR
+  // 2) User is authenticated AND has existing profiles (they're the parent who made them), OR
+  // 3) User is authenticated AND has a parent PIN set (completed FTUE as parent), OR
+  // 4) User completed FTUE as parent with PIN set (even if anonymous - local-first mode)
+  const canCreateChildProfiles = isParent || isTeacher || (isAuthenticated && profiles.length > 0) || (isAuthenticated && isParentPinSet()) || isFtueParentWithPin;
+  const showCreateProfileButton = profiles.length > 0 || (isAuthenticated && isParentPinSet()) || isFtueParentWithPin;
+
+  // Check if we're in demo mode (demo kid logged in)
+  const isInDemoMode = (() => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return false;
+      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
+      return !!meta?.isDemo;
+    } catch {
+      return false;
+    }
+  })();
+
+  const handleParentAccess = () => {
+    // Demo users can access demo parent view
+    if (isInDemoMode) {
+      // Update demo metadata to parent role for demo parent view
+      try {
+        const raw = localStorage.getItem('pequemente_demo_metadata');
+        if (raw) {
+          const meta = JSON.parse(raw);
+          meta.role = 'parent';
+          localStorage.setItem('pequemente_demo_metadata', JSON.stringify(meta));
+        }
+      } catch { /* ignore */ }
+      navigate('/parent', { replace: true });
+      return;
+    }
+
+    if (isAuthenticated && !(isParent || isTeacher)) {
+      toast({
+        title: 'Parent access required',
+        description: 'Please upgrade to Parent Admin to use the parent portal.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    // Require PIN before entering parent portal
+    if (!isParentPinSet()) {
+      toast({
+        title: 'Set Parent PIN first',
+        description: 'Complete onboarding to set a Parent PIN, then try again.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setPendingAction('parent-portal');
+    setShowParentPinPrompt(true);
+  };
+
+  const handleTeacherAccess = () => {
+    // Demo users can access demo teacher view
+    if (isInDemoMode) {
+      // Update demo metadata to teacher role for demo teacher view
+      try {
+        const raw = localStorage.getItem('pequemente_demo_metadata');
+        if (raw) {
+          const meta = JSON.parse(raw);
+          meta.role = 'teacher';
+          localStorage.setItem('pequemente_demo_metadata', JSON.stringify(meta));
+        }
+      } catch { /* ignore */ }
+      navigate('/teacher', { replace: true });
+      return;
+    }
+
+    if (isAuthenticated && !isTeacher) {
+      toast({
+        title: 'Teacher access required',
+        description: 'Please subscribe as Teacher Admin to use the teacher portal.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    navigate('/teacher');
+  };
+
+  // Show guest demo flow modal
+  if (showGuestDemoFlow) {
+    return (
+      <GuestDemoFlow
+        onDemoComplete={handleGuestDemoComplete}
+        onCancel={handleGuestDemoCancel}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      <FloatingElements 
+      {/* Parent PIN prompt */}
+      <ParentPinPromptDialog
+        open={showParentPinPrompt}
+        onOpenChange={setShowParentPinPrompt}
+        title={pendingAction === 'create-profile' ? 'Create Profile' : 'Parent Access'}
+        description={pendingAction === 'create-profile'
+          ? 'Enter your PIN to create a new child profile'
+          : 'Enter your PIN to open the parent portal'}
+        onVerified={async () => {
+          const action = pendingAction;
+          setPendingAction(null);
+
+          if (action === 'parent-portal') {
+            navigate('/parent');
+            return;
+          }
+
+          if (action === 'create-profile') {
+            // From the select screen, PIN unlock should allow entering create mode.
+            // Actual profile creation happens when parent hits the Create button.
+            setMode('create');
+            return;
+          }
+        }}
+      />
+
+      <FloatingElements
         elements={['🌟', '⭐', '✨', '🎮', '🎯']}
         count={8}
       />
@@ -98,20 +297,77 @@ const PlayerProfile = ({
             </div>
 
             <div className="border-t border-border pt-4 space-y-3">
-              <Button
-                onClick={() => setMode('create')}
-                variant="outline"
-                className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
-              >
-                ➕ {t('common.createNewProfile')}
-              </Button>
-              <Button
-                onClick={handleLoginAsGuest}
-                variant="ghost"
-                className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
-              >
-                🎮 {t('common.guestPlayer')}
-              </Button>
+              {showCreateProfileButton ? (
+                <>
+                  <Button
+                    onClick={() => {
+                      if (!isParentPinSet()) {
+                        toast({
+                          title: 'Set Parent PIN first',
+                          description: 'Complete onboarding to set a Parent PIN, then try again.',
+                          variant: 'destructive',
+                        });
+                        return;
+                      }
+                      setPendingAction('create-profile');
+                      setShowParentPinPrompt(true);
+                    }}
+                    variant="outline"
+                    className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
+                  >
+                    ➕ {t('common.createNewProfile')}
+                  </Button>
+
+                  <div className="rounded-xl border border-border bg-background/50 px-4 py-3 text-sm text-muted-foreground">
+                    {canCreateChildProfiles
+                      ? 'Parent tip: creating a profile is protected by your PIN.'
+                      : 'Profiles are managed by parents. Continue to play or use Guest/Demo.'}
+                  </div>
+                </>
+              ) : (
+                <>
+                  {/* Show Create Profile button for authenticated users who need to set PIN */}
+                  {isAuthenticated && !isInDemoMode && (
+                    <Button
+                      onClick={() => {
+                        if (!isParentPinSet()) {
+                          toast({
+                            title: 'Set Parent PIN first',
+                            description: 'Go to Parent portal to set up your PIN, then create profiles.',
+                            variant: 'destructive',
+                          });
+                          // Navigate to parent setup
+                          navigate('/parent');
+                          return;
+                        }
+                        setPendingAction('create-profile');
+                        setShowParentPinPrompt(true);
+                      }}
+                      variant="outline"
+                      className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
+                    >
+                      ➕ {t('common.createNewProfile')}
+                    </Button>
+                  )}
+                  <div className="rounded-xl border border-border bg-background/50 px-4 py-3 text-sm text-muted-foreground">
+                    {isInDemoMode
+                      ? 'You are in demo mode. Select your profile above to continue playing!'
+                      : isAuthenticated
+                        ? 'Set up your Parent PIN to create child profiles.'
+                        : 'A parent can add profiles. Continue to play or use Guest/Demo.'}
+                  </div>
+                </>
+              )}
+              {/* Hide "Login as Guest" in demo mode - user is already in demo */}
+              {!isInDemoMode && (
+                <Button
+                  onClick={handleLoginAsGuest}
+                  variant="ghost"
+                  className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  🎮 {t('common.guestPlayer')}
+                </Button>
+              )}
               {onBack && (
                 <Button
                   onClick={() => setShowLanguageMenu(true)}
@@ -124,21 +380,23 @@ const PlayerProfile = ({
 
               {/* Parent/Teacher Login Section */}
               <div className="border-t border-border pt-3 mt-3">
-                <p className="text-xs text-muted-foreground mb-2">Are you a parent or teacher?</p>
+                <p className="text-xs text-muted-foreground mb-2">
+                  {isInDemoMode ? 'Try other demo modes:' : 'Are you a parent or teacher?'}
+                </p>
                 <div className="flex gap-2">
                   <Button
-                    onClick={() => navigate('/parent')}
+                    onClick={handleParentAccess}
                     variant="outline"
                     className="flex-1 py-3 rounded-xl border-2 text-sm hover:bg-orange-50 hover:border-orange-300"
                   >
-                    👨‍👩‍👧 Parent
+                    👨‍👩‍👧 {isInDemoMode ? 'Demo Parent' : 'Parent'}
                   </Button>
                   <Button
-                    onClick={() => navigate('/teacher')}
+                    onClick={handleTeacherAccess}
                     variant="outline"
                     className="flex-1 py-3 rounded-xl border-2 text-sm hover:bg-blue-50 hover:border-blue-300"
                   >
-                    👩‍🏫 Teacher
+                    👩‍🏫 {isInDemoMode ? 'Demo Teacher' : 'Teacher'}
                   </Button>
                 </div>
               </div>
@@ -176,6 +434,21 @@ const PlayerProfile = ({
               </div>
             </div>
 
+            {/* Age selection */}
+            <div>
+              <p className="text-kid-sm font-bold mb-3">How old is your child?</p>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {ageOptions.map((age) => (
+                  <button
+                    key={age}
+                    onClick={() => setSelectedAge(age)}
+                    className={`w-10 h-10 rounded-full font-bold transition-all ${selectedAge === age ? 'bg-primary text-primary-foreground scale-110' : 'bg-muted hover:bg-muted/80'}`}>
+                    {age}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Name input */}
             <div>
               <input
@@ -201,10 +474,10 @@ const PlayerProfile = ({
                 )}
                 <Button
                   onClick={handleCreate}
-                  disabled={!name.trim()}
+                  disabled={!name.trim() || creating}
                   className="flex-1 py-6 rounded-2xl text-kid-base bg-success hover:bg-success/90 btn-bounce"
                 >
-                  {t('common.create')}
+                  {creating ? t('common.creating') : t('common.create')}
                 </Button>
               </div>
 

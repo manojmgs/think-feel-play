@@ -6,16 +6,18 @@
  * @param disabled - If true, button is grayed out and shows tooltip (used during consequence playback)
  */
 
-import { useState } from 'react';
-import { Globe } from 'lucide-react';
+import { useState, useContext } from 'react';
+import { Globe, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage, type SupportedLanguage } from '@/contexts/LanguageContext';
+import { AuthContext } from '@/contexts/AuthContext';
 
 const LANGUAGES = [
   { code: 'en' as SupportedLanguage, label: 'English', flag: '🇺🇸' },
@@ -34,6 +36,13 @@ interface LanguageSwitcherFloatProps {
 
 export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: LanguageSwitcherFloatProps) {
   const { language, setLanguage } = useLanguage();
+
+  // Some tests/components render LanguageSwitcherFloat without AuthProvider.
+  // Treat that as anonymous and simply hide logout.
+  const authCtx = useContext(AuthContext);
+  const logout = authCtx?.logout;
+  const isAuthenticated = authCtx?.isAuthenticated ?? false;
+
   const [internalOpen, setInternalOpen] = useState(false);
 
   // If `open` prop is provided, act as a controlled component
@@ -54,6 +63,16 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
     setLanguage(newLang);
     setMenuOpen(false);
     console.log('[LanguageSwitcher] Language changed, menu closed');
+  };
+
+  const handleLogout = async () => {
+    try {
+      if (logout) {
+        await logout();
+      }
+    } finally {
+      setMenuOpen(false);
+    }
   };
 
   return (
@@ -99,6 +118,18 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
               )}
             </DropdownMenuItem>
           ))}
+          {isAuthenticated && (
+            <>
+              <DropdownMenuSeparator className="my-1" />
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer hover:bg-primary/5"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="text-base">Logout</span>
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

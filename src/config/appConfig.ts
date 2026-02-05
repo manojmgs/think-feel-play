@@ -4,6 +4,7 @@ export const APP_CONFIG = {
   MAX_GUEST_PROFILES: 1,
   DEMO_VERIFIED_KEY: 'pequemente_demo_verified',
   DEMO_POLICY_ACCEPTED_KEY: 'pequemente_demo_policy_accepted',
+  DEMO_METADATA_KEY: 'pequemente_demo_metadata',
   GUEST_PROFILE_KEY: 'pequemente_guest_profile',
   GUEST_DAILY_LIMIT_SECONDS: 30 * 60, // 30 minutes
 };

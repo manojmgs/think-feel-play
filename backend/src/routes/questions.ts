@@ -300,4 +300,59 @@ router.post('/custom/:id/translate', requireRole('teacher','admin','parent'), as
   res.json({ success: true, request: tr });
 }));
 
+/**
+ * POST /api/v1/questions/custom/import-translations - Bulk import translations (trusted roles only)
+ * Body: { translations: [ { questionId: string, lang: string, translation: object, provenance?: 'human'|'ai'|'mixed' } ] }
+ */
+router.post('/custom/import-translations', requireRole('teacher','admin','parent'), asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw ApiError.unauthorized();
+
+  const payload = req.body;
+  if (!payload || !Array.isArray(payload.translations)) {
+    throw ApiError.badRequest('Payload must include translations array');
+  }
+
+  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  const reporter: any[] = [];
+
+  for (const item of payload.translations) {
+    const { questionId, lang, translation, provenance } = item as any;
+    if (!questionId || !lang || !translation) {
+      reporter.push({ questionId: questionId || null, lang: lang || null, status: 'error', error: 'Missing questionId/lang/translation' });
+      continue;
+    }
+
+    // Find existing custom question by id (support both numeric custom id and prefixed custom-<id>)
+    let qId = questionId;
+    if (typeof qId === 'string' && qId.startsWith('custom-')) {
+      qId = qId.replace('custom-', '');
+    }
+
+    const question = await CustomQuestion.findByPk(qId as any);
+    if (!question) {
+      reporter.push({ questionId, lang, status: 'error', error: 'Question not found' });
+      continue;
+    }
+
+    // Merge/update translations object on the question
+    const existingTranslations = (question.get('translations') as any) || {};
+
+    existingTranslations[lang] = {
+      ...existingTranslations[lang],
+      ...translation,
+      provenance: provenance || 'human',
+      translationStatus: 'approved',
+      approvedBy: user ? user.id : null,
+      approvedAt: new Date()
+    };
+
+    question.set('translations', existingTranslations);
+    await question.save();
+
+    reporter.push({ questionId, lang, status: 'applied', approvedBy: user ? user.id : null });
+  }
+
+  res.json({ success: true, results: reporter });
+}));
+
 export default router;

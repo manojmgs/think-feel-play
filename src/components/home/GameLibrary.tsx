@@ -10,12 +10,12 @@
  * Part of Main App Architecture (PART 2)
  */
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useTheme } from '@/contexts/ThemeContext';
 import { ArrowLeft, Star, Clock, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { isValidGameId } from '@/config/skillsConfig';
 
 interface GameLibraryProps {
   onBack: () => void;
@@ -31,51 +31,104 @@ interface GameItem {
   timeMinutes: number;
   isNew?: boolean;
   isLocked?: boolean;
+  isComingSoon?: boolean;
 }
 
-type GameCategory = 'algo' | 'logic' | 'critical' | 'habits';
+type GameCategory = 'eq' | 'logic' | 'language' | 'strategy' | 'coming-soon';
 type FilterType = 'all' | 'logic' | 'algo';
 
 const GAME_CATEGORIES: Record<GameCategory, { name: string; emoji: string }> = {
-  algo: { name: 'Algorithmic Adventures', emoji: '🚀' },
-  logic: { name: 'Logic & Math', emoji: '🧩' },
-  critical: { name: 'Critical Thinking & EQ', emoji: '🧠' },
-  habits: { name: 'Good Habits', emoji: '🌱' },
+  eq: { name: 'Emotional Intelligence', emoji: '❤️' },
+  logic: { name: 'Logic & Reasoning', emoji: '🧩' },
+  language: { name: 'Language & Learning', emoji: '📚' },
+  strategy: { name: 'Strategy & Planning', emoji: '🎯' },
+  'coming-soon': { name: 'Coming Soon', emoji: '🚀' },
 };
 
+// Build GAMES list using canonical IDs where possible and mark others as coming soon
 const GAMES: GameItem[] = [
-  // Algorithmic Adventures
-  { id: 'santa', name: "Santa's Delivery", emoji: '🎅', category: 'algo', difficulty: 2, timeMinutes: 10 },
-  { id: 'hanoi', name: 'Tower of Hanoi', emoji: '🗼', category: 'algo', difficulty: 3, timeMinutes: 15 },
-  { id: 'tictactoe', name: 'Tic-Tac-Toe Pro', emoji: '❌', category: 'algo', difficulty: 2, timeMinutes: 5 },
-
-  // Logic & Math
-  { id: 'probability', name: 'Probability', emoji: '🎲', category: 'logic', difficulty: 2, timeMinutes: 8, isNew: true },
+  // Strategy
+  { id: 'santa-delivery', name: "Santa's Delivery", emoji: '🎅', category: 'strategy', difficulty: 2, timeMinutes: 10 },
+  // Logic
+  { id: 'tower-of-hanoi', name: 'Tower of Hanoi', emoji: '🗼', category: 'logic', difficulty: 3, timeMinutes: 15 },
   { id: 'logic-detectives', name: 'Logic Detectives', emoji: '🔍', category: 'logic', difficulty: 3, timeMinutes: 12 },
-  { id: 'sudoku', name: 'Sudoku', emoji: '🔢', category: 'logic', difficulty: 4, timeMinutes: 20 },
-
-  // Critical Thinking & EQ
-  { id: 'think-feel', name: 'Think & Feel', emoji: '🧠❤️', category: 'critical', difficulty: 2, timeMinutes: 10 },
-  { id: 'perspective', name: 'Perspective Puzzles', emoji: '👁️', category: 'critical', difficulty: 3, timeMinutes: 15 },
-
-  // Good Habits
-  { id: 'focus-master', name: 'Focus Master', emoji: '🎯', category: 'habits', difficulty: 1, timeMinutes: 5 },
-  { id: 'hydration', name: 'Water Champion', emoji: '💧', category: 'habits', difficulty: 1, timeMinutes: 2 },
+  { id: 'logic-puzzle', name: 'Logic Puzzles', emoji: '🧩', category: 'logic', difficulty: 3, timeMinutes: 12 },
+  { id: 'pattern-recognition', name: 'Pattern Master', emoji: '🔢', category: 'logic', difficulty: 3, timeMinutes: 10 },
+  { id: 'spanish-sudoku', name: 'Language Sudoku', emoji: '🌍', category: 'language', difficulty: 4, timeMinutes: 20 },
+  { id: 'language-games', name: 'Language Games', emoji: '📚', category: 'language', difficulty: 2, timeMinutes: 15 },
+  // EQ
+  { id: 'think-feel', name: 'Think & Feel', emoji: '❤️', category: 'eq', difficulty: 2, timeMinutes: 10 },
+  { id: 'eq-scenario', name: 'Emotion Scenarios', emoji: '🎭', category: 'eq', difficulty: 2, timeMinutes: 12 },
+  // Coming Soon (existing short/old IDs kept but marked)
+  { id: 'probability', name: 'Probability', emoji: '🎲', category: 'coming-soon', difficulty: 2, timeMinutes: 8, isComingSoon: true },
+  { id: 'tictactoe', name: 'Tic-Tac-Toe Pro', emoji: '❌', category: 'coming-soon', difficulty: 2, timeMinutes: 5, isComingSoon: true },
+  { id: 'perspective', name: 'Perspective Puzzles', emoji: '👁️', category: 'coming-soon', difficulty: 3, timeMinutes: 15, isComingSoon: true },
+  { id: 'focus-master', name: 'Focus Master', emoji: '🎯', category: 'coming-soon', difficulty: 1, timeMinutes: 5, isComingSoon: true },
+  { id: 'hydration', name: 'Water Champion', emoji: '💧', category: 'coming-soon', difficulty: 1, timeMinutes: 2, isComingSoon: true },
 ];
 
 const FEATURED_GAME: GameItem = GAMES[0]; // Santa's Delivery
 
 export function GameLibrary({ onBack, onSelectGame }: GameLibraryProps) {
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
-  const { ageGroup } = useTheme();
   const [filter, setFilter] = useState<FilterType>('all');
+  type ActiveSettings = { allowedGames?: string[] } | null;
+  const [activeSettings, setActiveSettings] = useState<ActiveSettings>(null);
+
+  useEffect(() => {
+    const load = () => {
+      try {
+        const raw = localStorage.getItem('pequemente_active_child_settings');
+        if (raw) {
+          const parsed = JSON.parse(raw) as { allowedGames?: string[]; allowedCategories?: string[] };
+
+          // migrate old allowedCategories -> allowedGames if present
+          if (parsed.allowedCategories && !parsed.allowedGames) {
+            parsed.allowedGames = parsed.allowedCategories;
+            // Type-safe delete: create new object without allowedCategories
+            const { allowedCategories: _legacy, ...rest } = parsed;
+            Object.assign(parsed, rest);
+          }
+
+          // Canonicalize: drop unknown IDs so stale storage doesn't block or mis-filter
+          if (Array.isArray(parsed.allowedGames) && parsed.allowedGames.length > 0) {
+            parsed.allowedGames = parsed.allowedGames.filter((id) => isValidGameId(id));
+          }
+
+          setActiveSettings(parsed as ActiveSettings);
+        } else setActiveSettings(null);
+      } catch (e) {
+        console.warn('Failed to read active child settings', e);
+        setActiveSettings(null);
+      }
+    };
+
+    load();
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'pequemente_active_child_settings') load();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const filteredGames = GAMES.filter(game => {
-    if (filter === 'all') return true;
-    if (filter === 'logic') return game.category === 'logic' || game.category === 'critical';
-    if (filter === 'algo') return game.category === 'algo';
-    return true;
+    // Coming soon games are always shown (we'll render them in a separate section)
+    if (game.isComingSoon) return true;
+
+    // First apply filter tabs
+    if (filter === 'logic' && game.category !== 'logic') return false;
+    if (filter === 'algo' && game.category !== 'strategy') return false;
+
+    // If active settings exist, enforce allowedGames - empty/undefined => all allowed
+    const allowed: string[] = activeSettings?.allowedGames || [];
+    if (!allowed || allowed.length === 0) return true;
+
+    // Direct ID check - no mapping
+    return allowed.includes(game.id);
   });
+
+  const comingSoonGames = GAMES.filter(g => g.isComingSoon);
 
   const groupedGames = filteredGames.reduce((acc, game) => {
     if (!acc[game.category]) {
@@ -209,10 +262,10 @@ export function GameLibrary({ onBack, onSelectGame }: GameLibraryProps) {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleSelectGame(game.id)}
-                    disabled={game.isLocked}
+                    disabled={game.isLocked || game.isComingSoon || (activeSettings?.allowedGames?.length > 0 && !activeSettings.allowedGames.includes(game.id))}
                     className={`relative flex-shrink-0 w-24 p-4 rounded-2xl border-2 transition-all ${
-                      game.isLocked
-                        ? 'bg-muted border-muted opacity-60'
+                      (game.isLocked || game.isComingSoon || (activeSettings?.allowedGames?.length > 0 && !activeSettings.allowedGames.includes(game.id)))
+                        ? 'bg-muted border-muted opacity-60 cursor-not-allowed'
                         : 'bg-card border-border hover:border-primary shadow-sm hover:shadow-md'
                     }`}
                   >
@@ -239,12 +292,69 @@ export function GameLibrary({ onBack, onSelectGame }: GameLibraryProps) {
                         />
                       ))}
                     </div>
+
+                    {/* Locked overlay if not allowed by parent settings */}
+                    { (activeSettings && (activeSettings.allowedGames?.length>0 && !activeSettings.allowedGames.includes(game.id))) && (
+                      <span className="absolute -top-2 -right-2 bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Locked</span>
+                    ) }
+                    {/* No difficulty restrictions - system adapts automatically */}
                   </motion.button>
                 ))}
               </div>
             </motion.section>
           );
         })}
+
+        {/* Coming Soon Section */}
+        {comingSoonGames.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="mb-6"
+          >
+            <h3 className="text-sm font-bold text-foreground flex items-center gap-2 mb-3">
+              🚀 Coming Soon
+            </h3>
+
+            <div className="grid grid-cols-2 gap-4">
+              {comingSoonGames.map((game, index) => (
+                <motion.div
+                  key={game.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.05 * index }}
+                  className="p-4 rounded-2xl border-2 bg-muted border-muted/80"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-3xl">{game.emoji}</span>
+                    <div className="flex-1">
+                      <span className="text-xs font-bold text-foreground block truncate">
+                        {game.name}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-1">
+                    {/* Difficulty dots */}
+                    {[1, 2, 3, 4, 5].map((dot) => (
+                      <span
+                        key={dot}
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          dot <= game.difficulty ? 'bg-primary' : 'bg-muted'
+                        }`}
+                      />
+                    ))}
+                  </div>
+
+                  <p className="text-xs text-muted-foreground mt-2">
+                    This game is coming soon! Stay tuned.
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
+        )}
       </div>
     </div>
   );

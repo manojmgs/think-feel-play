@@ -1,520 +1,717 @@
-# 👨‍👩‍👧‍👦 Parent Dashboard Guide
+# 👨‍👩‍👧‍👦 PARENT DASHBOARD GUIDE V2.0
+## Think-Feel-Play — Complete Guide for Managing Your Children's Learning
 
-## **Complete Guide for Managing Your Children's Learning**
-
-Welcome to your Family Learning Hub! This guide explains how to manage your children's educational journey and create custom learning content.
-
----
-
-## 🎯 **What You Can Do**
-
-### **1. Manage Child Profiles (Up to 10)**
-Create and manage profiles for each of your children with:
-- Name and age
-- Visual avatar
-- Learning preferences
-- Parental controls
-- Progress tracking
-
-### **2. Browse System Questions**
-Access 50+ professionally designed questions:
-- Filter by age and difficulty
-- Preview full questions
-- See all consequences
-- Use as templates
-
-### **3. Create Custom Questions**
-Design questions tailored to your children:
-- Follow framework templates
-- Match their interests
-- Reinforce school learning
-- Address specific needs
-
-### **4. Create Assignments**
-Organize home learning:
-- Homework help
-- Weekend challenges
-- Skill practice
-- Fun family activities
-
-### **5. Track Progress**
-Monitor each child's learning:
-- Questions completed
-- Accuracy rates
-- Favorite topics
-- Streaks and milestones
+**Version:** 2.0  
+**Updated:** February 1, 2026  
+**For:** Parents Managing Children's Learning Journey  
 
 ---
 
-## 👶 **Managing Child Profiles**
-
-### **Adding a Child:**
-
-1. Click "Add Child" button (if < 10 children)
-2. Enter child's name
-3. Set their age (3-17)
-4. Choose an avatar emoji
-5. Click "Add Child"
-
-**System automatically sets:**
-- Age group (3-5, 5-7, 8-10, 11-13, 14-17)
-- Default difficulty level
-- Allowed game categories
-- Parental controls
-
-### **Avatar Options:**
-👶 👧 👦 🧒 👨 👩 😊 🌟 🎨 📚 🚀 ⚽
-
-Choose an avatar that represents your child's personality!
-
-### **Child Settings:**
-
-**Per-Child Controls:**
-- **Daily Time Limit:** Maximum minutes per day (optional)
-- **Allowed Categories:** Which games they can play
-- **Max Difficulty:** Highest difficulty level
-- **Language:** Preferred learning language
-
-**Example:**
-```
-Emma (Age 7)
-- Time Limit: 30 minutes/day
-- Categories: Think & Feel, Logic Detectives
-- Max Difficulty: Medium
-- Language: English
-```
-
-### **Editing a Child:**
-
-1. Go to Children tab
-2. Find the child's card
-3. Click "Settings" button
-4. Update information
-5. Save changes
-
-### **Removing a Child:**
-
-1. Go to Children tab
-2. Find the child's card
-3. Click trash icon
-4. Confirm deletion
-5. **Note:** Progress history is preserved
+Welcome to your Family Learning Hub! This guide explains how to track your child's thinking skills, understand intelligent suggestions, and support their learning at home.
 
 ---
 
-## 📊 **Understanding Your Dashboard**
+## 📋 TABLE OF CONTENTS
 
-### **Family Overview Cards:**
-
-**Children:** X/10
-- Shows how many child profiles you have
-- Maximum is 10
-
-**Active This Week:** X
-- Children who played in last 7 days
-- Green = high engagement
-
-**Questions Completed:** X
-- Total across all children
-- All-time count
-
-**Longest Streak:** X days
-- Best streak among all children
-- Encourages consistency
-
-### **Per-Child Stats:**
-
-Each child card shows:
-- **This Week:** Questions completed
-- **Accuracy:** Percentage correct
-- **Streak:** Current consecutive days
-- **Needs Attention:** ⚠️ flag if struggling
-
-**"Needs Attention" Means:**
-- Played fewer than 5 questions this week
-- OR accuracy below 40%
-- **Action:** Review progress, adjust difficulty, or spend time together
+1. [What's New in Version 2.0](#1-whats-new-in-version-20)
+2. [Your Dashboard at a Glance](#2-your-dashboard-at-a-glance)
+3. [Understanding the 6 Thinking Pillars](#3-understanding-the-6-thinking-pillars)
+4. [Managing Child Profiles](#4-managing-child-profiles)
+5. [Reading Progress Cards](#5-reading-progress-cards)
+6. [Intelligent Suggestions](#6-intelligent-suggestions)
+7. [Conversation Starters](#7-conversation-starters)
+8. [Real-World Activities](#8-real-world-activities)
+9. [Growth Charts & Milestones](#9-growth-charts--milestones)
+10. [Free vs Premium Features](#10-free-vs-premium-features)
+11. [Working with Teachers](#11-working-with-teachers)
+12. [Tips from Experienced Parents](#12-tips-from-experienced-parents)
 
 ---
 
-## 🎓 **Creating Custom Questions**
+# 1. WHAT'S NEW IN VERSION 2.0
 
-### **Why Create Custom Questions?**
+## Major Updates
 
-- **Reinforce School Learning:** Match homework topics
-- **Personal Interests:** Use their favorite characters/themes
-- **Specific Challenges:** Address areas where they struggle
-- **Family Topics:** Situations from your daily life
-- **Bilingual Learning:** Mix languages if teaching second language
+### 6 Thinking Pillars (Not Just 2!)
+- **Free:** Emotional Intelligence + Logical Reasoning
+- **Premium:** Financial Literacy + Life Mastery + Digital & Tech Thinking + Social & Civic Responsibility
 
-### **Using Templates:**
+### Intelligent Suggestions
+System now tells you **what to do next** based on your child's progress:
+- "Emma mastered patterns! Try budgeting next."
+- "Sofia struggled with cause-effect. Play again tomorrow."
+- "Liam is ready for advanced logic challenges!"
 
-1. Go to **Templates** tab
-2. Download template (Consequence or Scenario)
-3. Open in text editor
-4. Fill in required fields
-5. Upload or copy to Custom tab
+### Conversation Starters
+Bridge game → real life:
+- "Ask Sofia: 'How did you figure out that pattern?'"
+- "Talk about: When is it worth waiting for something you want?"
 
-**Two Types:**
+### Real-World Activities
+Suggestions you can try at home:
+- "Give Emma €10 to plan the week" (Financial Literacy)
+- "Plan Saturday together" (Life Mastery)
+- "Discuss online safety at dinner" (Tech Thinking)
 
-**Consequence Questions (Think & Feel):**
-- For emotional intelligence
-- "What should [character] do?"
-- Shows immediate consequences
-- Best for ages 3-13
-
-**Scenario Questions (Logic Detectives):**
-- For problem-solving
-- "What should you do first?"
-- 3-step consequence chains
-- Best for ages 8-17
-
-### **Age-Appropriate Creation:**
-
-**Ages 3-5 (Tiny Explorers):**
-```
-Scenario: "Bunny lost his toy. He feels sad."
-Challenge: "What should Bunny do?"
-Choices: 2-3 options only
-- Ask Mom for help 🗣️
-- Look in his room 🔍
-- Cry and give up 😢
-```
-- Simple cause → effect
-- Character-driven (not "You")
-- Large, clear emojis
-- No timer pressure
-
-**Ages 5-7 (Early Explorers):**
-```
-Scenario: "Max's friend took his crayon without asking."
-Challenge: "What should Max do?"
-Choices: 3-4 options
-- Say "Please ask first" 🗣️
-- Take it back 😤
-- Share nicely 🤝
-- Tell the teacher 👨‍🏫
-```
-- Clear consequences
-- Emotional reactions
-- Teaching moments
-
-**Ages 8-10 (Young Thinkers):**
-```
-Scenario: "You forgot your homework. School starts in 30 minutes."
-Challenge: "What should you do?"
-Choices: 3-4 options with trade-offs
-- Tell teacher honestly ✅
-- Rush to finish it ⏱️
-- Pretend you're sick 🤒
-- Ask friend to copy ❌
-```
-- Planning involved
-- Trade-offs introduced
-- Reflection prompts
-
-**Ages 11-13 (Preteens):**
-```
-Scenario: "Your friend wants to copy your test answers."
-Challenge: "What do you do?"
-Choices: 4-5 nuanced options
-- Refuse and explain why 💭
-- Let them copy 😬
-- Tell the teacher 👨‍🏫
-- Offer to help study instead 📚
-- Ignore and focus on your test 🤫
-```
-- Multi-step consequences
-- Long-term hints required
-- Systems thinking
-
-**Ages 14-17 (Teens):**
-```
-Scenario: "You" (always use 2nd person)
-Challenge: "You see classmate being bullied. What do you do?"
-Choices: 4-5 complex options
-- Intervene directly 🦸
-- Tell an adult 👨‍🏫
-- Support victim privately 🤝
-- Document and report 📱
-- Walk away 😶
-```
-- Ethical dilemmas
-- No clear "right" answer
-- Abstract reasoning
-- Meta-cognition
+### Cross-Pillar Insights (Premium)
+See how thinking skills connect:
+- "Your child's strong pattern recognition helps them budget money!"
 
 ---
 
-## 🏠 **Creating Family Assignments**
+# 2. YOUR DASHBOARD AT A GLANCE
 
-### **Types of Assignments:**
+## The 3-Layer Layout
 
-**Homework Help:**
-- Reinforce school topics
-- Practice math/reading
-- Prepare for tests
+```
+┌─────────────────────────────────────────────────────┐
+│ LAYER 1: TODAY (Scroll 0-20%)                      │
+│ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐   │
+│ │ Last        │ │ Suggestion  │ │ Conversation│   │
+│ │ Session     │ │ of the Day  │ │ Starter     │   │
+│ └─────────────┘ └─────────────┘ └─────────────┘   │
+├─────────────────────────────────────────────────────┤
+│ LAYER 2: THIS WEEK (Scroll 20-70%)                 │
+│ 6 Pillar Progress Cards                            │
+│ [EQ] [LOGIC] [FIN 🔒] [LIFE 🔒] [TECH 🔒] [CIVIC 🔒]│
+├─────────────────────────────────────────────────────┤
+│ LAYER 3: LONG-TERM (Scroll 70-100%)                │
+│ Growth Charts | Milestones | Timeline              │
+└─────────────────────────────────────────────────────┘
+```
 
-**Weekend Challenges:**
-- Fun learning activities
-- Sibling competitions (optional)
-- Earn special treats
+## Top Bar (Always Visible)
 
-**Skill Building:**
-- Focus on weak areas
-- Progressive difficulty
-- Track improvement
+```
+[←] Sofia (Age 7) [▼]    [🔔] [⚙️] [👤]
+```
 
-**Bedtime Learning:**
-- Calm, reflective questions
-- Story-based scenarios
-- 10-15 minutes
-
-### **Assignment Settings:**
-
-**Basic Info:**
-- Title: "Emma's Math Practice"
-- Description: "Fractions for upcoming test"
-
-**Questions:**
-- Select from system questions
-- Or use your custom questions
-- Mix and match OK
-
-**Assigned To:**
-- All children
-- Specific children only
-
-**Schedule:**
-- Available from: Today
-- Due date: Optional
-- Reminder time: 7:00 PM (optional)
-
-**Rewards:**
-- Points: Optional virtual points
-- Real reward: Ice cream, park visit, etc.
+- **Sofia (Age 7) [▼]:** Switch between children (if you have multiple)
+- **[🔔]:** Notifications (suggestions, milestones)
+- **[⚙️]:** Settings (parental controls, TTS, language)
+- **[👤]:** Your profile
 
 ---
 
-## 🔍 **Understanding Progress**
+# 3. UNDERSTANDING THE 6 THINKING PILLARS
 
-### **What to Look For:**
+## Free Pillars (Everyone Gets These)
 
-**Healthy Engagement:**
-✅ Plays 3-5 times per week
-✅ Accuracy 60-80%
-✅ Explores different categories
-✅ Maintains streak
+### 💜 Emotional Intelligence (EQ)
+**What it teaches:** Understanding emotions, empathy, self-regulation, relationships  
+**Game mode:** Think & Feel  
+**Ages:** 3-17  
+**Example skills:**
+- Emotion awareness (ages 3-17)
+- Empathy & perspective-taking (ages 3-17)
+- Conflict resolution (ages 8-17)
+- Ethics & values (ages 11-17)
 
-**Warning Signs:**
-⚠️ No play in 7+ days
-⚠️ Accuracy below 40%
-⚠️ Only plays easiest level
-⚠️ Rushes through questions
+### 🧩 Logical Reasoning (LOGIC)
+**What it teaches:** Patterns, problem-solving, critical thinking, systems  
+**Game mode:** Logic Detectives  
+**Ages:** 3-17  
+**Example skills:**
+- Pattern recognition (ages 3-17)
+- Cause & effect (ages 3-17)
+- Deductive reasoning (ages 8-17)
+- Formal logic (ages 14-17)
 
-### **If Child Needs Attention:**
+---
 
-1. **Review their progress**
-   - Which categories struggle?
-   - What difficulty level?
-   - Time of day playing?
+## Premium Pillars (Upgrade to Unlock)
 
-2. **Adjust difficulty**
-   - Lower max difficulty
-   - Create easier custom questions
-   - Use system questions for their level
+### 💰 Financial Literacy (FIN)
+**What it teaches:** Money, budgeting, saving, investing  
+**Game mode:** Money Matters  
+**Ages:** 3-17  
+**Why parents pay for this:** "I want my child to understand money before college!"  
+**Example skills:**
+- Counting money (ages 3-7)
+- Budgeting (ages 8-14)
+- Trade-offs (ages 8-17)
+- Basic investment (ages 11-17)
 
-3. **Play together**
-   - Discuss questions
-   - Think aloud
-   - Celebrate effort, not just accuracy
+### 🏠 Life Mastery (LIFE)
+**What it teaches:** Daily planning, cooking, time management, safety, health  
+**Game mode:** Real World  
+**Ages:** 3-17  
+**Why parents pay for this:** "I want my child to be independent and responsible!"  
+**Example skills:**
+- Daily planning (ages 5-14)
+- Simple cooking (ages 5-17)
+- Safety awareness (ages 5-14)
+- Goal-setting (ages 10-17)
 
-4. **Check external factors**
-   - School stress?
-   - Sleep quality?
-   - Too much screen time overall?
+### 💻 Digital & Tech Thinking (TECH)
+**What it teaches:** Online safety, screen time, fake news, AI literacy  
+**Game mode:** Tech Detectives  
+**Ages:** 5-17  
+**Why parents pay for this:** "#1 fear = online safety!"  
+**Example skills:**
+- Online safety (ages 5-14)
+- Stranger danger (ages 5-12)
+- Screen time awareness (ages 7-14)
+- Fake news detection (ages 10-17)
+- AI literacy (ages 11-17)
 
-5. **Consult teacher**
-   - Share progress if enrolled
-   - Get professional perspective
+### 🤝 Social & Civic Responsibility (CIVIC)
+**What it teaches:** Fairness, teamwork, environment, cultural respect, leadership  
+**Game mode:** Community Builder  
+**Ages:** 3-17  
+**Why parents pay for this:** "I want my child to be a good person and citizen!"  
+**Example skills:**
+- Fairness (ages 3-10)
+- Helping others (ages 5-13)
+- Environment (ages 7-17)
+- Leadership (ages 10-17)
+- Voting & decision-making (ages 11-17)
+
+---
+
+# 4. MANAGING CHILD PROFILES
+
+## Adding a Child (Up to 10)
+
+1. **Tap "Add Child" button**
+2. **Enter name:** "Sofia"
+3. **Set age:** 7 years old
+4. **Choose avatar:** 👧 (or any emoji)
+5. **Select language:** English (or es, hi, ar, de)
+6. **Tap "Create Profile"**
+
+System automatically sets:
+- Age group: 5-7 (Early Explorers)
+- Starting pillars: EQ + LOGIC (free)
+- TTS: Auto-play ON (mandatory for ages 3-7)
+- Screen time limit: 30 min/day (adjustable)
+
+---
+
+## Child Settings
+
+### Parental Controls
+
+**Daily Time Limit:**
+```
+Sofia (Age 7)
+Max play time: [30] minutes per day
+Allowed time window: [4:00 PM] to [7:00 PM]
+```
+
+**TTS Settings:**
+- **Ages 3-7:** Always ON (mandatory — most can't read yet)
+- **Ages 8+:** Optional (tap 💬 icon to hear)
+
+**AI Features (Premium Only):**
+- ✅ AI-generated conversation starters
+- ✅ AI insights in dashboard
+- ☐ Disable AI entirely (use Rule Engine only)
+
+**Language:**
+- English, Spanish, Hindi, Arabic, German
+- Changes game text + TTS voice
+
+---
+
+## Editing a Child
+
+1. **Go to child's card**
+2. **Tap [⚙️ Settings]**
+3. **Update:**
+   - Name
+   - Age (updates age group automatically)
+   - Avatar
+   - Parental controls
+4. **Save changes**
+
+---
+
+## Understanding Age Groups
+
+| Your Child's Age | Age Group | Label | What Changes |
+|-----------------|-----------|-------|--------------|
+| 3-4 | 3-5 | Tiny Explorers | Simple visuals, TTS mandatory, max 3 choices |
+| 5-6-7 | 5-7 | Early Explorers | TTS mandatory, cause-effect introduced |
+| 8-9-10 | 8-10 | Young Thinkers | Multi-step problems, TTS optional |
+| 11-12-13 | 11-13 | Preteens | Abstract thinking, ethical dilemmas |
+| 14-15-16-17 | 14-17 | Teens | Advanced reasoning, formal logic |
+
+**When your child turns 8:** System automatically moves them from "5-7" to "8-10" and unlocks harder skills.
+
+---
+
+# 5. READING PROGRESS CARDS
+
+## Free Pillar Card Example
+
+```
+┌────────────────────────────────────────────────┐
+│ 💜 Emotional Intelligence (EQ)    [View →]    │
+├────────────────────────────────────────────────┤
+│ Progress: ████████░░ 80%                       │
+│                                                │
+│ Mastered (5/10):                              │
+│ ✓ Emotion Awareness    ✓ Self-Awareness       │
+│ ✓ Empathy              ✓ Self-Regulation      │
+│ ✓ Social Skills                                │
+│                                                │
+│ In Progress (3/10):                            │
+│ ⏳ Conflict Resolution (60%)                   │
+│ ⏳ Ethics (40%)                                │
+│ ⏳ Resilience (20%)                            │
+│                                                │
+│ Not Yet Started (2/10):                        │
+│ Relationships, Boundaries (unlock at age 11)   │
+└────────────────────────────────────────────────┘
+```
+
+### What the Symbols Mean
+
+- **✓ Green checkmark:** Mastered (≥80% across 3+ sessions)
+- **⏳ Yellow hourglass + %:** In progress (child is learning)
+- **Gray text:** Not started yet
+- **🔒 with "unlock at age X":** Too advanced for current age
+
+---
+
+## Premium Pillar Card (Locked for Free Users)
+
+```
+┌────────────────────────────────────────────────┐
+│ 💰 Financial Literacy (FIN)     🔒 Premium    │
+├────────────────────────────────────────────────┤
+│ Unlock Money Matters to teach Sofia about     │
+│ earning, saving, and budgeting.                │
+│                                                │
+│ [Upgrade to Premium →]                         │
+└────────────────────────────────────────────────┘
+```
+
+---
+
+# 6. INTELLIGENT SUGGESTIONS
+
+## How It Works
+
+The system watches your child's progress and generates 1-3 suggestions per day. Max 3 conversation starters per week.
+
+### Suggestion Types
+
+## 1. Next Challenge (Mastery Trigger)
+
+```
+┌────────────────────────────────────────────────┐
+│ 💡 Suggestion                         Dismiss  │
+├────────────────────────────────────────────────┤
+│ Sofia mastered patterns! She's ready for the   │
+│ next level.                                    │
+│                                                │
+│ Suggested next: LOGIC_COMPARING (ages 5-7)    │
+│ "Let's see if she can order items by size."   │
+│                                                │
+│ [Start This Challenge] [Remind Me Tomorrow]    │
+└────────────────────────────────────────────────┘
+```
+
+**When you see this:** Your child is ready to progress! Tap [Start This Challenge] and they'll play it next session.
+
+---
+
+## 2. Remedial Focus (Struggle Detection)
+
+```
+┌────────────────────────────────────────────────┐
+│ 💡 Suggestion                         Dismiss  │
+├────────────────────────────────────────────────┤
+│ Sofia struggled with LOGIC_CAUSE_EFFECT        │
+│ (3 attempts).                                  │
+│                                                │
+│ This is normal! Cause-effect thinking develops │
+│ at age 7-8. Try this: Play again tomorrow.    │
+│ She'll improve!                                │
+│                                                │
+│ [Play This Again] [Got It]                     │
+└────────────────────────────────────────────────┘
+```
+
+**When you see this:** Your child needs more practice. **This is normal!** Growth takes time. Don't worry about the struggle — celebrate the effort.
+
+---
+
+## 3. Real-World Activity (Premium)
+
+```
+┌────────────────────────────────────────────────┐
+│ 💡 Suggestion                         Dismiss  │
+├────────────────────────────────────────────────┤
+│ Sofia is learning FIN_BUDGETING in Money       │
+│ Matters.                                       │
+│                                                │
+│ Try this at home:                              │
+│ Give her €10 for the week. Let her plan how   │
+│ to spend it. See what she prioritizes!        │
+│                                                │
+│ [Mark as Done] [Remind Me This Weekend]        │
+└────────────────────────────────────────────────┘
+```
+
+**When you see this:** Try the activity! It bridges game → real life. Tap [Mark as Done] after you try it. The system tracks real-world activities.
+
+---
+
+# 7. CONVERSATION STARTERS
+
+## What They Are
+
+Prompts to help you talk with your child about what they learned.
+
+## Example
+
+```
+┌────────────────────────────────────────────────┐
+│ 💬 Talk to Sofia About This          🔊 Listen │
+├────────────────────────────────────────────────┤
+│ "Sofia discovered that checking fuel first     │
+│  saves time. Ask her: 'Have you ever noticed   │
+│  that planning ahead helps in real life too?'" │
+│                                                │
+│ Why this matters: She's connecting game logic  │
+│ to daily planning. This is systems thinking    │
+│ emerging!                                      │
+│                                                │
+│ [I Asked This] [Not Interested]                │
+└────────────────────────────────────────────────┘
+```
+
+## How to Use Them
+
+1. **Read the prompt** (or tap 🔊 to listen)
+2. **Find a quiet moment** (dinner, bedtime, car ride)
+3. **Ask the question naturally**
+4. **Listen to their answer** (don't judge!)
+5. **Tap [I Asked This]** so system knows it worked
+
+**Tip:** These conversations are more valuable than 10 game sessions. You're teaching them to **think about their thinking** (metacognition).
+
+---
+
+# 8. REAL-WORLD ACTIVITIES
+
+## What They Are (Premium Feature)
+
+Suggestions to apply game skills in real life.
+
+## Examples by Pillar
+
+### 💰 Financial Literacy
+- "Give Sofia €10 for the week. Let her budget it."
+- "Next grocery trip, give her €5 to buy snacks. See what she chooses."
+- "Open a piggy bank. Track savings together."
+
+### 🏠 Life Mastery
+- "Plan Saturday together: homework, play, chores. Let Sofia arrange the order."
+- "Make a sandwich together. Let her lead the steps."
+- "Set a 2-week goal (learn to tie shoes). Track daily progress."
+
+### 💻 Digital & Tech Thinking
+- "Discuss screen time at dinner. Let Sofia decide the balance."
+- "See a news headline together. Ask: 'Real or fake? How can we check?'"
+- "Review an app together. Ask: 'What permissions does it need? Why?'"
+
+### 🤝 Social & Civic Responsibility
+- "Next time there's a treat to share, ask Sofia: 'How should we split this fairly?'"
+- "Plan a family volunteering activity. Let Sofia help choose."
+- "Discuss a current event. Ask: 'How does this affect us?'"
+
+---
+
+## Reporting Activities
+
+When you try an activity:
+
+1. **Tap [Mark as Done]**
+2. **System asks:** "How did it go?"
+   - It went great! 😊
+   - It was OK 😐
+   - It didn't work 😕
+3. **(Optional) Add notes:** "She loved planning the budget! Chose to save half."
+
+**Why report?** System tracks real-world activity completion. Shows on progress card: "🌍 2 real-world activities this month!"
+
+---
+
+# 9. GROWTH CHARTS & MILESTONES
+
+## Thinking Journey Chart
+
+```
+┌────────────────────────────────────────────────┐
+│ 📈 Thinking Journey — Last 8 Weeks            │
+├────────────────────────────────────────────────┤
+│ 100% │                              ●          │
+│  80% │                  ●──●                   │
+│  60% │      ●──●                               │
+│  40% │  ●                                      │
+│   0% └─────────────────────────────────────── │
+│      Wk1  2   3   4   5   6   7   8           │
+│                                                │
+│ Average Mastery: 75% (↑ 35% since start)      │
+└────────────────────────────────────────────────┘
+```
+
+**What this shows:** Your child's overall improvement over time. This is **self-comparison only** — never compared to other children.
+
+---
+
+## Milestone Timeline
+
+```
+┌────────────────────────────────────────────────┐
+│ 🏆 Milestone Timeline                          │
+├────────────────────────────────────────────────┤
+│ ● Dec 15  First mastery: LOGIC_PATTERNS       │
+│ ● Dec 22  10-session streak achieved           │
+│ ● Jan 5   All EQ skills explored              │
+│ ● Jan 12  Planning time doubled (5s → 10s)    │
+│ ● Feb 1   First real-life skill: FIN_COUNTING │
+└────────────────────────────────────────────────┘
+```
+
+**What this shows:** Big wins to celebrate! Each milestone is shareable (WhatsApp, Facebook, email to grandparents).
+
+---
+
+## The 9 Wow Moments
+
+| # | Trigger | What It Means |
+|---|---------|---------------|
+| 1 | **First Session Ever** | Your child just started! 🎉 |
+| 2 | **First Mastery** | They reached ≥80% in a skill! ⭐ |
+| 3 | **All Skills Covered** (1 pillar) | Complete coverage of a thinking domain! 🏆 |
+| 4 | **10-Session Streak** | 10 days in a row! Habit forming! 🔥 |
+| 5 | **Planning Time Doubles** | Thinking deeper week-over-week! 📈 |
+| 6 | **Perfect Reflection Week** | Reflected on every session! 💭 |
+| 7 | **First Real-Life Skill Mastered** | Premium skill mastered! 🌍 |
+| 8 | **Parent Acts on Suggestion** | You tried a suggestion! 🤝 |
+| 9 | **Week-Over-Week Improvement** | 40%+ improvement this week! 📊 |
+
+---
+
+# 10. FREE VS PREMIUM FEATURES
+
+## What's Free (Everyone)
+
+✅ **2 Pillars:** Emotional Intelligence + Logical Reasoning  
+✅ **All sub-skills** in those 2 pillars (24 sub-skills total)  
+✅ **Weekly progress tracking**  
+✅ **Basic suggestions** (rule-engine generated)  
+✅ **Milestone celebrations**  
+✅ **Session summaries**  
+✅ **Growth charts**  
+✅ **Unlimited children** (up to 10 profiles)  
+✅ **All 5 languages** (en, es, hi, ar, de)  
+
+**Value:** Full learning platform for thinking skills — completely free, forever.
+
+---
+
+## What's Premium (€14.99/month)
+
+✅ **4 Additional Pillars:** Financial Literacy + Life Mastery + Digital & Tech Thinking + Social & Civic Responsibility  
+✅ **32 additional sub-skills** (56 total)  
+✅ **Real-world activity suggestions**  
+✅ **AI-generated conversation starters** (personalized)  
+✅ **Cross-pillar insights** ("Your logic skills help you budget!")  
+✅ **Real-life skills breakdown** (detailed FIN/LIFE/TECH/CIVIC progress)  
+✅ **Class vs national average** (if teacher enrolled)  
+✅ **Monthly progress reports** (PDF export)  
+
+**Value:** Real-world skills parents want their children to have before adulthood.
+
+---
+
+## School Tier (For Teachers)
+
+✅ **All 6 pillars unlocked** for all students  
+✅ **No paywall** for any student  
+✅ **Class heatmap** (see all students at once)  
+✅ **Assignment system**  
+✅ **IEP evidence export**  
+
+**Price:** Contact schools@think-feel-play.com
+
+---
+
+# 11. WORKING WITH TEACHERS
+
+## If Your Child's School Uses Think-Feel-Play
+
+### What You Can Do
+
+**Share home progress with teacher:**
+1. Go to Settings
+2. Enable "Share with Teacher"
+3. Teacher sees:
+   - Home play sessions
+   - Mastery progress
+   - Areas of struggle
+4. Teacher can:
+   - Praise in class
    - Coordinate support
+   - Assign homework
+
+**Benefits:**
+- Teacher knows what you're working on at home
+- Aligned support (school + home)
+- Teacher celebrates home achievements in class
 
 ---
 
-## 🎁 **Rewards & Motivation**
+## If Your Child's School Doesn't Use It
 
-### **Built-in Motivators:**
+### What You Can Do
 
-**Streaks:**
-- Consecutive days played
-- Visual progress
-- Don't break the chain!
+**Show teacher your child's progress:**
+1. Download PDF report (Settings → Export Progress Report)
+2. Schedule parent-teacher conference
+3. Show:
+   - Growth chart
+   - Mastered skills
+   - Areas of struggle
+4. Ask:
+   - "Can we work on [X] at school too?"
+   - "How can I reinforce school topics at home?"
 
-**Milestones:**
-- 10 questions → "Getting Started!"
-- 50 questions → "On a Roll!"
-- 100 questions → "Super Star!"
-- 500 questions → "Master Learner!"
-
-**Accuracy Badges:**
-- 80%+ → "Thoughtful Thinker"
-- 90%+ → "Precision Pro"
-
-### **Adding Your Own Rewards:**
-
-**Virtual Points:**
-- Set points per assignment
-- Children see points accumulate
-- Create reward menu:
-  - 50 points = Choose dinner
-  - 100 points = Movie night
-  - 500 points = Special outing
-
-**Real-World Rewards:**
-- Extra playtime
-- Special dessert
-- Choose family activity
-- Stay up 30 minutes later
-- New book/toy (big milestones)
-
-**Non-Material Rewards:**
-- Quality time together
-- Extra story at bedtime
-- Teach them something you know
-- Let them teach you something
+**Share with school:**
+- Email info@think-feel-play.com
+- Subject: "School Inquiry: [School Name]"
+- We provide demo for teachers
 
 ---
 
-## 🤝 **Working with School**
+# 12. TIPS FROM EXPERIENCED PARENTS
 
-### **School Integration Features:**
-
-**Share with Teacher (Optional):**
-- Enable in settings
-- Teacher sees home progress
-- Coordinates support
-- Praises in class
-
-**Link to School Assignments:**
-- When teacher assigns questions
-- You can extend at home
-- Provides extra practice
-
-**Progress Reports:**
-- Download PDF for parent-teacher meetings
-- Show improvement over time
-- Celebrate achievements
-
-### **Parent-Teacher Collaboration:**
-
-**Share:**
-- Areas of struggle
-- Topics of interest
-- Learning style observations
-- Home progress data
-
-**Ask Teacher:**
-- Which topics to reinforce?
-- Custom questions for homework?
-- Difficulty level at school?
-- Tips for engagement?
+## "Make it a routine"
+**Lisa (Mom of 3, Spain):** "Same time every day — right after homework, before dinner. Consistency builds habits. My 7-year-old now asks for it!"
 
 ---
 
-## 🔒 **Privacy & Safety**
-
-### **Your Data:**
-- Stored locally on your device
-- Firebase backup (optional)
-- NOT shared without permission
-- Can export anytime
-
-### **Child Safety:**
-- No external links in questions
-- Age-appropriate content only
-- Time limits enforced
-- No chat or social features
-
-### **Privacy Controls:**
-- Don't share with teacher: OFF by default
-- Can disable data analysis
-- Export and delete data anytime
+## "Play together sometimes"
+**Raj (Dad, India):** "I sit with my daughter once a week and discuss her thinking. 'How did you know that?' It's valuable bonding time and I learn how she thinks."
 
 ---
 
-## 💡 **Tips from Experienced Parents**
-
-> **"Make it a routine"**  
-> Same time each day (after homework, before dinner). Consistency builds habits.
-
-> **"Play together sometimes"**  
-> Discuss their thinking. It's valuable bonding time and you learn how they think.
-
-> **"Use their interests"**  
-> Create custom questions about their favorite characters, sports, hobbies.
-
-> **"Don't force it"**  
-> If they're tired or stressed, skip it. Learning should be positive.
-
-> **"Celebrate thinking, not just correctness"**  
-> "I love how you thought through that!" beats "Good job getting it right."
-
-> **"Use it for problem-solving practice"**  
-> Real-life situations: "What should we do about [family situation]?"
-
-> **"Set reasonable expectations"**  
-> 15-20 minutes, 3-4 times/week is plenty for young kids.
+## "Use their interests"
+**Emma (Mom, Finland):** "My son loves dinosaurs. I use the conversation starters but replace characters with T-Rex and Triceratops. He lights up!"
 
 ---
 
-## 🆘 **Troubleshooting**
-
-### **"My child won't engage"**
-- Lower difficulty
-- Choose their favorite category
-- Play together first
-- Offer small reward
-- Make it optional
-
-### **"Questions are too easy/hard"**
-- Adjust max difficulty in settings
-- Create custom questions
-- Check age group setting
-- Review with child
-
-### **"Can't add more children"**
-- Maximum is 10 profiles
-- Delete unused profiles
-- Or create second parent account
-
-### **"Progress not updating"**
-- Check child is logged in to correct profile
-- Refresh dashboard
-- Export data for backup
-
-### **"Want to switch devices"**
-- Export data from Settings
-- Import on new device
-- Or enable Firebase sync
+## "Don't force it"
+**Ahmed (Dad, UAE):** "If they're tired or stressed, skip it. Learning should be positive. We play 3-4 times a week, not every day. That's plenty."
 
 ---
 
-## 📞 **Support Resources**
-
-- **Teacher Question Guide:** Full question creation documentation
-- **Framework Guide:** Age-appropriate design rules
-- **Templates:** Download from Templates tab
-- **System Questions:** Browse for inspiration
-- **Activity Logs:** See what's working
+## "Celebrate thinking, not just correctness"
+**Sofia (Mom, USA):** "I say 'I love how you thought through that!' instead of 'Good job getting it right.' Growth mindset matters more than accuracy."
 
 ---
 
-**Remember:** You know your child best. Use this tool to support their learning in a way that works for your family. It's about growth, not perfection! 
-
-**Happy Learning! 🌟**
+## "Use real-world activities"
+**Marie (Mom, Germany):** "The real-world suggestions are gold. My daughter now plans our Saturday schedule by herself. It's amazing to see life mastery in action!"
 
 ---
 
-**Last Updated:** January 26, 2026  
-**Version:** 1.0  
-**For:** Parents Managing Children's Learning
+## "The conversation starters are magic"
+**Carlos (Dad, Mexico):** "I was skeptical at first, but the conversation starters helped me talk about emotions with my son. We're closer now."
+
+---
+
+## "Premium is worth it for real-life skills"
+**Priya (Mom, Singapore):** "I upgraded for Financial Literacy. My 9-year-old now understands budgeting better than some adults. Worth every cent."
+
+---
+
+## "Don't obsess over mastery %"
+**David (Dad, UK):** "I used to stress about 80% mastery. Now I just celebrate improvement. My daughter went from 40% to 65% in logic — that's HUGE growth!"
+
+---
+
+## "Let them struggle"
+**Yuki (Mom, Japan):** "I used to give hints too quickly. Now I wait. The struggle is where learning happens. It's hard to watch, but it works."
+
+---
+
+## 🆘 TROUBLESHOOTING
+
+### "My child won't engage"
+✅ Lower difficulty (Settings → Max Difficulty → Easy)  
+✅ Play together first (model thinking aloud)  
+✅ Choose their favorite pillar (let them pick)  
+✅ Offer small reward (10 minutes = extra story)  
+✅ Make it optional (don't force)  
+
+---
+
+### "Questions are too easy/hard"
+✅ Check age group setting (Settings → Profile)  
+✅ Adjust max difficulty (Settings → Parental Controls)  
+✅ Let system adapt (takes 3-5 sessions to calibrate)  
+✅ Review with child ("Was that too easy? Too hard?")  
+
+---
+
+### "Progress not updating"
+✅ Check child is logged in to correct profile  
+✅ Refresh dashboard (pull down on mobile)  
+✅ Check internet connection  
+✅ Contact support: support@think-feel-play.com  
+
+---
+
+### "Want to cancel Premium"
+✅ Go to Settings → Subscription  
+✅ Tap "Cancel Subscription"  
+✅ Keep using Free pillars (EQ + LOGIC)  
+✅ No data loss — everything saved  
+
+---
+
+### "Child aged up — what changed?"
+When your child turns 8, 11, or 14:
+✅ Age group updates automatically  
+✅ New skills unlock (harder difficulty)  
+✅ Question types change (more complex)  
+✅ TTS becomes optional at age 8  
+✅ Progress continues seamlessly  
+
+---
+
+## 📞 SUPPORT RESOURCES
+
+- **Dashboard Help:** This guide
+- **Technical Support:** support@think-feel-play.com
+- **Teacher Coordination:** teachers@think-feel-play.com
+- **Billing Questions:** billing@think-feel-play.com
+- **Feedback:** feedback@think-feel-play.com
+
+---
+
+## Remember
+
+**You know your child best.** Use this tool to support their learning in a way that works for your family. It's about **growth, not perfection**. Every child learns at their own pace. Celebrate effort, not just accuracy. The thinking skills they build here will serve them for life.
+
+**Happy Learning!** 🌟
+
+---
+
+## Document History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | Jan 26, 2026 | Initial guide (2 pillars, basic dashboard) |
+| **2.0** | **Feb 1, 2026** | **Major update: 6 pillars, intelligent suggestions, conversation starters, real-world activities, cross-pillar insights, Premium vs Free clarification, growth charts, milestone types, age-specific guidance, updated troubleshooting.** |
+
+---
+
+**For Parents Managing Children's Learning Journey**

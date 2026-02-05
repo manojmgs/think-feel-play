@@ -12,6 +12,7 @@
 import { useCallback, useState } from 'react';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { useAuth } from '@/contexts/useAuth';
+import { UnifiedSessionService, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { SantaStartScreen } from './SantaStartScreen';
 import { SantaGame } from './SantaGame';
 import { SantaWinScreen } from './SantaWinScreen';
@@ -72,6 +73,34 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           costUsed: res.costUsed,
         },
       });
+
+      // Save to unified session storage for parent dashboard
+      try {
+        const profileId = getCurrentProfileId(user?.id);
+        console.log('[SantaDelivery] Saving session with profileId:', profileId);
+
+        UnifiedSessionService.saveSession({
+          profileId: profileId,
+          gameId: 'santa-delivery',
+          gameName: 'Santa Delivery',
+          gameCategory: 'logic',
+          startedAt: new Date(Date.now() - (res.timeUsed || 0) * 1000).toISOString(),
+          completedAt: new Date().toISOString(),
+          durationSeconds: res.timeUsed || 0,
+          score: res.overallEfficiency,
+          scoreType: 'percentage',
+          skillsPracticed: ['strategic-thinking', 'problem-solving'],
+          difficulty: res.levelId.includes('1') ? 'easy' : res.levelId.includes('2') ? 'medium' : 'hard',
+          level: res.levelId,
+          metadata: {
+            pathsConsidered: res.pathsConsidered,
+            planningTimeMs: res.planningTimeMs,
+          },
+        });
+        console.log('[SantaDelivery] Session saved for parent dashboard');
+      } catch (err) {
+        console.warn('[SantaDelivery] Failed to save session:', err);
+      }
     },
     [user]
   );

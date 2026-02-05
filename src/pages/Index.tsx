@@ -4,10 +4,136 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import ThinkFeelGame from '@/components/game/ThinkFeelGame';
 import TeacherEntryGuard from '@/components/auth/TeacherEntryGuard';
-import { FTUEFlow, isFTUECompleted, type FTUEState } from '@/components/ftue';
+import { FTUEFlow, isFTUECompleted, resetFTUE, type FTUEState } from '@/components/ftue';
 import { GameLoadingScreen } from '@/components/game/GameLoadingScreen';
 import { useAuth } from '@/contexts/useAuth';
-import { auth } from '@/config/firebase';
+import { auth, db } from '@/config/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { signOut } from 'firebase/auth';
+
+// Demo session timeout: 30 minutes
+const DEMO_SESSION_TIMEOUT_MS = 30 * 60 * 1000;
+
+/**
+ * Check if demo session is expired (30 min timeout or page refresh)
+ * Returns true if demo should be cleared
+ */
+function isDemoSessionExpiredOrRefresh(): { expired: boolean; metadata: Record<string, unknown> | null } {
+  try {
+    const raw = localStorage.getItem('pequemente_demo_metadata');
+    if (!raw) return { expired: false, metadata: null };
+
+    const meta = JSON.parse(raw) as { isDemo?: boolean; createdAt?: string; demoEmail?: string };
+    if (!meta?.isDemo) return { expired: false, metadata: null };
+
+    // Check if session is older than 30 minutes
+    if (meta.createdAt) {
+      const createdAt = new Date(meta.createdAt).getTime();
+      const now = Date.now();
+      if (now - createdAt > DEMO_SESSION_TIMEOUT_MS) {
+        return { expired: true, metadata: meta };
+      }
+    }
+
+    // Check if this is a page refresh (sessionStorage flag)
+    const sessionStarted = sessionStorage.getItem('pequemente_demo_session_active');
+    if (!sessionStarted) {
+      // This is a new browser session (refresh or new tab) - expire demo
+      return { expired: true, metadata: meta };
+    }
+
+    return { expired: false, metadata: meta };
+  } catch {
+    return { expired: false, metadata: null };
+  }
+}
+
+/**
+ * Synchronous cleanup of demo data from localStorage
+ * Called BEFORE React renders to prevent stale demo profiles from appearing
+ */
+function syncClearDemoLocalData(): void {
+  console.log('[Index] Sync clearing demo local data...');
+
+  try {
+    // Clear demo metadata
+    localStorage.removeItem('pequemente_demo_metadata');
+    localStorage.removeItem('pequemente_demo_verified');
+    localStorage.removeItem('pequemente_demo_policy_accepted');
+
+    // Clear demo profiles from thinkfeel_profiles
+    const profilesRaw = localStorage.getItem('thinkfeel_profiles');
+    if (profilesRaw) {
+      try {
+        const profiles = JSON.parse(profilesRaw) as Array<{ id?: string }>;
+        const filtered = profiles.filter(p => !p.id?.startsWith('demo_'));
+        if (filtered.length !== profiles.length) {
+          localStorage.setItem('thinkfeel_profiles', JSON.stringify(filtered));
+          console.log('[Index] Removed', profiles.length - filtered.length, 'demo profiles from localStorage');
+        }
+      } catch {
+        // If parse fails, leave profiles alone
+      }
+    }
+
+    // Reset FTUE so user sees onboarding again
+    resetFTUE();
+  } catch (e) {
+    console.warn('[Index] syncClearDemoLocalData failed:', e);
+  }
+
+  // Clear sessionStorage
+  try {
+    sessionStorage.removeItem('pequemente_demo_session_active');
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Log demo session end to Firestore (for marketing tracking)
+ */
+async function logDemoSessionEnd(metadata: Record<string, unknown>) {
+  try {
+    const demoEmail = metadata.demoEmail as string;
+    const originalEmail = metadata.email as string;
+
+    if (demoEmail) {
+      const logRef = doc(db, 'demo_logs', `session_${Date.now()}`);
+      await setDoc(logRef, {
+        demoEmail,
+        originalEmail: originalEmail || null,
+        role: metadata.role || 'unknown',
+        action: 'session_expired',
+        createdAt: metadata.createdAt || null,
+        expiredAt: serverTimestamp(),
+      });
+      console.log('[Index] Demo session end logged to Firestore');
+    }
+  } catch (e) {
+    console.warn('[Index] Failed to log demo session end', e);
+  }
+}
+
+// ============================================================
+// CRITICAL: Run demo cleanup SYNCHRONOUSLY before React renders
+// This prevents stale demo profiles from ever appearing in UI
+// ============================================================
+const { expired: demoExpiredOnLoad, metadata: demoMetadataOnLoad } = isDemoSessionExpiredOrRefresh();
+if (demoExpiredOnLoad && demoMetadataOnLoad) {
+  console.log('[Index] Demo session expired on page load - clearing synchronously');
+  syncClearDemoLocalData();
+
+  // Fire-and-forget: log to Firestore and sign out Firebase (async, non-blocking)
+  void (async () => {
+    await logDemoSessionEnd(demoMetadataOnLoad);
+    try {
+      await signOut(auth);
+    } catch (e) {
+      console.warn('[Index] Firebase sign out failed:', e);
+    }
+  })();
+}
 
 const Index = () => {
   const navigate = useNavigate();
@@ -17,6 +143,20 @@ const Index = () => {
 
   // Always show loading screen on every page load/refresh for game feel
   const [showLoadingScreen, setShowLoadingScreen] = useState(true);
+
+  // On mount: Mark demo session as active (if not expired)
+  useEffect(() => {
+    const { expired, metadata } = isDemoSessionExpiredOrRefresh();
+
+    // If demo is active (not expired), mark session as active for refresh detection
+    if (!expired && metadata) {
+      try {
+        sessionStorage.setItem('pequemente_demo_session_active', 'true');
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
 
   // Check if FTUE should be shown
   useEffect(() => {
@@ -78,13 +218,17 @@ const Index = () => {
         localStorage.setItem(PROFILES_KEY, JSON.stringify(existingProfiles));
 
         console.log('[Index] Created kid profile from FTUE:', newProfile.name);
+
+        // Mark FTUE as completed BEFORE updating state to prevent re-entry
+        localStorage.setItem('ftue_completed', 'true');
+
+        // Trigger state update to re-render with the new profile
+        // This avoids window.location.reload() which causes infinite loops
+        setFtueChecked(true);
+        return;
       } catch (e) {
         console.warn('Failed to create kid profile from FTUE:', e);
       }
-
-      // Force reload to pick up the new profile
-      window.location.reload();
-      return;
     }
 
     // Strict mode: only persist to backend when we have a real Firebase-authenticated user.

@@ -1,4 +1,5 @@
 import { contentRepository } from '@/services/storage/contentRepository';
+import type { SkillType } from '@/types/skillType';
 
 export interface QuestionOption {
   text: string;
@@ -13,12 +14,25 @@ export interface Question {
   story: string;
   question: string;
   options: QuestionOption[];
-  skill: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
-  difficulty: 'easy' | 'medium' | 'hard';
-  ageGroup?: '5-8' | '9-12' | 'college';
+  // Backwards-compatible single 'skill' string for code that expects it
+  skill: SkillType; // previously union; now dynamic
+
+  // New: optional multiple skills/sub-skills support
+  skills?: string[];
+  subSkills?: string[];
+
+  difficulty: 'easy' | 'medium' | 'hard' | 'expert';
+  ageGroup?: '3-5' | '5-7' | '8-10' | '11-13' | '14-17' | 'college' | string;
   isPremium?: boolean;
   imageUrl?: string;
   competitionId?: string;
+
+  // Translation/provenance metadata for backward-compatibility
+  originalLanguage?: string;
+  availableLanguages?: string[];
+  translationStatus?: 'original-only' | 'pending-review' | 'approved';
+  provenance?: 'human' | 'ai' | 'mixed';
+  version?: number;
 }
 
 export interface GameSettings {

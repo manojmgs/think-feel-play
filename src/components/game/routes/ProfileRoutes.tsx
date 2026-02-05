@@ -12,7 +12,7 @@ export interface ProfileRoutesProps {
   // profile
   profiles: PlayerProfileType[];
   avatars: string[];
-  onCreateProfile: (name: string, avatar: string) => void;
+  onCreateProfile: (name: string, avatar: string) => void | Promise<void>;
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBackFromProfile: () => void;
@@ -105,8 +105,6 @@ export function ProfileRoutes(props: ProfileRoutesProps): {
         playerName={currentProfileName}
         playerAvatar={currentProfileAvatar}
         onShowLeaderboard={onShowLeaderboard}
-        onShowSkills={onShowSkills}
-        onSwitchProfile={onSwitchProfile}
       />
     ),
 

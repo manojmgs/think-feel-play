@@ -7,6 +7,7 @@ import Sparkles from './Sparkles';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { speakText } from '@/lib/tts';
 import { useEffect, useState } from 'react';
+import type { SkillLiteral } from '@/types/skillType';
 
 /**
  * FeedbackOverlay Component - UPDATED per MASTER_DESIGN_FRAMEWORK
@@ -44,7 +45,7 @@ export interface FeedbackOverlayProps {
   /** Whether to auto-play TTS for the feedback */
   autoSpeak?: boolean;
   /** Skill that was demonstrated (for informational feedback) */
-  skillDemonstrated?: 'emotion' | 'logic' | 'empathy' | 'problem-solving';
+  skillDemonstrated?: SkillLiteral;
 }
 
 // Informational titles based on skill (per MASTER_DESIGN_FRAMEWORK)

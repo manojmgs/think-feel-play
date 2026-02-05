@@ -26,6 +26,9 @@ import { THEME_COLORS } from '@/types/hanoi';
 import type { HanoiStartOptions, HanoiTier } from './HanoiStartScreen';
 import { APP_CONFIG } from '@/config/appConfig';
 import { recordSeconds, canStartSession, remainingSeconds } from '@/services/playtimeLimit';
+import HanoiHintModal from './HanoiHintModal';
+import { markHanoiHintShown, resetHanoiHintAttempt, shouldShowHanoiStuckHint } from './hanoiHintGate';
+import { getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 
 export type HanoiGameResult = {
     tier: HanoiTier;
@@ -129,6 +132,27 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         const moveResult = canMovePenguin(state, selectedRod, rodIndex);
 
         if (moveResult.valid) {
+          // Track planning time on first successful move (tap path)
+          if (firstMoveTime === null) {
+            const planningMs = Date.now() - puzzleDisplayTime;
+            setFirstMoveTime(Date.now());
+            planningTimeRef.current = planningMs;
+
+            AnalyticsService.trackEvent('planning_completed', {
+              userId: user?.id,
+              details: {
+                gameId: 'tower-hanoi',
+                tier: options.tier,
+                disks: options.disks,
+                planningTimeMs: planningMs,
+                inputMethod: 'tap',
+              },
+            });
+          }
+
+          invalidMoveStreakRef.current = 0;
+          lastValidMoveAtRef.current = Date.now();
+
           const newState = movePenguin(state, selectedRod, rodIndex);
           setState(newState);
           soundManager.play('drop');
@@ -138,6 +162,7 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
           setPenguinEmotions({ [`${rodIndex}-${newTopIndex}`]: 'happy' });
           setTimeout(() => setPenguinEmotions({}), 1000);
         } else {
+          invalidMoveStreakRef.current += 1;
           soundManager.play('invalid');
 
           // Show warning on the penguin that was trying to move
@@ -188,6 +213,9 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
           });
         }
 
+        invalidMoveStreakRef.current = 0;
+        lastValidMoveAtRef.current = Date.now();
+
         const newState = movePenguin(state, selectedRod, rodIndex);
         setState(newState);
         soundManager.play('drop');
@@ -217,6 +245,15 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
     // Reset planning time tracking on reset
     setFirstMoveTime(null);
     planningTimeRef.current = 0;
+    try {
+      const profileId = getCurrentProfileId(user?.id);
+      resetHanoiHintAttempt(profileId, options.disks);
+    } catch {
+      // ignore
+    }
+    lastValidMoveAtRef.current = Date.now();
+    invalidMoveStreakRef.current = 0;
+    hintArmedRef.current = false;
   };
 
   // Start and manage demo playtime recording
@@ -324,6 +361,69 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
       });
   };
 
+  const [hintOpen, setHintOpen] = useState(false);
+  const [hintTier, setHintTier] = useState<'nudge' | 'show-targets'>('nudge');
+  const [hintMessage, setHintMessage] = useState('');
+  const lastValidMoveAtRef = useRef<number>(Date.now());
+  const invalidMoveStreakRef = useRef<number>(0);
+  const hintArmedRef = useRef(false);
+
+  // Show hints when stuck
+  useEffect(() => {
+    try {
+      if (state.isSolved) return;
+      if (hintOpen) return;
+
+      const profileId = getCurrentProfileId(user?.id);
+      const nowMs = Date.now();
+      const optimalMoves = Math.pow(2, options.disks) - 1;
+
+      const decision = shouldShowHanoiStuckHint(
+        {
+          profileId,
+          disks: options.disks,
+          nowMs,
+          moveCount: state.moveCount,
+          optimalMoves,
+          msSinceLastValidMove: nowMs - lastValidMoveAtRef.current,
+          invalidMoveStreak: invalidMoveStreakRef.current,
+        },
+        { cooldownMs: 120_000, maxPerAttempt: 1 }
+      );
+
+      if (decision.show && decision.reason && decision.tier) {
+        // Arm once per condition detection to prevent repeated open on re-render.
+        if (hintArmedRef.current) return;
+        hintArmedRef.current = true;
+
+        setHintTier(decision.tier);
+        if (decision.reason === 'invalid-streak') {
+          setHintMessage("Try a smaller penguin first. Big penguins can't sit on small ones.");
+        } else if (decision.reason === 'idle') {
+          setHintMessage('Pause, then look for a safe next move. You’ve got this.');
+        } else {
+          setHintMessage('Let’s highlight the safe landing spots for your next move.');
+        }
+
+        setHintOpen(true);
+
+        AnalyticsService.trackEvent('HANOI_HINT_SHOWN', {
+          userId: user?.id,
+          details: {
+            profileId,
+            disks: options.disks,
+            moveCount: state.moveCount,
+            optimalMoves,
+            reason: decision.reason,
+            tier: decision.tier,
+          },
+        });
+      }
+    } catch {
+      // never block
+    }
+  }, [hintOpen, options.disks, state.isSolved, state.moveCount, user?.id]);
+
   return (
     <div
       className="min-h-screen flex flex-col font-kid"
@@ -411,6 +511,43 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
           handleReset();
         }}
         onContinue={() => onBack()}
+      />
+
+      <HanoiHintModal
+        open={hintOpen}
+        hintTier={hintTier}
+        message={hintMessage}
+        onClose={() => {
+          setHintOpen(false);
+          hintArmedRef.current = false;
+        }}
+        onContinue={() => {
+          try {
+            const profileId = getCurrentProfileId(user?.id);
+            markHanoiHintShown(profileId, options.disks, Date.now());
+          } catch {
+            // ignore
+          }
+
+          if (hintTier === 'show-targets') {
+            // If a rod is selected, highlight valid targets; otherwise gently highlight nothing until selection.
+            if (selectedRod !== null) {
+              setValidTargets(getValidTargetRods(state, selectedRod));
+            }
+          }
+
+          setHintOpen(false);
+          hintArmedRef.current = false;
+
+          AnalyticsService.trackEvent('HANOI_HINT_USED', {
+            userId: user?.id,
+            details: {
+              disks: options.disks,
+              moveCount: state.moveCount,
+              hintTier,
+            },
+          });
+        }}
       />
 
       {/* Parent hint intentionally only on the Start screen now */}

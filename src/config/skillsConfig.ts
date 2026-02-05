@@ -691,6 +691,61 @@ export function getCompetenciesForSubSkill(
 }
 
 // ============================================================================
+// GAME SELECTION HELPERS (for Parental Controls)
+// ============================================================================
+
+/**
+ * Get all valid game IDs from GAME_DEFINITIONS
+ */
+export function getAllGameIds(): GameTypeId[] {
+  return Object.keys(GAME_DEFINITIONS) as GameTypeId[];
+}
+
+/**
+ * Check if a game ID is valid (exists in GAME_DEFINITIONS)
+ */
+export function isValidGameId(id: string): id is GameTypeId {
+  return id in GAME_DEFINITIONS;
+}
+
+/**
+ * Get primary skill display names for a game
+ */
+export function getGamePrimarySkillNames(gameId: GameTypeId): string[] {
+  const game = GAME_DEFINITIONS[gameId];
+  if (!game) return [];
+  return game.primarySkills.map((subSkillId) => getSubSkillDisplayName(subSkillId));
+}
+
+/**
+ * Get games grouped by UI category for parental controls
+ */
+export function getGamesGroupedByCategory(): Record<GameDefinition['category'], GameDefinition[]> {
+  const groups: Record<GameDefinition['category'], GameDefinition[]> = {
+    eq: [],
+    logic: [],
+    language: [],
+    strategy: [],
+  };
+
+  for (const game of Object.values(GAME_DEFINITIONS)) {
+    groups[game.category].push(game);
+  }
+
+  return groups;
+}
+
+/**
+ * UI category labels for display
+ */
+export const GAME_CATEGORY_LABELS: Record<GameDefinition['category'], { name: string; emoji: string }> = {
+  eq: { name: 'Emotional Intelligence', emoji: '❤️' },
+  logic: { name: 'Logic & Reasoning', emoji: '🧩' },
+  language: { name: 'Language & Learning', emoji: '📚' },
+  strategy: { name: 'Strategy & Planning', emoji: '🎯' },
+};
+
+// ============================================================================
 // SET SIZE CONFIGURATION
 // ============================================================================
 
