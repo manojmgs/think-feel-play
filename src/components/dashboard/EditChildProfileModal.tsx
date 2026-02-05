@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
-interface ChildSettings {
+export interface ChildSettings {
   screenTimeLimit: number; // minutes per day, 0 = unlimited
   allowedGames: string[]; // game IDs from GAME_DEFINITIONS, empty = all allowed
   startingDifficulty: 'easy' | 'medium' | 'hard' | 'expert'; // CHANGED: Initial difficulty, system adapts automatically
