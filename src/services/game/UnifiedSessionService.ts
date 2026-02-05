@@ -39,16 +39,25 @@ const UNIFIED_SESSIONS_KEY = 'pequemente_unified_sessions_v1';
  * 4. Fallback to 'default-profile'
  */
 export function getCurrentProfileId(passedProfileId?: string): string {
-  // If a valid profileId was passed (and it's not an auth UUID), use it
+  // 1. If valid profileId passed (and not auth UUID), use it
   if (passedProfileId && passedProfileId !== 'guest' && passedProfileId !== 'undefined') {
-    // Detect auth UUIDs (format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx) and skip them
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(passedProfileId);
     if (!isUuid) {
       return String(passedProfileId);
     }
   }
 
-  // Try guest profile
+  // 2. Try canonical current profile ID from localStorage (New Contract)
+  try {
+    const currentId = localStorage.getItem('pequemente_current_profile_id');
+    if (currentId && currentId !== 'undefined' && currentId !== 'null') {
+      return currentId;
+    }
+  } catch {
+    /* ignore */
+  }
+
+  // 3. Try guest profile
   try {
     const guestJson = localStorage.getItem('pequemente_guest_profile');
     if (guestJson) {

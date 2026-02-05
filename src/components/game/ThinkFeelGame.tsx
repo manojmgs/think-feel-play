@@ -46,6 +46,7 @@ import { defaultUnlockedLevels } from './domain/unlockedLevelsRepository';
 import type { ConsequenceQuestion } from '@/types/consequence';
 import type { ScenarioQuestion } from '@/types/scenarioQuestions';
 import type { ReflectionResponse } from './ReflectionGate';
+import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
 import { UnifiedSessionService, createThinkFeelSession, createSudokuSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 
 const ThinkFeelGame = () => {
@@ -599,7 +600,9 @@ const ThinkFeelGame = () => {
     setSudokuCorrect(correct);
     setSudokuTotal(total);
     playVictory();
-    setGamePhase('sudoku-results');
+
+    // Go to reflection first, then results
+    setGamePhase('sudoku-reflection');
 
     // Save to unified session storage for parent dashboard
     if (currentProfile) {
@@ -621,6 +624,11 @@ const ThinkFeelGame = () => {
       }
     }
   }, [playVictory, currentProfile, difficulty]);
+
+  // Handle Sudoku reflection completion
+  const handleSudokuReflectionComplete = useCallback((_response: PuzzleReflectionResponse) => {
+    setGamePhase('sudoku-results');
+  }, []);
 
   // ---------------------------------------------------------------------------
   // Mini-game handlers
@@ -857,6 +865,23 @@ const ThinkFeelGame = () => {
         results={thinkFeelRoutes.results}
         scenarioPlaying={thinkFeelRoutes.scenarioPlaying}
         sudokuPlaying={sudokuRoutes.sudokuPlaying}
+        sudokuReflection={
+          <PuzzleCompletionReflection
+            result={{
+              gameType: 'sudoku',
+              completed: sudokuCorrect === sudokuTotal,
+              score: sudokuTotal > 0 ? Math.round((sudokuCorrect / sudokuTotal) * 100) : 0,
+              timeSeconds: 300,
+              difficulty: difficulty as 'easy' | 'medium' | 'hard',
+              errorsCount: sudokuTotal - sudokuCorrect,
+            }}
+            playerName={player1Name}
+            playerAge={currentProfile?.age || 8}
+            profileId={currentProfile?.id || 'local'}
+            onComplete={handleSudokuReflectionComplete}
+            onSkip={() => setGamePhase('sudoku-results')}
+          />
+        }
         sudokuResults={sudokuRoutes.sudokuResults}
         yogaPlaying={miniGameRoutes.yogaPlaying}
         clockPlaying={miniGameRoutes.clockPlaying}

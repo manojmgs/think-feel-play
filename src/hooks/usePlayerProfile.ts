@@ -220,10 +220,21 @@ export const usePlayerProfile = () => {
 
     setProfiles(filteredProfiles);
 
-    // Auto-select profile for this device (from filtered list)
-    const deviceProfile = filteredProfiles.find(p => p.deviceId === id);
-    if (deviceProfile) {
-      setCurrentProfile(deviceProfile);
+    // Auto-select profile:
+    // 1. Check if 'pequemente_current_profile_id' exists and is valid
+    const forcedId = localStorage.getItem('pequemente_current_profile_id');
+    const forcedProfile = forcedId ? filteredProfiles.find(p => String(p.id) === String(forcedId)) : null;
+
+    // 2. Fallback to device profile
+    if (forcedProfile) {
+      setCurrentProfile(forcedProfile);
+    } else {
+      const deviceProfile = filteredProfiles.find(p => p.deviceId === id);
+      if (deviceProfile) {
+        setCurrentProfile(deviceProfile);
+        // Ensure consistency for future
+        localStorage.setItem('pequemente_current_profile_id', deviceProfile.id);
+      }
     }
 
     const savedSessions = playerRepository.getSessions();

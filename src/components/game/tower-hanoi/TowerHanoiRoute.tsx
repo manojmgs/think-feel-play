@@ -5,7 +5,7 @@ import { UnifiedSessionService, createHanoiSession, getCurrentProfileId } from '
 import HanoiStartScreen, { HanoiStartOptions } from './HanoiStartScreen';
 import HanoiGame, { HanoiGameResult } from './HanoiGame';
 import HanoiWinScreen from './HanoiWinScreen';
-import ReflectionGate, { type ReflectionResponse } from '@/components/game/ReflectionGate';
+import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from '@/components/game/PuzzleCompletionReflection';
 
 interface TowerHanoiRouteProps {
   onBackToModes: () => void;
@@ -93,7 +93,7 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
   }, [pendingReflection, phase]);
 
   const handleReflectionContinue = useCallback(
-    (resp: ReflectionResponse) => {
+    (resp: PuzzleReflectionResponse) => {
       AnalyticsService.trackEvent('HANOI_REFLECTION_COMPLETED', {
         userId: user?.id,
         emailOrPhone: user?.emailOrPhone,
@@ -103,7 +103,9 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
           disks: result?.disks,
           moves: result?.moves,
           optimal: result?.optimal,
-          reflection: resp,
+          skillsAwarded: resp.skillsAwarded,
+          celebrationLevel: resp.celebrationLevel,
+          totalPoints: resp.totalPoints,
         },
       });
 
@@ -112,6 +114,21 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
     },
     [profileId, result, user?.id, analyticsDisplayName]
   );
+
+  // Get player age from profile or default to 8
+  const getPlayerAge = (): number => {
+    try {
+      const profilesRaw = localStorage.getItem('thinkfeel_profiles');
+      if (profilesRaw) {
+        const profiles = JSON.parse(profilesRaw);
+        const current = profiles.find((p: { id: string }) => p.id === profileId);
+        return current?.age || 8;
+      }
+    } catch {
+      // ignore
+    }
+    return 8;
+  };
 
   if (phase === 'start') {
     return <HanoiStartScreen onBack={onBackToModes} onStart={handleStart} />;
@@ -122,26 +139,33 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
   }
 
   if (phase === 'reflection' && result) {
-    return (
-      <>
-        <HanoiWinScreen
-          result={result}
-          onReplay={() => setPhase('playing')}
-          onNext={() => setPhase('start')}
-          onBackToGames={onBackToModes}
-        />
+    const playerAge = getPlayerAge();
+    const efficiency = Math.max(0, Math.min(100, Math.round((result.optimal / result.moves) * 100)));
 
-        <ReflectionGate
-          recentChoices={[]}
-          onContinue={handleReflectionContinue}
-          playerName={user?.displayName || 'Friend'}
-          currentPillar={'LOGIC'}
-          currentSubSkillId={'LOGIC_STRATEGIC'}
-          subscriptionTier={'free'}
-          profileId={profileId}
-          playerAge={8}
-        />
-      </>
+    // Map tier to difficulty: baby/little → easy, clever → medium, master → hard
+    const getDifficulty = (tier: string): 'easy' | 'medium' | 'hard' => {
+      if (tier === 'baby' || tier === 'little') return 'easy';
+      if (tier === 'clever') return 'medium';
+      return 'hard';
+    };
+
+    return (
+      <PuzzleCompletionReflection
+        result={{
+          gameType: 'tower-hanoi',
+          completed: true,
+          score: efficiency,
+          timeSeconds: Math.round(result.timeMs / 1000),
+          difficulty: getDifficulty(result.tier),
+          moves: result.moves,
+          optimalMoves: result.optimal,
+        }}
+        playerName={user?.displayName || 'Friend'}
+        playerAge={playerAge}
+        profileId={profileId}
+        onComplete={handleReflectionContinue}
+        onSkip={() => setPhase('start')}
+      />
     );
   }
 

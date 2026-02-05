@@ -319,7 +319,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                     id: s.id,
                     date: s.completedAt,
                     gameType: s.gameId,
-                    score: s.score,
+                    // Clamp score to 0-100 range
+                    score: Math.max(0, Math.min(100, s.score)),
                     duration: s.durationSeconds,
                     skillsPracticed: (s.subSkillIdsPracticed && s.subSkillIdsPracticed.length > 0)
                       ? s.subSkillIdsPracticed
@@ -359,8 +360,10 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
             const unifiedGameProgressList: GameProgress[] = [];
             gameStatsFromUnified.forEach((stats, gameId) => {
               const displayInfo = GameSkillRegistry.getDisplayInfo(gameId);
-              const avgScore = Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length);
-              const bestScore = Math.max(...stats.scores);
+              // Clamp scores to 0-100 range
+              const clampedScores = stats.scores.map(s => Math.max(0, Math.min(100, s)));
+              const avgScore = Math.round(clampedScores.reduce((a, b) => a + b, 0) / clampedScores.length);
+              const bestScore = Math.max(...clampedScores);
               unifiedGameProgressList.push({
                 gameId,
                 name: displayInfo.name,
@@ -369,7 +372,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                 avgScore,
                 bestScore,
                 skillsTargeted: stats.skills,
-                trend: stats.scores.length > 1 && stats.scores[stats.scores.length - 1] > stats.scores[0] ? 'up' : 'stable',
+                trend: clampedScores.length > 1 && clampedScores[clampedScores.length - 1] > clampedScores[0] ? 'up' : 'stable',
                 lastPlayedAt: stats.lastPlayed,
               });
             });
