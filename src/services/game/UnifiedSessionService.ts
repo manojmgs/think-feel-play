@@ -21,6 +21,7 @@
 // =============================================================================
 
 import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
+import { GameSkillRegistry } from '@/services/skills/GameSkillRegistry';
 
 // Storage key for unified sessions
 const UNIFIED_SESSIONS_KEY = 'pequemente_unified_sessions_v1';
@@ -38,9 +39,13 @@ const UNIFIED_SESSIONS_KEY = 'pequemente_unified_sessions_v1';
  * 4. Fallback to 'default-profile'
  */
 export function getCurrentProfileId(passedProfileId?: string): string {
-  // If a valid profileId was passed, use it
+  // If a valid profileId was passed (and it's not an auth UUID), use it
   if (passedProfileId && passedProfileId !== 'guest' && passedProfileId !== 'undefined') {
-    return passedProfileId;
+    // Detect auth UUIDs (format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx) and skip them
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(passedProfileId);
+    if (!isUuid) {
+      return String(passedProfileId);
+    }
   }
 
   // Try guest profile
@@ -50,9 +55,24 @@ export function getCurrentProfileId(passedProfileId?: string): string {
       const guest = JSON.parse(guestJson);
       if (guest?.id) return String(guest.id);
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
-  // Try local profiles
+  // Try thinkfeel_profiles (main profile storage)
+  try {
+    const profilesJson = localStorage.getItem('thinkfeel_profiles');
+    if (profilesJson) {
+      const profiles = JSON.parse(profilesJson);
+      if (Array.isArray(profiles) && profiles.length > 0 && profiles[0].id) {
+        return String(profiles[0].id);
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+
+  // Try pequemente_profiles (fallback)
   try {
     const profilesJson = localStorage.getItem('pequemente_profiles');
     if (profilesJson) {
@@ -61,7 +81,9 @@ export function getCurrentProfileId(passedProfileId?: string): string {
         return String(profiles[0].id);
       }
     }
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 
   // Fallback
   return 'default-profile';
@@ -131,8 +153,12 @@ export interface UnifiedGameSession {
   movesUsed?: number;
   optimalMoves?: number;
 
-  // Skills practiced
+  // Skills practiced (legacy categories)
   skillsPracticed: SkillCategory[];
+
+  // Canonical skill taxonomy ids (game -> primary/secondary skills), used for dashboards.
+  // Always safe to be empty.
+  subSkillIdsPracticed?: string[];
 
   // Optional: Difficulty/level info
   difficulty?: 'easy' | 'medium' | 'hard';
@@ -145,7 +171,10 @@ export interface UnifiedGameSession {
 /**
  * Input for saving a session (before ID generation)
  */
-export type SaveSessionInput = Omit<UnifiedGameSession, 'id'>;
+export type SaveSessionInput = Omit<UnifiedGameSession, 'id'> & {
+  /** Optional override from callers; if omitted, we'll derive from canonical game mapping. */
+  subSkillIdsPracticed?: string[];
+};
 
 /**
  * Summary stats for a profile
@@ -196,9 +225,16 @@ export const UnifiedSessionService = {
    * Save a game session from any game
    */
   saveSession(input: SaveSessionInput): UnifiedGameSession {
+    const normalizedGameId = GameSkillRegistry.normalizeGameId(input.gameId);
+    const mapping = GameSkillRegistry.getSubSkillMapping(normalizedGameId);
+
     const session: UnifiedGameSession = {
       ...input,
-      id: `${input.gameId}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      gameId: normalizedGameId,
+      subSkillIdsPracticed: Array.isArray(input.subSkillIdsPracticed)
+        ? input.subSkillIdsPracticed
+        : mapping.allSubSkillIds,
+      id: `${normalizedGameId}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     };
 
     const existing = loadAllSessions();

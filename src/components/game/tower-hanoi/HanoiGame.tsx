@@ -49,6 +49,9 @@ interface HanoiGameProps {
 
 export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
   const { user } = useAuth();
+  const profileIdForAnalytics = getCurrentProfileId(user?.id);
+  const analyticsDisplayName = user?.displayName || user?.emailOrPhone || profileIdForAnalytics;
+
   const [state, setState] = useState<HanoiState>(() => createInitialState(options.disks));
   const [theme, setTheme] = useState<HanoiTheme>('winter');
   const [pieceStyle, setPieceStyle] = useState<HanoiPieceStyle>(() => options.pieceStyle ?? 'penguin');
@@ -140,6 +143,8 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
 
             AnalyticsService.trackEvent('planning_completed', {
               userId: user?.id,
+              emailOrPhone: user?.emailOrPhone,
+              displayName: analyticsDisplayName,
               details: {
                 gameId: 'tower-hanoi',
                 tier: options.tier,
@@ -203,6 +208,8 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
 
           AnalyticsService.trackEvent('planning_completed', {
             userId: user?.id,
+            emailOrPhone: user?.emailOrPhone,
+            displayName: analyticsDisplayName,
             details: {
               gameId: 'tower-hanoi',
               tier: options.tier,
@@ -510,7 +517,7 @@ export default function HanoiGame({ options, onWin, onBack }: HanoiGameProps) {
         onPlayAgain={() => {
           handleReset();
         }}
-        onContinue={() => onBack()}
+        onContinue={handleWinConfirm}
       />
 
       <HanoiHintModal

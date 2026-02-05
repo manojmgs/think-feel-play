@@ -10,31 +10,24 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-
-export interface ChildSettings {
-  screenTimeLimit: number; // minutes per day, 0 = unlimited
-  allowedGames: string[]; // game IDs from GAME_DEFINITIONS, empty = all allowed
-  startingDifficulty: 'easy' | 'medium' | 'hard' | 'expert'; // CHANGED: Initial difficulty, system adapts automatically
-}
+import type { ChildSettings } from '@/components/dashboard/ChildSettingsModal';
 
 // Mobile-friendly segmented control option
 function SegmentedOption({
   selected,
   onClick,
-  label
+  label,
 }: {
   selected: boolean;
   onClick: () => void;
-  label: string
+  label: string;
 }) {
   return (
     <button
       onClick={onClick}
       className={`
         flex-1 px-3 py-2 text-sm font-medium rounded-lg transition-all
-        ${selected 
-          ? 'bg-primary text-primary-foreground shadow-sm scale-[1.02]' 
-          : 'bg-muted text-muted-foreground hover:bg-muted/80'}
+        ${selected ? 'bg-primary text-primary-foreground shadow-sm scale-[1.02]' : 'bg-muted text-muted-foreground hover:bg-muted/80'}
       `}
     >
       {label}
@@ -42,18 +35,29 @@ function SegmentedOption({
   );
 }
 
+// Local (profile-level) settings edited in this modal and persisted locally.
+// This is intentionally separate from ChildSettingsModal's canonical parental-control settings.
+type LocalProfileSettings = {
+  allowedGames: string[]; // empty => all allowed
+  startingDifficulty: 'easy' | 'medium' | 'hard' | 'expert';
+};
+
+type EditChildProfileSettings = ChildSettings & LocalProfileSettings;
+
 interface EditChildProfileModalProps {
   open: boolean;
   child: { id: string | number; name: string; avatar: string; age?: number } | null;
   avatars: string[];
   onClose: () => void;
-  // onSave now receives id, basic updates, and settings
   onSave: (id: string | number, updates: { name: string; avatar: string; age: number }, settings: ChildSettings) => Promise<void> | void;
 }
 
-const DEFAULT_SETTINGS: ChildSettings = {
+const DEFAULT_SETTINGS: EditChildProfileSettings = {
   screenTimeLimit: 30,
-  allowedGames: [], // empty = all allowed
+  ageAppropriateOnly: true,
+  allowCompetitive: false,
+  allowSocial: false,
+  allowedGames: [],
   startingDifficulty: 'medium',
 };
 
@@ -66,7 +70,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
   const [age, setAge] = useState<number>(child?.age ?? 6);
   const [avatar, setAvatar] = useState<string>(child?.avatar || avatars[0] || '🦁');
   const [saving, setSaving] = useState(false);
-  const [settings, setSettings] = useState<ChildSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<EditChildProfileSettings>(DEFAULT_SETTINGS);
   const [activeTab, setActiveTab] = useState<'profile' | 'settings'>('profile');
 
   useEffect(() => {
@@ -80,14 +84,13 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
         const key = `pequemente_child_settings_${child.id}`;
         const raw = localStorage.getItem(key);
         if (raw) {
-          // migrate old allowedCategories -> allowedGames if present
           const parsed = JSON.parse(raw) as Partial<Record<string, unknown>>;
           const migrated: Partial<Record<string, unknown>> = { ...parsed };
           if ((parsed as any).allowedCategories && !(parsed as any).allowedGames) {
             migrated.allowedGames = (parsed as any).allowedCategories; // best-effort
             delete (migrated as any).allowedCategories;
           }
-          setSettings(prev => ({ ...prev, ...(migrated as Partial<ChildSettings>) }));
+          setSettings(prev => ({ ...prev, ...(migrated as Partial<EditChildProfileSettings>) }));
           return;
         }
       }
@@ -103,10 +106,10 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
 
   const toggleGame = (gameId: GameTypeId) => {
     setSettings(prev => {
-      const allowed = (prev as any).allowedGames || [];
+      const allowed = prev.allowedGames || [];
       const has = allowed.includes(gameId);
-      const next = has ? allowed.filter((g: string) => g !== gameId) : [...allowed, gameId];
-      return { ...prev, allowedGames: next } as ChildSettings;
+      const next = has ? allowed.filter(g => g !== gameId) : [...allowed, gameId];
+      return { ...prev, allowedGames: next };
     });
   };
 
@@ -115,18 +118,23 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     const finalName = name.trim() || child?.name || 'Child';
     setSaving(true);
     try {
-      // persist settings locally
+      // Persist ALL modal settings locally (includes allowedGames & startingDifficulty)
       try {
         const key = `pequemente_child_settings_${child.id}`;
-        // persist using allowedGames key
-        const toStore = { ...settings } as any;
-        // Remove any temporary fields
-        localStorage.setItem(key, JSON.stringify(toStore));
+        localStorage.setItem(key, JSON.stringify({ ...settings }));
       } catch (e) {
         console.warn('Failed to persist child settings locally', e);
       }
 
-      await Promise.resolve(onSave(child.id, { name: finalName, avatar, age }, settings));
+      // Only pass canonical settings to the dashboard hook (safe + stable contract)
+      const canonicalSettings: ChildSettings = {
+        screenTimeLimit: settings.screenTimeLimit,
+        ageAppropriateOnly: settings.ageAppropriateOnly,
+        allowCompetitive: settings.allowCompetitive,
+        allowSocial: settings.allowSocial,
+      };
+
+      await Promise.resolve(onSave(child.id, { name: finalName, avatar, age }, canonicalSettings));
       onClose();
     } catch (e) {
       console.error('Failed to save child profile', e);
@@ -282,7 +290,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                       {['easy','medium','hard','expert'].map(d => (
                          <button
                            key={d}
-                           onClick={() => setSettings(p => ({ ...p, startingDifficulty: d as ChildSettings['startingDifficulty'] }))}
+                           onClick={() => setSettings(p => ({ ...p, startingDifficulty: d as EditChildProfileSettings['startingDifficulty'] }))}
                            className={`
                              flex-1 py-2 text-xs font-bold rounded-lg capitalize transition-all
                              ${settings.startingDifficulty === d 

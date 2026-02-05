@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
-import type { ChildSettings } from '@/components/dashboard/EditChildProfileModal';
+import type { ChildSettings } from '@/components/dashboard/ChildSettingsModal';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { ApiClient } from '@/services/api/ApiClient';
 import { getAgeBandFromAge } from '@/config/skillsConfig';
 import { UnifiedSessionService } from '@/services/game/UnifiedSessionService';
+import { GameSkillRegistry } from '@/services/skills/GameSkillRegistry';
+import { computeRangeHighlights, type TimeRangeId } from '@/services/dashboard/timeRangeAnalytics';
 import { SkillMappingService, type PillarProgress } from '@/services/dashboard/SkillMappingService';
 import type {
   ChildData,
@@ -54,6 +56,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   const [showPinSetup, setShowPinSetup] = useState(() => !isParentPinSet());
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [highlightsRange, setHighlightsRange] = useState<TimeRangeId>('week');
   const undoTimerRef = useRef<number | null>(null);
 
   const selectedChild = useMemo(() => {
@@ -184,37 +187,17 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     }
   }, [selectedChild]);
 
-  const weekHighlights = useMemo((): WeekHighlight[] => {
-    const now = new Date();
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const twoWeeksAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
-
-    const thisWeekSessions = recentSessions.filter(s => new Date(s.date) >= weekAgo);
-    const lastWeekSessions = recentSessions.filter(s => {
-      const d = new Date(s.date);
-      return d >= twoWeeksAgo && d < weekAgo;
-    });
-
-    const sessionCount = thisWeekSessions.length;
-    const lastWeekCount = lastWeekSessions.length;
-    const sessionChange = sessionCount - lastWeekCount;
-
-    const totalScore = thisWeekSessions.reduce((acc, s) => acc + (s.score || 0), 0);
-    const avgScore = sessionCount > 0 ? Math.round(totalScore / sessionCount) : 0;
-
-    const skillsSet = new Set<string>();
-    thisWeekSessions.forEach(s => {
-      if (s.skillsPracticed && Array.isArray(s.skillsPracticed)) {
-        s.skillsPracticed.forEach((skill: string) => skillsSet.add(skill));
-      }
-    });
-
+  const highlights = useMemo((): WeekHighlight[] => {
+    const r = computeRangeHighlights(highlightsRange, recentSessions);
     return [
-      { title: 'Sessions', value: sessionCount, change: sessionChange >= 0 ? `+${sessionChange} vs last week` : `${sessionChange} vs last week`, trend: sessionCount > 0 ? 'up' : 'neutral', icon: undefined },
-      { title: 'Score', value: avgScore, change: `${sessionCount} games played`, trend: avgScore > 0 ? 'up' : 'neutral', icon: undefined },
-      { title: 'Skills', value: skillsSet.size, change: 'areas practiced', trend: skillsSet.size > 0 ? 'up' : 'neutral', icon: undefined },
+      { title: 'Sessions', value: r.sessionCount, change: r.sessionDelta >= 0 ? `+${r.sessionDelta} vs prev` : `${r.sessionDelta} vs prev`, trend: r.sessionCount > 0 ? 'up' : 'neutral', icon: undefined },
+      { title: 'Score', value: r.avgScore, change: `${r.sessionCount} games played`, trend: r.avgScore > 0 ? 'up' : 'neutral', icon: undefined },
+      { title: 'Skills', value: r.skillsCount, change: 'areas practiced', trend: r.skillsCount > 0 ? 'up' : 'neutral', icon: undefined },
     ];
-  }, [recentSessions]);
+  }, [highlightsRange, recentSessions]);
+
+  // Replace weekHighlights with highlights in return; keep old name for compatibility.
+  const weekHighlights = highlights;
 
   const recommendations = useMemo(() => {
     const recs: Array<{ emoji: string; title: string; description: string; action?: string }> = [];
@@ -338,7 +321,9 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                     gameType: s.gameId,
                     score: s.score,
                     duration: s.durationSeconds,
-                    skillsPracticed: s.skillsPracticed as string[],
+                    skillsPracticed: (s.subSkillIdsPracticed && s.subSkillIdsPracticed.length > 0)
+                      ? s.subSkillIdsPracticed
+                      : (s.skillsPracticed as unknown as string[]),
                   }))
                 );
               }
@@ -362,25 +347,18 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
               const existing = gameStatsFromUnified.get(gameId) || { scores: [], lastPlayed: s.completedAt, skills: [] };
               existing.scores.push(s.score);
               if (new Date(s.completedAt) > new Date(existing.lastPlayed)) existing.lastPlayed = s.completedAt;
-              s.skillsPracticed.forEach(skill => { if (!existing.skills.includes(skill)) existing.skills.push(skill); });
+
+              const skillIds = (s.subSkillIdsPracticed && s.subSkillIdsPracticed.length > 0)
+                ? s.subSkillIdsPracticed
+                : (s.skillsPracticed as unknown as string[]);
+
+              skillIds.forEach(skill => { if (!existing.skills.includes(skill)) existing.skills.push(skill); });
               gameStatsFromUnified.set(gameId, existing);
             });
 
-            const gameIdToDisplay: Record<string, { name: string; emoji: string }> = {
-              'languagebee-flashcard': { name: 'Word Match', emoji: '🎴' },
-              'languagebee-pronunciation': { name: 'Speak & Learn', emoji: '🎤' },
-              'languagebee-meaning-to-word': { name: 'Word Recall', emoji: '💭' },
-              'languagebee-sentence-to-word': { name: 'Fill the Blank', emoji: '📝' },
-              'languagebee-emotion-matching': { name: 'Emotion Match', emoji: '😊' },
-              'tower-of-hanoi': { name: 'Tower of Hanoi', emoji: '🗼' },
-              'spanish-sudoku': { name: 'Language Sudoku', emoji: '🌍' },
-              'think-feel': { name: 'Think & Feel', emoji: '❤️' },
-              'logic-detectives': { name: 'Logic Detectives', emoji: '🔍' },
-            };
-
             const unifiedGameProgressList: GameProgress[] = [];
             gameStatsFromUnified.forEach((stats, gameId) => {
-              const displayInfo = gameIdToDisplay[gameId] || { name: gameId.replace(/-/g, ' '), emoji: '🎮' };
+              const displayInfo = GameSkillRegistry.getDisplayInfo(gameId);
               const avgScore = Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length);
               const bestScore = Math.max(...stats.scores);
               unifiedGameProgressList.push({
@@ -594,6 +572,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     focusCards,
     pillarsData,
     weekHighlights,
+    highlightsRange,
+    setHighlightsRange,
     recommendations,
     syncStatus,
     handleRefresh,

@@ -18,7 +18,9 @@ interface TowerHanoiRouteProps {
 const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
   const { user } = useAuth();
 
-  const profileId = getCurrentProfileId(user?.id);
+  // IMPORTANT: profileId must refer to the current child profile, not auth userId.
+  const profileId = getCurrentProfileId();
+  const analyticsDisplayName = user?.displayName || user?.emailOrPhone || profileId;
 
   const [phase, setPhase] = useState<'start' | 'playing' | 'win' | 'reflection'>('start');
   const [options, setOptions] = useState<HanoiStartOptions | null>(null);
@@ -34,10 +36,11 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
       AnalyticsService.trackEvent('HANOI_START', {
         userId: user?.id,
         emailOrPhone: user?.emailOrPhone,
+        displayName: analyticsDisplayName,
         details: opts,
       });
     },
-    [user]
+    [user, analyticsDisplayName]
   );
 
   const handleWin = useCallback(
@@ -49,6 +52,7 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
       AnalyticsService.trackEvent('HANOI_WIN', {
         userId: user?.id,
         emailOrPhone: user?.emailOrPhone,
+        displayName: analyticsDisplayName,
         details: res,
       });
 
@@ -73,7 +77,7 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
       // Auto reflection after win (Duolingo-like: help after success, not during celebration)
       setPendingReflection(true);
     },
-    [profileId, user]
+    [profileId, user, analyticsDisplayName]
   );
 
   useEffect(() => {
@@ -92,6 +96,8 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
     (resp: ReflectionResponse) => {
       AnalyticsService.trackEvent('HANOI_REFLECTION_COMPLETED', {
         userId: user?.id,
+        emailOrPhone: user?.emailOrPhone,
+        displayName: analyticsDisplayName,
         details: {
           profileId,
           disks: result?.disks,
@@ -104,7 +110,7 @@ const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
       // Return to start screen (next challenge) after reflection
       setPhase('start');
     },
-    [profileId, result, user?.id]
+    [profileId, result, user?.id, analyticsDisplayName]
   );
 
   if (phase === 'start') {
