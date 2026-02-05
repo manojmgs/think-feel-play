@@ -21,11 +21,8 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
-  MAIN_SKILLS,
   EQ_SUB_SKILL_DETAILS,
   LOGIC_SUB_SKILL_DETAILS,
-  type EQSubSkillId,
-  type LogicSubSkillId,
 } from '@/config/skillsConfig';
 
 // ============================================================================
@@ -147,18 +144,50 @@ export function ChildSelectorWidget({ children, selectedChildId, onSelectChild, 
 interface WeekHighlightsProps {
   highlights: WeekHighlight[];
   animationDelay?: number;
+  rangeLabel?: string;
+  range?: 'week' | 'month' | 'year';
+  onRangeChange?: (r: 'week' | 'month' | 'year') => void;
 }
 
-export function WeekHighlightsWidget({ highlights, animationDelay = 0.1 }: WeekHighlightsProps) {
+export function WeekHighlightsWidget({
+  highlights,
+  animationDelay = 0.1,
+  rangeLabel = "This Week",
+  range = 'week',
+  onRangeChange,
+}: WeekHighlightsProps) {
   return (
     <motion.section
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: animationDelay }}
     >
-      <h2 className="text-lg font-bold text-foreground mb-3 flex items-center gap-2">
-        📊 This Week's Highlights
-      </h2>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+          📊 {rangeLabel}'s Highlights
+        </h2>
+        {onRangeChange && (
+          <div className="flex items-center gap-1 bg-white rounded-xl border border-slate-200 p-1">
+            {(
+              [
+                { id: 'week', label: 'Week' },
+                { id: 'month', label: 'Month' },
+                { id: 'year', label: 'Year' },
+              ] as const
+            ).map(opt => (
+              <button
+                key={opt.id}
+                onClick={() => onRangeChange(opt.id)}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                  range === opt.id ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       <div className="grid grid-cols-3 gap-3">
         {highlights.map((item, index) => (
           <Card key={index} className="text-center hover:shadow-md transition-shadow">
@@ -1012,7 +1041,7 @@ const MILESTONES = [
 
 export function SkillDevelopmentJourneyWidget({
   childName,
-  childAge,
+  childAge: _childAge,
   eqSubSkills,
   logicSubSkills,
   animationDelay = 0.7,
@@ -1020,7 +1049,7 @@ export function SkillDevelopmentJourneyWidget({
   const allSkills = [...eqSubSkills, ...logicSubSkills];
   const masteredCount = allSkills.filter(s => s.mastery === 'mastered').length;
   const proficientCount = allSkills.filter(s => s.mastery === 'proficient').length;
-  const developingCount = allSkills.filter(s => s.mastery === 'developing').length;
+  const _developingCount = allSkills.filter(s => s.mastery === 'developing').length;
 
   // Find current milestone
   const achievedMilestones = MILESTONES.filter(m => masteredCount + proficientCount >= m.threshold);
