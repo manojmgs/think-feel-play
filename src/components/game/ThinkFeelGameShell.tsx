@@ -20,6 +20,7 @@ export type GamePhaseShell =
   | 'leaderboard'
   | 'skills'
   | 'sudoku-playing'
+  | 'sudoku-reflection'
   | 'sudoku-results'
   | 'lego-coming-soon'
   | 'yoga-playing'
@@ -53,6 +54,7 @@ export interface ThinkFeelGameShellProps {
   review?: ReactNode;
   results?: ReactNode;
   sudokuPlaying?: ReactNode;
+  sudokuReflection?: ReactNode;
   sudokuResults?: ReactNode;
   leaderboard?: ReactNode;
   skills?: ReactNode;
@@ -80,6 +82,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
     review,
     results,
     sudokuPlaying,
+    sudokuReflection,
     sudokuResults,
     leaderboard,
     skills,
@@ -110,6 +113,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
         {gamePhase === 'review' && review}
         {gamePhase === 'results' && results}
         {gamePhase === 'sudoku-playing' && sudokuPlaying}
+        {gamePhase === 'sudoku-reflection' && sudokuReflection}
         {gamePhase === 'sudoku-results' && sudokuResults}
         {gamePhase === 'leaderboard' && leaderboard}
         {gamePhase === 'skills' && skills}

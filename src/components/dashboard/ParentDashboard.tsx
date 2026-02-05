@@ -23,29 +23,25 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Bell, Settings, Home,
-  RefreshCw, Calendar, Clock
+  Settings, Home, RefreshCw, Calendar, Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/useAuth';
-import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel } from '@/components/ui/alert-dialog';
 import { toast } from '@/hooks/use-toast';
 import { ParentDataRights } from '@/components/privacy/ParentDataRights';
 import { ChildSettingsModal } from '@/components/dashboard/ChildSettingsModal';
 import EditChildProfileModal from '@/components/dashboard/EditChildProfileModal';
-import { ParentGuideCard } from '@/components/dashboard/ParentGuideCard';
 import { ParentPinSetup } from '@/components/ftue/ParentPinSetup';
-import { Trash2 } from 'lucide-react';
 import { AVAILABLE_AVATARS, getAgeBandLabel } from '@/components/dashboard/parent/parentDashboardUtils';
 import {
-  ChildSelectorWidget,
-  RecentActivityWidget,
-  ConversationStartersWidget,
-  GameProgressWidget,
   FocusModeCarouselWidget,
-  PillarsGridWidget,
 } from './widgets/ParentDashboardWidgets';
+import { ChildStoryBubbles } from './widgets/ChildStoryBubbles';
+import { PillarRingGrid } from './widgets/PillarRingGrid';
+import { RecentActivityCard } from './widgets/RecentActivityCard';
+import { BottomNav } from './widgets/BottomNav';
 import type { ParentDashboardProps } from '@/components/dashboard/parent/parentDashboardTypes';
 import { useParentDashboard } from '@/components/dashboard/hooks/useParentDashboard';
 import { HighlightsWidget } from '@/components/dashboard/widgets/highlights/HighlightsWidget';
@@ -67,8 +63,6 @@ export function ParentDashboard({
     selectedChildId,
     setSelectedChildId,
     recentSessions,
-    gameProgress,
-    conversationStarters,
     showEditChild,
     setShowEditChild,
     showPrivacySettings,
@@ -76,8 +70,6 @@ export function ParentDashboard({
     showChildSettings,
     setShowChildSettings,
     showPinSetup,
-    showResetConfirm,
-    setShowResetConfirm,
     confirmOpen,
     setConfirmOpen,
     childName,
@@ -93,7 +85,6 @@ export function ParentDashboard({
     handleRefresh,
     handleDeleteProfile,
     handleSaveChildProfile,
-    handleResetAllSettings,
     handlePinSetupComplete,
   } = useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId });
 
@@ -185,83 +176,121 @@ export function ParentDashboard({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-6 pb-24">
 
-        {/* SECTION 1: CHILD GREETING AREA */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-white to-slate-100 border-2 border-white shadow-lg flex items-center justify-center text-5xl relative z-10">
-                {childAvatar}
-              </div>
-              {/* Decorative blob behind */}
-              <div className="absolute top-2 -left-2 w-full h-full bg-primary/20 rounded-2xl -z-0 blur-lg"></div>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <h1 className="text-3xl font-black text-slate-800 tracking-tight">{childName}</h1>
-                <button
-                    onClick={() => setShowEditChild(true)}
-                    className="p-1 hover:bg-slate-100 rounded-full"
-                >
-                  <Settings className="w-4 h-4 text-slate-400" />
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-indigo-100 text-indigo-700 hover:bg-indigo-200 border-0 px-3 py-1">
-                  Level 5 Explorer
-                </Badge>
-                <div className="text-sm text-slate-500 font-medium flex items-center gap-1">
-                  <Calendar className="w-3 h-3" /> Age {childAge} • {childAgeLabel}
-                </div>
-              </div>
-            </div>
+        {/* V4 CHILD STORY BUBBLES */}
+        <section className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <div className="flex justify-between items-center mb-3">
+             <h2 className="text-sm font-bold text-slate-400 uppercase tracking-wider">Your Children</h2>
+             <button onClick={() => setShowEditChild(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-primary transition-colors">
+               <Settings className="w-4 h-4" />
+               <span className="text-xs font-medium hidden sm:inline">Settings</span>
+             </button>
           </div>
-
-          <ChildSelectorWidget
-              children={allChildren}
-              selectedChildId={selectedChildId}
-              onSelectChild={setSelectedChildId}
+          <ChildStoryBubbles
+              children={allChildren.map(c => ({
+                id: c.id,
+                name: c.name,
+                avatar: c.avatar,
+                isActive: String(c.id) === String(selectedChildId),
+                todayActivity: String(c.id) === String(selectedChildId) && recentSessions.length > 0 ? 2 : 0,
+                hasNewInsight: false
+              }))}
+              onSelect={setSelectedChildId}
+              onAddChild={() => navigate('/')}
               onDeleteChild={(id) => {
                 setSelectedChildId(id);
                 setConfirmOpen(true);
               }}
           />
+        </section>
+
+        {/* SELECTED CHILD INFO HEADER */}
+        <section className="bg-gradient-to-r from-primary/5 via-purple-50 to-indigo-50 rounded-2xl p-6 border border-primary/10">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl bg-white shadow-md flex items-center justify-center text-4xl border-2 border-white">
+                {childAvatar}
+              </div>
+              <div>
+                <h2 className="text-2xl font-black text-slate-800">{childName}</h2>
+                <div className="flex items-center gap-2 text-sm text-slate-500">
+                  <Calendar className="w-3.5 h-3.5" />
+                  <span>Age {childAge}</span>
+                  <span>•</span>
+                  <span className="text-primary font-medium">{childAgeLabel}</span>
+                </div>
+              </div>
+            </div>
+            <div className="sm:ml-auto flex items-center gap-3">
+              <div className="text-center px-4 py-2 bg-white rounded-xl shadow-sm border border-slate-100">
+                <p className="text-2xl font-black text-primary">{recentSessions.length}</p>
+                <p className="text-[10px] text-slate-400 uppercase font-bold">Sessions</p>
+              </div>
+              <div className="text-center px-4 py-2 bg-white rounded-xl shadow-sm border border-slate-100">
+                <p className="text-2xl font-black text-green-600">{pillarsData.filter(p => p.status === 'unlocked' && p.progress > 0).length}</p>
+                <p className="text-[10px] text-slate-400 uppercase font-bold">Active Skills</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* LEFT COLUMN: Focus & Growth */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* SECTION 2: FOCUS MODE (V3) */}
+            <FocusModeCarouselWidget cards={focusCards} animationDelay={0.1} />
+
+            {/* SECTION 3: V4 PILLAR RING GRID */}
+            <section className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+              <h2 className="text-lg font-bold text-slate-800 mb-4">Growth Areas</h2>
+              <PillarRingGrid
+                pillars={pillarsData}
+                onPillarClick={(id) => toast({ title: "Thinking Pillar", description: `${id} details coming soon` })}
+              />
+            </section>
+
+            {/* Highlights */}
+            <HighlightsWidget
+              label={highlightsRange === 'week' ? 'This Week' : highlightsRange === 'month' ? 'This Month' : 'This Year'}
+              range={highlightsRange}
+              onRangeChange={setHighlightsRange}
+              highlights={weekHighlights}
+            />
+          </div>
+
+          {/* RIGHT COLUMN: Recent Activity - Sticky on Desktop */}
+          <div className="space-y-6">
+            <section className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 lg:sticky lg:top-20">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-slate-800">Recent Activity</h3>
+                <Badge variant="secondary" className="bg-primary/10 text-primary">{recentSessions.length}</Badge>
+              </div>
+
+              <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+                {recentSessions.length === 0 ? (
+                  <div className="text-center py-12 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                    <div className="text-4xl mb-3">🎮</div>
+                    <p className="text-slate-500 text-sm font-medium mb-2">No activity yet</p>
+                    <Button variant="default" size="sm" onClick={() => navigate('/')} className="mt-2">
+                      Start Playing
+                    </Button>
+                  </div>
+                ) : (
+                  recentSessions.map(session => (
+                    <RecentActivityCard key={session.id} session={session} />
+                  ))
+                )}
+              </div>
+            </section>
+          </div>
         </div>
-
-        {/* SECTION 1.5: PARENT GUIDE - HOW LEARNING WORKS */}
-        <ParentGuideCard childName={childName} />
-
-        {/* SECTION 2: FOCUS MODE (V3) */}
-        <FocusModeCarouselWidget cards={focusCards} animationDelay={0.1} />
-
-        {/* SECTION 3: 6 PILLARS GRID (V3) */}
-        <PillarsGridWidget pillars={pillarsData} animationDelay={0.2} />
-
-
-        {/* Highlights (mobile-first) */}
-        <HighlightsWidget
-          label={highlightsRange === 'week' ? 'This Week' : highlightsRange === 'month' ? 'This Month' : 'This Year'}
-          range={highlightsRange}
-          onRangeChange={setHighlightsRange}
-          highlights={weekHighlights}
-        />
-
-        {/* Recent Activity - ALL Game Sessions */}
-        <RecentActivityWidget sessions={recentSessions} animationDelay={0.45} />
-
-        {/* Keeping Game Progress */}
-        <GameProgressWidget games={gameProgress} animationDelay={0.5} />
-
-        {/* Keeping Conversation Starters (secondary location, since it's also in Focus Mode) */}
-        <ConversationStartersWidget
-            childName={childName}
-            starters={conversationStarters}
-            animationDelay={0.6}
-        />
-
       </main>
+
+      {/* V4 BOTTOM NAV (Mobile Only) */}
+      <div className="lg:hidden">
+        <BottomNav onScrollToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+      </div>
 
       {/* Privacy Settings Modal */}
       {showPrivacySettings && (
@@ -321,6 +350,29 @@ export function ParentDashboard({
           onClose={() => setShowEditChild(false)}
           onSave={handleSaveChildProfile}
       />
+
+      {/* Delete Child Confirmation Dialog */}
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Profile?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <strong>{selectedChild?.name || 'this child'}</strong>'s profile?
+              This action cannot be undone. All progress and session data will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteProfile}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete Profile
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

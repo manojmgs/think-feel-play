@@ -253,7 +253,9 @@ export const SkillMappingService = {
       return sum + (mapping.primaryPillar === pillarId ? mapping.weight : (mapping.weight * 0.5));
     }, 0);
 
-    const progress = Math.round(weightedSum / totalWeight);
+    // Clamp progress to 0-100 range
+    const rawProgress = totalWeight > 0 ? Math.round(weightedSum / totalWeight) : 0;
+    const progress = Math.max(0, Math.min(100, rawProgress));
 
     const recentGames = [...new Set(
       relevantSessions
