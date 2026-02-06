@@ -39,12 +39,12 @@ export const canAccessDifficulty = (
  * - Free Parent Admin: Allowed but limited (handled by limits checkers usually, but here we grant access to the UI)
  */
 export const canCreateContent = (user: UserProfile): boolean => {
-  if (user.role === 'teacherAdmin' || user.role === 'collegeAdmin') {
+  if (user.role === 'teacherAdmin' || user.role === 'teacher' || user.role === 'collegeAdmin') {
      return true;
   }
 
   // Generic admin can create content but with limits/warnings (Soft Gated)
-  if (user.role === 'admin' || user.role === 'parentAdmin') {
+  if (user.role === 'admin' || user.role === 'parentAdmin' || user.role === 'parent') {
      return true;
   }
 

@@ -109,8 +109,8 @@ const PlayerProfile = ({
     setShowGuestDemoFlow(false);
   };
 
-  const isTeacher = user.role === 'teacherAdmin' || user.userType === 'teacher-admin';
-  const isParent = user.role === 'parentAdmin' || user.userType === 'parent-admin';
+  const isTeacher = user.role === 'teacherAdmin' || user.role === 'teacher' || user.userType === 'teacher-admin';
+  const isParent = user.role === 'parentAdmin' || user.role === 'parent' || user.userType === 'parent-admin';
 
   // Check if user completed FTUE as parent with PIN set (even if anonymous)
   const isFtueParentWithPin = (() => {
@@ -146,8 +146,20 @@ const PlayerProfile = ({
   })();
 
   const handleParentAccess = () => {
+    console.info('[PlayerProfile] parent access check', {
+      role: user.role,
+      userType: user.userType,
+      isAuthenticated,
+      isParentPinSet: isParentPinSet(),
+      isParent,
+      isTeacher,
+      isFtueParentWithPin,
+      isInDemoMode,
+    });
+
     // Demo users can access demo parent view
     if (isInDemoMode) {
+      console.info('[PlayerProfile] Demo mode detected, navigating to parent');
       // Update demo metadata to parent role for demo parent view
       try {
         const raw = localStorage.getItem('pequemente_demo_metadata');
@@ -161,7 +173,12 @@ const PlayerProfile = ({
       return;
     }
 
-    if (isAuthenticated && !(isParent || isTeacher)) {
+    // Allow access if: isParent OR isTeacher OR isFtueParentWithPin
+    const hasParentAccess = isParent || isTeacher || isFtueParentWithPin;
+    console.info('[PlayerProfile] hasParentAccess:', hasParentAccess);
+
+    if (isAuthenticated && !hasParentAccess) {
+      console.warn('[PlayerProfile] parent access denied - no parent role or FTUE-based parent');
       toast({
         title: 'Parent access required',
         description: 'Please upgrade to Parent Admin to use the parent portal.',

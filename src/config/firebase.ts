@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
+import { getAnalytics, type Analytics } from "firebase/analytics";
 
 // Prefer Vite environment variables (VITE_FIREBASE_*). If they're not provided (local/dev),
 // fall back to the explicit hardcoded config below so the app works without env setup.
@@ -20,19 +21,61 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
-// Connect to emulator in development only if explicitly enabled via VITE_FIREBASE_USE_EMULATOR
-// Default is now 'false' so local dev uses the real Firebase project unless you opt in.
-const useEmulator = (import.meta.env.VITE_FIREBASE_USE_EMULATOR ?? 'false') === 'true';
-if (import.meta.env.DEV && useEmulator) {
-  // http://localhost:9099
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+// Initialize analytics only in browser environments and when supported.
+// Some environments (SSR, test runners, Docker containers without window) will not have analytics.
+let _analytics: Analytics | null = null;
+if (typeof window !== 'undefined') {
+  try {
+    // getAnalytics may throw if analytics is not supported in the current environment.
+    _analytics = getAnalytics(app);
+    console.log('[firebase] Analytics initialized');
+  } catch (err) {
+    // Fail gracefully - analytics is optional for local dev/test.
+    console.warn('[firebase] Analytics not available in this environment:', err && (err as Error).message);
+    _analytics = null;
+  }
+}
 
-  // Firestore emulator runs on 8080 by default in the emulator suite.
-  // Allow override so local setups stay flexible.
-  const fsPort = Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT ?? 8080);
-  connectFirestoreEmulator(db, '127.0.0.1', fsPort);
+export const analytics = _analytics;
 
-  console.log("🔥 Connected to Firebase Auth & Firestore Emulator", { fsPort });
-} else if (import.meta.env.DEV && !useEmulator) {
-  console.log("⚠️ DEV mode and not using emulator — connecting to production Firebase for local testing");
+// Emulator wiring
+// Use Vite env var VITE_FIREBASE_USE_EMULATOR to opt-in. For convenience, also accept
+// FIREBASE_USE_EMULATOR (non-VITE) which is useful when docker-compose sets env files for services.
+// Priority: VITE_FIREBASE_USE_EMULATOR -> FIREBASE_USE_EMULATOR -> 'false'
+const rawUseEmulator = (import.meta.env.VITE_FIREBASE_USE_EMULATOR as string) ?? (import.meta.env.FIREBASE_USE_EMULATOR as string) ?? 'false';
+const useEmulator = rawUseEmulator === 'true';
+
+if (useEmulator) {
+  // Allow override of auth emulator host: check VITE_FIREBASE_AUTH_EMULATOR_HOST first then FIREBASE_AUTH_EMULATOR_HOST
+  const rawAuthHost = (import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST as string) || (import.meta.env.FIREBASE_AUTH_EMULATOR_HOST as string) || '127.0.0.1:9099';
+  // Ensure proper URL with protocol for connectAuthEmulator
+  const authUrl = rawAuthHost.startsWith('http://') || rawAuthHost.startsWith('https://')
+    ? rawAuthHost
+    : `http://${rawAuthHost}`;
+
+  try {
+    connectAuthEmulator(auth, authUrl, { disableWarnings: true });
+    console.info(`[firebase] Connected Auth emulator at ${authUrl}`);
+  } catch (err) {
+    console.warn('[firebase] Failed to connect to Auth emulator:', err);
+  }
+
+  // Firestore emulator host/port
+  const fsHostRaw = (import.meta.env.VITE_FIRESTORE_EMULATOR_HOST as string) || (import.meta.env.FIRESTORE_EMULATOR_HOST as string) || '127.0.0.1';
+  const fsPortRaw = (import.meta.env.VITE_FIRESTORE_EMULATOR_PORT as string) || (import.meta.env.FIRESTORE_EMULATOR_PORT as string) || '8080';
+  const fsPort = Number(fsPortRaw) || 8080;
+  try {
+    connectFirestoreEmulator(db, fsHostRaw, fsPort);
+    console.info(`[firebase] Connected Firestore emulator at ${fsHostRaw}:${fsPort}`);
+  } catch (err) {
+    console.warn('[firebase] Failed to connect to Firestore emulator:', err);
+  }
+
+  console.log("🔥 Connected to Firebase Emulator Suite (auth/firestore)");
+} else {
+  if (import.meta.env.DEV) {
+    console.log("⚠️ DEV mode and not using emulator — connecting to production Firebase for local testing");
+  } else {
+    console.log("ℹ️ Production mode — connecting to production Firebase");
+  }
 }

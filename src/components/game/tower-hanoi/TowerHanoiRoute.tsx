@@ -6,6 +6,7 @@ import HanoiStartScreen, { HanoiStartOptions } from './HanoiStartScreen';
 import HanoiGame, { HanoiGameResult } from './HanoiGame';
 import HanoiWinScreen from './HanoiWinScreen';
 import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from '@/components/game/PuzzleCompletionReflection';
+import { useNavigate } from 'react-router-dom';
 
 interface TowerHanoiRouteProps {
   onBackToModes: () => void;
@@ -17,10 +18,19 @@ interface TowerHanoiRouteProps {
  */
 const TowerHanoiRoute = ({ onBackToModes }: TowerHanoiRouteProps) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   // IMPORTANT: profileId must refer to the current child profile, not auth userId.
   const profileId = getCurrentProfileId();
   const analyticsDisplayName = user?.displayName || user?.emailOrPhone || profileId;
+
+  // Guard: enforce canonical profileId before starting game
+  useEffect(() => {
+    if (!profileId || profileId === 'default-profile' || profileId === 'guest' || profileId === 'undefined' || profileId === 'null') {
+      console.warn('[TowerHanoiRoute] No valid profileId found, redirecting to FTUE/profile selection');
+      navigate('/'); // or FTUE/profile selection route
+    }
+  }, [profileId, navigate]);
 
   const [phase, setPhase] = useState<'start' | 'playing' | 'win' | 'reflection'>('start');
   const [options, setOptions] = useState<HanoiStartOptions | null>(null);

@@ -23,6 +23,7 @@ import questionsRouter from './routes/questions';
 import notificationsRouter from './routes/notifications';
 import devRouter from './routes/dev';
 import languageBeeRouter from './routes/languagebee';
+import parentRouter from './routes/parent';
 
 // Import middleware
 import { authMiddleware, requireVerifiedEmail } from './middleware/authMiddleware';
@@ -133,8 +134,9 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
 // API ROUTES
 // ============================================
 
-// Public routes (no auth)
+// Public routes (no auth required)
 app.use('/api/v1/public', usersRouter);
+app.use('/api/v1/parent', parentRouter); // Parent consent - no auth for FTUE
 
 // Protected routes (require Firebase auth)
 app.use('/api/v1/users', authMiddleware, usersRouter);

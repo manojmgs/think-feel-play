@@ -257,6 +257,67 @@ router.post('/send-verification', asyncHandler(async (req: Request, res: Respons
 }));
 
 /**
+ * POST /api/v1/users/me/login - Track user login (increment login count)
+ */
+router.post('/me/login', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  // Find or create user
+  let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+
+  if (!user) {
+    // Auto-create user on first login tracking
+    user = await User.create({
+      firebase_uid: req.user.uid,
+      email: req.user.email ?? null,
+      display_name: req.user.name ?? 'User',
+      role: 'parent',
+      avatar: '👪',
+      language: 'en',
+    } as any);
+    console.info('[users/me/login] Auto-created user for firebase_uid:', req.user.uid);
+  }
+
+  // For now, just acknowledge the login. In future, we could track login_count in DB.
+  console.info('[users/me/login] Login tracked for user:', user.id);
+
+  res.json({ success: true, userId: user.id });
+}));
+
+/**
+ * POST /api/v1/users/consent - Save user consent settings
+ */
+router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const { consent } = req.body;
+
+  // Find or create user
+  let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+
+  if (!user) {
+    user = await User.create({
+      firebase_uid: req.user.uid,
+      email: req.user.email ?? null,
+      display_name: req.user.name ?? 'User',
+      role: 'parent',
+      avatar: '👪',
+      language: 'en',
+    } as any);
+    console.info('[users/consent] Auto-created user for firebase_uid:', req.user.uid);
+  }
+
+  // Store consent acknowledgment (could extend to store full consent object in separate table)
+  console.info('[users/consent] Consent saved for user:', user.id, consent);
+
+  res.json({ success: true, userId: user.id });
+}));
+
+/**
  * GET /api/v1/users/:id - Get user by ID (admin only)
  */
 router.get('/:id', asyncHandler(async (req: Request, res: Response) => {

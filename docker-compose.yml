@@ -48,7 +48,7 @@ services:
       FIREBASE_USE_EMULATOR: 'true'
       # Strict mode: never allow dev bypass
       ALLOW_DEV_BYPASS: 'false'
-      FIRESTORE_EMULATOR_HOST: ${FIRESTORE_EMULATOR_HOST:-firebase:8080}
+      FIRESTORE_EMULATOR_HOST: ${FIRESTORE_EMULATOR_HOST:-firebase:8181}
       FIREBASE_AUTH_EMULATOR_HOST: ${FIREBASE_AUTH_EMULATOR_HOST:-firebase:9099}
       STORAGE_EMULATOR_HOST: ${STORAGE_EMULATOR_HOST:-http://firebase:9199}
       PUBSUB_EMULATOR_HOST: ${PUBSUB_EMULATOR_HOST:-firebase:8085}
@@ -97,7 +97,7 @@ services:
       FIREBASE_UI_HOST: 0.0.0.0
     ports:
       - "4000:4000"
-      - "8080:8080"
+      - "8181:8181"
       - "9099:9099"
       - "9199:9199"
       - "8085:8085"

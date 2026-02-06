@@ -5,6 +5,7 @@ import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
 import { auth } from '@/config/firebase';
 import { isParentPinSet } from '@/services/parent/parentPinService';
+import { UnifiedSessionService } from '@/services/game/UnifiedSessionService';
 
 // Refine PlayerProfile interface to ensure alignment with backend data
 export interface PlayerProfile {
@@ -135,6 +136,22 @@ export function toPlayerProfile(obj: unknown): PlayerProfile {
   };
 }
 
+// New: inverse helper to serialize PlayerProfile for storage
+export function fromPlayerProfile(p: PlayerProfile | Record<string, unknown>) {
+  // Accept either PlayerProfile or raw record
+  const obj = (p ?? {}) as Record<string, unknown>;
+  return {
+    id: String(obj.id ?? ''),
+    name: typeof obj.name === 'string' ? obj.name : 'Child',
+    avatar: typeof obj.avatar === 'string' ? obj.avatar : '🦁',
+    createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : new Date().toISOString(),
+    deviceId: typeof obj.deviceId === 'string' ? obj.deviceId : getDeviceId(),
+    serverId: obj.serverId ? String(obj.serverId) : undefined,
+    synced: typeof obj.synced === 'boolean' ? obj.synced : false,
+    age: typeof obj.age === 'number' ? obj.age : (typeof obj.age === 'string' && !isNaN(Number(obj.age)) ? Number(obj.age) : undefined),
+  } as any; // return as any to satisfy repository type expectations
+}
+
 export const usePlayerProfile = () => {
   const { user } = useAuth();
   const [profiles, setProfiles] = useState<PlayerProfile[]>([]);
@@ -220,20 +237,31 @@ export const usePlayerProfile = () => {
 
     setProfiles(filteredProfiles);
 
-    // Auto-select profile:
-    // 1. Check if 'pequemente_current_profile_id' exists and is valid
+    // Robust auto-select profile logic
     const forcedId = localStorage.getItem('pequemente_current_profile_id');
-    const forcedProfile = forcedId ? filteredProfiles.find(p => String(p.id) === String(forcedId)) : null;
+    let forcedProfile = null;
+    if (forcedId) {
+      forcedProfile = filteredProfiles.find(p => String(p.id) === String(forcedId));
+      if (!forcedProfile) {
+        // Stale localStorage, clear it
+        console.warn('[usePlayerProfile] Stale pequemente_current_profile_id, clearing:', forcedId);
+        localStorage.removeItem('pequemente_current_profile_id');
+      }
+    }
 
-    // 2. Fallback to device profile
     if (forcedProfile) {
       setCurrentProfile(forcedProfile);
+      console.info('[usePlayerProfile] Using forced profile:', forcedProfile);
     } else {
       const deviceProfile = filteredProfiles.find(p => p.deviceId === id);
       if (deviceProfile) {
         setCurrentProfile(deviceProfile);
-        // Ensure consistency for future
         localStorage.setItem('pequemente_current_profile_id', deviceProfile.id);
+        console.info('[usePlayerProfile] Using device profile:', deviceProfile);
+      } else {
+        // No valid profile found, FTUE should trigger
+        setCurrentProfile(null);
+        console.info('[usePlayerProfile] No valid profile found, FTUE required');
       }
     }
 
@@ -386,6 +414,134 @@ export const usePlayerProfile = () => {
     })();
   }, [syncProfilesWithServer]);
 
+  // ---------------------------------------------------------------------------
+  // Session helpers
+  // ---------------------------------------------------------------------------
+  const saveGameSession = useCallback((session: {
+    playerId: string;
+    playerName: string;
+    difficulty: 'easy' | 'medium' | 'hard';
+    score: number;
+    correctAnswers: number;
+    totalQuestions: number;
+    skills?: Record<string, number>;
+    skillTotals?: Record<string, number>;
+    date?: string;
+  }) => {
+    try {
+      const gs = toGameSession({
+        id: `session_${Date.now()}`,
+        playerId: session.playerId,
+        playerName: session.playerName,
+        date: session.date || new Date().toISOString(),
+        difficulty: session.difficulty,
+        score: session.score,
+        correctAnswers: session.correctAnswers,
+        totalQuestions: session.totalQuestions,
+        skills: session.skills || { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
+        skillTotals: session.skillTotals || { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 },
+      });
+
+      const existing = playerRepository.getSessions() || [];
+      const updated = [...existing, gs];
+      playerRepository.saveSessions(updated);
+      setSessions((prev) => [...prev, gs]);
+      console.info('[usePlayerProfile] saveGameSession saved locally', gs.id, 'for', gs.playerId);
+      return gs;
+    } catch (err) {
+      console.warn('[usePlayerProfile] Failed to save session locally', err);
+      throw err;
+    }
+  }, []);
+
+  // ---------------------------------------------------------------------------
+  // Utility: compute skill analysis for a profile
+  // ---------------------------------------------------------------------------
+  const getSkillAnalysis = useCallback((playerId: string) => {
+    const playerSessions = sessions.filter(s => String(s.playerId) === String(playerId));
+    if (playerSessions.length === 0) return null;
+
+    const skillTotals: Record<string, { correct: number; total: number }> = {};
+    let totalScore = 0;
+
+    playerSessions.forEach(s => {
+      totalScore += s.score || 0;
+      // accumulate skill totals
+      const keys = Object.keys(s.skills || {});
+      keys.forEach(k => {
+        if (!skillTotals[k]) skillTotals[k] = { correct: 0, total: 0 };
+        skillTotals[k].correct += (s.skills as any)[k] || 0;
+        skillTotals[k].total += (s.skillTotals as any)[k] || 0;
+      });
+    });
+
+    const analysis = Object.entries(skillTotals).map(([skill, data]) => {
+      const percentage = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0;
+      return { skill, percentage, correct: data.correct, total: data.total };
+    });
+
+    const strengths = analysis.filter(a => a.percentage >= 70);
+    const weaknesses = analysis.filter(a => a.percentage < 50);
+
+    return {
+      analysis,
+      strengths,
+      weaknesses,
+      totalGames: playerSessions.length,
+      totalScore,
+      avgScore: Math.round(totalScore / playerSessions.length),
+    } as const;
+  }, [sessions]);
+
+  // Leaderboard: return sessions (optionally filtered by difficulty) sorted by score desc
+  const getLeaderboard = useCallback((difficulty?: 'all' | 'easy' | 'medium' | 'hard'): GameSession[] => {
+    let filtered = sessions.slice();
+    if (difficulty && difficulty !== 'all') {
+      filtered = filtered.filter(s => s.difficulty === difficulty);
+    }
+    // sort by score desc
+    filtered.sort((a, b) => (b.score || 0) - (a.score || 0));
+    return filtered;
+  }, [sessions]);
+
+  // ---------------------------------------------------------------------------
+  // Profile selection helpers
+  // ---------------------------------------------------------------------------
+  const selectProfile = useCallback((p: PlayerProfile) => {
+    setCurrentProfile(p);
+    try { localStorage.setItem('pequemente_current_profile_id', String(p.id)); } catch {}
+  }, []);
+
+  const deleteProfileById = useCallback(async (id: string) => {
+    const existing = profiles.find(p => p.id === id);
+    if (!existing) return;
+    const confirmed = window.confirm(`Delete profile "${existing.name}"? This action cannot be undone.`);
+    if (!confirmed) return;
+
+    const updated = profiles.filter(p => p.id !== id);
+    setProfiles(updated);
+    playerRepository.saveProfiles(updated.map(fromPlayerProfile));
+
+    try {
+      // try server delete if we have server id
+      const serverId = existing.serverId ? Number(existing.serverId) : undefined;
+      if (serverId) await ApiClient.profiles.delete(serverId);
+    } catch (e) {
+      console.warn('Failed to delete profile on server:', e);
+    }
+  }, [profiles]);
+
+  // ---------------------------------------------------------------------------
+  // Replace deleteProfile implementation to use deleteProfileById for backward compatibility
+  // ---------------------------------------------------------------------------
+  const deleteProfile = useCallback(async (profileOrId: PlayerProfile | string) => {
+    if (typeof profileOrId === 'string') return deleteProfileById(profileOrId);
+    return deleteProfileById(profileOrId.id);
+  }, [deleteProfileById]);
+
+  // ---------------------------------------------------------------------------
+  // createProfile implementation (was present previously) - re-add here
+  // ---------------------------------------------------------------------------
   const createProfile = useCallback(async (name: string, avatar: string, age = 6) => {
     // Permission check: allow parent/teacher admins OR authenticated users with existing profiles
     const userWithType = user as { role?: string; userType?: string; firebaseUid?: string } | null;
@@ -401,8 +557,8 @@ export const usePlayerProfile = () => {
       fullUser: user
     });
 
-    const isParent = !!user && (user.role === 'parentAdmin' || userWithType?.userType === 'parent-admin');
-    const isTeacher = !!user && (user.role === 'teacherAdmin' || userWithType?.userType === 'teacher-admin');
+    const isParent = !!user && (user.role === 'parentAdmin' || user.role === 'parent' || userWithType?.userType === 'parent-admin');
+    const isTeacher = !!user && (user.role === 'teacherAdmin' || user.role === 'teacher' || userWithType?.userType === 'teacher-admin');
     // Also allow authenticated users who already have profiles (they are the parent who created them)
     const isAuthenticatedWithProfiles = !!user && !!userWithType?.firebaseUid && user.role !== 'anonymous' && localProfiles.length > 0;
     // Allow authenticated users who have set a parent PIN (completed onboarding as parent)
@@ -413,8 +569,9 @@ export const usePlayerProfile = () => {
       try {
         const ftueState = localStorage.getItem('pequemente_ftue_state');
         if (!ftueState) return false;
-        const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean };
-        return parsed.role === 'parent' && parsed.parentPinSet === true;
+        const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean; parentEmail?: string };
+        // Allow if FTUE role is parent OR parentPinSet is true OR parentEmail exists
+        return (parsed.role === 'parent' || parsed.parentPinSet === true || !!parsed.parentEmail);
       } catch {
         return false;
       }
@@ -486,327 +643,174 @@ export const usePlayerProfile = () => {
 
     const updatedProfiles = [...profiles, newProfile];
     setProfiles(updatedProfiles);
-    playerRepository.saveProfiles(updatedProfiles.map(fromPlayerProfile));
+    playerRepository.saveProfiles(updatedProfiles.map(p => fromPlayerProfile(p) as any));
     setCurrentProfile(newProfile);
 
     // Async sync to server in background
     (async () => {
       try {
+        // Small delay to ensure Firebase auth state has propagated
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // Re-check for active Firebase session (auth state may have updated)
+        const hasActiveFirebaseSession = !!auth.currentUser;
+
+        if (!hasActiveFirebaseSession) {
+          console.info('[createProfile] No active Firebase session after wait; enqueuing profile create for background sync');
+          try { playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } }); } catch (e) { console.warn('Failed to add pending sync', e); }
+          return;
+        }
+
+        console.info('[createProfile] Active Firebase session found, syncing to backend. uid:', auth.currentUser?.uid);
+
         // Correct payload type for ApiClient.profiles.create
         const payload: { name: string; avatar: string; age: number } = { name, avatar, age };
+        // Ensure we have a valid Firebase ID token before calling protected API
+        let idToken: string | null = null;
+        try {
+          idToken = auth.currentUser ? await auth.currentUser.getIdToken(true) : null;
+        } catch (e) {
+          console.warn('[createProfile] Failed to get Firebase ID token, enqueuing for background sync', e);
+          try { playerRepository.addPendingSync({ type: 'create', localId, payload }); } catch (err) { console.warn('Failed to enqueue pending sync', err); }
+          return;
+        }
+
+        if (!idToken) {
+          console.info('[createProfile] No ID token available; enqueuing for background sync');
+          try { playerRepository.addPendingSync({ type: 'create', localId, payload }); } catch (err) { console.warn('Failed to enqueue pending sync', err); }
+          return;
+        }
+
         const resp = await ApiClient.profiles.create(payload);
+        // If server responds 401, avoid retrying now — enqueue for background sync
+        if (resp && resp.status === 401) {
+          console.warn('[createProfile] Server returned 401 Unauthorized; enqueuing for background sync');
+          try { playerRepository.addPendingSync({ type: 'create', localId, payload }); } catch (err) { console.warn('Failed to enqueue pending sync', err); }
+          return;
+        }
         if (resp && (resp.status === 200 || resp.status === 201) && resp.data) {
           const created = resp.data as unknown as Record<string, unknown>;
           // Update local profile to mark synced and store serverId
           // Ensure PlayerProfile objects conform to the interface
           const merged = playerRepository.getProfiles().map(p => {
             return {
-              ...p,
-              name: p.name || 'Unknown',
-              avatar: p.avatar || '🦁',
-              createdAt: p.createdAt || new Date().toISOString(),
-              deviceId: p.deviceId || getDeviceId(),
-            } as PlayerProfile;
+              ...toPlayerProfile(p),
+              synced: true,
+              serverId: String(created.id),
+            };
           });
-          setProfiles(merged.map(toPlayerProfile));
-          playerRepository.saveProfiles(merged.map(fromPlayerProfile));
 
-          // Update currentProfile if it's the same
-          setCurrentProfile(prev => prev && prev.id === localId ? { ...prev, serverId: String(created.id), synced: true } : prev);
-
-          toast({ title: 'Profile synced', description: `${name} is saved to the cloud.` });
-        } else if (resp && resp.status && resp.status >= 400) {
-          // Server rejected (e.g., limit reached)
-          toast({ title: 'Sync failed', description: resp.error || 'Server rejected profile creation', variant: 'destructive' });
-          // Leave local profile as unsynced (synced: false)
-        }
-      } catch (err) {
-        // Network or unexpected error: enqueue for retry
-        console.warn('[createProfile] background sync failed, will enqueue for retry', err);
-        try {
-          playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
-        } catch (e) {
-          console.warn('Failed to add pending sync', e);
-        }
-      } finally {
-        // trigger a forced sync to merge any server-side changes and update last-sync
-        try { await syncProfilesWithServer({ force: true }); } catch { /* ignore */ }
-      }
-    })();
-
-    return newProfile;
-  }, [profiles, user, syncProfilesWithServer]);
-
-  const deleteProfile = useCallback(async (profileId: string) => {
-    // Find profile
-    const profile = profiles.find(p => p.id === profileId);
-    // Attempt server-side delete if we have serverId
-    if (profile && profile.serverId) {
-      try {
-        const resp = await ApiClient.profiles.delete(Number(profile.serverId));
-        if (resp && resp.status && resp.status >= 400) {
-          toast({ title: 'Delete failed', description: resp.error || 'Could not delete profile on server', variant: 'destructive' });
-          return false;
-        }
-      } catch (err) {
-        console.warn('[deleteProfile] server delete failed, will continue local delete', err);
-        // enqueue pending delete for background retry if we had serverId or use localId
-        try {
-          playerRepository.addPendingSync({ type: 'delete', localId: profile?.id, serverId: profile?.serverId });
-        } catch (e) {
-          console.warn('Failed to add pending delete', e);
-        }
-      }
-    }
-
-    const updatedProfiles = profiles.filter(p => p.id !== profileId);
-    setProfiles(updatedProfiles);
-    playerRepository.saveProfiles(updatedProfiles.map(fromPlayerProfile));
-
-    if (currentProfile?.id === profileId) {
-      setCurrentProfile(null);
-    }
-
-    toast({ title: 'Profile deleted', description: 'Profile removed locally' });
-
-    // Force a sync to reconcile server and local state after a delete
-    (async () => { try { await syncProfilesWithServer({ force: true }); } catch { /* ignore */ } })();
-
-    return true;
-  }, [profiles, currentProfile, syncProfilesWithServer]);
-
-  const updateProfile = useCallback((profileId: string, updates: Partial<Pick<PlayerProfile, 'name' | 'avatar' | 'age'>>) => {
-    const updatedProfiles = profiles.map(p =>
-      p.id === profileId ? { ...p, ...updates } : p
-    );
-    setProfiles(updatedProfiles);
-    playerRepository.saveProfiles(updatedProfiles.map(fromPlayerProfile));
-
-    if (currentProfile?.id === profileId) {
-      setCurrentProfile(prev => prev ? { ...prev, ...updates } : null);
-    }
-    // Best-effort background sync: if profile has serverId and auth is available, try updating server record
-    (async () => {
-      try {
-        const target = updatedProfiles.find(p => p.id === profileId);
-        if (!target) return;
-        // If we have a serverId, attempt to update server-side (strict mode)
-        if (target.serverId && auth.currentUser) {
-          const payload: Record<string, unknown> = {};
-          if (updates.name !== undefined) payload.name = updates.name;
-          if (updates.avatar !== undefined) payload.avatar = updates.avatar;
-          if (updates.age !== undefined) payload.age = updates.age;
-          // Only make a network call if we have meaningful payload
-          if (Object.keys(payload).length > 0) {
-            try {
-              await ApiClient.profiles.update(Number(target.serverId), payload);
-              // mark as synced
-              const post = playerRepository.getProfiles().map(p => p.id === profileId ? { ...p, synced: true } : p);
-              playerRepository.saveProfiles(post);
-              setProfiles(post.map(toPlayerProfile));
-            } catch (e) {
-              // enqueue for retry if update fails
-              try { playerRepository.addPendingSync({ type: 'update', localId: profileId, payload }); } catch { /* ignore */ }
-            }
-          }
+          playerRepository.saveProfiles(merged.map(p => fromPlayerProfile(p) as any));
+          setProfiles(merged as PlayerProfile[]);
         }
       } catch (e) {
-        // ignore background errors
+        console.warn('Failed to sync new profile to server:', e);
       }
     })();
-  }, [profiles, currentProfile]);
+  }, [user, profiles]);
 
-  const selectProfile = useCallback((profile: PlayerProfile) => {
-    setCurrentProfile(profile);
-    // Update device ID association if needed
-    if (profile.deviceId !== deviceId) {
-      const updated = profiles.map(p =>
-        p.id === profile.id ? { ...p, deviceId } : p
-      );
+  // updateProfile: accept either (profile: PlayerProfile) or (id: string, updates: {name, avatar, age})
+  const updateProfile = useCallback(async (arg1: PlayerProfile | string, arg2?: { name?: string; avatar?: string; age?: number }) => {
+    try {
+      let id: string;
+      let name: string | undefined;
+      let avatar: string | undefined;
+      let age: number | undefined;
+
+      if (typeof arg1 === 'string') {
+        id = arg1;
+        if (!arg2) throw new Error('Updates required when calling updateProfile(id, updates)');
+        ({ name, avatar, age } = arg2);
+      } else {
+        id = arg1.id;
+        name = arg1.name;
+        avatar = arg1.avatar;
+        age = arg1.age;
+      }
+
+      // Validate
+      if (typeof name !== 'string' || name.trim().length === 0) {
+        throw new Error('Invalid profile name');
+      }
+      if (typeof avatar !== 'string' || avatar.trim().length === 0) {
+        throw new Error('Invalid profile avatar');
+      }
+
+      // Update locally
+      const updated = profiles.map(p => p.id === id ? { ...p, name: name as string, avatar: avatar as string, age: typeof age === 'number' ? age : p.age } : p);
       setProfiles(updated);
-      playerRepository.saveProfiles(updated.map(fromPlayerProfile));
-    }
-  }, [profiles, deviceId]);
+      playerRepository.saveProfiles(updated.map(p => fromPlayerProfile(p) as any));
 
-  const saveGameSession = useCallback((sessionData: Omit<GameSession, 'id' | 'date'>) => {
-    const newSession: GameSession = {
-      ...sessionData,
-      id: `session_${Date.now()}`,
-      date: new Date().toISOString(),
-    };
-
-    const updatedSessions = [newSession, ...sessions];
-    setSessions(updatedSessions);
-    playerRepository.saveSessions(updatedSessions.map(s => ({ ...s }))); // sessions are already plain objects
-  }, [sessions]);
-
-  const getPlayerSessions = useCallback((playerId: string): GameSession[] => {
-    return sessions.filter(s => s.playerId === playerId);
-  }, [sessions]);
-
-  const getDeviceProfiles = useCallback((): PlayerProfile[] => {
-    return profiles.filter(p => p.deviceId === deviceId);
-  }, [profiles, deviceId]);
-
-  const getLeaderboard = useCallback((difficulty?: 'easy' | 'medium' | 'hard'): GameSession[] => {
-    let filtered = sessions;
-    if (difficulty) {
-      filtered = sessions.filter(s => s.difficulty === difficulty);
-    }
-    return filtered.sort((a, b) => b.score - a.score).slice(0, 20);
-  }, [sessions]);
-
-  const getSkillAnalysis = useCallback((playerId: string) => {
-    const playerSessions = sessions.filter(s => s.playerId === playerId);
-
-    if (playerSessions.length === 0) {
-      return null;
-    }
-
-    const totals = {
-      emotion: { correct: 0, total: 0 },
-      logic: { correct: 0, total: 0 },
-      empathy: { correct: 0, total: 0 },
-      'problem-solving': { correct: 0, total: 0 },
-    };
-
-    playerSessions.forEach(session => {
-      Object.keys(totals).forEach(skill => {
-        const skillKey = skill as keyof typeof totals;
-        totals[skillKey].correct += session.skills[skillKey];
-        totals[skillKey].total += session.skillTotals[skillKey];
-      });
-    });
-
-    const analysis = Object.entries(totals).map(([skill, data]) => ({
-      skill,
-      correct: data.correct,
-      total: data.total,
-      percentage: data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0,
-    }));
-
-    const sorted = [...analysis].sort((a, b) => b.percentage - a.percentage);
-    const strengths = sorted.filter(s => s.percentage >= 70 && s.total >= 2);
-    const weaknesses = sorted.filter(s => s.percentage < 50 && s.total >= 2).reverse();
-
-    return {
-      analysis,
-      strengths,
-      weaknesses,
-      totalGames: playerSessions.length,
-      totalScore: playerSessions.reduce((sum, s) => sum + s.score, 0),
-      avgScore: Math.round(playerSessions.reduce((sum, s) => sum + s.score, 0) / playerSessions.length),
-    };
-  }, [sessions]);
-
-  // Process pending sync queue: try to send pending creates/deletes to server
-  const processPendingSyncs = useCallback(async () => {
-    const pending = playerRepository.getPendingSyncs();
-    if (!pending || pending.length === 0) return { processed: 0 };
-
-    let processed = 0;
-
-    for (const item of pending) {
+      // Sync to server
       try {
-        if (item.type === 'create' && item.payload && item.localId) {
-          // Try to create on server
-          const resp = await ApiClient.profiles.create(item.payload as { name: string; avatar: string; age: number });
-          if (resp && (resp.status === 200 || resp.status === 201) && resp.data) {
-            const created = resp.data as unknown as Record<string, unknown>;
-            // Update local profile with serverId and mark synced
-            const profilesLocal = playerRepository.getProfiles();
-            const updated = profilesLocal.map(p => p.id === item.localId ? { ...p, serverId: String(created.id), synced: true } : p);
-            playerRepository.saveProfiles(updated);
-            setProfiles(updated.map(toPlayerProfile));
-            // Remove pending
-            playerRepository.removePendingSync(item.id);
-            processed++;
-          }
-        } else if (item.type === 'delete') {
-          // Prefer serverId from item.serverId, fallback to find local profile with localId
-          const serverId = item.serverId;
-          if (serverId) {
-            const resp = await ApiClient.profiles.delete(Number(serverId));
-            if (!resp || (resp.status && resp.status >= 400)) {
-              // still failing, continue to next
-              continue;
-            }
-            // On success, remove pending and ensure local profile removed
-            playerRepository.removePendingSync(item.id);
-            const profilesLocal = playerRepository.getProfiles();
-            const updated = profilesLocal.filter(p => String(p.serverId) !== String(serverId) && p.id !== item.localId);
-            playerRepository.saveProfiles(updated);
-            setProfiles(updated.map(toPlayerProfile));
-            processed++;
-          } else if (item.localId) {
-            // No serverId - just remove local and remove pending
-            const profilesLocal = playerRepository.getProfiles();
-            const updated = profilesLocal.filter(p => p.id !== item.localId);
-            playerRepository.saveProfiles(updated);
-            setProfiles(updated.map(toPlayerProfile));
-            playerRepository.removePendingSync(item.id);
-            processed++;
-          }
+        const local = profiles.find(p => p.id === id);
+        const serverId = local && local.serverId ? Number(local.serverId) : undefined;
+        if (serverId) {
+          await ApiClient.profiles.update(serverId, { name, avatar, age });
+        } else {
+          // no server id yet - enqueue background update using local id
+          playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age } });
         }
-      } catch (err) {
-        // leave the pending item for next retry
-        console.warn('Pending sync item failed, will retry later', item, err);
-      }
-    }
-
-    if (processed > 0) {
-      playerRepository.setLastProfilesSync(new Date().toISOString());
-    }
-
-    return { processed };
-  }, []);
-
-  // Schedule periodic retry of pending syncs (every hour) and run on mount
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        await processPendingSyncs();
       } catch (e) {
-        console.warn('Initial pending sync processing failed', e);
+        console.warn('Failed to update profile on server:', e);
       }
-    })();
+    } catch (err) {
+      console.error('[usePlayerProfile] updateProfile failed', err);
+      throw err;
+    }
+  }, [profiles]);
 
-    const interval = setInterval(() => {
-      if (!mounted) return;
-      processPendingSyncs().catch(e => console.warn('Periodic pending sync failed', e));
-    }, 1000 * 60 * 60); // 1 hour
+  // After syncProfilesWithServer, migrate local profile IDs to server IDs
+  const syncProfilesWithServerAndMigrate = useCallback(async (...args: any[]) => {
+    const result = await syncProfilesWithServer(...args);
+    try {
+      UnifiedSessionService.migrateProfileIdsToServerIds(playerRepository.getProfiles());
+      console.info('[usePlayerProfile] Ran profile ID migration after sync');
+    } catch (err) {
+      console.warn('[usePlayerProfile] Profile ID migration failed', err);
+    }
+    return result;
+  }, [syncProfilesWithServer]);
 
-    return () => { mounted = false; clearInterval(interval); };
-  }, [processPendingSyncs]);
+  // ---------------------------------------------------------------------------
+  // Listen for Firebase auth state changes: when a parent signs in, attempt sync
+  // This ensures local-first FTUE profiles and sessions get synced as soon as auth is available.
+  // ---------------------------------------------------------------------------
+  useEffect(() => {
+    try {
+      const unsub = auth.onAuthStateChanged((u) => {
+        if (u) {
+          console.info('[usePlayerProfile] Firebase auth detected (onAuthStateChanged). Triggering profile sync. uid=', u.uid);
+          void syncProfilesWithServerAndMigrate({ force: true }).then((res) => console.info('[usePlayerProfile] syncProfilesWithServerAndMigrate result', res));
+        } else {
+          console.info('[usePlayerProfile] Firebase auth signed out or not present');
+        }
+      });
+      return () => unsub();
+    } catch (err) {
+      console.warn('[usePlayerProfile] Failed to subscribe to auth state changes', err);
+    }
+  }, [syncProfilesWithServerAndMigrate]);
+
+  const ftueRequired = currentProfile === null;
 
   return {
     profiles,
     currentProfile,
+    setCurrentProfile,
     sessions,
-    avatars,
+    deviceId,
     createProfile,
-    deleteProfile,
     updateProfile,
+    deleteProfile,
+    deleteProfileById,
+    syncProfilesWithServer: syncProfilesWithServerAndMigrate,
+    avatars,
     selectProfile,
     saveGameSession,
-    getLeaderboard,
     getSkillAnalysis,
-    syncProfilesWithServer,
+    getLeaderboard,
     ensureDemoProfile,
-  };
+    ftueRequired,
+  } as const;
 };
-
-// Helper to convert strict PlayerProfile to loose repository type
-function fromPlayerProfile(profile: PlayerProfile): { id: string; synced?: boolean; [key: string]: unknown } {
-  return {
-    id: profile.id,
-    name: profile.name,
-    avatar: profile.avatar,
-    createdAt: profile.createdAt,
-    deviceId: profile.deviceId,
-    serverId: profile.serverId,
-    synced: profile.synced,
-    age: profile.age,
-  };
-}
