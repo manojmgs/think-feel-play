@@ -28,17 +28,46 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.unauthorized();
   }
 
-  // Find user by firebase_uid
-  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  console.info('[profiles GET /] Called with user:', { uid: req.user.uid, email: req.user.email });
+
+  // Find user by firebase_uid, or create if not exists
+  let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+
   if (!user) {
-    throw ApiError.notFound('User');
+    // Auto-create user on first access (after anonymous sign-in)
+    console.info('[profiles GET /] User not found, creating new user for firebase_uid:', req.user.uid);
+    try {
+      user = await User.create({
+        firebase_uid: req.user.uid,
+        email: req.user.email ?? null,
+        display_name: req.user.name ?? 'Parent',
+        role: 'parent',
+        avatar: '👪',
+        language: 'en',
+      } as any);
+      console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id);
+    } catch (createError: any) {
+      console.error('[profiles] Failed to create user:', createError?.message || createError);
+      // If unique constraint violation (user was created in parallel), try to fetch again
+      if (createError?.name === 'SequelizeUniqueConstraintError') {
+        user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+        if (!user) {
+          throw ApiError.internal('Failed to create or find user');
+        }
+      } else {
+        throw createError;
+      }
+    }
   }
+
+  console.info('[profiles GET /] Found/created user:', { id: user.id, firebase_uid: user.firebase_uid });
 
   const profiles = await Profile.findAll({
     where: { user_id: user.id, is_active: true },
     order: [['created_at', 'ASC']]
   });
 
+  console.info('[profiles GET /] Returning', profiles.length, 'profiles');
   res.json(profiles);
 }));
 
@@ -50,9 +79,19 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.unauthorized();
   }
 
-  const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+  // Find user by firebase_uid, or create if not exists
+  let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
   if (!user) {
-    throw ApiError.notFound('User');
+    // Auto-create user on first access
+    user = await User.create({
+      firebase_uid: req.user.uid,
+      email: req.user.email ?? null,
+      display_name: req.user.name ?? 'Parent',
+      role: 'parent',
+      avatar: '👪',
+      language: 'en',
+    } as any);
+    console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id);
   }
 
   // Check profile limit (max 10 per parent)

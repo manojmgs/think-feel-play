@@ -364,6 +364,35 @@ export const UnifiedSessionService = {
       console.log(`  - ${s.gameId} | profileId: ${s.profileId} | score: ${s.score}% | ${s.completedAt}`);
     });
   },
+
+  /**
+   * Migration: Map local profile IDs to server IDs after sync
+   * Ensures all sessions reference the canonical server profile ID
+   */
+  migrateProfileIdsToServerIds(localProfiles: { id: string; serverId?: string }[]): void {
+    const sessions = loadAllSessions();
+    let changed = false;
+    const idMap = new Map<string, string>();
+    localProfiles.forEach(p => {
+      if (p.serverId && p.id !== p.serverId) {
+        idMap.set(p.id, p.serverId);
+      }
+    });
+    if (idMap.size === 0) return;
+    const migrated = sessions.map(s => {
+      if (idMap.has(s.profileId)) {
+        changed = true;
+        const newProfileId = idMap.get(s.profileId)!;
+        console.info(`[UnifiedSessionService] Migrating session profileId ${s.profileId} → ${newProfileId}`);
+        return { ...s, profileId: newProfileId };
+      }
+      return s;
+    });
+    if (changed) {
+      saveAllSessions(migrated);
+      console.info('[UnifiedSessionService] Profile ID migration complete.');
+    }
+  },
 };
 
 // =============================================================================

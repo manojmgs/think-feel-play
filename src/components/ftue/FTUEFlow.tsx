@@ -37,6 +37,9 @@ import { PrivacyPolicy } from '@/components/privacy/PrivacyPolicy';
 import { ConsentCheckboxes, type ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import { setParentPin, pushParentPinToCloud } from '@/services/parent/parentPinService';
 import { isFTUECompleted, resetFTUE } from './ftueState';
+import { ApiClient } from '@/services/api/ApiClient';
+import { useAuth } from '@/contexts/useAuth';
+import { toast } from '@/hooks/use-toast';
 
 import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
@@ -95,6 +98,7 @@ interface FTUEFlowProps {
 
 export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   const { setAgeGroup } = useTheme();
+  const { user } = useAuth();
   const [showDemoFlow, setShowDemoFlow] = useState(false);
   const [state, setState] = useState<FTUEState>(() => {
     // Try to restore from localStorage
@@ -177,14 +181,18 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       goToStep('parent-verification');
     } else if (role === 'teacher') {
       goToStep('teacher-setup');
+    } else if (role === 'parent') {
+      // Parents MUST verify email first (COPPA/GDPR compliance + DB sync)
+      goToStep('parent-verification');
     } else {
-      // Parents and teachers go directly to language
+      // Fallback to language (shouldn't happen)
       goToStep('language');
     }
   };
 
   // NEW: Parent verification handler
   const handleParentVerified = (email: string) => {
+    console.log('[FTUEFlow] handleParentVerified called with email:', email);
     updateState({ parentEmail: email });
     goToStep('privacy-policy');
   };
@@ -240,13 +248,14 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('tutorial');
   };
 
+  // NEW: Teacher verification handler
   const handleTeacherSetupComplete = (data: { email: string; age?: number }) => {
+    console.log('[FTUEFlow] handleTeacherSetupComplete called with email:', data.email);
     updateState({ teacherEmail: data.email });
-    // Optionally store teacher age in user metadata later
     goToStep('language');
   };
 
-  const handleTutorialComplete = () => {
+  const handleTutorialComplete = async () => {
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
 
     // Mark FTUE as completed
@@ -254,6 +263,30 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       localStorage.setItem(COMPLETED_KEY, 'true');
     } catch {
       // Ignore
+    }
+
+    // Sync parent email and consent settings (best-effort, don't block FTUE completion)
+    if (state.parentEmail && state.consentSettings) {
+      try {
+        const result = await ApiClient.parent.saveConsent({
+          email: state.parentEmail,
+          consent: state.consentSettings,
+          acceptedAt: new Date().toISOString(),
+        });
+        console.info('[FTUEFlow] Parent consent saved', { email: state.parentEmail, source: result?.source || 'unknown' });
+      } catch (err) {
+        // Non-blocking: consent is saved to localStorage as fallback
+        console.warn('[FTUEFlow] Parent consent sync warning (localStorage fallback used):', err);
+      }
+    }
+
+    // If parent FTUE completed but user is not signed in, show local-only message
+    if (state.role === 'parent' && (!user || user.role === 'anonymous')) {
+      toast({
+        title: 'Profile Created Locally',
+        description: 'Your data is stored on this device. Sign in to sync across devices.',
+        duration: 7000,
+      });
     }
 
     onComplete(state);
@@ -392,6 +425,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           exit={{ opacity: 0, x: -50 }}
         >
           <AgeSelection
+            role={state.role === 'parent' ? 'parent' : 'user'}
             onComplete={handleAgeComplete}
             onBack={() => goBack('age')}
           />

@@ -114,6 +114,12 @@ export function ParentDashboard({
   // ========== RENDER ==========
   // Parent Dashboard always uses light/professional theme regardless of child's age
 
+  // Redirect to FTUE if no profiles exist
+  if (!allChildren || allChildren.length === 0) {
+    navigate('/', { replace: true });
+    return null;
+  }
+
   // Show PIN setup overlay if parent PIN is not set
   if (showPinSetup) {
     return (
@@ -127,6 +133,7 @@ export function ParentDashboard({
         </div>
     );
   }
+
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
@@ -170,7 +177,22 @@ export function ParentDashboard({
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white text-sm shadow-sm group-hover:shadow-md transition-shadow">
                 {user.displayName?.charAt(0).toUpperCase() || 'P'}
               </div>
-              <span className="text-sm font-bold text-slate-700 hidden lg:block">Parent</span>
+              {(() => {
+                let email = user.emailOrPhone ? user.emailOrPhone : user.email ? user.email : null;
+                if (!email) {
+                  try {
+                    const ftueRaw = localStorage.getItem('pequemente_ftue_state');
+                    if (ftueRaw) {
+                      const ftue = JSON.parse(ftueRaw);
+                      if (ftue && ftue.parentEmail) email = ftue.parentEmail;
+                    }
+                  } catch (e) { /* ignore */ }
+                }
+                console.log('[ParentDashboard] user:', user, 'email shown:', email);
+                return (
+                  <span className="text-sm font-bold text-slate-700 hidden lg:block">{email || 'Parent'}</span>
+                );
+              })()}
             </button>
           </div>
         </div>

@@ -25,6 +25,7 @@ import { Shield } from 'lucide-react';
 interface AgeSelectionProps {
   onComplete: (age: number, ageGroup: AgeGroup) => void;
   onBack?: () => void;
+  role: 'parent' | 'user'; // Added role prop
 }
 
 interface AvatarConfig {
@@ -56,7 +57,7 @@ function getAgeGroup(age: number): AgeGroup {
   return '14-17';
 }
 
-export function AgeSelection({ onComplete, onBack }: AgeSelectionProps) {
+export function AgeSelection({ onComplete, onBack, role }: AgeSelectionProps) {
   const { setAgeGroup } = useTheme();
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
 
@@ -93,7 +94,8 @@ export function AgeSelection({ onComplete, onBack }: AgeSelectionProps) {
         >
           <span className="text-5xl mb-4 block">🎂</span>
           <h1 className="text-3xl font-black text-foreground">
-            How old are you?
+            {/* If parent role, ask about child */}
+            {role === 'parent' ? 'How old is your kid?' : 'How old are you?'}
           </h1>
         </motion.div>
 

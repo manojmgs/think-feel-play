@@ -9,6 +9,7 @@
  */
 
 import { auth } from '@/config/firebase';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
 
@@ -57,12 +58,23 @@ async function apiRequest<T>(
     };
 
     // Add auth token if not skipped
+    let tokenUsed: string | null = null;
     if (!skipAuth) {
       const token = await getAuthToken();
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
+        tokenUsed = token;
       }
     }
+
+    // Debug: log request info (do not print full token in logs)
+    try {
+      const safeTokenPresent = !!tokenUsed;
+      // Mask token for logs
+      const masked = safeTokenPresent ? `${String(tokenUsed).slice(0,6)}...${String(tokenUsed).slice(-6)}` : 'none';
+      // eslint-disable-next-line no-console
+      console.debug(`[ApiClient] ${method} ${endpoint} skipAuth=${skipAuth} tokenPresent=${safeTokenPresent} token=${masked}`);
+    } catch {}
 
     // Create abort controller for timeout
     const controller = new AbortController();
@@ -80,6 +92,13 @@ async function apiRequest<T>(
     const data = await response.json();
 
     if (!response.ok) {
+      // Debug: log 401 details to help local debugging
+      if (response.status === 401) {
+        try {
+          // eslint-disable-next-line no-console
+          console.warn(`[ApiClient] 401 Unauthorized for ${endpoint}. skipAuth=${skipAuth}. Headers:`, { Authorization: headers['Authorization'] ? 'REDACTED' : 'none' });
+        } catch {}
+      }
       return {
         data: null,
         error: data.message || data.error || 'Request failed',
@@ -268,6 +287,75 @@ export const ApiClient = {
       apiRequest<{ id: number }>('/languagebee/teacher/assignments', { method: 'POST', body: assignment }),
     updateTeacherAssignmentProgress: (assignmentId: number, updates: { completionPercent: number; isCompleted: boolean }) =>
       apiRequest<{ ok: true }>(`/languagebee/teacher/assignments/${assignmentId}/progress`, { method: 'PATCH', body: updates }),
+  },
+
+  // --- Parent ---
+  parent: {
+    saveConsent: async (data: { email: string; consent: ConsentSettings; acceptedAt: string }) => {
+      // Get current Firebase user uid to link email to user record
+      let firebaseUid: string | undefined;
+      try {
+        const { auth } = await import('@/config/firebase');
+        firebaseUid = auth.currentUser?.uid;
+      } catch (e) {
+        console.debug('[Parent] Could not get Firebase uid', e);
+      }
+
+      // Log to Firebase Analytics (optional, best-effort)
+      try {
+        const { logEvent } = await import('firebase/analytics');
+        const { analytics } = await import('@/config/firebase');
+        if (analytics) {
+          logEvent(analytics, 'parent_consent', {
+            email: data.email,
+            acceptedAt: data.acceptedAt,
+          });
+          console.log('[Firebase] Logged parent_consent event');
+        }
+      } catch (err) {
+        // Analytics is optional - ignore failures
+        console.debug('[Firebase] Analytics not available for parent_consent event');
+      }
+
+      // Save consent to localStorage as fallback (always works)
+      try {
+        localStorage.setItem('pequemente_parent_consent', JSON.stringify({
+          email: data.email,
+          acceptedAt: data.acceptedAt,
+          consent: data.consent,
+          firebase_uid: firebaseUid,
+        }));
+        console.info('[Parent] Saved consent to localStorage');
+      } catch (e) {
+        console.warn('[Parent] Failed to save consent to localStorage', e);
+      }
+
+      // Try to sync to backend (best-effort, don't block FTUE if backend unavailable)
+      try {
+        const response = await apiRequest<{ success: boolean; source?: string }>('/parent/consent', {
+          method: 'POST',
+          body: {
+            ...data,
+            firebase_uid: firebaseUid, // Include firebase_uid so backend can update user email
+          },
+          skipAuth: true, // Consent can be saved before full auth
+        });
+        if (response.status === 404) {
+          // Endpoint not implemented yet - that's okay, we saved to localStorage
+          console.info('[Parent] Backend consent endpoint not available, using localStorage only');
+          return { success: true, source: 'localStorage' };
+        }
+        if (response.error) {
+          console.warn('[Parent] Backend consent sync failed:', response.error);
+          return { success: true, source: 'localStorage' };
+        }
+        console.info('[Parent] Consent synced to backend, source:', response.data?.source);
+        return { success: true, source: response.data?.source || 'backend' };
+      } catch (err) {
+        console.warn('[Parent] Backend consent sync error:', err);
+        return { success: true, source: 'localStorage' };
+      }
+    },
   }
 };
 

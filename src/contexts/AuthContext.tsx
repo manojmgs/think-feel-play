@@ -996,6 +996,44 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return user.countryCode || getCountryFromLocale();
   };
 
+  // Promote current session to 'parent' role
+  // NOTE: This sets role to 'parent' but keeps userType as 'player' so they don't get
+  // auto-redirected by TeacherEntryGuard. 'parent-admin' userType is for premium parents only.
+  const markUserAsParent = useCallback(async (email?: string) => {
+    if (!user || user.role === 'anonymous' || user.role === 'parent') return;
+
+    const updatedUser: UserProfile = {
+      ...user,
+      role: 'parent',
+      userType: 'player', // Keep as player, NOT parent-admin (to avoid auto-redirect)
+      emailOrPhone: email || user.emailOrPhone, // Update email if provided
+      subscriptionStatus: user.subscriptionStatus || 'inactive',
+    };
+
+    setUser(updatedUser);
+
+    if (updatedUser.firebaseUid) {
+      await saveUserToFirestore(updatedUser, false);
+      try {
+        const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
+        if (token) {
+          // Also update email in backend if provided
+          await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/users/me`, {
+            method: email ? 'PUT' : 'GET',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+              'X-API-Version': '1.0.0'
+            },
+            ...(email ? { body: JSON.stringify({ email }) } : {}),
+          });
+        }
+      } catch (err) {
+        console.warn('[AuthContext] Failed to refresh backend user after marking as parent', err);
+      }
+    }
+  }, [user, saveUserToFirestore]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -1018,6 +1056,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isTrialActive: isTrialActiveCheck,
         getTrialDaysRemaining: getTrialDaysRemainingValue,
         getUserCountryCode,
+        markUserAsParent,
       }}
     >
       {children}

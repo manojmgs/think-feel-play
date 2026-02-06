@@ -1,13 +1,14 @@
 import { createContext } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 
-export type UserRole = 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+export type UserRole = 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'parent' | 'teacherAdmin' | 'teacher' | 'collegeAdmin';
 export type SubscriptionStatus = 'active' | 'trial' | 'inactive' | 'expired';
 export type UserType = 'player' | 'parent-admin' | 'teacher-admin' | 'college-admin';
 export type BillingInterval = 'month' | 'year';
 
 export interface UserProfile {
   id: string;
+  email?: string; // optional email for compatibility across components
   emailOrPhone?: string;
   role: UserRole;
   userType: UserType;
@@ -37,6 +38,7 @@ export interface AuthContextType {
   requestServerVerification: (email?: string) => Promise<{ link?: string } | null>;
   upgradeToPremium: (paymentDetails?: Record<string, unknown>) => Promise<void>;
   upgradeAdminRole: (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => Promise<void>;
+  markUserAsParent: (email?: string) => Promise<void>;
   refreshSubscriptionStatus: (opts?: { force?: boolean }) => Promise<SubscriptionStatus>;
   startTrial: (trialDays: number) => Promise<void>;
   isTrialActive: () => boolean;

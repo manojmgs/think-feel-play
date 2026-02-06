@@ -21,9 +21,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
+import { usePlayerProfile } from '@/hooks/usePlayerProfile';
+import { ApiClient } from '@/services/api/ApiClient';
 
 interface ParentVerificationProps {
-  onVerified: (email: string) => void;
+  onVerified: (contact: string) => void;
   onBack?: () => void;
 }
 
@@ -33,14 +35,27 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   const { feedbackClick, feedbackSuccess, feedbackError } = useDeviceFeedback();
   const [step, setStep] = useState<VerificationStep>('email-input');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Access profile sync from hook
+  const { syncProfilesWithServer } = usePlayerProfile();
 
   // Email validation
   const validateEmail = (email: string): boolean => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
+  };
+
+  // Simple phone validation (E.164-lite) - allow numbers, spaces, +, -, ()
+  const validatePhone = (p: string): boolean => {
+    if (!p) return false;
+    const cleaned = p.replace(/[\s()-]/g, '');
+    const phoneRegex = /^\+?[0-9]{6,15}$/; // basic international format
+    return phoneRegex.test(cleaned);
   };
 
   // Cooldown timer for resend
@@ -51,14 +66,62 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     }
   }, [resendCooldown]);
 
+  // Attempt to complete sign-in with email link (if present). Returns true if sign-in completed or user already signed in.
+  const attemptCompleteEmailSignIn = async (emailToUse: string) => {
+    try {
+      const { getAuth, isSignInWithEmailLink, signInWithEmailLink } = await import('firebase/auth');
+      const auth = getAuth();
+      const link = window.location.href;
+
+      console.debug('[ParentVerification] attemptCompleteEmailSignIn checking link', { link, emailToUse });
+
+      if (!emailToUse) {
+        console.debug('[ParentVerification] no email available to complete sign-in');
+        return false;
+      }
+
+      // If current user is already present and email matches, consider signed in
+      if (auth.currentUser && auth.currentUser.email === emailToUse) {
+        console.debug('[ParentVerification] user already signed in with matching email');
+        return true;
+      }
+
+      // Check if the current URL is an email sign-in link
+      if (typeof isSignInWithEmailLink === 'function' && isSignInWithEmailLink(auth, link)) {
+        try {
+          console.debug('[ParentVerification] Detected email sign-in link - attempting signInWithEmailLink');
+          await signInWithEmailLink(auth, emailToUse, link);
+          console.info('[ParentVerification] signInWithEmailLink succeeded');
+          return true;
+        } catch (err) {
+          console.error('[ParentVerification] signInWithEmailLink failed', err);
+          return false;
+        }
+      }
+
+      // As a fallback, check verification flag
+      if (auth.currentUser && auth.currentUser.emailVerified) {
+        console.debug('[ParentVerification] auth.currentUser.emailVerified is true');
+        return true;
+      }
+
+      console.debug('[ParentVerification] No sign-in link present and user not signed in');
+      return false;
+    } catch (err) {
+      console.error('[ParentVerification] Error while attempting complete sign-in', err);
+      return false;
+    }
+  };
+
   const handleSendVerification = async () => {
-    // Validate email
+    // Email is required for Parent FTUE
     if (!email.trim()) {
-      setEmailError('Please enter your email address');
+      setEmailError('Email is required for parent verification');
       feedbackError();
       return;
     }
 
+    // Validate email format
     if (!validateEmail(email)) {
       setEmailError('Please enter a valid email address');
       feedbackError();
@@ -71,7 +134,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
 
     try {
       // Firebase email verification
-      // In production, use Firebase Auth sendSignInLinkToEmail or custom OTP
       const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
       const auth = getAuth();
 
@@ -82,12 +144,13 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
 
       await sendSignInLinkToEmail(auth, email, actionCodeSettings);
 
-      // Store email for verification completion
+      // Store contact for verification completion
       localStorage.setItem('pequemente_parent_email_for_verification', email);
 
       setStep('verification-sent');
       setResendCooldown(60); // 60 second cooldown
       feedbackSuccess();
+      console.info('[ParentVerification] Sent verification link to email', email);
     } catch (error: unknown) {
       console.error('Error sending verification:', error);
       setEmailError('Failed to send verification email. Please try again.');
@@ -104,7 +167,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     setIsLoading(true);
 
     try {
-      // Resend verification email
+      // Resend verification email (only applicable if email is present)
       const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
       const auth = getAuth();
 
@@ -116,6 +179,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       await sendSignInLinkToEmail(auth, email, actionCodeSettings);
       setResendCooldown(60);
       feedbackSuccess();
+      console.info('[ParentVerification] Resent verification email', email);
     } catch (error) {
       console.error('Error resending verification:', error);
       feedbackError();
@@ -129,16 +193,51 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     setIsLoading(true);
 
     try {
-      // In production, check if user clicked the email link
-      // For now, simulate verification check
       const { getAuth } = await import('firebase/auth');
       const auth = getAuth();
 
-      if (auth.currentUser?.emailVerified) {
+      // Try to complete sign-in if this is an email flow and link is present
+      const storedContact = localStorage.getItem('pequemente_parent_email_for_verification') || email || phone;
+      const signedInOk = await attemptCompleteEmailSignIn(storedContact as string);
+
+      // If sign-in completed or auth indicates verified, treat as verified
+      if (signedInOk || (auth.currentUser && auth.currentUser.emailVerified)) {
         setStep('verified');
         feedbackSuccess();
-        setTimeout(() => onVerified(email), 1500);
+        console.info('[ParentVerification] Verification completed, calling onVerified with', storedContact);
+
+        // Attempt immediate backend user creation / profile sync (best-effort)
+        try {
+          console.info('[ParentVerification] Triggering ApiClient.users.getMe to create/refresh server user');
+          const meResp = await ApiClient.users.getMe();
+          console.info('[ParentVerification] ApiClient.users.getMe result', meResp);
+        } catch (err) {
+          console.warn('[ParentVerification] ApiClient.users.getMe failed', err);
+        }
+
+        try {
+          if (typeof syncProfilesWithServer === 'function') {
+            console.info('[ParentVerification] Triggering syncProfilesWithServer (force:true)');
+            void syncProfilesWithServer({ force: true }).then((r) => console.info('[ParentVerification] syncProfilesWithServer result', r));
+          } else {
+            console.debug('[ParentVerification] syncProfilesWithServer not available from hook');
+          }
+        } catch (err) {
+          console.warn('[ParentVerification] syncProfilesWithServer threw', err);
+        }
+
+        // Delay a bit so UI shows the success state
+        setTimeout(() => onVerified(storedContact as string), 800);
       } else {
+        // In emulator/dev mode, show helpful message about using Skip button
+        const isEmulator = import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true';
+        if (isEmulator) {
+          console.info('[ParentVerification] In emulator mode - use Skip button or open the sign-in link from Firebase Emulator UI');
+          setEmailError('Using emulator? Open the sign-in link from Firebase Emulator UI (http://127.0.0.1:4000/auth) or use the Skip button below.');
+        } else {
+          setEmailError('Please click the verification link in your email first, then try again.');
+        }
+        console.warn('[ParentVerification] Verification check failed - not verified yet');
         feedbackError();
       }
     } catch (error) {
@@ -183,11 +282,11 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
               </p>
             </div>
 
-            {/* Email Input */}
+            {/* Contact Inputs: Email OR Phone */}
             <div className="space-y-4">
               <div>
                 <label className="text-sm font-medium text-foreground mb-2 block">
-                  Parent/Guardian Email
+                  Parent/Guardian Email (required)
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -210,6 +309,31 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 )}
               </div>
 
+              <div>
+                <label className="text-sm font-medium text-foreground mb-2 block">
+                  Parent/Guardian Phone (optional)
+                </label>
+                <div className="relative">
+                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setPhoneError('');
+                    }}
+                    placeholder="+441234567890"
+                    className={`pl-10 h-12 ${phoneError ? 'border-red-500' : ''}`}
+                  />
+                </div>
+                {phoneError && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-4 h-4" />
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+
               <Button
                 onClick={handleSendVerification}
                 disabled={isLoading}
@@ -221,7 +345,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 ) : (
                   <Mail className="w-5 h-5 mr-2" />
                 )}
-                Send Verification Email
+                Send Verification
               </Button>
             </div>
 
@@ -300,19 +424,47 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 I've Verified My Email
               </Button>
 
-              {/* Skip verification for local testing with emulator */}
-              {import.meta.env.DEV && (
-                <Button
-                  onClick={() => {
-                    feedbackSuccess();
-                    setStep('verified');
-                    setTimeout(() => onVerified(email), 1500);
-                  }}
-                  variant="ghost"
-                  className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50"
-                >
-                  🔧 Skip (Dev/Emulator Only)
-                </Button>
+              {/* Skip verification for local testing with emulator - show prominently */}
+              {(import.meta.env.DEV || import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') && (
+                <>
+                  <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
+                    <p className="font-semibold mb-1">🔧 Using Firebase Emulator?</p>
+                    <p>Open <a href="http://127.0.0.1:4000/auth" target="_blank" rel="noopener noreferrer" className="underline">Firebase Emulator UI</a> to find the sign-in link, or use Skip below.</p>
+                  </div>
+                  <Button
+                    onClick={async () => {
+                      setIsLoading(true);
+                      try {
+                        // Sign in anonymously to get a valid Firebase session
+                        const { getAuth, signInAnonymously } = await import('firebase/auth');
+                        const auth = getAuth();
+                        const result = await signInAnonymously(auth);
+                        console.info('[ParentVerification] Anonymous sign-in for emulator mode, uid:', result.user.uid);
+
+                        feedbackSuccess();
+                        setStep('verified');
+                        console.info('[ParentVerification] Skipped verification with anonymous auth (emulator mode)');
+                        setTimeout(() => onVerified(email), 1000);
+                      } catch (err) {
+                        console.error('[ParentVerification] Failed to sign in anonymously:', err);
+                        // Fallback: proceed without auth (local-only)
+                        feedbackSuccess();
+                        setStep('verified');
+                        setTimeout(() => onVerified(email), 1000);
+                      } finally {
+                        setIsLoading(false);
+                      }
+                    }}
+                    disabled={isLoading}
+                    variant="outline"
+                    className="w-full border-amber-400 text-amber-700 hover:bg-amber-50"
+                  >
+                    {isLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    ) : null}
+                    🔧 Skip Verification (Emulator Only)
+                  </Button>
+                </>
               )}
 
               <Button
