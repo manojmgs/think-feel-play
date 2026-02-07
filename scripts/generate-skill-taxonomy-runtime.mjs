@@ -78,6 +78,20 @@ const ts = `${banner}` +
 `export const SKILL_TAXONOMY = ${JSON.stringify(data, null, 2)} as const;\n`;
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, ts, 'utf-8');
 
+// Idempotent behavior: if the existing file content is identical, skip writing
+let wrote = false;
+if (fs.existsSync(outPath)) {
+  try {
+    const existing = fs.readFileSync(outPath, 'utf-8');
+    if (existing === ts) {
+      console.log('[skill-taxonomy] Up-to-date, no changes');
+      process.exit(0);
+    }
+  } catch (err) {
+    // If reading fails for any reason, fall through and overwrite the file.
+  }
+}
+
+fs.writeFileSync(outPath, ts, 'utf-8');
 console.log(`[skill-taxonomy] Wrote ${path.relative(repoRoot, outPath)}`);

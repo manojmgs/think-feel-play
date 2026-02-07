@@ -21,6 +21,7 @@ export type UserRole = 'kid' | 'parent' | 'teacher';
 interface RoleSelectionProps {
   onRoleSelect: (role: UserRole) => void;
   onTryDemo?: () => void; // Optional demo button callback
+  onSignIn?: () => void; // Optional sign-in callback for existing users
 }
 
 const roles: {
@@ -70,6 +71,8 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageMyClass: "Manage my class",
     tryDemo: "🎮 Try Demo - No account needed",
     orTryDemo: "or try our demo first",
+    alreadyHaveAccount: "Already have an account?",
+    signIn: "Sign in",
   },
   es: {
     welcome: 'Bienvenido a pequeMente',
@@ -82,6 +85,8 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageMyClass: 'Gestionar mi clase',
     tryDemo: "🎮 Probar Demo - Sin cuenta necesaria",
     orTryDemo: "o prueba nuestra demo primero",
+    alreadyHaveAccount: "¿Ya tienes una cuenta?",
+    signIn: "Iniciar sesión",
   },
   hi: {
     welcome: 'pequeMente में आपका स्वागत है',
@@ -94,10 +99,12 @@ const fallbackText: Record<string, Record<string, string>> = {
     manageMyClass: 'मेरी कक्षा प्रबंधित करें',
     tryDemo: "🎮 डेमो आज़माएं - कोई खाता नहीं चाहिए",
     orTryDemo: "या पहले हमारा डेमो आज़माएं",
+    alreadyHaveAccount: "पहले से खाता है?",
+    signIn: "साइन इन करें",
   },
 };
 
-export function RoleSelection({ onRoleSelect, onTryDemo }: RoleSelectionProps) {
+export function RoleSelection({ onRoleSelect, onTryDemo, onSignIn }: RoleSelectionProps) {
   const { feedbackClick } = useDeviceFeedback();
   const { language } = useLanguage();
 
@@ -201,6 +208,30 @@ export function RoleSelection({ onRoleSelect, onTryDemo }: RoleSelectionProps) {
           >
             {getText('tryDemo')}
           </motion.button>
+        </motion.div>
+      )}
+
+      {/* Already have an account? Sign in */}
+      {onSignIn && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
+          className="w-full max-w-md mt-4"
+        >
+          <p className="text-sm text-center text-muted-foreground">
+            {getText('alreadyHaveAccount')}{' '}
+            <button
+              type="button"
+              className="text-primary hover:underline font-semibold"
+              onClick={() => {
+                feedbackClick();
+                onSignIn();
+              }}
+            >
+              {getText('signIn')}
+            </button>
+          </p>
         </motion.div>
       )}
 

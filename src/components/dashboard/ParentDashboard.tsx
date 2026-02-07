@@ -45,6 +45,8 @@ import { BottomNav } from './widgets/BottomNav';
 import type { ParentDashboardProps } from '@/components/dashboard/parent/parentDashboardTypes';
 import { useParentDashboard } from '@/components/dashboard/hooks/useParentDashboard';
 import { HighlightsWidget } from '@/components/dashboard/widgets/highlights/HighlightsWidget';
+import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
+import SyncIndicator from '@/components/ui/SyncIndicator';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -87,6 +89,14 @@ export function ParentDashboard({
     handleSaveChildProfile,
     handlePinSetupComplete,
   } = useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId });
+
+  // CloudSyncContext integration
+  const {
+    syncStatus: cloudSyncStatus,
+    lastSyncedAt,
+    forceSync,
+    isOffline,
+  } = useCloudSyncContext();
 
   const selectedChild = useMemo(() => allChildren.find(c => String(c.id) === String(selectedChildId)) || null, [allChildren, selectedChildId]);
 
@@ -137,6 +147,25 @@ export function ParentDashboard({
 
   return (
     <div className="min-h-screen bg-slate-50 pb-20">
+      {/* Sync Status & Controls */}
+      <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-4">
+        <SyncIndicator status={cloudSyncStatus} lastSyncedAt={lastSyncedAt} showLabel />
+        <span className="text-xs text-slate-500">
+          Last synced: {lastSyncedAt ? lastSyncedAt.toLocaleString() : 'Never'}
+        </span>
+        {isOffline && (
+          <span className="text-xs text-red-600 font-bold ml-2">Offline: Sync will resume when connection is restored</span>
+        )}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={forceSync}
+          disabled={cloudSyncStatus === 'syncing' || isOffline}
+        >
+          Sync Now
+        </Button>
+      </div>
+
       {/* <LanguageSwitcherFloat /> */}
 
       {/* V3 HEADER: Glassmorphism Sticky Top */}

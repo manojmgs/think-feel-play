@@ -1,30 +1,28 @@
 /**
- * ThemeContext
+ * ThemeContext - Age-based theme management
  *
  * Manages age-based theme switching between:
- * - Thinking Island (ages 3-9): Soft, rounded, mascot-led
- * - Cyber Core (ages 10-17): Glassmorphism, neon, dense
- * - Academic (all ages): Professional, clean, institutional
- *
- * Part of Design System v2.0
- *
- * @example
- * // In App.tsx or layout
- * <ThemeProvider>
- *   <App />
- * </ThemeProvider>
- *
- * // In any component
- * const { theme, ageGroup, setAgeGroup } = useTheme();
+ * - Island theme (ages 3-7)
+ * - Cyber theme (ages 8-17)
+ * - Academic theme (institutional)
  */
 
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
+import {
+  AGE_BANDS,
+  AGE_BAND_ORDER,
+  type AgeBand,
+  getAgeBandFromAge,
+  getThemeFromAgeBand,
+  isValidAgeBand,
+} from '@/config/ageBands';
 
 // ============================================
 // Types
 // ============================================
 
-export type AgeGroup = '3-5' | '6-9' | '10-13' | '14-17';
+// Re-export AgeBand as AgeGroup for backward compatibility
+export type AgeGroup = AgeBand;
 export type ThemeName = 'island' | 'cyber' | 'academic';
 
 export interface ThemeContextValue {
@@ -62,8 +60,8 @@ const STORAGE_KEY_AGE = 'pequemente_age_group';
 const STORAGE_KEY_THEME_OVERRIDE = 'pequemente_theme_override';
 
 export const AVAILABLE_THEMES: { name: ThemeName; label: string; description: string }[] = [
-  { name: 'island', label: 'Thinking Island', description: 'Playful, colorful theme for younger children (Ages 3-9)' },
-  { name: 'cyber', label: 'Cyber Core', description: 'Modern dark theme with golden accents (Ages 10-17)' },
+  { name: 'island', label: 'Thinking Island', description: 'Playful, colorful theme for younger children (Ages 3-7)' },
+  { name: 'cyber', label: 'Cyber Core', description: 'Modern dark theme with golden accents (Ages 8-17)' },
   { name: 'academic', label: 'Academic', description: 'Professional, clean theme for institutions' },
 ];
 
@@ -75,16 +73,8 @@ export const AVAILABLE_THEMES: { name: ThemeName; label: string; description: st
  * Derive theme from age group per Design System v2.0
  */
 export function getThemeFromAge(ageGroup: AgeGroup): ThemeName {
-  switch (ageGroup) {
-    case '3-5':
-    case '6-9':
-      return 'island';
-    case '10-13':
-    case '14-17':
-      return 'cyber';
-    default:
-      return 'island';
-  }
+  const baseTheme = getThemeFromAgeBand(ageGroup);
+  return baseTheme; // 'island' or 'cyber'
 }
 
 /**
@@ -95,16 +85,9 @@ export function getThemeClass(theme: ThemeName): string {
 }
 
 /**
- * Get age group from numeric age
+ * Get age group from numeric age (re-export for backward compatibility)
  */
-export function getAgeGroupFromAge(age: number): AgeGroup {
-  if (age >= 3 && age <= 5) return '3-5';
-  if (age >= 6 && age <= 9) return '6-9';
-  if (age >= 10 && age <= 13) return '10-13';
-  if (age >= 14 && age <= 17) return '14-17';
-  // Default to youngest for under 3, oldest for over 17
-  return age < 3 ? '3-5' : '14-17';
-}
+export { getAgeBandFromAge as getAgeGroupFromAge };
 
 /**
  * Storage helpers
@@ -112,8 +95,8 @@ export function getAgeGroupFromAge(age: number): AgeGroup {
 function getStoredAgeGroup(): AgeGroup | null {
   try {
     const stored = localStorage.getItem(STORAGE_KEY_AGE);
-    if (stored && ['3-5', '6-9', '10-13', '14-17'].includes(stored)) {
-      return stored as AgeGroup;
+    if (stored && isValidAgeBand(stored)) {
+      return stored;
     }
     return null;
   } catch {
@@ -165,7 +148,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({
   children,
-  initialAgeGroup = '6-9',
+  initialAgeGroup = AGE_BANDS.EARLY_EXPLORERS,
   forceTheme
 }: ThemeProviderProps) {
   // Initialize from storage or props
@@ -173,58 +156,49 @@ export function ThemeProvider({
     getStoredAgeGroup() ?? initialAgeGroup
   );
 
-  const [themeOverride, setThemeOverrideState] = useState<ThemeName | null>(() =>
+  const [themeOverride, setThemeOverride] = useState<ThemeName | null>(() =>
     forceTheme ?? getStoredThemeOverride()
   );
 
-  // Derive theme
-  const derivedTheme = useMemo(() =>
-    getThemeFromAge(ageGroup),
-    [ageGroup]
-  );
+  // Derive theme from age group
+  const derivedTheme = useMemo(() => getThemeFromAge(ageGroup), [ageGroup]);
 
-  const theme = forceTheme ?? themeOverride ?? derivedTheme;
+  // Final theme (override or derived)
+  const theme = themeOverride ?? derivedTheme;
   const themeClass = getThemeClass(theme);
-  const isOverridden = themeOverride !== null || forceTheme !== undefined;
+  const isOverridden = themeOverride !== null;
 
-  // Update age group with persistence
-  const setAgeGroup = useCallback((age: AgeGroup) => {
-    setAgeGroupState(age);
-    setStoredAgeGroup(age);
+  // Update age group and persist
+  const setAgeGroup = useCallback((newAgeGroup: AgeGroup) => {
+    setAgeGroupState(newAgeGroup);
+    setStoredAgeGroup(newAgeGroup);
   }, []);
 
-  // Override theme (parent control)
+  // Override theme (parent/teacher control)
   const overrideTheme = useCallback((newTheme: ThemeName | null) => {
-    if (forceTheme) return; // Cannot override forced theme
-    setThemeOverrideState(newTheme);
+    setThemeOverride(newTheme);
     setStoredThemeOverride(newTheme);
-  }, [forceTheme]);
+  }, []);
 
-  // Helper to get theme-aware values
-  const getThemeValue = useCallback(<T,>(islandValue: T, cyberValue: T, academicValue?: T): T => {
-    if (theme === 'island') return islandValue;
-    if (theme === 'academic') return academicValue ?? cyberValue;
-    return cyberValue;
+  // Theme-aware value helper
+  const getThemeValue = useCallback(<T,>(
+    islandValue: T,
+    cyberValue: T,
+    academicValue?: T
+  ): T => {
+    if (theme === 'academic' && academicValue !== undefined) {
+      return academicValue;
+    }
+    return theme === 'island' ? islandValue : cyberValue;
   }, [theme]);
 
-  // Apply theme class to document root
+  // Apply theme class to document
   useEffect(() => {
     const root = document.documentElement;
-
     // Remove old theme classes
     root.classList.remove('theme-island', 'theme-cyber', 'theme-academic');
-
     // Add new theme class
     root.classList.add(themeClass);
-
-    // Also add to body for broader coverage
-    document.body.classList.remove('theme-island', 'theme-cyber', 'theme-academic');
-    document.body.classList.add(themeClass);
-
-    return () => {
-      root.classList.remove(themeClass);
-      document.body.classList.remove(themeClass);
-    };
   }, [themeClass]);
 
   const value: ThemeContextValue = useMemo(() => ({
@@ -258,51 +232,25 @@ export function useTheme(): ThemeContextValue {
 }
 
 // ============================================
-// Utility Components
+// Age Navigation Helper (for demos/testing)
 // ============================================
 
-interface ThemeAwareProps {
-  /** Content to show for Island theme (ages 3-9) */
-  island: React.ReactNode;
-  /** Content to show for Cyber theme (ages 10-17) */
-  cyber: React.ReactNode;
-}
-
 /**
- * Render different content based on current theme
+ * Get next/previous age group for cycling through
  */
-export function ThemeAware({ island, cyber }: ThemeAwareProps) {
-  const { theme } = useTheme();
-  return <>{theme === 'island' ? island : cyber}</>;
-}
+export function getAdjacentAgeGroup(
+  current: AgeGroup,
+  direction: 'next' | 'prev'
+): AgeGroup {
+  const currentIndex = AGE_BAND_ORDER.indexOf(current);
+  if (currentIndex === -1) return current;
 
-interface AgeAwareProps {
-  children: React.ReactNode;
-  /** Minimum age group to show content */
-  minAge?: AgeGroup;
-  /** Maximum age group to show content */
-  maxAge?: AgeGroup;
-  /** Fallback content if outside age range */
-  fallback?: React.ReactNode;
-}
-
-const AGE_ORDER: AgeGroup[] = ['3-5', '6-9', '10-13', '14-17'];
-
-/**
- * Conditionally render content based on age group
- */
-export function AgeAware({ children, minAge, maxAge, fallback = null }: AgeAwareProps) {
-  const { ageGroup } = useTheme();
-
-  const currentIndex = AGE_ORDER.indexOf(ageGroup);
-  const minIndex = minAge ? AGE_ORDER.indexOf(minAge) : 0;
-  const maxIndex = maxAge ? AGE_ORDER.indexOf(maxAge) : AGE_ORDER.length - 1;
-
-  if (currentIndex >= minIndex && currentIndex <= maxIndex) {
-    return <>{children}</>;
+  if (direction === 'next') {
+    return AGE_BAND_ORDER[(currentIndex + 1) % AGE_BAND_ORDER.length];
+  } else {
+    return AGE_BAND_ORDER[(currentIndex - 1 + AGE_BAND_ORDER.length) % AGE_BAND_ORDER.length];
   }
-
-  return <>{fallback}</>;
 }
 
-export default ThemeProvider;
+// Re-export constants for backward compatibility
+export { AGE_BANDS, AGE_BAND_ORDER };

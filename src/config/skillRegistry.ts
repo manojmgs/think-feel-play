@@ -1,4 +1,4 @@
-import { AGE_BANDS } from './appConfig';
+
 
 // Main skills registry (extensible)
 export const MAIN_SKILLS = {

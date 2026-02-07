@@ -195,5 +195,65 @@ export const cloudSyncService = {
   getDefaultProgress(): CloudProgress {
     return { ...DEFAULT_PROGRESS };
   },
-};
 
+  /**
+   * Bulk sync sessions to backend
+   */
+  async bulkSyncSessions(uid: string): Promise<void> {
+    if (!uid) {
+      console.warn('[cloudSyncService] bulkSyncSessions: No uid provided');
+      return;
+    }
+    try {
+      await fetch(`/api/v1/sync/sessions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid }),
+      });
+      console.log('[cloudSyncService] bulkSyncSessions successful');
+    } catch (error) {
+      console.error('[cloudSyncService] bulkSyncSessions failed:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Bulk sync progress to backend
+   */
+  async bulkSyncProgress(uid: string): Promise<void> {
+    if (!uid) {
+      console.warn('[cloudSyncService] bulkSyncProgress: No uid provided');
+      return;
+    }
+    try {
+      await fetch(`/api/v1/sync/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid }),
+      });
+      console.log('[cloudSyncService] bulkSyncProgress successful');
+    } catch (error) {
+      console.error('[cloudSyncService] bulkSyncProgress failed:', error);
+      throw error;
+    }
+  },
+
+  /**
+   * Get sync status from backend
+   */
+  async getSyncStatus(uid: string): Promise<{ lastSynced: string }> {
+    if (!uid) {
+      console.warn('[cloudSyncService] getSyncStatus: No uid provided');
+      return { lastSynced: new Date().toISOString() };
+    }
+    try {
+      const res = await fetch(`/api/v1/sync/status?uid=${encodeURIComponent(uid)}`);
+      if (!res.ok) throw new Error('Failed to fetch sync status');
+      const data = await res.json();
+      return { lastSynced: data.lastSynced || new Date().toISOString() };
+    } catch (error) {
+      console.error('[cloudSyncService] getSyncStatus failed:', error);
+      throw error;
+    }
+  },
+};

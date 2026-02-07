@@ -18,6 +18,7 @@ import Notification from './Notification';
 import SubSkillCoverage from './SubSkillCoverage';
 import TranslationRequest from './TranslationRequest';
 import QuestionPrioritySettings from './QuestionPrioritySettings';
+import PendingConsent from './PendingConsent';
 
 // ============================================
 // ASSOCIATIONS
@@ -85,6 +86,8 @@ TranslationRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester'
 User.hasMany(QuestionPrioritySettings, { foreignKey: 'owner_id', as: 'prioritySettings' });
 QuestionPrioritySettings.belongsTo(User, { foreignKey: 'owner_id', as: 'owner' });
 
+// Pending consents (FTUE)
+// No associations currently; used by parent routes
 // ============================================
 // EXPORTS
 // ============================================
@@ -104,7 +107,8 @@ export {
   // NEW: Skill-based question system models
   SubSkillCoverage,
   TranslationRequest,
-  QuestionPrioritySettings
+  QuestionPrioritySettings,
+  PendingConsent
 };
 
 export default {
@@ -122,5 +126,6 @@ export default {
   // NEW: Skill-based question system models
   SubSkillCoverage,
   TranslationRequest,
-  QuestionPrioritySettings
+  QuestionPrioritySettings,
+  PendingConsent
 };

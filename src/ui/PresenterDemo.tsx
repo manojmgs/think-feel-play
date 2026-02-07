@@ -21,7 +21,7 @@ export const PresenterDemo: React.FC = () => {
     <div style={{ padding: 20 }}>
       <h2>Presenter Demo (Kid view)</h2>
       <p>Note: please place media files under <code>/public/media/</code> as <code>media 1.mpeg</code> and <code>media 1.txt</code>.</p>
-      <PresenterSpace childId="demo-child" childName="Demo Child" ageGroup="6-9" tasks={[mediaTask]} />
+      <PresenterSpace childId="demo-child" childName="Demo Child" ageGroup="5-7" tasks={[mediaTask]} />
     </div>
   );
 };

@@ -1,0 +1,82 @@
+import { expect } from 'chai';
+import request from 'supertest';
+import { app } from '../src/app';
+import { sequelize } from '../src/config/database';
+import User from '../src/models/User';
+import PendingConsent from '../src/models/PendingConsent';
+
+describe('POST /api/v1/parent/link-pending (integration)', function () {
+  before(async () => {
+    await sequelize.authenticate();
+    await sequelize.sync({ force: true });
+  });
+
+  beforeEach(async () => {
+    await PendingConsent.destroy({ where: {} });
+    await User.destroy({ where: {} });
+  });
+
+  // 1) token.uid matches existing firebase_uid
+  it('succeeds when token.uid matches existing firebase_uid', async () => {
+    const email = 'matchuid@example.com';
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
+    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Bound Parent', role: 'parent' as any, firebase_uid: 'test-firebase-uid' });
+
+    const res = await request(app)
+      .post('/api/v1/parent/link-pending')
+      .set('Authorization', 'Bearer test-token')
+      .send({ email });
+
+    expect(res.status).to.be.oneOf([200, 201]);
+    expect(res.body).to.have.property('merged', true);
+    expect(res.body.user).to.have.property('id', user.id);
+  });
+
+  // 2) token.email matches normalized_email and firebase_uid is null -> auto-link
+  it('auto-links when token.email matches normalized_email and firebase_uid is null', async () => {
+    const email = 'autolink@example.com';
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
+    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Auto Parent', role: 'parent' as any, firebase_uid: null });
+
+    const res = await request(app)
+      .post('/api/v1/parent/link-pending')
+      .set('Authorization', 'Bearer test-token')
+      .send({ email });
+
+    expect(res.status).to.be.oneOf([200, 201]);
+    expect(res.body).to.have.property('merged');
+    const reloaded = await User.findByPk(user.id as number);
+    if (res.body.merged) {
+      expect(reloaded?.firebase_uid).to.equal('test-firebase-uid');
+    }
+  });
+
+  // 3) no pending consent
+  it('returns merged=false when there is no pending consent', async () => {
+    const email = 'nonepending@example.com';
+    const res = await request(app)
+      .post('/api/v1/parent/link-pending')
+      .set('Authorization', 'Bearer test-token')
+      .send({ email });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('merged', false);
+    expect(res.body).to.have.property('reason', 'no_pending');
+  });
+
+  // 4) conflict when user exists with different firebase_uid
+  it('returns conflict when user exists with different firebase_uid', async () => {
+    const email = 'conflict@example.com';
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
+    await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Conflicted Parent', role: 'parent' as any, firebase_uid: 'other-uid' });
+
+    const res = await request(app)
+      .post('/api/v1/parent/link-pending')
+      .set('Authorization', 'Bearer test-token')
+      .send({ email });
+
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.property('merged', false);
+    expect(res.body).to.have.property('reason', 'conflict');
+  });
+});

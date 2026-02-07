@@ -15,7 +15,7 @@
     "firebase:emulators": "firebase emulators:start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "npx playwright test e2e --project=chromium",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:install": "playwright install",
     "audit:translations": "ts-node src/tools/runTranslationAudit.ts",

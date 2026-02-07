@@ -78,8 +78,9 @@ const INITIAL_PROGRESS: Record<string, number> = {
 
 const AGE_GROUPS: { value: AgeGroup; label: string; theme: string }[] = [
   { value: '3-5', label: 'Ages 3-5', theme: 'Path of Lights' },
-  { value: '6-9', label: 'Ages 6-9', theme: 'Island Bridges' },
-  { value: '10-13', label: 'Ages 10-13', theme: 'Node Constellations' },
+  { value: '5-7', label: 'Ages 5-7', theme: 'Early Explorers' },
+  { value: '8-10', label: 'Ages 8-10', theme: 'Young Thinkers' },
+  { value: '11-13', label: 'Ages 11-13', theme: 'Node Constellations' },
   { value: '14-17', label: 'Ages 14-17', theme: 'Cyber Skill Graph' },
 ];
 

@@ -1,236 +1,275 @@
 # Local Docker Compose & Firebase Emulator — Quick Runbook
 
-Purpose: A concise, authoritative reference for running the full local stack (MariaDB + backend + Firebase Emulator) with Docker Compose on Windows (PowerShell). Includes commands for starting the emulator profile, checking service status, logs, health, seeding, and troubleshooting.
+Purpose: A concise, authoritative reference for running the full local stack (MariaDB + backend + Firebase Emulator) with Docker Compose on Windows (PowerShell). This file includes exact PowerShell commands for common developer workflows: start/stop the stack, rebuild/restart backend after code changes, inspect logs, seed data, and troubleshoot common problems.
 
-Quick plan
+High-level plan
 - Start/stop the stack (with emulator profile)
+- Rebuild and restart backend when source code changes
 - Start single services (firebase, backend, mariadb)
 - Inspect running services, logs, and health
 - Seed DB and export/import emulator data
-- Troubleshooting notes ("unknown flag: --profile", ports, etc.)
+- Troubleshooting notes and dev-mode tips
 
-Checklist
-- [ ] Docker Desktop installed and running
-- [ ] Project checked out at repository root
-- [ ] `.env.production` present or environment vars set
-- [ ] Ports 3001, 3306, 4000, 8080, 9099, 9199, 8085 are available
+Checklist (before you start)
+- [ ] Docker Desktop (Compose v2+) installed and running
+- [ ] Repo checked out at repository root (where `docker-compose.yml` lives)
+- [ ] `.env.production` present or required env vars set in your environment
+- [ ] Ports available: 3001, 3306, 4000, 9099, 9199, 8085
 
 ---
 
 ## 1. Prerequisites
-- Docker Desktop (Windows) with Compose plugin (v2+). Confirm from PowerShell:
+
+From PowerShell verify your docker tooling:
 
 ```powershell
 docker --version
 docker compose version
 ```
 
-- Working directory: repository root (where `docker-compose.yml` lives)
+Working directory: repository root (the directory that contains `docker-compose.yml`).
 
 ---
 
-## 2. Start the full local stack (preferred)
-This starts all defined services including the Firebase emulator (profile `emulators`). Use one of the two equivalent approaches.
+## 2. Quick notes about code changes and Docker
 
-A) Global flag (recommended):
+Important: the backend service in `docker-compose.yml` builds an image from `./backend` but also mounts `./backend/src:/app/src:ro` (read-only). Because of that:
+
+- If you change code locally and the running container is based on an older **built image**, the container will not pick up the changes until you rebuild the backend image and restart the container. This is why you may see a 404 for a route that exists in your local repo.
+- Two ways to reflect local changes quickly:
+  1. Rebuild the backend image and restart the backend container (recommended if you keep the `:ro` mount). See commands in section 3.
+  2. For active development, temporarily change the compose mount to writable (`:rw`) or remove the read-only mount so the container uses the host files directly (this has trade-offs — see section 10).
+
+---
+
+## 3. Start / Rebuild / Restart (PowerShell commands)
+
+A) Start full stack (emulator profile) — recommended for a full local environment:
 
 ```powershell
-# Use global option for compose (preferred)
+# Start everything in detached mode (includes firebase emulator profile)
 docker compose --profile emulators up -d
 ```
 
-B) Environment variable (works around shell/CLI quirks):
+Alternative if your Docker CLI doesn't accept `--profile` (PowerShell environment fallback):
 
 ```powershell
-$env:COMPOSE_PROFILES = 'emulators'
-docker compose up -d
-# unset if you want to clear it afterwards
-Remove-Item Env:COMPOSE_PROFILES
+$env:COMPOSE_PROFILES='emulators'; docker compose up -d; Remove-Item Env:COMPOSE_PROFILES
 ```
 
-C) Start only the `firebase` service quickly (if you only need emulator):
+B) Rebuild backend image and restart backend only (use this after changing backend code and *when mounts are read-only*) — fast path:
 
 ```powershell
-docker compose up -d firebase
-# or start firebase + backend + db
-docker compose up -d firebase backend mariadb
+# From repo root
+docker compose build backend
+docker compose up -d backend
 ```
 
-Notes:
-- The `firebase` service is configured in `docker-compose.yml` with `profiles: [emulators]` and runs `firebase emulators:start` inside the container.
-- If you see `unknown flag: --profile`, prefer approach B (COMPOSE_PROFILES) or use the global placement as in A.
-
----
-
-## 3. Stop / Tear down
+C) Rebuild backend and (re)start the full stack including emulators:
 
 ```powershell
-# Stop services started by compose in this folder
+# rebuild backend image and bring up emulators and all services
+docker compose --profile emulators up -d --build
+```
+
+D) If emulators are already running and you just want to update backend without stopping anything else:
+
+```powershell
+docker compose build backend
+docker compose up -d backend
+```
+
+E) Stop / teardown
+
+```powershell
+# Stop and remove containers started by this compose file
 docker compose down
 
 # Stop only specific services
-docker compose stop firebase
+docker compose stop backend
 ```
 
 ---
 
 ## 4. Status & Health
 
-- Show running services (compose aware):
-
 ```powershell
+# Show running compose services
 docker compose ps
-```
 
-- Show container health columns and ports:
+# Show containers and ports (Docker level)
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
-```powershell
-docker ps --format "table {{.Names}}	{{.Status}}	{{.Ports}}"
-```
-
-- Check container health details:
-
-```powershell
+# Health details for a container
 docker inspect --format='{{json .State}}' pequemente-firebase | ConvertFrom-Json
+
+# Backend health check endpoint (should return JSON)
+Invoke-RestMethod -Uri 'http://localhost:3001/health' -Method GET
 ```
+
+If `/health` is 503 or cannot connect, tail backend logs (next section) for errors.
 
 ---
 
-## 5. Logs
-
-- Follow combined logs for Compose:
+## 5. Logs (follow in realtime)
 
 ```powershell
-# All services
+# All compose services
 docker compose logs -f
 
 # Specific service
-docker compose logs -f firebase
 docker compose logs -f backend
+docker compose logs -f firebase
 docker compose logs -f mariadb
+
+# Low-level docker logs
+docker logs -f pequemente-api
 ```
 
-- For low-level Docker logs:
-
-```powershell
-docker logs -f pequemente-firebase
-```
+Look for errors during startup: missing env values, DB connection errors, or Firebase admin initialization warnings.
 
 ---
 
 ## 6. Firebase Emulator UI & endpoints
-- Emulator UI: http://127.0.0.1:4000/
-- Auth: http://127.0.0.1:9099 (Emulator auth)
-- Firestore: http://127.0.0.1:8080
-- Storage UI: http://127.0.0.1:4000/storage
-- Pub/Sub emulator: 8085 (no UI)
 
-Note: The `firebase` container maps these ports in `docker-compose.yml`.
+- Emulator UI: http://127.0.0.1:4000/
+- Auth emulator: http://127.0.0.1:9099 (Auth emulator endpoints are accessible there)
+- Firestore emulator: usually on 8080 or as configured in `docker-compose.yml`
+
+If emulator ports are not reachable, check `docker compose ps` for port mapping and container health.
 
 ---
 
-## 7. Seeding backend and emulator data
-- Seed the backend (example test user seed exists in repo):
+## 7. Seeding & Export/Import emulator data
 
 ```powershell
-# Run inside the backend container
+# Run a seed script inside backend container (example)
 docker compose exec backend sh -c "npm run seed:test-user"
-```
 
-- Manually export emulator data (inside the firebase container):
-
-```powershell
-# Export emulator state to the mounted folder (.emulator-data)
+# Export emulator state from firebase container to mounted folder (./firebase/.emulator-data)
 docker compose exec firebase sh -c "firebase emulators:export /workspace/.emulator-data"
 ```
 
-- The `firebase` service command uses `--import=/workspace/.emulator-data --export-on-exit` so exported data will be reused on subsequent runs if present in `./firebase/.emulator-data`.
+Note: The `firebase` service is configured to `--import=/workspace/.emulator-data --export-on-exit`, so exported data will be reused automatically on subsequent runs if present.
 
 ---
 
-## 8. Exec into containers (run commands interactively)
+## 8. Exec into containers (interactive)
 
 ```powershell
 # Backend shell
 docker compose exec backend sh
 
-# Firebase container shell (if you need to run firebase CLI inside container)
+# Firebase shell
 docker compose exec firebase sh
 
-# MariaDB client (example)
-docker compose exec mariadb sh -c "mysql -u$MYSQL_USER -p$MYSQL_PASSWORD $MYSQL_DATABASE"
+# MariaDB client example
+docker compose exec mariadb sh -c "mysql -u$env:DB_USER -p$env:DB_PASSWORD $env:DB_NAME"
 ```
 
 ---
 
-## 9. Useful troubleshooting steps
-
-- "unknown flag: --profile" → try `docker compose --profile emulators up -d` (put flag before `up`) or use COMPOSE_PROFILES env var.
-- Verify which binary is used:
+## 9. Quick HTTP checks (PowerShell)
 
 ```powershell
-Get-Command docker
-Get-Command docker-compose
-where.exe docker
-where.exe docker-compose
+# Check parent check endpoint
+Invoke-RestMethod -Uri 'http://localhost:3001/api/v1/parent/check?email=you@example.com' -Method GET
+
+# Or use curl.exe for raw output
+curl.exe "http://localhost:3001/api/v1/parent/check?email=you%40example.com"
 ```
 
-- If ports are in use, identify and free them:
-
-```powershell
-netstat -ano | findstr ":4000"  # example for port 4000
-```
-
-- If backend cannot reach emulator, confirm env vars in `docker-compose.yml` for `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, etc. They default to container hostnames (e.g., `firebase:8080`). When you run the frontend on host, ensure frontend config uses `localhost` addresses for emulator endpoints.
+If you get `404` for `/api/v1/parent/check` but the file exists in the repo, you most likely need to rebuild the backend image and restart the container per Section 3.
 
 ---
 
-## 10. Quick reference commands (PowerShell)
+## 10. Troubleshooting tips & common gotchas
+
+1. `404 for route that exists` after local code change
+   - Cause: running container image is older; the compose file uses a read-only mount of `./backend/src:/app/src:ro`, so edits on host are not reflected inside container image. Solution: rebuild backend image and restart backend:
 
 ```powershell
-# Start stack (recommended)
-docker compose --profile emulators up -d
+docker compose build backend
+docker compose up -d backend
+```
 
-# Alternative: env-var approach
+2. `unknown flag: --profile` on older Docker CLI
+   - Use the `COMPOSE_PROFILES` environment fallback:
+
+```powershell
 $env:COMPOSE_PROFILES='emulators'; docker compose up -d; Remove-Item Env:COMPOSE_PROFILES
-
-# Start only firebase
-docker compose up -d firebase
-
-# Show running containers
-docker compose ps
-
-docker ps --format "table {{.Names}}	{{.Status}}	{{.Ports}}"
-
-# Follow firebase logs
-docker compose logs -f firebase
-
-# Exec into backend
-docker compose exec backend sh
-
-# Seed backend test user
-docker compose exec backend sh -c "npm run seed:test-user"
-
-# Export emulator data explicitly
-docker compose exec firebase sh -c "firebase emulators:export /workspace/.emulator-data"
-
-# Stop and remove
-docker compose down
 ```
 
+3. Ports in use (e.g., 4000, 9099)
+   - Check with netstat and kill offending process, or change ports in `docker-compose.yml` temporarily.
+
+4. Firebase Admin initialization errors
+   - Ensure `FIREBASE_SERVICE_ACCOUNT_JSON` or `GOOGLE_APPLICATION_CREDENTIALS` is set for production-like runs, or enable emulator mode in env (`FIREBASE_USE_EMULATOR=true`) for local testing.
+
+5. Account enumeration risk
+   - When exposing `exists:true` from an existence-check endpoint, be mindful of rate limiting and throttling. Add rate limiting to `/parent/check` if you haven't already.
+
 ---
 
-## 11. Notes for CI / reproducible local dev
-- You can add a small wrapper script (PowerShell) that sets `COMPOSE_PROFILES` and runs compose up so team members do not need to remember flags.
-- Keep `./firebase/.emulator-data` in `.gitignore` but include an example seed in `./firebase/seed` if you want reproducible local state.
+## 11. Dev-mode: faster iteration options (use with care)
+
+If you want code changes in `backend/src` to apply instantly without rebuilds, temporarily modify `docker-compose.yml` to mount the backend directory as writable and run the server in watch mode (nodemon). Example suggestions:
+
+- Change the backend volume mount from `:ro` to no mode (or `:rw`) during development.
+- Start the backend container running `npm run dev:backend` (a script that runs `nodemon` or `ts-node`), not the production `node build` entrypoint.
+
+Caveat: writable mounts and host-based process inside containers may alter the production parity; only use these changes in a local-only developer branch.
+
+Example compose snippet for local dev (illustrative):
+
+```yaml
+# backend service overrides (dev use only)
+volumes:
+  - ./backend/src:/app/src:rw
+command: sh -c "npm run dev:backend"
+```
+
+I can prepare a safe `docker-compose.override.yml` snippet for your team if you want this flow.
 
 ---
 
-## 12. Contact / Next steps
+## 12. Wrapper scripts (recommended)
+
+Create a small PowerShell helper `scripts/start-local.ps1` that sets `COMPOSE_PROFILES` when needed and runs compose. Example:
+
+```powershell
+# scripts/start-local.ps1
+param([switch]$withEmulators)
+if ($withEmulators) {
+  $env:COMPOSE_PROFILES = 'emulators'
+}
+Write-Host "Starting compose... (emulators=$withEmulators)"
+docker compose up -d --build
+if ($withEmulators) { Remove-Item Env:COMPOSE_PROFILES }
+```
+
+This avoids remembering flags and works across team shells.
+
+---
+
+## 13. Quick checklist (run this after making backend code changes)
+- [ ] Rebuild backend: `docker compose build backend`
+- [ ] Restart backend: `docker compose up -d backend`
+- [ ] Tail backend logs: `docker compose logs -f backend`
+- [ ] Test the endpoint: `Invoke-RestMethod -Uri 'http://localhost:3001/api/v1/parent/check?email=you%40example.com'`
+
+---
+
+## 14. When in doubt — what to share when asking for help
+- `docker compose ps` output
+- `docker compose logs backend --since 5m` (or `-f` while reproducing)
+- The exact `curl`/`Invoke-RestMethod` command and error (status code + body)
+- Contents of `docker-compose.yml` lines for the `backend` and `firebase` services (if you changed them)
+
+---
+
 If you'd like, I can:
-- Add a PowerShell wrapper script `scripts/start-local.ps1` that tries the global flag and falls back to the env var approach automatically.
-- Add a `scripts/seed-local.ps1` to run backend seeds and export emulator data.
+- Add the `scripts/start-local.ps1` helper and a `docker-compose.override.yml` dev-helper (safe, gated by a `dev` branch), or
+- Prepare a short PR that updates `docker-compose.yml` to include an optional `dev` service config for easier local iteration.
 
----
-
-End of runbook. Use this file as the canonical guide for starting and troubleshooting the local Docker + Firebase emulator stack.
+Which one do you want me to add next? (I can implement the wrapper script and override compose file now.)

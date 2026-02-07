@@ -157,7 +157,7 @@ function PathOfLights({ skills, onSkillSelect, currentProgress }: PathOfLightsPr
 }
 
 // ============================================
-// Island Bridges (Ages 6-9)
+// Island Bridges (Ages 5-7)
 // Bridges between islands with stars for mastery
 // ============================================
 
@@ -538,9 +538,10 @@ export function SkillTree({
     switch (ageGroup) {
       case '3-5':
         return <PathOfLights {...props} />;
-      case '6-9':
+      case '5-7':
         return <IslandBridges {...props} />;
-      case '10-13':
+      case '8-10':
+      case '11-13':
         return <NodeConstellations {...props} />;
       case '14-17':
         return <CyberSkillGraph {...props} />;
