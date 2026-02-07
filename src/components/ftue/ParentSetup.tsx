@@ -29,6 +29,7 @@ interface ParentSetupProps {
   onComplete: (settings: ParentSettings) => void;
   onSkip: () => void;
   onBack?: () => void;
+  initialEmail?: string;
 }
 
 export interface ParentSettings {
@@ -47,13 +48,13 @@ const screenTimeLimits = [
   { value: 0, label: 'Unlimited', description: 'No daily limit' },
 ];
 
-export function ParentSetup({ childName, onComplete, onSkip, onBack }: ParentSetupProps) {
+export function ParentSetup({ childName, onComplete, onSkip, onBack, initialEmail }: ParentSetupProps) {
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
   const { theme } = useTheme();
   const isDark = theme === 'cyber';
 
   const [settings, setSettings] = useState<ParentSettings>({
-    email: '',
+    email: initialEmail || '',
     screenTimeLimit: 60,
     ageAppropriateOnly: true,
     allowCompetitive: false,

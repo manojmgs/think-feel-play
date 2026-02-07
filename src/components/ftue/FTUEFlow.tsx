@@ -25,32 +25,39 @@ import { RoleSelection, type UserRole } from './RoleSelection';
 import { GuestDemoFlow } from './GuestDemoFlow';
 import { LanguageSelection } from './LanguageSelection';
 import { AgeSelection } from './AgeSelection';
+// AGE GATE REMOVED - Parent sets kid's age during profile creation
+// import { AgeGate } from './AgeGate';
 import { AvatarCreation, type AvatarConfig } from './AvatarCreation';
 import { ParentSetup, type ParentSettings } from './ParentSetup';
 import { TeacherSetup } from './TeacherSetup';
 import { TutorialIsland } from './TutorialIsland';
 import { ParentPinSetup } from './ParentPinSetup';
+// CREATE KID PROFILE REMOVED FROM FTUE - Parent creates kid profiles from dashboard
+// import { CreateKidProfile } from './CreateKidProfile';
 
 // Privacy Components (COPPA/GDPR Compliance)
 import { ParentVerification } from '@/components/privacy/ParentVerification';
 import { PrivacyPolicy } from '@/components/privacy/PrivacyPolicy';
 import { ConsentCheckboxes, type ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import { setParentPin, pushParentPinToCloud } from '@/services/parent/parentPinService';
-import { isFTUECompleted, resetFTUE } from './ftueState';
+// ftueState functions not needed here - FTUE page handles completion check
 import { ApiClient } from '@/services/api/ApiClient';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
 
-import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import {useTheme, type AgeGroup, AGE_BANDS} from '@/contexts/ThemeContext';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
+import { AuthModal } from '@/components/auth/AuthModal';
 
 type FTUEStep =
   | 'splash'
+  | 'language'
+  | 'age-gate'
   | 'role'
   | 'parent-verification'
   | 'privacy-policy'
   | 'consent'
-  | 'language'
+  | 'create-profile'
   | 'parent-pin'
   | 'age'
   | 'avatar'
@@ -77,15 +84,29 @@ export interface FTUEState {
 const STORAGE_KEY = 'pequemente_ftue_state';
 const COMPLETED_KEY = 'pequemente_ftue_completed';
 
-// Start at 'role' step since GameLoadingScreen already provides the splash experience
+/**
+ * CORRECTED FTUE SEQUENCE (World-Standard Compliant):
+ * 1. splash       - Brand intro, no data collection
+ * 2. language     - FIRST interactive step (GDPR: informed consent requires understanding)
+ * 3. role         - User selects: Kid, Parent, or Teacher
+ * 4. parent-verification - Before any kid data collection (COPPA)
+ * 5. privacy-policy - In selected language, age-appropriate version
+ * 6. consent      - Granular consent (GDPR)
+ * 7. parent-pin   - Gate access to parent settings
+ * 8. avatar/tutorial - Kid onboarding
+ * 9. complete
+ *
+ * NOTE: Age Gate removed - parent sets kid's age during profile creation (from dashboard)
+ * NOTE: Create Kid Profile removed from FTUE - parent creates profiles from dashboard
+ */
 const initialState: FTUEState = {
-  currentStep: 'role',
+  currentStep: 'splash',
   role: null,
   parentEmail: null,
   consentSettings: null,
-  language: 'en',
-  age: 6,
-  ageGroup: '6-9',
+  language: '',
+  age: 0,
+  ageGroup: AGE_BANDS.TINY_EXPLORERS, // default to youngest group
   avatar: null,
   parentSettings: null,
   tutorialCompleted: false,
@@ -100,14 +121,16 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   const { setAgeGroup } = useTheme();
   const { user } = useAuth();
   const [showDemoFlow, setShowDemoFlow] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [state, setState] = useState<FTUEState>(() => {
     // Try to restore from localStorage
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        // If splash or role was the last step, restart at role
-        if (parsed.currentStep === 'splash' || parsed.currentStep === 'role') {
+        // CORRECTED: If early steps, restart at splash to follow proper sequence
+        // This ensures Language → Age Gate → Role order
+        if (parsed.currentStep === 'splash' || parsed.currentStep === 'role' || parsed.currentStep === 'language') {
           return initialState;
         }
         return parsed;
@@ -135,15 +158,74 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     updateState({ currentStep: step });
   }, [updateState]);
 
-  // Step handlers
+  // Step handlers - CORRECTED SEQUENCE
+  // Splash → Language → Age Gate → Role → ...
   const handleSplashComplete = () => {
-    goToStep('role');
+    goToStep('language');
   };
 
   // Handler for "Try Demo" button
   const handleTryDemo = () => {
     setShowDemoFlow(true);
   };
+
+  // Handler for "Sign In" button (existing users)
+  const handleSignIn = () => {
+    setShowAuthModal(true);
+  };
+
+  // Handler when auth modal closes (user signed in successfully)
+  const handleAuthModalClose = async () => {
+    setShowAuthModal(false);
+    console.log('[FTUEFlow] Auth modal closed, attempting to link pending consent if present');
+
+    try {
+      // Ensure fresh token before calling backend
+      if (typeof (window as any).firebase !== 'undefined' && (window as any).firebase.auth) {
+        // noop - prefer using useAuth context
+      }
+
+      // If we have a parentEmail from FTUE, attempt to link pending consent
+      if (state.parentEmail) {
+        try {
+          // Force token refresh via AuthContext's firebase user if present
+          const currentUser = (await import('@/config/firebase')).auth.currentUser;
+          if (currentUser) await currentUser.getIdToken(true);
+        } catch (err) {
+          console.debug('[FTUEFlow] Failed to refresh ID token before linkPending', err);
+        }
+
+        try {
+          const resp = await ApiClient.parent.linkPending({ email: state.parentEmail });
+          if (resp && (resp as any).data && (resp as any).data.merged) {
+            // Proceed to create kid profile
+            toast({ title: 'Account linked', description: 'Creating child profile.' });
+            goToStep('parent-pin');
+            return;
+          }
+
+          // Handle common cases
+          if (resp && (resp as any).data && (resp as any).data.merged === false) {
+            const reason = (resp as any).data.reason;
+            if (reason === 'no_pending') {
+              toast({ title: 'No pending consent found', description: 'Please resubmit consent.' });
+            } else if (reason === 'conflict') {
+              toast({ title: 'Account conflict', description: 'Please contact support.' });
+            }
+          }
+        } catch (err) {
+          console.warn('[FTUEFlow] linkPending call failed', err);
+        }
+      }
+    } catch (err) {
+      console.error('[FTUEFlow] Error in auth modal close flow', err);
+    }
+
+    // Note: FTUE page will handle redirect if needed
+  };
+
+  // Note: Authenticated user redirect is handled by FTUE page (not here)
+  // This prevents the FTUEFlow from trying to create profiles for existing users
 
   // Handler when demo flow completes
   const handleDemoComplete = (role: UserRole) => {
@@ -176,19 +258,33 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
 
   const handleRoleSelect = (role: UserRole) => {
     updateState({ role });
-    // For kids, require parent verification first (COPPA compliance)
+    // CORRECTED SEQUENCE: After role selection
+    // - Kids: parent-verification (already handled via age-gate, but fallback here)
+    // - Parents: parent-verification (COPPA/GDPR compliance)
+    // - Teachers: teacher-setup
     if (role === 'kid') {
       goToStep('parent-verification');
     } else if (role === 'teacher') {
       goToStep('teacher-setup');
     } else if (role === 'parent') {
-      // Parents MUST verify email first (COPPA/GDPR compliance + DB sync)
       goToStep('parent-verification');
     } else {
-      // Fallback to language (shouldn't happen)
-      goToStep('language');
+      // Fallback (shouldn't happen)
+      goToStep('parent-verification');
     }
   };
+
+  // AGE GATE REMOVED - Parent sets kid's age during profile creation
+  // const handleAgeGateComplete = (age: number, ageGroup: AgeGroup) => {
+  //   updateState({ age, ageGroup });
+  //   setAgeGroup(ageGroup);
+  //   if (age >= 18) {
+  //     goToStep('role');
+  //   } else {
+  //     updateState({ role: 'kid' });
+  //     goToStep('parent-verification');
+  //   }
+  // };
 
   // NEW: Parent verification handler
   const handleParentVerified = (email: string) => {
@@ -202,15 +298,20 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('consent');
   };
 
-  // NEW: Consent handler
+  // NEW: Consent handler - CORRECTED SEQUENCE
+  // After consent → parent-pin (skip create-profile, parent can create kid profiles later from dashboard)
   const handleConsentComplete = (settings: ConsentSettings) => {
     updateState({ consentSettings: settings });
-    goToStep('language');
+    // UPDATED: Skip create-profile, go directly to parent-pin
+    // Parent can create kid profiles later from dashboard
+    goToStep('parent-pin');
   };
 
   const handleLanguageComplete = (language: string) => {
     updateState({ language });
-    goToStep('parent-pin');
+    // CORRECTED: After language selected, go directly to role selection
+    // Age gate removed - parent sets kid's age when creating profile
+    goToStep('role');
   };
 
   const handleParentPinComplete = (pin: string) => {
@@ -218,10 +319,33 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       setParentPin(pin);
       updateState({ parentPinSet: true });
 
+      // If this FTUE session represents a parent/guardian, persist a durable local marker.
+      // We can't rely on `state.role` because some flows overwrite FTUE state to role='kid'.
+      try {
+        const consentIsParentGuardian = !!state.consentSettings && (state.consentSettings as any).isParentGuardian === true;
+        const storedConsentIsParentGuardian = (() => {
+          try {
+            const raw = localStorage.getItem('pequemente_parent_consent');
+            if (!raw) return false;
+            const parsed = JSON.parse(raw) as { consent?: { isParentGuardian?: boolean } };
+            return parsed?.consent?.isParentGuardian === true;
+          } catch {
+            return false;
+          }
+        })();
+
+        if (state.role === 'parent' || consentIsParentGuardian || storedConsentIsParentGuardian) {
+          localStorage.setItem('pequemente_parent_portal_enabled', 'true');
+        }
+      } catch {
+        // ignore
+      }
+
       // Best-effort cloud sync (single write when changed; TTL-gated inside service).
       // We don't have auth context here; authenticated flows can call pushParentPinToCloud.
       void pushParentPinToCloud; // keep import for future wiring without extra writes.
 
+      // Go to age step to add first child (with skip option)
       goToStep('age');
     } catch {
       // If storage fails, keep user on this step; UI will show toast.
@@ -292,11 +416,20 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     onComplete(state);
   };
 
-  // Navigate back handlers - updated step order
+  // Navigate back handlers - CORRECTED step order (age-gate and create-profile removed)
   const goBack = useCallback((fromStep: FTUEStep) => {
     const stepOrder: FTUEStep[] = [
-      'splash', 'role', 'parent-verification', 'privacy-policy', 'consent',
-      'language', 'age', 'avatar', 'parent-setup', 'teacher-setup', 'tutorial'
+      'splash',
+      'language',           // Step 2 - FIRST interactive
+      'role',               // Step 3 - User selects role
+      'parent-verification',// Step 4
+      'privacy-policy',     // Step 5
+      'consent',            // Step 6
+      'parent-pin',         // Step 7
+      'avatar',             // Step 8
+      'parent-setup',
+      'teacher-setup',
+      'tutorial'
     ];
     const currentIndex = stepOrder.indexOf(fromStep);
     if (currentIndex > 1) { // Don't go back to splash
@@ -328,7 +461,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -50 }}
         >
-          <RoleSelection onRoleSelect={handleRoleSelect} onTryDemo={handleTryDemo} />
+          <RoleSelection onRoleSelect={handleRoleSelect} onTryDemo={handleTryDemo} onSignIn={handleSignIn} />
         </motion.div>
       )}
 
@@ -389,6 +522,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
         </motion.div>
       )}
 
+      {/* NEW: Language Selection (now step 2) */}
       {state.currentStep === 'language' && (
         <motion.div
           key="language"
@@ -402,6 +536,9 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           />
         </motion.div>
       )}
+
+      {/* AGE GATE REMOVED - Parent sets kid's age during profile creation */}
+      {/* Age-gate step no longer used in FTUE sequence */}
 
       {state.currentStep === 'parent-pin' && (
         <motion.div
@@ -428,6 +565,25 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
             role={state.role === 'parent' ? 'parent' : 'user'}
             onComplete={handleAgeComplete}
             onBack={() => goBack('age')}
+            onSkip={() => {
+              console.info('[FTUEFlow] onSkip called', { role: state.role, currentStep: state.currentStep });
+              // Skip adding child for now - mark FTUE complete and set parent redirect flag
+              try {
+                localStorage.setItem(COMPLETED_KEY, 'true');
+                console.info('[FTUEFlow] Set COMPLETED_KEY to true');
+                // Set a one-time redirect flag for parent FTUE
+                if (state.role === 'parent') {
+                  localStorage.setItem('pequemente_parent_ftue_redirect', 'true');
+                  console.info('[FTUEFlow] Set pequemente_parent_ftue_redirect to true');
+                }
+              } catch (e) {
+                console.error('[FTUEFlow] Error setting localStorage:', e);
+              }
+              // Create completed state and call onComplete - parent will handle navigation
+              const completedState = { ...state, tutorialCompleted: true, currentStep: 'complete' as FTUEStep };
+              console.info('[FTUEFlow] Calling onComplete with completedState', { role: completedState.role, currentStep: completedState.currentStep });
+              onComplete(completedState);
+            }}
           />
         </motion.div>
       )}
@@ -459,6 +615,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
             onComplete={handleParentSetupComplete}
             onSkip={handleParentSetupSkip}
             onBack={() => goBack('parent-setup')}
+            initialEmail={state.parentEmail || ''}
           />
         </motion.div>
       )}
@@ -491,7 +648,17 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           />
         </motion.div>
       )}
+
+      {/* CREATE KID PROFILE REMOVED FROM FTUE - Parent creates kid profiles from dashboard */}
+      {/* state.currentStep === 'create-profile' - no longer rendered */}
     </AnimatePresence>
+
+    {/* Auth Modal for existing users */}
+    <AuthModal
+      isOpen={showAuthModal}
+      onClose={handleAuthModalClose}
+      initialTab="signin"
+    />
     </>
   );
 }

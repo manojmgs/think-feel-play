@@ -12,6 +12,7 @@
  */
 
 import React, { useState, useMemo } from 'react';
+import { isYoungerAgeBand, type AgeBand } from '@/config/ageBands';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   BookOpen, Video, Mic, Send, ChevronRight, Clock,
@@ -65,7 +66,7 @@ export interface TaskSubmission {
 interface PresenterSpaceProps {
   childId: string;
   childName: string;
-  ageGroup: '3-5' | '6-9' | '10-13' | '14-17';
+  ageGroup: '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
   tasks?: PresentedTask[];
   onTaskComplete?: (taskId: string, submission: Omit<TaskSubmission, 'id' | 'taskId'>) => void;
   // optional controlled presenter state (demo wiring)
@@ -156,7 +157,11 @@ export const PresenterSpace: React.FC<PresenterSpaceProps> = ({
   const [recordingType, setRecordingType] = useState<'video' | 'audio' | null>(null);
   const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
 
-  const isYounger = ageGroup === '3-5' || ageGroup === '6-9';
+
+
+// ...existing code...
+
+  const isYounger = isYoungerAgeBand(ageGroup as AgeBand);
 
   // Group tasks by status
   const groupedTasks = useMemo(() => ({

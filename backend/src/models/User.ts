@@ -7,9 +7,12 @@ import { sequelize } from '../config/database';
 
 class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare id: CreationOptional<number>;
-  declare firebase_uid: string;
+  declare firebase_uid: CreationOptional<string | null>;
   declare email: CreationOptional<string | null>;
   declare phone: CreationOptional<string | null>;
+  // Normalized fields for lookup (lowercased, trimmed / E.164-lite phone)
+  declare normalized_email: CreationOptional<string | null>;
+  declare normalized_phone: CreationOptional<string | null>;
   declare display_name: CreationOptional<string | null>;
   declare age: CreationOptional<number | null>;
   declare role: CreationOptional<'parent' | 'teacher' | 'admin' | 'guest'>;
@@ -30,8 +33,9 @@ User.init(
     },
     firebase_uid: {
       type: DataTypes.STRING(128),
-      allowNull: false,
-      unique: true
+      allowNull: true,
+      unique: true,
+      comment: 'Firebase auth uid (nullable for pre-linked accounts)'
     },
     age: {
       type: DataTypes.INTEGER,
@@ -49,9 +53,21 @@ User.init(
         isEmail: true
       }
     },
+    // Normalized email for lookups (lowercased + trimmed)
+    normalized_email: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      comment: 'Lowercased normalized email for role-scoped lookup'
+    },
     phone: {
       type: DataTypes.STRING(20),
       allowNull: true
+    },
+    // Normalized phone for lookups (E.164-lite cleaned)
+    normalized_phone: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      comment: 'E.164 cleaned phone for role-scoped lookup'
     },
     display_name: {
       type: DataTypes.STRING(100),

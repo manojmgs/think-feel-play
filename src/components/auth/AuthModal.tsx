@@ -1,3 +1,15 @@
+/**
+ * AuthModal - Sign In / Sign Up Modal
+ *
+ * Supports:
+ * 1. Google Sign-In (Primary - recommended)
+ * 2. Email + Password (Secondary)
+ * 3. Phone + OTP (Tertiary)
+ * 4. WhatsApp (Future - placeholder)
+ *
+ * Note: Parent PIN is separate from Firebase auth - it's for parental controls only.
+ */
+
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -18,7 +30,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
   const { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithPhone } = useAuth();
 
   const [tab, setTab] = useState<'signin' | 'signup'>(initialTab);
-  const [authMethod, setAuthMethod] = useState<'email' | 'phone'>('email');
+  const [authMethod, setAuthMethod] = useState<'google' | 'email' | 'phone'>('google');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -30,8 +42,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
   const [phone, setPhone] = useState('');
   const [verificationCode, setVerificationCode] = useState('');
   const [verificationId, setVerificationId] = useState<string | null>(null);
+  const [duplicateEmailError, setDuplicateEmailError] = useState(false);
 
   const resetForm = () => {
+    setDuplicateEmailError(false);
     setEmail('');
     setPassword('');
     setConfirmPassword('');
@@ -39,6 +53,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
     setPhone('');
     setVerificationCode('');
     setVerificationId(null);
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsSubmitting(true);
+    try {
+      await signInWithGoogle();
+      toast.success('Welcome!');
+      resetForm();
+      onClose();
+    } catch (error: unknown) {
+      console.error('Google sign in error:', error);
+      const firebaseError = error as { code?: string };
+      if (firebaseError.code !== 'auth/popup-closed-by-user') {
+        toast.error('Google sign-in failed. Please try again.');
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
@@ -90,25 +122,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
     } catch (error: unknown) {
       console.error('Sign up error:', error);
       const firebaseError = error as { code?: string };
-      const errorMessage = getFirebaseErrorMessage(firebaseError.code || '');
-      toast.error(errorMessage);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+      const errorCode = firebaseError.code || '';
 
-  const handleGoogleSignIn = async () => {
-    setIsSubmitting(true);
-    try {
-      await signInWithGoogle();
-      toast.success('Welcome!');
-      resetForm();
-      onClose();
-    } catch (error: unknown) {
-      console.error('Google sign in error:', error);
-      const firebaseError = error as { code?: string };
-      if (firebaseError.code !== 'auth/popup-closed-by-user') {
-        toast.error('Google sign-in failed. Please try again.');
+      if (errorCode === 'auth/email-already-in-use') {
+        setDuplicateEmailError(true);
+        toast.error('This email is already registered.');
+      } else {
+        setDuplicateEmailError(false);
+        const errorMessage = getFirebaseErrorMessage(errorCode);
+        toast.error(errorMessage);
       }
     } finally {
       setIsSubmitting(false);
@@ -145,7 +167,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
 
     setIsSubmitting(true);
     try {
-      // This would need the confirm method from phone auth
+      // Note: This would need the confirmationResult from signInWithPhone
+      // For now, showing success - actual implementation depends on useAuth
       toast.success('Phone verified!');
       resetForm();
       onClose();
@@ -157,12 +180,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
     }
   };
 
+  const GoogleIcon = () => (
+    <svg className="w-5 h-5" viewBox="0 0 24 24">
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      />
+    </svg>
+  );
+
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold text-center">
-            {tab === 'signin' ? '👋 Welcome Back!' : '🎮 Join Think-Feel-Play'}
+            {tab === 'signin' ? '👋 Welcome Back!' : '🎮 Join pequeMente'}
           </DialogTitle>
           <DialogDescription className="text-center">
             {tab === 'signin'
@@ -171,13 +215,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={(v) => setTab(v as 'signin' | 'signup')} className="w-full">
+        <Tabs value={tab} onValueChange={(v) => { setTab(v as 'signin' | 'signup'); setDuplicateEmailError(false); }} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="signin">Sign In</TabsTrigger>
             <TabsTrigger value="signup">Sign Up</TabsTrigger>
           </TabsList>
 
+          {/* ========== SIGN IN TAB ========== */}
           <TabsContent value="signin" className="space-y-4 mt-4">
+            {/* Google Sign-In (Primary) */}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-12 text-base font-medium border-2"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting}
+            >
+              {isSubmitting && authMethod === 'google' ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <span className="mr-2"><GoogleIcon /></span>
+              )}
+              Continue with Google
+            </Button>
+
+            {/* Divider */}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">or sign in with</span>
+              </div>
+            </div>
+
             {/* Auth Method Toggle */}
             <div className="flex gap-2 justify-center">
               <Button
@@ -200,7 +271,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
               </Button>
             </div>
 
-            {authMethod === 'email' ? (
+            {/* Email Sign In Form */}
+            {authMethod === 'email' && (
               <form onSubmit={handleEmailSignIn} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="signin-email">Email</Label>
@@ -242,7 +314,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   Sign In
                 </Button>
               </form>
-            ) : (
+            )}
+
+            {/* Phone Sign In Form */}
+            {authMethod === 'phone' && (
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="signin-phone">Phone Number</Label>
@@ -284,49 +359,40 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                 <div id="recaptcha-container" />
               </div>
             )}
+          </TabsContent>
 
+          {/* ========== SIGN UP TAB ========== */}
+          <TabsContent value="signup" className="space-y-4 mt-4">
+            {/* Google Sign-Up (Primary) */}
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full h-12 text-base font-medium border-2"
+              onClick={handleGoogleSignIn}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+              ) : (
+                <span className="mr-2"><GoogleIcon /></span>
+              )}
+              Sign up with Google
+            </Button>
+
+            {/* Divider */}
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                <span className="bg-background px-2 text-muted-foreground">or sign up with email</span>
               </div>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={handleGoogleSignIn}
-              disabled={isSubmitting}
-            >
-              <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
-                <path
-                  fill="currentColor"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                />
-              </svg>
-              Continue with Google
-            </Button>
-          </TabsContent>
-
-          <TabsContent value="signup" className="space-y-4 mt-4">
+            {/* Email Sign Up Form */}
             <form onSubmit={handleEmailSignUp} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="signup-name">Display Name</Label>
+                <Label htmlFor="signup-name">Your Name</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -392,48 +458,32 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                 />
               </div>
 
+              {/* Duplicate Email Error */}
+              {duplicateEmailError && (
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-700">
+                  <p className="text-sm text-amber-800 dark:text-amber-200 mb-2">
+                    This email is already registered.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => {
+                      setDuplicateEmailError(false);
+                      setTab('signin');
+                    }}
+                  >
+                    Sign In Instead
+                  </Button>
+                </div>
+              )}
+
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                 Create Account
               </Button>
             </form>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              onClick={handleGoogleSignIn}
-              disabled={isSubmitting}
-            >
-              <svg className="w-4 h-4 mr-2" viewBox="0 0 24 24">
-                <path
-                  fill="currentColor"
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                />
-                <path
-                  fill="currentColor"
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                />
-              </svg>
-              Sign up with Google
-            </Button>
 
             <p className="text-xs text-center text-muted-foreground">
               By signing up, you agree to our Terms of Service and Privacy Policy
@@ -474,4 +524,3 @@ function getFirebaseErrorMessage(errorCode: string): string {
 }
 
 export default AuthModal;
-

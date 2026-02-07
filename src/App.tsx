@@ -8,6 +8,9 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CloudSyncProvider } from "@/contexts/CloudSyncContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { AGE_BANDS } from "@/config/ageBands";
+import { ThemeSwitcherFloat } from "@/components/theme/ThemeSwitcherFloat";
+import "@/styles/kidThemes.css";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SkillTreeDemo from "./pages/SkillTreeDemo";
@@ -19,43 +22,50 @@ import { ParentDashboard } from "./components/dashboard/ParentDashboard";
 import DemoVerification from "@/components/demo/DemoVerification";
 import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
+import React from 'react';
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <HelmetProvider>
-    <LanguageProvider>
-      <AuthProvider>
-        <CloudSyncProvider>
-          <ThemeProvider initialAgeGroup="6-9">
-            <QueryClientProvider client={queryClient}>
-              <TooltipProvider>
-                <Toaster />
-                <Sonner />
-                <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                  <Routes>
-                    <Route path="/" element={<Index />} />
-                    <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
-                    <Route path="/ftue-demo" element={<FTUEDemo />} />
-                    <Route path="/app-demo" element={<AppDemo />} />
-                    <Route path="/privacy-demo" element={<PrivacyDemo />} />
-                    <Route path="/demo/verify" element={<DemoVerification />} />
-                    <Route path="/teacher" element={<TeacherDashboard />} />
-                    <Route path="/parent" element={<ParentDashboard />} />
-                    <Route path="/ftue" element={<FTUEPage />} />
-                    {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
-                    <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
-                    {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </BrowserRouter>
-              </TooltipProvider>
-            </QueryClientProvider>
-          </ThemeProvider>
-        </CloudSyncProvider>
-      </AuthProvider>
-    </LanguageProvider>
-  </HelmetProvider>
-);
+const App = () => {
+  // Use the existing flow and contexts. Language selection and FTUE flow are handled
+  // by the existing FTUE components/routes and contexts. No LanguageGate short-circuit.
+  return (
+    <HelmetProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <CloudSyncProvider>
+            <ThemeProvider initialAgeGroup={AGE_BANDS.EARLY_EXPLORERS}>
+              <QueryClientProvider client={queryClient}>
+                <TooltipProvider>
+                  <Toaster />
+                  <Sonner />
+                  {/* Floating Theme Switcher - available on all pages */}
+                  <ThemeSwitcherFloat position="bottom-left" />
+                  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                      <Route path="/" element={<Index />} />
+                      <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
+                      <Route path="/ftue-demo" element={<FTUEDemo />} />
+                      <Route path="/app-demo" element={<AppDemo />} />
+                      <Route path="/privacy-demo" element={<PrivacyDemo />} />
+                      <Route path="/demo/verify" element={<DemoVerification />} />
+                      <Route path="/teacher" element={<TeacherDashboard />} />
+                      <Route path="/parent" element={<ParentDashboard />} />
+                      <Route path="/ftue" element={<FTUEPage />} />
+                      {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
+                      <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
+                      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </BrowserRouter>
+                </TooltipProvider>
+              </QueryClientProvider>
+            </ThemeProvider>
+          </CloudSyncProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </HelmetProvider>
+  );
+};
 
 export default App;

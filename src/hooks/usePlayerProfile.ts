@@ -792,7 +792,24 @@ export const usePlayerProfile = () => {
     }
   }, [syncProfilesWithServerAndMigrate]);
 
-  const ftueRequired = currentProfile === null;
+  // Check if FTUE is completed in localStorage
+  const isFtueCompletedFlag = (() => {
+    try {
+      return localStorage.getItem('pequemente_ftue_completed') === 'true';
+    } catch {
+      return false;
+    }
+  })();
+
+  // FTUE is required only if there's no current profile AND FTUE hasn't been completed
+  const ftueRequired = currentProfile === null && !isFtueCompletedFlag;
+
+  console.info('[usePlayerProfile] ftueRequired calculation', {
+    currentProfile: currentProfile?.id || null,
+    isFtueCompletedFlag,
+    ftueRequired,
+    localStorage_ftue_completed: localStorage.getItem('pequemente_ftue_completed'),
+  });
 
   return {
     profiles,

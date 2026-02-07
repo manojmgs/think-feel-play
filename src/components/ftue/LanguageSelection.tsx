@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useLanguage, type SupportedLanguage } from '@/contexts/LanguageContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { isYoungerAgeBand } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
 import Confetti from '@/components/game/Confetti';
 import { Check } from 'lucide-react';
@@ -144,7 +145,7 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>(language);
   const [showConfetti, setShowConfetti] = useState(false);
 
-  const isYoungerChild = ageGroup === '3-5' || ageGroup === '6-9';
+  const isYoungerChild = isYoungerAgeBand(ageGroup);
 
   const handleSelectLanguage = (langCode: SupportedLanguage) => {
     feedbackClick();

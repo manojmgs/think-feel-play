@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
 import type { ChildSettings } from '@/components/dashboard/ChildSettingsModal';
-import { usePlayerProfile } from '@/hooks/usePlayerProfile';
+import { usePlayerProfile, fromPlayerProfile } from '@/hooks/usePlayerProfile';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { ApiClient } from '@/services/api/ApiClient';
 import { getAgeBandFromAge } from '@/config/skillsConfig';
@@ -35,6 +35,9 @@ export interface SyncStatus {
   state: 'synced' | 'pending' | 'failed' | 'unknown';
   text: string;
 }
+
+// Local shape for profiles as stored by playerRepository
+type RepoProfile = { id: string; name?: string; avatar?: string; createdAt?: string; deviceId?: string; serverId?: string; synced?: boolean; age?: number | string; [k: string]: unknown };
 
 export function useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId }: ParentDashboardProps) {
   const navigate = useNavigate();
@@ -232,7 +235,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
         const localRepoProfiles = playerRepository.getProfiles();
         localRepoProfiles.forEach(lp => {
           const match = profiles.find(x => String(x.id) === String(lp.id));
-          const p = match || lp;
+          const p = (match || lp) as RepoProfile;
           const ageVal = typeof p.age === 'number' ? p.age : 6;
           childrenMap.set(String(p.id), {
             id: p.id,
@@ -240,7 +243,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
             avatar: typeof p.avatar === 'string' ? p.avatar : '🧒',
             age: ageVal,
             ageBand: getAgeBandLabel(getAgeBandFromAge(ageVal)),
-            synced: (lp as any).synced === true,
+            synced: (lp as RepoProfile).synced === true,
           });
         });
 
@@ -248,28 +251,91 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
           try {
             const profilesResp = await ApiClient.profiles.list();
             if (!(profilesResp.status === 401 || profilesResp.status === 403)) {
-              (profilesResp.data as any[] | undefined)?.forEach((p) => {
-                const age = typeof p.age === 'number' ? p.age : 6;
-                childrenMap.set(String(p.id), {
-                  id: p.id as string | number,
-                  name: (p.name as string) || 'Child',
-                  avatar: (p.avatar as string) || '🧒',
+              const serverList = (profilesResp.data as unknown as Array<Record<string, unknown>>) || [];
+              serverList.forEach((pRec) => {
+                const age = typeof pRec.age === 'number' ? (pRec.age as number) : (typeof pRec.age === 'string' && !isNaN(Number(pRec.age)) ? Number(pRec.age) : 6);
+                const idStr = String(pRec.id ?? '');
+                childrenMap.set(idStr, {
+                  id: idStr,
+                  name: (pRec.name as string) || 'Child',
+                  avatar: (pRec.avatar as string) || '🧒',
                   age,
                   ageBand: getAgeBandLabel(getAgeBandFromAge(age)),
                   synced: true,
                 });
               });
-            }
-          } catch (e) {
-            console.warn('Failed to load profiles from API', e);
-          }
-        }
 
-        const allChildrenArray = Array.from(childrenMap.values());
-        setAllChildren(allChildrenArray);
-        if (!selectedChildId && allChildrenArray.length > 0) setSelectedChildId(allChildrenArray[0].id);
+              // --- Reconciliation: merge local temp profiles into server profiles ---
+              try {
+                if (serverList.length > 0) {
+                  const localRaw = playerRepository.getProfiles() as RepoProfile[];
+                  const updatedProfiles: RepoProfile[] = localRaw.slice();
+                  const idMap: Record<string, string> = {};
 
-        const targetChildId = selectedChildId || (allChildrenArray.length > 0 ? allChildrenArray[0].id : null);
+                  serverList.forEach(spRec => {
+                    const sp = spRec as Record<string, unknown>;
+                    const serverIdStr = String(sp.id ?? '');
+                    // find local profile that looks like the same child (temporary local id)
+                    const localIdx = updatedProfiles.findIndex(lp => String(lp.id).startsWith('local_') && lp.name === (sp.name as string) && Number(lp.age) === Number(sp.age));
+                    if (localIdx !== -1) {
+                      const local = updatedProfiles[localIdx] as RepoProfile;
+                      // create merged server-backed profile (preserve createdAt/deviceId)
+                      const merged = fromPlayerProfile({
+                        id: serverIdStr,
+                        name: (sp.name as string) || local.name,
+                        avatar: (sp.avatar as string) || local.avatar,
+                        createdAt: local.createdAt || new Date().toISOString(),
+                        deviceId: local.deviceId || undefined,
+                        serverId: serverIdStr,
+                        synced: true,
+                        age: (typeof sp.age === 'number' ? sp.age : local.age),
+                      }) as RepoProfile;
+                      // replace local temp entry with merged server profile
+                      updatedProfiles.splice(localIdx, 1, merged);
+                      idMap[String(local.id)] = serverIdStr;
+                    } else {
+                      // ensure server profile exists in local storage
+                      const exists = updatedProfiles.find(p => String(p.id) === serverIdStr || String((p as RepoProfile).serverId) === serverIdStr);
+                      if (!exists) {
+                        const newProf = fromPlayerProfile({ id: serverIdStr, name: sp.name, avatar: sp.avatar, serverId: serverIdStr, synced: true, age: sp.age }) as RepoProfile;
+                        updatedProfiles.push(newProf);
+                      }
+                    }
+                  });
+
+                   // Persist reconciled profiles to local storage
+                  playerRepository.saveProfiles(updatedProfiles as any);
+
+                   // Migrate any sessions that referenced local IDs to server IDs
+                   try {
+                     const migrationMap = Object.keys(idMap).map(k => ({ id: k, serverId: idMap[k] }));
+                     if (migrationMap.length > 0) {
+                       const mapping = playerRepository.getProfiles().map(p => ({ id: String((p as RepoProfile).id), serverId: (p as RepoProfile).serverId }));
+                       UnifiedSessionService.migrateProfileIdsToServerIds(mapping as any);
+                       console.log('[ParentDashboard QA] Migrated session profile IDs for:', migrationMap);
+                     }
+                   } catch (migErr) {
+                     console.warn('[ParentDashboard QA] Session migration failed', migErr);
+                   }
+                 }
+               } catch (recErr) {
+                 console.warn('[ParentDashboard QA] Reconciliation failed', recErr);
+               }
+             }
+           } catch (e) {
+             console.warn('Failed to load profiles from API', e);
+           }
+         }
+
+         const allChildrenArray = Array.from(childrenMap.values());
+         // Deduplicate by id (in case of accidental duplicates from local/remote merge)
+         const dedupedChildren = allChildrenArray.filter((child, idx, arr) =>
+           arr.findIndex(c => String(c.id) === String(child.id)) === idx
+         );
+         setAllChildren(dedupedChildren);
+         if (!selectedChildId && dedupedChildren.length > 0) setSelectedChildId(dedupedChildren[0].id);
+
+         const targetChildId = selectedChildId || (dedupedChildren.length > 0 ? dedupedChildren[0].id : null);
         let avgEq = 0;
         let avgLogic = 0;
 

@@ -112,26 +112,68 @@ const PlayerProfile = ({
   const isTeacher = user.role === 'teacherAdmin' || user.role === 'teacher' || user.userType === 'teacher-admin';
   const isParent = user.role === 'parentAdmin' || user.role === 'parent' || user.userType === 'parent-admin';
 
-  // Check if user completed FTUE as parent with PIN set (even if anonymous)
+  // Local-first parent portal enablement: set during parent FTUE when PIN is created.
+  // Safety: only counts when PIN is set AND user is anonymous (prevents granting parent portal to arbitrary authenticated users).
+  const isLocalParentPortalEnabled = (() => {
+    if (!isParentPinSet()) return false;
+
+    // For authenticated users, allow local-first parent portal only when we have explicit parent/guardian consent.
+    const hasParentGuardianConsent = (() => {
+      try {
+        const raw = localStorage.getItem('pequemente_parent_consent');
+        if (!raw) return false;
+        const parsed = JSON.parse(raw) as { consent?: { isParentGuardian?: boolean } };
+        return parsed?.consent?.isParentGuardian === true;
+      } catch {
+        return false;
+      }
+    })();
+
+    if (isAuthenticated && user.role !== 'anonymous' && !hasParentGuardianConsent) return false;
+
+    try {
+      return localStorage.getItem('pequemente_parent_portal_enabled') === 'true';
+    } catch {
+      return false;
+    }
+  })();
+
+  // Back-compat: older FTUE-based check (kept), but prefer the durable marker above.
   const isFtueParentWithPin = (() => {
     if (!isParentPinSet()) return false;
     try {
       const ftueState = localStorage.getItem('pequemente_ftue_state');
       if (!ftueState) return false;
-      const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean };
-      return parsed.role === 'parent' && parsed.parentPinSet === true;
+      const parsed = JSON.parse(ftueState) as { role?: string };
+      return parsed.role === 'parent';
     } catch {
       return false;
     }
   })();
+
+  const hasLocalFirstParentAccess = isLocalParentPortalEnabled || isFtueParentWithPin;
+
+  console.info('[PlayerProfile] Access check', {
+    isAuthenticated,
+    role: user.role,
+    userType: user.userType,
+    isParent,
+    isTeacher,
+    isParentPinSet: isParentPinSet(),
+    isLocalParentPortalEnabled,
+    isFtueParentWithPin,
+    hasLocalFirstParentAccess,
+    parentPortalEnabledFlag: (() => { try { return localStorage.getItem('pequemente_parent_portal_enabled'); } catch { return 'err'; } })(),
+    ftueState: (() => { try { return localStorage.getItem('pequemente_ftue_state'); } catch { return 'err'; } })(),
+  });
 
   // Allow profile creation if:
   // 1) User is a parent/teacher admin, OR
   // 2) User is authenticated AND has existing profiles (they're the parent who made them), OR
   // 3) User is authenticated AND has a parent PIN set (completed FTUE as parent), OR
   // 4) User completed FTUE as parent with PIN set (even if anonymous - local-first mode)
-  const canCreateChildProfiles = isParent || isTeacher || (isAuthenticated && profiles.length > 0) || (isAuthenticated && isParentPinSet()) || isFtueParentWithPin;
-  const showCreateProfileButton = profiles.length > 0 || (isAuthenticated && isParentPinSet()) || isFtueParentWithPin;
+  const canCreateChildProfiles = isParent || isTeacher || (isAuthenticated && profiles.length > 0) || (isAuthenticated && isParentPinSet()) || hasLocalFirstParentAccess;
+  const showCreateProfileButton = profiles.length > 0 || (isAuthenticated && isParentPinSet()) || hasLocalFirstParentAccess;
 
   // Check if we're in demo mode (demo kid logged in)
   const isInDemoMode = (() => {
@@ -153,8 +195,9 @@ const PlayerProfile = ({
       isParentPinSet: isParentPinSet(),
       isParent,
       isTeacher,
-      isFtueParentWithPin,
+      hasLocalFirstParentAccess,
       isInDemoMode,
+      parentPortalEnabledFlag: (() => { try { return localStorage.getItem('pequemente_parent_portal_enabled'); } catch { return 'err'; } })(),
     });
 
     // Demo users can access demo parent view
@@ -173,8 +216,8 @@ const PlayerProfile = ({
       return;
     }
 
-    // Allow access if: isParent OR isTeacher OR isFtueParentWithPin
-    const hasParentAccess = isParent || isTeacher || isFtueParentWithPin;
+    // Allow access if: isParent OR isTeacher OR local-first parent enablement
+    const hasParentAccess = isParent || isTeacher || hasLocalFirstParentAccess;
     console.info('[PlayerProfile] hasParentAccess:', hasParentAccess);
 
     if (isAuthenticated && !hasParentAccess) {

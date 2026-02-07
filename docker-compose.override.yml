@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  # Development override for backend to mount src as writable and run in watch mode
+  backend:
+    volumes:
+      - ./backend/src:/app/src:rw
+      - ./backend/config:/app/config:ro
+    # Install devDependencies (if missing) then run dev. This helps when using a production image
+    # that was built with `npm prune --production` during image build.
+    # Force dev install step to run with development env so devDependencies are installed even
+    # if the image was built with NODE_ENV=production and devDeps were pruned.
+    command: sh -c "if [ ! -f node_modules/.bin/ts-node-dev ]; then NODE_ENV=development npm install --no-audit --no-fund --include=dev; fi && npm run dev"

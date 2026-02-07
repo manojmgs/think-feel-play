@@ -18,6 +18,7 @@ import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import { getAgeBandFromAge } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Shield } from 'lucide-react';
@@ -25,7 +26,8 @@ import { Shield } from 'lucide-react';
 interface AgeSelectionProps {
   onComplete: (age: number, ageGroup: AgeGroup) => void;
   onBack?: () => void;
-  role: 'parent' | 'user'; // Added role prop
+  onSkip?: () => void;
+  role?: 'parent' | 'user';
 }
 
 interface AvatarConfig {
@@ -50,14 +52,9 @@ function getAvatarKey(age: number): string {
   return '14-17';
 }
 
-function getAgeGroup(age: number): AgeGroup {
-  if (age <= 5) return '3-5';
-  if (age <= 9) return '6-9';
-  if (age <= 13) return '10-13';
-  return '14-17';
-}
+// Using getAgeBandFromAge from @/config/ageBands - single source of truth
 
-export function AgeSelection({ onComplete, onBack, role }: AgeSelectionProps) {
+export function AgeSelection({ onComplete, onBack, onSkip, role }: AgeSelectionProps) {
   const { setAgeGroup } = useTheme();
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
 
@@ -68,13 +65,17 @@ export function AgeSelection({ onComplete, onBack, role }: AgeSelectionProps) {
 
   const handleAgeChange = useCallback((value: number[]) => {
     feedbackClick();
-    setAge(value[0]);
-  }, [feedbackClick]);
+    const newAge = value[0];
+    setAge(newAge);
+    // Update theme dynamically as user moves slider
+    const newAgeGroup = getAgeBandFromAge(newAge);
+    setAgeGroup(newAgeGroup);
+  }, [feedbackClick, setAgeGroup]);
 
   const handleContinue = () => {
     feedbackClick();
     feedbackSuccess();
-    const ageGroup = getAgeGroup(age);
+    const ageGroup = getAgeBandFromAge(age);
     setAgeGroup(ageGroup);
     onComplete(age, ageGroup);
   };
@@ -93,10 +94,25 @@ export function AgeSelection({ onComplete, onBack, role }: AgeSelectionProps) {
           className="mb-8"
         >
           <span className="text-5xl mb-4 block">🎂</span>
-          <h1 className="text-3xl font-black text-foreground">
+          <motion.h1
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="text-3xl font-black text-foreground"
+          >
             {/* If parent role, ask about child */}
-            {role === 'parent' ? 'How old is your kid?' : 'How old are you?'}
-          </h1>
+            {role === 'parent' ? '🎉 Add your first child!' : 'How old are you?'}
+          </motion.h1>
+
+          {role === 'parent' && (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.3 }}
+              className="text-muted-foreground text-sm mt-2"
+            >
+              Select your child's age to personalize their experience
+            </motion.p>
+          )}
         </motion.div>
 
         {/* Avatar Preview */}
@@ -194,6 +210,18 @@ export function AgeSelection({ onComplete, onBack, role }: AgeSelectionProps) {
             className="mt-4 text-sm text-muted-foreground hover:text-foreground"
           >
             ← Back
+          </motion.button>
+        )}
+
+        {onSkip && role === 'parent' && (
+          <motion.button
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            onClick={onSkip}
+            className="mt-4 px-6 py-2 text-sm font-medium text-muted-foreground hover:text-foreground border border-muted-foreground/30 rounded-full hover:bg-muted/50 transition-all"
+          >
+            Skip for now →
           </motion.button>
         )}
       </motion.div>

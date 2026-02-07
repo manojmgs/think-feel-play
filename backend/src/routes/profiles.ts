@@ -34,18 +34,27 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
 
   if (!user) {
-    // Auto-create user on first access (after anonymous sign-in)
-    console.info('[profiles GET /] User not found, creating new user for firebase_uid:', req.user.uid);
+    // Check pending consent for proper user data (prioritize pendingData over Firebase token data)
+    const { getPendingConsentByFirebaseUid } = await import('./parent');
+    const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
+
+    const finalEmail = pendingData?.email || req.user.email || null;
+    // Prioritize pending consent displayName over Firebase token name (user explicitly entered it)
+    const finalName = pendingData?.displayName || (req.user.name && req.user.name !== 'Parent' ? req.user.name : null) || 'Parent';
+    const finalRole = (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest';
+
+    console.info('[profiles GET /] User not found, creating new user for firebase_uid:', req.user.uid, 'email:', finalEmail, 'displayName:', finalName, 'pendingData:', pendingData);
     try {
       user = await User.create({
         firebase_uid: req.user.uid,
-        email: req.user.email ?? null,
-        display_name: req.user.name ?? 'Parent',
-        role: 'parent',
+        email: finalEmail,
+        normalized_email: finalEmail?.toLowerCase().trim() || null,
+        display_name: finalName,
+        role: finalRole,
         avatar: '👪',
         language: 'en',
       } as any);
-      console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id);
+      console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id, 'displayName:', finalName);
     } catch (createError: any) {
       console.error('[profiles] Failed to create user:', createError?.message || createError);
       // If unique constraint violation (user was created in parallel), try to fetch again
@@ -82,16 +91,25 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
   // Find user by firebase_uid, or create if not exists
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
   if (!user) {
-    // Auto-create user on first access
+    // Check pending consent for proper user data
+    const { getPendingConsentByFirebaseUid } = await import('./parent');
+    const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
+
+    const finalEmail = pendingData?.email || req.user.email || null;
+    // Prioritize pending consent displayName over Firebase token name (user explicitly entered it)
+    const finalName = pendingData?.displayName || (req.user.name && req.user.name !== 'Parent' ? req.user.name : null) || 'Parent';
+    const finalRole = (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest';
+
     user = await User.create({
       firebase_uid: req.user.uid,
-      email: req.user.email ?? null,
-      display_name: req.user.name ?? 'Parent',
-      role: 'parent',
+      email: finalEmail,
+      normalized_email: finalEmail?.toLowerCase().trim() || null,
+      display_name: finalName,
+      role: finalRole,
       avatar: '👪',
       language: 'en',
     } as any);
-    console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id);
+    console.info('[profiles POST /] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id, 'displayName:', finalName);
   }
 
   // Check profile limit (max 10 per parent)

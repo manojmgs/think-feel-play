@@ -1,3 +1,5 @@
+import {AGE_BANDS} from "@/config/ageBands.ts";
+
 export const APP_CONFIG = {
   DEMO_MODE: false,
   DEMO_ROUTE: '/app-demo',
@@ -9,8 +11,8 @@ export const APP_CONFIG = {
   GUEST_DAILY_LIMIT_SECONDS: 30 * 60, // 30 minutes
 };
 
-export const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
-export type AgeBand = typeof AGE_BANDS[number];
+
+export type AgeBand = typeof AGE_BANDS;
 
 export const GAME_MODES = {
   'think-feel': 'Think & Feel',

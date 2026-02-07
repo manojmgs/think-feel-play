@@ -55,8 +55,9 @@ const accessories = ['🎀', '🎩', '👑', '🧢', '🎭', '🌟', '✨', '�
 // Base avatars by age
 const baseAvatars: Record<string, string[]> = {
   '3-5': ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼'],
-  '6-9': ['🧒', '👧', '👦', '🧒🏽', '👧🏾', '👦🏻'],
-  '10-13': ['🧑', '👩', '👨', '🧑🏽', '👩🏾', '👨🏻'],
+  '5-7': ['🧒', '👧', '👦', '🧒🏽', '👧🏾', '👦🏻'],
+  '8-10': ['🧑', '👩', '👨', '🧑🏽', '👩🏾', '👨🏻'],
+  '11-13': ['🧑', '👩', '👨', '🧑🏽', '👩🏾', '👨🏻'],
   '14-17': ['🧑‍💻', '👩‍🎨', '👨‍🔬', '🧑‍🎤', '👩‍💼', '👨‍🎓'],
 };
 
@@ -66,7 +67,7 @@ export function AvatarCreation({ ageGroup, onComplete, onBack }: AvatarCreationP
   const isDark = theme === 'cyber';
   const [showConfetti, setShowConfetti] = useState(false);
 
-  const avatars = baseAvatars[ageGroup] || baseAvatars['6-9'];
+  const avatars = baseAvatars[ageGroup] || baseAvatars['5-7'];
 
   const [config, setConfig] = useState<AvatarConfig>({
     name: '',

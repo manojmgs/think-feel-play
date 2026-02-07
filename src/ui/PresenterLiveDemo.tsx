@@ -83,7 +83,7 @@ export default function PresenterLiveDemo() {
           <PresenterSpace
             childId="demo-child"
             childName="Demo Kid"
-            ageGroup="6-9"
+            ageGroup="5-7"
             tasks={kidTasks}
             presenterEnabled={presenterEnabled}
             onTaskComplete={(id) => {

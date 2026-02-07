@@ -24,6 +24,7 @@ import notificationsRouter from './routes/notifications';
 import devRouter from './routes/dev';
 import languageBeeRouter from './routes/languagebee';
 import parentRouter from './routes/parent';
+import pendingRouter from './routes/pending';
 
 // Import middleware
 import { authMiddleware, requireVerifiedEmail } from './middleware/authMiddleware';
@@ -33,6 +34,22 @@ import { errorHandler } from './middleware/errorHandler';
 import { sequelize, testConnection } from './config/database';
 
 const app = express();
+// Export app for tests (tests will set NODE_ENV='test')
+export { app };
+// Test-only auth helper: if running in test env, accept 'Bearer test-token' and populate req.user
+if (process.env.NODE_ENV === 'test') {
+  app.use((req: Request, _res: Response, next: NextFunction) => {
+    const auth = req.headers.authorization;
+    if (auth && typeof auth === 'string' && auth.startsWith('Bearer ')) {
+      const token = auth.slice(7);
+      if (token === 'test-token') {
+        (req as any).user = { uid: 'test-firebase-uid', email: 'linktest@example.com' };
+      }
+    }
+    next();
+  });
+}
+
 const PORT = process.env.PORT || 3001;
 
 // ============================================
@@ -137,6 +154,7 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
 // Public routes (no auth required)
 app.use('/api/v1/public', usersRouter);
 app.use('/api/v1/parent', parentRouter); // Parent consent - no auth for FTUE
+app.use('/api/v1/pending', pendingRouter);
 
 // Protected routes (require Firebase auth)
 app.use('/api/v1/users', authMiddleware, usersRouter);
@@ -216,6 +234,9 @@ async function startServer() {
   }
 }
 
-startServer();
+// Start server only when not running tests to allow test harness to import app without starting listener
+if (process.env.NODE_ENV !== 'test') {
+  startServer();
+}
 
 // No default export in strict mode.

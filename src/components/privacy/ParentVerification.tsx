@@ -23,6 +23,12 @@ import { Input } from '@/components/ui/input';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { ApiClient } from '@/services/api/ApiClient';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { useNavigate } from 'react-router-dom';
+import { checkParentExists } from '@/services/parentService';
+import { useAuth } from '@/contexts/useAuth';
+import { toast } from '@/components/ui/use-toast';
 
 interface ParentVerificationProps {
   onVerified: (contact: string) => void;
@@ -36,13 +42,21 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   const [step, setStep] = useState<VerificationStep>('email-input');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [fullName, setFullName] = useState('');
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [fullNameError, setFullNameError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [existsModalOpen, setExistsModalOpen] = useState(false);
+  const [existingContact, setExistingContact] = useState('');
+  const [existingSource, setExistingSource] = useState<string | null>(null);
 
   // Access profile sync from hook
   const { syncProfilesWithServer } = usePlayerProfile();
+  const navigate = useNavigate();
+  const auth = useAuth();
+  const [signInLoading, setSignInLoading] = useState(false);
 
   // Email validation
   const validateEmail = (email: string): boolean => {
@@ -112,48 +126,96 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       return false;
     }
   };
-
   const handleSendVerification = async () => {
-    // Email is required for Parent FTUE
-    if (!email.trim()) {
-      setEmailError('Email is required for parent verification');
+    // Full Name is required
+    if (!fullName.trim()) {
+      setFullNameError('Full Name is required for parent verification');
       feedbackError();
       return;
     }
 
-    // Validate email format
-    if (!validateEmail(email)) {
+    // At least one contact method is required
+    if (!email.trim() && !phone.trim()) {
+      setEmailError('Email or Phone is required for parent verification');
+      setPhoneError('Email or Phone is required for parent verification');
+      feedbackError();
+      return;
+    }
+
+    // Validate email format if provided
+    if (email.trim() && !validateEmail(email)) {
       setEmailError('Please enter a valid email address');
       feedbackError();
       return;
     }
 
-    setEmailError('');
+    // Validate phone format if provided
+    if (phone.trim() && !validatePhone(phone)) {
+      setPhoneError('Please enter a valid phone number');
+      feedbackError();
+      return;
+    }
+
+    // Preliminary existence check via backend
     setIsLoading(true);
+    try {
+      const checkResult = await checkParentExists({ email: email.trim() || undefined, phone: phone.trim() || undefined });
+      console.info('[ParentVerification] parent.check result', checkResult);
+
+      if (checkResult.exists) {
+        // Open inline modal instead of window.confirm
+        const contact = email.trim() || phone.trim();
+        setExistingContact(contact);
+        setExistingSource(checkResult.source || null);
+        setExistsModalOpen(true);
+        // leave isLoading true until user chooses
+        return;
+      }
+
+      // If not existing, proceed with verification flow (email or phone)
+    } catch (err) {
+      console.warn('[ParentVerification] parent existence check failed, proceeding with verification', err);
+      // Fall through to normal verification path
+    } finally {
+      // Keep loading true until verification sends
+    }
+
+    // Continue with previous verification logic
+    setEmailError('');
+    setPhoneError('');
+    setFullNameError('');
     feedbackClick();
 
     try {
-      // Firebase email verification
-      const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
-      const auth = getAuth();
 
-      const actionCodeSettings = {
-        url: `${window.location.origin}/verify-parent?email=${encodeURIComponent(email)}`,
-        handleCodeInApp: true,
-      };
+      if (email.trim()) {
+        // Firebase email verification
+        const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
+        const auth = getAuth();
 
-      await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+        const actionCodeSettings = {
+          url: `${window.location.origin}/verify-parent?email=${encodeURIComponent(email)}`,
+          handleCodeInApp: true,
+        };
 
-      // Store contact for verification completion
-      localStorage.setItem('pequemente_parent_email_for_verification', email);
+        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+
+        // Store contact for verification completion
+        localStorage.setItem('pequemente_parent_email_for_verification', email);
+      }
+
+      if (phone.trim()) {
+        const db = getFirestore();
+        await setDoc(doc(db, 'users', phone), {
+          fullName,
+          phone,
+          createdAt: new Date().toISOString(),
+        });
+      }
 
       setStep('verification-sent');
-      setResendCooldown(60); // 60 second cooldown
-      feedbackSuccess();
-      console.info('[ParentVerification] Sent verification link to email', email);
-    } catch (error: unknown) {
-      console.error('Error sending verification:', error);
-      setEmailError('Failed to send verification email. Please try again.');
+    } catch (err) {
+      console.error('[ParentVerification] Error sending verification', err);
       feedbackError();
     } finally {
       setIsLoading(false);
@@ -188,6 +250,60 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     }
   };
 
+  // Handle modal action: user chose to sign in
+  const handleModalSignIn = async () => {
+    // Try to sign in with Google via popup. If popup is blocked or fails, fall back to redirect to login page.
+    setExistsModalOpen(false);
+    setSignInLoading(true);
+    try {
+      // Detect mobile user agent to prefer redirect (popups are unreliable on mobile)
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (!isMobile && auth && typeof auth.signInWithGoogle === 'function') {
+        try {
+          await auth.signInWithGoogle();
+
+          // After sign-in, attempt to attach any pending consent for the email
+          try {
+            const firebaseUid = (auth as any).firebaseUser?.uid || null;
+            const contactEmail = email.trim() || phone.trim();
+            if (contactEmail) {
+              await ApiClient.parent.saveConsent({ email: contactEmail, consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true } as ConsentSettings, firebase_uid: firebaseUid });
+            }
+          } catch (e) {
+            console.warn('[ParentVerification] Failed to link pending consent after sign-in', e);
+          }
+
+          // Successful sign-in — trigger verification flow completion
+          setSignInLoading(false);
+          toast({ title: 'Signed in', description: 'Welcome back — linking consent...' });
+          feedbackSuccess();
+          // call onVerified with the contact we used
+          const contact = email.trim() || phone.trim();
+          setTimeout(() => onVerified(contact), 300);
+          return;
+        } catch (err) {
+          console.warn('[ParentVerification] popup signInWithGoogle failed, falling back to redirect', err);
+          // fallback to redirect
+        }
+      }
+    } catch (err) {
+      console.warn('[ParentVerification] auth.signInWithGoogle not available or failed', err);
+    }
+
+    // Fallback: navigate to /login with prefilled query params
+    const qp = new URLSearchParams();
+    if (email.trim()) qp.set('email', email.trim());
+    if (phone.trim()) qp.set('phone', phone.trim());
+    setSignInLoading(false);
+    navigate(`/login?${qp.toString()}`);
+  };
+
+  const handleModalUseDifferent = () => {
+    setExistsModalOpen(false);
+    setIsLoading(false);
+  };
+
   const handleCheckVerification = async () => {
     feedbackClick();
     setIsLoading(true);
@@ -205,6 +321,32 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         setStep('verified');
         feedbackSuccess();
         console.info('[ParentVerification] Verification completed, calling onVerified with', storedContact);
+
+        // Persist parent consent/details to backend (best-effort)
+        try {
+          const contactEmail = (auth.currentUser && auth.currentUser.email) || email || storedContact;
+          // Build a ConsentSettings-compliant object. We set sensible defaults: learningAnalytics required=true; parent confirmed.
+          const consentSettings: ConsentSettings = {
+            learningAnalytics: true,
+            weeklyReports: false,
+            schoolSharing: false,
+            futureAIFeatures: false,
+            isParentGuardian: true,
+            timestamp: new Date().toISOString(),
+          };
+
+          const payload = {
+            email: contactEmail,
+            consent: consentSettings,
+            acceptedAt: new Date().toISOString(),
+          };
+
+          console.info('[ParentVerification] Saving parent consent to backend/localStorage', payload);
+          const resp = await ApiClient.parent.saveConsent(payload as { email: string; consent: ConsentSettings; acceptedAt?: string });
+          console.info('[ParentVerification] saveConsent result', resp);
+        } catch (err) {
+          console.warn('[ParentVerification] Failed to save parent consent', err);
+        }
 
         // Attempt immediate backend user creation / profile sync (best-effort)
         try {
@@ -251,6 +393,24 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 safe-area-inset">
       <AnimatePresence mode="wait">
+
+      {/* Exists modal (inline) */}
+      {existsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
+            <h3 className="text-lg font-bold mb-2">Looks like you've been here before</h3>
+            <p className="text-sm text-muted-foreground mb-4">The contact <strong>{existingContact}</strong> is already registered{existingSource?` (source: ${existingSource})`:''}.</p>
+            <div className="flex gap-3">
+              <Button onClick={handleModalSignIn} className="flex-1" disabled={signInLoading}>
+                {signInLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Sign in
+              </Button>
+               <Button variant="outline" onClick={handleModalUseDifferent} className="flex-1">Use different contact</Button>
+             </div>
+          </div>
+        </div>
+      )}
+
         {step === 'email-input' && (
           <motion.div
             key="email-input"
@@ -284,6 +444,31 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
 
             {/* Contact Inputs: Email OR Phone */}
             <div className="space-y-4">
+              <div>
+                <label className="text-sm font-medium text-foreground mb-2 block">
+                  Full Name (required)
+                </label>
+                <div className="relative">
+                  <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+                  <Input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      setFullNameError('');
+                    }}
+                    placeholder="John Doe"
+                    className={`pl-10 h-12 ${fullNameError ? 'border-red-500' : ''}`}
+                  />
+                </div>
+                {fullNameError && (
+                  <p className="text-sm text-red-500 mt-1 flex items-center gap-1">
+                    <AlertCircle className="w-4 h-4" />
+                    {fullNameError}
+                  </p>
+                )}
+              </div>
+
               <div>
                 <label className="text-sm font-medium text-foreground mb-2 block">
                   Parent/Guardian Email (required)
@@ -435,16 +620,66 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                     onClick={async () => {
                       setIsLoading(true);
                       try {
-                        // Sign in anonymously to get a valid Firebase session
+                        // CRITICAL FIX: Save email/name/role to localStorage BEFORE signing in
+                        // This ensures AuthContext can read from localStorage when creating user
+                        const emailToSave = email.trim();
+                        const nameToSave = fullName.trim();
+
+                        if (emailToSave) {
+                          // Pre-save to localStorage so AuthContext has data when user is created
+                          const consentData = {
+                            email: emailToSave,
+                            displayName: nameToSave || undefined,
+                            role: 'parent', // IMPORTANT: Set role for parent flow
+                            userType: 'parent-admin', // IMPORTANT: Set userType for parent flow
+                            acceptedAt: new Date().toISOString(),
+                            firebase_uid: '', // Will be updated after sign-in
+                            consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true },
+                          };
+                          localStorage.setItem('pequemente_parent_consent', JSON.stringify(consentData));
+                          console.info('[ParentVerification] Pre-saved consent to localStorage with email:', emailToSave, 'displayName:', nameToSave);
+                        }
+
+                        // NOW sign in anonymously to get a valid Firebase session
                         const { getAuth, signInAnonymously } = await import('firebase/auth');
-                        const auth = getAuth();
-                        const result = await signInAnonymously(auth);
-                        console.info('[ParentVerification] Anonymous sign-in for emulator mode, uid:', result.user.uid);
+                        const authInstance = getAuth();
+                        const result = await signInAnonymously(authInstance);
+                        const firebaseUid = result.user.uid;
+                        console.info('[ParentVerification] Anonymous sign-in for emulator mode, uid:', firebaseUid);
+
+                        // Update localStorage with actual firebase_uid
+                        if (emailToSave) {
+                          const consentData = {
+                            email: emailToSave,
+                            displayName: nameToSave || undefined,
+                            role: 'parent',
+                            userType: 'parent-admin',
+                            acceptedAt: new Date().toISOString(),
+                            firebase_uid: firebaseUid,
+                            consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true },
+                          };
+                          localStorage.setItem('pequemente_parent_consent', JSON.stringify(consentData));
+                          console.info('[ParentVerification] Updated localStorage with firebase_uid:', firebaseUid);
+
+                          // Also save to backend (best-effort)
+                          try {
+                            await ApiClient.parent.saveConsent({
+                              email: emailToSave,
+                              displayName: nameToSave,
+                              consent: consentData.consent as ConsentSettings,
+                              acceptedAt: consentData.acceptedAt,
+                              firebase_uid: firebaseUid,
+                            });
+                            console.info('[ParentVerification] Saved consent to backend');
+                          } catch (err) {
+                            console.warn('[ParentVerification] Failed to save consent to backend:', err);
+                          }
+                        }
 
                         feedbackSuccess();
                         setStep('verified');
                         console.info('[ParentVerification] Skipped verification with anonymous auth (emulator mode)');
-                        setTimeout(() => onVerified(email), 1000);
+                        setTimeout(() => onVerified(emailToSave || email), 1000);
                       } catch (err) {
                         console.error('[ParentVerification] Failed to sign in anonymously:', err);
                         // Fallback: proceed without auth (local-only)

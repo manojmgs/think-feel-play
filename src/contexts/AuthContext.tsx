@@ -104,18 +104,80 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Use updateDoc if document exists, otherwise setDoc with merge
       const snap = await getDoc(userRef);
       if (snap.exists()) {
+        // If existing doc has no email or displayName, try to get from localStorage
+        const existingData = snap.data();
+        if (!existingData.emailOrPhone || !existingData.displayName) {
+          try {
+            const storedConsent = localStorage.getItem('pequemente_parent_consent');
+            if (storedConsent) {
+              const consentData = JSON.parse(storedConsent);
+              const updates: Record<string, unknown> = {
+                loginCount: increment(1),
+                lastLoginAt: serverTimestamp(),
+              };
+
+              if (consentData.email && !existingData.emailOrPhone) {
+                updates.emailOrPhone = consentData.email;
+                console.log('[AuthContext] Updated user emailOrPhone from localStorage consent:', consentData.email);
+              }
+              if (consentData.displayName && !existingData.displayName) {
+                updates.displayName = consentData.displayName;
+                console.log('[AuthContext] Updated user displayName from localStorage consent:', consentData.displayName);
+              }
+
+              await updateDoc(userRef, updates);
+              return profile;
+            }
+          } catch (e) {
+            console.debug('[AuthContext] Could not get email from localStorage', e);
+          }
+        }
+
         await updateDoc(userRef, {
           loginCount: increment(1),
           lastLoginAt: serverTimestamp(),
         });
       } else {
+        // Try to get email, displayName, role, userType from localStorage parent consent if not in profile
+        let emailForFirestore = profile.emailOrPhone || null;
+        let displayNameForFirestore = profile.displayName || null;
+        let roleForFirestore = profile.role;
+        let userTypeForFirestore = profile.userType;
+
+        try {
+          const storedConsent = localStorage.getItem('pequemente_parent_consent');
+          if (storedConsent) {
+            const consentData = JSON.parse(storedConsent);
+            if (consentData.email && !emailForFirestore) {
+              emailForFirestore = consentData.email;
+              console.log('[AuthContext] Using email from localStorage consent for new user:', consentData.email);
+            }
+            if (consentData.displayName && !displayNameForFirestore) {
+              displayNameForFirestore = consentData.displayName;
+              console.log('[AuthContext] Using displayName from localStorage consent for new user:', consentData.displayName);
+            }
+            // Use role from consent if it's 'parent' or 'teacher' (not default freePlayer)
+            if (consentData.role && (consentData.role === 'parent' || consentData.role === 'teacher')) {
+              roleForFirestore = consentData.role;
+              console.log('[AuthContext] Using role from localStorage consent for new user:', consentData.role);
+            }
+            // Use userType from consent if present
+            if (consentData.userType) {
+              userTypeForFirestore = consentData.userType;
+              console.log('[AuthContext] Using userType from localStorage consent for new user:', consentData.userType);
+            }
+          }
+        } catch (e) {
+          console.debug('[AuthContext] Could not parse localStorage consent', e);
+        }
+
         await setDoc(userRef, {
           id: profile.id,
           firebaseUid: uid,
-          displayName: profile.displayName || null,
-          emailOrPhone: profile.emailOrPhone || null,
-          role: profile.role,
-          userType: profile.userType,
+          displayName: displayNameForFirestore,
+          emailOrPhone: emailForFirestore,
+          role: roleForFirestore,
+          userType: userTypeForFirestore,
           loginCount: 1,
           lastLoginAt: serverTimestamp(),
           createdAt: serverTimestamp(),
@@ -325,67 +387,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // --- Save User to Firestore ---
   const saveUserToFirestore = async (profile: UserProfile, isNewUser = false) => {
     if (!profile.firebaseUid) return;
-
     try {
       const userRef = doc(db, 'users', profile.firebaseUid);
-
-      // Base data that always updates
-      const baseData = {
+      // Only save minimal user doc: UID, email, role, loginCount
+      const minimalData = {
         id: profile.id,
+        firebaseUid: profile.firebaseUid,
         emailOrPhone: profile.emailOrPhone || null,
-        displayName: profile.displayName || null,
-        photoURL: profile.photoURL || null,
         role: profile.role,
         userType: profile.userType,
-        subscriptionStatus: profile.subscriptionStatus || 'inactive',
-        hasFirebaseAuth: true,
+        loginCount: 1,
         updatedAt: serverTimestamp(),
       };
-
-      if (isNewUser) {
-        // For new users, collect full metadata including geolocation
-        console.log('[AuthContext] 🆕 New user detected - collecting metadata...');
-        const metadata = await userMetadataService.getCompleteMetadata();
-
-        console.log('[AuthContext] 📊 Metadata collected:', {
-          deviceType: metadata.deviceType,
-          platform: metadata.platform,
-          ip: metadata.ip,
-          city: metadata.city,
-          country: metadata.country,
-          countryCode: metadata.countryCode,
-          timezone: metadata.timezone
-        });
-
-        const fullData = {
-          ...baseData,
-          // Metadata (only saved once on creation)
-          deviceType: metadata.deviceType,
-          platform: metadata.platform,
-          language: metadata.language,
-          screen: metadata.screen,
-          userAgent: metadata.userAgent,
-          ip: metadata.ip,
-          city: metadata.city,
-          country: metadata.country,
-          countryCode: metadata.countryCode,
-          timezone: metadata.timezone,
-          firstLoginTimestamp: metadata.timestamp,
-          createdAt: serverTimestamp(),
-        };
-
-        console.log('[AuthContext] 💾 Saving to Firestore:', fullData);
-
-        await setDoc(userRef, fullData, { merge: true });
-
-        console.log('[AuthContext] ✅ New user saved with metadata:', profile.firebaseUid);
-      } else {
-        // For existing users, only update essential data (minimize writes)
-        await setDoc(userRef, baseData, { merge: true });
-        console.log('[AuthContext] Existing user updated:', profile.firebaseUid);
-      }
+      await setDoc(userRef, minimalData, { merge: true });
+      console.log('[AuthContext] Minimal user doc saved:', profile.firebaseUid);
     } catch (e) {
-      console.warn('[AuthContext] Failed to save user to Firestore', e);
+      console.warn('[AuthContext] Failed to save minimal user doc to Firestore', e);
     }
   };
 
@@ -693,48 +710,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         deviceType: metadata.deviceType
       });
 
-      // Log payment attempt with metadata
-      try {
-        const paymentLogId = `${user.id}_${Date.now()}`;
-        const paymentRef = doc(db, 'payment_logs', paymentLogId);
-
-        // Generate internal reference if transaction ID not provided
-        const txnId = pd?.transactionId || pd?.transaction_id || pd?.paymentIntentId || `TFP_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-
-        await setDoc(paymentRef, {
-          userId: user.id,
-          firebaseUid: user.firebaseUid || null,
-          emailOrPhone: user.emailOrPhone || null,
-          roleAtPurchase: user.role,
-          userType: user.userType,
-          status: pd?.method === 'stripe' ? 'success' : 'pending_manual_verification',
-          method: pd?.method || 'unknown',
-          amount: pd?.amount || 0,
-          currency: pd?.currency || 'USD',
-          transactionId: txnId,
-          billingInterval: pd?.billingInterval || 'year',
-          sku: pd?.sku || 'premium_player_yearly',
-          // Fraud prevention metadata (REQUIRED)
-          ip: metadata.ip || 'unknown',
-          city: metadata.city || 'unknown',
-          country: metadata.country || 'unknown',
-          countryCode: metadata.countryCode || 'XX',
-          deviceType: metadata.deviceType,
-          platform: metadata.platform,
-          language: metadata.language,
-          timezone: metadata.timezone,
-          userAgent: metadata.userAgent,
-          screen: metadata.screen,
-          paymentTimestamp: metadata.timestamp,
-          createdAt: serverTimestamp(),
-          meta: { source: 'client', path: 'upgradeToPremium' }
-        }, { merge: true });
-
-        console.log('[upgradeToPremium] ✅ Payment log saved with fraud prevention data');
-      } catch (e) {
-        console.warn('[upgradeToPremium] payment log write failed', e);
-      }
-
       // For Stripe payments, activate immediately. For manual payments, set to pending
       const isStripePayment = pd?.method === 'stripe';
 
@@ -914,27 +889,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       setUser(updatedUser);
 
-      // Log trial start to Firebase
-      const trialLogId = `trial_${user.id}_${Date.now()}`;
-      await setDoc(doc(db, 'trial_logs', trialLogId), {
-        userId: user.id,
-        firebaseUid: user.firebaseUid || null,
-        emailOrPhone: user.emailOrPhone || null,
-        trialDays,
-        trialStartedAt: now.toISOString(),
-        trialEndsAt: trialEndsAt.toISOString(),
-        // Fraud prevention metadata
-        ip: metadata.ip,
-        city: metadata.city,
-        country: metadata.country,
-        countryCode: metadata.countryCode,
-        deviceType: metadata.deviceType,
-        platform: metadata.platform,
-        language: metadata.language,
-        timezone: metadata.timezone,
-        userAgent: metadata.userAgent,
-        createdAt: serverTimestamp()
-      });
 
       // Update user in Firestore
       if (updatedUser.firebaseUid) {

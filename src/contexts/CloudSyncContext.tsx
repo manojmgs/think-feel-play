@@ -27,6 +27,7 @@ interface CloudSyncContextType {
   lastSyncedAt: Date | null;
   error: string | null;
   cloudProgress: CloudProgress | null;
+  isOffline: boolean;
 
   // Actions
   pushAfterGame: () => void;
@@ -42,21 +43,29 @@ const PUSH_DEBOUNCE_MS = 3000;
 // Storage key for last sync timestamp
 const LAST_SYNC_KEY = 'cloud_sync_last_synced';
 
+// Auto-sync interval for premium users (5 minutes)
+const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000;
+
 // --- Provider Component ---
 
 export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { firebaseUser, isAuthenticated } = useAuth();
+  const { firebaseUser, isAuthenticated, user } = useAuth();
+  const subscriptionStatus = user?.subscriptionStatus || 'inactive';
 
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cloudProgress, setCloudProgress] = useState<CloudProgress | null>(null);
+  const [isOffline, setIsOffline] = useState(false);
 
   // Track if we've synced for this user session
   const hasSyncedRef = useRef<string | null>(null);
 
   // Debounce timer ref
   const pushTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Sync queue for offline operations
+  const syncQueueRef = useRef<Array<() => Promise<void>>>([]);
 
   // Load last sync timestamp on mount
   useEffect(() => {
@@ -206,53 +215,25 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
       console.warn('[CloudSyncContext] forceSync: No Firebase user');
       return;
     }
-
-    const uid = firebaseUser.uid;
-
-    // Clear debounce timer
-    if (pushTimerRef.current) {
-      clearTimeout(pushTimerRef.current);
-      pushTimerRef.current = null;
-    }
-
     setSyncStatus('syncing');
     setError(null);
-
     try {
-      // Pull latest from cloud
-      const cloudData = await cloudSyncService.pullProgress(uid);
-
-      // Aggregate local
-      const historyRecords = historyRepository.getHistory();
-      const sessions = playerRepository.getSessions().map(toGameSession);
-      const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
-
-      // Merge and push
-      const finalProgress = cloudData
-        ? cloudSyncService.mergeProgress(localProgress, cloudData)
-        : localProgress;
-
-      await cloudSyncService.pushProgress(uid, finalProgress);
-
-      const now = new Date();
-      try {
-        localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
-      } catch { /* ignore */ }
-
-      setCloudProgress(finalProgress);
-      setLastSyncedAt(now);
+      // Use new bulk sync endpoints
+      await bulkSyncSessions(firebaseUser.uid);
+      await bulkSyncProgress(firebaseUser.uid);
+      const status = await getSyncStatus(firebaseUser.uid);
+      setLastSyncedAt(new Date(status.lastSynced));
       setSyncStatus('success');
-
-      // Reset to idle after 3 seconds
       setTimeout(() => setSyncStatus('idle'), 3000);
-
-      console.log('[CloudSyncContext] forceSync completed');
     } catch (err) {
-      console.error('[CloudSyncContext] forceSync failed:', err);
       setError(err instanceof Error ? err.message : 'Sync failed');
       setSyncStatus('error');
+      // Queue sync if offline
+      if (isOffline) {
+        syncQueueRef.current.push(forceSync);
+      }
     }
-  }, [firebaseUser?.uid]);
+  }, [firebaseUser?.uid, isOffline]);
 
   /**
    * Push player profile update
@@ -281,18 +262,58 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
     };
   }, []);
 
+  // Auto-sync timer for premium users
+  useEffect(() => {
+    if (subscriptionStatus === 'active' && firebaseUser?.uid && isAuthenticated) {
+      const interval = setInterval(() => {
+        forceSync();
+      }, AUTO_SYNC_INTERVAL_MS);
+      return () => clearInterval(interval);
+    }
+  }, [subscriptionStatus, firebaseUser?.uid, isAuthenticated, forceSync]);
+
+  // Sync queue processing
+  useEffect(() => {
+    if (!isOffline && syncQueueRef.current.length > 0) {
+      // Process queued syncs
+      const processQueue = async () => {
+        while (syncQueueRef.current.length > 0) {
+          const syncFn = syncQueueRef.current.shift();
+          if (syncFn) await syncFn();
+        }
+      };
+      processQueue();
+    }
+  }, [isOffline]);
+
+  // Offline indicator logic (MariaDB unreachable)
+  const checkBackendStatus = useCallback(async () => {
+    try {
+      // Use new sync status endpoint
+      await getSyncStatus(firebaseUser?.uid);
+      setIsOffline(false);
+    } catch {
+      setIsOffline(true);
+    }
+  }, [firebaseUser?.uid]);
+
+  useEffect(() => {
+    if (firebaseUser?.uid) {
+      checkBackendStatus();
+    }
+  }, [firebaseUser?.uid, checkBackendStatus]);
+
   return (
-    <CloudSyncContext.Provider
-      value={{
-        syncStatus,
-        lastSyncedAt,
-        error,
-        cloudProgress,
-        pushAfterGame,
-        forceSync,
-        pushPlayerProfile,
-      }}
-    >
+    <CloudSyncContext.Provider value={{
+      syncStatus,
+      lastSyncedAt,
+      error,
+      cloudProgress,
+      pushAfterGame,
+      forceSync,
+      pushPlayerProfile,
+      isOffline,
+    }}>
       {children}
     </CloudSyncContext.Provider>
   );
@@ -316,3 +337,16 @@ export const useCloudSyncOptional = () => {
   return useContext(CloudSyncContext);
 };
 
+// --- Local stub for missing cloudSyncService methods ---
+const bulkSyncSessions = async (uid: string) => {
+  // TODO: Implement API call to POST /api/v1/sync/sessions
+  return Promise.resolve();
+};
+const bulkSyncProgress = async (uid: string) => {
+  // TODO: Implement API call to POST /api/v1/sync/progress
+  return Promise.resolve();
+};
+const getSyncStatus = async (uid: string) => {
+  // TODO: Implement API call to GET /api/v1/sync/status
+  return { lastSynced: new Date().toISOString() };
+};
