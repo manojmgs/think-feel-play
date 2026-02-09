@@ -159,12 +159,16 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
       if (!selectedRole) return;
 
       // Best-effort: also persist contact into user profile to link subscription to a reachable contact.
-      try {
-        const { db } = await import('@/config/firebase');
-        const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
-        await setDoc(doc(db, 'users', user.id), { emailOrPhone: contact.trim(), updatedAt: serverTimestamp() }, { merge: true });
-      } catch {
-        // non-blocking
+      // CRITICAL: Use firebaseUid as document key, not user.id
+      const docId = user.firebaseUid || user.id;
+      if (user.firebaseUid) {
+        try {
+          const { db } = await import('@/config/firebase');
+          const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
+          await setDoc(doc(db, 'users', docId), { emailOrPhone: contact.trim(), updatedAt: serverTimestamp() }, { merge: true });
+        } catch {
+          // non-blocking
+        }
       }
 
       await upgradeAdminRole(selectedRole);
