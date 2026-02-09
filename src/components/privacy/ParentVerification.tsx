@@ -207,13 +207,17 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         localStorage.setItem('pequemente_parent_email_for_verification', email);
       }
 
+      // Note: We do NOT create a Firestore user doc here.
+      // The user doc will be created by AuthContext after Firebase Auth sign-up/sign-in
+      // using firebaseUid as the canonical document key.
       if (phone.trim()) {
-        const db = getFirestore();
-        await setDoc(doc(db, 'users', phone), {
+        // Store phone in localStorage for later use during Firebase Auth flow
+        localStorage.setItem('pequemente_parent_phone_for_verification', phone);
+        localStorage.setItem('pequemente_parent_consent', JSON.stringify({
           fullName,
           phone,
           createdAt: new Date().toISOString(),
-        });
+        }));
       }
 
       setStep('verification-sent');

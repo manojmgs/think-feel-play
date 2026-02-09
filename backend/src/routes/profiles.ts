@@ -5,7 +5,7 @@
 import { Router, Request, Response } from 'express';
 import { Profile, User, GameSession } from '../models';
 import { asyncHandler, ApiError } from '../middleware/errorHandler';
-import { Op } from 'sequelize';
+import { UserService } from '../services/UserService';
 
 const router = Router();
 
@@ -30,46 +30,29 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
 
   console.info('[profiles GET /] Called with user:', { uid: req.user.uid, email: req.user.email });
 
-  // Find user by firebase_uid, or create if not exists
+  // Find user by firebase_uid, or create if not exists using UserService
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
 
   if (!user) {
-    // Check pending consent for proper user data (prioritize pendingData over Firebase token data)
     const { getPendingConsentByFirebaseUid } = await import('./parent');
     const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
 
-    const finalEmail = pendingData?.email || req.user.email || null;
-    // Prioritize pending consent displayName over Firebase token name (user explicitly entered it)
-    const finalName = pendingData?.displayName || (req.user.name && req.user.name !== 'Parent' ? req.user.name : null) || 'Parent';
-    const finalRole = (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest';
+    console.info('[profiles GET /] User not found, creating via UserService for firebase_uid:', req.user.uid);
 
-    console.info('[profiles GET /] User not found, creating new user for firebase_uid:', req.user.uid, 'email:', finalEmail, 'displayName:', finalName, 'pendingData:', pendingData);
-    try {
-      user = await User.create({
-        firebase_uid: req.user.uid,
-        email: finalEmail,
-        normalized_email: finalEmail?.toLowerCase().trim() || null,
-        display_name: finalName,
-        role: finalRole,
+    user = await UserService.findOrCreateUser(
+      {
+        firebaseUid: req.user.uid,
+        email: pendingData?.email || req.user.email || null,
+        displayName: req.user.name || null,
+        role: (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest',
         avatar: '👪',
         language: 'en',
-      } as any);
-      console.info('[profiles] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id, 'displayName:', finalName);
-    } catch (createError: any) {
-      console.error('[profiles] Failed to create user:', createError?.message || createError);
-      // If unique constraint violation (user was created in parallel), try to fetch again
-      if (createError?.name === 'SequelizeUniqueConstraintError') {
-        user = await User.findOne({ where: { firebase_uid: req.user.uid } });
-        if (!user) {
-          throw ApiError.internal('Failed to create or find user');
-        }
-      } else {
-        throw createError;
-      }
-    }
+      },
+      pendingData || undefined
+    );
   }
 
-  console.info('[profiles GET /] Found/created user:', { id: user.id, firebase_uid: user.firebase_uid });
+  console.info('[profiles GET /] Found/created user:', { id: user.id, firebase_uid: user.firebase_uid, display_name: user.display_name });
 
   const profiles = await Profile.findAll({
     where: { user_id: user.id, is_active: true },
@@ -88,28 +71,26 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.unauthorized();
   }
 
-  // Find user by firebase_uid, or create if not exists
+  // Find user by firebase_uid, or create if not exists using UserService
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
+
   if (!user) {
-    // Check pending consent for proper user data
     const { getPendingConsentByFirebaseUid } = await import('./parent');
     const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
 
-    const finalEmail = pendingData?.email || req.user.email || null;
-    // Prioritize pending consent displayName over Firebase token name (user explicitly entered it)
-    const finalName = pendingData?.displayName || (req.user.name && req.user.name !== 'Parent' ? req.user.name : null) || 'Parent';
-    const finalRole = (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest';
+    console.info('[profiles POST /] User not found, creating via UserService');
 
-    user = await User.create({
-      firebase_uid: req.user.uid,
-      email: finalEmail,
-      normalized_email: finalEmail?.toLowerCase().trim() || null,
-      display_name: finalName,
-      role: finalRole,
-      avatar: '👪',
-      language: 'en',
-    } as any);
-    console.info('[profiles POST /] Auto-created user for firebase_uid:', req.user.uid, 'id:', user.id, 'displayName:', finalName);
+    user = await UserService.findOrCreateUser(
+      {
+        firebaseUid: req.user.uid,
+        email: pendingData?.email || req.user.email || null,
+        displayName: req.user.name || null,
+        role: (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest',
+        avatar: '👪',
+        language: 'en',
+      },
+      pendingData || undefined
+    );
   }
 
   // Check profile limit (max 10 per parent)
@@ -124,15 +105,49 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.badRequest('Name and age are required');
   }
 
+  const trimmedName = name.trim();
+
+  // DUPLICATE PREVENTION: Check if profile with same name already exists for this user
+  const existingProfile = await Profile.findOne({
+    where: {
+      user_id: user.id,
+      name: trimmedName,
+      is_active: true
+    }
+  });
+
+  if (existingProfile) {
+    console.warn('[profiles POST /] Duplicate profile name detected:', {
+      userId: user.id,
+      name: trimmedName,
+      existingProfileId: existingProfile.id
+    });
+    // Return existing profile with 200 (idempotent behavior for FTUE retry scenarios)
+    // Frontend can detect duplicate via response and handle gracefully
+    res.status(200).json({
+      ...existingProfile.toJSON(),
+      isDuplicate: true,
+      message: `Profile "${trimmedName}" already exists`
+    });
+    return;
+  }
+
   const profile = await Profile.create({
     user_id: user.id,
-    name,
+    name: trimmedName,
     avatar: avatar || '🦁',
     age,
     age_group: getAgeGroup(age),
     language: language || 'en',
     parental_controls: parental_controls || { dailyTimeLimit: 60, contentFilters: [], voiceEnabled: true },
     allowed_categories: allowed_categories || ['think-feel', 'logic-detectives', 'language-games']
+  });
+
+  console.info('[profiles POST /] Created new profile:', {
+    profileId: profile.id,
+    userId: user.id,
+    name: trimmedName,
+    age
   });
 
   res.status(201).json(profile);

@@ -172,7 +172,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
 
         await setDoc(userRef, {
-          id: profile.id,
+          id: uid, // Use firebaseUid as canonical id
           firebaseUid: uid,
           displayName: displayNameForFirestore,
           emailOrPhone: emailForFirestore,
@@ -385,15 +385,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // --- Save User to Firestore ---
-  const saveUserToFirestore = async (profile: UserProfile, isNewUser = false) => {
+  const saveUserToFirestore = async (profile: UserProfile, _isNewUser = false) => {
     if (!profile.firebaseUid) return;
     try {
       const userRef = doc(db, 'users', profile.firebaseUid);
       // Only save minimal user doc: UID, email, role, loginCount
+      // CRITICAL: id field should match document key (firebaseUid) for consistency
       const minimalData = {
-        id: profile.id,
+        id: profile.firebaseUid, // Use firebaseUid as canonical id
         firebaseUid: profile.firebaseUid,
         emailOrPhone: profile.emailOrPhone || null,
+        displayName: profile.displayName || null,
         role: profile.role,
         userType: profile.userType,
         loginCount: 1,
@@ -835,23 +837,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
     setUser(updatedUser);
 
-    if (updatedUser.firebaseUid) {
+    // Always use firebaseUid as document key (canonical identity)
+    const docId = updatedUser.firebaseUid || user.firebaseUid;
+    if (docId) {
       await saveUserToFirestore(updatedUser);
     } else {
-      try {
-        await setDoc(
-          doc(db, 'users', user.id),
-          {
-            role: newRole,
-            userType: updatedUser.userType,
-            subscriptionStatus: 'active',
-            updatedAt: serverTimestamp()
-          },
-          { merge: true }
-        );
-      } catch (e) {
-        console.warn('[upgradeAdminRole] failed to persist', e);
-      }
+      console.warn('[upgradeAdminRole] No firebaseUid available, skipping Firestore write');
     }
   };
 
@@ -889,23 +880,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       setUser(updatedUser);
 
-
-      // Update user in Firestore
-      if (updatedUser.firebaseUid) {
+      // Update user in Firestore - always use firebaseUid as document key
+      const docId = updatedUser.firebaseUid || user.firebaseUid;
+      if (docId) {
         await saveUserToFirestore(updatedUser);
       } else {
-        await setDoc(doc(db, 'users', user.id), {
-          subscriptionStatus: 'trial',
-          trialStartedAt: now.toISOString(),
-          trialEndsAt: trialEndsAt.toISOString(),
-          countryCode: metadata.countryCode,
-          updatedAt: serverTimestamp()
-        }, { merge: true });
+        console.warn('[startTrial] No firebaseUid available, skipping Firestore user write');
       }
 
-      // Update subscription document
-      await setDoc(doc(db, 'subscriptions', user.id), {
-        userId: user.id,
+      // Update subscription document - use firebaseUid as canonical user identifier
+      const subDocId = docId || user.id;
+      await setDoc(doc(db, 'subscriptions', subDocId), {
+        userId: subDocId,
         status: 'trial',
         trialStartedAt: now.toISOString(),
         trialEndsAt: trialEndsAt.toISOString(),

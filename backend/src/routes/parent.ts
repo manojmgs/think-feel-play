@@ -11,6 +11,7 @@ import { Op } from 'sequelize';
 import rateLimit from 'express-rate-limit';
 import { PendingConsent } from '../models';
 import { sequelize } from '../config/database';
+import { UserService } from '../services/UserService';
 
 const router = Router();
 
@@ -79,7 +80,7 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
     let userByUid = await User.findOne({ where: { firebase_uid } });
 
     if (userByUid) {
-      // User exists with this firebase_uid - update their email, display_name, normalized_email, and role
+      // User exists - update if needed
       const updates: Record<string, string> = {};
       if (!userByUid.email || userByUid.email !== normalizedEmail) {
         updates.email = normalizedEmail;
@@ -108,19 +109,25 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
       });
       return;
     } else {
-      // User doesn't exist - CREATE the user now (this is the canonical path for parent FTUE)
-      console.info('[parent/consent] Creating new user for firebase_uid:', firebase_uid, 'email:', normalizedEmail, 'displayName:', normalizedDisplayName);
-      userByUid = await User.create({
-        firebase_uid,
-        email: normalizedEmail,
-        normalized_email: normalizedEmail,
-        display_name: normalizedDisplayName || 'Parent',
-        role: 'parent',
-        avatar: '👪',
-        language: 'en',
-      } as any);
+      // User doesn't exist - CREATE via UserService
+      console.info('[parent/consent] Creating new user via UserService for firebase_uid:', firebase_uid);
 
-      // Also store in pending consents for any other code that might check
+      userByUid = await UserService.findOrCreateUser(
+        {
+          firebaseUid: firebase_uid,
+          email: normalizedEmail,
+          displayName: normalizedDisplayName || null,
+          role: 'parent',
+          avatar: '👪',
+          language: 'en',
+        },
+        {
+          displayName: normalizedDisplayName,
+          email: normalizedEmail
+        }
+      );
+
+      // Store in pending consents for compatibility
       pendingConsents.set(normalizedEmail, {
         consent,
         acceptedAt: acceptedAt || new Date().toISOString(),
