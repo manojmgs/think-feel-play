@@ -84,6 +84,7 @@ export function ParentDashboard({
     highlightsRange,
     setHighlightsRange,
     syncStatus,
+    emailVerificationRequiredForSync,
     handleRefresh,
     handleDeleteProfile,
     handleSaveChildProfile,
@@ -125,10 +126,52 @@ export function ParentDashboard({
   // Parent Dashboard always uses light/professional theme regardless of child's age
 
   // Redirect to FTUE if no profiles exist
-  if (!allChildren || allChildren.length === 0) {
-    navigate('/', { replace: true });
-    return null;
-  }
+  // If no children exist yet, show an empty state instead of redirecting.
+  // This supports Parent FTUE "Skip for now" (parent may want to land on dashboard first).
+  // const hasChildren = !!allChildren && allChildren.length > 0;
+  //
+  // // When there are no children yet, keep the dashboard route usable.
+  // // We render a minimal dashboard shell with guidance (no hard block / no CTA).
+  // if (!hasChildren) {
+  //   return (
+  //     <div className="min-h-screen bg-slate-50 pb-20">
+  //       <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200/50 shadow-sm transition-all">
+  //         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+  //           <div className="flex items-center gap-3">
+  //             <button
+  //               onClick={() => navigate('/')}
+  //               className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600 hover:text-primary"
+  //             >
+  //               <Home className="w-5 h-5" />
+  //             </button>
+  //             <div className="hidden sm:block">
+  //               <h1 className="font-black text-xl bg-clip-text text-transparent bg-gradient-to-r from-primary to-purple-600">pequeMente</h1>
+  //             </div>
+  //           </div>
+  //           <div className="flex items-center gap-2">
+  //             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white text-sm shadow-sm">
+  //               {user.displayName?.charAt(0).toUpperCase() || 'P'}
+  //             </div>
+  //           </div>
+  //         </div>
+  //       </header>
+  //
+  //       <main className="max-w-6xl mx-auto px-4 py-10">
+  //         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+  //           <h2 className="text-xl font-black text-slate-900">Parent Dashboard</h2>
+  //           <p className="mt-2 text-sm text-slate-600">
+  //             No child profiles yet. Your dashboard will start showing progress once a child profile is created.
+  //           </p>
+  //           {!user || user.role === 'anonymous' ? (
+  //             <p className="mt-4 text-xs text-slate-500">
+  //               Tip: Sign in to sync your dashboard across devices.
+  //             </p>
+  //           ) : null}
+  //         </div>
+  //       </main>
+  //     </div>
+  //   );
+  // }
 
   // Show PIN setup overlay if parent PIN is not set
   if (showPinSetup) {
@@ -156,6 +199,14 @@ export function ParentDashboard({
         {isOffline && (
           <span className="text-xs text-red-600 font-bold ml-2">Offline: Sync will resume when connection is restored</span>
         )}
+
+        {emailVerificationRequiredForSync && !isOffline && (
+          <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+            <span className="text-base leading-none">✉️</span>
+            <span>Verify email to sync to cloud</span>
+          </div>
+        )}
+
         <Button
           variant="outline"
           size="sm"
@@ -215,7 +266,7 @@ export function ParentDashboard({
                       const ftue = JSON.parse(ftueRaw);
                       if (ftue && ftue.parentEmail) email = ftue.parentEmail;
                     }
-                  } catch (e) { /* ignore */ }
+                  } catch { /* ignore */ }
                 }
                 console.log('[ParentDashboard] user:', user, 'email shown:', email);
                 return (
@@ -328,10 +379,10 @@ export function ParentDashboard({
                     </Button>
                   </div>
                 ) : (
-                  recentSessions.map(session => (
-                    <RecentActivityCard key={session.id} session={session} />
-                  ))
-                )}
+                  recentSessions.map((session) => (
+                     <RecentActivityCard key={session.id} session={session} />
+                   ))
+                 )}
               </div>
             </section>
           </div>
@@ -428,4 +479,4 @@ export function ParentDashboard({
   );
 }
 
-export default ParentDashboard;
+// Note: ParentDashboard is exported as a named export and imported that way.

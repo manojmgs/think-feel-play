@@ -39,5 +39,10 @@ export default function TeacherEntryGuard() {
     // All other users (including 'parent', 'parentAdmin') can access the game
   }, [isLoading, user.role, user.userType, location.pathname, navigate]);
 
+  // While auth is resolving, render nothing. This guard should not block FTUE/privacy flows.
+  if (isLoading) {
+    return null;
+  }
+
   return null;
 }

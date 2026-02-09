@@ -48,6 +48,8 @@ import { toast } from '@/hooks/use-toast';
 import {useTheme, type AgeGroup, AGE_BANDS} from '@/contexts/ThemeContext';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
 import { AuthModal } from '@/components/auth/AuthModal';
+import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
+import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
 
 type FTUEStep =
   | 'splash'
@@ -122,33 +124,86 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   const { user } = useAuth();
   const [showDemoFlow, setShowDemoFlow] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [state, setState] = useState<FTUEState>(() => {
-    // Try to restore from localStorage
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        // CORRECTED: If early steps, restart at splash to follow proper sequence
-        // This ensures Language → Age Gate → Role order
-        if (parsed.currentStep === 'splash' || parsed.currentStep === 'role' || parsed.currentStep === 'language') {
-          return initialState;
-        }
-        return parsed;
-      }
-    } catch {
-      // Ignore parse errors
-    }
-    return initialState;
-  });
 
-  // Persist state changes
+  // Async hydration for PWA/offline resume.
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const [state, setState] = useState<FTUEState>(initialState);
+
+  // Parent/guardian intent signal (don’t rely on state.role because it can be overwritten by downstream steps).
+  const isParentGuardian = (() => {
+    try {
+      const consent = state.consentSettings as (ConsentSettings & { isParentGuardian?: boolean }) | null;
+      const c1 = !!consent && consent.isParentGuardian === true;
+      const c2raw = localStorage.getItem('pequemente_parent_consent');
+      const c2 = c2raw ? (JSON.parse(c2raw) as { consent?: { isParentGuardian?: boolean } })?.consent?.isParentGuardian === true : false;
+      return state.role === 'parent' || c1 || c2;
+    } catch {
+      return state.role === 'parent';
+    }
+  })();
+
+
+  // Load draft once (IndexedDB first, localStorage fallback)
   useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const idbDraft = await ftueDraftStore.load<FTUEState>();
+        if (cancelled) return;
+        if (idbDraft && typeof idbDraft === 'object') {
+          const step = (idbDraft as FTUEState).currentStep;
+          if (step === 'splash' || step === 'role' || step === 'language') {
+            setState(initialState);
+          } else {
+            setState(idbDraft);
+          }
+          setDraftHydrated(true);
+          return;
+        }
+      } catch {
+        // ignore and fallback
+      }
+
+      // Fallback: try localStorage draft for older browsers/previous versions
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (cancelled) return;
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.currentStep === 'splash' || parsed?.currentStep === 'role' || parsed?.currentStep === 'language') {
+            setState(initialState);
+          } else {
+            setState(parsed);
+          }
+        } else {
+          setState(initialState);
+        }
+      } catch {
+        setState(initialState);
+      } finally {
+        if (!cancelled) setDraftHydrated(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Persist state changes (IndexedDB + localStorage fallback)
+  useEffect(() => {
+    if (!draftHydrated) return;
+
+    // IndexedDB is async and best-effort
+    void ftueDraftStore.save(state);
+
+    // Fallback for environments where IndexedDB is blocked/unavailable
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage errors
     }
-  }, [state]);
+  }, [state, draftHydrated]);
 
   const updateState = useCallback((updates: Partial<FTUEState>) => {
     setState(prev => ({ ...prev, ...updates }));
@@ -181,32 +236,24 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
 
     try {
       // Ensure fresh token before calling backend
-      if (typeof (window as any).firebase !== 'undefined' && (window as any).firebase.auth) {
+      const w = window as unknown as { firebase?: { auth?: unknown } };
+      if (typeof w.firebase !== 'undefined' && w.firebase?.auth) {
         // noop - prefer using useAuth context
       }
 
       // If we have a parentEmail from FTUE, attempt to link pending consent
       if (state.parentEmail) {
         try {
-          // Force token refresh via AuthContext's firebase user if present
-          const currentUser = (await import('@/config/firebase')).auth.currentUser;
-          if (currentUser) await currentUser.getIdToken(true);
-        } catch (err) {
-          console.debug('[FTUEFlow] Failed to refresh ID token before linkPending', err);
-        }
-
-        try {
           const resp = await ApiClient.parent.linkPending({ email: state.parentEmail });
-          if (resp && (resp as any).data && (resp as any).data.merged) {
-            // Proceed to create kid profile
+          const data = (resp as unknown as { data?: { merged?: boolean; reason?: string } })?.data;
+          if (data?.merged) {
             toast({ title: 'Account linked', description: 'Creating child profile.' });
             goToStep('parent-pin');
             return;
           }
 
-          // Handle common cases
-          if (resp && (resp as any).data && (resp as any).data.merged === false) {
-            const reason = (resp as any).data.reason;
+          if (data && data.merged === false) {
+            const reason = data.reason;
             if (reason === 'no_pending') {
               toast({ title: 'No pending consent found', description: 'Please resubmit consent.' });
             } else if (reason === 'conflict') {
@@ -236,12 +283,18 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       tutorialCompleted: true,
     });
 
-    // Mark FTUE as completed
+    // Mark FTUE as completed (demo completion is a true completion)
     try {
       localStorage.setItem(COMPLETED_KEY, 'true');
     } catch {
       // Ignore
     }
+    // Also persist completion in IndexedDB (best-effort)
+    void ftueCompletionStore.set({
+      completed: true,
+      completedAtIso: new Date().toISOString(),
+      role,
+    });
 
     onComplete({
       ...state,
@@ -274,17 +327,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     }
   };
 
-  // AGE GATE REMOVED - Parent sets kid's age during profile creation
-  // const handleAgeGateComplete = (age: number, ageGroup: AgeGroup) => {
-  //   updateState({ age, ageGroup });
-  //   setAgeGroup(ageGroup);
-  //   if (age >= 18) {
-  //     goToStep('role');
-  //   } else {
-  //     updateState({ role: 'kid' });
-  //     goToStep('parent-verification');
-  //   }
-  // };
+
 
   // NEW: Parent verification handler
   const handleParentVerified = (email: string) => {
@@ -318,11 +361,9 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     try {
       setParentPin(pin);
       updateState({ parentPinSet: true });
-
-      // If this FTUE session represents a parent/guardian, persist a durable local marker.
-      // We can't rely on `state.role` because some flows overwrite FTUE state to role='kid'.
       try {
-        const consentIsParentGuardian = !!state.consentSettings && (state.consentSettings as any).isParentGuardian === true;
+        const consent = state.consentSettings as (ConsentSettings & { isParentGuardian?: boolean }) | null;
+        const consentIsParentGuardian = !!consent && consent.isParentGuardian === true;
         const storedConsentIsParentGuardian = (() => {
           try {
             const raw = localStorage.getItem('pequemente_parent_consent');
@@ -380,24 +421,36 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
   };
 
   const handleTutorialComplete = async () => {
+    const finalState: FTUEState = {
+      ...state,
+      tutorialCompleted: true,
+      currentStep: 'complete',
+    };
+
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
 
-    // Mark FTUE as completed
+    // Mark FTUE as completed ONLY here (true end of FTUE)
     try {
       localStorage.setItem(COMPLETED_KEY, 'true');
     } catch {
       // Ignore
     }
+    // Also persist completion in IndexedDB (best-effort)
+    void ftueCompletionStore.set({
+      completed: true,
+      completedAtIso: new Date().toISOString(),
+      role: finalState.role,
+    });
 
     // Sync parent email and consent settings (best-effort, don't block FTUE completion)
-    if (state.parentEmail && state.consentSettings) {
+    if (finalState.parentEmail && finalState.consentSettings) {
       try {
         const result = await ApiClient.parent.saveConsent({
-          email: state.parentEmail,
-          consent: state.consentSettings,
+          email: finalState.parentEmail,
+          consent: finalState.consentSettings,
           acceptedAt: new Date().toISOString(),
         });
-        console.info('[FTUEFlow] Parent consent saved', { email: state.parentEmail, source: result?.source || 'unknown' });
+        console.info('[FTUEFlow] Parent consent saved', { email: finalState.parentEmail, source: result?.source || 'unknown' });
       } catch (err) {
         // Non-blocking: consent is saved to localStorage as fallback
         console.warn('[FTUEFlow] Parent consent sync warning (localStorage fallback used):', err);
@@ -405,7 +458,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     }
 
     // If parent FTUE completed but user is not signed in, show local-only message
-    if (state.role === 'parent' && (!user || user.role === 'anonymous')) {
+    if (finalState.role === 'parent' && (!user || user.role === 'anonymous')) {
       toast({
         title: 'Profile Created Locally',
         description: 'Your data is stored on this device. Sign in to sync across devices.',
@@ -413,7 +466,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       });
     }
 
-    onComplete(state);
+    onComplete(finalState);
   };
 
   // Navigate back handlers - CORRECTED step order (age-gate and create-profile removed)
@@ -562,28 +615,9 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
           exit={{ opacity: 0, x: -50 }}
         >
           <AgeSelection
-            role={state.role === 'parent' ? 'parent' : 'user'}
+            role={isParentGuardian ? 'parent' : 'user'}
             onComplete={handleAgeComplete}
             onBack={() => goBack('age')}
-            onSkip={() => {
-              console.info('[FTUEFlow] onSkip called', { role: state.role, currentStep: state.currentStep });
-              // Skip adding child for now - mark FTUE complete and set parent redirect flag
-              try {
-                localStorage.setItem(COMPLETED_KEY, 'true');
-                console.info('[FTUEFlow] Set COMPLETED_KEY to true');
-                // Set a one-time redirect flag for parent FTUE
-                if (state.role === 'parent') {
-                  localStorage.setItem('pequemente_parent_ftue_redirect', 'true');
-                  console.info('[FTUEFlow] Set pequemente_parent_ftue_redirect to true');
-                }
-              } catch (e) {
-                console.error('[FTUEFlow] Error setting localStorage:', e);
-              }
-              // Create completed state and call onComplete - parent will handle navigation
-              const completedState = { ...state, tutorialCompleted: true, currentStep: 'complete' as FTUEStep };
-              console.info('[FTUEFlow] Calling onComplete with completedState', { role: completedState.role, currentStep: completedState.currentStep });
-              onComplete(completedState);
-            }}
           />
         </motion.div>
       )}

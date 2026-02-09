@@ -173,7 +173,7 @@ const PlayerProfile = ({
   // 3) User is authenticated AND has a parent PIN set (completed FTUE as parent), OR
   // 4) User completed FTUE as parent with PIN set (even if anonymous - local-first mode)
   const canCreateChildProfiles = isParent || isTeacher || (isAuthenticated && profiles.length > 0) || (isAuthenticated && isParentPinSet()) || hasLocalFirstParentAccess;
-  const showCreateProfileButton = profiles.length > 0 || (isAuthenticated && isParentPinSet()) || hasLocalFirstParentAccess;
+  const showCreateProfileButton =false;
 
   // Check if we're in demo mode (demo kid logged in)
   const isInDemoMode = (() => {
