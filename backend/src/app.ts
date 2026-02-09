@@ -25,6 +25,7 @@ import devRouter from './routes/dev';
 import languageBeeRouter from './routes/languagebee';
 import parentRouter from './routes/parent';
 import pendingRouter from './routes/pending';
+import ftueRouter from './routes/ftue';
 
 // Import middleware
 import { authMiddleware, requireVerifiedEmail } from './middleware/authMiddleware';
@@ -161,6 +162,7 @@ app.use('/api/v1/pending', pendingRouter);
 
 // Protected routes (require Firebase auth)
 app.use('/api/v1/users', authMiddleware, usersRouter);
+app.use('/api/v1/ftue', authMiddleware, ftueRouter); // FTUE completion endpoint
 
 // Profiles should require verified email in production (parent/teacher operations).
 // Emulator-only bypass: if FIREBASE_USE_EMULATOR=true we skip the verified-email gate.

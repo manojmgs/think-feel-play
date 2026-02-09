@@ -34,7 +34,7 @@ import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/components/ui/use-toast';
 
 interface ParentVerificationProps {
-  onVerified: (contact: string) => void;
+  onVerified: (contact: string, fullName?: string) => void;
   onBack?: () => void;
 }
 
@@ -267,9 +267,10 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
           setSignInLoading(false);
           toast({ title: 'Signed in', description: 'Welcome back — linking consent...' });
           feedbackSuccess();
-          // call onVerified with the contact we used
+          // call onVerified with the contact and fullName
           const contact = email.trim() || phone.trim();
-          setTimeout(() => onVerified(contact), 300);
+          const nameToPass = fullName.trim() || undefined;
+          setTimeout(() => onVerified(contact, nameToPass), 300);
           return;
         } catch (err) {
           console.warn('[ParentVerification] popup signInWithGoogle failed, falling back to redirect', err);
@@ -358,7 +359,8 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         }
 
         // Delay a bit so UI shows the success state
-        setTimeout(() => onVerified(storedContact as string), 800);
+        const nameToPass = fullName.trim() || undefined;
+        setTimeout(() => onVerified(storedContact as string, nameToPass), 800);
       } else {
         // In emulator/dev mode, show helpful message about using Skip button
         const isEmulator = import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true';
@@ -647,9 +649,10 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                         const result = await signInAnonymously(authInstance);
                         const firebaseUid = result.user.uid;
 
-                        // Directly call onVerified with the email/phone used
+                        // Directly call onVerified with the email/phone used and fullName
                         const contact = email.trim() || phone.trim();
-                        onVerified(contact);
+                        const nameToPass = fullName.trim() || undefined;
+                        onVerified(contact, nameToPass);
 
                         // For emulator, we can also auto-accept consent and create a dummy user
                         if (import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') {
@@ -674,12 +677,14 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
 
                           try {
                             // Create a dummy user profile in the emulator
-                            await setDoc(doc(getFirestore(), 'users', contact), {
-                              email: contact,
+                            // CRITICAL: Use firebase_uid as document key, NOT email
+                            await setDoc(doc(getFirestore(), 'users', firebaseUid), {
+                              id: firebaseUid,
+                              firebaseUid: firebaseUid,
+                              emailOrPhone: contact,
                               displayName: fullName,
                               role: 'parent',
                               userType: 'parent-admin',
-                              firebase_uid: firebaseUid,
                               createdAt: new Date().toISOString(),
                             });
                           } catch (err) {

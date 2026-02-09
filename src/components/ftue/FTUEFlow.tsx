@@ -72,6 +72,7 @@ export interface FTUEState {
   currentStep: FTUEStep;
   role: UserRole | null;
   parentEmail: string | null;           // NEW: Verified parent email
+  parentName: string | null;            // NEW: Parent's full name
   teacherEmail?: string | null;        // NEW: Teacher email captured during FTUE
   consentSettings: ConsentSettings | null;  // NEW: Consent choices
   language: string;
@@ -105,6 +106,7 @@ const initialState: FTUEState = {
   currentStep: 'splash',
   role: null,
   parentEmail: null,
+  parentName: null,
   consentSettings: null,
   language: '',
   age: 0,
@@ -329,10 +331,13 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
 
 
 
-  // NEW: Parent verification handler
-  const handleParentVerified = (email: string) => {
-    console.log('[FTUEFlow] handleParentVerified called with email:', email);
-    updateState({ parentEmail: email });
+  // NEW: Parent verification handler - captures email AND full name
+  const handleParentVerified = (email: string, fullName?: string) => {
+    console.log('[FTUEFlow] handleParentVerified called with email:', email, 'name:', fullName);
+    updateState({
+      parentEmail: email,
+      parentName: fullName || null,
+    });
     goToStep('privacy-policy');
   };
 

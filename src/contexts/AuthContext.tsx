@@ -385,14 +385,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // --- Save User to Firestore ---
+  // CRITICAL: Always use firebaseUid as document key (single source of truth)
+  // Backend handles MariaDB sync, this is just for Firestore consistency
   const saveUserToFirestore = async (profile: UserProfile, _isNewUser = false) => {
-    if (!profile.firebaseUid) return;
+    if (!profile.firebaseUid) {
+      console.warn('[AuthContext] Cannot save to Firestore - missing firebaseUid');
+      return;
+    }
     try {
       const userRef = doc(db, 'users', profile.firebaseUid);
-      // Only save minimal user doc: UID, email, role, loginCount
-      // CRITICAL: id field should match document key (firebaseUid) for consistency
+      // Only save minimal user doc: UID, email, role, displayName
+      // CRITICAL: Use firebaseUid as both document key AND id field (single point of truth)
       const minimalData = {
-        id: profile.firebaseUid, // Use firebaseUid as canonical id
+        id: profile.firebaseUid, // Must match document key
         firebaseUid: profile.firebaseUid,
         emailOrPhone: profile.emailOrPhone || null,
         displayName: profile.displayName || null,
@@ -402,7 +407,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updatedAt: serverTimestamp(),
       };
       await setDoc(userRef, minimalData, { merge: true });
-      console.log('[AuthContext] Minimal user doc saved:', profile.firebaseUid);
+      console.log('[AuthContext] ✅ Firestore user doc saved (single entry)', profile.firebaseUid);
     } catch (e) {
       console.warn('[AuthContext] Failed to save minimal user doc to Firestore', e);
     }

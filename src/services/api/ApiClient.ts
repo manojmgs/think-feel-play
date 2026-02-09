@@ -26,6 +26,35 @@ interface RequestOptions {
   timeout?: number;
 }
 
+// Temporary type placeholders (to be replaced with proper interfaces)
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type User = any;
+type Profile = any;
+type CreateProfileData = any;
+type ProfileStats = any;
+type GameSession = any;
+type CreateSessionData = any;
+type UpdateSessionData = any;
+type QuestionAttempt = any;
+type Assignment = any;
+type CreateAssignmentData = any;
+type CustomQuestion = any;
+type CreateQuestionData = any;
+type QuestionHistory = any;
+type QuestionPool = any;
+type AnalyticsEvent = any;
+type AnalyticsSummary = any;
+type ProfileAnalytics = any;
+type NotificationList = any;
+type HealthStatus = any;
+type LanguageBeeScheduleDto = any;
+type LanguageBeeProgressDto = any;
+type LanguageBeeWordMasteryDto = any;
+type LanguageBeeParentCustomWordDto = any;
+type LanguageBeeTeacherAssignmentDto = any;
+type ParentAnalytics = any;
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
 
 /**
  * Get Firebase ID token for authenticated requests
@@ -325,7 +354,7 @@ export const ApiClient = {
           });
           console.log('[Firebase] Logged parent_consent event');
         }
-      } catch (err) {
+      } catch (_err) {
         // Analytics is optional - ignore failures
         console.debug('[Firebase] Analytics not available for parent_consent event');
       }
@@ -375,37 +404,39 @@ export const ApiClient = {
     },
     linkPending: (data: { email?: string }) => apiRequest('/parent/link-pending', { method: 'POST', body: data }),
     // You can add more parent-related APIs here if needed
+  },
+
+  // --- FTUE ---
+  ftue: {
+    complete: (data: {
+      role: 'parent' | 'teacher' | 'kid';
+      parentEmail?: string;
+      parentName: string;
+      teacherEmail?: string;
+      childProfile?: {
+        name: string;
+        avatar: string;
+        age: number;
+        language?: string;
+      };
+      language?: string;
+      consentSettings?: Record<string, unknown>;
+      parentSettings?: {
+        screenTimeLimit?: number;
+        ageAppropriateOnly?: boolean;
+        allowCompetitive?: boolean;
+        allowSocial?: boolean;
+      };
+    }) => apiRequest('/ftue/complete', { method: 'POST', body: data }),
+
+    getStatus: () => apiRequest<{
+      completed: boolean;
+      userExists: boolean;
+      role?: string;
+      profileCount?: number;
+      displayName?: string;
+    }>('/ftue/status', { method: 'GET' }),
   }
 };
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
-// Minimal placeholder types to satisfy build during incremental edits (real types live elsewhere in the codebase)
-// These are intentionally minimal (any) and exist to keep the file compiling while we add parent check wiring.
-type User = any;
-type Profile = any;
-type CreateProfileData = any;
-type ProfileStats = any;
-type GameSession = any;
-type CreateSessionData = any;
-type UpdateSessionData = any;
-type QuestionAttempt = any;
-type Assignment = any;
-type CreateAssignmentData = any;
-type CustomQuestion = any;
-type CreateQuestionData = any;
-type QuestionHistory = any;
-type QuestionPool = any;
-type AnalyticsEvent = any;
-type AnalyticsSummary = any;
-type ProfileAnalytics = any;
-type NotificationList = any;
-type HealthStatus = any;
-type LanguageBeeScheduleDto = any;
-type LanguageBeeProgressDto = any;
-type LanguageBeeWordMasteryDto = any;
-type LanguageBeeParentCustomWordDto = any;
-type LanguageBeeTeacherAssignmentDto = any;
-type ParentAnalytics = any;
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 export default ApiClient;
