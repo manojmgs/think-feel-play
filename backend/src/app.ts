@@ -40,10 +40,13 @@ export { app };
 if (process.env.NODE_ENV === 'test') {
   app.use((req: Request, _res: Response, next: NextFunction) => {
     const auth = req.headers.authorization;
-    if (auth && typeof auth === 'string' && auth.startsWith('Bearer ')) {
+    if (auth && auth.startsWith('Bearer ')) {
       const token = auth.slice(7);
       if (token === 'test-token') {
-        (req as any).user = { uid: 'test-firebase-uid', email: 'linktest@example.com' };
+        (req as unknown as { user?: { uid: string; email?: string | null } }).user = {
+          uid: 'test-firebase-uid',
+          email: 'linktest@example.com',
+        };
       }
     }
     next();
@@ -158,7 +161,15 @@ app.use('/api/v1/pending', pendingRouter);
 
 // Protected routes (require Firebase auth)
 app.use('/api/v1/users', authMiddleware, usersRouter);
-app.use('/api/v1/profiles', authMiddleware, profilesRouter);
+
+// Profiles should require verified email in production (parent/teacher operations).
+// Emulator-only bypass: if FIREBASE_USE_EMULATOR=true we skip the verified-email gate.
+app.use(
+  '/api/v1/profiles',
+  authMiddleware,
+  process.env.FIREBASE_USE_EMULATOR === 'true' ? (req, _res, next) => next() : requireVerifiedEmail(),
+  profilesRouter
+);
 app.use('/api/v1/sessions', authMiddleware, sessionsRouter);
 // Protected routes that require a verified email for teacher/parent operations
 app.use('/api/v1/assignments', authMiddleware, requireVerifiedEmail(), assignmentsRouter);

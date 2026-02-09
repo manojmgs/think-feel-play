@@ -61,6 +61,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [highlightsRange, setHighlightsRange] = useState<TimeRangeId>('week');
   const undoTimerRef = useRef<number | null>(null);
+  const [emailVerificationRequiredForSync, setEmailVerificationRequiredForSync] = useState(false);
+  const hasShownVerifyEmailToastRef = useRef(false);
 
   const selectedChild = useMemo(() => {
     if (!selectedChildId && allChildren.length > 0) return allChildren[0];
@@ -250,68 +252,89 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
         if (user.role !== 'anonymous') {
           try {
             const profilesResp = await ApiClient.profiles.list();
-            if (!(profilesResp.status === 401 || profilesResp.status === 403)) {
-              const serverList = (profilesResp.data as unknown as Array<Record<string, unknown>>) || [];
-              serverList.forEach((pRec) => {
-                const age = typeof pRec.age === 'number' ? (pRec.age as number) : (typeof pRec.age === 'string' && !isNaN(Number(pRec.age)) ? Number(pRec.age) : 6);
-                const idStr = String(pRec.id ?? '');
-                childrenMap.set(idStr, {
-                  id: idStr,
-                  name: (pRec.name as string) || 'Child',
-                  avatar: (pRec.avatar as string) || '🧒',
-                  age,
-                  ageBand: getAgeBandLabel(getAgeBandFromAge(age)),
-                  synced: true,
-                });
-              });
-
-              // --- Reconciliation: merge local temp profiles into server profiles ---
-              try {
-                if (serverList.length > 0) {
-                  const localRaw = playerRepository.getProfiles() as RepoProfile[];
-                  const updatedProfiles: RepoProfile[] = localRaw.slice();
-                  const idMap: Record<string, string> = {};
-
-                  serverList.forEach(spRec => {
-                    const sp = spRec as Record<string, unknown>;
-                    const serverIdStr = String(sp.id ?? '');
-                    // find local profile that looks like the same child (temporary local id)
-                    const localIdx = updatedProfiles.findIndex(lp => String(lp.id).startsWith('local_') && lp.name === (sp.name as string) && Number(lp.age) === Number(sp.age));
-                    if (localIdx !== -1) {
-                      const local = updatedProfiles[localIdx] as RepoProfile;
-                      // create merged server-backed profile (preserve createdAt/deviceId)
-                      const merged = fromPlayerProfile({
-                        id: serverIdStr,
-                        name: (sp.name as string) || local.name,
-                        avatar: (sp.avatar as string) || local.avatar,
-                        createdAt: local.createdAt || new Date().toISOString(),
-                        deviceId: local.deviceId || undefined,
-                        serverId: serverIdStr,
-                        synced: true,
-                        age: (typeof sp.age === 'number' ? sp.age : local.age),
-                      }) as RepoProfile;
-                      // replace local temp entry with merged server profile
-                      updatedProfiles.splice(localIdx, 1, merged);
-                      idMap[String(local.id)] = serverIdStr;
-                    } else {
-                      // ensure server profile exists in local storage
-                      const exists = updatedProfiles.find(p => String(p.id) === serverIdStr || String((p as RepoProfile).serverId) === serverIdStr);
-                      if (!exists) {
-                        const newProf = fromPlayerProfile({ id: serverIdStr, name: sp.name, avatar: sp.avatar, serverId: serverIdStr, synced: true, age: sp.age }) as RepoProfile;
-                        updatedProfiles.push(newProf);
-                      }
-                    }
+            if (profilesResp.status === 403) {
+              setEmailVerificationRequiredForSync(true);
+               try {
+                if (!hasShownVerifyEmailToastRef.current) {
+                  hasShownVerifyEmailToastRef.current = true;
+                  toast({
+                    title: 'Verify your email to sync',
+                    description: 'Your child profiles are saved on this device. Verify your email to sync them to the cloud and MariaDB.',
+                    duration: 8000,
                   });
+                }
+               } catch {
+                 // ignore
+               }
+               // Keep local-only view; do not treat as a fatal load error.
+             }
+            if (profilesResp.status !== 403) {
+              // If we can reach the server profiles endpoint, clear the banner state.
+              setEmailVerificationRequiredForSync(false);
+            }
+             if (!(profilesResp.status === 401 || profilesResp.status === 403)) {
+               const serverList = (profilesResp.data as unknown as Array<Record<string, unknown>>) || [];
+               serverList.forEach((pRec) => {
+                 const age = typeof pRec.age === 'number' ? (pRec.age as number) : (typeof pRec.age === 'string' && !isNaN(Number(pRec.age)) ? Number(pRec.age) : 6);
+                 const idStr = String(pRec.id ?? '');
+                 childrenMap.set(idStr, {
+                   id: idStr,
+                   name: (pRec.name as string) || 'Child',
+                   avatar: (pRec.avatar as string) || '🧒',
+                   age,
+                   ageBand: getAgeBandLabel(getAgeBandFromAge(age)),
+                   synced: true,
+                 });
+               });
+
+               // --- Reconciliation: merge local temp profiles into server profiles ---
+               try {
+                 if (serverList.length > 0) {
+                   const localRaw = playerRepository.getProfiles() as RepoProfile[];
+                   const updatedProfiles: RepoProfile[] = localRaw.slice();
+                   const idMap: Record<string, string> = {};
+
+                   serverList.forEach(spRec => {
+                     const sp = spRec as Record<string, unknown>;
+                     const serverIdStr = String(sp.id ?? '');
+                     // find local profile that looks like the same child (temporary local id)
+                     const localIdx = updatedProfiles.findIndex(lp => String(lp.id).startsWith('local_') && lp.name === (sp.name as string) && Number(lp.age) === Number(sp.age));
+                     if (localIdx !== -1) {
+                       const local = updatedProfiles[localIdx] as RepoProfile;
+                       // create merged server-backed profile (preserve createdAt/deviceId)
+                       const merged = fromPlayerProfile({
+                         id: serverIdStr,
+                         name: (sp.name as string) || local.name,
+                         avatar: (sp.avatar as string) || local.avatar,
+                         createdAt: local.createdAt || new Date().toISOString(),
+                         deviceId: local.deviceId || undefined,
+                         serverId: serverIdStr,
+                         synced: true,
+                         age: (typeof sp.age === 'number' ? sp.age : local.age),
+                       }) as RepoProfile;
+                       // replace local temp entry with merged server profile
+                       updatedProfiles.splice(localIdx, 1, merged);
+                       idMap[String(local.id)] = serverIdStr;
+                     } else {
+                       // ensure server profile exists in local storage
+                       const exists = updatedProfiles.find(p => String(p.id) === serverIdStr || String((p as RepoProfile).serverId) === serverIdStr);
+                       if (!exists) {
+                         const newProf = fromPlayerProfile({ id: serverIdStr, name: sp.name, avatar: sp.avatar, serverId: serverIdStr, synced: true, age: sp.age }) as RepoProfile;
+                         updatedProfiles.push(newProf);
+                       }
+                     }
+                   });
 
                    // Persist reconciled profiles to local storage
-                  playerRepository.saveProfiles(updatedProfiles as any);
+                  playerRepository.saveProfiles(updatedProfiles as unknown as RepoProfile[]);
 
                    // Migrate any sessions that referenced local IDs to server IDs
                    try {
                      const migrationMap = Object.keys(idMap).map(k => ({ id: k, serverId: idMap[k] }));
                      if (migrationMap.length > 0) {
                        const mapping = playerRepository.getProfiles().map(p => ({ id: String((p as RepoProfile).id), serverId: (p as RepoProfile).serverId }));
-                       UnifiedSessionService.migrateProfileIdsToServerIds(mapping as any);
+-                      UnifiedSessionService.migrateProfileIdsToServerIds(mapping as any);
++                      UnifiedSessionService.migrateProfileIdsToServerIds(mapping as unknown as Array<{ id: string; serverId?: string }>);
                        console.log('[ParentDashboard QA] Migrated session profile IDs for:', migrationMap);
                      }
                    } catch (migErr) {
@@ -328,14 +351,58 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
          }
 
          const allChildrenArray = Array.from(childrenMap.values());
-         // Deduplicate by id (in case of accidental duplicates from local/remote merge)
-         const dedupedChildren = allChildrenArray.filter((child, idx, arr) =>
-           arr.findIndex(c => String(c.id) === String(child.id)) === idx
-         );
-         setAllChildren(dedupedChildren);
-         if (!selectedChildId && dedupedChildren.length > 0) setSelectedChildId(dedupedChildren[0].id);
 
-         const targetChildId = selectedChildId || (dedupedChildren.length > 0 ? dedupedChildren[0].id : null);
+         // Deduplicate children across local_ temp IDs and server-backed IDs.
+         // Source of truth: serverId (when available). This prevents UI mismatches like:
+         // - Home shows 2 (local_ + serverId)
+         // - ParentDashboard shows 1 (deduped differently)
+         const childKey = (c: ChildData) => {
+           const anyC = c as unknown as { serverId?: string | number };
+           if (anyC?.serverId != null && String(anyC.serverId).length > 0) return `server:${String(anyC.serverId)}`;
+           // Some flows reuse id as server id string; treat numeric-ish ids as server ids too.
+           const idStr = String(c.id);
+           if (/^\d+$/.test(idStr)) return `server:${idStr}`;
+           return `local:${idStr}`;
+         };
+
+         const dedupedMap = new Map<string, ChildData>();
+         for (const child of allChildrenArray) {
+           const key = childKey(child);
+           const existing = dedupedMap.get(key);
+           if (!existing) {
+             dedupedMap.set(key, child);
+             continue;
+           }
+           // Prefer the version that has a serverId or a "synced" marker.
+           const anyChild = child as unknown as { serverId?: string | number; synced?: boolean };
+           const anyExisting = existing as unknown as { serverId?: string | number; synced?: boolean };
+           const childHasServer = anyChild?.serverId != null && String(anyChild.serverId).length > 0;
+           const existingHasServer = anyExisting?.serverId != null && String(anyExisting.serverId).length > 0;
+           if (childHasServer && !existingHasServer) {
+             dedupedMap.set(key, child);
+             continue;
+           }
+           if ((anyChild?.synced && !anyExisting?.synced) && !existingHasServer) {
+             dedupedMap.set(key, child);
+             continue;
+           }
+         }
+
+         const dedupedChildren = Array.from(dedupedMap.values());
+
+         setAllChildren(dedupedChildren);
+
+         // Normalize selected child to prefer server-backed id when both exist.
+         if (!selectedChildId && dedupedChildren.length > 0) {
+            setSelectedChildId(dedupedChildren[0].id);
+          }
+
+          // If the selected id points to a removed local_ duplicate, fall back.
+          if (selectedChildId && !dedupedChildren.some(c => String(c.id) === String(selectedChildId))) {
+            setSelectedChildId(dedupedChildren[0]?.id ?? null);
+          }
+
+          const targetChildId = selectedChildId || (dedupedChildren.length > 0 ? dedupedChildren[0].id : null);
         let avgEq = 0;
         let avgLogic = 0;
 
@@ -449,40 +516,40 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
           }
 
           if (gameProgress.length === 0) {
-            const gameStatsMap = new Map<string, { scores: number[]; lastPlayed: string }>();
-            childSessions.forEach(s => {
-              const gameType = s.difficulty;
-              const existing = gameStatsMap.get(gameType) || { scores: [], lastPlayed: s.date };
-              existing.scores.push(s.score);
-              if (new Date(s.date) > new Date(existing.lastPlayed)) existing.lastPlayed = s.date;
-              gameStatsMap.set(gameType, existing);
-            });
+             const gameStatsMap = new Map<string, { scores: number[]; lastPlayed: string }>();
+             childSessions.forEach(s => {
+               const gameType = s.difficulty;
+               const existing = gameStatsMap.get(gameType) || { scores: [], lastPlayed: s.date };
+               existing.scores.push(s.score);
+               if (new Date(s.date) > new Date(existing.lastPlayed)) existing.lastPlayed = s.date;
+               gameStatsMap.set(gameType, existing);
+             });
 
-            const diffToGame: Record<string, { id: string; name: string; emoji: string; skills: string[] }> = {
-              'easy': { id: 'think-feel', name: 'Think & Feel', emoji: '❤️', skills: ['Emotion', 'Empathy'] },
-              'medium': { id: 'logic-detectives', name: 'Logic Detectives', emoji: '🔍', skills: ['Deductive', 'Problem Solving'] },
-              'hard': { id: 'tower-of-hanoi', name: 'Tower of Hanoi', emoji: '🗼', skills: ['Strategic', 'Problem Solving'] },
-            };
+             const diffToGame: Record<string, { id: string; name: string; emoji: string; skills: string[] }> = {
+               'easy': { id: 'think-feel', name: 'Think & Feel', emoji: '❤️', skills: ['Emotion', 'Empathy'] },
+               'medium': { id: 'logic-detectives', name: 'Logic Detectives', emoji: '🔍', skills: ['Deductive', 'Problem Solving'] },
+               'hard': { id: 'tower-of-hanoi', name: 'Tower of Hanoi', emoji: '🗼', skills: ['Strategic', 'Problem Solving'] },
+             };
 
-            const gameProgressList: GameProgress[] = [];
-            gameStatsMap.forEach((stats, gameType) => {
-              const gameInfo = diffToGame[gameType] || { id: gameType, name: gameType, emoji: '🎮', skills: [] };
-              const avgScore = Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length);
-              const bestScore = Math.max(...stats.scores);
-              gameProgressList.push({
-                gameId: gameInfo.id,
-                name: gameInfo.name,
-                emoji: gameInfo.emoji,
-                sessionsPlayed: stats.scores.length,
-                avgScore,
-                bestScore,
-                skillsTargeted: gameInfo.skills,
-                trend: stats.scores.length > 1 && stats.scores[0] > stats.scores[stats.scores.length - 1] ? 'up' : 'stable',
-                lastPlayedAt: stats.lastPlayed,
-              });
-            });
-            if (gameProgressList.length > 0) setGameProgress(gameProgressList);
-          }
+             const gameProgressList: GameProgress[] = [];
+             gameStatsMap.forEach((stats, gameType) => {
+               const gameInfo = diffToGame[gameType] || { id: gameType, name: gameType, emoji: '🎮', skills: [] };
+               const avgScore = Math.round(stats.scores.reduce((a, b) => a + b, 0) / stats.scores.length);
+               const bestScore = Math.max(...stats.scores);
+               gameProgressList.push({
+                 gameId: gameInfo.id,
+                 name: gameInfo.name,
+                 emoji: gameInfo.emoji,
+                 sessionsPlayed: stats.scores.length,
+                 avgScore,
+                 bestScore,
+                 skillsTargeted: gameInfo.skills,
+                 trend: stats.scores.length > 1 && stats.scores[0] > stats.scores[stats.scores.length - 1] ? 'up' : 'stable',
+                 lastPlayedAt: stats.lastPlayed,
+               });
+             });
+             if (gameProgressList.length > 0) setGameProgress(gameProgressList);
+           }
 
           const starters = [
             `What was ${childName}'s favorite part of the game today?`,
@@ -499,7 +566,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     };
 
     loadData();
-  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user.role, getSkillAnalysis, childName, childAge]);
+  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user.role, getSkillAnalysis, childName, childAge, gameProgress.length]);
 
   const handleRefresh = async () => {
     setLoading(true);
@@ -541,7 +608,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
       try {
         const key = `pequemente_child_settings_${deleted.id}`;
         localStorage.removeItem(key);
-      } catch (err) {
+      } catch (err: unknown) {
         console.warn('Failed to remove child settings from localStorage', err);
       }
       setConfirmOpen(false);
@@ -558,7 +625,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                 const existing = playerRepository.getProfiles();
                 const restored = { id: String(deleted.id), name: deleted.name, avatar: deleted.avatar, createdAt: new Date().toISOString(), deviceId: 'restored', synced: false, age: deleted.age };
                 const merged = [...existing, restored];
-                playerRepository.saveProfiles(merged as any);
+-                playerRepository.saveProfiles(merged as any);
++                playerRepository.saveProfiles(merged as unknown as RepoProfile[]);
                 const all = merged.map(p => ({ id: p.id, name: p.name as string, avatar: p.avatar as string, age: Number((p as any).age) || 6, ageBand: getAgeBandFromAge(Number((p as any).age) || 6) } as ChildData));
                 setAllChildren(all);
                 toast({ title: 'Restored', description: `${deleted.name} has been restored.` });
@@ -584,7 +652,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   const handleSaveChildProfile = async (
     childId: string | number,
     updates: { name: string; avatar: string; age: number },
-    settings: ChildSettings
+    _settings: ChildSettings
   ) => {
     try {
       await updateProfile(String(childId), updates);
@@ -645,6 +713,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     setHighlightsRange,
     recommendations,
     syncStatus,
+    emailVerificationRequiredForSync,
     handleRefresh,
     handleDeleteProfile,
     handleSaveChildProfile,

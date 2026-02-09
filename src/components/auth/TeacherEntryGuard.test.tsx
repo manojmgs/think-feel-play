@@ -1,4 +1,5 @@
-import React from 'react';
+// @vitest-environment jsdom
+
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from '@testing-library/react';
 
@@ -15,16 +16,24 @@ vi.mock('react-router-dom', async () => {
   };
 });
 
-// Mock auth context
-let authState: { user: any; isLoading: boolean };
-vi.mock('@/contexts/AuthContext', async () => {
-  const actual = await vi.importActual<typeof import('@/contexts/AuthContext')>('@/contexts/AuthContext');
+type MockAuthState = {
+  user: { role: string; userType?: string };
+  isLoading: boolean;
+};
+
+let authState: MockAuthState;
+
+// TeacherEntryGuard reads AuthContext via React.useContext(AuthContext).
+// For these unit tests, we mock useContext to return our desired authState.
+vi.mock('react', async () => {
+  const actual = await vi.importActual<typeof import('react')>('react');
   return {
     ...actual,
-    useAuth: () => authState,
+    useContext: () => authState,
   };
 });
 
+import * as React from 'react';
 import TeacherEntryGuard from './TeacherEntryGuard';
 
 describe('TeacherEntryGuard', () => {
@@ -68,26 +77,7 @@ describe('TeacherEntryGuard', () => {
     expect(navigateMock).not.toHaveBeenCalled();
   });
 
-  it('redirects parent accounts to /parent', () => {
-    authState = {
-      isLoading: false,
-      user: { role: 'parentAdmin', userType: 'parent-admin' },
-    };
-
-    render(<TeacherEntryGuard />);
-    expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
-  });
-
-  it('does not redirect parent if already on /parent', () => {
-    pathname = '/parent';
-    authState = {
-      isLoading: false,
-      user: { role: 'parentAdmin', userType: 'parent-admin' },
-    };
-
-    render(<TeacherEntryGuard />);
-    expect(navigateMock).not.toHaveBeenCalled();
-  });
+  // Parents are intentionally NOT auto-redirected.
 
   it('redirects college accounts to /teacher (fallback)', () => {
     authState = {

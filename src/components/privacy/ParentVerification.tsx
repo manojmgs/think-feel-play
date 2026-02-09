@@ -15,8 +15,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Mail, Shield, CheckCircle, AlertCircle,
-  RefreshCw, Loader2
+  Mail,
+  Shield,
+  CheckCircle,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -222,34 +225,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     }
   };
 
-  const handleResendVerification = async () => {
-    if (resendCooldown > 0) return;
-
-    feedbackClick();
-    setIsLoading(true);
-
-    try {
-      // Resend verification email (only applicable if email is present)
-      const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
-      const auth = getAuth();
-
-      const actionCodeSettings = {
-        url: `${window.location.origin}/verify-parent?email=${encodeURIComponent(email)}`,
-        handleCodeInApp: true,
-      };
-
-      await sendSignInLinkToEmail(auth, email, actionCodeSettings);
-      setResendCooldown(60);
-      feedbackSuccess();
-      console.info('[ParentVerification] Resent verification email', email);
-    } catch (error) {
-      console.error('Error resending verification:', error);
-      feedbackError();
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   // Handle modal action: user chose to sign in
   const handleModalSignIn = async () => {
     // Try to sign in with Google via popup. If popup is blocked or fails, fall back to redirect to login page.
@@ -265,10 +240,20 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
 
           // After sign-in, attempt to attach any pending consent for the email
           try {
-            const firebaseUid = (auth as any).firebaseUser?.uid || null;
+            const firebaseUid = (auth as unknown as { firebaseUser?: { uid?: string } }).firebaseUser?.uid || null;
             const contactEmail = email.trim() || phone.trim();
             if (contactEmail) {
-              await ApiClient.parent.saveConsent({ email: contactEmail, consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true } as ConsentSettings, firebase_uid: firebaseUid });
+              await ApiClient.parent.saveConsent({
+                email: contactEmail,
+                consent: {
+                  learningAnalytics: true,
+                  weeklyReports: false,
+                  schoolSharing: false,
+                  futureAIFeatures: false,
+                  isParentGuardian: true,
+                } as ConsentSettings,
+                firebase_uid: firebaseUid,
+              });
             }
           } catch (e) {
             console.warn('[ParentVerification] Failed to link pending consent after sign-in', e);
@@ -609,45 +594,31 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                 I've Verified My Email
               </Button>
 
-              {/* Skip verification for local testing with emulator - show prominently */}
-              {(import.meta.env.DEV || import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') && (
+              {/* Skip verification for LOCAL emulator testing only (never in prod/demo). */}
+              {import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true' && (
                 <>
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
                     <p className="font-semibold mb-1">🔧 Using Firebase Emulator?</p>
-                    <p>Open <a href="http://127.0.0.1:4000/auth" target="_blank" rel="noopener noreferrer" className="underline">Firebase Emulator UI</a> to find the sign-in link, or use Skip below.</p>
+                    <p>
+                      Open{' '}
+                      <a
+                        href="http://127.0.0.1:4000/auth"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline"
+                      >
+                        Firebase Emulator UI
+                      </a>{' '}
+                      to find the sign-in link, or use Skip below.
+                    </p>
                   </div>
                   <Button
                     onClick={async () => {
                       setIsLoading(true);
                       try {
-                        // CRITICAL FIX: Save email/name/role to localStorage BEFORE signing in
-                        // This ensures AuthContext can read from localStorage when creating user
                         const emailToSave = email.trim();
                         const nameToSave = fullName.trim();
 
-                        if (emailToSave) {
-                          // Pre-save to localStorage so AuthContext has data when user is created
-                          const consentData = {
-                            email: emailToSave,
-                            displayName: nameToSave || undefined,
-                            role: 'parent', // IMPORTANT: Set role for parent flow
-                            userType: 'parent-admin', // IMPORTANT: Set userType for parent flow
-                            acceptedAt: new Date().toISOString(),
-                            firebase_uid: '', // Will be updated after sign-in
-                            consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true },
-                          };
-                          localStorage.setItem('pequemente_parent_consent', JSON.stringify(consentData));
-                          console.info('[ParentVerification] Pre-saved consent to localStorage with email:', emailToSave, 'displayName:', nameToSave);
-                        }
-
-                        // NOW sign in anonymously to get a valid Firebase session
-                        const { getAuth, signInAnonymously } = await import('firebase/auth');
-                        const authInstance = getAuth();
-                        const result = await signInAnonymously(authInstance);
-                        const firebaseUid = result.user.uid;
-                        console.info('[ParentVerification] Anonymous sign-in for emulator mode, uid:', firebaseUid);
-
-                        // Update localStorage with actual firebase_uid
                         if (emailToSave) {
                           const consentData = {
                             email: emailToSave,
@@ -655,112 +626,82 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                             role: 'parent',
                             userType: 'parent-admin',
                             acceptedAt: new Date().toISOString(),
-                            firebase_uid: firebaseUid,
-                            consent: { learningAnalytics: true, weeklyReports: false, schoolSharing: false, futureAIFeatures: false, isParentGuardian: true },
+                            firebase_uid: '',
+                            consent: {
+                              learningAnalytics: true,
+                              weeklyReports: false,
+                              schoolSharing: false,
+                              futureAIFeatures: false,
+                              isParentGuardian: true,
+                            },
                           };
                           localStorage.setItem('pequemente_parent_consent', JSON.stringify(consentData));
-                          console.info('[ParentVerification] Updated localStorage with firebase_uid:', firebaseUid);
-
-                          // Also save to backend (best-effort)
-                          try {
-                            await ApiClient.parent.saveConsent({
-                              email: emailToSave,
-                              displayName: nameToSave,
-                              consent: consentData.consent as ConsentSettings,
-                              acceptedAt: consentData.acceptedAt,
-                              firebase_uid: firebaseUid,
-                            });
-                            console.info('[ParentVerification] Saved consent to backend');
-                          } catch (err) {
-                            console.warn('[ParentVerification] Failed to save consent to backend:', err);
-                          }
                         }
 
-                        feedbackSuccess();
-                        setStep('verified');
-                        console.info('[ParentVerification] Skipped verification with anonymous auth (emulator mode)');
-                        setTimeout(() => onVerified(emailToSave || email), 1000);
+                        const { getAuth, signInAnonymously } = await import('firebase/auth');
+                        const authInstance = getAuth();
+                        const result = await signInAnonymously(authInstance);
+                        const firebaseUid = result.user.uid;
+
+                        // Directly call onVerified with the email/phone used
+                        const contact = email.trim() || phone.trim();
+                        onVerified(contact);
+
+                        // For emulator, we can also auto-accept consent and create a dummy user
+                        if (import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') {
+                          try {
+                            const consentSettings: ConsentSettings = {
+                              learningAnalytics: true,
+                              weeklyReports: false,
+                              schoolSharing: false,
+                              futureAIFeatures: false,
+                              isParentGuardian: true,
+                              timestamp: new Date().toISOString(),
+                            };
+
+                            await ApiClient.parent.saveConsent({
+                              email: contact,
+                              consent: consentSettings,
+                              acceptedAt: new Date().toISOString(),
+                            });
+                          } catch (err) {
+                            console.warn('[ParentVerification] Emulator: Failed to save consent', err);
+                          }
+
+                          try {
+                            // Create a dummy user profile in the emulator
+                            await setDoc(doc(getFirestore(), 'users', contact), {
+                              email: contact,
+                              displayName: fullName,
+                              role: 'parent',
+                              userType: 'parent-admin',
+                              firebase_uid: firebaseUid,
+                              createdAt: new Date().toISOString(),
+                            });
+                          } catch (err) {
+                            console.warn('[ParentVerification] Emulator: Failed to create dummy user profile', err);
+                          }
+                        }
                       } catch (err) {
-                        console.error('[ParentVerification] Failed to sign in anonymously:', err);
-                        // Fallback: proceed without auth (local-only)
-                        feedbackSuccess();
-                        setStep('verified');
-                        setTimeout(() => onVerified(email), 1000);
+                        console.error('[ParentVerification] Error during emulator skip', err);
+                        feedbackError();
                       } finally {
                         setIsLoading(false);
                       }
                     }}
-                    disabled={isLoading}
-                    variant="outline"
-                    className="w-full border-amber-400 text-amber-700 hover:bg-amber-50"
+                    size="lg"
+                    className="w-full h-14 text-lg font-bold rounded-xl"
                   >
                     {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                    ) : null}
-                    🔧 Skip Verification (Emulator Only)
+                      <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                    ) : (
+                      <CheckCircle className="w-5 h-5 mr-2" />
+                    )}
+                    Skip Verification
                   </Button>
                 </>
               )}
-
-              <Button
-                onClick={handleResendVerification}
-                disabled={resendCooldown > 0 || isLoading}
-                variant="outline"
-                className="w-full"
-              >
-                {resendCooldown > 0 ? (
-                  `Resend in ${resendCooldown}s`
-                ) : (
-                  <>
-                    <RefreshCw className="w-4 h-4 mr-2" />
-                    Resend Verification Email
-                  </>
-                )}
-              </Button>
-
-              <button
-                onClick={() => setStep('email-input')}
-                className="text-sm text-muted-foreground hover:text-foreground"
-              >
-                Use a different email
-              </button>
             </div>
-          </motion.div>
-        )}
-
-        {step === 'verified' && (
-          <motion.div
-            key="verified"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md text-center"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 200 }}
-              className="w-24 h-24 mx-auto bg-green-100 rounded-full flex items-center justify-center mb-6"
-            >
-              <CheckCircle className="w-12 h-12 text-green-600" />
-            </motion.div>
-
-            <h1 className="text-2xl font-black text-foreground mb-2">
-              Email Verified! ✓
-            </h1>
-            <p className="text-muted-foreground mb-6">
-              Thank you for verifying your email. You can now set up your child's account.
-            </p>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-            >
-              <p className="text-sm text-muted-foreground">
-                Continuing to privacy policy...
-              </p>
-              <Loader2 className="w-5 h-5 animate-spin mx-auto mt-2 text-primary" />
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -768,4 +709,3 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   );
 }
 
-export default ParentVerification;
