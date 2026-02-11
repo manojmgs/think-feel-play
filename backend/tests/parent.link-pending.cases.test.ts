@@ -1,2 +1,7 @@
 // Duplicate test disabled - consolidated tests are in parent.link-pending.test.ts
-export {};
+
+describe.skip('parent.link-pending.cases (disabled)', () => {
+  it('placeholder', () => {
+    // intentionally empty
+  });
+});

@@ -22,6 +22,10 @@ class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
   declare is_active: CreationOptional<boolean>;
   declare readonly created_at: CreationOptional<Date>;
   declare readonly updated_at: CreationOptional<Date>;
+  declare parent_pin: CreationOptional<string | null>;
+  declare parent_pin_hash: CreationOptional<string | null>;
+  declare parent_pin_kdf: CreationOptional<string | null>;
+  declare parent_pin_set_at: CreationOptional<Date | null>;
 }
 
 User.init(
@@ -91,6 +95,26 @@ User.init(
     fcm_token: {
       type: DataTypes.TEXT,
       allowNull: true
+    },
+    parent_pin: {
+      type: DataTypes.STRING(4),
+      allowNull: true,
+      comment: 'LEGACY: Parent PIN (4 digits). Deprecated; server stores only parent_pin_kdf.'
+    },
+    parent_pin_hash: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+      comment: 'LEGACY: SHA-256 hash of parent PIN. Deprecated; server uses parent_pin_kdf.'
+    },
+    parent_pin_kdf: {
+      type: DataTypes.STRING(255),
+      allowNull: true,
+      comment: 'bcrypt hash (KDF) of parent PIN + optional pepper'
+    },
+    parent_pin_set_at: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      comment: 'Timestamp when parent PIN was set/updated'
     },
     is_active: {
       type: DataTypes.BOOLEAN,

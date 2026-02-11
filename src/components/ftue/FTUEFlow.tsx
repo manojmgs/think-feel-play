@@ -16,7 +16,7 @@
  * Persists progress to localStorage so users can resume if they close the app.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // FTUE Components
@@ -425,6 +425,8 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('language');
   };
 
+  const consentSaveAttemptedRef = useRef(false);
+
   const handleTutorialComplete = async () => {
     const finalState: FTUEState = {
       ...state,
@@ -447,18 +449,32 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       role: finalState.role,
     });
 
-    // Sync parent email and consent settings (best-effort, don't block FTUE completion)
-    if (finalState.parentEmail && finalState.consentSettings) {
+    // Sync parent email and consent settings (single-shot)
+    if (!consentSaveAttemptedRef.current && finalState.parentEmail && finalState.consentSettings) {
+      consentSaveAttemptedRef.current = true;
       try {
         const result = await ApiClient.parent.saveConsent({
           email: finalState.parentEmail,
           consent: finalState.consentSettings,
           acceptedAt: new Date().toISOString(),
         });
-        console.info('[FTUEFlow] Parent consent saved', { email: finalState.parentEmail, source: result?.source || 'unknown' });
+
+        if (!result?.success) {
+          toast({
+            title: 'Consent not saved',
+            description: 'We couldn\'t save your consent right now. You can update it later in the Parent Dashboard.',
+            duration: 7000,
+          });
+        } else {
+          console.info('[FTUEFlow] Parent consent saved', { email: finalState.parentEmail, source: result?.source || 'unknown' });
+        }
       } catch (err) {
-        // Non-blocking: consent is saved to localStorage as fallback
-        console.warn('[FTUEFlow] Parent consent sync warning (localStorage fallback used):', err);
+        toast({
+          title: 'Consent not saved',
+          description: 'We couldn\'t save your consent right now. You can update it later in the Parent Dashboard.',
+          duration: 7000,
+        });
+        console.warn('[FTUEFlow] Parent consent save failed (single-shot):', err);
       }
     }
 

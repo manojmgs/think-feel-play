@@ -1,9 +1,16 @@
 import { expect } from 'chai';
-import request from 'supertest';
+import * as supertest from 'supertest';
+import type { SuperTest, Test } from 'supertest';
+import { before, beforeEach, describe, it } from 'mocha';
 import { app } from '../src/app';
 import { sequelize } from '../src/config/database';
 import User from '../src/models/User';
 import PendingConsent from '../src/models/PendingConsent';
+
+const request: (app: unknown) => SuperTest<Test> =
+  ((supertest as unknown as { default?: (app: unknown) => SuperTest<Test> }).default)
+    ? (supertest as unknown as { default: (app: unknown) => SuperTest<Test> }).default
+    : (supertest as unknown as (app: unknown) => SuperTest<Test>);
 
 describe('POST /api/v1/parent/link-pending (integration)', function () {
   before(async () => {
@@ -19,8 +26,8 @@ describe('POST /api/v1/parent/link-pending (integration)', function () {
   // 1) token.uid matches existing firebase_uid
   it('succeeds when token.uid matches existing firebase_uid', async () => {
     const email = 'matchuid@example.com';
-    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
-    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Bound Parent', role: 'parent' as any, firebase_uid: 'test-firebase-uid' });
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() });
+    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Bound Parent', role: 'parent', firebase_uid: 'test-firebase-uid' });
 
     const res = await request(app)
       .post('/api/v1/parent/link-pending')
@@ -35,8 +42,8 @@ describe('POST /api/v1/parent/link-pending (integration)', function () {
   // 2) token.email matches normalized_email and firebase_uid is null -> auto-link
   it('auto-links when token.email matches normalized_email and firebase_uid is null', async () => {
     const email = 'autolink@example.com';
-    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
-    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Auto Parent', role: 'parent' as any, firebase_uid: null });
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() });
+    const user = await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Auto Parent', role: 'parent', firebase_uid: null });
 
     const res = await request(app)
       .post('/api/v1/parent/link-pending')
@@ -67,8 +74,8 @@ describe('POST /api/v1/parent/link-pending (integration)', function () {
   // 4) conflict when user exists with different firebase_uid
   it('returns conflict when user exists with different firebase_uid', async () => {
     const email = 'conflict@example.com';
-    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() as any });
-    await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Conflicted Parent', role: 'parent' as any, firebase_uid: 'other-uid' });
+    await PendingConsent.create({ normalized_email: email.toLowerCase(), consent_json: {}, accepted_at: new Date() });
+    await User.create({ email, normalized_email: email.toLowerCase(), display_name: 'Conflicted Parent', role: 'parent', firebase_uid: 'other-uid' });
 
     const res = await request(app)
       .post('/api/v1/parent/link-pending')

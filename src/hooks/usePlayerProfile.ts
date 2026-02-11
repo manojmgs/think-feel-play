@@ -165,6 +165,7 @@ export const usePlayerProfile = () => {
   // Hydration gate: when authenticated, we must attempt a backend profile fetch
   // before deciding FTUE is required. This avoids false redirects after localStorage is cleared.
   const [profilesHydrated, setProfilesHydrated] = useState<boolean>(false);
+  const [profilesHydrationStatus, setProfilesHydrationStatus] = useState<'ok' | 'error'>('ok');
 
   // Throttle backend calls to avoid 429 storms (dev strict-mode, auth refresh, double mounts)
   const backendProfilesFetchInFlightRef = useRef(false);
@@ -447,6 +448,7 @@ export const usePlayerProfile = () => {
       if (!auth.currentUser) {
         // Not authenticated -> we're as hydrated as we can be (local-only)
         setProfilesHydrated(true);
+        setProfilesHydrationStatus('ok');
         return;
       }
 
@@ -461,6 +463,7 @@ export const usePlayerProfile = () => {
         // Strict mode: if not authenticated, backend will 401/403. Don't keep trying.
         if (response.status === 401 || response.status === 403) {
           console.info('[usePlayerProfile] Skipping backend profile fetch (auth required).');
+          setProfilesHydrationStatus('ok');
           return;
         }
         // If rate limited, stop trying and use local profiles only
@@ -468,11 +471,23 @@ export const usePlayerProfile = () => {
           console.warn('[usePlayerProfile] Backend rate limited (429). Using local profiles only.');
           // Push next attempt out further to reduce server pressure
           lastBackendProfilesFetchAtRef.current = Date.now();
+          setProfilesHydrationStatus('error');
           return;
         }
+        if (response.status >= 500) {
+          console.warn('[usePlayerProfile] Backend profile fetch failed (5xx). Treating as hydration error.');
+          setProfilesHydrationStatus('error');
+          return;
+        }
+        if (response.error) {
+          console.warn('[usePlayerProfile] Backend profile fetch error:', response.error);
+          setProfilesHydrationStatus('error');
+          return;
+        }
+        setProfilesHydrationStatus('ok');
+
         if (response.data && Array.isArray(response.data)) {
           // Convert backend profiles to local format
-          // Fix backendProfiles mapping to ensure createdAt is a string
           const backendProfiles: PlayerProfile[] = (response.data as unknown[]).map(toPlayerProfile);
 
           // Reconcile local temp placeholders with server truth (prevents duplicates in UI)
@@ -482,6 +497,7 @@ export const usePlayerProfile = () => {
       } catch (e) {
         // Silently fail - local profiles are still available
         console.warn('Failed to fetch backend profiles:', e);
+        setProfilesHydrationStatus('error');
       } finally {
         backendProfilesFetchInFlightRef.current = false;
         // Regardless of outcome, we've completed the initial authenticated fetch attempt.
@@ -490,7 +506,7 @@ export const usePlayerProfile = () => {
     };
 
     fetchBackendProfiles();
-  }, [commitProfiles, ensureDemoProfile]);
+  }, [commitProfiles, ensureDemoProfile, reconcileLocalTempWithServer]);
 
   // Move syncProfilesWithServer above all hooks that reference it
   const syncProfilesWithServer = useCallback(async (opts?: { force?: boolean }) => {
@@ -535,7 +551,7 @@ export const usePlayerProfile = () => {
       // Helper to resolve current local profile record
       const getLocalById = (localId?: string | null) => {
         if (!localId) return null;
-        const p = playerRepository.getProfiles().find(pp => String((pp as any).id) === String(localId));
+        const p = playerRepository.getProfiles().find(pp => String((pp as unknown as { id?: unknown }).id) === String(localId));
         return p ? toPlayerProfile(p) : null;
       };
 
@@ -555,7 +571,7 @@ export const usePlayerProfile = () => {
 
             const resp = await ApiClient.profiles.create({ name, avatar, age });
             if (resp.status === 201 && resp.data) {
-              const created = resp.data as any;
+              const created = resp.data as unknown as { id?: unknown };
               const serverId = created?.id != null ? String(created.id) : null;
               if (serverId) {
                 const localId = item.localId;
@@ -589,7 +605,7 @@ export const usePlayerProfile = () => {
               continue;
             }
 
-            const resp = await ApiClient.profiles.update(Number(serverId), payload as any);
+            const resp = await ApiClient.profiles.update(Number(serverId), payload as unknown as { name?: string; avatar?: string; age?: number });
             if (resp.status === 200) {
               updatedCount += 1;
               playerRepository.removePendingSync(item.id);
@@ -672,7 +688,7 @@ export const usePlayerProfile = () => {
     } finally {
       backendProfilesSyncInFlightRef.current = false;
     }
-  }, []);
+  }, [commitProfiles, reconcileLocalTempWithServer]);
 
   // Run weekly sync on mount (if last sync older than 7 days)
   useEffect(() => {
@@ -784,7 +800,7 @@ export const usePlayerProfile = () => {
     } catch {
       // ignore storage failures
     }
-  }, []);
+  }, [setCurrentProfile]);
 
   const deleteProfileById = useCallback(async (id: string) => {
     const existing = profiles.find(p => p.id === id);
@@ -1081,18 +1097,25 @@ export const usePlayerProfile = () => {
   //   before declaring FTUE is required.
   // - In PWA mode, also wait for completion hydration (IndexedDB fallback) so clearing localStorage
   //   doesn't force a completed user back into FTUE.
+  //
+  // IMPORTANT: If backend hydration failed (e.g. 500), we must NOT force FTUE.
+  // Prefer keeping user in-app and allow retry, otherwise existing accounts get stuck in onboarding.
   const isAuthenticated = !!auth.currentUser && user?.role !== 'anonymous';
   const gateReady = profilesHydrated && ftueCompletionHydrated;
+  const hydrationOk = profilesHydrationStatus !== 'error';
+
   const ftueRequired = isAuthenticated
-    ? (gateReady && currentProfile === null && !ftueIsCompleted)
+    ? (gateReady && hydrationOk && currentProfile === null && !ftueIsCompleted)
     : (ftueCompletionHydrated && currentProfile === null && !ftueIsCompleted);
 
   console.info('[usePlayerProfile] ftueRequired calculation', {
     currentProfile: currentProfile?.id || null,
     isAuthenticated,
     profilesHydrated,
+    profilesHydrationStatus,
     ftueCompletionHydrated,
     ftueIsCompleted,
+    hydrationOk,
     ftueRequired,
     localStorage_ftue_completed: (() => { try { return localStorage.getItem('pequemente_ftue_completed'); } catch { return 'err'; } })(),
   });

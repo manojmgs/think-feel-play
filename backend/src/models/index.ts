@@ -19,6 +19,9 @@ import SubSkillCoverage from './SubSkillCoverage';
 import TranslationRequest from './TranslationRequest';
 import QuestionPrioritySettings from './QuestionPrioritySettings';
 import PendingConsent from './PendingConsent';
+import ParentPinRecoverySession from './ParentPinRecoverySession';
+import ParentPinRecoveryProof from './ParentPinRecoveryProof';
+import ParentConsent from './ParentConsent';
 
 // ============================================
 // ASSOCIATIONS
@@ -108,8 +111,13 @@ export {
   SubSkillCoverage,
   TranslationRequest,
   QuestionPrioritySettings,
-  PendingConsent
+  PendingConsent,
+  ParentPinRecoverySession,
+  ParentPinRecoveryProof,
+  ParentConsent,
 };
+
+export { default as ParentSecurityQuestion } from './ParentSecurityQuestion';
 
 export default {
   sequelize,
@@ -127,5 +135,8 @@ export default {
   SubSkillCoverage,
   TranslationRequest,
   QuestionPrioritySettings,
-  PendingConsent
+  PendingConsent,
+  ParentPinRecoverySession,
+  ParentPinRecoveryProof,
+  ParentConsent,
 };

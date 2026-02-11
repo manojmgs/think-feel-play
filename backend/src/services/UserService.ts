@@ -12,6 +12,12 @@ interface CreateUserParams {
   firebaseUid: string;
   email?: string | null;
   displayName?: string | null;
+  /**
+   * Firebase display name (auth provider profile). Optional.
+   * IMPORTANT: must never be treated as authoritative compared to user-entered FTUE name,
+   * but it is a valid fallback if it's non-generic.
+   */
+  firebaseDisplayName?: string | null;
   role: 'parent' | 'teacher' | 'admin' | 'guest';
   avatar?: string;
   language?: string;
@@ -35,7 +41,7 @@ export class UserService {
    *
    * NEVER returns 'Parent' or 'parent' or 'User'
    */
-  private static resolveDisplayName(sources: DisplayNameSources): string {
+  private static resolveDisplayName(sources: DisplayNameSources): string | null {
     const {
       pendingConsentDisplayName,
       providedDisplayName,
@@ -43,44 +49,39 @@ export class UserService {
       email
     } = sources;
 
+    const isGeneric = (v?: string | null): boolean => {
+      const t = (v || '').trim();
+      if (!t) return true;
+      const lower = t.toLowerCase();
+      return lower === 'parent' || lower === 'user' || lower === 'guest' || lower === 'player';
+    };
+
     // Priority 1: Pending consent (FTUE input) - PRIMARY SOURCE
-    if (pendingConsentDisplayName && pendingConsentDisplayName.trim()) {
-      const trimmed = pendingConsentDisplayName.trim();
-      // Accept ANY non-empty name from FTUE (user explicitly entered it)
-      if (trimmed && trimmed.toLowerCase() !== 'user') {
-        return trimmed;
-      }
+    if (!isGeneric(pendingConsentDisplayName)) {
+      return pendingConsentDisplayName!.trim();
     }
 
-    // Priority 2: Provided display name
-    if (providedDisplayName && providedDisplayName.trim()) {
-      const trimmed = providedDisplayName.trim();
-      if (trimmed && trimmed.toLowerCase() !== 'parent' && trimmed.toLowerCase() !== 'user') {
-        return trimmed;
-      }
+    // Priority 2: Provided display name (caller)
+    if (!isGeneric(providedDisplayName)) {
+      return providedDisplayName!.trim();
     }
 
     // Priority 3: Firebase display name (if meaningful)
-    if (firebaseDisplayName && firebaseDisplayName.trim()) {
-      const trimmed = firebaseDisplayName.trim();
-      if (trimmed && trimmed.toLowerCase() !== 'parent' && trimmed !== 'User') {
-        return trimmed;
-      }
+    if (!isGeneric(firebaseDisplayName)) {
+      return firebaseDisplayName!.trim();
     }
 
     // Priority 4: Email prefix
     if (email && email.includes('@')) {
       const prefix = email.split('@')[0];
       if (prefix && prefix.trim()) {
-        // Capitalize first letter
         const cleaned = prefix.trim();
         return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
       }
     }
 
-    // Priority 5: Fallback - should NEVER reach here in production
-    console.warn('[UserService] No valid display name found, using fallback');
-    return 'Parent';
+    // No safe name available
+    return null;
   }
 
   /**
@@ -90,19 +91,11 @@ export class UserService {
     displayName?: string | null;
     email?: string | null;
   }): Promise<User> {
-    const { firebaseUid, email, displayName, role, avatar, language } = params;
+    const { firebaseUid, email, displayName, firebaseDisplayName, role, avatar, language } = params;
 
     if (!firebaseUid) {
       throw ApiError.badRequest('firebase_uid is required');
     }
-
-    console.info('[UserService] findOrCreateUser', {
-      firebaseUid,
-      email,
-      displayName,
-      pendingDisplayName: pendingConsentData?.displayName,
-      role
-    });
 
     // Check if user exists
     let user = await User.findOne({ where: { firebase_uid: firebaseUid } });
@@ -110,15 +103,33 @@ export class UserService {
     const normalizedEmail = email?.toLowerCase().trim() || null;
 
     // Resolve display name from all sources
-    const finalDisplayName = this.resolveDisplayName({
+    const resolved = this.resolveDisplayName({
       pendingConsentDisplayName: pendingConsentData?.displayName,
       providedDisplayName: displayName,
+      firebaseDisplayName,
       email: normalizedEmail || pendingConsentData?.email || undefined
     });
+
+    // Ensure it is never an email address in storage
+    const toSafeDisplayName = (name: string | null): string | null => {
+      if (!name) return null;
+      const trimmed = name.trim();
+      if (!trimmed) return null;
+      if (trimmed.includes('@')) {
+        const username = trimmed.split('@')[0];
+        const u = username.trim();
+        if (!u) return null;
+        return u.charAt(0).toUpperCase() + u.slice(1);
+      }
+      return trimmed;
+    };
+
+    const finalDisplayName = toSafeDisplayName(resolved);
 
     console.info('[UserService] Resolved displayName:', finalDisplayName, {
       fromPendingConsent: pendingConsentData?.displayName,
       fromProvided: displayName,
+      fromFirebase: firebaseDisplayName,
       fromEmail: normalizedEmail
     });
 
@@ -126,97 +137,61 @@ export class UserService {
       // User exists - update if needed
       const updates: Partial<User> = {};
 
-      // Update email if provided and different
       if (normalizedEmail && (!user.email || user.email !== normalizedEmail)) {
         updates.email = normalizedEmail;
         (updates as Record<string, string>).normalized_email = normalizedEmail;
       }
 
-      // Update display name if current one is generic or missing or is an email
       const currentDisplayName = user.display_name || '';
       const isEmailFormat = currentDisplayName.includes('@');
       const isGenericName = !currentDisplayName ||
-                           currentDisplayName.toLowerCase() === 'parent' ||
-                           currentDisplayName === 'User' ||
-                           currentDisplayName === 'user' ||
-                           isEmailFormat;
+        currentDisplayName.toLowerCase() === 'parent' ||
+        currentDisplayName.toLowerCase() === 'user' ||
+        currentDisplayName.toLowerCase() === 'guest' ||
+        currentDisplayName.toLowerCase() === 'player' ||
+        isEmailFormat;
 
-      // Check if finalDisplayName is an email - extract username if so
-      let safeDisplayName = finalDisplayName;
-      if (finalDisplayName.includes('@')) {
-        const username = finalDisplayName.split('@')[0];
-        safeDisplayName = username.charAt(0).toUpperCase() + username.slice(1);
-        console.warn('[UserService] finalDisplayName was email, extracted username:', safeDisplayName);
+      if (isGenericName && finalDisplayName) {
+        updates.display_name = finalDisplayName;
+        console.info('[UserService] Updating display_name from', currentDisplayName, 'to', finalDisplayName);
       }
 
-      if (isGenericName && safeDisplayName !== 'User' && safeDisplayName !== 'Parent') {
-        updates.display_name = safeDisplayName;
-        console.info('[UserService] Updating display_name from', currentDisplayName, 'to', safeDisplayName);
-      }
-
-      // Update role if needed
       if (role && user.role !== role) {
         (updates as Record<string, string>).role = role;
       }
 
       if (Object.keys(updates).length > 0) {
         await user.update(updates);
-        console.info('[UserService] Updated existing user', {
-          userId: user.id,
-          updates
-        });
       }
 
       return user;
     }
 
     // User doesn't exist - create new
-    // CRITICAL: Never set display_name to an email address
-    let safeDisplayName = finalDisplayName;
-    if (safeDisplayName.includes('@')) {
-      // Extract username from email and capitalize
-      const username = safeDisplayName.split('@')[0];
-      safeDisplayName = username.charAt(0).toUpperCase() + username.slice(1);
-      console.warn('[UserService] Display name was email, extracted username:', safeDisplayName);
+    // Architectural constraint: Do not create a DB user without a meaningful display name.
+    // This prevents persisting generic placeholders like "Parent" which later become hard to reconcile.
+    if (!finalDisplayName) {
+      throw ApiError.badRequest('displayName is required to create a user');
     }
-
-    console.info('[UserService] Creating new user', {
-      firebaseUid,
-      email: normalizedEmail,
-      displayName: safeDisplayName,
-      role
-    });
 
     try {
       user = await User.create({
         firebase_uid: firebaseUid,
         email: normalizedEmail,
         normalized_email: normalizedEmail,
-        display_name: safeDisplayName,
+        display_name: finalDisplayName,
         role,
         avatar: avatar || '👤',
         language: language || 'en',
       } as Partial<User>);
 
-      console.info('[UserService] Created user successfully', {
-        userId: user.id,
-        displayName: safeDisplayName,
-        email: normalizedEmail,
-        role
-      });
-
       return user;
     } catch (createError: unknown) {
       const errorName = createError && typeof createError === 'object' && 'name' in createError ? (createError as { name: string }).name : '';
-      console.error('[UserService] Failed to create user:', createError instanceof Error ? createError.message : String(createError));
 
-      // Handle race condition - another request might have created the user
       if (errorName === 'SequelizeUniqueConstraintError') {
         user = await User.findOne({ where: { firebase_uid: firebaseUid } });
-        if (user) {
-          console.info('[UserService] User created by concurrent request, using existing');
-          return user;
-        }
+        if (user) return user;
       }
 
       throw ApiError.internal('Failed to create user');
