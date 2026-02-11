@@ -7,6 +7,12 @@ import { Profile, User, GameSession } from '../models';
 import { asyncHandler, ApiError } from '../middleware/errorHandler';
 import { UserService } from '../services/UserService';
 
+type AuthUserView = {
+  uid: string;
+  email?: string | null;
+  name?: string | null;
+};
+
 const router = Router();
 
 /**
@@ -40,7 +46,8 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
       {
         firebaseUid: req.user.uid,
         email: req.user.email || null,
-        displayName: req.user.name || null,
+        displayName: (req.user as unknown as AuthUserView).name || null,
+        firebaseDisplayName: (req.user as unknown as AuthUserView).name || null,
         role: 'parent',
         avatar: '👪',
         language: 'en',
@@ -78,7 +85,8 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
       {
         firebaseUid: req.user.uid,
         email: req.user.email || null,
-        displayName: req.user.name || null,
+        displayName: (req.user as unknown as AuthUserView).name || null,
+        firebaseDisplayName: (req.user as unknown as AuthUserView).name || null,
         role: 'parent',
         avatar: '👪',
         language: 'en',

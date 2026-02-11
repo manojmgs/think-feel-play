@@ -104,86 +104,23 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       // Use updateDoc if document exists, otherwise setDoc with merge
       const snap = await getDoc(userRef);
       if (snap.exists()) {
-        // If existing doc has no email or displayName, try to get from localStorage
-        const existingData = snap.data();
-        if (!existingData.emailOrPhone || !existingData.displayName) {
-          try {
-            const storedConsent = localStorage.getItem('pequemente_parent_consent');
-            if (storedConsent) {
-              const consentData = JSON.parse(storedConsent);
-              const updates: Record<string, unknown> = {
-                loginCount: increment(1),
-                lastLoginAt: serverTimestamp(),
-              };
-
-              if (consentData.email && !existingData.emailOrPhone) {
-                updates.emailOrPhone = consentData.email;
-                console.log('[AuthContext] Updated user emailOrPhone from localStorage consent:', consentData.email);
-              }
-              if (consentData.displayName && !existingData.displayName) {
-                updates.displayName = consentData.displayName;
-                console.log('[AuthContext] Updated user displayName from localStorage consent:', consentData.displayName);
-              }
-
-              await updateDoc(userRef, updates);
-              return profile;
-            }
-          } catch (e) {
-            console.debug('[AuthContext] Could not get email from localStorage', e);
-          }
-        }
-
-        await updateDoc(userRef, {
-          loginCount: increment(1),
-          lastLoginAt: serverTimestamp(),
-        });
-      } else {
-        // Try to get email, displayName, role, userType from localStorage parent consent if not in profile
-        let emailForFirestore = profile.emailOrPhone || null;
-        let displayNameForFirestore = profile.displayName || null;
-        let roleForFirestore = profile.role;
-        let userTypeForFirestore = profile.userType;
-
-        try {
-          const storedConsent = localStorage.getItem('pequemente_parent_consent');
-          if (storedConsent) {
-            const consentData = JSON.parse(storedConsent);
-            if (consentData.email && !emailForFirestore) {
-              emailForFirestore = consentData.email;
-              console.log('[AuthContext] Using email from localStorage consent for new user:', consentData.email);
-            }
-            if (consentData.displayName && !displayNameForFirestore) {
-              displayNameForFirestore = consentData.displayName;
-              console.log('[AuthContext] Using displayName from localStorage consent for new user:', consentData.displayName);
-            }
-            // Use role from consent if it's 'parent' or 'teacher' (not default freePlayer)
-            if (consentData.role && (consentData.role === 'parent' || consentData.role === 'teacher')) {
-              roleForFirestore = consentData.role;
-              console.log('[AuthContext] Using role from localStorage consent for new user:', consentData.role);
-            }
-            // Use userType from consent if present
-            if (consentData.userType) {
-              userTypeForFirestore = consentData.userType;
-              console.log('[AuthContext] Using userType from localStorage consent for new user:', consentData.userType);
-            }
-          }
-        } catch (e) {
-          console.debug('[AuthContext] Could not parse localStorage consent', e);
-        }
-
-        await setDoc(userRef, {
-          id: uid, // Use firebaseUid as canonical id
-          firebaseUid: uid,
-          displayName: displayNameForFirestore,
-          emailOrPhone: emailForFirestore,
-          role: roleForFirestore,
-          userType: userTypeForFirestore,
-          loginCount: 1,
-          lastLoginAt: serverTimestamp(),
-          createdAt: serverTimestamp(),
-        }, { merge: true });
-      }
-      console.log('[AuthContext] ✅ Login count incremented in Firestore for', uid);
+         await updateDoc(userRef, {
+           loginCount: increment(1),
+           lastLoginAt: serverTimestamp(),
+         });
+       } else {
+         await setDoc(userRef, {
+           id: uid, // Use firebaseUid as canonical id
+           firebaseUid: uid,
+           // Keep Firestore minimal; DB is source of truth for identity fields.
+           // Firebase Auth already stores email/displayName; MariaDB stores authoritative user profile.
+           // Firestore here is only for lightweight analytics/login tracking.
+           loginCount: 1,
+           lastLoginAt: serverTimestamp(),
+           createdAt: serverTimestamp(),
+         }, { merge: true });
+       }
+       console.log('[AuthContext] ✅ Login count incremented in Firestore for', uid);
     } catch (e) {
       console.warn('[AuthContext] Failed to increment login count in Firestore', e);
     }

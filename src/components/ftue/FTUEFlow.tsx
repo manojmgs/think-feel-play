@@ -236,6 +236,20 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     setShowAuthModal(false);
     console.log('[FTUEFlow] Auth modal closed, attempting to link pending consent if present');
 
+    // If the user is now authenticated, treat this as an existing-user sign-in from FTUE
+    // and let them enter the app instead of continuing onboarding.
+    try {
+      const { auth } = await import('@/config/firebase');
+      if (auth?.currentUser) {
+        // Signal the FTUE page to redirect to home. (FTUEPage also has a DB-authoritative check,
+        // but this makes redirect immediate and avoids a stuck FTUE UI.)
+        window.location.replace('/');
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
     try {
       // Ensure fresh token before calling backend
       const w = window as unknown as { firebase?: { auth?: unknown } };

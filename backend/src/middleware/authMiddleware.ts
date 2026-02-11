@@ -32,6 +32,11 @@ export async function authMiddleware(
   next: NextFunction
 ): Promise<void> {
   try {
+    // Test harness can pre-populate req.user (see app.ts). If present, trust it.
+    if (process.env.NODE_ENV === 'test' && req.user?.uid) {
+      return next();
+    }
+
     const authHeader = req.headers.authorization as string | undefined;
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -131,6 +136,13 @@ export function requireVerifiedEmail() {
     if (!req.user) {
       res.status(401).json({ error: 'Unauthorized', message: 'Authentication required' });
       return;
+    }
+
+    // Local QA / emulator bypass (never for production)
+    if (process.env.NODE_ENV !== 'production') {
+      if (process.env.FIREBASE_USE_EMULATOR === 'true' || process.env.ALLOW_DEV_BYPASS === 'true') {
+        return next();
+      }
     }
 
     const emailVerified = req.user.emailVerified;

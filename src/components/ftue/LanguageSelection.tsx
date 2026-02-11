@@ -171,92 +171,95 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 safe-area-inset relative overflow-hidden">
-      {/* Confetti */}
-      <AnimatePresence>
-        {showConfetti && <Confetti />}
-      </AnimatePresence>
+    <div className="min-h-[100dvh] flex flex-col items-center justify-start p-4 sm:p-6 safe-area-inset relative overflow-hidden">
+      <div className="w-full max-w-lg flex flex-col flex-1 min-h-0">
+        {/* Confetti */}
+        <AnimatePresence>
+          {showConfetti && <Confetti />}
+        </AnimatePresence>
 
-      {/* Mascot */}
-      <motion.div
-        initial={{ opacity: 0, y: -30 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-6"
-      >
-        <motion.span
-          className="text-6xl sm:text-7xl block"
-          animate={{ rotate: [0, 10, -10, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, repeatDelay: 2 }}
+        {/* Mascot */}
+        <motion.div
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6"
         >
-          🦁
-        </motion.span>
-      </motion.div>
+          <motion.span
+            className="text-6xl sm:text-7xl block"
+            animate={{ rotate: [0, 10, -10, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, repeatDelay: 2 }}
+          >
+            🦁
+          </motion.span>
+        </motion.div>
 
-      {/* Header with multilingual greeting */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="text-center mb-6"
-      >
-        <h1 className="text-2xl sm:text-3xl font-black mb-2 welcome-title">
-          🌍 Welcome! • ¡Bienvenido! • स्वागत है! • أهلاً!
-        </h1>
-        <p className="text-lg language-subtitle">
-          {greetings[selectedLang] || greetings.en}
-        </p>
-      </motion.div>
-
-      {/* Language Grid - Mobile First: 2 columns on mobile, 3 on tablet+ */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.3 }}
-        className="w-full max-w-lg px-2"
-      >
-        {/* Primary row - 3 main languages */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-2 sm:mb-3">
-          {languages.slice(0, 3).map((lang, index) => (
-            <LanguageButton
-              key={lang.code}
-              lang={lang}
-              isSelected={selectedLang === lang.code}
-              isYoungerChild={isYoungerChild}
-              index={index}
-              onSelect={handleSelectLanguage}
-            />
-          ))}
-        </div>
-        {/* Secondary row - additional languages (centered) */}
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-[66%] mx-auto">
-          {languages.slice(3).map((lang, index) => (
-            <LanguageButton
-              key={lang.code}
-              lang={lang}
-              isSelected={selectedLang === lang.code}
-              isYoungerChild={isYoungerChild}
-              index={index + 3}
-              onSelect={handleSelectLanguage}
-            />
-          ))}
-        </div>
-      </motion.div>
-
-      {/* Continue Button */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.6 }}
-        className="w-full max-w-md mt-6 sm:mt-8 px-2"
-      >
-        <Button
-          onClick={handleContinue}
-          size="lg"
-          className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg"
+        {/* Header with multilingual greeting */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="text-center mb-6"
         >
-          {continueText[selectedLang] || continueText.en} →
-        </Button>
-      </motion.div>
+          <h1 className="text-2xl sm:text-3xl font-black mb-2 welcome-title">
+            🌍 Welcome! • ¡Bienvenido! • स्वागत है! • أهلاً!
+          </h1>
+          <p className="text-lg language-subtitle">
+            {greetings[selectedLang] || greetings.en}
+          </p>
+        </motion.div>
+
+        {/* Language Grid - scrollable on small screens */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 }}
+          className="w-full px-2 flex-1 min-h-0 overflow-y-auto pb-4"
+        >
+          {/* Primary row - 3 main languages */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-2 sm:mb-3">
+            {languages.slice(0, 3).map((lang, index) => (
+              <LanguageButton
+                key={lang.code}
+                lang={lang}
+                isSelected={selectedLang === lang.code}
+                isYoungerChild={isYoungerChild}
+                index={index}
+                onSelect={handleSelectLanguage}
+              />
+            ))}
+          </div>
+          {/* Secondary row - additional languages (centered) */}
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 max-w-[66%] mx-auto">
+            {languages.slice(3).map((lang, index) => (
+              <LanguageButton
+                key={lang.code}
+                lang={lang}
+                isSelected={selectedLang === lang.code}
+                isYoungerChild={isYoungerChild}
+                index={index + 3}
+                onSelect={handleSelectLanguage}
+              />
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Continue Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="w-full max-w-md mt-4 sm:mt-6 px-2"
+        >
+          <Button
+            onClick={handleContinue}
+            size="lg"
+            className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg"
+          >
+            {continueText[selectedLang] || continueText.en} →
+          </Button>
+        </motion.div>
+
+      </div>
 
       {/* Back button if available */}
       {onBack && (

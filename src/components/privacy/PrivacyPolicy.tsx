@@ -38,16 +38,32 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
     const container = scrollRef.current;
     if (!container) return;
 
-    const handleScroll = () => {
+    const checkBottom = () => {
       const { scrollTop, scrollHeight, clientHeight } = container;
-      // Consider "scrolled to bottom" when within 50px of bottom
+      if (scrollHeight <= clientHeight + 8) {
+        // Content fits without scrolling; treat as fully read.
+        setHasScrolledToBottom(true);
+        return;
+      }
       if (scrollTop + clientHeight >= scrollHeight - 50) {
         setHasScrolledToBottom(true);
       }
     };
 
+    const handleScroll = () => {
+      checkBottom();
+    };
+
     container.addEventListener('scroll', handleScroll);
-    return () => container.removeEventListener('scroll', handleScroll);
+    // Run once in case we're already at bottom (or content fits) on initial render.
+    checkBottom();
+
+    // Also re-check when viewport changes (mobile address bar / orientation / keyboard).
+    window.addEventListener('resize', checkBottom);
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkBottom);
+    };
   }, []);
 
   const handleAccept = () => {
@@ -58,7 +74,7 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
   const canAccept = hasScrolledToBottom && hasReadPolicy;
 
   return (
-    <div className="min-h-screen flex flex-col p-4 safe-area-inset">
+    <div className="min-h-[100dvh] flex flex-col p-4 safe-area-inset">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
@@ -80,7 +96,7 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2 }}
         ref={scrollRef}
-        className="flex-1 bg-card rounded-2xl border border-border overflow-y-auto max-h-[50vh] mb-4"
+        className="flex-1 min-h-0 bg-card rounded-2xl border border-border overflow-y-auto mb-4"
       >
         <div className="p-5 space-y-6 text-sm">
           {/* Introduction */}
@@ -271,69 +287,58 @@ export function PrivacyPolicy({ onAccept, onBack }: PrivacyPolicyProps) {
         </motion.div>
       )}
 
-      {/* Consent Checkbox */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="space-y-4"
-      >
-        <div
-          className={`flex items-start gap-3 p-4 rounded-xl border-2 transition-all duration-300 ${
-            hasScrolledToBottom 
-              ? 'bg-amber-50/50 border-amber-200 shadow-sm' 
-              : 'bg-muted/50 border-muted opacity-60'
-          }`}
+      {/* Bottom actions (sticky-ish, safe-area friendly) */}
+      <div className="mt-auto pb-2">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-muted rounded-xl p-4 mb-3"
         >
-          <Checkbox
-            id="read-policy"
-            checked={hasReadPolicy}
-            onCheckedChange={(checked) => {
-              feedbackClick();
-              setHasReadPolicy(checked as boolean);
-            }}
-            disabled={!hasScrolledToBottom}
-            className="mt-0.5 data-[state=checked]:bg-amber-500 data-[state=checked]:border-amber-500"
-          />
-          <label
-            htmlFor="read-policy"
-            className={`text-sm cursor-pointer ${!hasScrolledToBottom ? 'cursor-not-allowed' : ''}`}
-          >
-            <span className="font-medium text-foreground">
-              I have read and understood this privacy policy
-            </span>
-            <p className="text-xs text-muted-foreground mt-1">
-              {hasScrolledToBottom
-                ? '✓ Great! Check the box to continue.'
-                : 'Scroll to the bottom to enable this option.'}
-            </p>
-          </label>
-        </div>
+          <div className="flex items-start space-x-3">
+            <Checkbox
+              id="read-policy"
+              checked={hasReadPolicy}
+              onCheckedChange={(checked) => {
+                feedbackClick();
+                setHasReadPolicy(checked as boolean);
+              }}
+            />
+            <label
+              htmlFor="read-policy"
+              className="text-sm text-foreground leading-relaxed cursor-pointer"
+            >
+              I have read and understand this privacy policy
+            </label>
+          </div>
+        </motion.div>
 
-        {/* Continue Button */}
         <Button
           onClick={handleAccept}
           disabled={!canAccept}
           size="lg"
-          className={`w-full h-14 text-lg font-bold rounded-xl transition-all duration-300 ${
-            canAccept 
-              ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg' 
-              : ''
+          className={`w-full h-14 text-lg font-bold rounded-xl transition-all ${
+            canAccept
+              ? 'bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white shadow-lg'
+              : 'bg-gradient-to-r from-orange-300 to-amber-300 text-white/90 opacity-90 cursor-not-allowed'
           }`}
         >
-          {canAccept ? '✓ Continue' : 'Please read the policy above ↑'}
+          {canAccept ? 'I Agree & Continue' : 'Please read the policy first'}
         </Button>
+      </div>
 
-        {/* Back button */}
-        {onBack && (
-          <button
-            onClick={onBack}
-            className="block mx-auto text-sm text-muted-foreground hover:text-foreground"
-          >
-            ← Back
-          </button>
-        )}
-      </motion.div>
+      {/* Back button */}
+      {onBack && (
+        <button
+          onClick={() => {
+            feedbackClick();
+            onBack();
+          }}
+          className="block mx-auto mt-4 text-sm text-muted-foreground hover:text-foreground"
+        >
+          ← Back
+        </button>
+      )}
     </div>
   );
 }

@@ -19,11 +19,11 @@ export function TeacherSetup({ onComplete, onBack }: TeacherSetupProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 safe-area-inset">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-start p-4 safe-area-inset">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md flex flex-col flex-1 min-h-0"
       >
         <div className="text-center mb-6">
           <motion.span className="text-5xl inline-block mb-2">👩‍🏫</motion.span>
@@ -31,7 +31,7 @@ export function TeacherSetup({ onComplete, onBack }: TeacherSetupProps) {
           <p className="text-sm text-muted-foreground mt-1">Quick setup for your teacher account</p>
         </div>
 
-        <div className="game-card p-5 space-y-6">
+        <div className="game-card p-5 space-y-6 flex-1 min-h-0 overflow-y-auto">
           <div>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
@@ -73,7 +73,7 @@ export function TeacherSetup({ onComplete, onBack }: TeacherSetupProps) {
           </div>
         </div>
 
-        <div className="flex gap-3 mt-6">
+        <div className="flex gap-3 mt-4">
           <Button variant="outline" onClick={onBack} className="flex-1 h-12 rounded-xl">Back</Button>
           <Button onClick={handleComplete} className="flex-1 h-12 rounded-xl">Save & Continue <ChevronRight className="w-4 h-4 ml-2"/></Button>
         </div>

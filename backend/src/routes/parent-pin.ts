@@ -58,7 +58,10 @@ router.post(
 router.get(
   '/pin/status',
   process.env.NODE_ENV === 'test' ? ((req, _res, next) => next()) : authMiddleware,
-  requireVerifiedEmail(),
+  // Mirror /profiles behavior: allow local QA when emulator/dev-bypass is enabled.
+  (process.env.FIREBASE_USE_EMULATOR === 'true' || process.env.ALLOW_DEV_BYPASS === 'true')
+    ? ((req, _res, next) => next())
+    : requireVerifiedEmail(),
   asyncHandler(async (req: Request, res: Response) => {
     const dbUserId = (req as unknown as { user?: { id?: number } }).user?.id;
     if (!dbUserId) {

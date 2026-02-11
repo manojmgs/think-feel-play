@@ -17,9 +17,19 @@ const request: (app: unknown) => SuperTest<Test> =
  * That helper only sets req.user.uid/email; we create a SQL user with firebase_uid=test-firebase-uid.
  */
 
-describe('Parent security questions (integration)', function () {
+describe('Parent security questions (integration)', () => {
   before(async () => {
     await sequelize.authenticate();
+    // IMPORTANT: never run destructive sync against the developer database.
+    // These tests assume a dedicated test DB/schema configured via env.
+    // If misconfigured, fail fast instead of dropping local dev tables.
+    if (!process.env.DB_NAME || !process.env.DB_NAME.toLowerCase().includes('test')) {
+      throw new Error(
+        `Refusing to run destructive sync because DB_NAME is not a dedicated test database (DB_NAME=${process.env.DB_NAME || 'undefined'}). ` +
+        `Set DB_NAME=pequemente_test (or similar) when running tests.`
+      );
+    }
+
     await sequelize.sync({ force: true });
   });
 

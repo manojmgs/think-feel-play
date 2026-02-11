@@ -176,6 +176,12 @@ async function apiRequest<T>(
 // ============================================
 
 export const ApiClient = {
+  // --- Pending (pre-auth, DB) ---
+  pending: {
+    saveConsent: (data: { email: string; phone?: string; consent: Record<string, unknown>; acceptedAt?: string }) =>
+      apiRequest<{ success: boolean; expiresAt?: string }>('/pending/consent', { method: 'POST', body: data }),
+  },
+
   // --- Users ---
   users: {
     getMe: () => apiRequest<User>('/users/me'),
@@ -328,39 +334,17 @@ export const ApiClient = {
 
   // --- Parent ---
   parent: {
-    saveConsent: async (data: { email: string; consent: ConsentSettings; acceptedAt?: string; firebase_uid?: string; displayName?: string; policyVersion?: string; language?: string }) => {
-      // Get current Firebase user uid to link email to user record
-      let firebaseUid: string | undefined;
-      try {
-        const { auth } = await import('@/config/firebase');
-        firebaseUid = auth.currentUser?.uid;
-      } catch (e) {
-        console.debug('[Parent] Could not get Firebase uid', e);
-      }
-
-      // Prefer explicit firebase_uid passed by caller
-      if (data && typeof data.firebase_uid === 'string' && data.firebase_uid) {
-        firebaseUid = data.firebase_uid;
-      }
-
-      // One-shot DB write. If it fails, surface the error to the caller.
-      const response = await apiRequest<{ success: boolean; source?: string; message?: string }>('/parent/consent', {
-        method: 'POST',
-        body: {
-          ...data,
-          firebase_uid: firebaseUid,
-        },
-      });
-
-      if (response.error) {
-        return { success: false as const, source: 'backend' as const, error: response.error, status: response.status };
-      }
-
-      return { success: true as const, source: response.data?.source || 'backend' };
-    },
-    linkPending: (data: { email?: string }) => apiRequest('/parent/link-pending', { method: 'POST', body: data }),
-    // You can add more parent-related APIs here if needed
-  },
+     check: (params: { email?: string; phone?: string }) => {
+       const qs = new URLSearchParams();
+       if (params.email) qs.set('email', params.email);
+       if (params.phone) qs.set('phone', params.phone);
+       return apiRequest(`/parent/check?${qs.toString()}`, { method: 'GET' });
+     },
+     saveConsent: (data: { email: string; consent: Record<string, unknown>; acceptedAt: string; displayName?: string; policyVersion?: string; language?: string }) =>
+       apiRequest('/parent/consent', { method: 'POST', body: data }),
+     linkPending: (data: { email?: string }) => apiRequest('/parent/link-pending', { method: 'POST', body: data }),
+     // You can add more parent-related APIs here if needed
+   },
 
   // --- FTUE ---
   ftue: {

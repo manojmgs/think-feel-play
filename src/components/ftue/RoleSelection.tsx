@@ -118,134 +118,125 @@ export function RoleSelection({ onRoleSelect, onTryDemo, onSignIn }: RoleSelecti
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-6 safe-area-inset">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="text-center mb-10"
-      >
-        <motion.span
-          className="text-5xl mb-4 block"
-          animate={{ rotate: [0, 10, -10, 0] }}
-          transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-        >
-          👋
-        </motion.span>
-        <h1 className="text-3xl sm:text-4xl font-black text-foreground mb-2">
-          {getText('welcome')}
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          {getText('whoIsUsing')}
-        </p>
-      </motion.div>
-
-      {/* Role Cards */}
-      <div className="w-full max-w-md space-y-4">
-        {roles.map((role, index) => (
-          <motion.button
-            key={role.id}
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 + index * 0.1 }}
-            whileHover={{ scale: 1.02, x: 5 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => handleSelect(role.id)}
-            className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card border-2 border-border
-                       shadow-kid hover:shadow-kid-lg transition-all duration-200 text-left group"
-          >
-            {/* Icon with gradient background */}
-            <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${role.gradient} 
-                            flex items-center justify-center text-3xl shadow-md
-                            group-hover:scale-110 transition-transform`}>
-              {role.emoji}
-            </div>
-
-            {/* Text */}
-            <div className="flex-1">
-              <h2 className="text-xl font-bold text-foreground">
-                {getText(role.titleKey)}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {getText(role.descKey)}
-              </p>
-            </div>
-
-            {/* Arrow */}
-            <motion.span
-              className="text-2xl text-muted-foreground group-hover:text-primary transition-colors"
-              animate={{ x: [0, 5, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
-            >
-              →
-            </motion.span>
-          </motion.button>
-        ))}
-      </div>
-
-      {/* Try Demo Button */}
-      {onTryDemo && (
+    <div className="min-h-[100dvh] flex flex-col items-center justify-start p-6 safe-area-inset">
+      <div className="w-full max-w-md flex flex-col flex-1 min-h-0">
+        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="w-full max-w-md mt-6"
+          transition={{ duration: 0.5 }}
+          className="text-center mb-6"
         >
-          <div className="text-center mb-3">
-            <span className="text-sm text-muted-foreground">{getText('orTryDemo')}</span>
-          </div>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => {
-              feedbackClick();
-              onTryDemo();
-            }}
-            className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500
-                       text-white font-bold text-lg shadow-lg hover:shadow-xl
-                       transition-all duration-200 flex items-center justify-center gap-2"
+          <motion.span
+            className="text-5xl mb-4 block"
+            animate={{ rotate: [0, 10, -10, 0] }}
+            transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
           >
-            {getText('tryDemo')}
-          </motion.button>
-        </motion.div>
-      )}
-
-      {/* Already have an account? Sign in */}
-      {onSignIn && (
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="w-full max-w-md mt-4"
-        >
-          <p className="text-sm text-center text-muted-foreground">
-            {getText('alreadyHaveAccount')}{' '}
-            <button
-              type="button"
-              className="text-primary hover:underline font-semibold"
-              onClick={() => {
-                feedbackClick();
-                onSignIn();
-              }}
-            >
-              {getText('signIn')}
-            </button>
+            👋
+          </motion.span>
+          <h1 className="text-3xl sm:text-4xl font-black text-foreground mb-2">
+            {getText('welcome')}
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            {getText('whoIsUsing')}
           </p>
         </motion.div>
-      )}
 
-      {/* Footer decoration */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
-        className="mt-12 text-center"
-      >
-        <p className="text-xs text-muted-foreground/60">
-          pequeMente • Little Mind, Big Potential
-        </p>
-      </motion.div>
+        {/* Role Cards */}
+        <div className="w-full space-y-4 flex-1 min-h-0 overflow-y-auto pb-4">
+          {roles.map((role, index) => (
+            <motion.button
+              key={role.id}
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 + index * 0.1 }}
+              whileHover={{ scale: 1.02, x: 5 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => handleSelect(role.id)}
+              className="w-full flex items-center gap-4 p-5 rounded-2xl bg-card border-2 border-border
+                         shadow-kid hover:shadow-kid-lg transition-all duration-200 text-left group"
+            >
+              {/* Icon with gradient background */}
+              <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${role.gradient} 
+                              flex items-center justify-center text-3xl shadow-md
+                              group-hover:scale-110 transition-transform`}>
+                {role.emoji}
+              </div>
+
+              {/* Text */}
+              <div className="flex-1">
+                <h2 className="text-xl font-bold text-foreground">
+                  {getText(role.titleKey)}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {getText(role.descKey)}
+                </p>
+              </div>
+
+              {/* Arrow */}
+              <motion.span
+                className="text-2xl text-muted-foreground group-hover:text-primary transition-colors"
+                animate={{ x: [0, 5, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity }}
+              >
+                →
+              </motion.span>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Try Demo Button */}
+        {onTryDemo && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6 }}
+            className="w-full mt-4"
+          >
+            <div className="text-center mb-3">
+              <span className="text-sm text-muted-foreground">{getText('orTryDemo')}</span>
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                feedbackClick();
+                onTryDemo();
+              }}
+              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-500
+                         text-white font-bold text-lg shadow-lg hover:shadow-xl
+                         transition-all duration-200 flex items-center justify-center gap-2"
+            >
+              {getText('tryDemo')}
+            </motion.button>
+          </motion.div>
+        )}
+
+        {/* Already have an account? Sign in */}
+        {onSignIn && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.7 }}
+            className="w-full mt-3"
+          >
+            <p className="text-sm text-center text-muted-foreground">
+              {getText('alreadyHaveAccount')}{' '}
+              <button
+                type="button"
+                className="text-primary hover:underline font-semibold"
+                onClick={() => {
+                  feedbackClick();
+                  onSignIn();
+                }}
+              >
+                {getText('signIn')}
+              </button>
+            </p>
+          </motion.div>
+        )}
+
+      </div>
     </div>
   );
 }

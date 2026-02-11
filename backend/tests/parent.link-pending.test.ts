@@ -12,9 +12,16 @@ const request: (app: unknown) => SuperTest<Test> =
     ? (supertest as unknown as { default: (app: unknown) => SuperTest<Test> }).default
     : (supertest as unknown as (app: unknown) => SuperTest<Test>);
 
-describe('POST /api/v1/parent/link-pending (integration)', function () {
+describe('POST /api/v1/parent/link-pending (integration)', () => {
   before(async () => {
     await sequelize.authenticate();
+    if (!process.env.DB_NAME || !process.env.DB_NAME.toLowerCase().includes('test')) {
+      throw new Error(
+        `Refusing to run destructive sync because DB_NAME is not a dedicated test database (DB_NAME=${process.env.DB_NAME || 'undefined'}). ` +
+        `Set DB_NAME=pequemente_test (or similar) when running tests.`
+      );
+    }
+
     await sequelize.sync({ force: true });
   });
 

@@ -113,23 +113,30 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
       console.error('Failed to store consent settings:', e);
     }
 
-    // Also sync to backend for audit trail (fire-and-forget)
+    // Persist consent pre-auth to MariaDB (pending_consents) so it can be linked after sign-in.
+    // This is best-effort: if it fails, we still continue but FTUE may require re-consent later.
     try {
-      const { auth } = await import('@/config/firebase');
-      const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
-      if (token) {
-        fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1'}/users/consent`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(consentSettings),
-        }).catch(err => console.warn('Failed to sync consent to backend:', err));
+      const { ApiClient } = await import('@/services/api/ApiClient');
+      const ftueRaw = localStorage.getItem('pequemente_ftue_state');
+      const ftueEmail = (() => {
+        try {
+          const parsed = ftueRaw ? (JSON.parse(ftueRaw) as { parentEmail?: string | null }) : null;
+          return parsed?.parentEmail || null;
+        } catch {
+          return null;
+        }
+      })();
+
+      // Email is required by pending endpoint. If absent, skip silently.
+      if (ftueEmail && typeof ftueEmail === 'string') {
+        void ApiClient.pending.saveConsent({
+          email: ftueEmail,
+          consent: consentSettings as unknown as Record<string, unknown>,
+          acceptedAt: consentSettings.timestamp,
+        });
       }
     } catch (e) {
-      // Non-blocking - local storage is the primary source
-      console.warn('Backend consent sync skipped:', e);
+      console.warn('Pending consent save skipped:', e);
     }
 
     onComplete(consentSettings);
