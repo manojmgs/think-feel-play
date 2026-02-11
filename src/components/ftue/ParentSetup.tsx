@@ -101,11 +101,11 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack, initialEmai
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 safe-area-inset">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-start p-4 safe-area-inset">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md flex flex-col flex-1 min-h-0"
       >
         {/* Header */}
         <div className="text-center mb-6">
@@ -124,7 +124,7 @@ export function ParentSetup({ childName, onComplete, onSkip, onBack, initialEmai
           </p>
         </div>
 
-        <div className={`rounded-2xl p-5 space-y-5 ${isDark ? 'bg-gray-900/80 backdrop-blur border border-gray-700' : 'bg-card shadow-xl border border-border'}`}>
+        <div className={`rounded-2xl p-5 space-y-5 flex-1 min-h-0 overflow-y-auto ${isDark ? 'bg-gray-900/80 backdrop-blur border border-gray-700' : 'bg-card shadow-xl border border-border'}`}>
 
           {/* Step 1: Email */}
           <div className={`rounded-xl p-4 border ${sectionStyles.email}`}>

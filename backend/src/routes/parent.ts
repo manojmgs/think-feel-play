@@ -442,6 +442,18 @@ router.post('/link-pending', authMiddleware, requireVerifiedEmail(), asyncHandle
     }
 
     // Save consent - here we could insert into a user_consents table; for now, update user or log
+    // Persist consent ledger row (MariaDB source of truth) from the pending consent record
+    if (pending.consent_json && typeof pending.consent_json === 'object') {
+      await ParentConsent.create({
+        user_id: user.id as number,
+        consent_json: pending.consent_json as unknown as Record<string, unknown>,
+        accepted_at: pending.accepted_at ? new Date(pending.accepted_at as unknown as string) : new Date(),
+        policy_version: null,
+        language: null,
+        source: 'pending_link',
+      } as any, { transaction });
+    }
+
     // Mark pending consumed
     pending.consumed = true;
     pending.consumed_at = new Date();

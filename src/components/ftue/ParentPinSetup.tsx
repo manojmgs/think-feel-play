@@ -82,8 +82,8 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-white p-4 flex items-center justify-center">
-      <Card className="w-full max-w-lg p-6">
+    <div className="min-h-[100dvh] bg-gradient-to-br from-orange-50 via-amber-50 to-white p-4 flex items-start justify-center safe-area-inset">
+      <Card className="w-full max-w-lg p-6 flex flex-col max-h-[92dvh]">
         <div className="text-center space-y-2 mb-6">
           <div className="flex items-center justify-center gap-2">
             <Lock className="w-6 h-6 text-orange-600" />
@@ -94,7 +94,7 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
           </p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 flex-1 min-h-0 overflow-y-auto pb-2">
           <div>
             <p className="text-sm font-medium mb-1">Choose a 4-digit PIN</p>
             <Input

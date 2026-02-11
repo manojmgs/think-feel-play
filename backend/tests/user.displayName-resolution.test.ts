@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { beforeEach, describe, it } from 'mocha';
+import { before, describe, it } from 'mocha';
 import { sequelize } from '../src/config/database';
 import User from '../src/models/User';
 import { UserService } from '../src/services/UserService';
@@ -10,8 +10,16 @@ import { UserService } from '../src/services/UserService';
  * - If FTUE doesn't provide a name, fall back to Firebase displayName.
  */
 
-describe('UserService displayName resolution (integration)', function () {
-  beforeEach(async () => {
+describe('UserService displayName resolution', () => {
+  before(async () => {
+    await sequelize.authenticate();
+    if (!process.env.DB_NAME || !process.env.DB_NAME.toLowerCase().includes('test')) {
+      throw new Error(
+        `Refusing to run destructive sync because DB_NAME is not a dedicated test database (DB_NAME=${process.env.DB_NAME || 'undefined'}). ` +
+        `Set DB_NAME=pequemente_test (or similar) when running tests.`
+      );
+    }
+
     await sequelize.sync({ force: true });
   });
 

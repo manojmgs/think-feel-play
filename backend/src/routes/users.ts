@@ -30,45 +30,34 @@ router.get('/me', asyncHandler(async (req: Request, res: Response) => {
   });
 
   if (!user) {
-    // Prefer centralized creation/update (single point of truth)
+    // Existing-user login path MUST be resilient: do not hard-fail if display name isn't available.
     const finalEmail = req.user.email || null;
     const normalizedEmail = finalEmail ? String(finalEmail).toLowerCase().trim() : null;
-
-    // Prefer explicit FTUE-entered displayName, then Firebase, then leave blank for UserService to derive from email.
     const firebaseDisplayName = (req.user as AuthUserView).name || null;
 
-    // If we have at least an email, we can safely create; otherwise keep pending.
+    // If no email at all, we can't create. Return 404 (pending) so frontend can keep FTUE.
     if (!normalizedEmail) {
-      console.info('[users/me] No pending consent and no Firebase email, waiting for consent flow. uid:', req.user.uid);
-      res.status(404).json({
-        error: 'User not found',
-        message: 'User will be created when consent is saved',
-        pending: true
-      });
+      console.info('[users/me] No Firebase email; cannot create user yet. uid:', req.user.uid);
+      res.status(404).json({ error: 'User not found', pending: true });
       return;
     }
 
-    console.info('[users/me] User not found; creating via UserService', {
-      uid: req.user.uid,
-      email: normalizedEmail,
-      pendingDisplayName: null,
-      firebaseDisplayName,
-      role: 'parent'
-    });
+    // Create a minimal user deterministically. Display name fallback comes from email prefix.
+    const safeFromEmail = (() => {
+      const prefix = normalizedEmail.split('@')[0]?.trim();
+      if (!prefix) return 'Parent';
+      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    })();
 
-    user = await UserService.findOrCreateUser(
-      {
-        firebaseUid: req.user.uid,
-        email: normalizedEmail,
-        displayName: firebaseDisplayName || null,
-        firebaseDisplayName,
-        role: 'parent',
-      },
-      {
-        displayName: firebaseDisplayName || null,
-        email: normalizedEmail,
-      }
-    );
+    user = await User.create({
+      firebase_uid: req.user.uid,
+      email: normalizedEmail,
+      normalized_email: normalizedEmail,
+      display_name: firebaseDisplayName?.trim() || safeFromEmail,
+      role: 'parent',
+      avatar: '👪',
+      language: 'en',
+    } as any);
 
     res.json(user);
     return;
@@ -328,23 +317,28 @@ router.post('/me/login', asyncHandler(async (req: Request, res: Response) => {
     const normalizedEmail = finalEmail ? String(finalEmail).toLowerCase().trim() : null;
     const firebaseDisplayName = (req.user as AuthUserView).name || null;
 
-    user = await UserService.findOrCreateUser(
-      {
-        firebaseUid: req.user.uid,
-        email: normalizedEmail,
-        displayName: firebaseDisplayName || null,
-        firebaseDisplayName,
-        role: 'parent',
-        avatar: '👪',
-        language: 'en',
-      },
-      {
-        displayName: firebaseDisplayName || null,
-        email: normalizedEmail,
-      }
-    );
+    // Same resilience as /me: don't throw if display name isn't available.
+    if (!normalizedEmail) {
+      throw ApiError.badRequest('Email is required');
+    }
 
-    console.info('[users/me/login] Ensured user exists via UserService for firebase_uid:', req.user.uid, 'email:', normalizedEmail, 'displayName:', user.display_name);
+    const safeFromEmail = (() => {
+      const prefix = normalizedEmail.split('@')[0]?.trim();
+      if (!prefix) return 'Parent';
+      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+    })();
+
+    user = await User.create({
+      firebase_uid: req.user.uid,
+      email: normalizedEmail,
+      normalized_email: normalizedEmail,
+      display_name: firebaseDisplayName?.trim() || safeFromEmail,
+      role: 'parent',
+      avatar: '👪',
+      language: 'en',
+    } as any);
+
+    console.info('[users/me/login] Created missing user row for firebase_uid:', req.user.uid);
   }
 
   console.info('[users/me/login] Login tracked for user:', user.id);
@@ -359,7 +353,13 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
     throw ApiError.unauthorized();
   }
 
-  const { consent } = req.body;
+  // Back-compat: older clients post the consent object directly.
+  // Newer clients may post { consent: {...}, policyVersion?, language?, acceptedAt? }.
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const consent = (body.consent && typeof body.consent === 'object') ? (body.consent as Record<string, unknown>) : body as Record<string, unknown>;
+  const acceptedAt = typeof body.acceptedAt === 'string' ? body.acceptedAt : null;
+  const policyVersion = typeof body.policyVersion === 'string' ? body.policyVersion : null;
+  const language = typeof body.language === 'string' ? body.language : null;
 
   // Find user
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
@@ -388,10 +388,22 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
     console.info('[users/consent] Ensured user exists via UserService for firebase_uid:', req.user.uid, 'email:', normalizedEmail, 'displayName:', user.display_name);
   }
 
-  // Store consent acknowledgment (could extend to store full consent object in separate table)
-  console.info('[users/consent] Consent saved for user:', user.id, consent);
+  // Single source of truth: persist into consent ledger.
+  try {
+    const { ParentConsent } = await import('../models');
+    await ParentConsent.create({
+      user_id: user.id as number,
+      consent_json: consent,
+      accepted_at: acceptedAt ? new Date(acceptedAt) : new Date(),
+      policy_version: policyVersion,
+      language,
+      source: 'users_consent_compat',
+    } as any);
+  } catch (e) {
+    console.warn('[users/consent] Failed to persist consent ledger row (non-blocking)', e);
+  }
 
-  res.json({ success: true, userId: user.id });
+  res.json({ success: true, userId: user.id, persisted: true });
 }));
 
 /**

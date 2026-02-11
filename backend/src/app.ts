@@ -240,8 +240,9 @@ async function startServer() {
     await testConnection();
     console.log('✅ Database connection established');
 
-    // Sync models (in development only)
-    if (process.env.NODE_ENV === 'development') {
+    // Sync models (in development and test)
+    // We rely on Sequelize sync (alter: false) to create missing tables in local/dev/test environments.
+    if (process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'test') {
       await sequelize.sync({ alter: false }); // Don't alter in prod
       console.log('✅ Database models synchronized');
     }
