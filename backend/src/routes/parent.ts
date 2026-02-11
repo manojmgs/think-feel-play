@@ -4,12 +4,12 @@
  */
 
 import { Router, Request, Response } from 'express';
-import { User } from '../models';
+import { User, PendingConsent, ParentConsent } from '../models';
 import { asyncHandler, ApiError } from '../middleware/errorHandler';
+import { authMiddleware, requireVerifiedEmail } from '../middleware/authMiddleware';
 import { firebaseAdmin, auth as firebaseAuth } from '../config/firebase-admin';
 import { Op } from 'sequelize';
 import rateLimit from 'express-rate-limit';
-import { PendingConsent } from '../models';
 import { sequelize } from '../config/database';
 import { UserService } from '../services/UserService';
 
@@ -26,33 +26,6 @@ const parentCheckLimiter = rateLimit({
   }
 });
 
-// In-memory consent storage for FTUE (before Firebase sign-in)
-// In production, this should be stored in Redis or a separate DB table
-interface PendingConsentData {
-  consent: unknown;
-  acceptedAt: string;
-  createdAt: Date;
-  firebaseUid?: string;
-  email?: string;
-  displayName?: string;
-  role?: 'parent' | 'teacher'; // Role from FTUE flow
-}
-
-const pendingConsents = new Map<string, PendingConsentData>();
-
-/**
- * Helper function to get pending consent data by firebase_uid
- * Used by /users/me to get email from FTUE when creating new user
- */
-export function getPendingConsentByFirebaseUid(firebaseUid: string): { email?: string; displayName?: string; role?: string } | null {
-  for (const [email, data] of pendingConsents.entries()) {
-    if (data.firebaseUid === firebaseUid) {
-      return { email, displayName: data.displayName, role: data.role };
-    }
-  }
-  return null;
-}
-
 /**
  * POST /api/v1/parent/consent - Save parent consent settings
  * This endpoint can be called without full auth (skipAuth) during FTUE
@@ -60,8 +33,15 @@ export function getPendingConsentByFirebaseUid(firebaseUid: string): { email?: s
  *
  * If firebase_uid is provided, we'll also update the user's email in the DB.
  */
-router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
-  const { email, consent, acceptedAt, firebase_uid, displayName } = req.body;
+router.post('/consent', authMiddleware, requireVerifiedEmail(), asyncHandler(async (req: Request, res: Response) => {
+  const { email, consent, acceptedAt, firebase_uid, displayName, policyVersion, language } = req.body;
+
+  // Require auth: COPPA/GDPR auditability requires tying consent to an authenticated account.
+  const firebaseUser = (req as unknown as { user?: unknown }).user as null | { uid?: string; email?: string | null };
+  const effectiveUid = (firebase_uid && typeof firebase_uid === 'string' ? firebase_uid : firebaseUser?.uid) || null;
+  if (!effectiveUid) {
+    throw ApiError.unauthorized('Authentication required to save consent');
+  }
 
   if (!email || typeof email !== 'string') {
     throw ApiError.badRequest('Email is required');
@@ -73,11 +53,19 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
 
   const normalizedEmail = email.toLowerCase().trim();
   const normalizedDisplayName = displayName?.trim() || undefined;
-  console.info('[parent/consent] Saving consent for email:', normalizedEmail, 'displayName:', normalizedDisplayName, 'firebase_uid:', firebase_uid || 'not provided');
 
-  // If firebase_uid is provided, find or CREATE the user
-  if (firebase_uid && typeof firebase_uid === 'string') {
-    let userByUid = await User.findOne({ where: { firebase_uid } });
+  // Find or create user by firebase uid (authoritative DB)
+  if (effectiveUid) {
+    let userByUid = await User.findOne({ where: { firebase_uid: effectiveUid } });
+
+    // Best-effort: fetch provider profile name to avoid persisting placeholders like "Parent".
+    let firebaseDisplayName: string | null = null;
+    try {
+      const record = await firebaseAuth.getUser(effectiveUid);
+      firebaseDisplayName = record.displayName || null;
+    } catch (e) {
+      console.warn('[parent/consent] firebaseAuth.getUser failed (non-blocking). uid=', effectiveUid, e);
+    }
 
     if (userByUid) {
       // User exists - update if needed
@@ -86,23 +74,49 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
         updates.email = normalizedEmail;
         updates.normalized_email = normalizedEmail;
       }
-      if (normalizedDisplayName && (!userByUid.display_name || userByUid.display_name === 'User' || userByUid.display_name === 'parent' || userByUid.display_name === 'Parent')) {
-        updates.display_name = normalizedDisplayName;
-      }
+
+      // If the existing DB name is generic/missing, let UserService reconcile safely.
+      // (We keep the local updates path for email/role, but avoid writing generic names here.)
       if (userByUid.role !== 'parent') {
         updates.role = 'parent';
       }
 
       if (Object.keys(updates).length > 0) {
         await userByUid.update(updates);
-        console.info('[parent/consent] Updated user for firebase_uid:', firebase_uid, 'updates:', updates);
       }
+
+      // Reconcile displayName through UserService (ensures firebaseDisplayName is considered)
+      userByUid = await UserService.findOrCreateUser(
+        {
+          firebaseUid: effectiveUid,
+          email: normalizedEmail,
+          displayName: normalizedDisplayName || null,
+          firebaseDisplayName,
+          role: 'parent',
+          avatar: '👪',
+          language: 'en',
+        },
+        {
+          displayName: normalizedDisplayName || null,
+          email: normalizedEmail,
+        }
+      );
+
+      // Persist consent row (MariaDB source of truth)
+      await ParentConsent.create({
+        user_id: userByUid.id as number,
+        consent_json: consent,
+        accepted_at: acceptedAt ? new Date(acceptedAt) : new Date(),
+        policy_version: typeof policyVersion === 'string' ? policyVersion : null,
+        language: typeof language === 'string' ? language : null,
+        source: 'ftue',
+      } as any);
 
       res.json({
         success: true,
         userId: userByUid.id,
         email: normalizedEmail,
-        displayName: normalizedDisplayName,
+        displayName: userByUid.display_name,
         role: 'parent',
         acceptedAt: acceptedAt || new Date().toISOString(),
         source: 'updated_user',
@@ -110,13 +124,12 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
       return;
     } else {
       // User doesn't exist - CREATE via UserService
-      console.info('[parent/consent] Creating new user via UserService for firebase_uid:', firebase_uid);
-
       userByUid = await UserService.findOrCreateUser(
         {
-          firebaseUid: firebase_uid,
+          firebaseUid: effectiveUid,
           email: normalizedEmail,
           displayName: normalizedDisplayName || null,
+          firebaseDisplayName,
           role: 'parent',
           avatar: '👪',
           language: 'en',
@@ -127,22 +140,20 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
         }
       );
 
-      // Store in pending consents for compatibility
-      pendingConsents.set(normalizedEmail, {
-        consent,
-        acceptedAt: acceptedAt || new Date().toISOString(),
-        createdAt: new Date(),
-        firebaseUid: firebase_uid,
-        email: normalizedEmail,
-        displayName: normalizedDisplayName,
-        role: 'parent',
-      });
+      await ParentConsent.create({
+        user_id: userByUid.id as number,
+        consent_json: consent,
+        accepted_at: acceptedAt ? new Date(acceptedAt) : new Date(),
+        policy_version: typeof policyVersion === 'string' ? policyVersion : null,
+        language: typeof language === 'string' ? language : null,
+        source: 'ftue',
+      } as any);
 
       res.json({
         success: true,
         userId: userByUid.id,
         email: normalizedEmail,
-        displayName: normalizedDisplayName,
+        displayName: userByUid.display_name,
         role: 'parent',
         acceptedAt: acceptedAt || new Date().toISOString(),
         source: 'created_user',
@@ -151,58 +162,8 @@ router.post('/consent', asyncHandler(async (req: Request, res: Response) => {
     }
   }
 
-  // Check if a user with this email already exists (no firebase_uid provided)
-  const existingUser = await User.findOne({ where: { email: normalizedEmail } });
-
-  if (existingUser) {
-    // Update role to parent if not already
-    if (existingUser.role !== 'parent') {
-      await existingUser.update({ role: 'parent' });
-    }
-    // Update display_name if provided and not set properly
-    if (normalizedDisplayName && (!existingUser.display_name || existingUser.display_name === 'User' || existingUser.display_name === 'parent')) {
-      await existingUser.update({ display_name: normalizedDisplayName });
-    }
-    console.info('[parent/consent] Found existing user for email:', normalizedEmail, 'id:', existingUser.id);
-    res.json({
-      success: true,
-      userId: existingUser.id,
-      email: existingUser.email,
-      role: 'parent',
-      acceptedAt: acceptedAt || new Date().toISOString(),
-      source: 'existing_user',
-    });
-    return;
-  }
-
-  // No firebase_uid and no existing user - store consent in pending storage
-  pendingConsents.set(normalizedEmail, {
-    consent,
-    acceptedAt: acceptedAt || new Date().toISOString(),
-    createdAt: new Date(),
-    firebaseUid: firebase_uid,
-    email: normalizedEmail,
-    displayName: normalizedDisplayName,
-    role: 'parent', // Store role in pending consent
-  });
-
-  console.info('[parent/consent] Stored pending consent for email:', normalizedEmail, 'with firebase_uid:', firebase_uid || 'none');
-
-  // Clean up old pending consents (older than 24 hours)
-  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  for (const [key, value] of pendingConsents.entries()) {
-    if (value.createdAt < oneDayAgo) {
-      pendingConsents.delete(key);
-    }
-  }
-
-  res.json({
-    success: true,
-    email: normalizedEmail,
-    acceptedAt: acceptedAt || new Date().toISOString(),
-    source: 'pending',
-    message: 'Consent stored. Will be linked to your account when you complete sign-in.',
-  });
+  // If we got here, something is off (should have effectiveUid). Treat as unauthorized.
+  throw ApiError.unauthorized('Authentication required to save consent');
 }));
 
 /**
@@ -231,14 +192,14 @@ router.get('/consent', asyncHandler(async (req: Request, res: Response) => {
     return;
   }
 
-  // Check pending consents
-  const pending = pendingConsents.get(normalizedEmail);
+  // Check pending consents in DB
+  const pending = await PendingConsent.findOne({ where: { normalized_email: normalizedEmail, consumed: false } });
   if (pending) {
     res.json({
       exists: false,
       email: normalizedEmail,
       hasPendingConsent: true,
-      acceptedAt: pending.acceptedAt,
+      acceptedAt: pending.accepted_at ? (pending.accepted_at as Date).toISOString() : null,
       source: 'pending',
     });
     return;
@@ -257,7 +218,7 @@ router.get('/consent', asyncHandler(async (req: Request, res: Response) => {
  */
 router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: Response) => {
   const email = typeof req.query.email === 'string' && req.query.email.trim() ? req.query.email.toLowerCase().trim() : null;
-  const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.replace(/[\s()\-]/g, '') : null;
+  const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.replace(/[\s()-]/g, '') : null;
 
   if (!email && !phone) {
     throw ApiError.badRequest('email or phone query parameter is required');
@@ -275,7 +236,7 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
   }
 
   if (phone) {
-    const normalizedPhone = phone.replace(/[\s()\-]/g, '');
+    const normalizedPhone = phone.replace(/[\s()-]/g, '');
     user = await User.findOne({ where: { [Op.or]: [{ normalized_phone: normalizedPhone }, { phone: normalizedPhone }] } });
     if (user) {
       res.json({ exists: true, source: 'user', userId: user.id, hasPendingConsent: false, nextAction: 'sign_in' });
@@ -283,11 +244,11 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
     }
   }
 
-  // 2) Check pending consents
+  // 2) Check pending consents in DB
   if (email) {
-    const pending = pendingConsents.get(email);
+    const pending = await PendingConsent.findOne({ where: { normalized_email: email, consumed: false } });
     if (pending) {
-      res.json({ exists: false, source: 'pending', hasPendingConsent: true, acceptedAt: pending.acceptedAt });
+      res.json({ exists: false, source: 'pending', hasPendingConsent: true, acceptedAt: pending.accepted_at ? (pending.accepted_at as Date).toISOString() : null });
       return;
     }
   }
@@ -304,9 +265,8 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
           res.json({ exists: true, source: 'firebase', userId: null, hasPendingConsent: false, nextAction: 'sign_in', prefillEmail: email });
           return;
         }
-      } catch (err) {
+      } catch (_err) {
         // getUserByEmail throws if not found
-        // console.debug('[parent/check] firebase getUserByEmail not found', err);
       }
     }
 
@@ -317,42 +277,40 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
           res.json({ exists: true, source: 'firebase', userId: null, hasPendingConsent: false, nextAction: 'sign_in' });
           return;
         }
-      } catch (err) {
+      } catch (_err) {
         // not found
       }
     }
-  } catch (err) {
-    console.warn('[parent/check] Firebase auth check failed', err);
+  } catch (_err) {
+    console.warn('[parent/check] Firebase auth check failed', _err);
   }
 
   // 4) Optionally: check Firestore users collection if available (skip if not configured)
   try {
     const admin = firebaseAdmin;
     if (admin) {
-      // Some firebase-admin builds expose firestore as a function, others expose an initialized
-      // firestore instance. Avoid checking a function's truthiness directly (TS2774). Use
-      // typeof checks and a safe try/catch when attempting to obtain the firestore instance.
-      let db: any = null;
+      let db: unknown = null;
       try {
-        if (typeof (admin as any).firestore === 'function') {
-          db = (admin as any).firestore();
-        } else if ((admin as any).firestore) {
-          db = (admin as any).firestore;
+        const anyAdmin = admin as unknown as { firestore?: unknown };
+        if (typeof anyAdmin.firestore === 'function') {
+          db = (anyAdmin.firestore as () => unknown)();
+        } else if (anyAdmin.firestore) {
+          db = anyAdmin.firestore;
         }
-      } catch (e) {
+      } catch (_e) {
         db = null;
       }
 
-      if (db) {
+      const fs = db as unknown as { collection?: (name: string) => any };
+      if (fs && typeof fs.collection === 'function') {
         if (email) {
-          const usersRef = db.collection('users');
+          const usersRef = fs.collection('users');
           const q = usersRef.where('emailOrPhone', '==', email).limit(1);
           const snap = await q.get();
           if (!snap.empty) {
             res.json({ exists: true, source: 'firestore', userId: null, hasPendingConsent: false, nextAction: 'sign_in', prefillEmail: email });
             return;
           }
-          // also check 'email' field
           const q2 = usersRef.where('email', '==', email).limit(1);
           const snap2 = await q2.get();
           if (!snap2.empty) {
@@ -361,7 +319,7 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
           }
         }
         if (phone) {
-          const usersRef = db.collection('users');
+          const usersRef = fs.collection('users');
           const q = usersRef.where('emailOrPhone', '==', phone).limit(1);
           const snap = await q.get();
           if (!snap.empty) {
@@ -388,15 +346,15 @@ router.get('/check', parentCheckLimiter, asyncHandler(async (req: Request, res: 
 /**
  * POST /api/v1/parent/link-pending - Authenticated endpoint to link pending consent to signed-in user
  */
-router.post('/link-pending', asyncHandler(async (req: Request, res: Response) => {
+router.post('/link-pending', authMiddleware, requireVerifiedEmail(), asyncHandler(async (req: Request, res: Response) => {
   // authMiddleware should populate req.user — ensure it exists
-  const firebaseUser = (req as any).user;
+  const firebaseUser = (req as unknown as { user?: unknown }).user as null | { uid?: string; email?: string | null };
   if (!firebaseUser || !firebaseUser.uid) {
     throw ApiError.unauthorized();
   }
 
   const { email } = req.body as { email?: string };
-  const normalizedEmail = email && typeof email === 'string' ? email.toLowerCase().trim() : (firebaseUser.email ? (firebaseUser.email as string).toLowerCase().trim() : null);
+  const normalizedEmail = email ? email.toLowerCase().trim() : (firebaseUser.email ? String(firebaseUser.email).toLowerCase().trim() : null);
 
   if (!normalizedEmail) {
     throw ApiError.badRequest('Email is required to link pending consent');
@@ -439,16 +397,47 @@ router.post('/link-pending', asyncHandler(async (req: Request, res: Response) =>
           return;
         }
       } else {
-        // Create new user
-        console.debug('[parent/link-pending] creating new user for uid=', firebaseUser.uid, 'email=', firebaseUser.email ?? normalizedEmail);
-        user = await User.create({
-          firebase_uid: firebaseUser.uid,
-          email: firebaseUser.email ?? normalizedEmail,
-          normalized_email: (firebaseUser.email ?? normalizedEmail)?.toLowerCase().trim(),
-          display_name: firebaseUser.name ?? null,
-          role: 'parent'
-        } as any, { transaction });
-        console.debug('[parent/link-pending] created user id=', user.id);
+        // Create new user via UserService (single point of truth)
+        console.debug('[parent/link-pending] creating new user via UserService for uid=', firebaseUser.uid, 'email=', firebaseUser.email ?? normalizedEmail);
+
+        // Commit the current transaction first because UserService doesn't accept a transaction.
+        // This endpoint is best-effort; we keep linking semantics correct by consuming pending consent below.
+        await transaction.commit();
+
+        const created = await UserService.findOrCreateUser(
+          {
+            firebaseUid: firebaseUser.uid,
+            email: (firebaseUser.email ?? normalizedEmail)?.toLowerCase().trim(),
+            displayName: null,
+            firebaseDisplayName: null,
+            role: 'parent',
+            avatar: '👪',
+            language: 'en',
+          },
+          {
+            displayName: null,
+            email: (firebaseUser.email ?? normalizedEmail)?.toLowerCase().trim(),
+          }
+        );
+
+        // Start a new transaction for consuming pending consent
+        const tx2 = await sequelize.transaction();
+        try {
+          const pending2 = await PendingConsent.findOne({ where: { normalized_email: normalizedEmail, consumed: false }, transaction: tx2 });
+          if (pending2) {
+            pending2.consumed = true;
+            pending2.consumed_at = new Date();
+            pending2.consumed_by_user_id = created.id;
+            await pending2.save({ transaction: tx2 });
+          }
+          await tx2.commit();
+        } catch (e) {
+          await tx2.rollback();
+          console.warn('[parent/link-pending] failed to consume pending after user create (non-blocking)', e);
+        }
+
+        res.json({ merged: true, user: { id: created.id, firebase_uid: created.firebase_uid, email: created.email, display_name: created.display_name, role: created.role }, consumedAt: new Date().toISOString() });
+        return;
       }
     }
 
@@ -491,12 +480,6 @@ export async function getPendingConsent(email: string): Promise<{ consent: unkno
     console.warn('[parent/getPendingConsent] DB lookup failed', err);
   }
 
-  // Fallback to in-memory (back-compat)
-  const pendingInMem = pendingConsents.get(normalizedEmail);
-  if (pendingInMem) {
-    pendingConsents.delete(normalizedEmail);
-    return { consent: pendingInMem.consent, acceptedAt: pendingInMem.acceptedAt };
-  }
 
   return null;
 }

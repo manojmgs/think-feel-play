@@ -328,7 +328,7 @@ export const ApiClient = {
 
   // --- Parent ---
   parent: {
-    saveConsent: async (data: { email: string; consent: ConsentSettings; acceptedAt?: string; firebase_uid?: string; displayName?: string }) => {
+    saveConsent: async (data: { email: string; consent: ConsentSettings; acceptedAt?: string; firebase_uid?: string; displayName?: string; policyVersion?: string; language?: string }) => {
       // Get current Firebase user uid to link email to user record
       let firebaseUid: string | undefined;
       try {
@@ -338,69 +338,25 @@ export const ApiClient = {
         console.debug('[Parent] Could not get Firebase uid', e);
       }
 
-      // Prefer explicit firebase_uid passed by caller (best-effort)
-      if (data && (data as any).firebase_uid) {
-        firebaseUid = (data as any).firebase_uid;
+      // Prefer explicit firebase_uid passed by caller
+      if (data && typeof data.firebase_uid === 'string' && data.firebase_uid) {
+        firebaseUid = data.firebase_uid;
       }
 
-      // Log to Firebase Analytics (optional, best-effort)
-      try {
-        const { logEvent } = await import('firebase/analytics');
-        const { analytics } = await import('@/config/firebase');
-        if (analytics) {
-          logEvent(analytics, 'parent_consent', {
-            email: data.email,
-            acceptedAt: data.acceptedAt,
-          });
-          console.log('[Firebase] Logged parent_consent event');
-        }
-      } catch (_err) {
-        // Analytics is optional - ignore failures
-        console.debug('[Firebase] Analytics not available for parent_consent event');
-      }
-
-      // Save consent to localStorage as fallback (always works)
-      try {
-        localStorage.setItem('pequemente_parent_consent', JSON.stringify({
-          email: data.email,
-          displayName: data.displayName,
-          acceptedAt: data.acceptedAt,
-          consent: data.consent,
+      // One-shot DB write. If it fails, surface the error to the caller.
+      const response = await apiRequest<{ success: boolean; source?: string; message?: string }>('/parent/consent', {
+        method: 'POST',
+        body: {
+          ...data,
           firebase_uid: firebaseUid,
-        }));
-        console.info('[Parent] Saved consent to localStorage');
-      } catch (e) {
-        console.warn('[Parent] Failed to save consent to localStorage', e);
+        },
+      });
+
+      if (response.error) {
+        return { success: false as const, source: 'backend' as const, error: response.error, status: response.status };
       }
 
-      // Try to sync to backend (best-effort, don't block FTUE if backend unavailable)
-      try {
-        const response = await apiRequest<{ success: boolean; source?: string }>('/parent/consent', {
-          method: 'POST',
-          body: {
-            ...data,
-            firebase_uid: firebaseUid, // Include firebase_uid so backend can update user email
-          },
-          skipAuth: true, // Consent can be saved before full auth
-        });
-
-        // Handle common responses
-        if (response.status === 404) {
-          console.info('[Parent] Backend consent endpoint not available, using localStorage');
-          return { success: true, source: 'localStorage' } as const;
-        }
-
-        if (response.error) {
-          console.warn('[Parent] Backend consent sync failed:', response.error);
-          return { success: true, source: 'localStorage' } as const;
-        }
-
-        console.info('[Parent] Consent synced to backend, source:', response.data?.source);
-        return { success: true, source: response.data?.source || 'backend' } as const;
-      } catch (err) {
-        console.warn('[Parent] Backend consent sync error:', err);
-        return { success: true, source: 'localStorage' } as const;
-      }
+      return { success: true as const, source: response.data?.source || 'backend' };
     },
     linkPending: (data: { email?: string }) => apiRequest('/parent/link-pending', { method: 'POST', body: data }),
     // You can add more parent-related APIs here if needed
@@ -436,7 +392,51 @@ export const ApiClient = {
       profileCount?: number;
       displayName?: string;
     }>('/ftue/status', { method: 'GET' }),
-  }
+  },
+
+  // --- Parent PIN (DB authoritative, verified email required) ---
+  parentPin: {
+    setPin: (data: { pin: string }) => apiRequest('/parent/pin', { method: 'POST', body: data }),
+    getStatus: () => apiRequest<{ isPinSet: boolean; pinSetAt: string | null; message?: string }>('/parent/pin/status', { method: 'GET' }),
+    verifyPin: (data: { pin: string }) => apiRequest<{ success: boolean; message?: string }>('/parent/pin/verify', { method: 'POST', body: data }),
+
+    // --- Security Questions (DB authoritative, multilingual prompts) ---
+    getSecurityQuestionsStatus: () =>
+      apiRequest<{ isSet: boolean; count: number }>('/parent/pin/security-questions/status', { method: 'GET' }),
+
+    getSecurityQuestions: (params: { language: string }) =>
+      apiRequest<{ questions: Array<{ id: number; question: string }> }>(
+        `/parent/pin/security-questions?language=${encodeURIComponent(params.language)}`,
+        { method: 'GET' }
+      ),
+
+    setSecurityQuestions: (payload: { questions: Array<{ question_i18n: Record<string, string>; answer: string }> }) =>
+      apiRequest<{ success: true; count: number }>('/parent/pin/security-questions', { method: 'POST', body: payload }),
+
+    clearSecurityQuestions: () => apiRequest<{ success: true }>('/parent/pin/security-questions', { method: 'DELETE' }),
+
+    // --- Recovery sessions (proof-based) ---
+    resetPin: (data: { newPin: string; recoveryProof: { sessionId: number; proofToken: string } }) =>
+      apiRequest<{ success: boolean; message?: string }>('/parent/pin/reset', { method: 'POST', body: data }),
+
+    startRecovery: (payload: { method: 'security_qa' | 'email_link' }) =>
+      apiRequest<{ ok: true; sessionId: number; expiresAtIso: string }>('/parent/pin/recovery/start', { method: 'POST', body: payload }),
+
+    getRecoverySecurityQuestions: (params: { sessionId: number; language: string }) =>
+      apiRequest<{ questions: Array<{ id: number; question: string }> }>(
+        `/parent/pin/recovery/${params.sessionId}/security-questions?language=${encodeURIComponent(params.language)}`,
+        { method: 'GET' }
+      ),
+
+    verifyRecoverySecurityAnswers: (params: { sessionId: number; answers: Array<{ id: number; answer: string }> }) =>
+      apiRequest<{ ok: boolean; proofToken?: string; proofExpiresAtIso?: string; requiredCorrect: number; correctCount: number }>(
+        `/parent/pin/recovery/${params.sessionId}/security-questions/verify`,
+        { method: 'POST', body: { answers: params.answers } }
+      ),
+  },
 };
 
+// Export both named and default the same way for consistent typing
 export default ApiClient;
+export const apiClient = ApiClient;
+export type ApiClientType = typeof ApiClient;

@@ -26,6 +26,7 @@ import languageBeeRouter from './routes/languagebee';
 import parentRouter from './routes/parent';
 import pendingRouter from './routes/pending';
 import ftueRouter from './routes/ftue';
+import parentPinRouter from './routes/parent-pin';
 
 // Import middleware
 import { authMiddleware, requireVerifiedEmail } from './middleware/authMiddleware';
@@ -44,9 +45,13 @@ if (process.env.NODE_ENV === 'test') {
     if (auth && auth.startsWith('Bearer ')) {
       const token = auth.slice(7);
       if (token === 'test-token') {
-        (req as unknown as { user?: { uid: string; email?: string | null } }).user = {
+        const testDbIdUnknown = (globalThis as unknown as { __TEST_DB_USER_ID__?: unknown }).__TEST_DB_USER_ID__;
+        const testDbId = typeof testDbIdUnknown === 'number' ? testDbIdUnknown : null;
+        (req as unknown as { user?: { uid: string; email?: string | null; emailVerified?: boolean; id?: number } }).user = {
           uid: 'test-firebase-uid',
           email: 'linktest@example.com',
+          emailVerified: true,
+          id: testDbId ?? 1,
         };
       }
     }
@@ -111,7 +116,12 @@ const limiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
 });
-app.use('/api/', limiter);
+
+// In dev, hot reload + FTUE can burst multiple calls (consent sync, ftue complete, profile hydrate)
+// and trip the global limiter, breaking local QA. Keep limiter enforced in production.
+if (process.env.NODE_ENV === 'production') {
+  app.use('/api/', limiter);
+}
 
 // Body parsing
 app.use(express.json({ limit: '10mb' }));
@@ -157,12 +167,25 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
 
 // Public routes (no auth required)
 app.use('/api/v1/public', usersRouter);
-app.use('/api/v1/parent', parentRouter); // Parent consent - no auth for FTUE
 app.use('/api/v1/pending', pendingRouter);
+
+// Parent routes:
+// - public: /parent/check (enumeration-protected by rate limiter)
+// - protected: /parent/consent, /parent/link-pending
+app.use('/api/v1/parent', parentRouter);
 
 // Protected routes (require Firebase auth)
 app.use('/api/v1/users', authMiddleware, usersRouter);
 app.use('/api/v1/ftue', authMiddleware, ftueRouter); // FTUE completion endpoint
+
+// Parent PIN management
+if (process.env.NODE_ENV === 'test') {
+  // In tests, the test-only auth helper already injects req.user.
+  // Avoid invoking Firebase token verification on the placeholder token.
+  app.use('/api/v1/parent', parentPinRouter);
+} else {
+  app.use('/api/v1/parent', authMiddleware, parentPinRouter);
+}
 
 // Profiles should require verified email in production (parent/teacher operations).
 // Emulator-only bypass: if FIREBASE_USE_EMULATOR=true we skip the verified-email gate.

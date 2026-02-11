@@ -34,21 +34,18 @@ router.get('/', asyncHandler(async (req: Request, res: Response) => {
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
 
   if (!user) {
-    const { getPendingConsentByFirebaseUid } = await import('./parent');
-    const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
-
     console.info('[profiles GET /] User not found, creating via UserService for firebase_uid:', req.user.uid);
 
     user = await UserService.findOrCreateUser(
       {
         firebaseUid: req.user.uid,
-        email: pendingData?.email || req.user.email || null,
+        email: req.user.email || null,
         displayName: req.user.name || null,
-        role: (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest',
+        role: 'parent',
         avatar: '👪',
         language: 'en',
       },
-      pendingData || undefined
+      undefined
     );
   }
 
@@ -75,21 +72,18 @@ router.post('/', asyncHandler(async (req: Request, res: Response) => {
   let user = await User.findOne({ where: { firebase_uid: req.user.uid } });
 
   if (!user) {
-    const { getPendingConsentByFirebaseUid } = await import('./parent');
-    const pendingData = getPendingConsentByFirebaseUid(req.user.uid);
-
     console.info('[profiles POST /] User not found, creating via UserService');
 
     user = await UserService.findOrCreateUser(
       {
         firebaseUid: req.user.uid,
-        email: pendingData?.email || req.user.email || null,
+        email: req.user.email || null,
         displayName: req.user.name || null,
-        role: (pendingData?.role || 'parent') as 'parent' | 'teacher' | 'admin' | 'guest',
+        role: 'parent',
         avatar: '👪',
         language: 'en',
       },
-      pendingData || undefined
+      undefined
     );
   }
 

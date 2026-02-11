@@ -23,6 +23,7 @@ import DemoVerification from "@/components/demo/DemoVerification";
 import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
 import React from 'react';
+import { ParentPinSyncBootstrap } from '@/components/parent/ParentPinSyncBootstrap';
 
 const queryClient = new QueryClient();
 
@@ -39,6 +40,7 @@ const App = () => {
                 <TooltipProvider>
                   <Toaster />
                   <Sonner />
+                  <ParentPinSyncBootstrap />
                   {/* Floating Theme Switcher - available on all pages */}
                   <ThemeSwitcherFloat position="bottom-left" />
                   <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

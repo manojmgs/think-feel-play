@@ -16,6 +16,7 @@ export default defineConfig({
       '**/dist/**',
       '**/.{idea,git,cache,output,temp}/**',
       '**/e2e/**',
+      '**/backend/**',
       '**/*.spec.ts',
       '**/*.spec.tsx',
       '**/*.spec.js',

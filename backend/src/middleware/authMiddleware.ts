@@ -6,6 +6,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyIdToken } from '../config/firebase-admin';
 import type { DecodedIdToken } from 'firebase-admin/lib/auth/token-verifier';
+import User from '../models/User';
 
 // Extend Express Request to include user info
 
@@ -72,6 +73,17 @@ export async function authMiddleware(
       role: tokenRole || 'parent',
       emailVerified: tokenEmailVerified || false
     };
+
+    // Attach MariaDB user id if present (source of truth for persistence)
+    try {
+      const dbUser = await User.findOne({ where: { firebase_uid: decodedToken.uid } });
+      if (dbUser) {
+        (req.user as unknown as { id?: number }).id = dbUser.id as number;
+      }
+    } catch (e) {
+      // Non-blocking: allow request to proceed; routes that need DB identity will reject.
+      console.warn('[authMiddleware] Failed to resolve DB user id (non-blocking)', e);
+    }
 
     next();
   } catch (e) {

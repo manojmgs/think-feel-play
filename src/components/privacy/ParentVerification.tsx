@@ -25,8 +25,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
-import { ApiClient } from '@/services/api/ApiClient';
-import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
 import { checkParentExists } from '@/services/parentService';
@@ -55,8 +53,8 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   const [existingContact, setExistingContact] = useState('');
   const [existingSource, setExistingSource] = useState<string | null>(null);
 
-  // Access profile sync from hook
-  const { syncProfilesWithServer } = usePlayerProfile();
+  // Access profile sync from hook (reserved for future)
+  void usePlayerProfile;
   const navigate = useNavigate();
   const auth = useAuth();
   const [signInLoading, setSignInLoading] = useState(false);
@@ -242,27 +240,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         try {
           await auth.signInWithGoogle();
 
-          // After sign-in, attempt to attach any pending consent for the email
-          try {
-            const firebaseUid = (auth as unknown as { firebaseUser?: { uid?: string } }).firebaseUser?.uid || null;
-            const contactEmail = email.trim() || phone.trim();
-            if (contactEmail) {
-              await ApiClient.parent.saveConsent({
-                email: contactEmail,
-                consent: {
-                  learningAnalytics: true,
-                  weeklyReports: false,
-                  schoolSharing: false,
-                  futureAIFeatures: false,
-                  isParentGuardian: true,
-                } as ConsentSettings,
-                firebase_uid: firebaseUid,
-              });
-            }
-          } catch (e) {
-            console.warn('[ParentVerification] Failed to link pending consent after sign-in', e);
-          }
-
           // Successful sign-in — trigger verification flow completion
           setSignInLoading(false);
           toast({ title: 'Signed in', description: 'Welcome back — linking consent...' });
@@ -311,56 +288,6 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
         setStep('verified');
         feedbackSuccess();
         console.info('[ParentVerification] Verification completed, calling onVerified with', storedContact);
-
-        // Persist parent consent/details to backend (best-effort)
-        try {
-          const contactEmail = (auth.currentUser && auth.currentUser.email) || email || storedContact;
-          // Build a ConsentSettings-compliant object. We set sensible defaults: learningAnalytics required=true; parent confirmed.
-          const consentSettings: ConsentSettings = {
-            learningAnalytics: true,
-            weeklyReports: false,
-            schoolSharing: false,
-            futureAIFeatures: false,
-            isParentGuardian: true,
-            timestamp: new Date().toISOString(),
-          };
-
-          const payload = {
-            email: contactEmail,
-            consent: consentSettings,
-            acceptedAt: new Date().toISOString(),
-          };
-
-          console.info('[ParentVerification] Saving parent consent to backend/localStorage', payload);
-          const resp = await ApiClient.parent.saveConsent(payload as { email: string; consent: ConsentSettings; acceptedAt?: string });
-          console.info('[ParentVerification] saveConsent result', resp);
-        } catch (err) {
-          console.warn('[ParentVerification] Failed to save parent consent', err);
-        }
-
-        // Attempt immediate backend user creation / profile sync (best-effort)
-        try {
-          console.info('[ParentVerification] Triggering ApiClient.users.getMe to create/refresh server user');
-          const meResp = await ApiClient.users.getMe();
-          console.info('[ParentVerification] ApiClient.users.getMe result', meResp);
-        } catch (err) {
-          console.warn('[ParentVerification] ApiClient.users.getMe failed', err);
-        }
-
-        try {
-          if (typeof syncProfilesWithServer === 'function') {
-            console.info('[ParentVerification] Triggering syncProfilesWithServer (force:true)');
-            void syncProfilesWithServer({ force: true }).then((r) => console.info('[ParentVerification] syncProfilesWithServer result', r));
-          } else {
-            console.debug('[ParentVerification] syncProfilesWithServer not available from hook');
-          }
-        } catch (err) {
-          console.warn('[ParentVerification] syncProfilesWithServer threw', err);
-        }
-
-        // Delay a bit so UI shows the success state
-        const nameToPass = fullName.trim() || undefined;
-        setTimeout(() => onVerified(storedContact as string, nameToPass), 800);
       } else {
         // In emulator/dev mode, show helpful message about using Skip button
         const isEmulator = import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true';
@@ -654,43 +581,24 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                         const nameToPass = fullName.trim() || undefined;
                         onVerified(contact, nameToPass);
 
-                        // For emulator, we can also auto-accept consent and create a dummy user
+                        // For emulator, we can create a dummy user profile in Firestore if needed (consent saved at FTUE completion)
                         if (import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') {
-                          try {
-                            const consentSettings: ConsentSettings = {
-                              learningAnalytics: true,
-                              weeklyReports: false,
-                              schoolSharing: false,
-                              futureAIFeatures: false,
-                              isParentGuardian: true,
-                              timestamp: new Date().toISOString(),
-                            };
-
-                            await ApiClient.parent.saveConsent({
-                              email: contact,
-                              consent: consentSettings,
-                              acceptedAt: new Date().toISOString(),
-                            });
-                          } catch (err) {
-                            console.warn('[ParentVerification] Emulator: Failed to save consent', err);
-                          }
-
-                          try {
-                            // Create a dummy user profile in the emulator
-                            // CRITICAL: Use firebase_uid as document key, NOT email
-                            await setDoc(doc(getFirestore(), 'users', firebaseUid), {
-                              id: firebaseUid,
-                              firebaseUid: firebaseUid,
-                              emailOrPhone: contact,
-                              displayName: fullName,
-                              role: 'parent',
-                              userType: 'parent-admin',
-                              createdAt: new Date().toISOString(),
-                            });
-                          } catch (err) {
-                            console.warn('[ParentVerification] Emulator: Failed to create dummy user profile', err);
-                          }
-                        }
+                           try {
+                             // Create a dummy user profile in the emulator
+                             // CRITICAL: Use firebase_uid as document key, NOT email
+                             await setDoc(doc(getFirestore(), 'users', firebaseUid), {
+                               id: firebaseUid,
+                               firebaseUid: firebaseUid,
+                               emailOrPhone: contact,
+                               displayName: fullName,
+                               role: 'parent',
+                               userType: 'parent-admin',
+                               createdAt: new Date().toISOString(),
+                             });
+                           } catch (err) {
+                             console.warn('[ParentVerification] Emulator: Failed to create dummy user profile', err);
+                           }
+                         }
                       } catch (err) {
                         console.error('[ParentVerification] Error during emulator skip', err);
                         feedbackError();
