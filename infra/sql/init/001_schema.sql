@@ -2,6 +2,10 @@
 -- MariaDB 10.11+
 -- Run automatically on Docker container first startup
 
+-- Ensure connection/session is utf8mb4 so emoji and multilingual text work consistently
+SET NAMES utf8mb4;
+SET collation_connection = 'utf8mb4_unicode_ci';
+
 -- ============================================
 -- USERS TABLE (linked to Firebase Auth)
 -- ============================================
@@ -12,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
     phone VARCHAR(20) NULL,
     display_name VARCHAR(100),
     role ENUM('parent', 'teacher', 'admin', 'guest') NOT NULL DEFAULT 'parent',
+    -- Avoid emoji defaults in SQL. App can set defaults.
     avatar VARCHAR(50) NULL,
     language VARCHAR(5) DEFAULT 'en',
     fcm_token TEXT NULL,
