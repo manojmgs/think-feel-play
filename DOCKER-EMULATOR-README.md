@@ -273,3 +273,37 @@ If you'd like, I can:
 - Prepare a short PR that updates `docker-compose.yml` to include an optional `dev` service config for easier local iteration.
 
 Which one do you want me to add next? (I can implement the wrapper script and override compose file now.)
+
+---
+
+## Do I need to run any migrations after `docker compose ... up`?
+
+### Fresh database (first time, or after `docker compose down -v`)
+
+No.
+
+On a fresh MariaDB volume, the Docker MariaDB entrypoint automatically runs our init scripts mounted at:
+
+- `./infra/sql/init` → `/docker-entrypoint-initdb.d`
+
+Those scripts create the schema.
+
+### Existing database volume
+
+Maybe.
+
+MariaDB init scripts run **only once** (when the data directory is empty). If you already have a DB volume and you pulled new code that adds schema changes, you must apply migrations manually.
+
+**How to reset locally (dev-only):**
+
+```powershell
+docker compose down -v
+docker compose --profile emulators up -d --build
+```
+
+That forces a fresh init.
+
+**Production/VPS rule:** never delete volumes; apply migrations instead.
+
+> This repo is in transition to a SQL-first migration runner under `db/migrations/`.
+> If `db/migrations/` exists, run its runner after deploy. If it doesn’t exist yet, your schema changes must be incorporated into `infra/sql/init/001_schema.sql` (fresh DB only) or added as a new migration file.
