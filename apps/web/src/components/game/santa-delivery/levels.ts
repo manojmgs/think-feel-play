@@ -158,10 +158,10 @@ export const PLANNER_LEVELS: SantaLevel[] = [
     timeLimit: null,
     budget: null,
     vehiclesAvailable: ['walk'],
-    optimalRoute: ['start', 'house1', 'start', 'house2', 'start', 'house3', 'start', 'house4'],
-    optimalTime: 16, // Return to center is optimal here
+    optimalRoute: ['start', 'house1', 'house2', 'house3', 'house4'], // Direct route using some snowy paths
+    optimalTime: 24, // FIXED: was 16 (impossible). Actual: start→h1(4) + h1→h2(6) + h2→h3(8) + h3→h4(6) = 24s
     optimalCost: 0,
-    hint: 'Watch out for snowy paths! Sometimes the center is your best friend.',
+    hint: 'Plan a route through all 4 houses! Watch the time on each path.',
   },
 ];
 
@@ -190,8 +190,8 @@ export const STRATEGIST_LEVELS: SantaLevel[] = [
     timeLimit: 20,
     budget: null,
     vehiclesAvailable: ['walk'],
-    optimalRoute: ['start', 'house1', 'house3', 'house2'], // or other efficient routes
-    optimalTime: 16, // FIXED: Was 14 (impossible). Actual: start→h1(4) + h1→h3(5) + h3→h2(7) = 16s
+    optimalRoute: ['start', 'house2', 'house1', 'house3'], // FIXED: Better route
+    optimalTime: 14, // FIXED: start→h2(4) + h2→h1(5) + h1→h3(5) = 14s
     optimalCost: 0,
     hint: 'You have 20 seconds. Plan your route carefully!',
   },
@@ -358,7 +358,7 @@ export const OPTIMIZER_LEVELS: SantaLevel[] = [
     budget: 8,
     vehiclesAvailable: ['walk', 'slowSleigh'],
     optimalRoute: ['start', 'house1', 'house2', 'house4', 'house2', 'house3'],
-    optimalTime: 22, // 5 + 4 (toll) + 4 + 4 (reverse) + 4 (toll) = 21s
+    optimalTime: 21, // FIXED: 5 + 4(toll) + 4 + 4(reverse) + 4(toll) = 21s
     optimalCost: 6, // Two toll roads
     hint: 'You have a limited budget. Can you afford the toll roads, or should you take the long way?',
   },
@@ -438,7 +438,7 @@ export const MASTER_LEVELS: SantaLevel[] = [
     budget: 15,
     vehiclesAvailable: ['walk', 'slowSleigh', 'fastCar', 'rocket'],
     optimalRoute: ['start', 'house1', 'house2', 'house3', 'house4', 'house5', 'house6', 'start'],
-    optimalTime: 28, // Circular tour
+    optimalTime: 31, // FIXED: Circular tour: 4+5+4+5+5+4+4 = 31s
     optimalCost: 3, // One toll road
     hint: 'Santa wants a perfect plan! Can you find the most efficient route to visit all houses and return home?',
   },

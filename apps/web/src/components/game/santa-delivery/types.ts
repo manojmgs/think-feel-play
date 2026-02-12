@@ -140,6 +140,9 @@ export interface SantaGameResult {
   tier: SantaTier;
   completed: boolean;
 
+  // Attempts (per level) - used to gate coaching/strategy reveals
+  attempts: number;
+
   // Performance metrics
   housesDelivered: number;
   totalHouses: number;
@@ -164,6 +167,7 @@ export interface SantaGameResult {
 
   // Route taken
   route: string[];
+  routeEdges: string[]; // Edge IDs for each hop in route (route.length - 1)
 }
 
 // === Analytics Events ===

@@ -242,6 +242,18 @@ export function HowToPlayModal({ isOpen, onClose }: HowToPlayModalProps) {
                   <li><strong>Below 60%:</strong> {t('game.santa.hints.keepTrying') || 'Keep practicing! You\'ll get better!'}</li>
                 </ul>
               </div>
+
+              <div className="bg-gradient-to-br from-indigo-50 to-sky-50 rounded-xl p-4 border border-indigo-200">
+                <h4 className="font-bold text-indigo-900 mb-2">🏠 Home base strategy (levels with a center)</h4>
+                <p className="text-sm text-indigo-800 mb-2">
+                  Sometimes the fastest plan is to return to the start between houses.
+                </p>
+                <ul className="text-xs text-indigo-700 space-y-1 ml-4 list-disc">
+                  <li><strong>Try:</strong> Start → House → Start → House → Start…</li>
+                  <li>Snowy roads are slower, so “crossing” between houses can cost extra time.</li>
+                  <li>Watch the seconds printed on each road.</li>
+                </ul>
+              </div>
             </div>
           )}
 

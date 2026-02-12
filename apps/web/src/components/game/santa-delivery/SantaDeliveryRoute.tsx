@@ -16,7 +16,7 @@ import { UnifiedSessionService, getCurrentProfileId } from '@/services/game/Unif
 import { SantaStartScreen } from './SantaStartScreen';
 import { SantaGame } from './SantaGame';
 import { SantaWinScreen } from './SantaWinScreen';
-import { getNextLevel, getLevelById } from './levels';
+import { getNextLevel } from './levels';
 import type { SantaStartOptions, SantaGameResult } from './types';
 
 interface SantaDeliveryRouteProps {
@@ -34,11 +34,33 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
   const [options, setOptions] = useState<SantaStartOptions | null>(null);
   const [result, setResult] = useState<SantaGameResult | null>(null);
 
+  // Track attempts per level (persisted) so we can gate coaching after 3 tries
+  const [attemptsForCurrentLevel, setAttemptsForCurrentLevel] = useState<number>(1);
+
+  const getAttemptsStorageKey = useCallback((levelId: string) => {
+    const profileId = getCurrentProfileId(user?.id);
+    return `santa_attempts_${profileId || 'anon'}_${levelId}`;
+  }, [user?.id]);
+
+  const incrementAttempts = useCallback((levelId: string) => {
+    if (typeof window === 'undefined') return 1;
+
+    const key = getAttemptsStorageKey(levelId);
+    const prev = parseInt(localStorage.getItem(key) || '0', 10);
+    const next = Number.isFinite(prev) ? prev + 1 : 1;
+    localStorage.setItem(key, next.toString());
+    return next;
+  }, [getAttemptsStorageKey]);
+
   // Handle game start
   const handleStart = useCallback(
     (opts: SantaStartOptions) => {
       setOptions(opts);
       setResult(null);
+
+      const nextAttempts = incrementAttempts(opts.levelId);
+      setAttemptsForCurrentLevel(nextAttempts);
+
       setPhase('playing');
 
       AnalyticsService.trackEvent('santa_level_start', {
@@ -48,16 +70,23 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           levelId: opts.levelId,
           tier: opts.tier,
           ageGroup: opts.ageGroup,
+          attempts: nextAttempts,
         },
       });
     },
-    [user]
+    [user, incrementAttempts]
   );
 
   // Handle game completion
   const handleWin = useCallback(
     (res: SantaGameResult) => {
-      setResult(res);
+      // Attach attempts to result so win screen can gate coaching/strategy reveals
+      const resWithAttempts: SantaGameResult = {
+        ...res,
+        attempts: attemptsForCurrentLevel,
+      };
+
+      setResult(resWithAttempts);
       setPhase('win');
 
       AnalyticsService.trackEvent('santa_delivery_complete', {
@@ -71,6 +100,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           pathsConsidered: res.pathsConsidered,
           timeUsed: res.timeUsed,
           costUsed: res.costUsed,
+          attempts: attemptsForCurrentLevel,
         },
       });
 
@@ -95,6 +125,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           metadata: {
             pathsConsidered: res.pathsConsidered,
             planningTimeMs: res.planningTimeMs,
+            attempts: attemptsForCurrentLevel,
           },
         });
         console.log('[SantaDelivery] Session saved for parent dashboard');
@@ -102,7 +133,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
         console.warn('[SantaDelivery] Failed to save session:', err);
       }
     },
-    [user]
+    [user, attemptsForCurrentLevel]
   );
 
   // Handle replay
@@ -140,6 +171,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
     return (
       <SantaGame
         options={options}
+        attempts={attemptsForCurrentLevel}
         onBack={() => setPhase('start')}
         onWin={handleWin}
       />
