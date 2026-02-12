@@ -37,6 +37,7 @@ const createInitialState = (level: SantaLevel): SantaGameState => ({
   currentNode: 'start',
   visitedNodes: ['start'],
   selectedPath: ['start'],
+  selectedEdges: [],  // Track which specific edges are selected
   deliveredGifts: 0,
   // FIX: Count houses (nodes excluding start), not sum of gifts property
   // Per santa rule: 1 gift per house, display should show houses visited
@@ -144,14 +145,21 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
 
     // Check if there's a valid path from the last node in route to this node
     const lastNode = gameState.selectedPath[gameState.selectedPath.length - 1];
-    const edge = level.edges.find(
-      e => (e.from === lastNode && e.to === nodeId) || (e.to === lastNode && e.from === nodeId)
+
+    // Find ALL edges connecting these nodes, then pick the shortest (best default for node-click)
+    const connectingEdges = level.edges.filter(
+      e => ((e.from === lastNode && e.to === nodeId) || (e.to === lastNode && e.from === nodeId))
+           && e.type !== 'blocked'
     );
 
-    if (edge && edge.type !== 'blocked') {
+    // Sort by baseTime to pick the shortest path when clicking a node
+    const edge = connectingEdges.sort((a, b) => a.baseTime - b.baseTime)[0];
+
+    if (edge) {
       setGameState(prev => ({
         ...prev,
         selectedPath: [...prev.selectedPath, nodeId],
+        selectedEdges: [...prev.selectedEdges, edge.id],  // Store the edge ID
       }));
       setRouteChanges(prev => prev + 1);
     }
@@ -182,6 +190,8 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
         setGameState(prev => ({
           ...prev,
           selectedPath: [...prev.selectedPath, nextNode!],
+          // CRITICAL FIX: Store the actual edge ID that was clicked
+          selectedEdges: [...prev.selectedEdges, edgeId],
         }));
         setRouteChanges(prev => prev + 1);
       }
@@ -193,6 +203,7 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
     setGameState(prev => ({
       ...prev,
       selectedPath: ['start'],
+      selectedEdges: [],  // Also reset selected edges
     }));
     setSelectedEdge(null);
     setRouteChanges(prev => prev + 1);
@@ -218,10 +229,17 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
       const fromNode = gameState.selectedPath[i - 1];
       const toNode = gameState.selectedPath[i];
 
-      // Find the edge
-      const edge = level.edges.find(
-        e => (e.from === fromNode && e.to === toNode) || (e.to === fromNode && e.from === toNode)
-      );
+      // CRITICAL FIX: Use the stored edge ID from selectedEdges array
+      // This ensures we use the EXACT edge the user clicked, not just any edge between nodes
+      const edgeId = gameState.selectedEdges[i - 1];
+      let edge = edgeId ? level.edges.find(e => e.id === edgeId) : null;
+
+      // Fallback: if no stored edge (legacy/node-click), find any matching edge
+      if (!edge) {
+        edge = level.edges.find(
+          e => (e.from === fromNode && e.to === toNode) || (e.to === fromNode && e.from === toNode)
+        );
+      }
 
       if (edge) {
         totalTime += edge.baseTime;
@@ -350,6 +368,7 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
 
   }, [
     gameState.selectedPath,
+    gameState.selectedEdges,  // CRITICAL: needed to use correct edges during execution
     level,
     options.tier,
     planningStartTime,
