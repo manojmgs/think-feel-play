@@ -121,6 +121,7 @@ export interface SantaGameState {
   currentNode: string;
   visitedNodes: string[];
   selectedPath: string[];     // Node IDs forming the planned route
+  selectedEdges: string[];    // Edge IDs for the selected route (critical for multi-edge cases)
   deliveredGifts: number;
   totalGifts: number;
   timeUsed: number;
