@@ -1,0 +1,270 @@
+// @languagebee-mode
+// Enforces: WORD_PRIORITY_INSTRUCTIONS.md, LANGUAGE_AGE_RULES.md, LANGUAGE_SKILL_MAP.md
+
+/**
+ * Meaning → Word Game (Recall) - LanguageBee Module
+ *
+ * Purpose:
+ * - Stage 2 in the mandatory sequence: Recall (definition → word)
+ * - Uses ONLY Tier-0 foundation words (doc/languagebee/WORD_PRIORITY_INSTRUCTIONS.md)
+ *
+ * Age 8 design:
+ * - 5 questions, 3 choices
+ * - No time pressure
+ * - Process praise
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Sparkles, Home, Brain } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { toast } from 'sonner';
+
+import { getRandomWords } from '@/data/languagebee/foundationWords';
+import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
+import type { AgeBand, LanguageGameQuestion, LanguageGameResults, QuestionResult } from '@pequemente/shared/types/languagebee';
+
+const SESSION_CONFIG = {
+  questionCount: 5,
+  choiceCount: 3,
+  sessionMaxMinutes: 7,
+} as const;
+
+interface MeaningToWordGameProps {
+  profileId: string;
+  ageBand: AgeBand;
+  onComplete: (results: LanguageGameResults) => void;
+  onExit: () => void;
+}
+
+export function MeaningToWordGame({
+  profileId,
+  ageBand = '8-10',
+  onComplete,
+  onExit,
+}: MeaningToWordGameProps) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
+  const [results, setResults] = useState<QuestionResult[]>([]);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [sessionStartTime] = useState(Date.now());
+  const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+
+  const initializeGame = useCallback(() => {
+    const selectedWords = getRandomWords(SESSION_CONFIG.questionCount);
+
+    const generated: LanguageGameQuestion[] = selectedWords.map((word, idx) => {
+      const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id]).map((w) => w.term);
+      const allChoices = [word.term, ...wrongChoices].sort(() => Math.random() - 0.5);
+
+      return {
+        id: `meaning-${Date.now()}-${idx}`,
+        type: 'meaning-to-word',
+        word,
+        prompt: `Which word means: "${word.definition}"?`,
+        choices: allChoices,
+        correctAnswer: word.term,
+        primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
+        secondarySubSkill: word.secondarySkill,
+        ageBand,
+        difficulty: 'easy',
+        learningStage: 'recall',
+        source: 'built-in',
+        languageCode: 'en',
+      };
+    });
+
+    setQuestions(generated);
+    setQuestionStartTime(Date.now());
+  }, [ageBand]);
+
+  useEffect(() => {
+    initializeGame();
+  }, [initializeGame]);
+
+  const finishGame = (finalResults: QuestionResult[]) => {
+    const totalTimeSpent = Math.floor((Date.now() - sessionStartTime) / 1000);
+    const correctCount = finalResults.filter((r) => r.isCorrect).length;
+    const accuracy = finalResults.length > 0 ? Math.round((correctCount / finalResults.length) * 100) : 0;
+
+    const skillProgress: Record<string, { correct: number; total: number }> = {};
+    for (const r of finalResults) {
+      if (!skillProgress[r.primarySubSkill]) skillProgress[r.primarySubSkill] = { correct: 0, total: 0 };
+      skillProgress[r.primarySubSkill].total += 1;
+      if (r.isCorrect) skillProgress[r.primarySubSkill].correct += 1;
+    }
+
+    const wordsLearned = finalResults.filter((r) => r.isCorrect).map((r) => r.wordId);
+
+    const gameResults: LanguageGameResults = {
+      sessionId: `meaning-${Date.now()}`,
+      profileId,
+      gameType: 'meaning-to-word',
+      totalQuestions: finalResults.length,
+      correctAnswers: correctCount,
+      accuracyPercent: accuracy,
+      totalTimeSpent,
+      wordsLearned,
+      skillProgress,
+      questionResults: finalResults,
+      completedAt: new Date(),
+    };
+
+    toast.success('Nice recall! 🌟', {
+      description: `You practiced ${finalResults.length} meanings!`,
+      duration: 2500,
+    });
+
+    setTimeout(() => onComplete(gameResults), 900);
+  };
+
+  const handleAnswerSelect = (answer: string) => {
+    if (showFeedback) return;
+
+    const q = questions[currentIndex];
+    const isCorrect = answer === q.correctAnswer;
+    const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
+
+    setSelectedAnswer(answer);
+    setShowFeedback(true);
+
+    const res: QuestionResult = {
+      questionId: q.id,
+      wordId: q.word.id,
+      isCorrect,
+      timeSpent,
+      learningStage: 'recall',
+      primarySubSkill: q.primarySubSkill,
+      secondarySubSkill: q.secondarySubSkill,
+    };
+
+    // Store the new result for use in finishGame
+    const updatedResults = [...results, res];
+    setResults((prev) => [...prev, res]);
+
+    if (isCorrect) {
+      toast.success('You remembered it! 💪', { duration: 1800 });
+    } else {
+      toast.info('Good try! 👀', {
+        description: `"${q.correctAnswer}" means: ${q.word.definition}`,
+        duration: 2400,
+      });
+    }
+
+    setTimeout(() => {
+      const last = currentIndex >= questions.length - 1;
+      if (last) {
+        // Pass updated results to finishGame to avoid async state issue
+        finishGame(updatedResults);
+      } else {
+        setCurrentIndex((i) => i + 1);
+        setSelectedAnswer(null);
+        setShowFeedback(false);
+        setQuestionStartTime(Date.now());
+      }
+    }, 2000);
+  };
+
+  const currentQuestion = questions[currentIndex];
+  const progress = questions.length ? ((currentIndex + 1) / questions.length) * 100 : 0;
+
+  if (!currentQuestion) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+        <div className="text-center">
+          <Sparkles className="w-16 h-16 text-purple-600 mx-auto mb-4 animate-pulse" />
+          <p className="text-xl font-semibold text-gray-700">Loading meanings...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-pink-50 p-4 pb-8">
+      <div className="max-w-2xl mx-auto mb-6 pt-2">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+            <Brain className="w-7 h-7 text-purple-700" />
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Word Recall</h1>
+          </div>
+          <Button variant="ghost" onClick={onExit} className="flex items-center gap-2">
+            <Home className="w-5 h-5" />
+            <span className="hidden md:inline">Exit</span>
+          </Button>
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm text-gray-600 font-medium">
+            <span>Meaning {currentIndex + 1} of {questions.length}</span>
+            <span>{Math.round(progress)}% Complete</span>
+          </div>
+          <Progress value={progress} className="h-3" />
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentIndex}
+            initial={{ opacity: 0, x: 50 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -50 }}
+            transition={{ duration: 0.3 }}
+          >
+            <Card className="p-6 md:p-8 mb-6 bg-white shadow-xl border-2 border-purple-100">
+              <div className="mb-6 text-center">
+                <p className="text-sm md:text-base text-gray-500 font-medium">Pick the word:</p>
+              </div>
+
+              <div className="mb-8 p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border-2 border-purple-200">
+                <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
+                  {currentQuestion.prompt}
+                </p>
+              </div>
+
+              <div className="space-y-3 md:space-y-4">
+                {currentQuestion.choices?.map((choice, idx) => {
+                  const isSelected = selectedAnswer === choice;
+                  const isCorrect = choice === currentQuestion.correctAnswer;
+                  const showResult = showFeedback && isSelected;
+
+                  return (
+                    <motion.div
+                      key={idx}
+                      whileHover={!showFeedback ? { scale: 1.02 } : {}}
+                      whileTap={!showFeedback ? { scale: 0.98 } : {}}
+                    >
+                      <Button
+                        variant="outline"
+                        onClick={() => handleAnswerSelect(choice)}
+                        disabled={showFeedback}
+                        className={`w-full text-lg md:text-xl py-6 md:py-8 rounded-xl border-2 font-bold transition-all ${
+                          isSelected
+                            ? showResult
+                              ? isCorrect
+                                ? 'bg-green-100 border-green-400 text-green-800'
+                                : 'bg-orange-100 border-orange-400 text-orange-800'
+                              : 'bg-purple-100 border-purple-400 text-purple-800'
+                            : 'bg-white border-gray-200 hover:border-purple-300 hover:bg-purple-50'
+                        }`}
+                      >
+                        {choice}
+                      </Button>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </Card>
+
+            <div className="text-center text-sm text-gray-500 font-medium">
+              You\'re building a strong word brain — one step at a time.
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}

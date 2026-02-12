@@ -4,30 +4,53 @@
 
 > **"Little Mind, Big Potential"** — The world's first Thinking Operating System
 
-## 📚 Documentation
+## Documentation
 
 | Document | Description |
 |----------|-------------|
-| [**Design System v2.1**](./DESIGN_SYSTEM.md) | Colors, typography, motion, themes |
-| [**Master Design Framework v3.2**](./MASTER_DESIGN_FRAMEWORK.md) | Product vision, age-specific design, implementation plan |
-| [**Implementation Complete**](./IMPLEMENTATION_COMPLETE.md) | ✨ **NEW** Phase 1 completion summary |
-| [**Quick Start Guide**](./QUICK_START.md) | ✨ **NEW** Team implementation guide |
-| [**Testing Plan**](./TESTING_PLAN.md) | ✨ **NEW** Comprehensive test cases |
-| [**Deployment Checklist**](./DEPLOYMENT_CHECKLIST.md) | ✨ **NEW** Production readiness |
-| [**Executive Summary**](./EXECUTIVE_SUMMARY.md) | ✨ **NEW** Stakeholder overview |
-| [**Implementation Status**](./IMPLEMENTATION_STATUS.md) | Component completion tracking |
-| [**UX Spec Implementation Notes**](./docs/UX_SPEC_IMPLEMENTATION_NOTES.md) | Spec-to-code mapping |
-| [Technical Documentation](./TECHNICAL_DOCS.md) | Architecture, data models |
-| [Admin Content Guide](./ADMIN_CONTENT_GUIDE.md) | Content management |
+| [Local Run Guide](./doc/LOCAL_RUN_GUIDE.md) | **How to run web + api locally (Docker and no-Docker)** |
+| [Local Docker Dev](./doc/LOCAL_DOCKER_DEV.md) | Local Docker Compose (DB + API + Firebase emulators) |
+| [VPS Modular Architecture (No Docker)](./doc/VPS_MODULAR_ARCHITECTURE_AND_DEPLOYMENT.md) | VPS-first deployment approach |
+| [Design System v2.1](./DESIGN_SYSTEM.md) | Colors, typography, motion, themes |
+| [Master Design Framework v3.2](./MASTER_DESIGN_FRAMEWORK.md) | Product vision, age-specific design, implementation plan |
+| [Deployment Checklist](./DEPLOYMENT_CHECKLIST.md) | Production readiness |
 
-### 🎉 Latest Updates (January 24, 2026)
+### Latest Updates (January 24, 2026)
 - ✅ **Language Switcher**: Mid-game translation for 5 languages
 - ✅ **Content Expansion**: 11 new questions for teens & preteens
 - ✅ **Enhanced UI**: Better ConsequenceCard storytelling layout
 - ✅ **Emotion System**: 18 emotion types (was 10)
 - ✅ **Documentation**: Complete guides for team
 
-## 🎮 Demo Pages
+## Quick Start (Local Dev)
+
+### 1) Install
+
+```powershell
+npm install
+```
+
+### 2) Start backend dependencies + API (Docker Compose)
+
+This runs **MariaDB + Firebase emulators + API** (always-on emulators).
+
+```powershell
+docker compose up --build
+```
+
+### 3) Start the Web app
+
+In a second terminal:
+
+```powershell
+npm run dev:web
+```
+
+> Full details: `doc/LOCAL_RUN_GUIDE.md`
+
+---
+
+## Demo Pages
 
 Start the dev server and visit these URLs:
 
@@ -38,57 +61,14 @@ Start the dev server and visit these URLs:
 | `/privacy-demo` | Privacy Compliance (COPPA/GDPR) |
 | `/skill-tree-demo` | Skill Tree Component (4 age variants) |
 
-## 🚀 Quick Start
+## Tech Stack
 
-1.  **Install Dependencies**:
-    ```sh
-    npm install
-    ```
-
-2.  **Start Development Server**:
-    ```sh
-    npm run dev
-    ```
-
-3.  **Build for Production**:
-    ```sh
-    npm run build
-    ```
-
-4.  **Start Services (Mock Server & Firebase)**:
-    ```sh
-    # Start Backend Mock Server (Required for Stripe)
-    npm run mock-server
-
-    # Start Firebase Emulators (Optional for local Auth/DB)
-    npm run firebase:emulators
-    ```
-
-## 🌟 Key Features
-
-### Games
-*   **Think & Feel**: Social-emotional learning scenarios
-*   **Tower of Hanoi**: Planning and problem-solving
-*   **Santa Delivery**: Route optimization (BFS/DFS)
-*   **Logic Detectives**: Cognitive puzzles
-*   **Word Sudoku**: Language + logic
-
-### Platform
-*   **FTUE Onboarding**: COPPA-compliant 10-step flow
-*   **Privacy Compliance**: GDPR, UK AADC, India DPDP, UAE
-*   **Parent Dashboard**: Professional analytics
-*   **Teacher Dashboard**: Class management (B2B)
-*   **Skill Tree**: 4 age-adaptive variants
-*   **Multi-Language**: EN, ES, HI, DE, AR (with RTL)
-
-## 🛠️ Tech Stack
-
-*   React + TypeScript
-*   Vite
-*   Tailwind CSS
-*   Shadcn UI
-*   Framer Motion
-*   Firebase (Auth, Firestore)
+- React + TypeScript
+- Vite
+- Tailwind CSS
+- Shadcn UI
+- Framer Motion
+- Firebase (Auth, Firestore)
 
 ---
 
@@ -114,7 +94,7 @@ How to call the function (after deploy):
 - A successful response will be JSON:
 
 ```json
-{ "ok": true, "exists": true, "data": {"hello":"world", ...}, "timestamp": "..." }
+{ "ok": true, "exists": true, "data": { "hello": "world" }, "timestamp": "2026-01-01T00:00:00.000Z" }
 ```
 
 If `ok` is false, the function returns an error message.

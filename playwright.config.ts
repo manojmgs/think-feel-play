@@ -37,7 +37,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm run dev -- --port 8081',
+    command: 'npm --prefix apps/web run dev -- --port 8081',
     port: 8081,
     reuseExistingServer: true,
     timeout: 120000,
