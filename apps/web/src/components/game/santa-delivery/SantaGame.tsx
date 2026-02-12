@@ -29,6 +29,7 @@ import type {
 
 interface SantaGameProps {
   options: SantaStartOptions;
+  attempts?: number;
   onWin: (result: SantaGameResult) => void;
   onBack: () => void;
 }
@@ -51,7 +52,7 @@ const createInitialState = (level: SantaLevel): SantaGameState => ({
   phase: 'planning',
 });
 
-export function SantaGame({ options, onWin, onBack }: SantaGameProps) {
+export function SantaGame({ options, attempts = 1, onWin, onBack }: SantaGameProps) {
   const { t } = useLanguage();
   const level = getLevelById(options.levelId);
 
@@ -66,21 +67,38 @@ export function SantaGame({ options, onWin, onBack }: SantaGameProps) {
     );
   }
 
-  return <SantaGameInner level={level} options={options} onWin={onWin} onBack={onBack} />;
+  return <SantaGameInner level={level} options={options} attempts={attempts} onWin={onWin} onBack={onBack} />;
 }
 
 interface SantaGameInnerProps {
   level: SantaLevel;
   options: SantaStartOptions;
+  attempts: number;
   onWin: (result: SantaGameResult) => void;
   onBack: () => void;
 }
 
-function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) {
+function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameInnerProps) {
   const [gameState, setGameState] = useState<SantaGameState>(() => createInitialState(level));
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
+
+  // One-time gentle nudge after 2+ attempts (per design docs: scaffold before reveal)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (attempts < 2) return;
+
+    const key = `santa_howto_nudge_shown_${level.id}`;
+    if (localStorage.getItem(key) === '1') return;
+
+    // Only nudge during planning phase
+    if (gameState.phase !== 'planning') return;
+
+    // Show the modal one time, but with user control to close
+    setShowHowToPlay(true);
+    localStorage.setItem(key, '1');
+  }, [attempts, level.id, gameState.phase]);
 
   const { t } = useLanguage();
 
@@ -304,6 +322,7 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
       levelId: level.id,
       tier: options.tier,
       completed,
+      attempts: 1,
       housesDelivered: deliveredGifts,
       totalHouses,
       timeUsed: totalTime,
@@ -325,6 +344,7 @@ function SantaGameInner({ level, options, onWin, onBack }: SantaGameInnerProps) 
       isNewPersonalBest: false, // TODO: Compare with stored best
       previousBestEfficiency: null,
       route: gameState.selectedPath,
+      routeEdges: gameState.selectedEdges,
     };
 
     // Overall efficiency factors in: time, cost, delivery completion, AND planning quality
