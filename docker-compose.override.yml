@@ -1,11 +1,8 @@
-version: '3.8'
-
 services:
   # Development override for backend to mount src as writable and run in watch mode
   backend:
     volumes:
-      - ./backend/src:/app/src:rw
-      - ./backend/config:/app/config:ro
+      - ./apps/api/src:/app/src:rw
     # Install devDependencies (if missing) then run dev. This helps when using a production image
     # that was built with `npm prune --production` during image build.
     # Force dev install step to run with development env so devDependencies are installed even

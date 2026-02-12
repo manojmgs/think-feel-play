@@ -1,24 +1,40 @@
 {
-  "name": "vite_react_shadcn_ts",
+  "name": "pequemente",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "npm run generate:skill-taxonomy && tsc -b && vite build",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:api": "npm --prefix apps/api run dev",
+    "dev": "npm run dev:web",
+
+    "build:web": "npm --prefix apps/web run build",
+    "build:api": "npm --prefix apps/api run build",
+    "build": "npm run generate:skill-taxonomy && tsc -b && npm run build:web && npm run build:api",
+
     "lint": "eslint .",
-    "preview": "vite preview",
-    "mock-server": "node mock-server/server.cjs",
-    "firebase:emulators": "firebase emulators:start",
-    "test": "vitest run",
-    "test:watch": "vitest",
+
+    "preview:web": "npm --prefix apps/web run preview",
+
+    "test:web": "npm --prefix apps/web run test",
+    "test:api": "npm --prefix apps/api run test",
+    "test": "npm run test:web",
+
     "test:e2e": "npx playwright test e2e --project=chromium",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:install": "playwright install",
-    "audit:translations": "ts-node src/tools/runTranslationAudit.ts",
+
+    "mock-server": "node mock-server/server.cjs",
+    "firebase:emulators": "firebase emulators:start",
+
+    "audit:translations": "ts-node apps/web/src/tools/runTranslationAudit.ts",
     "generate:skill-taxonomy": "node scripts/generate-skill-taxonomy-runtime.mjs",
     "extract:skill-taxonomy-json": "node scripts/extract-skill-taxonomy-json.mjs"
   },

@@ -13,10 +13,12 @@ services:
       MYSQL_USER: ${DB_USER:-pequemente_user}
       MYSQL_PASSWORD: ${DB_PASSWORD:-pequemente_pass_2026}
     ports:
-      - "3306:3306"
+      # Local-dev only: bind to localhost to avoid exposing DB on your LAN/VPS
+      - "127.0.0.1:3306:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
-      - ./backend/sql/init:/docker-entrypoint-initdb.d:ro
+      # MariaDB init scripts (local dev)
+      - ./infra/sql/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -25,17 +27,17 @@ services:
     networks:
       - pequemente-network
 
-  # Express.js Backend API
+  # Express.js Backend API (local dev)
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: node:20-alpine
     container_name: pequemente-api
     restart: unless-stopped
+    working_dir: /app
+    # IMPORTANT: do NOT load .env.production here. It's for real VPS envs and contains secrets.
     env_file:
-      - .env.production
+      - .env.local-docker
     environment:
-      NODE_ENV: production
+      NODE_ENV: development
       PORT: 3001
       DB_HOST: mariadb
       DB_PORT: 3306
@@ -43,7 +45,7 @@ services:
       DB_USER: ${DB_USER:-pequemente_user}
       DB_PASSWORD: ${DB_PASSWORD:-pequemente_pass_2026}
 
-      # Firebase (emulator or real)
+      # Firebase (default to emulator in local docker)
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-think-feel-play}
       FIREBASE_USE_EMULATOR: 'true'
       # Strict mode: never allow dev bypass
@@ -56,11 +58,14 @@ services:
     ports:
       - "3001:3001"
     volumes:
-      - ./backend/src:/app/src:ro
-      - ./backend/config:/app/config:ro
+      - ./apps/api:/app
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev"
     depends_on:
       mariadb:
         condition: service_healthy
+      # Make emulator availability explicit for local-dev (avoid confusing runtime errors)
+      firebase:
+        condition: service_started
     networks:
       - pequemente-network
 
@@ -80,7 +85,7 @@ services:
     profiles:
       - tools
 
-  # Firebase Emulator Suite (only when profile `emulators` is used)
+  # Firebase Emulator Suite (local dev)
   firebase:
     build:
       context: ./firebase
@@ -102,7 +107,8 @@ services:
       - "9199:9199"
       - "8085:8085"
     volumes:
-      - ./backend/firebase:/workspace
+      # Emulator config + rules
+      - ./infra/firebase:/workspace
       - ./firebase/.emulator-data:/workspace/.emulator-data
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:4000 || exit 1"]
@@ -111,8 +117,6 @@ services:
       retries: 20
     networks:
       - pequemente-network
-    profiles:
-      - emulators
 
 volumes:
   mariadb_data:

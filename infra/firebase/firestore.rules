@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // --- Helper Functions ---
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check user role
+    function hasRole(role) {
+      return request.auth.token.role == role;
+    }
+
+    // Check if user is owner of the document
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // --- Collection Rules ---
+
+    // Users Collection
+    // Contains: profile, role, subscriptionStatus, progress (aggregated), playerProfile
+    // Progress sync: scores, unlockedLevels, achievements, totalPlayTimeMinutes, gamesCompleted
+    match /users/{userId} {
+      // Allow reading own profile or by admins
+      allow read: if isAuthenticated() && (isOwner(userId) || hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+
+      // Allow authenticated users to update their own profile
+      allow update: if isAuthenticated() && isOwner(userId);
+
+      // Allow unauthenticated users to create legacy profiles (email/WhatsApp login)
+      // These are marked with hasFirebaseAuth: false
+      allow create: if request.auth == null &&
+                      request.resource.data.hasFirebaseAuth == false &&
+                      request.resource.data.role == 'freePlayer';
+
+      // Allow authenticated users to create their Firebase Auth profile
+      allow create: if isAuthenticated() && isOwner(userId);
+    }
+
+    // Students Collection
+    match /students/{studentId} {
+      // Teachers can read/write their own students
+      allow read, write: if isAuthenticated() &&
+        (resource == null || resource.data.assignedTeacher == request.auth.uid || request.resource.data.assignedTeacher == request.auth.uid);
+
+      // Students can only read their own data (future proofing, if students log in directly)
+      allow read: if isAuthenticated() && resource.data.studentId == request.auth.uid;
+    }
+
+    // Teachers Collection
+    match /teachers/{teacherId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isOwner(teacherId);
+    }
+
+    // Competitions Collection
+    match /competitions/{competitionId} {
+      allow read: if isAuthenticated();
+      // Only admins can create/update competitions
+      allow write: if isAuthenticated() && (hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+    }
+
+    // Analytics (Open for writing events, restricted reading)
+    match /analytics/{docId} {
+      allow create: if true; // Allow client to log events
+      allow read: if isAuthenticated() && (hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+    }
+
+    // Subscriptions
+     match /subscriptions/{subId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid);
+      allow write: if false; // Only server-side or secure function should write payments
+    }
+
+    // Game Progress (for cloud sync - Phase 2A)
+    match /game_progress/{userId} {
+      // Users can only read/write their own progress
+      allow read, write: if isAuthenticated() && isOwner(userId);
+
+      // Admins can read all progress
+      allow read: if isAuthenticated() && (hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+    }
+
+    // Payment Logs (for debugging and auditing)
+    match /payment_logs/{logId} {
+      // Users can read their own payment logs
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+
+      // Anyone can create payment logs (for client-side reporting)
+      allow create: if true;
+
+      // Admins can read all logs
+      allow read: if isAuthenticated() && (hasRole('admin') || hasRole('teacherAdmin') || hasRole('collegeAdmin'));
+    }
+  }
+}
+
