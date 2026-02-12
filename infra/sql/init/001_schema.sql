@@ -9,12 +9,12 @@ CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     firebase_uid VARCHAR(128) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE,
-    phone VARCHAR(20),
+    phone VARCHAR(20) NULL,
     display_name VARCHAR(100),
     role ENUM('parent', 'teacher', 'admin', 'guest') NOT NULL DEFAULT 'parent',
-    avatar VARCHAR(10) DEFAULT '👶',
+    avatar VARCHAR(50) NULL,
     language VARCHAR(5) DEFAULT 'en',
-    fcm_token TEXT,
+    fcm_token TEXT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -30,14 +30,14 @@ CREATE TABLE IF NOT EXISTS profiles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     name VARCHAR(100) NOT NULL,
-    avatar VARCHAR(10) DEFAULT '🦁',
+    avatar VARCHAR(50) NULL,
     age INT NOT NULL,
     age_group ENUM('3-5', '5-7', '8-10', '11-13', '14-17') NOT NULL,
     language VARCHAR(5) DEFAULT 'en',
     -- Parental Controls (JSON for flexibility)
-    parental_controls JSON,
+    parental_controls JSON NULL,
     -- Allowed game categories (JSON array)
-    allowed_categories JSON,
+    allowed_categories JSON NULL,
     -- Current difficulty level
     current_difficulty ENUM('easy', 'medium', 'hard', 'expert') DEFAULT 'easy',
     -- Total stats (aggregated)
