@@ -1082,6 +1082,15 @@ export const usePlayerProfile = () => {
         if (u) {
           console.info('[usePlayerProfile] Firebase auth detected (onAuthStateChanged). Triggering profile sync. uid=', u.uid);
           void syncProfilesWithServerAndMigrate({ force: true }).then((res) => console.info('[usePlayerProfile] syncProfilesWithServerAndMigrate result', res));
+
+          // OFFLINE-FIRST FIX: When a demo account is created mid-FTUE, the mount effect
+          // has already run (before demo metadata existed). Re-check for demo mode now
+          // and ensure a demo profile is created so currentProfile is not null.
+          const demoRole = getActiveDemoRole();
+          if (demoRole === 'kid' || demoRole === 'teacher') {
+            console.info('[usePlayerProfile] Demo role detected after auth change, ensuring demo profile for:', demoRole);
+            void ensureDemoProfile(demoRole);
+          }
         } else {
           console.info('[usePlayerProfile] Firebase auth signed out or not present');
         }
@@ -1090,7 +1099,7 @@ export const usePlayerProfile = () => {
     } catch (err) {
       console.warn('[usePlayerProfile] Failed to subscribe to auth state changes', err);
     }
-  }, [syncProfilesWithServerAndMigrate]);
+  }, [syncProfilesWithServerAndMigrate, ensureDemoProfile]);
 
   // Auth-aware FTUE gate:
   // - If user is authenticated, wait until profiles are hydrated (backend fetch attempt finished)

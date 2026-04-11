@@ -71,7 +71,7 @@ export interface SubSkillSnapshot {
   name: string;
   icon: string;
   score: number;
-  mastery: MasteryLevel;
+  mastery: SubSkillMetricScore['mastery'];
   trend: 'improving' | 'stable' | 'declining';
   needsAttention: boolean;
   dataPoints: number;
@@ -143,7 +143,7 @@ export class SubSkillEvaluator {
       subSkillId: subSkill,
       score: Math.round(avgScore),
       trend,
-      mastery: getMasteryLevel(avgScore),
+      mastery: getMasteryLevel(avgScore) as SubSkillMetricScore['mastery'],
       totalAttempts,
       correctAttempts,
       avgTimeSeconds: Math.round(avgTime),
@@ -277,7 +277,7 @@ export class SubSkillEvaluator {
       prioritizedSubSkills = weakAndUncovered.slice(0, 3);
       reason = 'Focus on weak sub-skills not yet tested this cycle';
     } else if (uncoveredSubSkills.length > 0) {
-      prioritizedSubSkills = uncoveredSubSkills.slice(0, 3);
+      prioritizedSubSkills = uncoveredSubSkills.slice(0, 3) as SubSkillId[];
       reason = 'Continue testing uncovered sub-skills for complete coverage';
     } else if (weakSubSkills.length > 0) {
       prioritizedSubSkills = weakSubSkills.slice(0, 3);
@@ -347,11 +347,11 @@ export class SubSkillEvaluator {
 
       // Categorize by mastery
       if (result.score >= MASTERY_THRESHOLDS.MASTERED.min) {
-        masteredSubSkills.push(result.subSkillId);
+        masteredSubSkills.push(result.subSkillId as SubSkillId);
       } else if (result.score >= MASTERY_THRESHOLDS.PROFICIENT.min) {
-        proficientSubSkills.push(result.subSkillId);
+        proficientSubSkills.push(result.subSkillId as SubSkillId);
       } else {
-        needsWorkSubSkills.push(result.subSkillId);
+        needsWorkSubSkills.push(result.subSkillId as SubSkillId);
       }
     }
 
@@ -524,7 +524,7 @@ export class SubSkillEvaluator {
       subSkillId: subSkill,
       score: 0,
       trend: 'stable',
-      mastery: 'NOT_STARTED',
+      mastery: 'NOT_STARTED' as SubSkillMetricScore['mastery'],
       totalAttempts: 0,
       correctAttempts: 0,
       avgTimeSeconds: 0,

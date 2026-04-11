@@ -11,6 +11,7 @@
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { AnimatedSanta } from './AnimatedSanta';
 import type { SantaLevel, MapEdge, PathType, SantaGameState } from './types';
 import { SANTA_THEME } from './types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -21,6 +22,7 @@ interface SantaMapProps {
   onNodeClick: (nodeId: string) => void;
   onEdgeClick: (edgeId: string) => void;
   selectedEdge: string | null;
+  isAnimating?: boolean;
   className?: string;
 }
 
@@ -94,12 +96,165 @@ const getEdgePath = (x1: number, y1: number, x2: number, y2: number, type: PathT
   return `M ${x1} ${y1} L ${x2} ${y2}`;
 };
 
+// Animated path trace that shows the route being drawn as Santa travels
+interface AnimatedPathTraceProps {
+  level: SantaLevel;
+  visitedNodes: string[];
+  isAnimating: boolean;
+}
+
+function AnimatedPathTrace({ level, visitedNodes, isAnimating }: AnimatedPathTraceProps) {
+  if (!isAnimating || visitedNodes.length < 2) return null;
+
+  // Get the last completed path segment
+  const fromNodeId = visitedNodes[visitedNodes.length - 2];
+  const toNodeId = visitedNodes[visitedNodes.length - 1];
+
+  const fromNode = level.nodes.find(n => n.id === fromNodeId);
+  const toNode = level.nodes.find(n => n.id === toNodeId);
+
+  if (!fromNode || !toNode) return null;
+
+  // Find the edge between these nodes
+  const edge = level.edges.find(e =>
+    (e.from === fromNodeId && e.to === toNodeId) ||
+    (e.from === toNodeId && e.to === fromNodeId)
+  );
+
+  const pathData = getEdgePath(
+    fromNode.position.x,
+    fromNode.position.y,
+    toNode.position.x,
+    toNode.position.y,
+    edge?.type || 'clear'
+  );
+
+  // Calculate path length for animation
+  const pathLength = Math.sqrt(
+    Math.pow(toNode.position.x - fromNode.position.x, 2) +
+    Math.pow(toNode.position.y - fromNode.position.y, 2)
+  ) * 1.2; // Approximate for curves
+
+  return (
+    <motion.path
+      d={pathData}
+      stroke="#ef4444"
+      strokeWidth="6"
+      fill="none"
+      strokeLinecap="round"
+      strokeDasharray={pathLength}
+      initial={{ strokeDashoffset: pathLength }}
+      animate={{ strokeDashoffset: 0 }}
+      transition={{
+        duration: 0.5,
+        ease: "easeInOut"
+      }}
+      style={{ filter: 'drop-shadow(0 0 4px rgba(239, 68, 68, 0.5))' }}
+    />
+  );
+}
+
+// Walking Santa component that shows during path selection and delivery
+// Uses proper SVG animation with walking legs, swinging arms, bouncing body
+interface WalkingSantaProps {
+  level: SantaLevel;
+  currentNode: string;
+  previousNode: string | null;
+  isDelivering: boolean;
+}
+
+function WalkingSanta({ level, currentNode, previousNode, isDelivering }: WalkingSantaProps) {
+  const node = level.nodes.find(n => n.id === currentNode);
+  if (!node) return null;
+
+  const prevNode = previousNode ? level.nodes.find(n => n.id === previousNode) : null;
+
+  // Direction (for mirroring) and look vector (for head/eyes)
+  const dx = prevNode ? (node.position.x - prevNode.position.x) : 0;
+  const dy = prevNode ? (node.position.y - prevNode.position.y) : 0;
+  const dist = Math.max(1, Math.hypot(dx, dy));
+
+  const facingLeft = dx < 0;
+
+  // Normalize and clamp: SVG santa expects small offsets, not full coords
+  const lookX = Math.max(-1, Math.min(1, dx / dist));
+  const lookY = Math.max(-1, Math.min(1, dy / dist));
+
+  return (
+    <motion.g
+      initial={{
+        x: prevNode?.position.x ?? node.position.x,
+        y: prevNode?.position.y ?? node.position.y
+      }}
+      animate={{
+        x: node.position.x,
+        y: node.position.y
+      }}
+      transition={{
+        type: "spring",
+        stiffness: 150,
+        damping: 20,
+        duration: 0.5
+      }}
+    >
+      {/* Glow effect behind Santa */}
+      <motion.circle
+        cx="0"
+        cy="0"
+        r="50"
+        fill="none"
+        stroke={isDelivering ? "#ef4444" : "#22c55e"}
+        strokeWidth="3"
+        opacity="0.4"
+        animate={{
+          scale: [1, 1.2, 1],
+          opacity: [0.4, 0.15, 0.4]
+        }}
+        transition={{
+          duration: isDelivering ? 0.5 : 1.5,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
+
+      {/* Ground shadow */}
+      <motion.ellipse
+        cx="0"
+        cy="45"
+        rx={isDelivering ? 30 : 25}
+        ry="8"
+        fill="rgba(0,0,0,0.15)"
+        animate={{
+          rx: isDelivering ? [25, 35, 25] : [25, 28, 25]
+        }}
+        transition={{
+          duration: isDelivering ? 0.4 : 2,
+          repeat: Infinity,
+          ease: "easeInOut"
+        }}
+      />
+
+      {/* Animated Santa SVG - centered (pure SVG, no foreignObject for Edge) */}
+      <g transform="translate(-45 -55)">
+        <AnimatedSanta
+          isWalking={isDelivering}
+          facingLeft={facingLeft}
+          lookX={lookX}
+          lookY={lookY}
+          size={90}
+        />
+      </g>
+    </motion.g>
+  );
+}
+
 export function SantaMap({
   level,
   gameState,
   onNodeClick,
   onEdgeClick,
   selectedEdge,
+  isAnimating = false,
   className,
 }: SantaMapProps) {
   const { t } = useLanguage();
@@ -296,13 +451,19 @@ export function SantaMap({
 
       {/* Nodes (Houses) */}
       {level.nodes.map((node, index) => {
-        // Safe access to gameState
         const visited = gameState.visitedNodes.includes(node.id);
         const current = gameState.currentNode === node.id;
         const nextTarget = gameState.selectedPath.length > 0 &&
                            gameState.selectedPath[gameState.selectedPath.length - 1] === node.id;
 
-        const nodeEmoji = node.type === 'start' ? '🎅' : '🏠';
+        // Hide Santa emoji at start node when:
+        // 1. During planning: Santa has moved to another node (selectedPath > 1)
+        // 2. During delivery: Santa has left start
+        const santaHasLeftStart = gameState.selectedPath.length > 1 || (isAnimating && gameState.visitedNodes.length > 1);
+        const hideStartSanta = node.type === 'start' && santaHasLeftStart;
+
+        // When Santa leaves: show flag at start, otherwise show Santa at start, house for others
+        const nodeEmoji = hideStartSanta ? '🚩' : (node.type === 'start' ? '🎅' : '🏠');
 
         // Dynamic House Color (consistent per load)
         const houseColor = node.type === 'start' ? '#dcfce7' : `hsl(${(index * 137) % 360}, 70%, 90%)`;
@@ -362,16 +523,28 @@ export function SantaMap({
               layout // Smooth transition for color changes
             />
 
-            {/* Icon */}
-            <text
-              x="0"
-              y="8"
-              textAnchor="middle"
-              fontSize={node.type === 'start' ? "32" : "24"}
-              className="pointer-events-none select-none"
-            >
-              {nodeEmoji}
-            </text>
+            {/* Icon - Use AnimatedSanta at start, emoji for others */}
+            {node.type === 'start' && !hideStartSanta ? (
+              <g transform="translate(-30 -40)">
+                <AnimatedSanta
+                  isWalking={false}
+                  facingLeft={false}
+                  lookX={0}
+                  lookY={0}
+                  size={60}
+                />
+              </g>
+            ) : (
+              <text
+                x="0"
+                y="8"
+                textAnchor="middle"
+                fontSize={node.type === 'start' ? "32" : "24"}
+                className="pointer-events-none select-none"
+              >
+                {nodeEmoji}
+              </text>
+            )}
 
              {/* Dynamic Label "House 1" */}
              {showLabel && (
@@ -424,6 +597,33 @@ export function SantaMap({
           </g>
         );
       })}
+
+      {/* Animated Walking Santa - Shows when Santa has moved from start */}
+      {/* During planning: show at last selected node */}
+      {/* During delivery: show at current delivery node */}
+      {(gameState.selectedPath.length > 1 || (isAnimating && gameState.currentNode)) && (
+        <>
+          {/* Path trace animation - shows route being drawn during delivery */}
+          {isAnimating && (
+            <AnimatedPathTrace
+              level={level}
+              visitedNodes={gameState.visitedNodes}
+              isAnimating={isAnimating}
+            />
+          )}
+
+          {/* Walking Santa character - follows selection during planning, follows delivery during execution */}
+          <WalkingSanta
+            level={level}
+            currentNode={isAnimating ? gameState.currentNode : gameState.selectedPath[gameState.selectedPath.length - 1]}
+            previousNode={isAnimating
+              ? (gameState.visitedNodes.length >= 2 ? gameState.visitedNodes[gameState.visitedNodes.length - 2] : null)
+              : (gameState.selectedPath.length >= 2 ? gameState.selectedPath[gameState.selectedPath.length - 2] : null)
+            }
+            isDelivering={isAnimating}
+          />
+        </>
+      )}
     </svg>
   );
 }

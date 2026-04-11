@@ -521,11 +521,18 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
       'privacy-policy',     // Step 5
       'consent',            // Step 6
       'parent-pin',         // Step 7
-      'avatar',             // Step 8
+      'age',                // Step 8 - Child age selection
+      'avatar',             // Step 9
       'parent-setup',
-      'teacher-setup',
       'tutorial'
     ];
+
+    // Teacher-setup is a separate branch; back from it always goes to 'role'
+    if (fromStep === 'teacher-setup') {
+      goToStep('role');
+      return;
+    }
+
     const currentIndex = stepOrder.indexOf(fromStep);
     if (currentIndex > 1) { // Don't go back to splash
       goToStep(stepOrder[currentIndex - 1]);

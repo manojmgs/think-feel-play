@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { getImprovementMessage, getPlanningInsight } from '@/services/game/HanoiPersonalBestService';
+import { getImprovementMessage, getPlanningInsight } from './engine/personalBestTracker';
 import type { HanoiGameResult } from './HanoiGame';
 import { Trophy, Clock, Brain, TrendingUp } from 'lucide-react';
 

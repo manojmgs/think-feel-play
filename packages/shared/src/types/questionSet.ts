@@ -6,8 +6,11 @@
  * @see SKILL_BASED_QUESTION_SYSTEM.md Section 3: Question Set Architecture
  */
 
-import type { DifficultyLevelValue, AgeGroupValue } from '@/config/questionConfig';
-import type { MainSkillId, SubSkillId } from '@/config/skillsConfig';
+// TODO: Move these to shared config instead of web app config
+export type DifficultyLevelValue = 'easy' | 'medium' | 'hard' | 'expert';
+export type AgeGroupValue = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type MainSkillId = string;
+export type SubSkillId = string;
 
 // Re-export core types from skills.ts
 export type {

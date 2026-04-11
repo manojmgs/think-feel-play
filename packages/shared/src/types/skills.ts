@@ -7,17 +7,15 @@
  * @see src/config/skillsConfig.ts
  */
 
-import type { DifficultyLevelValue, AgeGroupValue } from '@/config/questionConfig';
-import type {
-  MainSkillId,
-  SubSkillId,
-  EQSubSkillId,
-  LogicSubSkillId,
-  MasteryLevel
-} from '@/config/skillsConfig';
+// TODO: Move these to shared config instead of web app config
+export type DifficultyLevelValue = 'easy' | 'medium' | 'hard' | 'expert';
+export type AgeGroupValue = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type MainSkillId = string;
+export type SubSkillId = string;
+export type EQSubSkillId = string;
+export type LogicSubSkillId = string;
+export type MasteryLevel = 1 | 2 | 3 | 4 | 5 | 'NOT_STARTED' | 'DEVELOPING' | 'PROFICIENT' | 'MASTERED' | string;
 
-// Re-export for convenience
-export type { MainSkillId, SubSkillId, EQSubSkillId, LogicSubSkillId, MasteryLevel };
 
 // ============================================================================
 // SUB-SKILL METRICS

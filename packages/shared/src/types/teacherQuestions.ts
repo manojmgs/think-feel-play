@@ -6,7 +6,9 @@
 
 import type { ConsequenceQuestion } from './consequence';
 import type { ScenarioQuestion } from './scenarioQuestions';
-import type { DifficultyLevel } from '@/data/contentTemplates';
+
+// TODO: Move to shared config
+export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';
 
 export type QuestionSource = 'system' | 'teacher' | 'school';
 

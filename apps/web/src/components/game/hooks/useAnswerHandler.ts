@@ -1,3 +1,15 @@
+/**
+ * @deprecated Phase 2 — Use `useSessionEngine()` from `@/hooks/useSessionEngine` instead.
+ *
+ * This hook uses `correct: boolean` and points-based scoring, which violate
+ * ARCHITECT.md Commandment #1 (No Multiple Choice) and #3 (No Extrinsic Rewards).
+ *
+ * New games should use:
+ *   - `useSessionEngine().submitAnswer()` for answer handling
+ *   - `useQualityRankFeedback()` for consequence-based feedback
+ *
+ * Will be removed in Phase 4 when all games are migrated.
+ */
 import { useCallback } from 'react';
 
 import type { GameModeId, DifficultyLevel } from '@/data/contentTemplates';

@@ -1,7 +1,18 @@
 import { useMemo, useState, useEffect } from 'react';
 import type { ScenarioQuestion, ScenarioChoice } from '@pequemente/shared/types/scenarioQuestions';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 import { Button } from '@/components/ui/button';
-import LanguageSwitcherFloat from './LanguageSwitcherFloat';
+
+// Helper: Extract text from LocalizedString or plain string
+const getText = (text: LocalizedString | string, lang: string): string => {
+  if (typeof text === 'string') {
+    return text;
+  }
+  // text is LocalizedString
+  return (text as Record<string, string>)[lang] || (text as Record<string, string>)['en'] || '';
+};
+
 // applyDomainMultiplier will be used when we implement token earning rules.
 
 type Phase = 'scenario' | 'challenge' | 'choices' | 'result' | 'rationale' | 'gate' | 'complete' | 'analysis';
@@ -35,6 +46,7 @@ export default function ScenarioCard({
   onQuit?: () => void;
   planningTokens?: PlanningTokensSession;
 }) {
+  const { language } = useLanguage();
   const [phase, setPhase] = useState<Phase>('scenario');
   const [selectedChoice, setSelectedChoice] = useState<ScenarioChoice | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -130,7 +142,7 @@ export default function ScenarioCard({
           <span className="text-sm font-semibold text-purple-600">Logic Detectives</span>
           <span className="text-xs text-gray-500 px-2 py-1 bg-white rounded-full">{question.difficulty}</span>
         </div>
-        <h2 className="text-xl font-bold text-gray-800">{question.challenge}</h2>
+        <h2 className="text-xl font-bold text-gray-800">{getText(question.challenge, language)}</h2>
       </div>
       <div className="flex gap-2 items-center">
         {tokenEnabled && (
@@ -167,7 +179,7 @@ export default function ScenarioCard({
 
         {phase === 'scenario' && (
           <div className="space-y-3">
-            <div className="text-base">{question.scenario.text}</div>
+            <div className="text-base">{getText(question.scenario.text, language)}</div>
             <div className="flex gap-2">
               <Button onClick={() => setPhase('challenge')}>Continue</Button>
             </div>
@@ -176,7 +188,7 @@ export default function ScenarioCard({
 
         {phase === 'challenge' && (
           <div className="space-y-3">
-            <div className="text-base font-medium">{question.challenge}</div>
+            <div className="text-base font-medium">{getText(question.challenge, language)}</div>
             <Button onClick={() => setPhase('choices')}>Show choices</Button>
           </div>
         )}
@@ -256,7 +268,7 @@ export default function ScenarioCard({
                   className="justify-start"
                 >
                   <span className="mr-2">{c.emoji}</span>
-                  {c.action}
+                  {getText(c.action, language)}
                 </Button>
               ))}
             </div>
@@ -271,7 +283,7 @@ export default function ScenarioCard({
             </div>
 
             <div className="space-y-2">
-              <div className="text-sm font-medium">{reflectionQuestions[0].text}</div>
+              <div className="text-sm font-medium">{getText(reflectionQuestions[0].text, language)}</div>
               <textarea
                 className="w-full border rounded-xl p-3"
                 rows={3}
@@ -280,7 +292,7 @@ export default function ScenarioCard({
                 placeholder="One or two sentences..."
               />
 
-              <div className="text-sm font-medium">{reflectionQuestions[1].text}</div>
+              <div className="text-sm font-medium">{getText(reflectionQuestions[1].text, language)}</div>
               <textarea
                 className="w-full border rounded-xl p-3"
                 rows={3}
@@ -331,22 +343,22 @@ export default function ScenarioCard({
             <div className="space-y-2">
               <div className="rounded-xl border p-3">
                 <div className="font-semibold">What happens</div>
-                <div>{selectedChoice.attemptResult.step1.text}</div>
+                <div>{getText(selectedChoice.attemptResult.step1.text, language)}</div>
               </div>
               <div className="rounded-xl border p-3">
                 <div className="font-semibold">Then what</div>
-                <div>{selectedChoice.attemptResult.step2.text}</div>
+                <div>{getText(selectedChoice.attemptResult.step2.text, language)}</div>
               </div>
               <div className="rounded-xl border p-3">
                 <div className="font-semibold">Final outcome</div>
-                <div>{selectedChoice.attemptResult.step3.text}</div>
+                <div>{getText(selectedChoice.attemptResult.step3.text, language)}</div>
               </div>
             </div>
 
             {selectedChoice.attemptResult.tryAgainPrompt && (
               <div className="rounded-xl border p-3 bg-muted/50">
                 <div className="font-semibold">Try again?</div>
-                <div className="text-sm">{selectedChoice.attemptResult.tryAgainPrompt}</div>
+                <div className="text-sm">{getText(selectedChoice.attemptResult.tryAgainPrompt, language)}</div>
               </div>
             )}
 
@@ -415,7 +427,7 @@ export default function ScenarioCard({
         {phase === 'analysis' && question.postSolutionAnalysis && (
           <div className="space-y-3">
             <div className="font-semibold">Post-solution insight</div>
-            <div className="rounded-xl border p-3 bg-muted/50">{question.postSolutionAnalysis.summary}</div>
+            <div className="rounded-xl border p-3 bg-muted/50">{getText(question.postSolutionAnalysis.summary, language)}</div>
 
             {question.postSolutionAnalysis.deepDive && (
               <div className="space-y-2">
@@ -427,15 +439,15 @@ export default function ScenarioCard({
                   <div className="grid gap-2">
                     <div className="rounded-xl border p-3">
                       <div className="font-semibold">Empathy</div>
-                      <div className="text-sm">{question.postSolutionAnalysis.deepDive.empathy.explanation}</div>
+                      <div className="text-sm">{getText(question.postSolutionAnalysis.deepDive.empathy.explanation, language)}</div>
                     </div>
                     <div className="rounded-xl border p-3">
                       <div className="font-semibold">Long-term thinking</div>
-                      <div className="text-sm">{question.postSolutionAnalysis.deepDive.longTermThinking.explanation}</div>
+                      <div className="text-sm">{getText(question.postSolutionAnalysis.deepDive.longTermThinking.explanation, language)}</div>
                     </div>
                     <div className="rounded-xl border p-3">
                       <div className="font-semibold">Fairness</div>
-                      <div className="text-sm">{question.postSolutionAnalysis.deepDive.fairness.explanation}</div>
+                      <div className="text-sm">{getText(question.postSolutionAnalysis.deepDive.fairness.explanation, language)}</div>
                     </div>
                   </div>
                 )}
@@ -488,9 +500,6 @@ export default function ScenarioCard({
           </div>
         )}
       </div>
-
-      {/* Language Switcher */}
-      <LanguageSwitcherFloat />
     </div>
   );
 }

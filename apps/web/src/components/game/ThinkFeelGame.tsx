@@ -48,6 +48,7 @@ import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestion
 import type { ReflectionResponse } from './ReflectionGate';
 import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
 import { UnifiedSessionService, createThinkFeelSession, createSudokuSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
+import { useSessionEngineSync } from '@/hooks/useSessionEngineSync';
 
 const ThinkFeelGame = () => {
   const { language } = useLanguage();
@@ -73,6 +74,9 @@ const ThinkFeelGame = () => {
     playWrong,
     playVictory,
   } = useSoundEffects();
+
+  // Phase 3: Parallel SessionEngine integration (runs alongside legacy flow)
+  const sessionSync = useSessionEngineSync();
 
   // ---------------------------------------------------------------------------
   // Core game state
@@ -191,6 +195,32 @@ const ThinkFeelGame = () => {
       }
     };
   }, [gamePhase, currentProfile?.id, user?.id, setGamePhase]);
+
+  // Phase 3: Start/end SessionEngine session in sync with game phase
+  const sessionSyncStartedRef = useRef(false);
+  useEffect(() => {
+    const isPlaying = gamePhase === 'playing' || gamePhase === 'consequence-playing' || gamePhase === 'scenario-playing';
+    const isEnding = gamePhase === 'review' || gamePhase === 'results' || gamePhase === 'mode-select' || gamePhase === 'profile';
+
+    if (isPlaying && !sessionSyncStartedRef.current) {
+      sessionSyncStartedRef.current = true;
+      const age = currentProfile?.age ?? 8;
+      void sessionSync.onGameStart({
+        moduleId: currentGameMode,
+        profileId: getCurrentProfileId(String(currentProfile?.id || '')),
+        age,
+        ageGroup: age <= 5 ? '3-5' : age <= 7 ? '5-7' : age <= 10 ? '8-10' : age <= 13 ? '11-13' : '14-17',
+        language,
+        maxQuestions: gameSettings.questionsPerRound || 10,
+        initialDifficulty: difficulty,
+      });
+    }
+
+    if (isEnding && sessionSyncStartedRef.current) {
+      sessionSyncStartedRef.current = false;
+      void sessionSync.onGameEnd();
+    }
+  }, [gamePhase, currentGameMode, currentProfile, language, difficulty, gameSettings.questionsPerRound, sessionSync]);
 
   // Sudoku state
   const [sudokuScore, setSudokuScore] = useState(0);
@@ -354,6 +384,19 @@ const ThinkFeelGame = () => {
   // ---------------------------------------------------------------------------
   const handleAnswer = useCallback(
     (correct: boolean, timeLeft: number, selectedIndex: number | null) => {
+      const question = questions[currentQuestionIndex];
+
+      // Phase 3: Feed answer to SessionEngine in parallel
+      if (question && selectedIndex != null) {
+        void sessionSync.onAnswer({
+          questionId: question.id,
+          choiceId: `${question.id}-opt-${selectedIndex}`,
+          responseTimeMs: Math.max(0, (gameSettings.timeLimits?.easy ?? 30) - timeLeft) * 1000,
+          hintsUsed: 0,
+          optionsExamined: question.options?.length ?? 4,
+        });
+      }
+
       const answer: PlayerAnswer = {
         questionIndex: currentQuestionIndex,
         selectedOptionIndex: selectedIndex,
@@ -427,7 +470,7 @@ const ThinkFeelGame = () => {
         }
       }
     },
-    [currentQuestionIndex, currentPlayer, isSinglePlayer, questions, playCorrect, playWrong]
+    [currentQuestionIndex, currentPlayer, isSinglePlayer, questions, playCorrect, playWrong, sessionSync, gameSettings]
   );
 
   const handleQuit = useCallback(() => {
@@ -511,6 +554,15 @@ const ThinkFeelGame = () => {
       decisionTimeMs: number;
       helpful: boolean;
     }) => {
+      // Phase 3: Feed consequence answer to SessionEngine in parallel
+      void sessionSync.onAnswer({
+        questionId: result.questionId,
+        choiceId: result.choiceId,
+        responseTimeMs: result.decisionTimeMs,
+        hintsUsed: 0,
+        optionsExamined: 4,
+      });
+
       if (result.helpful) {
         playCorrect();
         // Update player stats when answer is helpful
@@ -729,6 +781,8 @@ const ThinkFeelGame = () => {
 
   const miniGameRoutes = MiniGameRoutes({
     playerName: player1Name,
+    playerAge: currentProfile?.age || 9,
+    profileId: currentProfile?.id,
     onGoHome: handleGoHome,
     onBackToModes: handleBackToModes,
     onYogaComplete: handleYogaComplete,

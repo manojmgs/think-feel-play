@@ -13,12 +13,12 @@ import {
   movePenguin,
   getValidTargetRods,
   runSelfTests,
-} from '@/lib/hanoiEngine';
-import { soundManager } from '@/lib/hanoiSounds';
+} from './engine/hanoiEngine';
+import { soundManager } from './engine/hanoiSounds';
 import {
   saveHanoiPersonalBest,
-  getHanoiPersonalBest
-} from '@/services/game/HanoiPersonalBestService';
+  getHanoiPersonalBest,
+} from './engine/personalBestTracker';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { useAuth } from '@/contexts/useAuth';
 import type { HanoiState, HanoiTheme, PenguinEmotion } from '@pequemente/shared/types/hanoi';
@@ -27,7 +27,7 @@ import type { HanoiStartOptions, HanoiTier } from './HanoiStartScreen';
 import { APP_CONFIG } from '@/config/appConfig';
 import { recordSeconds, canStartSession, remainingSeconds } from '@/services/playtimeLimit';
 import HanoiHintModal from './HanoiHintModal';
-import { markHanoiHintShown, resetHanoiHintAttempt, shouldShowHanoiStuckHint } from './hanoiHintGate';
+import { markHanoiHintShown, resetHanoiHintAttempt, shouldShowHanoiStuckHint } from './engine/hintGate';
 import { getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 
 export type HanoiGameResult = {

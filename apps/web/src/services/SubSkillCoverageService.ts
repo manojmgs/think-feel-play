@@ -13,9 +13,7 @@ import {
   type SubSkillId,
   getSubSkillsForAge,
   getMasteryLevel,
-  type MasteryLevel,
 } from '@/config/skillsConfig';
-import { getAgeGroupFromAge } from '@/config/questionConfig';
 import type {
   CoverageStatus,
   SubSkillTestResult,
@@ -125,7 +123,9 @@ export class SubSkillCoverageService {
     result.push(...pendingWeak.slice(0, count - result.length));
 
     // Fill remaining with other pending sub-skills
-    const remainingPending = coverage.pending.filter(s => !result.includes(s));
+    const remainingPending = coverage.pending.filter(
+      (s): s is SubSkillId => !result.includes(s as SubSkillId)
+    );
     result.push(...remainingPending.slice(0, count - result.length));
 
     return result;
@@ -264,15 +264,14 @@ export class SubSkillCoverageService {
     }
 
     // Determine highest difficulty reached
-    const difficulties = ['easy', 'medium', 'hard', 'expert'] as const;
-    let difficultyReached: typeof difficulties[number] = 'easy';
+    const difficultyReached: SubSkillMetricScore['difficultyReached'] = 'easy';
     // Note: We don't have difficulty in SubSkillTestResult yet, default to 'easy'
 
     return {
       subSkillId,
       score: Math.round(avgScore),
       trend,
-      mastery: getMasteryLevel(avgScore),
+      mastery: getMasteryLevel(avgScore) as SubSkillMetricScore['mastery'],
       totalAttempts,
       correctAttempts: allResults.filter(r => r.score >= 60).length,
       avgTimeSeconds: Math.round(avgTime),
@@ -436,20 +435,20 @@ export class SubSkillCoverageService {
     for (const subSkillId of coverage.covered) {
       const result = cycleData.results[subSkillId];
       if (result) {
-        const metrics = this.getSubSkillMetrics(childId, subSkillId);
+        const metrics = this.getSubSkillMetrics(childId, subSkillId as SubSkillId);
         if (metrics) {
           subSkillResults.push(metrics);
           totalScore += result.score;
 
           // Categorize by mastery
           if (result.score >= 80) {
-            masteredSubSkills.push(subSkillId);
+            masteredSubSkills.push(subSkillId as SubSkillId);
           } else if (result.score >= 60) {
-            proficientSubSkills.push(subSkillId);
+            proficientSubSkills.push(subSkillId as SubSkillId);
           } else if (result.score >= 40) {
-            developingSubSkills.push(subSkillId);
+            developingSubSkills.push(subSkillId as SubSkillId);
           } else {
-            needsWorkSubSkills.push(subSkillId);
+            needsWorkSubSkills.push(subSkillId as SubSkillId);
           }
         }
       }

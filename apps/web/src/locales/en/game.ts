@@ -147,7 +147,7 @@ export const game = {
     'think-feel': {
       title: 'Think & Feel',
       subtitle: 'Critical Thinking Game',
-      description: 'Answer questions about feelings and thinking to win points!',
+      description: 'Explore feelings and thinking through story-based challenges!',
     },
     'spanish-sudoku': {
       title: 'Word Sudoku',
@@ -170,9 +170,9 @@ export const game = {
       description: 'Learn fun yoga poses and feel calm!',
     },
     'clock-quest': {
-      title: 'Clock Quest',
-      subtitle: 'Master Telling Time',
-      description: 'Learn to read clocks, from numbers to Roman numerals!',
+      title: 'Hora Española',
+      subtitle: 'Clock Master',
+      description: 'Read clocks, learn Spanish time phrases, and build time confidence step by step!',
     },
     'tower-hanoi': {
       title: 'LEGO Hanoi',

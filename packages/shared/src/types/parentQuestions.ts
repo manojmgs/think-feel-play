@@ -9,14 +9,15 @@ import type {
   TeacherQuestion,
   QuestionCategory,
 } from './teacherQuestions';
-import type { DifficultyLevel } from '@/data/contentTemplates';
-import {
-  DEFAULT_ALLOWED_CATEGORIES,
-  PARENTAL_CONTROLS,
-  DEFAULT_AVATAR,
-  DEFAULT_LANGUAGE,
-  DIFFICULTY_LEVELS,
-} from '@/config/questionConfig';
+
+// TODO: Move these to shared config instead of web app config
+export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';
+
+export const DEFAULT_ALLOWED_CATEGORIES: QuestionCategory[] = [];
+export const PARENTAL_CONTROLS = {};
+export const DEFAULT_AVATAR = '';
+export const DEFAULT_LANGUAGE = 'en';
+export const DIFFICULTY_LEVELS: DifficultyLevel[] = ['easy', 'medium', 'hard', 'expert'];
 
 /**
  * Parent-created question (similar to teacher but scoped to family)
@@ -243,7 +244,7 @@ export const PARENT_FIRESTORE_COLLECTIONS = {
 /**
  * Maximum children per parent (from centralized config)
  */
-export const MAX_CHILDREN_PER_PARENT = PARENTAL_CONTROLS.MAX_CHILDREN_PER_PARENT;
+export const MAX_CHILDREN_PER_PARENT = 10; // TODO: move to shared config
 
 /**
  * Default child profile (using centralized configuration)
@@ -255,7 +256,7 @@ export const DEFAULT_CHILD_PROFILE: Omit<ChildProfile, 'id' | 'parentId' | 'crea
   ageGroup: '3-5',
   preferredLanguage: DEFAULT_LANGUAGE,
   allowedCategories: DEFAULT_ALLOWED_CATEGORIES as QuestionCategory[],
-  maxDifficulty: DIFFICULTY_LEVELS.MEDIUM as DifficultyLevel,
+  maxDifficulty: 'medium' as DifficultyLevel,
   allowedMenuItems: {
     games: true,
     tutorials: true,

@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CloudSyncProvider } from "@/contexts/CloudSyncContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ServiceProvider } from "@/contexts/ServiceProvider";
 import { AGE_BANDS } from "@/config/ageBands";
 import { ThemeSwitcherFloat } from "@/components/theme/ThemeSwitcherFloat";
 import "@/styles/kidThemes.css";
@@ -24,6 +25,10 @@ import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
 import React from 'react';
 import { ParentPinSyncBootstrap } from '@/components/parent/ParentPinSyncBootstrap';
+import SharedGamesHub from '@/pages/SharedGamesHub';
+import SharedGamePage from '@/pages/SharedGamePage';
+// Dev/test-only — clock accuracy harness at /hora-clock-test
+import ClockTestHarness from '@/pages/ClockTestHarness';
 
 const queryClient = new QueryClient();
 
@@ -31,6 +36,7 @@ const App = () => {
   // Use the existing flow and contexts. Language selection and FTUE flow are handled
   // by the existing FTUE components/routes and contexts. No LanguageGate short-circuit.
   return (
+    <ServiceProvider>
     <HelmetProvider>
       <LanguageProvider>
         <AuthProvider>
@@ -54,6 +60,10 @@ const App = () => {
                       <Route path="/teacher" element={<TeacherDashboard />} />
                       <Route path="/parent" element={<ParentDashboard />} />
                       <Route path="/ftue" element={<FTUEPage />} />
+                      <Route path="/play" element={<SharedGamesHub />} />
+                      <Route path="/play/:slug" element={<SharedGamePage />} />
+                      {/* Dev/test-only: clock visual accuracy harness */}
+                      <Route path="/hora-clock-test" element={<ClockTestHarness />} />
                       {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
                       <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
@@ -67,6 +77,7 @@ const App = () => {
         </AuthProvider>
       </LanguageProvider>
     </HelmetProvider>
+    </ServiceProvider>
   );
 };
 

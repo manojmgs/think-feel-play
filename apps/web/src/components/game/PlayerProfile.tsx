@@ -4,7 +4,6 @@ import { Button } from '@/components/ui/button';
 import { PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfile';
 import FloatingElements from './FloatingElements';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { GuestDemoFlow, type UserRole as DemoUserRole } from '@/components/ftue/GuestDemoFlow';
@@ -47,7 +46,6 @@ const PlayerProfile = ({
     }
   });
   const ageOptions = [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
-  const [showLanguageMenu, setShowLanguageMenu] = useState(false);
   const [creating, setCreating] = useState(false);
   const [showGuestDemoFlow, setShowGuestDemoFlow] = useState(false);
   const [showParentPinPrompt, setShowParentPinPrompt] = useState(false);
@@ -313,9 +311,6 @@ const PlayerProfile = ({
         elements={['🌟', '⭐', '✨', '🎮', '🎯']}
         count={8}
       />
-      
-      {/* Language Switcher */}
-      <LanguageSwitcherFloat open={showLanguageMenu} onOpenChange={setShowLanguageMenu} />
 
       <div className="game-card max-w-lg w-full text-center slide-up card-glow relative z-10">
         {/* Animated header */}
@@ -430,7 +425,7 @@ const PlayerProfile = ({
               )}
               {onBack && (
                 <Button
-                  onClick={() => setShowLanguageMenu(true)}
+                  onClick={() => toast({ title: '🌐', description: t('common.changeLanguage') + ' → Use the globe button at bottom-right' })}
                   variant="ghost"
                   className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
                 >
@@ -542,9 +537,9 @@ const PlayerProfile = ({
               </div>
 
               {/* Ensure Change Language is available here too if this is the initial screen */}
-              {profiles.length === 0 && onBack && (
+              {profiles.length === 0 && (
                  <Button
-                    onClick={onBack}
+                    onClick={() => toast({ title: '🌐', description: t('common.changeLanguage') + ' → Use the globe button at bottom-right' })}
                     variant="ghost"
                     className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
                   >

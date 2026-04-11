@@ -83,7 +83,7 @@ Prerequisites:
 Example (Netlify CLI set env locally before deploy):
 
 ```powershell
-$env:FIREBASE_SERVICE_ACCOUNT=Get-Content -Raw ./service-account.json; netlify deploy --prod --dir=dist
+$env:FIREBASE_SERVICE_ACCOUNT=Get-Content -Raw ./service-account.json; netlify deploy --prod --dir=apps/web/dist
 ```
 
 (Replace `./service-account.json` with your downloaded key file path; when setting via the Netlify UI paste the JSON into the env value field.)

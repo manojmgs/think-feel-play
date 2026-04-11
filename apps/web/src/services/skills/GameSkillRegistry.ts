@@ -19,6 +19,8 @@ export interface GameDisplayInfo {
 }
 
 const FALLBACK_GAME_NAME: Record<string, { name: string; emoji: string; category?: string }> = {
+  'clock-master': { name: 'Clock Master', emoji: '🕐🌍', category: 'life-skills' },
+  'hora-espanola': { name: 'Clock Master', emoji: '🕐', category: 'life-skills' }, // legacy alias
   // LanguageBee game ids (canonical in sessions today)
   'languagebee-flashcard': { name: 'Word Match', emoji: '🎴', category: 'language' },
   'languagebee-meaning-to-word': { name: 'Word Recall', emoji: '💭', category: 'language' },

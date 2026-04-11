@@ -1,10 +1,11 @@
 // @languagebee-mode
 /**
- * LanguageBee Module Exports
+ * LanguageBee — Public API.
  *
- * Central export point for all LanguageBee components
+ * Barrel export: components + public types + manifest.
  */
 
+// ── Components ──────────────────────────────────────────────────────────────
 export { LanguageBee } from './LanguageBee';
 export { LanguageBeeHome } from './LanguageBeeHome';
 export { LanguageBeeResults } from './LanguageBeeResults';
@@ -14,7 +15,10 @@ export { SentenceToWordGame } from './SentenceToWordGame';
 export { PronunciationGame } from './PronunciationGame';
 export { EmotionMatchingGame } from './EmotionMatchingGame';
 
-// Export types
+// ── Manifest ────────────────────────────────────────────────────────────────
+export { languageBeeManifest } from './manifest';
+
+// ── Types ───────────────────────────────────────────────────────────────────
 export type {
   AgeBand,
   LanguageGameType,
@@ -24,4 +28,9 @@ export type {
   WordMastery,
   FoundationWord,
   LearningStage,
-} from '@pequemente/shared/types/languagebee';
+  Screen,
+  LanguageBeeProps,
+  GameMetadata,
+  LanguageBeeResultsProps,
+  LanguageBeeGameProps,
+} from './types';

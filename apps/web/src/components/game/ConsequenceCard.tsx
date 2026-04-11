@@ -13,7 +13,16 @@ import {
 } from '@pequemente/shared/types/consequence';
 import { Volume2, ArrowRight, RotateCcw } from 'lucide-react';
 import { speakText } from '@/lib/tts';
-import LanguageSwitcherFloat from './LanguageSwitcherFloat';
+import type { LocalizedString } from '@pequemente/shared/types/localizedString';
+
+// Helper: Extract text from LocalizedString or plain string
+const getText = (text: LocalizedString | string, lang: string): string => {
+  if (typeof text === 'string') {
+    return text;
+  }
+  // text is LocalizedString
+  return (text as Record<string, string>)[lang] || (text as Record<string, string>)['en'] || '';
+};
 
 // CENTRALIZED TIMING CONFIG - change these values here or pass `timings` prop to the component
 export interface TimingConfig {
@@ -177,14 +186,14 @@ const ConsequenceCard = ({
                   </h2>
 
                   <p className="text-lg text-gray-700 leading-relaxed">
-                    {question.scenario.setup}
+                    {getText(question.scenario.setup, language)}
                   </p>
 
                   <Button
                       variant="ghost"
                       size="icon"
                       className="mt-4"
-                      onClick={() => speak(question.scenario.setup)}
+                      onClick={() => speak(getText(question.scenario.setup, language))}
                   >
                     <Volume2 className="h-5 w-5" />
                   </Button>
@@ -212,7 +221,7 @@ const ConsequenceCard = ({
                   </h3>
 
                   <p className="text-lg text-gray-700 leading-relaxed font-medium">
-                    {question.challenge}
+                    {getText(question.challenge, language)}
                   </p>
                 </motion.div>
             )}
@@ -236,7 +245,7 @@ const ConsequenceCard = ({
                       <div>
                         <p className="font-bold text-gray-800">{question.scenario.character}</p>
                         <p className="text-base text-gray-700 leading-relaxed mt-1">
-                          {question.scenario.setup}
+                          {getText(question.scenario.setup, language)}
                         </p>
                       </div>
                     </div>
@@ -251,7 +260,7 @@ const ConsequenceCard = ({
                   </div>
 
                   <p className="text-base text-gray-700 font-medium mb-4 pl-7">
-                    {question.challenge}
+                    {getText(question.challenge, language)}
                   </p>
 
                   <div className="space-y-3">
@@ -277,7 +286,7 @@ const ConsequenceCard = ({
                       {choice.emoji || '👆'}
                     </span>
                           <span className="font-medium text-gray-700 leading-relaxed">
-                      {choice.action}
+                      {getText(choice.action, language)}
                     </span>
                         </motion.button>
                     ))}
@@ -319,7 +328,7 @@ const ConsequenceCard = ({
                       className="bg-gray-50 rounded-2xl p-6 mb-4"
                   >
                     <p className="text-lg text-gray-700 leading-relaxed text-center">
-                      {selectedChoice.consequence.immediate}
+                      {getText(selectedChoice.consequence.immediate, language)}
                     </p>
                   </motion.div>
 
@@ -345,7 +354,7 @@ const ConsequenceCard = ({
                           transition={{ delay: 0.9 }}
                           className="text-center text-sm text-gray-500 mt-4 italic"
                       >
-                        💭 {selectedChoice.consequence.longTermHint}
+                        💭 {getText(selectedChoice.consequence.longTermHint, language)}
                       </motion.p>
                   )}
                 </motion.div>
@@ -374,7 +383,7 @@ const ConsequenceCard = ({
 
                   <div className="bg-amber-50 rounded-2xl p-6 mb-6 border-2 border-amber-100">
                     <p className="text-lg text-gray-700 text-center font-medium">
-                      {question.reflection.prompt}
+                      {getText(question.reflection.prompt, language)}
                     </p>
                   </div>
 
@@ -385,7 +394,7 @@ const ConsequenceCard = ({
                       className="bg-emerald-50 rounded-2xl p-6 mb-6 border-2 border-emerald-100"
                   >
                     <p className="text-center text-emerald-700 font-medium">
-                      ✨ {question.reflection.insightToReveal}
+                      ✨ {getText(question.reflection.insightToReveal, language)}
                     </p>
                   </motion.div>
 
@@ -411,9 +420,6 @@ const ConsequenceCard = ({
             )}
           </AnimatePresence>
         </motion.div>
-
-        {/* Language Switcher - Disabled during consequence playback for immersion */}
-        <LanguageSwitcherFloat disabled={phase === 'consequence'} />
       </div>
   );
 };
