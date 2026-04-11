@@ -11,12 +11,65 @@ import { toast } from '@/hooks/use-toast';
 
 export function FTUEPage() {
   const navigate = useNavigate();
-  const { ftueRequired, profiles, currentProfile } = usePlayerProfile();
+  const { ftueRequired, profiles, currentProfile, ensureDemoProfile } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
   const { hydrated: completionHydrated, isCompleted: isCompletedHydrated } = useFtueCompletion();
 
   const [dbUserExists, setDbUserExists] = useState<boolean | null>(null);
   const statusCheckInFlight = useRef(false);
+
+  /** Check if the current session is a demo (GuestDemoFlow). */
+  const isDemoSession = useCallback((): boolean => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return false;
+      const meta = JSON.parse(raw) as { isDemo?: boolean };
+      return !!meta?.isDemo;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  /**
+   * Complete FTUE locally (offline-first fallback).
+   * Creates a demo profile, marks FTUE as completed, and navigates home.
+   * Used when the API is unreachable but we still need to let the user into the app.
+   */
+  const completeLocally = useCallback(async (state: FTUEState) => {
+    console.info('[FTUE] Completing FTUE locally (offline-first fallback)', { role: state.role });
+
+    // 1. Create a local demo profile so currentProfile is no longer null
+    if (state.role === 'kid' || state.role === 'teacher') {
+      await ensureDemoProfile(state.role);
+    }
+
+    // 2. Mark FTUE as completed locally
+    try {
+      localStorage.setItem('pequemente_ftue_completed', 'true');
+      localStorage.removeItem('pequemente_ftue_state');
+      localStorage.removeItem('pequemente_ftue_profile_created_v3');
+    } catch {
+      // ignore
+    }
+
+    await ftueCompletionStore.set({
+      completed: true,
+      completedAtIso: new Date().toISOString(),
+      role: state.role || 'parent',
+    });
+
+    // 3. Navigate based on role
+    if (state.role === 'parent') {
+      try { localStorage.setItem('pequemente_parent_ftue_redirect', 'true'); } catch { /* ignore */ }
+      navigate('/parent', { replace: true });
+      return;
+    }
+    if (state.role === 'teacher') {
+      navigate('/teacher', { replace: true });
+      return;
+    }
+    navigate('/', { replace: true });
+  }, [ensureDemoProfile, navigate]);
 
   const handleComplete = useCallback(async (state: FTUEState) => {
     try {
@@ -34,6 +87,7 @@ export function FTUEPage() {
 
     // SINGLE POINT OF TRUTH: Call backend API to complete FTUE atomically
     // This creates user + profile in a single transaction (MariaDB + Firestore sync)
+    // For demo users: if API is down, fall back to local-only completion (offline-first).
 
     try {
       // Prepare FTUE completion payload
@@ -82,6 +136,14 @@ export function FTUEPage() {
 
       if (response.error || !(response.data as { success?: boolean })?.success) {
         console.error('[FTUE] API call failed:', response.error);
+
+        // OFFLINE-FIRST: For demo users, don't block on API — complete locally
+        if (isDemoSession()) {
+          console.info('[FTUE] Demo session detected — completing locally despite API failure');
+          await completeLocally(state);
+          return;
+        }
+
         toast({
           title: 'Setup failed',
           description: response.error || 'Failed to complete setup. Please try again.',
@@ -133,13 +195,21 @@ export function FTUEPage() {
 
     } catch (error) {
       console.error('[FTUE] Completion failed:', error);
+
+      // OFFLINE-FIRST: For demo users, complete locally even if API is unreachable
+      if (isDemoSession()) {
+        console.info('[FTUE] Demo session detected — completing locally after API error');
+        await completeLocally(state);
+        return;
+      }
+
       toast({
         title: 'Setup failed',
         description: error instanceof Error ? error.message : 'Failed to complete setup. Please try again.',
         variant: 'destructive',
       });
     }
-  }, [user, navigate]);
+  }, [user, navigate, isDemoSession, completeLocally]);
 
   // Authenticated redirect policy:
   // - DO NOT auto-navigate just because the user is authenticated.

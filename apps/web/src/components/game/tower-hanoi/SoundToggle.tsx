@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { soundManager } from '@/lib/hanoiSounds';
+import { soundManager } from './engine/hanoiSounds';
 
 export function SoundToggle() {
   const [isMuted, setIsMuted] = useState(soundManager.getMuted());

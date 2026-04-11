@@ -1,12 +1,5 @@
 /**
  * Question Set Builder Service
- *
- * Builds question sets with priority-based selection ensuring:
- * 1. Complete sub-skill coverage across sessions
- * 2. Teacher questions prioritized (100) > Parent (90) > System (80/50)
- * 3. No repetitive questions within age-appropriate gaps
- *
- * @see SKILL_BASED_QUESTION_SYSTEM.md Section 5: Priority-Based Question Selection
  */
 
 import { v4 as uuidv4 } from 'uuid';
@@ -19,22 +12,32 @@ import {
   PRIORITY_SCORES,
   getSubSkillDetails,
 } from '@/config/skillsConfig';
-import { getAgeGroupFromAge, type AgeGroupValue, type DifficultyLevelValue } from '@/config/questionConfig';
+import {
+  getAgeGroupFromAge,
+  type AgeGroupValue,
+  type DifficultyLevelValue,
+} from '@/config/questionConfig';
+import { getConsequenceQuestions } from '@/components/game/think-feel/data';
 import { subSkillCoverageService } from './SubSkillCoverageService';
 import { questionHistoryService } from './QuestionHistoryService';
+
 import type {
   QuestionSet,
   QuestionSetConfig,
   QuestionReference,
   QuestionPriorityConfig,
 } from '@pequemente/shared/types/skills';
-import type { BuildQuestionSetOptions, BuildQuestionSetResult, QuestionWithPriority } from '@pequemente/shared/types/questionSet';
+
+import type {
+  BuildQuestionSetOptions,
+  BuildQuestionSetResult,
+  QuestionWithPriority,
+} from '@pequemente/shared/types/questionSet';
+
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
-import type { TeacherQuestion, QuestionAssignment } from '@pequemente/shared/types/teacherQuestions';
+import type { TeacherQuestion } from '@pequemente/shared/types/teacherQuestions';
 
-// ============================================================================
-// QUESTION SET BUILDER
 // ============================================================================
 
 export class QuestionSetBuilder {
@@ -46,9 +49,6 @@ export class QuestionSetBuilder {
     allowFallback: true,
   };
 
-  /**
-   * Build a question set for a game session
-   */
   buildQuestionSet(options: BuildQuestionSetOptions): BuildQuestionSetResult {
     const {
       childId,
@@ -64,51 +64,58 @@ export class QuestionSetBuilder {
     const ageGroup = getAgeGroupFromAge(childAge);
     const warnings: string[] = [];
 
-    // Step 1: Determine target sub-skills
     let targetSubSkills: SubSkillId[];
 
-    if (customConfig?.targetSubSkills && customConfig.targetSubSkills.length > 0) {
-      // Use custom target sub-skills
-      targetSubSkills = customConfig.targetSubSkills;
+    if (customConfig?.targetSubSkills?.length) {
+      targetSubSkills = customConfig.targetSubSkills as SubSkillId[];
     } else {
-      // Get from coverage service (prioritizes uncovered and weak sub-skills)
-      // Remedial sets use partial size
-      const sizeType = setType === 'remedial' ? 'partial' : setType as 'full' | 'partial';
-      const maxQuestions = customConfig?.maxQuestions || getRecommendedSetSize(ageGroup, sizeType);
+      const sizeType =
+          setType === 'remedial' ? 'partial' : (setType as 'full' | 'partial');
 
-      targetSubSkills = subSkillCoverageService.getNextSubSkillsToTest(
-        childId,
-        childAge,
-        mainSkill,
-        maxQuestions,
-        customConfig?.focusSubSkills
-      );
+      const maxQuestions =
+          customConfig?.maxQuestions ||
+          getRecommendedSetSize(ageGroup, sizeType);
 
-      // If no pending sub-skills (cycle complete), get weak sub-skills or all applicable
+      targetSubSkills =
+          subSkillCoverageService.getNextSubSkillsToTest(
+              childId,
+              childAge,
+              mainSkill as MainSkillId,
+              maxQuestions,
+              customConfig?.focusSubSkills as SubSkillId[] | undefined
+          );
+
       if (targetSubSkills.length === 0) {
-        const weakSkills = subSkillCoverageService.getWeakSubSkills(childId, mainSkill);
+        const weakSkills =
+            subSkillCoverageService.getWeakSubSkills(
+                childId,
+                mainSkill as MainSkillId
+            );
+
         if (weakSkills.length > 0) {
-          targetSubSkills = weakSkills.slice(0, maxQuestions);
+          targetSubSkills = weakSkills.slice(0, maxQuestions) as SubSkillId[];
         } else {
-          // Start fresh with all applicable sub-skills
-          targetSubSkills = getSubSkillsForAge(childAge, mainSkill).slice(0, maxQuestions);
+          targetSubSkills = getSubSkillsForAge(
+              childAge,
+              mainSkill as MainSkillId
+          ).slice(0, maxQuestions);
         }
       }
     }
 
-    // Step 2: For each sub-skill, find best question
     const questions: QuestionReference[] = [];
     const missingSubSkills: SubSkillId[] = [];
     const coverageMap: Record<string, string> = {};
 
+    // ✅ FIXED LOOP
     for (const subSkill of targetSubSkills) {
       const question = this.selectBestQuestion(
-        childId,
-        childAge,
-        subSkill,
-        difficulty,
-        mainSkill,
-        { teacherId, parentId }
+          childId,
+          childAge,
+          subSkill,
+          difficulty,
+          mainSkill as MainSkillId,
+          { teacherId, parentId }
       );
 
       if (question) {
@@ -118,39 +125,47 @@ export class QuestionSetBuilder {
           source: question.source,
           priority: question.priority,
         });
+
         coverageMap[subSkill] = question.id;
       } else {
         missingSubSkills.push(subSkill);
-        warnings.push(`No question found for sub-skill: ${getSubSkillDetails(subSkill).name}`);
+
+        const details = getSubSkillDetails(subSkill);
+        warnings.push(
+            `No question found for sub-skill: ${
+                details?.name ?? subSkill
+            }`
+        );
       }
     }
 
-    // Step 3: Validate coverage
     const requestedSubSkills = targetSubSkills.length;
     const foundQuestions = questions.length;
-    const coveragePercent = requestedSubSkills > 0
-      ? Math.round((foundQuestions / requestedSubSkills) * 100)
-      : 0;
+
+    const coveragePercent =
+        requestedSubSkills > 0
+            ? Math.round((foundQuestions / requestedSubSkills) * 100)
+            : 0;
 
     const minCoverage = customConfig?.minCoveragePercent ?? 80;
+
     if (coveragePercent < minCoverage) {
-      warnings.push(`Coverage is ${coveragePercent}%, below minimum ${minCoverage}%`);
+      warnings.push(
+          `Coverage is ${coveragePercent}%, below minimum ${minCoverage}%`
+      );
     }
 
-    // Step 4: Build the set configuration
     const config: QuestionSetConfig = {
       minCoveragePercent: minCoverage,
       allowPartialCompletion: childAge <= 7,
-      estimatedMinutes: Math.ceil(questions.length * 1.5), // ~1.5 min per question
+      estimatedMinutes: Math.ceil(questions.length * 1.5),
       shuffleQuestions: customConfig?.shuffleQuestions ?? true,
     };
 
-    // Step 5: Shuffle if configured
     if (config.shuffleQuestions) {
       this.shuffleArray(questions);
     }
 
-    // Step 6: Build final set
     const set: QuestionSet = {
       id: `set_${uuidv4()}`,
       mainSkill,
@@ -161,7 +176,11 @@ export class QuestionSetBuilder {
       questions,
       coverageMap,
       config,
-      createdBy: teacherId ? 'teacher' : parentId ? 'parent' : 'system',
+      createdBy: teacherId
+          ? 'teacher'
+          : parentId
+              ? 'parent'
+              : 'system',
       creatorId: teacherId || parentId,
       createdAt: Date.now(),
     };
@@ -177,36 +196,48 @@ export class QuestionSetBuilder {
     };
   }
 
-  /**
-   * Select the best question for a specific sub-skill
-   */
+  // ============================================================================
+
   private selectBestQuestion(
-    childId: string,
-    childAge: number,
-    subSkill: SubSkillId,
-    difficulty: DifficultyLevelValue,
-    mainSkill: MainSkillId,
-    context: { teacherId?: string; parentId?: string }
+      childId: string,
+      childAge: number,
+      subSkill: SubSkillId,
+      difficulty: DifficultyLevelValue,
+      mainSkill: MainSkillId,
+      context: { teacherId?: string; parentId?: string }
   ): QuestionWithPriority | null {
     const ageGroup = getAgeGroupFromAge(childAge);
-    const gameMode = mainSkill === MAIN_SKILLS.EQ ? 'think-feel' : 'logic-detectives';
+    const gameMode =
+        mainSkill === MAIN_SKILLS.EQ
+            ? 'think-feel'
+            : 'logic-detectives';
+
     const candidates: QuestionWithPriority[] = [];
 
-    // Get student's question history
     const history = questionHistoryService.getHistory(childId);
-    const seenIds = new Set(history.attempts.map(a => a.questionId));
-    const recentIds = new Set(
-      questionHistoryService.getRecentlySeenQuestions(childId, childAge, gameMode, difficulty)
+
+    const seenIds = new Set(
+        history.attempts.map((a) => a.questionId)
     );
 
-    // 1. Teacher-assigned questions (priority 100)
+    const recentIds = new Set(
+        questionHistoryService.getRecentlySeenQuestions(
+            childId,
+            childAge,
+            gameMode,
+            difficulty
+        )
+    );
+
+    // Teacher
     if (context.teacherId) {
-      const teacherQuestions = this.getTeacherQuestionsForSubSkill(
-        context.teacherId,
-        subSkill,
-        ageGroup,
-        difficulty
-      );
+      const teacherQuestions =
+          this.getTeacherQuestionsForSubSkill(
+              context.teacherId,
+              subSkill,
+              ageGroup,
+              difficulty
+          );
 
       for (const q of teacherQuestions) {
         if (!recentIds.has(q.id)) {
@@ -221,14 +252,15 @@ export class QuestionSetBuilder {
       }
     }
 
-    // 2. Parent-created questions (priority 90)
+    // Parent
     if (context.parentId) {
-      const parentQuestions = this.getParentQuestionsForSubSkill(
-        context.parentId,
-        subSkill,
-        ageGroup,
-        difficulty
-      );
+      const parentQuestions =
+          this.getParentQuestionsForSubSkill(
+              context.parentId,
+              subSkill,
+              ageGroup,
+              difficulty
+          );
 
       for (const q of parentQuestions) {
         if (!recentIds.has(q.id)) {
@@ -243,8 +275,13 @@ export class QuestionSetBuilder {
       }
     }
 
-    // 3. System questions never seen (priority 80)
-    const systemQuestions = this.getSystemQuestionsForSubSkill(subSkill, ageGroup, difficulty);
+    // System
+    const systemQuestions =
+        this.getSystemQuestionsForSubSkill(
+            subSkill,
+            ageGroup,
+            difficulty
+        );
 
     for (const q of systemQuestions) {
       if (!seenIds.has(q.id) && !recentIds.has(q.id)) {
@@ -258,14 +295,12 @@ export class QuestionSetBuilder {
       }
     }
 
-    // 4. System questions least recent (priority 50)
     if (this.priorityConfig.allowFallback) {
       for (const q of systemQuestions) {
         if (seenIds.has(q.id) && !recentIds.has(q.id)) {
-          // Calculate how long ago it was seen
           const lastSeen = history.attempts
-            .filter(a => a.questionId === q.id)
-            .sort((a, b) => b.timestamp - a.timestamp)[0];
+          .filter((a) => a.questionId === q.id)
+          .sort((a, b) => b.timestamp - a.timestamp)[0];
 
           candidates.push({
             id: q.id,
@@ -279,12 +314,10 @@ export class QuestionSetBuilder {
       }
     }
 
-    // Sort by priority (highest first), then by last seen (oldest first for least-recent)
     candidates.sort((a, b) => {
       if (b.priority !== a.priority) {
         return b.priority - a.priority;
       }
-      // For same priority, prefer older (least recently seen)
       if (a.lastSeenAt && b.lastSeenAt) {
         return a.lastSeenAt - b.lastSeenAt;
       }
@@ -294,137 +327,60 @@ export class QuestionSetBuilder {
     return candidates[0] || null;
   }
 
-  /**
-   * Get teacher questions for a specific sub-skill
-   * TODO: Integrate with actual teacher question storage
-   */
+  // ============================================================================
+
   private getTeacherQuestionsForSubSkill(
-    _teacherId: string,
-    subSkill: SubSkillId,
-    _ageGroup: AgeGroupValue,
-    _difficulty: DifficultyLevelValue
+      _teacherId: string,
+      _subSkill: SubSkillId,
+      _ageGroup: AgeGroupValue,
+      _difficulty: DifficultyLevelValue
   ): TeacherQuestion[] {
-    // TODO: Load from storage/API
-    // For now, return empty - will be implemented when TeacherQuestionManager is connected
-    console.log(`[QuestionSetBuilder] Looking for teacher questions for sub-skill: ${subSkill}`);
     return [];
   }
 
-  /**
-   * Get parent questions for a specific sub-skill
-   * TODO: Integrate with actual parent question storage
-   */
   private getParentQuestionsForSubSkill(
-    _parentId: string,
-    subSkill: SubSkillId,
-    _ageGroup: AgeGroupValue,
-    _difficulty: DifficultyLevelValue
+      _parentId: string,
+      _subSkill: SubSkillId,
+      _ageGroup: AgeGroupValue,
+      _difficulty: DifficultyLevelValue
   ): TeacherQuestion[] {
-    // TODO: Load from storage/API
-    console.log(`[QuestionSetBuilder] Looking for parent questions for sub-skill: ${subSkill}`);
     return [];
   }
 
-  /**
-   * Get system questions for a specific sub-skill
-   * Searches through consequence questions and scenario questions
-   */
   private getSystemQuestionsForSubSkill(
-    subSkill: SubSkillId,
-    ageGroup: AgeGroupValue,
-    difficulty: DifficultyLevelValue
+      subSkill: SubSkillId,
+      ageGroup: AgeGroupValue,
+      difficulty: DifficultyLevelValue
   ): (ConsequenceQuestion | ScenarioQuestion)[] {
     const results: (ConsequenceQuestion | ScenarioQuestion)[] = [];
 
-    // Import consequence questions
     try {
-      // Dynamic import would be better, but for now we'll use a simpler approach
-      // This will be enhanced to filter by subSkill tag
-      const { getConsequenceQuestions } = require('@/data/consequenceQuestions');
-      const consequenceQuestions = getConsequenceQuestions({
+      const questions = getConsequenceQuestions({
         ageGroup,
         difficulty,
-      }) as ConsequenceQuestion[];
+      });
 
-      // Filter by subSkill if the question has it, otherwise match by skill type
-      const mainSkill = subSkill.startsWith('EQ_') ? 'EQ' : 'LOGIC';
 
-      for (const q of consequenceQuestions) {
-        // If question has subSkill tag, use it
+      for (const q of questions) {
         if (q.subSkill === subSkill) {
           results.push(q);
         }
-        // Otherwise, do best-effort matching based on legacy skill field
-        else if (!q.subSkill && q.mainSkill === mainSkill) {
-          // Infer sub-skill from legacy skill field
-          const inferredSubSkill = this.inferSubSkillFromLegacySkill(q.skill, mainSkill);
-          if (inferredSubSkill === subSkill) {
-            results.push(q);
-          }
-        }
-        // Legacy questions without mainSkill - match by skill type
-        else if (!q.mainSkill && !q.subSkill) {
-          if (mainSkill === 'EQ' && (q.skill === 'empathy' || q.skill === 'emotion')) {
-            const inferredSubSkill = this.inferSubSkillFromLegacySkill(q.skill, 'EQ');
-            if (inferredSubSkill === subSkill) {
-              results.push(q);
-            }
-          }
-        }
       }
     } catch (e) {
-      console.warn('[QuestionSetBuilder] Failed to load consequence questions:', e);
+      console.warn('Failed loading questions', e);
     }
 
     return results;
   }
 
-  /**
-   * Infer sub-skill from legacy skill field
-   */
-  private inferSubSkillFromLegacySkill(legacySkill: string, mainSkill: MainSkillId): SubSkillId | null {
-    if (mainSkill === 'EQ') {
-      switch (legacySkill) {
-        case 'empathy': return 'EQ_EMPATHY';
-        case 'emotion': return 'EQ_EMOTION_AWARENESS';
-        case 'problem-solving': return 'EQ_CONFLICT_RESOLUTION';
-        default: return null;
-      }
-    } else {
-      switch (legacySkill) {
-        case 'logic': return 'LOGIC_PROBLEM_SOLVING';
-        case 'problem-solving': return 'LOGIC_PROBLEM_SOLVING';
-        default: return null;
-      }
-    }
-  }
-
-  /**
-   * Shuffle array in place (Fisher-Yates)
-   */
   private shuffleArray<T>(array: T[]): void {
     for (let i = array.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [array[i], array[j]] = [array[j], array[i]];
     }
   }
-
-  /**
-   * Set custom priority configuration
-   */
-  setPriorityConfig(config: Partial<QuestionPriorityConfig>): void {
-    this.priorityConfig = { ...this.priorityConfig, ...config };
-  }
-
-  /**
-   * Get current priority configuration
-   */
-  getPriorityConfig(): QuestionPriorityConfig {
-    return { ...this.priorityConfig };
-  }
 }
 
-// Singleton instance
+// Singleton
 export const questionSetBuilder = new QuestionSetBuilder();
-
 export default questionSetBuilder;

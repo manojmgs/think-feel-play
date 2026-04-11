@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"
+  },
+  "dependencies": {
+    "lottie-react": "^2.4.1"
   }
 }
-

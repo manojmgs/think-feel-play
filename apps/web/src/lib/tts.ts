@@ -67,10 +67,70 @@ export const speakText = (
     utterance.volume = 1.0;
 
     // Normalize requested locale
-    const { locale: normalizedLocale, baseLang } = normalizeLocale(languageCode || 'en');
+        // Read optional env override for English voice selection.
+        // VITE_TTS_OVERRIDE_EN can be set to:
+        // - a locale like 'es-ES' or 'es'  => treat as Spanish locale for English requests
+        // - a voice-name substring (e.g. 'Monica' or 'Juan') => prefer voices whose name includes it
+        let EN_OVERRIDE = '';
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const meta: any = import.meta;
+          EN_OVERRIDE = (meta?.env?.VITE_TTS_OVERRIDE_EN || '').trim();
+        } catch (e) {
+          EN_OVERRIDE = '';
+        }
+
+        // Default normalized locale derived from requested language
+        let { locale: normalizedLocale, baseLang } = normalizeLocale(languageCode || 'en');
+
+        // If English requested and an override is present, adapt target locale/voice
+        let voiceNamePreference: string | undefined;
+        let usedOverride: string | undefined;
+        if ((languageCode || '').toLowerCase().startsWith('en') && EN_OVERRIDE) {
+          usedOverride = EN_OVERRIDE;
+          // If override looks like a locale code (en-US, es-ES or 'es') use as locale
+          if (/^[a-z]{2}-[A-Z]{2}$/.test(EN_OVERRIDE) || /^[a-z]{2}$/.test(EN_OVERRIDE)) {
+            const ov = normalizeLocale(EN_OVERRIDE);
+            normalizedLocale = ov.locale;
+            baseLang = ov.baseLang;
+          } else {
+            // Not a locale: treat as voice name substring or simple language hint
+            const lower = EN_OVERRIDE.toLowerCase();
+            if (lower === 'spanish' || lower.startsWith('es')) {
+              const ov = normalizeLocale('es');
+              normalizedLocale = ov.locale;
+              baseLang = ov.baseLang;
+            } else {
+              // Use as voice name substring preference
+              voiceNamePreference = EN_OVERRIDE;
+            }
+          }
+        }
 
     // --- ENHANCED VOICE SELECTION LOGIC ---
     let selectedVoice: SpeechSynthesisVoice | undefined;
+    const prefersEnglish = (languageCode || '').toLowerCase().startsWith('en');
+
+    // English requests should prefer a Hindi-accent voice when available,
+    // but keep the utterance locale English so pronunciation stays in English.
+    if (prefersEnglish) {
+      const hindiAccentVoice = voices.find(v =>
+        v.name && (
+          v.name.includes('Lekha') ||
+          v.name.includes('Rishi') ||
+          v.name.includes('Hemant') ||
+          v.name.includes('Kavya') ||
+          v.name.includes('Ananya') ||
+          v.name.toLowerCase().includes('hindi')
+        )
+      ) || voices.find(v => v.lang && v.lang.startsWith('hi') && v.localService)
+        || voices.find(v => v.lang && v.lang.startsWith('hi'));
+
+      if (hindiAccentVoice) {
+        selectedVoice = hindiAccentVoice;
+      }
+    }
+
 
     // iOS-specific high-quality voice selection
     if (isiOS) {
@@ -104,6 +164,12 @@ export const speakText = (
     // 3) Fallback to any voice with matching language (even remote)
     if (!selectedVoice) {
       selectedVoice = voices.find(v => v.lang && v.lang.startsWith(baseLang));
+    }
+
+    // 3.5) If an explicit voice-name preference was provided (env override), try to match by name
+    if (!selectedVoice && voiceNamePreference) {
+      const pref = voiceNamePreference.toLowerCase();
+      selectedVoice = voices.find(v => v.name && v.name.toLowerCase().includes(pref));
     }
 
     // 4) Name-based heuristics for better quality voices (platform-specific)
@@ -205,7 +271,7 @@ export const speakText = (
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
-      utterance.lang = selectedVoice.lang || normalizedLocale;
+      utterance.lang = prefersEnglish ? normalizedLocale : (selectedVoice.lang || normalizedLocale);
 
       // Cache preferred voice for faster future lookups
       try {
@@ -238,6 +304,18 @@ export const speakText = (
 
       if (DEBUG_TTS) console.warn('No native TTS voice found for', normalizedLocale, 'and no cloud fallback configured; browser may use English/default voice.');
       utterance.lang = normalizedLocale;
+    }
+
+    // Log which voice we ended up selecting (useful for verifying overrides)
+    try {
+      const selName = selectedVoice ? selectedVoice.name : '<<none>>';
+      const selLang = selectedVoice ? (selectedVoice.lang || normalizedLocale) : normalizedLocale;
+      // Use info-level so logs are discoverable without being noisy in debug
+      // Include override hint when present
+      // eslint-disable-next-line no-console
+      console.info(`[TTS] requested='${languageCode}', using='${selName}' lang='${selLang}' override='${usedOverride ?? ''}'`);
+    } catch (e) {
+      // ignore logging failures
     }
 
     // --- EVENTS ---

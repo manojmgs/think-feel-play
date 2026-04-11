@@ -100,9 +100,9 @@ export const game = {
       description: '¡Aprende posturas de yoga divertidas y siéntete tranquilo!',
     },
     'clock-quest': {
-      title: 'Misión del Reloj',
-      subtitle: 'Domina la Hora',
-      description: '¡Aprende a leer relojes, desde números hasta números romanos!',
+      title: 'Hora Española',
+      subtitle: 'Maestría del Reloj',
+      description: 'Lee relojes, aprende frases de la hora en español y gana confianza paso a paso.',
     },
   },
 

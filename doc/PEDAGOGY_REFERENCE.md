@@ -1,8 +1,9 @@
 # 📚 PEDAGOGY REFERENCE
 ## Think-Feel-Play — The Science Behind the System
 
-**Version:** 1.0  
+**Version:** 2.0  
 **Created:** February 1, 2026  
+**Updated:** April 9, 2026  
 **Status:** Active — Binding Pedagogical Foundation  
 **Authors:** Child Psychologist + Education Specialist + Co-Founder Team  
 **Part of:** 18-Document Architecture (Layer 4 — Doc #10)
@@ -26,7 +27,12 @@
 9. [Metacognition Development](#9-metacognition-development)
 10. [Cultural & Contextual Learning](#10-cultural--contextual-learning)
 11. [Applied Pedagogy Per Age Band](#11-applied-pedagogy-per-age-band)
-12. [Evidence Base & Citations](#12-evidence-base--citations)
+12. [Visual Summary — Age Band Quick Reference](#12-visual-summary--age-band-quick-reference) *(NEW v2.0)*
+13. [Implementation Bridge — Pedagogy → Code](#13-implementation-bridge--pedagogy--code) *(NEW v2.0)*
+14. [Assessment Rubrics Per Pillar](#14-assessment-rubrics-per-pillar) *(NEW v2.0)*
+15. [Engagement Monitoring & Disengagement Protocol](#15-engagement-monitoring--disengagement-protocol) *(NEW v2.0)*
+16. [Do-Not Zones — Explicit UI/UX Constraints](#16-do-not-zones--explicit-uiux-constraints) *(NEW v2.0)*
+17. [Evidence Base & Citations](#17-evidence-base--citations)
 
 ---
 
@@ -594,8 +600,8 @@ showInsight(
 2. **Metacognitive regulation:** Planning, monitoring, evaluating your thinking
 
 **Development Timeline:**
-- **Ages 3-5:** No metacognition — can't reflect on own thinking
-- **Ages 5-7:** Emerging — can say "I don't know" vs "I know"
+- **Ages 3-5:** Proto-metacognition — can make simple predictions about concrete outcomes; cannot reflect on own thinking process *(updated v2.0, see §9.3)*
+- **Ages 5-7:** Emerging — can say "I don't know" vs "I know"; beginning calibration
 - **Ages 8-10:** Developing — can explain simple strategies
 - **Ages 11-13:** Functional — can plan, monitor, adjust strategies
 - **Ages 14-17:** Advanced — can analyze own cognitive biases
@@ -608,7 +614,7 @@ showInsight(
 
 | Age | Prompt Complexity | Example |
 |-----|------------------|---------|
-| **3-5** | Emotion recognition | 😊😐😢 "How do you feel about your answer?" |
+| **3-5** | Proto-metacognition (prediction) | "Which one do you think first?" + 😊😐😢 emotion check |
 | **5-7** | Binary metacognition | "Did you know the answer or did you guess?" |
 | **8-10** | Strategy awareness | "How did you figure that out?" [Multiple choice] |
 | **11-13** | Strategy explanation | "What was your strategy?" [Text box] |
@@ -629,6 +635,38 @@ System: "Reflect on your problem-solving process. What strategy did you use?
          Would you use a different approach next time?"
 Child: [Open text box]
 ```
+
+---
+
+## 9.3 Proto-Metacognition for Ages 3-5 *(NEW v2.0)*
+
+**Research Basis:** Whitebread et al. (2009) and Marulis et al. (2016) demonstrate that children as young as 3-4 show **precursors** to metacognitive awareness through prediction and confidence calibration tasks.
+
+**Key Insight:** A 4-year-old cannot "think about thinking," but CAN:
+- **Predict** concrete outcomes before acting
+- **Express confidence** (pointing, nodding, hesitation)
+- **Compare** their prediction to the result
+
+**This is NOT metacognition. It is proto-metacognition** — building the *habit* of pausing, predicting, and noticing, which scaffolds true metacognition at ages 7+.
+
+### Micro-Metacognition Prompt Examples (Ages 3-5)
+
+| Context | Prompt | Interaction | Why It Works |
+|---------|--------|-------------|-------------|
+| Block stacking | "Which block do you think will fall first?" | Child taps a block | Concrete prediction, visible result |
+| Pattern matching | "Which one do you think comes next?" | Child points/taps | Prediction before action |
+| Sorting animals | "Where do you think the duck goes?" | Child drags to category | Forces pause before acting |
+| Emotion faces | "How do you think she feels?" [show face] | Child taps emoji | Prediction about visible state |
+| After answer | "Did you think that would happen?" | Child nods/shakes or taps 👍/👎 | Post-hoc confidence check |
+
+### Design Rules for Proto-Metacognition (Ages 3-5)
+- ✅ **Always use concrete, visible objects** (blocks, animals, patterns)
+- ✅ **Prediction, not reflection** — "What do you think?" NOT "How did you think?"
+- ✅ **Binary response** — 👍 or 👎, tap-to-choose, point (no text)
+- ✅ **Immediate comparison** — show result right after prediction
+- ✅ **Celebrate the act of predicting** — "You made a guess! Let's see what happens!"
+- ❌ **NEVER** ask "Why did you choose that?" (too abstract at this age)
+- ❌ **NEVER** ask about thinking process (they can't introspect yet)
 
 ---
 
@@ -761,9 +799,394 @@ Same skill (FIN_BUDGETING), culturally situated.
 
 ---
 
-# 12. EVIDENCE BASE & CITATIONS
+# 12. VISUAL SUMMARY — AGE BAND QUICK REFERENCE *(NEW v2.0)*
 
-## Key Research Papers & Books
+> **Purpose:** One-page glanceable table for designers and content creators. Print this. Pin it to the wall.
+
+## 12.1 Master Progression Table
+
+| Age Band | Working Memory | Activity Types | Reflection Prompt | Feedback Style | Assessment | Session Limits |
+|----------|---------------|----------------|-------------------|----------------|------------|----------------|
+| **3-5** | 2-3 items | Image-choice, Drag-drop (2-3 cat), Yes-No, Emotion-face | "Which one do you think?" + 😊😐😢 | Immediate animation + TTS, positive only, consequence-based | Mastery ≥80% over 3 sessions, 3-4 Qs | 10-15 min, 3-4 Qs |
+| **5-7** | 3-4 items | Scenario-choice, Sequence-ordering (4-5 steps), Pattern-completion, What-next | "Did you know or guess?" | Specific + process-focused, TTS auto-play | Mastery ≥80% over 3 sessions, 4-5 Qs | 15-20 min, 4-5 Qs |
+| **8-10** | 5 items | Multi-step-consequence, Strategy-game, Slider-allocation, Timeline-planning | "How did you figure that out?" [MC] | Strategy praise, growth mindset, metacognitive | Mastery ≥80%, interleaved review, rubric-scored | 20-25 min, 5-6 Qs |
+| **11-13** | 5-7 items | Ethical-dilemma, Case-study, Debate, System-diagram, Multi-variable | "What was your strategy?" [Text] | Challenge assumptions, connect to identity | Mastery ≥80%, rubric + self-assessment | 25-30 min, 6-7 Qs |
+| **14-17** | 7 items | All types incl. Formal-logic, Argument-construction, Source-evaluation | "What patterns in your thinking?" [Open] | Peer-level, metacognitive challenge | Mastery ≥80%, portfolio + rubric | 30-40 min, 7-8 Qs |
+
+## 12.2 Skill Progression Flowchart (Per Age Band)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    CHILD THINKING OS — LEARNING LOOP                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  ┌──────────┐    ┌──────────────┐    ┌──────────────┐              │
+│  │ ASSESS   │───▶│ ADAPTIVE     │───▶│ PRESENT      │              │
+│  │ (ZPD     │    │ ENGINE       │    │ QUESTION     │              │
+│  │  zone)   │    │ .decide()    │    │              │              │
+│  └──────────┘    └──────────────┘    └──────┬───────┘              │
+│       ▲                                      │                      │
+│       │                                      ▼                      │
+│  ┌──────────┐    ┌──────────────┐    ┌──────────────┐              │
+│  │ UPDATE   │◀───│ REFLECT      │◀───│ CHILD        │              │
+│  │ MASTERY  │    │ (age-        │    │ RESPONDS     │              │
+│  │ + SPACE  │    │  appropriate)│    │              │              │
+│  └──────────┘    └──────────────┘    └──────────────┘              │
+│                                                                     │
+│  If mastery ≥80% (3 sessions) ──▶ UNLOCK next skill                │
+│  If attention waning ──▶ ENGAGEMENT PROTOCOL (§15)                  │
+│  If session time exceeded ──▶ GENTLE WIND-DOWN                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 12.3 Feedback Style Progression
+
+```
+Ages 3-5:   🎉 Animation + Sound + TTS   →  "Yay! The pattern continues!"
+Ages 5-7:   🎯 Specific + TTS            →  "You saw the ABAB pattern!"
+Ages 8-10:  🧩 Strategy-focused           →  "You planned 3 steps ahead — strategic!"
+Ages 11-13: 🤔 Challenge assumptions      →  "Is there another way to see this?"
+Ages 14-17: 🔬 Peer-level metacognitive   →  "What assumptions are you making?"
+```
+
+---
+
+# 13. IMPLEMENTATION BRIDGE — PEDAGOGY → CODE *(NEW v2.0)*
+
+> **Purpose:** Engineers read this section to understand how pedagogical principles map to actual platform code in `packages/pedagogy/`.
+
+## 13.1 AdaptiveEngine — The 4-Strategy Pipeline
+
+**Pedagogical Principle → Code Mapping:**
+
+| Pedagogy Principle | Code Implementation | File | Config Parameter |
+|-------------------|---------------------|------|-----------------|
+| **Vygotsky's ZPD** (§1.2) | `ZPDStrategy.assess()` | `packages/pedagogy/src/adaptive-engine/ZPDStrategy.ts` | `zpd.targetAccuracy: 0.70` |
+| **Spaced Repetition** (§4.1) | `SpacedRepetitionStrategy.shouldReview()` | `packages/pedagogy/src/adaptive-engine/SpacedRepetitionStrategy.ts` | SM-2: interval × 2.0 on correct, × 0.5 on lapse |
+| **Desirable Difficulties** (§4.5) | `AdaptiveDifficultyStrategy.recommend()` | `packages/pedagogy/src/strategies/AdaptiveDifficultyStrategy.ts` | difficulty: easy → medium → hard → expert |
+| **Interleaving** (§4.2) | `coverageTargetPerSession: 3` | `AdaptiveEngine.ts` | Ages 8+: 2-3 distinct skills per session |
+| **Deliberate Practice** (§5.3) | `weaknessThreshold: 0.6` | `AdaptiveEngine.ts` | Accuracy < 60% = "weak" → prioritized |
+
+## 13.2 Decision Priority (Pseudo-Code)
+
+```
+FUNCTION AdaptiveEngine.decide(input):
+  
+  // Priority 1: SPACING (Ebbinghaus Forgetting Curve, §4.1)
+  // "Is any mastered skill overdue for review?"
+  FOR EACH skill IN masteryMap WHERE mastery = 'mastered':
+    IF timeSinceLastReview > spacingInterval:
+      RETURN { skill, difficulty: lastDifficulty, reason: "spaced review" }
+  
+  // Priority 2: WEAKNESS-FIRST (Deliberate Practice, §5.3)
+  // "Are there skills below 60% accuracy?"
+  FOR EACH skill IN weakSkills (accuracy < weaknessThreshold):
+    IF skill NOT YET covered this session:
+      zpd = ZPDStrategy.assess(historyForSkill)
+      RETURN { skill, difficulty: zpd.suggestedDifficulty, reason: "weakness focus" }
+  
+  // Priority 3: COVERAGE (Interleaving, §4.2)
+  // "Have we covered enough distinct skills this session?"
+  IF skillsCoveredThisSession.count < coverageTargetPerSession (default: 3):
+    nextUncovered = findUncoveredSkill(allSkills, coveredSkills)
+    RETURN { nextUncovered, difficulty: ageDefault, reason: "coverage rotation" }
+  
+  // Priority 4: ZPD FALLBACK (Vygotsky, §1.2)
+  // "Continue current skill, adjust difficulty by zone"
+  zpd = ZPDStrategy.assess(recentHistory)
+  IF accuracy > 85%:  RETURN { currentSkill, difficulty: HARDER, zone: "comfort" }
+  IF accuracy 55-85%: RETURN { currentSkill, difficulty: SAME,   zone: "zpd" }
+  IF accuracy < 55%:  RETURN { currentSkill, difficulty: EASIER, zone: "frustration" }
+```
+
+## 13.3 ZPD Zones — Mapped to UI Behavior
+
+```
+┌────────────────────────────────────────────────────────┐
+│                    ZONE MAP                             │
+│                                                         │
+│  accuracy > 85%  │  COMFORT ZONE                        │
+│                  │  → Increase difficulty                │
+│                  │  → "You're ready for a challenge!"    │
+│──────────────────┼──────────────────────────────────────│
+│  accuracy 55-85% │  ZPD (OPTIMAL)                       │
+│                  │  → Maintain current level             │
+│                  │  → Target: ~70% accuracy              │
+│                  │  → "You're learning!"                 │
+│──────────────────┼──────────────────────────────────────│
+│  accuracy < 55%  │  FRUSTRATION ZONE                    │
+│                  │  → Decrease difficulty OR scaffold     │
+│                  │  → "Let's try a different way!"       │
+│                  │  → Add hints, simplify choices         │
+└────────────────────────────────────────────────────────┘
+```
+
+## 13.4 Interleaving Algorithm (Ages 8+)
+
+```
+FUNCTION buildInterleavedSession(skills, ageGroup, sessionLength):
+  IF ageGroup IN ['3-5', '5-7']:
+    // BLOCKED practice — one skill per session (§4.2, cognitive load)
+    RETURN repeatSkill(pickWeakestOrNext(skills), sessionLength)
+  
+  ELSE:  // Ages 8+
+    // INTERLEAVED practice — mix 2-3 skills weighted by mastery
+    targetSkillCount = min(3, availableSkills.length)
+    weights = skills.map(s => 1.0 - s.mastery)  // lower mastery = higher weight
+    selected = weightedSample(skills, weights, targetSkillCount)
+    
+    // Arrange: A-B-A-C-B pattern (not A-A-A-B-B-B)
+    session = []
+    FOR i IN range(sessionLength):
+      session.push(selected[i % targetSkillCount])
+    RETURN shuffle(session)  // randomize within interleaving constraint
+```
+
+## 13.5 TTS Integration Rules
+
+| Age Band | TTS Behavior | Code Config | Pedagogy Basis |
+|----------|-------------|-------------|----------------|
+| **3-5** | Auto-play ALL text, no delay | `tts: { mode: 'auto', delay: 0 }` | Cannot read (§2.1) [1] |
+| **5-7** | Auto-play after 3s pause | `tts: { mode: 'auto', delay: 3000 }` | Emergent reading (§3.1) [1] |
+| **8-10** | Tap 💬 icon to hear | `tts: { mode: 'on-demand' }` | Fluent readers (§4.1) |
+| **11-13** | Optional, hidden unless enabled | `tts: { mode: 'on-demand' }` | Adult fluency |
+| **14-17** | Rarely needed | `tts: { mode: 'off', available: true }` | Expert fluency |
+
+---
+
+# 14. ASSESSMENT RUBRICS PER PILLAR *(NEW v2.0)*
+
+> **Purpose:** Content creators use these rubrics to ensure consistent scoring. Engineers use them to validate `qualityRank` assignment.
+
+**Research Basis:** Black & Wiliam (1998) — formative assessment frameworks; Hattie & Timperley (2007) — feedback specificity. [11, 12]
+
+## 14.1 Universal Assessment Principles
+
+**We use `qualityRank` (0 = best), NOT `isCorrect` (true/false).**
+
+Choices have gradations of quality, not binary right/wrong. This aligns with Commandment #1: consequence-based feedback, not judgment.
+
+```
+qualityRank 0: Optimal response — demonstrates full understanding
+qualityRank 1: Good response — partial understanding, minor gap
+qualityRank 2: Developing response — shows effort but significant gap
+qualityRank 3: Needs scaffolding — reveals misconception or random guess
+```
+
+**Mastery Definition (Universal):**
+- **Mastered:** ≥80% of responses at qualityRank 0-1 across 3+ sessions
+- **Developing:** 60-79% at qualityRank 0-1
+- **Novice:** <60% at qualityRank 0-1
+- **Not Started:** No data
+
+## 14.2 LOGIC Pillar Rubric
+
+| Dimension | qualityRank 0 | qualityRank 1 | qualityRank 2 | qualityRank 3 |
+|-----------|--------------|--------------|--------------|--------------|
+| **Pattern Recognition** | Identifies pattern on first attempt | Identifies after 1 hint | Needs 2+ hints | Random / no pattern seen |
+| **Cause-Effect** | Predicts correct consequence | Predicts related but imprecise | Identifies cause but wrong effect | No causal reasoning |
+| **Sequence Ordering** | Correct order, first attempt | 1 swap error | 2+ swap errors | Random ordering |
+| **Deductive Reasoning** | Correct conclusion + valid reasoning | Correct conclusion, weak reasoning | Wrong conclusion, some valid steps | No logical connection |
+
+## 14.3 EQ Pillar Rubric
+
+| Dimension | qualityRank 0 | qualityRank 1 | qualityRank 2 | qualityRank 3 |
+|-----------|--------------|--------------|--------------|--------------|
+| **Emotion Recognition** | Correct emotion + context | Correct emotion, no context | Related emotion (sad→disappointed) | Unrelated emotion |
+| **Perspective-Taking** | Accurately describes other's view | Partially correct perspective | Own perspective projected | No perspective attempt |
+| **Empathy Response** | Appropriate + compassionate | Appropriate but surface-level | Well-meaning but mismatched | Dismissive or unrelated |
+| **Self-Regulation** | Names strategy + explains when | Names strategy only | Recognizes need but no strategy | No regulation awareness |
+
+## 14.4 FIN Pillar Rubric (Premium)
+
+| Dimension | qualityRank 0 | qualityRank 1 | qualityRank 2 | qualityRank 3 |
+|-----------|--------------|--------------|--------------|--------------|
+| **Budgeting** | Balanced budget, prioritized needs | Budget works, suboptimal priorities | Overspent in 1 category | No budget logic |
+| **Saving Concept** | Explains why + plans | Understands but no plan | Identifies as "good" | No saving awareness |
+| **Spending Decisions** | Weighs trade-offs, defers gratification | Considers trade-offs, slightly impulsive | Always chooses "want" over "need" | Random spending |
+
+## 14.5 LIFE / TECH / CIVIC Pillar Rubrics
+
+*Follow same `qualityRank 0-3` pattern. Content creators: define dimension-specific rubrics when authoring questions for these pillars. Each question MUST include rubric annotations in the content JSON.*
+
+## 14.6 Assessment Frequency & Type
+
+| Assessment Type | When | What's Measured | Output | Pedagogy Basis |
+|----------------|------|-----------------|--------|----------------|
+| **Formative** (every Q) | After each response | qualityRank + time + hints | Real-time feedback + mastery update | §6.1 [11, 12] |
+| **Spacing Review** | SM-2 interval triggered | Retention of mastered skills | Maintained/decayed mastery | §4.1 [4, 6] |
+| **Coverage Checkpoint** | End of coverage cycle | % sub-skills attempted | Coverage report for parents | §4.2 [6] |
+| **Summative** (cycle end) | After all sub-skills covered 1+ times | Mastery distribution per pillar | Badge + parent dashboard | §6.1 [12] |
+
+---
+
+# 15. ENGAGEMENT MONITORING & DISENGAGEMENT PROTOCOL *(NEW v2.0)*
+
+> **Purpose:** How the platform detects waning attention and responds before the child disengages. This is the "heartbeat monitor" of the Thinking OS.
+
+**Research Basis:** Baker et al. (2010) — automated detection of off-task behavior; D'Mello & Graesser (2012) — affect-aware tutoring systems. [18, 19]
+
+## 15.1 Disengagement Signals
+
+| Signal | Detection Method | Threshold | Severity |
+|--------|-----------------|-----------|----------|
+| **Response time spike** | `responseTimeMs > 2× rollingAverage` | 3 consecutive questions | ⚠️ Medium |
+| **Accuracy cliff** | Accuracy drops >30% from session average | 3 consecutive questions | 🔴 High |
+| **Inactivity** | No interaction for `ageTimeout` | 1 occurrence (age-adjusted) | ⚠️ Medium |
+| **Rage-tapping** | `responseTimeMs < 800ms` + `qualityRank 3` | 3 consecutive | 🔴 High |
+| **Session fatigue** | `elapsedMs > 80% of ageMaxSession` | Approaching limit | 🟡 Low |
+| **Repeated failure** | Same qualityRank 3 on same skill 3× | 3 consecutive | 🔴 High |
+
+### Age-Adjusted Inactivity Timeouts
+
+| Age Band | Inactivity Timeout | Max Session | Basis |
+|----------|-------------------|-------------|-------|
+| 3-5 | 20 seconds | 15 minutes | §3.2 Attention spans [8] |
+| 5-7 | 25 seconds | 20 minutes | §3.2 |
+| 8-10 | 30 seconds | 25 minutes | §3.2 |
+| 11-13 | 45 seconds | 30 minutes | §3.2 |
+| 14-17 | 60 seconds | 40 minutes | §3.2 |
+
+## 15.2 Response Protocol (Pseudo-Code)
+
+```
+FUNCTION onDisengagementDetected(signal, severity, childAge):
+
+  CASE signal = "inactivity":
+    speak("Still thinking? Take your time! 💭")
+    IF still inactive after 2nd timeout:
+      speak("Want to take a break? You can come back anytime! 🌈")
+      offerSessionPause()
+
+  CASE signal = "accuracy_cliff":
+    // Child is struggling — scaffold (Vygotsky, §1.2)
+    decreaseDifficulty()
+    insertHint(currentQuestion)
+    switchFeedback("effort-praise")  // "You're working hard on this!"
+    
+  CASE signal = "rage_tapping":
+    // Child is frustrated — pause and reset
+    insertMicroBreak(animation: "breathing-buddy", duration: 10s)
+    speak("Let's take a deep breath together! 🫧")
+    THEN resumeWithEasierQuestion()
+
+  CASE signal = "session_fatigue":
+    // Natural wind-down (respect attention spans, §3.2)
+    remainingQuestions = max(1, 2)
+    speak("Almost done! Just {remainingQuestions} more!")
+    insertCelebration(sessionSummary)
+
+  CASE signal = "repeated_failure":
+    // Skill is too hard — pivot for confidence
+    switchToStrongerSkill()  // mastery experience (§5.2)
+    scheduleReview(currentSkill, delay: "next_session")
+    speak("Let's try something different! You can come back to this one later.")
+```
+
+## 15.3 Micro-Break Activities (Age-Appropriate)
+
+| Age Band | Micro-Break | Duration | Purpose |
+|----------|------------|----------|---------|
+| **3-5** | Breathing buddy animation (expand/contract) | 10s | Calm + reset attention |
+| **5-7** | "Shake your hands like a silly octopus!" | 8s | Physical movement reset |
+| **8-10** | "Fun fact: Did you know...?" (curiosity hook) | 12s | Re-engage via novelty |
+| **11-13** | Progress visualization: "You've grown 3 skills this week!" | 10s | Intrinsic motivation (§7.2) |
+| **14-17** | Insight: "Your persistence score is top 10% this week" | 8s | Autonomy + competence (§7.1) |
+
+## 15.4 Analytics Integration
+
+```typescript
+// Events published for engagement tracking
+// Analytics package subscribes — SessionEngine publishes automatically
+type EngagementEvent = {
+  signal: 'accuracy_cliff' | 'inactivity' | 'rage_tapping' | 'session_fatigue' | 'repeated_failure';
+  severity: 'low' | 'medium' | 'high';
+  responseAction: 'scaffold' | 'micro_break' | 'difficulty_decrease' | 'session_end' | 'skill_switch';
+  childAge: number;
+  ageGroup: AgeGroup;
+  sessionElapsedMs: number;
+  questionsAnswered: number;
+};
+```
+
+---
+
+# 16. DO-NOT ZONES — EXPLICIT UI/UX CONSTRAINTS *(NEW v2.0)*
+
+> **Purpose:** Explicit list of what MUST be hidden, greyed out, or blocked per age. Pin this next to your monitor.
+
+## 16.1 Hard Blocks (System-Enforced)
+
+| Feature | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 | Enforcement |
+|---------|-----|-----|------|-------|-------|-------------|
+| Abstract hypotheticals | 🚫 | 🚫 | ⚠️ Concrete only | ✅ | ✅ | `ContentRegistry` age-gate |
+| Ethical dilemmas | 🚫 | 🚫 | 🚫 | ✅ | ✅ | Question type filter |
+| Open text input | 🚫 | 🚫 | ⚠️ Short only | ✅ | ✅ | Input component age-gate |
+| Formal logic (p→q) | 🚫 | 🚫 | 🚫 | ⚠️ Emerging | ✅ | `SKILL_TAXONOMY.minAge` |
+| >3 choices | 🚫 | ⚠️ max 4 | ✅ max 6 | ✅ max 7 | ✅ max 10 | UI constraint |
+| Multi-variable (5+) | 🚫 | 🚫 | 🚫 | ✅ | ✅ | Complexity filter |
+| Sessions > age max | 🚫 AUTO-END | 🚫 AUTO-END | 🚫 AUTO-END | 🚫 AUTO-END | 🚫 AUTO-END | `SessionEngine` timer |
+| TTS disabled | 🚫 FORCE ON | 🚫 FORCE ON | ✅ Optional | ✅ Optional | ✅ Optional | TTS config per age |
+
+## 16.2 Soft Blocks (Design-Enforced, Review-Checked)
+
+| Content Pattern | Why It's Blocked | Applies To | Alternative |
+|----------------|-----------------|------------|-------------|
+| "You're so smart!" | Fixed mindset praise (§1.3) [10] | ALL ages | "You worked hard on that!" |
+| "Wrong" / "Incorrect" | Judgment-based feedback | ALL ages | "Hmm, what happened? Let's see!" |
+| Points / coins / leaderboards | Extrinsic motivation (§7.2) [9] | ALL ages | Mastery badges only |
+| Comparing to peers | Undermines self-comparison (§1.3) | ALL ages | "You improved 15% since last week!" |
+| "What if...?" | Hypothetical > cognitive capacity (§2.1) [1] | 3-7 | "This happened. What comes next?" |
+| Steps > working memory | Cognitive overload (§3.1) [7, 8] | Per age | Reduce to age limit |
+| Sarcasm / idioms | Literal comprehension only | 3-7 | Simple, direct language |
+| "Why did you choose that?" | Cannot introspect (§9.3) | 3-5 | "Which one do you think?" |
+| Timer pressure / countdowns | Anxiety, not flow (§7.3) | 3-10 | Self-paced, no time pressure |
+
+## 16.3 Implementation: How Blocks Are Enforced
+
+```typescript
+// Content Registry — age-filtered before reaching UI
+ContentRegistry.getQuestions({
+  ageGroup: child.ageGroup,        // filters by SKILL_TAXONOMY minAge/maxAge
+  pillar: 'LOGIC',
+  maxChoices: AGE_LIMITS[ageGroup].maxChoices,      // from §12.1
+  allowedTypes: AGE_LIMITS[ageGroup].questionTypes,  // from AGE_COGNITIVE_PROFILES §8
+});
+
+// Session Engine — enforces session time limits
+SessionEngine.configure({
+  maxDurationMs: AGE_LIMITS[ageGroup].maxSessionMs,  // from §3.2
+  onTimeExceeded: 'gentle-wind-down',  // NOT abrupt cutoff
+});
+
+// TTS Port — age-gated behavior
+TTSPort.configure({
+  mode: AGE_LIMITS[ageGroup].ttsMode,   // 'auto' | 'on-demand' | 'off'
+  delay: AGE_LIMITS[ageGroup].ttsDelay, // 0 | 3000 | null
+});
+```
+
+---
+
+# 17. EVIDENCE BASE & CITATIONS *(Updated v2.0 — grouped by section)*
+
+## Section → Citation Quick Reference
+
+| Section | Key Citations |
+|---------|--------------|
+| §1 Core Philosophy | [1] Piaget, [2] Vygotsky, [10] Dweck |
+| §2 Developmental Psychology | [1] Piaget, [2] Vygotsky, [3] Erikson |
+| §3 Cognitive Development | [7] Sweller, [8] Cowan |
+| §4 Learning Science | [4] Bjork, [5] Roediger & Karpicke, [6] Dunlosky |
+| §5 Skill Acquisition | [6] Dunlosky, [5] Roediger & Karpicke |
+| §6 Feedback & Assessment | [11] Hattie & Timperley, [12] Black & Wiliam |
+| §7 Motivation & Engagement | [9] Deci & Ryan, [10] Dweck |
+| §8 Transfer of Learning | [15] Barnett & Ceci |
+| §9 Metacognition | [13] Flavell, [14] Schraw & Dennison, [20] Whitebread, [21] Marulis |
+| §10 Cultural & Contextual | [16] Moll, [17] Rogoff |
+| §15 Engagement Monitoring | [18] Baker, [19] D'Mello & Graesser |
+
+## Full Reference List
 
 ### Developmental Psychology
 1. **Piaget, J. (1952).** *The Origins of Intelligence in Children.* Norton.
@@ -798,13 +1221,22 @@ Same skill (FIN_BUDGETING), culturally situated.
 16. **Moll, L. C., et al. (1992).** "Funds of knowledge for teaching." *Theory into Practice, 31*(2), 132-141.
 17. **Rogoff, B. (2003).** *The Cultural Nature of Human Development.* Oxford University Press.
 
+### Engagement & Affect Detection *(NEW v2.0)*
+18. **Baker, R. S. J. d., et al. (2010).** "Better to be frustrated than bored: The incidence, persistence, and impact of learners' cognitive-affective states during interactions with three different computer-based learning environments." *International Journal of Human-Computer Studies, 68*(4), 223-241.
+19. **D'Mello, S., & Graesser, A. (2012).** "Dynamics of affective states during complex learning." *Learning and Instruction, 22*(2), 145-157.
+
+### Proto-Metacognition in Young Children *(NEW v2.0)*
+20. **Whitebread, D., et al. (2009).** "The development of two observational tools for assessing metacognition and self-regulated learning in young children." *Metacognition and Learning, 4*(1), 63-85.
+21. **Marulis, L. M., et al. (2016).** "Assessing metacognitive knowledge in 3–5 year olds: the development of a metacognitive knowledge interview." *Metacognition and Learning, 11*(3), 339-368.
+
 ---
 
 ## Document History
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| **1.0** | **Feb 1, 2026** | **Child Psychologist + Education Specialist + Co-Founder Team** | **Initial specification. Comprehensive pedagogical foundation covering: core philosophy (constructivism, socio-cultural, growth mindset), developmental psychology (Piaget, Erikson, Theory of Mind), cognitive development (information processing, attention, working memory), learning science (spaced repetition, interleaving, retrieval practice, desirable difficulties), skill acquisition (Bloom's taxonomy, mastery learning, deliberate practice), feedback theory (formative/summative, timing, specificity), motivation (SDT, intrinsic/extrinsic, flow), transfer of learning, metacognition development, cultural/contextual learning, age-specific pedagogy application (5 age bands), and evidence base with 17 key citations.** |
+| **1.0** | **Feb 1, 2026** | **Child Psychologist + Education Specialist + Co-Founder Team** | **Initial specification.** |
+| **2.0** | **Apr 9, 2026** | **Co-Founder Team** | **Major update: (1) §12 Visual Summary — age band quick-reference table + learning loop flowchart + feedback progression; (2) §13 Implementation Bridge — pedagogy-to-code mapping, AdaptiveEngine pseudo-code, ZPD zone diagram, interleaving algorithm, TTS rules; (3) §14 Assessment Rubrics — qualityRank system, per-pillar rubrics for LOGIC/EQ/FIN, assessment frequency table; (4) §9.3 Proto-Metacognition — micro-metacognition for ages 3-5 with prediction prompts (Whitebread 2009, Marulis 2016); (5) §15 Engagement Monitoring — disengagement signals, response protocol, micro-break activities, analytics integration (Baker 2010, D'Mello 2012); (6) §16 Do-Not Zones — hard/soft blocks per age band with enforcement code; (7) §17 Citations regrouped by section with 4 new references [18-21]. TOC expanded from 12 to 17 sections.** |
 
 ---
 

@@ -1,0 +1,36 @@
+/* Modal & choices styling */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:14px;z-index:9999;background:rgba(3,7,18,.55);backdrop-filter:blur(6px)}
+.modal.open{display:flex}
+.dialog{width:min(860px,100%);border-radius:22px;background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.60);box-shadow:0 30px 90px rgba(0,0,0,.35);overflow:hidden;transform:translateY(6px);animation:slideIn .18s ease-out forwards}
+@keyframes slideIn{to{transform:translateY(0)}}
+.dHead{padding:14px 16px;background:
+  radial-gradient(circle at 25% 20%,rgba(37,99,235,.18),transparent 60%),
+  radial-gradient(circle at 80% 50%,rgba(239,68,68,.15),transparent 60%),
+  linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.88));
+  border-bottom:1px solid rgba(17,24,39,.12);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dHead h2{margin:0;font-size:18px;font-weight:1000}
+.dHead .sub2{font-size:12.5px;color:var(--muted);font-weight:900;margin-top:2px}
+.closeX{border:0;background:rgba(17,24,39,.06);border:1px solid rgba(17,24,39,.12);width:40px;height:40px;border-radius:14px;cursor:pointer;font-size:18px;font-weight:1000}
+.closeX:hover{background:rgba(17,24,39,.09)}
+.dBody{padding:14px 16px 16px}
+.qText{margin:0 0 10px 0;font-size:18px;font-weight:1000}
+.hint{font-size:13px;font-weight:900;color:#0f172a;background:rgba(2,6,23,.04);border:1px solid rgba(2,6,23,.10);border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.choices{grid-template-columns:1fr}}
+.choiceBtn{border:0;cursor:pointer;border-radius:18px;padding:12px 12px;font-weight:1000;font-size:15px;text-align:left;
+  box-shadow:0 10px 22px rgba(0,0,0,.10);border:1px solid rgba(17,24,39,.14);background:linear-gradient(135deg,#fff,#eef2ff);
+  transition:transform .12s ease, filter .12s ease;-webkit-tap-highlight-color:transparent}
+.choiceBtn:hover{transform:translateY(-1px);filter:saturate(1.05)}
+.choiceBtn:active{transform:translateY(1px) scale(.99)}
+.choiceBtn.good{background:linear-gradient(135deg,rgba(34,197,94,.20),#fff);border-color:rgba(22,163,74,.35)}
+.choiceBtn.bad{background:linear-gradient(135deg,rgba(239,68,68,.18),#fff);border-color:rgba(220,38,38,.35)}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:16px;border:1px dashed rgba(17,24,39,.22);background:rgba(255,255,255,.75);font-size:13px;font-weight:900;color:var(--muted)}
+.feedback.good{border-color:rgba(22,163,74,.45);color:#0f6a2a}
+.feedback.bad{border-color:rgba(220,38,38,.45);color:#7f1d1d}
+.teacher{margin-top:10px;display:none;border-radius:16px;background:rgba(255,255,255,.8);border:1px solid rgba(17,24,39,.14);padding:10px;box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.teacher.show{display:block}
+.tRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tRow input{flex:1 1 260px;padding:10px 12px;border-radius:14px;border:2px solid rgba(17,24,39,.16);font-weight:900;outline:none}
+.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+

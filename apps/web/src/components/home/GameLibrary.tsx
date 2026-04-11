@@ -56,6 +56,7 @@ const GAMES: GameItem[] = [
   { id: 'pattern-recognition', name: 'Pattern Master', emoji: '🔢', category: 'logic', difficulty: 3, timeMinutes: 10 },
   { id: 'spanish-sudoku', name: 'Language Sudoku', emoji: '🌍', category: 'language', difficulty: 4, timeMinutes: 20 },
   { id: 'language-games', name: 'Language Games', emoji: '📚', category: 'language', difficulty: 2, timeMinutes: 15 },
+  { id: 'clock-quest', name: 'Hora Española', emoji: '🕐', category: 'language', difficulty: 3, timeMinutes: 12, isNew: true },
   // EQ
   { id: 'think-feel', name: 'Think & Feel', emoji: '❤️', category: 'eq', difficulty: 2, timeMinutes: 10 },
   { id: 'eq-scenario', name: 'Emotion Scenarios', emoji: '🎭', category: 'eq', difficulty: 2, timeMinutes: 12 },

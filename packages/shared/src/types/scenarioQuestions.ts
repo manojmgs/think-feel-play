@@ -1,11 +1,14 @@
 export type AgeBand = '8-12' | '12-15';
 
+import type { LocalizedString } from './localizedString';
+
 export type DomainPrimary = 'critical-thinking' | 'math' | 'science' | 'language' | 'creativity';
 
 export type ScenarioDifficulty = 'easy' | 'medium' | 'hard' | 'expert';
 
 export type ConsequenceStep = {
-  text: string;
+  /** Step outcome text — MUST be LocalizedString */
+  text: LocalizedString;
   visual: string;
   sound?: string;
   vfx?: string;
@@ -15,14 +18,16 @@ export type AttemptResult = {
   step1: ConsequenceStep;
   step2: ConsequenceStep;
   step3: ConsequenceStep;
-  tryAgainPrompt?: string;
+  /** Try-again guidance — MUST be LocalizedString when present */
+  tryAgainPrompt?: LocalizedString;
 };
 
 export type ScenarioChoiceOutcome = 'optimal' | 'suboptimal' | 'risky';
 
 export type ScenarioChoice = {
   id: string;
-  action: string;
+  /** Action label — MUST be LocalizedString */
+  action: LocalizedString;
   emoji: string;
   attemptResult: AttemptResult;
 
@@ -60,17 +65,19 @@ export type TokenConfig = {
 };
 
 export type PostSolutionAnalysis = {
-  summary: string;
+  /** Summary text — MUST be LocalizedString */
+  summary: LocalizedString;
   deepDive?: {
-    empathy: { score: number; explanation: string };
-    longTermThinking: { score: number; explanation: string };
-    fairness: { score: number; explanation: string };
+    empathy: { score: number; explanation: LocalizedString };
+    longTermThinking: { score: number; explanation: LocalizedString };
+    fairness: { score: number; explanation: LocalizedString };
   };
 };
 
 export type ReflectionGateConfig = {
   triggersAfter: 3;
-  questions: { text: string; required: true; minLength?: number }[];
+  /** Reflection questions — MUST use LocalizedString */
+  questions: { text: LocalizedString; required: true; minLength?: number }[];
 };
 
 export type ScenarioQuestion = {
@@ -82,7 +89,8 @@ export type ScenarioQuestion = {
   tokenConfig: TokenConfig;
 
   scenario: {
-    text: string;
+    /** Scenario narrative text — MUST be LocalizedString */
+    text: LocalizedString;
     visualAssets: {
       background: string;
       characters: { main: string; secondary?: string };
@@ -90,7 +98,8 @@ export type ScenarioQuestion = {
     };
   };
 
-  challenge: string;
+  /** The challenge/decision question — MUST be LocalizedString */
+  challenge: LocalizedString;
   choices: ScenarioChoice[];
 
   rationalePrompt?: { enabled: true; soft: true };

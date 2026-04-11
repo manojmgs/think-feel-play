@@ -8,6 +8,18 @@
  * Framework Quote: "Consequence over Correction"
  */
 
+import type { LocalizedString } from './localizedString';
+
+/**
+ * Text field that supports both LocalizedString (full i18n) and plain English strings.
+ * ⚠️ TEMPORARY: This union allows backward compatibility during migration to full LocalizedString.
+ * After i18n migration is complete, this should be removed in favor of strict LocalizedString.
+ *
+ * Target state (after migration): All fields use LocalizedString { en, hi, es }
+ * Current state: Mixed - some files have LocalizedString, others have plain English strings
+ */
+export type TextContent = LocalizedString | string;
+
 // Emotion types for character reactions
 export type EmotionType =
   | 'happy'
@@ -50,12 +62,12 @@ export interface ConsequenceChoice {
   id: string;
 
   /** What action the child chooses to take (verb-first language) */
-  action: string;
+  action: TextContent;
 
   /** What happens as a result of this choice */
   consequence: {
     /** Immediate outcome text */
-    immediate: string;
+    immediate: TextContent;
 
     /** How the character feels after */
     characterReaction: EmotionType;
@@ -64,10 +76,10 @@ export interface ConsequenceChoice {
     situationChange: SituationChange;
 
     /** Optional: Long-term implication hint */
-    longTermHint?: string;
+    longTermHint?: TextContent;
   };
 
-  /** What cognitive pattern this choice demonstrates */
+  /** What cognitive pattern this choice demonstrates — internal, not shown to child */
   thinkingPattern: string;
 
   /**
@@ -93,9 +105,9 @@ export interface ConsequenceChoice {
  */
 export interface Scenario {
   /** The initial situation description */
-  setup: string;
+  setup: TextContent;
 
-  /** Main character's name */
+  /** Main character's name — proper noun, no translation needed */
   character: string;
 
   /** Character's initial emotional state */
@@ -114,10 +126,10 @@ export interface Scenario {
  */
 export interface ReflectionPrompt {
   /** Question to prompt thinking */
-  prompt: string;
+  prompt: TextContent;
 
   /** Pattern or insight to reveal */
-  insightToReveal: string;
+  insightToReveal: TextContent;
 }
 
 /**
@@ -132,7 +144,7 @@ export interface ConsequenceQuestion {
   scenario: Scenario;
 
   /** The challenge or decision point */
-  challenge: string;
+  challenge: TextContent;
 
   /** Available choices (typically 3-4) */
   choices: ConsequenceChoice[];

@@ -1,21 +1,16 @@
 /**
- * Santa's Delivery - Main Exports
+ * Santa's Delivery — Public API.
+ *
+ * Barrel export: default component + public types + manifest.
  */
-
-// Main route component
+export { default } from './SantaDeliveryRoute';
 export { SantaDeliveryRoute } from './SantaDeliveryRoute';
-export { default as SantaDeliveryRouteDefault } from './SantaDeliveryRoute';
-
-// Game components
-export { SantaGame } from './SantaGame';
-export { SantaStartScreen } from './SantaStartScreen';
-export { SantaWinScreen } from './SantaWinScreen';
-export { SantaMap } from './SantaMap';
-export { SantaCharacter } from './SantaCharacter';
-export { HowToPlayModal } from './HowToPlayModal';
-
-// Types
-export * from './types';
-
-// Levels
-export * from './levels';
+export type {
+  SantaTier,
+  SantaAgeGroup,
+  SantaStartOptions,
+  SantaGameResult,
+  SantaGameState,
+  SantaLevel,
+} from './types/core';
+export { santaDeliveryManifest } from './manifest';

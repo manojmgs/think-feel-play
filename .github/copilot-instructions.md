@@ -3,11 +3,63 @@
 You are assisting in building a child-focused
 pedagogically constrained learning platform.
 
+## Architecture Reference
+- **`doc/ARCHITECT.md` (v4.0)** is the definitive engineering bible — read it first.
+- **`.github/MODULE_BIBLE.md` (v1.0)** is the module development law — read it for ANY game/module work.
+- The project is a **pnpm monorepo** with 7 packages and 3 apps.
+
 ## Absolute Rules
-- PEDAGOGY_REFERENCE.md is non-negotiable
-- AGE_COGNITIVE_PROFILES.md defines limits
-- LANGUAGE_AGE_RULES.md must be enforced
-- No skill may be introduced outside SKILL_TAXONOMY
+- `doc/PEDAGOGY_REFERENCE.md` is non-negotiable
+- `.github/MODULE_BIBLE.md` is binding for all modules (existing + new)
+- `doc/AGE_COGNITIVE_PROFILES.md` defines limits
+- `doc/languagebee/LANGUAGE_AGE_RULES.md` must be enforced
+- No skill may be introduced outside SKILL_TAXONOMY (`doc/CANONICAL_SKILLS_ARCHITECTURE.md`)
+
+## Module Rules (from MODULE_BIBLE.md — MANDATORY)
+- NEVER use `isCorrect: boolean` — use `qualityRank: 0|1|2|3`
+- NEVER say "Wrong" / "Incorrect" / "Game Over" in any feedback text
+- NEVER show points, scores, XP, badges, or leaderboards
+- NEVER allow text input for ages < 8
+- NEVER show >3 choices for ages 3-5, >4 for 5-7
+- **NEVER write `lang === 'hi' ? '...' : '...'` inline** — use `tUI('key', lang)` from a module-level `i18n.ts` (§13.4)
+- **NEVER write `lang === 'en' ? ... : ...`** or any inline language branch for ANY language
+- **NEVER put module question/scenario data in `apps/web/src/data/`** — all data MUST live in `<module>/data/` (MODULE_BIBLE §3.2)
+- **NEVER import think-feel data from `@/data/consequence*`** — always use `@/components/game/think-feel/data`
+- ALWAYS use age-banded feedback text (different per age tier)
+- ALWAYS implement reflection gate state machine (notice→explain→fix→transfer)
+- ALWAYS use SessionEngine for learning loops — never custom session logic
+- ALWAYS export `LEVEL_MIN_AGE` map + `isLevelAllowed()` in every module
+- ALWAYS use TTS auto-play for ages 3-7
+- ALWAYS create `<module>/data/index.ts` for new modules — never scatter data in global `src/data/`
+- Clock Master (`clock-master/`) is the reference module — follow its patterns
+
+## ⚠️ MANDATORY i18n RULES (BREAKING — Added April 2026)
+
+**ALL user-facing text in question/scenario data MUST use `LocalizedString` with `en`, `hi`, AND `es`.**
+
+```typescript
+// IMPORT from shared — NEVER redefine
+import type { LocalizedString } from '@pequemente/shared/types/localizedString';
+
+// EVERY text field in data files:
+setup: {
+  en: "The English text",
+  hi: "हिंदी पाठ",
+  es: "El texto en español",
+}
+```
+
+- **NEVER** use plain `string` for user-facing scenario/question fields
+- **NEVER** add only English — `hi` AND `es` are REQUIRED
+- **ALWAYS** import `LocalizedString` from `@pequemente/shared/types/localizedString`
+- **ALWAYS** use `tField(field, lang)` from the module's `i18n.ts` to render the text in JSX
+- **Missing `hi` or `es`** = compliance failure = module does NOT ship
+
+| Import | Rule |
+|--------|------|
+| `LocalizedString` type | `@pequemente/shared/types/localizedString` |
+| `tField()` helper | `@pequemente/shared/types/localizedString` or module `i18n.ts` |
+| `tUI()` for static labels | Module-level `i18n.ts` (e.g., `logic-detectives/i18n/i18n.ts`) |
 
 ## Content Rules
 - Never invent new skills or age bands
@@ -18,7 +70,69 @@ pedagogically constrained learning platform.
 ## When in doubt
 - Ask for age band
 - Ask for skill mapping
+- Look at Clock Master module as reference
 
+---
+
+## MONOREPO PACKAGE RULES (CRITICAL)
+
+### Package Dependency Direction
+```
+packages/  → depends on → NOTHING external to the monorepo
+apps/      → depends on → packages/
+packages/  → NEVER imports from → apps/
+```
+
+### Import Rules
+| When you need... | Import from... | NEVER from... |
+|-----------------|----------------|---------------|
+| Ports (IAuthPort, ITTSPort) | `@pequemente/shared/ports/` | Firebase/browser APIs directly |
+| Repository interfaces | `@pequemente/shared/repositories/` | Sequelize models directly |
+| DI container | `@pequemente/shared/di/ServiceContainer` | — |
+| Tenant context | `@pequemente/shared/tenant/` | — |
+| TenantConfigService | `@pequemente/shared/tenant/TenantConfigService` | — |
+| Adaptive Engine / Session Engine | `@pequemente/pedagogy` | — |
+| Content types / registry | `@pequemente/content` | `apps/web/src/data/` directly |
+| Analytics collectors | `@pequemente/analytics` | — |
+| Config (ageBands, flags) | `@pequemente/config` | `apps/web/src/config/` directly |
+| Feature flags (defaults) | `@pequemente/config` (`DEFAULT_FEATURE_FLAGS`) | Hard-coded booleans |
+| Skill/sub-skill IDs | `@pequemente/config` | Hard-coded strings |
+| **`LocalizedString` type** | `@pequemente/shared/types/localizedString` | Inline type definitions |
+| **`tField()` helper** | `@pequemente/shared/types/localizedString` | Inline ternaries |
+| **Think-Feel question data** | `@/components/game/think-feel/data` | `@/data/consequence*` (deprecated stubs) |
+| **Any module question data** | `@/components/game/<module>/data` | `apps/web/src/data/` (global graveyard) |
+
+> **Note:** `@pequemente/shared` uses **subpath imports** (e.g., `@pequemente/shared/ports/IAuthPort`), NOT barrel re-exports from root `index.ts`. This is intentional to avoid name collisions.
+
+### Key Architecture Patterns
+- **SessionEngine** orchestrates ALL learning sessions — never build game-specific session logic
+- **AdaptiveEngine.decide()** is the SINGLE entry point for "what to teach next"
+- **ContentRegistry** is the SINGLE source for question lookup
+- **Events are the integration glue** — SessionEngine publishes, Analytics subscribes
+- **No direct localStorage** — use IStoragePort via DI (ESLint enforces this)
+
+---
+
+## SESSION & ADAPTIVE ENGINE RULES
+
+When working on game components or session logic:
+
+1. **Always use SessionEngine** for the learning loop:
+   ```
+   startSession → nextQuestion → submitAnswer → ... → endSession
+   ```
+
+2. **Never make adaptive decisions in UI code** — call `AdaptiveEngine.decide()` via SessionEngine.
+
+3. **Never evaluate "correct/wrong"** — use consequence-based feedback (Commandment #1).
+   Choices have `qualityRank` (0 = best), not `isCorrect`.
+
+4. **Always publish events** — SessionEngine handles this automatically.
+   If building new features, subscribe to existing events rather than adding new data flows.
+
+5. **Content must pass Zod validation** — use `validateQuestion()` from `@pequemente/content`.
+
+---
 
 ## AGENT & MODEL SELECTION RULES (CRITICAL)
 
@@ -48,6 +162,9 @@ Use STANDARD models for:
 - Writing tests
 - Bug fixes
 - Documentation
+- Wiring adapters to ports
+- Adding new collectors/analyzers
+- Content Registry operations
 
 These tasks MUST NOT trigger premium models.
 
@@ -55,7 +172,7 @@ These tasks MUST NOT trigger premium models.
 
 ### WHEN PREMIUM MODELS ARE ALLOWED (EXPLICIT ONLY)
 
-Premium models (GPT-5.2, Claude Opus, Claude Sonnet, Gemini Pro) may be used ONLY when:
+Premium models (GPT-5.4, Claude Opus, Claude Sonnet, Gemini Pro) may be used ONLY when:
 
 1. The user explicitly says:
     - "use premium model"
@@ -71,6 +188,7 @@ OR
     - Detecting logical inconsistencies across documents
     - Writing or reviewing long PRDs / RFCs
     - Complex ambiguity resolution with multiple valid approaches
+    - Modifying AdaptiveEngine decision logic or ZPD parameters
 
 If none of the above conditions are met → DO NOT use premium models.
 
@@ -86,6 +204,7 @@ If none of the above conditions are met → DO NOT use premium models.
     - Refactors
     - Fixes
     - Question authoring
+    - Adapter/port wiring
 - Response style:
     - Minimal explanation
     - Code-first
@@ -123,7 +242,179 @@ If none of the above conditions are met → DO NOT use premium models.
 
 ---
 
+## DI & PORT RULES
+
+When creating new services or features:
+
+1. **Define a port interface** in `packages/shared/src/ports/` first
+2. **Write the adapter** in `apps/*/src/infra/`
+3. **Register in `bootstrap.ts`** via `ServiceContainer.singleton(TOKENS.X, () => new Adapter())`
+4. **Resolve in components** via `useService<T>(TOKENS.X)` hook
+5. **Never import concrete adapters** in domain or application code
+
+---
+
+## TESTING RULES
+
+> **MUST READ before writing any test:** `.github/TEST_BIBLE.md`  
+> **Canonical reference:** `time-quest/__tests__/` — 566 tests, 6 files, all green.
+
+### The 5 Mandatory Test Files (EVERY module MUST have ALL 5)
+
+```
+<module>/__tests__/
+├── engine.test.ts                         ← Pure logic, evaluator, scheduler, cycles
+├── ageBand.test.ts                        ← Age gate boundaries (all 5 Piaget bands)
+├── stateTransitions.integration.test.ts   ← Full journey simulation per age band
+├── content.compliance.test.ts             ← Banned words + localization
+└── pedagogyRules.compliance.test.ts       ← 10 Commandments as assertions
+```
+
+### 8 Test Thumb Rules (TEST_BIBLE §3)
+
+| Rule | What | When |
+|------|------|------|
+| **Rule 1** | Test age boundary: `minAge-1` = locked, `minAge` = allowed | ALWAYS |
+| **Rule 2** | Simulate full journey for ages: 4, 6, 9, 12, 16 | ALWAYS |
+| **Rule 3** | Scan banned word corpus (en+hi+es) | ALWAYS |
+| **Rule 4** | `qualityRank` (0-3) in assertions, never `isCorrect` | ALWAYS |
+| **Rule 5** | Retry messages contain scaffolding keywords | ALWAYS |
+| **Rule 6** | en + hi present for ALL user-facing strings | ALWAYS |
+| **Rule 7** | State survives JSON round-trip | ALWAYS |
+| **Rule 8** | "You ARE", never "You EARNED" in identity/success text | ALWAYS |
+
+### Priority Order
+
+1. **P0 — Compliance first:** `*.compliance.test.ts` must pass before engine tests
+2. **P0 — Age safety:** `ageBand.test.ts` must pass before UI ships
+3. **P1 — Logic:** `engine.test.ts`
+4. **P2 — Integration:** `stateTransitions.integration.test.ts`
+
+**A module with green engine tests but failing compliance tests does NOT ship.**
+
+### Package-Level Tests
+- Each package has its own `vitest.config.ts` and `"test": "vitest run"` script
+- Run all: `npm run test:packages` (from root)
+- Tests live in `__tests__/` directories colocated with source
+- All package tests are pure logic — no I/O, no storage, no network
+
+### Test Naming
+- Unit: `*.test.ts` (e.g., `ageBand.test.ts`, `engine.test.ts`)
+- Integration: `*.integration.test.ts` (e.g., `stateTransitions.integration.test.ts`)
+- Compliance: `*.compliance.test.ts` (e.g., `pedagogyRules.compliance.test.ts`)
+
+### Test Doubles
+- Use `Fake*` classes (e.g., `FakeEventBus`, `FakeSink`) — no mocking libraries needed
+- Inject via constructor or DI container's `register()` method
+
+### When Writing New Module Code
+1. Write the implementation
+2. **Immediately write `content.compliance.test.ts` and `pedagogyRules.compliance.test.ts`** (P0 first!)
+3. Write `ageBand.test.ts` and `engine.test.ts`
+4. Write `stateTransitions.integration.test.ts`
+5. Verify with `npx vitest run` from the apps/web directory
+6. All 566+ tests in `time-quest/__tests__/` must still pass (no regressions)
+
+---
+
+## 📁 DOCUMENTATION STRUCTURE (ENFORCED)
+
+### Single Source of Truth — `doc/`
+- **`doc/`** is the ONLY directory for ALL project documentation.
+- **`docs/`** does NOT exist and must NEVER be recreated.
+- **`doc/archive/`** holds obsolete/historical documents only — never reference these in active work.
+- **`README.md`** is the only `.md` file allowed at the repository root.
+
+### Rules (non-negotiable)
+- **NEVER** create `.md` files directly in the repository root.
+- **NEVER** create a `docs/` directory — it has been consolidated into `doc/`.
+- **NEVER** create a new sub-directory under `doc/` without explicit instruction.
+- **ALWAYS** put new documentation in `doc/`.
+- **ALWAYS** put superseded/historical docs in `doc/archive/` (not deleted).
+
+### Canonical Active Docs (quick lookup within `doc/`)
+
+> **72 active files** (+ 85 archived). `doc/archive/` = historical only — never reference in active work.
+
+#### Core Engineering (always read first)
+| Need | File in `doc/` |
+|------|----------------|
+| Engineering architecture | `ARCHITECT.md` (v4.0 — 68KB) |
+| Pedagogy rules | `PEDAGOGY_REFERENCE.md` (56KB) |
+| Age cognitive limits | `AGE_COGNITIVE_PROFILES.md` |
+| Skill taxonomy (canonical) | `CANONICAL_SKILLS_ARCHITECTURE.md` + `skill-taxonomy.master.json` + `SKILL_TAXONOMY_MASTER_CONFIG.ts` |
+| Data models | `DATA_MODELS_V2.md` |
+| Session architecture | `UNIFIED_SESSION_ARCHITECTURE.md` |
+| Refactoring plan | `REFACTORING_PLAN_V2.md` + `MODULAR_REFACTORING_PLAN.md` + `MODULAR_REFACTORING_NEXT_PHASES.md` |
+
+#### Modules & Games
+| Need | File in `doc/` |
+|------|----------------|
+| Clock Master reference | `clock.md` + `CLOCK_MASTER_PEDAGOGY_ALIGNMENT.md` |
+| Hora Española module | `HORA_ESPANOLA_REDESIGN_L0_L9.md` + `HORA_ESPANOLA_SDLC_PHASES.md` |
+| LanguageBee (all) | `languagebee/` subdirectory + `LANGUAGEBEE_ARCHITECTURE.md` |
+| Scenario / Logic Detectives | `SCENARIOQUESTIONS_TECHNICAL.md` + `CONSEQUENCE_QUESTIONS_TECHNICAL.md` |
+| Real-life skills | `REAL_LIFE_SKILLS_TAXONOMY.md` + `REAL_LIFE_QUESTION_BANK_SPEC.md` |
+| Reflection gate | `REFLECTION_GATE_SPECIFICATION_V1.1.md` + `PUZZLE_REFLECTION_SYSTEM.md` |
+| Skill analysis | `SKILL_ANALYSIS_AND_RULE_ENGINE_V2.md` + `SKILL_BASED_QUESTION_SYSTEM.md` |
+| Adaptive learning | `MULTI_PROFILE_ADAPTIVE_SYSTEM.md` + `SELF_COMPARISON_SYSTEM.md` |
+| Activity authoring | `activity/` subdirectory |
+| Shareable HTML games | `SHAREABLE_HTML_GAMES.md` |
+
+#### Dashboards & Users
+| Need | File in `doc/` |
+|------|----------------|
+| Parent dashboard | `PARENT_DASHBOARD_SPEC.md` + `PARENT_DASHBOARD_V4_QA_GUIDE.md` + `PARENT_DASHBOARD_GAME_SKILL_MAPPING.md` |
+| Parent PIN system | `PARENT_PIN_DATABASE_STORAGE.md` + `PARENT_PIN_MULTI_DEVICE_SYNC.md` |
+| Teacher dashboard | `TEACHER_DASHBOARD_SPEC.md` + `TEACHER_DASHBOARD_IMPLEMENTATION_GUIDE.md` |
+| Teacher question authoring | `TEACHER_QUESTION_CREATION_GUIDE.md` + `QUESTION_BANK_GUIDE.md` |
+| Admin guide | `ADMIN_CONTENT_GUIDE.md` |
+| User guide | `USER_GUIDE.md` |
+| Kid themes / UI | `KID_THEMES.md` + `DESIGN_SYSTEM.md` |
+| UX spec | `UX Design Specification2.txt` + `UX_SPEC_IMPLEMENTATION_NOTES.md` |
+| FTUE routing | `FTUE_ROUTING_ARCHITECTURE.md` |
+| Role definitions | `role.md` |
+| Student performance | `STUDENT_PERFORMANCE_PATTERNS.md` |
+
+#### Architecture & Infrastructure
+| Need | File in `doc/` |
+|------|----------------|
+| Monorepo / clean arch | `REPO_STRUCTURE_AND_CLEAN_ARCHITECTURE.md` + `ARCHITECTURE_MODULAR.md` |
+| Storage sync | `STORAGE_SYNC_ARCHITECTURE.md` |
+| Firebase audit | `FIREBASE_READ_WRITE_AUDIT.md` |
+| Feature/domain weights | `FEATURE_TO_DOMAIN_WEIGHT_MATRIX.md` |
+| Architecture diagrams | `PEQUEMENTE_ARCHITECTURE_DIAGRAMS.md` |
+| Child safety / compliance | `CHILD_SAFETY_POLICY.md` |
+
+#### Deployment & DevOps
+| Need | File in `doc/` |
+|------|----------------|
+| Local dev (Docker) | `LOCAL_DOCKER_DEV.md` + `LOCAL_RUN_GUIDE.md` + `DOCKER-EMULATOR-README.md` |
+| Deploy to Netlify/Hostinger | `DEPLOYMENT_GUIDE_NETLIFY_HOSTINGER.md` + `HOSTINGER_DEPLOYMENT.md` |
+| VPS (no Docker) | `VPS_MODULAR_ARCHITECTURE_AND_DEPLOYMENT.md` + `DEPLOYMENT_NO_DOCKER_EQUIVALENT.md` + `HOSTINGER_WEB_PREMIUM_NODE_DEPLOYMENT.md` |
+| Deployment checklist | `DEPLOYMENT_CHECKLIST.md` |
+
+#### QA & Testing
+| Need | File in `doc/` |
+|------|----------------|
+| Test rules (AUTHORITATIVE) | `.github/TEST_BIBLE.md` |
+| Testing plan | `TESTING_PLAN.md` + `E2E_QA_TEST_PLAN.md` |
+| QA checklists | `QA_TESTING_CHECKLIST.md` + `MASTER_VERIFICATION_CHECKLIST.md` + `PARENT_DASHBOARD_MANUAL_QA.md` |
+| Phase 9 cleanup | `PHASE9_CLEANUP_CHECKLIST.md` |
+
+---
+
 ## 📚 SUPPLEMENTARY INSTRUCTIONS
+
+### Module Development Bible (ALL MODULES)
+
+When working on ANY game module (existing or new):
+- **MUST READ:** `.github/MODULE_BIBLE.md`
+- Enforces: 10 Commandments, age gating, qualityRank, reflection, TTS, feedback rules
+- Activation: ANY file in `src/components/game/*/` or comment `// @module-mode`
+- Reference implementation: `clock-master/` module
+
+Pre-ship checklist is in MODULE_BIBLE.md §15 — verify ALL items before merge.
 
 ### LanguageBee Module (Language Games)
 
@@ -138,3 +429,33 @@ Additional constraints apply for:
 - Age-appropriate word selection
 - Pedagogy-locked game design
 
+### Reference Documents (Quick Lookup)
+
+| Need | Read |
+|------|------|
+| **ANY module work** | `.github/MODULE_BIBLE.md` (start here) |
+| **ANY test writing** | `.github/TEST_BIBLE.md` (thumb rules + templates) |
+| New game / skill | `doc/ARCHITECT.md` §19 (pillars) + §22-24 (engines) |
+| Session / question logic | `doc/ARCHITECT.md` §22 (Adaptive) + §23 (Session) |
+| Content authoring | `doc/ARCHITECT.md` §24 (Content System) |
+| Dashboard / analytics | `doc/ARCHITECT.md` §25 (Analytics Pipeline) |
+| Multi-tenant / SaaS | `doc/ARCHITECT.md` §26 |
+| TTS rules | `doc/ARCHITECT.md` §20 + MODULE_BIBLE §8 |
+| Age-band rules | MODULE_BIBLE §4 + `doc/PEDAGOGY_REFERENCE.md` §12 |
+| Feedback language | MODULE_BIBLE §5 (BANNED words list) |
+| Reflection types | MODULE_BIBLE §6 (age-banded reflection) |
+| Assessment / qualityRank | MODULE_BIBLE §7 |
+| Pre-ship checklist | MODULE_BIBLE §15 |
+| Anti-patterns | MODULE_BIBLE §16 |
+| Reference module | MODULE_BIBLE §17 (Clock Master) |
+| Test patterns / thumb rules | TEST_BIBLE §3 (8 rules) |
+| Compliance test template | TEST_BIBLE §7 |
+| Module test template | TEST_BIBLE §6 |
+| Reference test suite | TEST_BIBLE §8 (TIME QUEST, 566 tests) |
+| Existing compliance gaps | TEST_BIBLE §9 |
+| Refactoring / structure | `doc/REFACTORING_PLAN_V2.md` |
+| Data models | `doc/DATA_MODELS_V2.md` |
+| Skill taxonomy | `doc/CANONICAL_SKILLS_ARCHITECTURE.md` |
+| Session architecture | `doc/UNIFIED_SESSION_ARCHITECTURE.md` |
+| LanguageBee rules | `doc/languagebee/LANGUAGE_AGE_RULES.md` |
+| Age cognitive limits | `doc/AGE_COGNITIVE_PROFILES.md` |

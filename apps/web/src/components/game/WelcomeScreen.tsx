@@ -4,7 +4,6 @@ import FloatingElements from './FloatingElements';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
-import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 interface WelcomeScreenProps {
   onStartGame: (player1Name: string, player2Name: string | null, isSinglePlayer: boolean) => void;
@@ -66,8 +65,6 @@ const WelcomeScreen = ({
         count={10}
       />
       
-      {/* Language Switcher */}
-      <LanguageSwitcherFloat />
 
       <div className="game-card max-w-2xl w-full text-center slide-up card-glow relative z-10">
         {/* Title with emoji animation */}

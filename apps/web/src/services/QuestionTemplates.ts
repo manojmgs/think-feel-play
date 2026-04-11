@@ -76,41 +76,41 @@ export const SCENARIO_QUESTION_TEMPLATE: Partial<ScenarioQuestion> = {
     domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
   },
   scenario: {
-    text: "Brief scenario description (1-2 sentences). Set up the problem clearly.",
+    text: { en: "Brief scenario description (1-2 sentences). Set up the problem clearly.", hi: "संक्षिप्त परिदृश्य विवरण (1-2 वाक्य)।", es: "Descripción breve del escenario (1-2 oraciones)." },
     visualAssets: {
       background: 'bg/indoor/classroom/classroom_empty',
       characters: { main: 'char/humans/emotions/child_thinking' },
       objects: ['obj/school/notebook_blue'],
     },
   },
-  challenge: 'What should you do first?',
+  challenge: { en: 'What should you do first?', hi: 'तुम्हें पहले क्या करना चाहिए?', es: '¿Qué deberías hacer primero?' },
   rationalePrompt: { enabled: true, soft: true },
   reflectionGate: {
     triggersAfter: 3,
     questions: [
-      { text: "What pattern do you notice in your tries?", required: true, minLength: 10 },
-      { text: "What will you do differently on the next attempt?", required: true, minLength: 10 },
+      { text: { en: "What pattern do you notice in your tries?", hi: "अपनी कोशिशों में तुम क्या पैटर्न देखते हो?", es: "¿Qué patrón notas en tus intentos?" }, required: true as const, minLength: 10 },
+      { text: { en: "What will you do differently on the next attempt?", hi: "अगले प्रयास में तुम क्या अलग करोगे?", es: "¿Qué harás de forma diferente en el próximo intento?" }, required: true as const, minLength: 10 },
     ],
   },
   choices: [
     {
       id: 'a',
-      action: 'Specific action to take',
+      action: { en: 'Specific action to take', hi: 'एक विशिष्ट क्रिया करें', es: 'Acción específica a tomar' },
       emoji: '🧭',
-      outcome: 'optimal', // optimal, risky, suboptimal
+      outcome: 'optimal' as const,
       attemptResult: {
         step1: {
-          text: 'What happens first',
+          text: { en: 'What happens first', hi: 'पहले क्या होता है', es: 'Qué pasa primero' },
           visual: 'vfx/transitions/fade_in',
           sound: 'sfx/actions/looking',
         },
         step2: {
-          text: 'What happens next',
+          text: { en: 'What happens next', hi: 'फिर क्या होता है', es: 'Qué pasa después' },
           visual: 'obj/school/notebook_blue',
           sound: 'sfx/emotions/happy_chime',
         },
         step3: {
-          text: 'Final outcome',
+          text: { en: 'Final outcome', hi: 'अंतिम परिणाम', es: 'Resultado final' },
           visual: 'char/humans/emotions/child_calm',
           sound: 'sfx/emotions/happy_chime',
         },
@@ -302,7 +302,9 @@ export class QuestionValidator {
     }
 
     // Suggestions
-    if (question.scenario?.setup && question.scenario.setup.split(' ').length > 50) {
+    const setupText = question.scenario?.setup;
+    const setupStr = typeof setupText === 'string' ? setupText : (setupText as any)?.['en'] || '';
+    if (setupStr && setupStr.split(' ').length > 50) {
       suggestions.push('Consider shortening scenario to 2-3 sentences for clarity');
     }
 
@@ -367,7 +369,9 @@ export class QuestionValidator {
     }
 
     // Suggestions
-    if (question.scenario?.text && question.scenario.text.split(' ').length > 40) {
+    const scenarioText = question.scenario?.text;
+    const scenarioStr = typeof scenarioText === 'string' ? scenarioText : (scenarioText as any)?.['en'] || '';
+    if (scenarioStr && scenarioStr.split(' ').length > 40) {
       suggestions.push('Consider shortening scenario text for clarity');
     }
 

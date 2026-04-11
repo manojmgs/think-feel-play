@@ -16,6 +16,18 @@ import { SantaMap } from './SantaMap';
 import { SantaCharacter } from './SantaCharacter';
 import { HowToPlayModal } from './HowToPlayModal';
 import { WeatherOverlay } from './WeatherOverlay';
+import {
+  GiftBoxOpeningAnimation,
+  ConfettiBurstAnimation,
+  useSantaAnimationTrigger
+} from './SantaAnimations';
+import {
+  SantaMobileButton,
+  SwipeableRoutePlanner,
+  MobilePerformanceMonitor,
+  useSantaMobile
+} from './SantaMobileSystem';
+import { initializeSantaSounds, getSantaSoundSystem } from './SantaSoundSystem';
 import { getLevelById } from './levels';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -83,6 +95,41 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
+  const [soundSystemReady, setSoundSystemReady] = useState(false);
+
+  // Mobile optimizations
+  const { triggerHaptic, isLowEndDevice } = useSantaMobile();
+
+  // Animation triggers
+  const showGiftAnimation = useSantaAnimationTrigger(gameState.deliveredGifts > 0, 100);
+  const showWinAnimation = useSantaAnimationTrigger(gameState.phase === 'complete', 200);
+
+  // Initialize sound system
+  useEffect(() => {
+    const initSounds = async () => {
+      try {
+        await initializeSantaSounds({
+          volume: 0.6,
+          enableSounds: true,
+          enableMusic: false,
+          lowDataMode: isLowEndDevice
+        });
+        setSoundSystemReady(true);
+      } catch (error) {
+        console.warn('Sound system initialization failed:', error);
+      }
+    };
+
+    initSounds();
+  }, [isLowEndDevice]);
+
+  // Enhanced sound effects using Santa sound system
+  const playSantaSound = useCallback((effect: string) => {
+    if (soundSystemReady) {
+      const soundSystem = getSantaSoundSystem();
+      soundSystem.play(effect as any);
+    }
+  }, [soundSystemReady]);
 
   // One-time gentle nudge after 2+ attempts (per design docs: scaffold before reveal)
   useEffect(() => {
@@ -107,9 +154,6 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   const [pathsConsidered, setPathsConsidered] = useState(0);
   const [routeChanges, setRouteChanges] = useState(0);
 
-  // NEW: Track total time elapsed from game start (for post-game display)
-  const [totalTimeElapsed, setTotalTimeElapsed] = useState(0);
-
   // Sound effects
   const { playClick, playCorrect, playVictory } = useSoundEffects({ preferSynth: true });
 
@@ -117,7 +161,6 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   const isExplorer = level.tier === 'explorer';
   const isPlanner = level.tier === 'planner';
   const showLiveTimer = level.tier === 'strategist' || level.tier === 'optimizer' || level.tier === 'master';
-  const showEncouragement = isExplorer || isPlanner;
 
   // NEW: Timer that counts UP from game start (background tracking for all tiers)
   useEffect(() => {
@@ -126,9 +169,7 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     }
 
     const interval = setInterval(() => {
-      setTotalTimeElapsed(prev => prev + 1);
-
-      // For strategist+ tiers with time limits, also countdown the displayed timer
+      // For strategist+ tiers with time limits, countdown the displayed timer
       if (level.timeLimit !== null && gameState.timeRemaining !== null) {
         setGameState(prev => ({
           ...prev,
@@ -156,7 +197,9 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   const handleNodeClick = useCallback((nodeId: string) => {
     if (gameState.phase !== 'planning' || isAnimating) return;
 
-    playClick();
+    // Enhanced feedback for mobile
+    triggerHaptic({ type: 'selection' });
+    playSantaSound('pathSelect');
 
     // Track that user explored this option
     setPathsConsidered(prev => prev + 1);
@@ -180,8 +223,11 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
         selectedEdges: [...prev.selectedEdges, edge.id],  // Store the edge ID
       }));
       setRouteChanges(prev => prev + 1);
+    } else {
+      // No valid path - provide feedback
+      triggerHaptic({ type: 'impact' });
     }
-  }, [gameState.phase, gameState.selectedPath, isAnimating, level.edges, playClick]);
+  }, [gameState.phase, gameState.selectedPath, isAnimating, level.edges, triggerHaptic, playSantaSound]);
 
   // Handle edge click - select path
   const handleEdgeClick = useCallback((edgeId: string) => {
@@ -234,6 +280,10 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     // Record planning time
     const finalPlanningTime = Date.now() - planningStartTime;
 
+    // Start delivery with sleigh whoosh sound
+    playSantaSound('sleighWhoosh');
+    triggerHaptic({ type: 'medium' });
+
     setIsAnimating(true);
     setGameState(prev => ({ ...prev, phase: 'executing' }));
 
@@ -260,11 +310,19 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
       }
 
       if (edge) {
+        // Play movement sound based on path type
+        if (edge.type === 'snowy') {
+          playSantaSound('sleighWhoosh');
+        } else if (edge.type === 'toll') {
+          playSantaSound('bellChime');
+        }
+
         totalTime += edge.baseTime;
         totalCost += edge.cost;
 
-        // Animate movement
-        await new Promise(resolve => setTimeout(resolve, 500));
+        // Animate movement with dynamic timing based on edge type
+        const animationDuration = Math.max(500, edge.baseTime * 50); // Scale with travel time
+        await new Promise(resolve => setTimeout(resolve, animationDuration));
 
         setGameState(prev => ({
           ...prev,
@@ -279,7 +337,11 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
         const targetNode = level.nodes.find(n => n.id === toNode);
         if (targetNode && targetNode.type !== 'start' && !housesDeliveredSet.has(toNode)) {
           housesDeliveredSet.add(toNode);
-          playCorrect();
+
+          // Enhanced delivery feedback
+          playSantaSound('deliveryComplete');
+          triggerHaptic({ type: 'impact' });
+
           setGameState(prev => ({
             ...prev,
             deliveredGifts: housesDeliveredSet.size,
@@ -287,7 +349,7 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
 
           // ✨ Delivery Animation Pause: visual delight
           // Allows time for the gift animation to play at the house
-          await new Promise(resolve => setTimeout(resolve, 600));
+          await new Promise(resolve => setTimeout(resolve, 800));
         }
       }
     }
@@ -311,7 +373,18 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     }));
 
     if (completed) {
-      playVictory();
+      // Enhanced victory feedback
+      playSantaSound('levelWin');
+      triggerHaptic({ type: 'notification' });
+
+      // Delayed victory fanfare for extra celebration
+      setTimeout(() => {
+        playSantaSound('victoryFanfare');
+        triggerHaptic({ type: 'heavy' });
+      }, 500);
+    } else {
+      // Failure feedback
+      triggerHaptic({ type: 'impact' });
     }
 
     // Calculate result
@@ -399,14 +472,6 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     onWin,
   ]);
 
-  // Reset game
-  const handleReset = useCallback(() => {
-    setGameState(createInitialState(level));
-    setSelectedEdge(null);
-    setIsAnimating(false);
-    setPathsConsidered(0);
-    setRouteChanges(0);
-  }, [level]);
 
   const santaEmotion = getSantaEmotion();
   const canStartDelivery = gameState.selectedPath.length >= 2 && gameState.phase === 'planning';
@@ -415,7 +480,17 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-sky-100 overflow-hidden font-kid select-none">
+    <MobilePerformanceMonitor
+      onLowPerformance={(fps) => {
+        console.warn(`Santa Game: Low performance detected (${fps} FPS)`);
+        // Could disable some animations here if needed
+      }}
+    >
+      <SwipeableRoutePlanner
+        onSwipeLeft={() => triggerHaptic({ type: 'light' })}
+        onSwipeRight={() => triggerHaptic({ type: 'light' })}
+        className="fixed inset-0 bg-gradient-to-b from-sky-200 to-sky-100 overflow-hidden font-kid select-none"
+      >
 
       {/* GLOBAL: Weather Overlay - Subtle snow for all levels, heavier for hard ones? */}
       <WeatherOverlay type="snow" intensity={level.tier === 'explorer' ? 'light' : 'medium'} />
@@ -433,8 +508,39 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
             onNodeClick={handleNodeClick}
             onEdgeClick={handleEdgeClick}
             selectedEdge={selectedEdge}
+            isAnimating={isAnimating}
             className="w-full h-full"
           />
+
+          {/* Gift Delivery Animations */}
+          <AnimatePresence>
+            {gameState.deliveredGifts > 0 && (
+              <>
+                <GiftBoxOpeningAnimation
+                  trigger={showGiftAnimation}
+                  size="medium"
+                  className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20"
+                  onComplete={() => {
+                    // Animation complete
+                  }}
+                />
+              </>
+            )}
+          </AnimatePresence>
+
+          {/* Victory Animation */}
+          <AnimatePresence>
+            {gameState.phase === 'complete' && (
+              <ConfettiBurstAnimation
+                trigger={showWinAnimation}
+                size="large"
+                className="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-30"
+                onComplete={() => {
+                  // Victory animation complete
+                }}
+              />
+            )}
+          </AnimatePresence>
 
           {/* Floating Route Badge - Simplified for Mobile */}
           <AnimatePresence>
@@ -618,15 +724,18 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
             )}
           </AnimatePresence>
 
-          {/* Primary CTA Button (Sticky Bottom) */}
+          {/* Primary CTA Button (Sticky Bottom) - Enhanced Mobile */}
           <motion.div
             className="w-full max-w-md px-4 pb-6 sm:pb-8"
             initial={{ y: 100 }}
             animate={{ y: 0 }}
           >
-            <Button
+            <SantaMobileButton
               onClick={handleStartDelivery}
               disabled={!canStartDelivery || isAnimating}
+              hapticPattern={{ type: 'impact' }}
+              baseSize={64}
+              variant="primary"
               className={cn(
                 'w-full h-16 sm:h-20 text-xl sm:text-2xl font-black rounded-[2rem] transition-all relative overflow-hidden group',
                 isAnimating
@@ -647,12 +756,12 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
                    </>
                 ) : (
                    <>
-                     {canStartDelivery ? <Play className="h-8 w-8 fill-current" /> : <MapIcon className="h-6 w-6 opacity-50" />}
+                     {canStartDelivery ? <Play className="h-8 w-8 fill-current" /> : <Gift className="h-6 w-6 opacity-50" />}
                      {canStartDelivery ? t('game.santa.ui.startDelivery') : t('game.santa.startScreen.planRoute')}
                    </>
                 )}
               </span>
-            </Button>
+            </SantaMobileButton>
           </motion.div>
 
         </div>
@@ -660,7 +769,8 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
 
       {/* How to Play Modal */}
       <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
-    </div>
+      </SwipeableRoutePlanner>
+    </MobilePerformanceMonitor>
   );
 }
 
@@ -673,4 +783,5 @@ const MapIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export default SantaGame;
+// NOTE: SantaGame is already a named export above.
+// Avoid default export to prevent TS2323 redeclare/export conflicts.

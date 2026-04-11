@@ -1,6 +1,7 @@
 import { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
-import { consequenceQuestions as englishQuestions } from '@/data/consequenceQuestions';
-import { additionalConsequenceQuestions } from '@/data/consequenceQuestionsExtended';
+// ── MODULE_BIBLE §3.2: import from module's data/, not @/data/ ───────────────
+import { consequenceQuestions as englishQuestions } from '@/components/game/think-feel/data';
+import { additionalConsequenceQuestions } from '@/components/game/think-feel/data';
 import { consequenceQuestionsES } from './es/consequenceQuestions';
 import consequenceQuestionsAR from './ar/consequenceQuestions';
 import consequenceQuestionsHI from './hi/consequenceQuestions';

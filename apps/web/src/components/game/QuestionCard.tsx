@@ -6,7 +6,6 @@ import { Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Confetti from './Confetti';
 import { speakText } from '@/lib/tts'; // Use robust TTS
-import LanguageSwitcherFloat from './LanguageSwitcherFloat';
 import { contentRepository } from '@/services/storage/contentRepository';
 
 /**
@@ -397,9 +396,6 @@ const QuestionCard = ({
         */}
 
       </div>
-
-      {/* Language Switcher */}
-      <LanguageSwitcherFloat />
     </div>
   );
 };

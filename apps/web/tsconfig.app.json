@@ -24,8 +24,16 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@pequemente/shared": ["../..//packages/shared/src/index.ts"],
-      "@pequemente/shared/*": ["../..//packages/shared/src/*"]
+      "@pequemente/shared": ["../../packages/shared/src/index.ts"],
+      "@pequemente/shared/*": ["../../packages/shared/src/*"],
+      "@pequemente/pedagogy": ["../../packages/pedagogy/src/index.ts"],
+      "@pequemente/pedagogy/*": ["../../packages/pedagogy/src/*"],
+      "@pequemente/config": ["../../packages/config/src/index.ts"],
+      "@pequemente/config/*": ["../../packages/config/src/*"],
+      "@pequemente/content": ["../../packages/content/src/index.ts"],
+      "@pequemente/content/*": ["../../packages/content/src/*"],
+      "@pequemente/analytics": ["../../packages/analytics/src/index.ts"],
+      "@pequemente/analytics/*": ["../../packages/analytics/src/*"]
     },
     "resolveJsonModule": true,
     "esModuleInterop": true

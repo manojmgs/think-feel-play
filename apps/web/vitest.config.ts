@@ -1,10 +1,17 @@
 import { defineConfig } from 'vitest/config';
+import react from '@vitejs/plugin-react-swc';
 import * as path from 'path';
 
 export default defineConfig({
+  plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@pequemente/shared': path.resolve(__dirname, '../../packages/shared/src'),
+      '@pequemente/pedagogy': path.resolve(__dirname, '../../packages/pedagogy/src'),
+      '@pequemente/config': path.resolve(__dirname, '../../packages/config/src'),
+      '@pequemente/content': path.resolve(__dirname, '../../packages/content/src'),
+      '@pequemente/analytics': path.resolve(__dirname, '../../packages/analytics/src'),
     },
   },
   test: {

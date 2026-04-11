@@ -11,7 +11,7 @@
  * @see doc/languagebee/LANGUAGE_GAME_TEMPLATE.md
  */
 
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+export type SupportedLanguage = 'en' | 'es' | 'hi' | 'ar';
 
 /**
  * Learning stages for vocabulary mastery

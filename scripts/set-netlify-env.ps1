@@ -93,14 +93,14 @@ Write-Host "\nCurrent environment variables for the site:" -ForegroundColor Cyan
 if ([string]::IsNullOrWhiteSpace($siteId)) { netlify env:list } else { netlify env:list --site $siteId }
 
 # Optionally trigger a deploy
-$deploy = Read-Host "Do you want to trigger a production deploy now using the local 'dist' folder? (You will need to have run 'npm run build' beforehand) (y/N)"
+$deploy = Read-Host "Do you want to trigger a production deploy now using the local 'apps/web/dist' folder? (You will need to have run 'npm run build' beforehand) (y/N)"
 if ($deploy -in @('Y','y')) {
-    if (-not (Test-Path -Path "dist\index.html")) {
-        Write-Host "dist/ not found. Running 'npm run build' now..." -ForegroundColor Cyan
+    if (-not (Test-Path -Path "apps\web\dist\index.html")) {
+        Write-Host "apps/web/dist/ not found. Running 'npm run build' now..." -ForegroundColor Cyan
         npm run build
         if ($LASTEXITCODE -ne 0) { Write-Host "Build failed. Aborting deploy." -ForegroundColor Red; exit 1 }
     }
-    if ([string]::IsNullOrWhiteSpace($siteId)) { netlify deploy --prod --dir=dist } else { netlify deploy --prod --dir=dist --site $siteId }
+    if ([string]::IsNullOrWhiteSpace($siteId)) { netlify deploy --prod --dir=apps/web/dist } else { netlify deploy --prod --dir=apps/web/dist --site $siteId }
     if ($LASTEXITCODE -eq 0) { Write-Host "Deploy succeeded." -ForegroundColor Green } else { Write-Host "Deploy failed." -ForegroundColor Red }
 }
 

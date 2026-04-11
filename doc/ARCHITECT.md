@@ -1,8 +1,8 @@
 # 🏗️ ARCHITECT: The Definitive Engineering & Design Bible
 ## Think-Feel-Play — "The Thinking Operating System"
 
-**Version:** 3.0  
-**Last Updated:** February 1, 2026  
+**Version:** 4.0  
+**Last Updated:** April 9, 2026  
 **Status:** Active — Binding for All Development  
 **Owner:** Co-Founder Team + Child Psychologist + Education Specialist
 
@@ -32,6 +32,15 @@
 15. [Pre-Coding Checklist](#15-pre-coding-checklist)
 16. [Code Review Checklist](#16-code-review-checklist)
 17. [Framework Files Reference](#17-framework-files-reference)
+18. [Output Format for AI Assistants](#18-output-format-for-ai-assistants)
+19. [The 6 Skill Pillars Quick Reference](#19-the-6-skill-pillars-quick-reference)
+20. [TTS Engineering Rules](#20-tts-engineering-rules)
+21. [Monorepo Package Architecture](#21-monorepo-package-architecture)
+22. [Adaptive Engine](#22-adaptive-engine)
+23. [Session Engine](#23-session-engine)
+24. [Content System](#24-content-system)
+25. [Analytics Pipeline](#25-analytics-pipeline)
+26. [Multi-Tenant / SaaS Readiness](#26-multi-tenant--saas-readiness)
 
 ---
 
@@ -144,6 +153,11 @@ These are **absolute laws**. Any code violating these gets rejected in review.
 | **AI Layer** | Anthropic Claude (server proxy) | Rule Engine first; AI is optional narration / summary on top. Key never reaches browser. |
 | **Forms** | React Hook Form + Zod | Typed forms with validation |
 | **Testing** | Vitest + Playwright | Unit + E2E testing |
+| **Monorepo** | pnpm workspaces | 7 packages + 3 apps |
+| **DI** | Custom ServiceContainer (symbol-based) | Lightweight, no library — composition roots |
+| **Pedagogy Engine** | `@pq/pedagogy` (AdaptiveEngine + SessionEngine) | ZPD, Spaced Repetition, session lifecycle |
+| **Content** | `@pq/content` (ContentRegistry + QuestionGenerator) | Canonical question definitions + procedural generation |
+| **Analytics** | `@pq/analytics` (event-driven pipeline) | Collectors, analyzers, retention curves, growth reports |
 
 > **⚠️ DB Resolution:** Firebase Firestore is **NOT** the primary database. MariaDB 10.11 is. Firestore handles Auth token signals and push-notification triggers only. All game progress, questions, suggestions, and AI logs live in MariaDB via the Express API. localStorage caches locally; syncs to MariaDB on reconnect.
 
@@ -167,43 +181,96 @@ Only install packages for:
 
 # 5. ARCHITECTURE OVERVIEW
 
+## Monorepo Hexagonal Architecture (v4.0)
+
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                         CLIENT (Browser)                            │
-├─────────────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐ │
-│  │    Pages    │  │  Components │  │   Contexts  │  │   Hooks     │ │
-│  │  (Routes)   │  │  (UI+Game+  │  │  (Auth,     │  │  (Logic,    │ │
-│  │             │  │   TTS UI)   │  │   TTS,Lang) │  │   TTS,Sug.) │ │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘ │
-│         └─────────────────┴─────────────────┴─────────────────┘     │
-│                                    │                                │
-│  ┌─────────────────────────────────▼────────────────────────────┐   │
-│  │                        Services Layer                         │   │
-│  │  ┌───────────┐ ┌───────────┐ ┌───────────┐ ┌───────────┐    │   │
-│  │  │ Analytics │ │ CloudSync │ │  Payment  │ │    TTS    │    │   │
-│  │  │  Service  │ │  Service  │ │  Service  │ │  Service  │    │   │
-│  │  └───────────┘ └───────────┘ └───────────┘ └───────────┘    │   │
-│  │  ┌───────────┐ ┌───────────┐                                 │   │
-│  │  │Suggestion │ │    AI     │                                 │   │
-│  │  │  Engine   │ │  Service  │  (proxy to backend — key        │   │
-│  │  └───────────┘ └───────────┘   never in browser)            │   │
-│  └──────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│                   BACKEND (Express + MariaDB + Firebase Auth)        │
-├─────────────────────────────────────────────────────────────────────┤
-│  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐     │
-│  │ Firebase Auth   │  │   MariaDB 10.11 │  │  Express API    │     │
-│  │ (Google, Email, │  │ (Users,         │  │ (Game logic,    │     │
-│  │  Phone)         │  │  Progress,      │  │  AI proxy,      │     │
-│  │                 │  │  Questions,     │  │  TTS proxy,     │     │
-│  │                 │  │  Suggestions,   │  │  Suggestion     │     │
-│  │                 │  │  AI logs)       │  │  Engine)        │     │
-│  └─────────────────┘  └─────────────────┘  └─────────────────┘     │
-└─────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        packages/ (shared layer)                         │
+├──────────────┬──────────────┬──────────────┬──────────────┬─────────────┤
+│ @pq/shared   │ @pq/pedagogy │ @pq/content  │ @pq/analytics│ @pq/config  │
+│ • Ports      │ • Adaptive   │ • Content    │ • Collectors │ • Age bands │
+│ • Repos      │   Engine     │   Registry   │ • Analyzers  │ • Feat flags│
+│ • DI contner │ • Session    │ • Generators │ • Subscriber │ • Game cfg  │
+│ • Tenant     │   Engine     │ • Validators │ • Ports      │             │
+│ • Decorators │ • Strategies │ • Provider   │   (Sink/     │ @pq/db      │
+│ • Types      │ • ZPD        │   Adapter    │    Reader)   │ • Connection│
+│              │ • Spacing    │              │              │   factory   │
+│              │ • Patterns   │              │              │             │
+│              │              │              │              │ @pq/firebase│
+│              │              │              │              │ • Auth      │
+└──────────────┴──────────────┴──────────────┴──────────────┴─────────────┘
+                              ▲ depends on
+┌─────────────────────────────────────────────────────────────────────────┐
+│                        apps/ (application layer)                        │
+├───────────────────────────┬──────────────────────┬──────────────────────┤
+│ apps/web                  │ apps/api             │ apps/worker          │
+│ ┌───────────────────────┐ │ ┌──────────────────┐ │ ┌──────────────────┐ │
+│ │ bootstrap.ts          │ │ │ bootstrap.ts     │ │ │ bootstrap.ts     │ │
+│ │ (DI composition root) │ │ │ (DI comp. root)  │ │ │ (DI comp. root)  │ │
+│ └───────────┬───────────┘ │ └────────┬─────────┘ │ └────────┬─────────┘ │
+│     ┌───────▼───────┐     │ ┌────────▼────────┐  │ ┌────────▼────────┐  │
+│     │   infra/      │     │ │  infra/         │  │ │  handlers/      │  │
+│     │ • AuthAdapter │     │ │ • Sequelize     │  │ │ • Analytics     │  │
+│     │ • TTSAdapter  │     │ │   Repositories  │  │ │   processing    │  │
+│     │ • StorageAdpt │     │ │ • FirebaseAdapt │  │ │ • Notifications │  │
+│     │ • EventBus    │     │ │ • ExpressRoutes │  │ │ • AI batch      │  │
+│     └───────────────┘     │ └─────────────────┘  │ └─────────────────┘  │
+│     ┌───────────────┐     │ ┌─────────────────┐  │                      │
+│     │ components/   │     │ │ domain/entities │  │                      │
+│     │ game/_platform│     │ │ application/svc │  │                      │
+│     │ (ModuleReg.)  │     │ └─────────────────┘  │                      │
+│     └───────────────┘     │                      │                      │
+└───────────────────────────┴──────────────────────┴──────────────────────┘
+```
+
+## Core Engine Flow (Session → Adaptive → Content → Analytics)
+
+```
+Child opens game
+      │
+      ▼
+ SessionEngine.startSession()   ← apps/web calls this
+      │
+      ├──► nextQuestion()
+      │        │
+      │        ▼
+      │   AdaptiveEngine.decide()    ← checks: Spacing → Weakness → Coverage → ZPD
+      │        │
+      │        ▼
+      │   ContentProvider.getQuestion()  ← fetches from ContentRegistry
+      │        │
+      │        ▼
+      │   returns QuestionDelivery → UI renders
+      │
+      ├──► submitAnswer()
+      │        │
+      │        ▼
+      │   Evaluate → Update Mastery → Publish Events
+      │        │
+      │        ├──► session:answer-submitted
+      │        └──► session:mastery-updated
+      │
+      └──► endSession()
+               │
+               ▼
+          Publish session:completed
+               │
+               ▼
+          AnalyticsSubscriber auto-collects
+               │
+               ├──► SessionCollector
+               ├──► MasteryCollector
+               └──► EngagementCollector
+```
+
+## Dependency Rule (Strict)
+
+```
+packages/            → depends on → NOTHING external to the monorepo
+domain/              → depends on → NOTHING (pure types + logic)
+application/         → depends on → domain/ + port interfaces
+infrastructure/      → depends on → application/ + domain/ + external libs
+apps/worker          → depends on → packages/ only
 ```
 
 ## Data Flow Principles
@@ -235,87 +302,78 @@ Only install packages for:
 # 6. DIRECTORY STRUCTURE
 
 ```
-src/
-├── components/                # Reusable UI components
-│   ├── ui/                   # shadcn/ui base components
-│   ├── game/                 # Game-specific components
-│   │   ├── tower-hanoi/      # Tower of Hanoi (EQ + Logic)
-│   │   ├── clock-quest/      # Clock Quest (Logic)
-│   │   ├── lego/             # LEGO Builder (Logic)
-│   │   ├── money-matters/    # 💰 Financial Literacy pillar (FIN)
-│   │   ├── real-world/       # 🏠 Life Mastery pillar (LIFE)
-│   │   ├── tech-detectives/  # 💻 Digital & Tech Thinking pillar (TECH)
-│   │   ├── community-builder/# 🤝 Social & Civic Responsibility pillar (CIVIC)
-│   │   └── [game-name]/      # Each new game gets its own folder
-│   ├── admin/                # Admin panel components
-│   ├── auth/                 # Authentication components
-│   ├── dashboard/            # Child / Parent / Teacher dashboards
-│   ├── feedback/             # Feedback & reflection components
-│   └── tts/                  # TTS player controls, fallback UI, parent-alert overlay
+pequeMente/                        # pnpm monorepo root
+├── packages/                      # ⭐ Shared platform packages (no app-specific code)
+│   ├── shared/                    # @pq/shared — ports, repos, DI, tenant, types
+│   │   └── src/
+│   │       ├── ports/             # Interface-only: IAuthPort, ITTSPort, IAIPort, IStoragePort, IEventBusPort, IAnalyticsPort, INotificationPort
+│   │       ├── repositories/      # IUserRepository, IProfileRepository, ISessionRepository
+│   │       ├── di/                # ServiceContainer (lightweight symbol-based DI)
+│   │       ├── tenant/            # TenantContext, TenantConfigService, TenantScopeMixin
+│   │       ├── decorators/        # withLogging, withRetry, TenantScopedStorageAdapter
+│   │       ├── types/             # Domain value types (skills, questions, scenarios)
+│   │       └── schemas/           # Zod schemas (questionSchema, etc.)
+│   │
+│   ├── pedagogy/                  # @pq/pedagogy — ALL pedagogical intelligence
+│   │   └── src/
+│   │       ├── adaptive-engine/   # 🧠 AdaptiveEngine, ZPDStrategy, SpacedRepetitionStrategy
+│   │       ├── session-engine/    # 📋 SessionEngine (startSession → nextQuestion → submit → end)
+│   │       ├── strategies/        # AdaptiveDifficultyStrategy, PatternDetectionStrategy, AgeBandAdvisor, PresetManager
+│   │       └── types/             # Domain types (PerformanceData, DifficultyRecommendation, etc.)
+│   │
+│   ├── content/                   # @pq/content — canonical question/content system
+│   │   └── src/
+│   │       ├── definitions/       # ContentRegistry (indexed store), ContentProviderAdapter
+│   │       ├── generators/        # QuestionGenerator (procedural from templates)
+│   │       ├── templates/         # Reusable question scaffolding per pillar
+│   │       └── validators/        # Zod schemas for QuestionDefinition, QuestionChoice, etc.
+│   │
+│   ├── analytics/                 # @pq/analytics — event-driven analytics pipeline
+│   │   └── src/
+│   │       ├── collectors/        # SessionCollector, MasteryCollector, EngagementCollector
+│   │       ├── analyzers/         # RetentionAnalyzer, GrowthTrajectoryAnalyzer
+│   │       ├── ports/             # IAnalyticsSink (write), IMetricsReader (read)
+│   │       └── AnalyticsSubscriber.ts  # Wires session events → collectors
+│   │
+│   ├── config/                    # @pq/config — shared configuration
+│   │   └── src/                   # ageBands, featureFlags, gameConfig
+│   ├── db/                        # @pq/db — DB connection factory
+│   │   └── src/                   # createSequelizeInstance(), testConnection()
+│   └── firebase/                  # @pq/firebase — auth adapter factory
+│       └── src/                   # admin.ts (server), client.ts (browser)
 │
-├── config/                   # App configuration
-│   ├── firebase.ts           # Firebase config (Auth only)
-│   ├── featureFlags.ts       # Feature toggles
-│   ├── pricing.ts            # Regional pricing
-│   ├── gameConfig.ts         # Game-wide settings
-│   ├── questionConfig.ts     # ⭐ SINGLE SOURCE OF TRUTH — all skill IDs, sub-skill IDs, age eligibility, difficulty caps
-│   └── ttsConfig.ts          # TTS engine selection, voice map per language, speed-by-age
-│
-├── contexts/                 # React Context providers
-│   ├── AuthContext.tsx        # Authentication state
-│   ├── LanguageContext.tsx    # Active language + locale data
-│   ├── CloudSyncContext.tsx   # Sync state
-│   └── TTSContext.tsx         # Global TTS playback state (only one utterance at a time)
-│
-├── data/                     # Static data & content
-│   ├── games/                # Game-specific questions/content
-│   ├── realLifeSkills/       # Scenario content for FIN, LIFE, TECH, CIVIC pillars
-│   ├── suggestionTemplates.ts# Conversation-starter & real-world activity templates
-│   └── contentTemplates.ts
-│
-├── hooks/                    # Custom React hooks
-│   ├── useSoundEffects.ts
-│   ├── usePlayerProfile.ts
-│   ├── useReflectionGate.ts
-│   ├── useTTS.ts             # speak(text, options) — age-aware, language-aware, fallback-aware
-│   └── useSuggestions.ts     # Fetch + display parent/teacher suggestions
-│
-├── lib/                      # Utility functions & core engines
-│   ├── utils.ts              # General utilities
-│   ├── hanoiEngine.ts        # Tower of Hanoi game logic
-│   ├── accessControl.ts      # Permission checks
-│   └── suggestionEngine.ts   # Rule Engine: deterministically generates suggestions from session data
-│
-├── locales/                  # i18n — ALL 5 languages
-│   ├── en.json               # English
-│   ├── es.json               # Spanish
-│   ├── hi.json               # Hindi
-│   ├── ar.json               # Arabic (RTL)
-│   └── de.json               # German
-│
-├── pages/                    # Route pages
-│   └── Index.tsx
-│
-├── services/                 # External service integrations
-│   ├── AnalyticsService.ts
-│   ├── PaymentService.ts
-│   ├── TTSService.ts         # Orchestrates: Web Speech API → ElevenLabs proxy → fallback
-│   ├── SuggestionService.ts  # Fetches / caches suggestions from backend
-│   ├── AIService.ts          # Proxies AI requests through Express backend (key never here)
-│   ├── storage/              # Storage services
-│   │   ├── cloudSyncService.ts
-│   │   ├── storageService.ts
-│   │   └── progressAggregator.ts
-│   └── game/                 # Game-specific services
-│       └── QuestionSelector.ts
-│
-└── types/                    # TypeScript type definitions
-    ├── hanoi.ts
-    ├── skills.ts             # SkillPillar, SkillProgress, SuggestionRecord — all 6 pillars
-    ├── tts.ts                # TTSConfig, TTSUtterance, TTSCacheRecord
-    ├── ai.ts                 # AIRequest, AIResponse, AIOutputLog
-    └── index.ts
+├── apps/
+│   ├── web/                       # React 18 + Vite SPA
+│   │   └── src/
+│   │       ├── bootstrap.ts       # DI composition root — wires all adapters
+│   │       ├── tokens.ts          # DI token symbols
+│   │       ├── infra/             # Adapter implementations (FirebaseAuth, WebSpeechTTS, etc.)
+│   │       ├── components/game/_platform/  # ModuleRegistry, BaseGameModule, ports, interfaces
+│   │       ├── contexts/          # AuthContext, ServiceProvider, LanguageContext
+│   │       ├── hooks/             # useTTS, useService, useSoundEffects, etc.
+│   │       ├── rules/             # RuleEngine (thin Facade → delegates to @pq/pedagogy)
+│   │       ├── services/          # App-level services (40+ files)
+│   │       └── config/            # App-specific config (re-exports from @pq/config)
+│   │
+│   ├── api/                       # Express.js backend
+│   │   └── src/
+│   │       ├── bootstrap.ts       # DI composition root — wires repositories
+│   │       ├── tokens.ts          # DI token symbols
+│   │       ├── app.ts             # Express app factory (~90 lines, was 280)
+│   │       ├── server.ts          # DB connect + listen
+│   │       ├── infra/repositories/  # SequelizeUserRepo, SequelizeProfileRepo
+│   │       ├── middleware/        # cors, rateLimiter, requestLogger, authMiddleware
+│   │       ├── routes/            # 14 route files + registry.ts
+│   │       ├── services/          # Application services
+│   │       └── models/            # 24 Sequelize models
+│   │
+│   └── worker/                    # Background job processor (future)
+│       └── src/                   # Event consumers, analytics processing, notifications
 ```
+
+> **Import rule:** Packages NEVER import from apps. Apps import from packages. This is enforced by `dependency-cruiser` (Phase 6).
+
+> **Pillar/sub-skill IDs** live canonically in `packages/config/src/`. All apps re-export. Never hard-code elsewhere.
 
 ## Naming Conventions
 
@@ -1065,13 +1123,23 @@ These 18 files are the **Single Source of Truth**. Always check them before codi
 |---|------|----------|-------------------|
 | 18 | `ROLLOUT_PLAN.md` | Feature-flag strategy, A/B testing, AI kill-switch | Before deploying new skills or AI |
 
+### Layer 9 — Platform Engines & Refactoring
+| # | File | Contains | When to Reference |
+|---|------|----------|-------------------|
+| 19 | `REFACTORING_PLAN_V2.md` | Full hexagonal refactoring plan (Phases 0-6) | Any structural change |
+| 20 | `ARCHITECT.md` §21-26 | Adaptive Engine, Session Engine, Content, Analytics, Multi-Tenant | Building any game/session/dashboard feature |
+
 ### Quick Decision Tree
 ```
 NEW GAME or NEW SKILL?   → Read: 5, 6, 7, then 1, 2
 AI-related?              → Read: 8, 9, then 1
-DASHBOARD change?        → Read: 12 or 13, then 4, 14
+DASHBOARD change?        → Read: 12 or 13, then 4, 14 — analytics: §25
 DATABASE or API change?  → Read: 14, 15, then 3
 TEST or DEPLOY task?     → Read: 16, 17, or 18
+SESSION or QUESTION?     → Read: §22 (Adaptive Engine), §23 (Session Engine), §24 (Content)
+ANALYTICS or METRICS?    → Read: §25 (Analytics Pipeline)
+MULTI-TENANT or SaaS?    → Read: §26, REFACTORING_PLAN_V2.md Phase 4
+STRUCTURAL / REFACTOR?   → Read: REFACTORING_PLAN_V2.md
 Not sure?                → Start here (doc 1). It points you everywhere.
 ```
 
@@ -1079,10 +1147,32 @@ Not sure?                → Start here (doc 1). It points you everywhere.
 
 # TODO / Backlog (Architecture)
 
-- **Local-first persistence, modular adapters**
-    - [ ] Review/decide whether to keep or defer `BrowserLocalStorageAdapter` unit tests (currently low priority).
-    - [ ] Standardize a pattern for local caching to reduce Firebase reads/writes (TTL, idempotent writes, debounced flush).
-    - [ ] Extract other local-first repositories (e.g., insights cache, leaderboard cache) behind `domain/ports/*` + `infra/*` adapters.
+- **Completed (v4.0)**
+    - [x] Hexagonal monorepo with 7 packages
+    - [x] Adaptive Engine (ZPD + Spaced Repetition + Patterns)
+    - [x] Session Engine (full lifecycle orchestrator)
+    - [x] Content System (ContentRegistry + Generator + Zod validators)
+    - [x] Analytics Pipeline (collectors + analyzers + event subscriber)
+    - [x] DI Container + composition roots (web + api)
+    - [x] RuleEngine refactored to thin Facade
+    - [x] app.ts refactored to composable middleware
+    - [x] TenantConfigService + TenantScopeMixin
+
+- **Remaining**
+    - [ ] Write concrete `IMasteryStore` adapter (localStorage + MariaDB)
+    - [ ] Wire `SessionEngine` into game components (replace direct QuestionSelector calls)
+    - [ ] Wire `AnalyticsSubscriber` in bootstrap.ts
+    - [ ] Write `IAnalyticsSink` MariaDB adapter
+    - [ ] Write `IMetricsReader` MariaDB adapter
+    - [ ] Merge 3 duplicate Auth contexts into single `AuthContext` using `IAuthPort`
+    - [ ] Migrate top-10 coupled services to accept ports via DI constructor
+    - [ ] Backend: migrate remaining 5 bounded contexts to repository pattern
+    - [ ] Backend: create application services (ProfileService, SessionService)
+    - [ ] Backend: domain events + worker subscribers
+    - [ ] Backend: tenant middleware (resolve tenant from JWT/subdomain)
+    - [ ] Add `tenant_id` column to all MariaDB tables via migration
+    - [ ] `dependency-cruiser` config for architecture boundary enforcement
+    - [ ] Move remaining static questions to `@pq/content` ContentRegistry
 
 
 ---
@@ -1220,7 +1310,251 @@ useEffect(() => {
 |---------|------|--------|---------|
 | 1.0 | Jan 2026 | — | Initial template |
 | 2.0 | Jan 17, 2026 | Co-Founder Team | Complete redesign with concrete standards |
-| **3.0** | **Feb 1, 2026** | **Co-Founder + Child Psychologist + Education Specialist** | **Major update — 48 gaps closed. Resolved MariaDB vs Firestore conflict (MariaDB is primary DB; Firestore reduced to Auth signals only). Added TTS to tech stack (Web Speech API primary + ElevenLabs premium proxy). Added AI layer (Anthropic via Express proxy; key never in browser). Expanded architecture diagram with TTSService, SuggestionEngine, AIService. Full directory restructure: 4 new pillar game folders, TTS component folder, all configs (questionConfig, ttsConfig), TTSContext, all 5 locale files, useTTS + useSuggestions hooks, suggestionEngine in lib, 3 new services, 3 new type files, realLifeSkills data folder. Age checklists: TTS mandatory flags on 3-5 and 5-7 with block-on-failure rules; tap-to-hear noted for 8+; skill-pillar availability and suggestion-engine notes on every age band. UI/UX: DO SAY examples annotated with TTS age behaviour; locale completeness rule added. Data Models: defined SkillProgress (6 pillars), SuggestionRecord, TTSCacheRecord, AIOutputLog; Storage Strategy updated to MariaDB-primary. Security: AI guardrails (key isolation, childSafetyFilter, 30-day purge, consent gate); TTS content-filter rules; 3 new env vars. Testing: 3 new test templates (real-life scenario, TTSService, SuggestionEngine). Performance: TTS + AI latency targets added. Pre-Coding Checklist: skill-pillar question, full TTS & Multilingual section. Code Review: TTS, AI, locale, suggestion-engine checks. Framework Files Reference: replaced 8-file table with full 18-document layered architecture + decision tree. Output Format: added skill-pillar, TTS-behaviour, AI-involved fields. New sections: 19 (6 Skill Pillars Quick Reference) and 20 (TTS Engineering Rules).** |
+| 3.0 | Feb 1, 2026 | Co-Founder + Child Psychologist + Education Specialist | Major update — 48 gaps closed. MariaDB primary DB. TTS + AI layer. 6 pillars. 18-doc framework. |
+| **4.0** | **Apr 9, 2026** | **Architecture Team** | **Hexagonal monorepo refactoring. Added 7 new packages (@pq/pedagogy, @pq/content, @pq/analytics, @pq/config, @pq/db, @pq/firebase, @pq/shared expanded). New core engines: Adaptive Engine (ZPD + Spaced Repetition + Pattern Detection), Session Engine (full lifecycle orchestrator), Content System (ContentRegistry + Generator + Validator), Analytics Pipeline (event-driven collectors + analyzers), Multi-Tenant readiness (TenantConfigService + TenantScopeMixin). DI container (ServiceContainer + composition roots for web/api). GoF patterns applied: Strategy, Facade, Factory, Singleton, Observer, Adapter, Decorator, Template Method, Chain of Responsibility, Command. RuleEngine God Class (821 lines) split into 4 Strategy classes + thin Facade. app.ts God Class (280 lines) split into 5 composable modules. ESLint complexity gates enforced. Architecture boundary rules. New sections 21-26 added.** |
+
+---
+
+# 21. MONOREPO PACKAGE ARCHITECTURE
+
+## Package Map
+
+| Package | npm Name | Contains | Depends On |
+|---------|----------|----------|------------|
+| `packages/shared` | `@pequemente/shared` | Ports, repository interfaces, DI container, tenant types, decorators | Nothing |
+| `packages/pedagogy` | `@pequemente/pedagogy` | Adaptive Engine, Session Engine, strategies, ZPD, spacing | `@pq/shared` (types only) |
+| `packages/content` | `@pequemente/content` | ContentRegistry, QuestionGenerator, validators | `zod` |
+| `packages/analytics` | `@pequemente/analytics` | Collectors, analyzers, event subscriber, sink/reader ports | `@pq/shared` (types only) |
+| `packages/config` | `@pequemente/config` | Age bands, feature flags, game config | Nothing |
+| `packages/db` | `@pequemente/db` | Sequelize connection factory | `sequelize` |
+| `packages/firebase` | `@pequemente/firebase` | Auth adapter factory (admin + client) | `firebase`, `firebase-admin` |
+
+## DI Container
+
+No external library. Lightweight symbol-based container in `@pq/shared/di/ServiceContainer.ts`.
+
+```typescript
+// Register in bootstrap.ts (composition root):
+ServiceContainer.singleton(TOKENS.Auth, () => new FirebaseAuthAdapter());
+ServiceContainer.singleton(TOKENS.TTS, () => new TTSFallbackChainAdapter([new WebSpeechTTSAdapter()]));
+
+// Resolve in components via React hook:
+const tts = useService<ITTSPort>(TOKENS.TTS);
+```
+
+Each app (web, api, worker) has its own `bootstrap.ts` + `tokens.ts`.
+
+---
+
+# 22. ADAPTIVE ENGINE
+
+> **Location:** `packages/pedagogy/src/adaptive-engine/`
+
+The brain of the platform. Decides WHAT to teach next. Pure logic — no I/O.
+
+## Decision Priority (checked in order)
+
+| Priority | Strategy | Trigger | Output |
+|----------|----------|---------|--------|
+| 1 | **Spaced Repetition** | Mastered skill is overdue for review | Review that skill |
+| 2 | **Weakness Focus** | Accuracy < 60% on a skill | Drill the weak skill at ZPD difficulty |
+| 3 | **Coverage** | Skills not yet touched this session | Rotate to uncovered skill |
+| 4 | **ZPD (default)** | None of above triggered | Continue current skill, adjust difficulty |
+
+## ZPD Configuration
+
+```
+Comfort zone:     accuracy > 85%  → increase challenge
+ZPD sweet spot:   accuracy 55-85% → maintain challenge (optimal learning)
+Frustration zone: accuracy < 55%  → decrease challenge
+```
+
+Target accuracy: **70%** (Vygotsky's Zone of Proximal Development).
+
+## Spaced Repetition
+
+Modified SM-2: exponential intervals. On correct review → interval × 2.0. On lapse → interval × 0.5. Minimum 1 minute, maximum 7 days.
+
+## API
+
+```typescript
+const engine = new AdaptiveEngine();
+const decision = engine.decide({
+  user: { profileId, age, ageGroup, ... },
+  skills: { masteryMap, weakSkills, strongSkills },
+  session: { moduleId, questionsAnswered, currentDifficulty, ... },
+  history: [{ subSkillId, correct, difficulty, responseTimeMs, timestamp }],
+});
+// → { nextSubSkillId, nextDifficulty, questionType, reason, strategy, confidence }
+```
+
+---
+
+# 23. SESSION ENGINE
+
+> **Location:** `packages/pedagogy/src/session-engine/`
+
+The orchestrator. Owns the complete learning session lifecycle.
+
+## Lifecycle
+
+```
+startSession(config) → SessionState
+    ↓
+nextQuestion() → QuestionDelivery     (calls AdaptiveEngine.decide())
+    ↓
+submitAnswer(submission) → AnswerEvaluation  (updates mastery, publishes events)
+    ↓
+... repeat ...
+    ↓
+endSession() → SessionSummary         (publishes session:completed)
+```
+
+## Dependencies (injected via constructor — DIP)
+
+| Port | Purpose | Web Adapter | API Adapter |
+|------|---------|-------------|-------------|
+| `IContentProvider` | Fetch questions | `ContentProviderAdapter` | Same |
+| `IMasteryStore` | Read/write mastery | `LocalMasteryStore` | `SequelizeMasteryStore` |
+| `IEventSink` | Publish domain events | `InMemoryEventBus` | `DomainEventBus` |
+
+## Events Published
+
+| Event | When | Payload |
+|-------|------|---------|
+| `session:started` | `startSession()` | sessionId, profileId, moduleId |
+| `session:question-served` | `nextQuestion()` | questionId, subSkillId, difficulty, strategy |
+| `session:answer-submitted` | `submitAnswer()` | all AnswerRecord fields |
+| `session:mastery-updated` | Mastery level changes | profileId, subSkillId, from, to |
+| `session:completed` | `endSession()` | accuracy, totalQuestions, durationMs |
+
+---
+
+# 24. CONTENT SYSTEM
+
+> **Location:** `packages/content/`
+
+Canonical content layer. All questions from any source conform to `QuestionDefinition`.
+
+## Three Content Sources
+
+| Source | Where | Validation |
+|--------|-------|-----------|
+| **Static** | Bundled in `@pq/content` + `apps/web/src/data/` | Zod at build time |
+| **Teacher-created** | MariaDB via API | Zod at write time |
+| **AI-generated** | `QuestionGenerator` from templates | Zod at generation time |
+
+## ContentRegistry
+
+In-memory indexed store. O(1) lookup by `subSkillId:difficulty`.
+
+```typescript
+const registry = new ContentRegistry();
+registry.addBatch(staticQuestions);
+
+const question = registry.findOne({
+  subSkillId: 'EQ_EMPATHY',
+  difficulty: 'medium',
+  excludeIds: alreadyAnswered,
+});
+```
+
+## QuestionDefinition Shape
+
+Every question MUST have:
+- `id`, `version`, `source` (static | teacher | ai-generated)
+- `pillar`, `subSkillId`, `ageBand`, `difficulty`, `questionType`
+- `scenario` (title + description)
+- `choices[]` with `qualityRank` (0 = best, NOT "correct/wrong" — per Commandment #1)
+- `reflection?` (prompt for ages 8+)
+- `translations?` (all 5 languages)
+
+## Zod Validation
+
+```typescript
+import { validateQuestion } from '@pequemente/content';
+const result = validateQuestion(data);  // → { success, data | error }
+```
+
+---
+
+# 25. ANALYTICS PIPELINE
+
+> **Location:** `packages/analytics/`
+
+Event-driven. Subscribes to session events, produces structured metrics.
+
+## Architecture
+
+```
+SessionEngine publishes events
+        │
+        ▼
+AnalyticsSubscriber (listens on IEventBusPort)
+        │
+        ├──► SessionCollector   → session.completed, engagement.session_count
+        ├──► MasteryCollector   → mastery.changed (direction: up/down/stable)
+        └──► EngagementCollector → engagement.session_start, engagement.session_abandon
+                    │
+                    ▼
+            IAnalyticsSink.write()  → MariaDB / queue / file
+                    │
+                    ▼
+            IMetricsReader.read()  → Dashboards
+                    │
+                    ├──► RetentionAnalyzer    → forgetting curves, optimal review intervals
+                    └──► GrowthTrajectoryAnalyzer → week-over-week growth, "wow moments"
+```
+
+## Wow Moments (Parent Dashboard)
+
+Generated by `GrowthTrajectoryAnalyzer`:
+- `"🎉 3 skills improved this week! EQ_EMPATHY grew 15%."`
+- `"🌟 Amazing growth in LOGIC_PATTERNS — up 20% this week!"`
+
+---
+
+# 26. MULTI-TENANT / SaaS READINESS
+
+## Tenant Config Layering
+
+```
+System Defaults → Plan Defaults → Tenant Overrides → User Preferences
+```
+
+| Layer | Example |
+|-------|---------|
+| System | `maxQuestionsPerSession: 10` |
+| Plan (premium) | `maxQuestionsPerSession: 20, enabledPillars: all 6` |
+| Tenant (School A) | `maxDifficulty: 'hard'` (disable expert for younger classrooms) |
+
+## Key Components
+
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| `TenantContext` | `@pq/shared/tenant/` | Type + DEFAULT_TENANT |
+| `TenantConfigService` | `@pq/shared/tenant/` | Resolve merged config per tenant |
+| `TenantScopeMixin` | `@pq/shared/tenant/` | Adds `tenant_id` WHERE clause to repos |
+| `TenantScopedStorageAdapter` | `@pq/shared/decorators/` | Key namespacing for localStorage |
+
+## Feature Flags per Tenant
+
+```typescript
+const configService = new TenantConfigService();
+configService.isFeatureEnabled(tenant, 'languageBee');   // → true/false
+configService.isPillarEnabled(tenant, 'FIN');             // → true/false
+```
+
+---
+
+## Document History
+
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0 | Jan 2026 | — | Initial template |
+| 2.0 | Jan 17, 2026 | Co-Founder Team | Complete redesign with concrete standards |
+| 3.0 | Feb 1, 2026 | Co-Founder + Child Psychologist + Education Specialist | Major update — 48 gaps closed. MariaDB primary DB. TTS + AI layer. 6 pillars. 18-doc framework. |
+| **4.0** | **Apr 9, 2026** | **Architecture Team** | **Hexagonal monorepo refactoring. Added 7 new packages (@pq/pedagogy, @pq/content, @pq/analytics, @pq/config, @pq/db, @pq/firebase, @pq/shared expanded). New core engines: Adaptive Engine (ZPD + Spaced Repetition + Pattern Detection), Session Engine (full lifecycle orchestrator), Content System (ContentRegistry + Generator + Validator), Analytics Pipeline (event-driven collectors + analyzers), Multi-Tenant readiness (TenantConfigService + TenantScopeMixin). DI container (ServiceContainer + composition roots for web/api). GoF patterns applied: Strategy, Facade, Factory, Singleton, Observer, Adapter, Decorator, Template Method, Chain of Responsibility, Command. RuleEngine God Class (821 lines) split into 4 Strategy classes + thin Facade. app.ts God Class (280 lines) split into 5 composable modules. ESLint complexity gates enforced. Architecture boundary rules. New sections 21-26 added.** |
 
 ---
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { soundManager } from '@/lib/hanoiSounds';
+import { soundManager } from './engine/hanoiSounds';
 
 interface EnableSoundsPromptProps {
   onDone: () => void;

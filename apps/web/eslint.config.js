@@ -21,6 +21,14 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+      // Phase 6: Complexity gates
+      "complexity": ["warn", 10],
+      "max-depth": ["warn", 4],
+      // Phase 6: Enforce DI — no direct localStorage outside adapters
+      "no-restricted-globals": ["warn", {
+        "name": "localStorage",
+        "message": "Use IStoragePort via DI instead of direct localStorage access. See REFACTORING_PLAN_V2.md Phase 3."
+      }],
     },
   },
   // Domain boundary: domain code must be pure and not import UI/framework/infrastructure directly.
@@ -71,6 +79,15 @@ export default tseslint.config(
           ],
         },
       ],
+      // Adapters ARE the boundary — they may use localStorage directly
+      "no-restricted-globals": "off",
+    },
+  },
+  // Adapters in _platform/infra/ may also use localStorage
+  {
+    files: ["src/**/game/_platform/infra/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": "off",
     },
   },
 );

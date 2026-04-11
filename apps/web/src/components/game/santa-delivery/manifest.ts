@@ -1,0 +1,29 @@
+/**
+ * Santa's Delivery — Module Manifest
+ *
+ * Self-registers with the platform's ModuleRegistry on import.
+ */
+
+import type { ComponentType } from 'react';
+import type { ModuleManifest, GameModuleProps } from '../_platform/registry/ModuleManifest';
+import { ModuleRegistry } from '../_platform/registry/ModuleRegistry';
+
+export const santaDeliveryManifest: ModuleManifest = {
+  id: 'santa-delivery',
+  name: "Santa's Delivery",
+  emoji: '🎅🎁',
+  description: 'Plan the best route to deliver gifts to every house!',
+  route: 'santa-delivery',
+  skillPillars: ['LOGIC', 'EQ'],
+  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  tier: 'free',
+  available: true,
+  color: 'bg-gradient-to-br from-red-400 to-green-600',
+  component: () =>
+    import('./SantaDeliveryRoute').then((m) => ({
+      default: m.default as unknown as ComponentType<GameModuleProps>,
+    })),
+};
+
+ModuleRegistry.register(santaDeliveryManifest);
+
