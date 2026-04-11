@@ -16,31 +16,45 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { RoleSelection, type UserRole } from './RoleSelection';
+import { AgeSelection } from './AgeSelection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { auth, db } from '@/config/firebase';
 import { setDoc as setDocFirestore, doc } from 'firebase/firestore';
+import type { AgeGroup } from '@/contexts/ThemeContext';
 
 interface GuestDemoFlowProps {
   onDemoComplete: (role: UserRole) => void;
   onCancel: () => void;
 }
 
-type Step = 'role-select' | 'email-entry' | 'creating';
+type Step = 'role-select' | 'age-select' | 'email-entry' | 'creating';
 
 export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) {
   const { signUpWithEmail } = useAuth();
   const [step, setStep] = useState<Step>('role-select');
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
+  const [selectedAge, setSelectedAge] = useState(6);
+  const [selectedAgeGroup, setSelectedAgeGroup] = useState<AgeGroup>('5-7');
   const [email, setEmail] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
+    setStep('age-select');
+  };
+
+  const handleAgeComplete = (age: number, ageGroup: AgeGroup) => {
+    setSelectedAge(age);
+    setSelectedAgeGroup(ageGroup);
     setStep('email-entry');
+  };
+
+  const handleAgeBack = () => {
+    setStep('role-select');
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -122,6 +136,8 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
         email: email, // Original email for promotional tracking
         demoEmail, // Unique demo email used for Firebase
         role: selectedRole,
+        age: selectedAge,
+        ageGroup: selectedAgeGroup,
         createdAt: new Date().toISOString(),
         isDemo: true,
         marketingOptIn: !!marketingOptIn,
@@ -222,6 +238,21 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
         </motion.div>
       )}
 
+      {step === 'age-select' && selectedRole && (
+        <motion.div
+          key="age-select"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+        >
+          <AgeSelection
+            role={selectedRole === 'parent' ? 'parent' : 'user'}
+            onComplete={handleAgeComplete}
+            onBack={handleAgeBack}
+          />
+        </motion.div>
+      )}
+
       {step === 'email-entry' && (
         <motion.div
           key="email-entry"
@@ -240,8 +271,24 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
                   {selectedRole === 'teacher' && '👩‍🏫 Try Teacher Portal'}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Enter your email to get started. We'll use this for follow-up and product updates.
+                  Age selected: {selectedAge}. Enter your email to get started. We'll use this for follow-up and product updates.
                 </p>
+              </div>
+
+              <div className="flex items-center justify-between rounded-xl border border-dashed border-muted-foreground/30 bg-muted/40 px-4 py-3 text-sm">
+                <div>
+                  <div className="font-semibold text-foreground">Current demo age</div>
+                  <div className="text-muted-foreground">{selectedAge} years old</div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setStep('age-select')}
+                  disabled={isCreating}
+                >
+                  Change age
+                </Button>
               </div>
 
               {/* Email Form */}
