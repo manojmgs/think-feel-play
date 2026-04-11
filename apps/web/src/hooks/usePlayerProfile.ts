@@ -324,7 +324,7 @@ export const usePlayerProfile = () => {
   }, []);
 
   // Demo metadata helper (set by GuestDemoFlow)
-  const getActiveDemoRole = (): 'kid' | 'parent' | 'teacher' | null => {
+  const getActiveDemoMetadata = (): { role: 'kid' | 'parent' | 'teacher'; demoEmail: string; age?: number } | null => {
     // Demo is only "active" if:
     // 1) demo metadata exists
     // 2) the current Firebase user is the demo user (email matches demoEmail)
@@ -332,7 +332,7 @@ export const usePlayerProfile = () => {
     try {
       const raw = localStorage.getItem('pequemente_demo_metadata');
       if (!raw) return null;
-      const meta = JSON.parse(raw) as { role?: string; demoEmail?: string; isDemo?: boolean };
+      const meta = JSON.parse(raw) as { role?: string; demoEmail?: string; isDemo?: boolean; age?: number };
       const role = meta?.role;
       if (!(role === 'kid' || role === 'parent' || role === 'teacher')) return null;
 
@@ -340,11 +340,13 @@ export const usePlayerProfile = () => {
       if (!meta?.isDemo || !meta?.demoEmail || !currentEmail) return null;
       if (currentEmail !== meta.demoEmail) return null;
 
-      return role;
+      return { role, demoEmail: meta.demoEmail, age: typeof meta.age === 'number' ? meta.age : undefined };
     } catch {
       return null;
     }
   };
+
+  const getActiveDemoRole = (): 'kid' | 'parent' | 'teacher' | null => getActiveDemoMetadata()?.role ?? null;
 
   const ensureDemoProfile = useCallback(async (role: 'kid' | 'parent' | 'teacher') => {
     // Kid/Teacher demo should always have a playable profile without requiring parent permissions.
@@ -353,16 +355,27 @@ export const usePlayerProfile = () => {
       return null;
     }
 
+    const demoMeta = getActiveDemoMetadata();
+    const demoAge = typeof demoMeta?.age === 'number' ? demoMeta.age : undefined;
+
     const id = getDeviceId();
     const localProfiles = playerRepository.getProfiles().map(toPlayerProfile);
 
     // Find an existing demo profile for this device
     const existing = localProfiles.find(p => p.deviceId === id && p.id.startsWith('demo_'));
     if (existing) {
-      // keep as-is (demo profiles are local-first)
-      commitProfiles(localProfiles);
-      setCurrentProfile(existing);
-      return existing;
+      // Keep as-is (demo profiles are local-first), but sync the demo-selected age when present.
+      const updatedExisting = demoAge !== undefined && existing.age !== demoAge
+        ? { ...existing, age: demoAge }
+        : existing;
+
+      const nextProfiles = updatedExisting === existing
+        ? localProfiles
+        : localProfiles.map(p => p.id === existing.id ? updatedExisting : p);
+
+      commitProfiles(nextProfiles);
+      setCurrentProfile(updatedExisting);
+      return updatedExisting;
     }
 
     // Create a new local demo profile
@@ -374,6 +387,7 @@ export const usePlayerProfile = () => {
       createdAt: new Date().toISOString(),
       deviceId: id,
       synced: false,
+      age: demoAge,
     };
 
     const merged = [...localProfiles, newProfile];
