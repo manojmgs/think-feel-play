@@ -14,8 +14,9 @@
  *   '14-17':1.0
  */
 
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { useService } from '@/hooks/useService';
+import { useState, useCallback, useRef, useEffect, useContext } from 'react';
+import { ServiceContext } from '@/hooks/useService';
+import { ServiceContainer } from '@pequemente/shared/di/ServiceContainer';
 import { TOKENS } from '@/tokens';
 import type { ITTSPort } from '@pequemente/shared/ports/ITTSPort';
 
@@ -33,7 +34,20 @@ interface UseTTSOptions {
 }
 
 export function useTTS(options: UseTTSOptions = {}) {
-  const tts = useService<ITTSPort>(TOKENS.TTS);
+  const fallbackTts = {
+    isAvailable: () => false,
+    speak: async () => {},
+    stop: () => {},
+    isSpeaking: () => false,
+    getAvailableVoices: () => [],
+  } satisfies ITTSPort;
+  const container = useContext(ServiceContext) ?? ServiceContainer;
+  let tts: ITTSPort = fallbackTts;
+  try {
+    tts = container.resolve<ITTSPort>(TOKENS.TTS);
+  } catch {
+    // use fallbackTts
+  }
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [ttsAvailable, setTtsAvailable] = useState(true);
   const mountedRef = useRef(true);

@@ -56,11 +56,10 @@ export function reduceGamePhase(state: GamePhase, event: GamePhaseEvent): GamePh
     case 'MODE_SELECTED': {
       switch (event.mode) {
         case 'think-feel':
+        case 'logic-detectives':
           return 'welcome';
         case 'lego':
           return 'lego-coming-soon';
-        case 'logic-detectives':
-          return 'difficulty';
         case 'tower-hanoi':
           return 'hanoi';
         case 'santa-delivery':
@@ -71,7 +70,7 @@ export function reduceGamePhase(state: GamePhase, event: GamePhaseEvent): GamePh
           return 'clock-playing';
         case 'other':
         default:
-          return 'difficulty';
+          return 'welcome';
       }
     }
 

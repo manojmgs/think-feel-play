@@ -1,8 +1,12 @@
 /**
- * Santa's Delivery — Sound System shim re-export.
+ * Santa's Delivery — Sound System barrel (compatibility shim).
  *
- * ⚠️ DEPRECATED — import from `./engine/santaSounds` instead.
- * This file exists only as a migration shim (Phase 2). Will be deleted in Phase 9.
+ * Components import from './SantaSoundSystem' at the module root.
+ * Sound system implementation lives in engine/santaSounds.ts.
  */
-export { getSantaSoundSystem, initializeSantaSounds } from './engine/santaSounds';
+export {
+  getSantaSoundSystem,
+  initializeSantaSounds,
+} from './engine/santaSounds';
 export type { SantaSoundConfig, SantaSoundEffect } from './engine/santaSounds';
+

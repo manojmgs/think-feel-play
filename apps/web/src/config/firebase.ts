@@ -4,10 +4,13 @@ import { getAuth, connectAuthEmulator } from "firebase/auth";
 import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getAnalytics, type Analytics } from "firebase/analytics";
 
-// Prefer Vite environment variables (VITE_FIREBASE_*). If they're not provided (local/dev),
-// fall back to the explicit hardcoded config below so the app works without env setup.
+// Prefer Vite environment variables (VITE_FIREBASE_*). Do not fall back to a bundled API key;
+// demo flows can continue in local-only mode when Firebase Auth is unavailable.
+export const firebaseApiKey = (import.meta.env.VITE_FIREBASE_API_KEY as string | undefined)?.trim() ?? '';
+export const hasFirebaseApiKey = firebaseApiKey.length > 0;
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "AIzaSyAFq736VxEJ2QCPmSMne0xgD47Rxiwz19Y",
+  apiKey: firebaseApiKey,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? "think-feel-play.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "think-feel-play",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? "think-feel-play.firebasestorage.app",
@@ -18,8 +21,32 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
+
+let auth: ReturnType<typeof getAuth>;
+let db: ReturnType<typeof getFirestore>;
+let firebaseBootstrapFailed = false;
+
+try {
+  auth = getAuth(app);
+  db = getFirestore(app);
+} catch (err) {
+  firebaseBootstrapFailed = true;
+  console.warn('[firebase] Falling back to test-safe Firebase stubs:', err);
+  auth = {
+    currentUser: null,
+    onAuthStateChanged: (cb: (user: null) => void) => {
+      cb(null);
+      return () => {};
+    },
+  } as unknown as ReturnType<typeof getAuth>;
+  db = {} as ReturnType<typeof getFirestore>;
+}
+
+export { auth, db };
+
+if (firebaseBootstrapFailed || (!hasFirebaseApiKey && import.meta.env.DEV)) {
+  console.warn('[firebase] VITE_FIREBASE_API_KEY is missing; Firebase Auth demo sign-up will use local-only fallback.');
+}
 
 // Initialize analytics only in browser environments and when supported.
 // Some environments (SSR, test runners, Docker containers without window) will not have analytics.
@@ -45,7 +72,7 @@ export const analytics = _analytics;
 const rawUseEmulator = (import.meta.env.VITE_FIREBASE_USE_EMULATOR as string) ?? (import.meta.env.FIREBASE_USE_EMULATOR as string) ?? 'false';
 const useEmulator = rawUseEmulator === 'true';
 
-if (useEmulator) {
+if (useEmulator && !firebaseBootstrapFailed) {
   // Allow override of auth emulator host: check VITE_FIREBASE_AUTH_EMULATOR_HOST first then FIREBASE_AUTH_EMULATOR_HOST
   const rawAuthHost = (import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST as string) || (import.meta.env.FIREBASE_AUTH_EMULATOR_HOST as string) || '127.0.0.1:9099';
   // Ensure proper URL with protocol for connectAuthEmulator

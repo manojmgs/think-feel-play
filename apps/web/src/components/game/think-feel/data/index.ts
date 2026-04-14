@@ -8,10 +8,51 @@
  *   Module data MUST be co-located inside <module>/data/
  *   NEVER import think-feel data from apps/web/src/data/
  *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * GOLDEN RULE: 5 questions per EQ sub-skill per eligible age band (April 2026)
+ * @see copilot-instructions.md §CONTENT_COVERAGE_GOLDEN_RULE
+ *
+ * EQ Sub-skill Taxonomy (from canonical skill taxonomy):
+ *   EQ_EMPATHY            — ages 3-17: recognising and sharing others' feelings
+ *   EQ_EMOTION_RECOGNITION — ages 3-17: identifying emotions in self and others
+ *   EQ_SELF_REGULATION    — ages 3-17: managing strong feelings constructively
+ *   EQ_COMMUNICATION      — ages 5-17: expressing needs clearly and assertively
+ *   EQ_PROBLEM_SOLVING    — ages 5-17: solving interpersonal/social challenges
+ *   EQ_SOCIAL_AWARENESS   — ages 5-17: understanding group dynamics and norms
+ *   EQ_PERSPECTIVE_TAKING — ages 7-17: understanding another person's viewpoint
+ *   EQ_CONFLICT_RESOLUTION — ages 7-17: resolving disagreements constructively
+ *   EQ_RESILIENCE         — ages 8-17: bouncing back from setbacks
+ *   EQ_SELF_AWARENESS     — ages 5-17: knowing your own emotions and patterns
+ *
+ * Coverage target: 5 Qs × eligible bands per sub-skill = ~225 total
+ * Migration TODO: migrate 'skill' field to EQ_* taxonomy in all question files
+ * ─────────────────────────────────────────────────────────────────────────────
+ *
  * Reference: time-quest/worlds/worldDefinitions.ts follows the same pattern.
  */
 
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
+
+/**
+ * EQ Sub-skill coverage requirement (Golden Rule).
+ * Each entry lists the age bands that require 5 questions minimum.
+ * Used by content.compliance.test.ts assertions.
+ */
+export const EQ_SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
+  EQ_EMPATHY:             ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_EMOTION_RECOGNITION: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_SELF_REGULATION:     ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_COMMUNICATION:       ['5-7', '8-10', '11-13', '14-17'],
+  EQ_PROBLEM_SOLVING:     ['5-7', '8-10', '11-13', '14-17'],
+  EQ_SOCIAL_AWARENESS:    ['5-7', '8-10', '11-13', '14-17'],
+  EQ_PERSPECTIVE_TAKING:  ['8-10', '11-13', '14-17'],
+  EQ_CONFLICT_RESOLUTION: ['8-10', '11-13', '14-17'],
+  EQ_RESILIENCE:          ['8-10', '11-13', '14-17'],
+  EQ_SELF_AWARENESS:      ['5-7', '8-10', '11-13', '14-17'],
+};
+
+/** Minimum questions per EQ sub-skill per eligible age band (Golden Rule) */
+export const EQ_COVERAGE_MIN_PER_BAND = 5;
 
 // ── Age-band question banks ──────────────────────────────────────────────────
 export { consequenceQuestionsAge3to5 } from './consequenceQuestionsAge3to5';

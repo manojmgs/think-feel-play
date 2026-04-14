@@ -65,6 +65,9 @@ export interface ThinkFeelRoutesProps {
   scenarioQuestions: ScenarioQuestion[];
   currentScenarioIndex: number;
   onScenarioComplete: (result: unknown) => void;
+
+  /** Child's age — passed to ConsequenceCard for adaptive timing */
+  playerAge?: number;
 }
 
 const mapDifficultyToAgeGroup = (difficulty: DifficultyLevel): AgeGroup => {
@@ -110,6 +113,7 @@ export function ThinkFeelRoutes(props: ThinkFeelRoutesProps): {
     scenarioQuestions,
     currentScenarioIndex,
     onScenarioComplete,
+    playerAge,
   } = props;
 
   const currentQuestion = questions[currentQuestionIndex];
@@ -168,6 +172,7 @@ export function ThinkFeelRoutes(props: ThinkFeelRoutesProps): {
             onComplete={onConsequenceComplete}
             onQuit={onQuit}
             showReflection={difficulty !== 'easy'}
+            playerAge={playerAge}
           />
         </div>
       ) : null,

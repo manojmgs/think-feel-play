@@ -24,7 +24,11 @@ import { toast } from 'sonner';
 
 import { getRandomWords } from '@/data/languagebee/foundationWords';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
+import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
+import { tField } from '@pequemente/shared/types/localizedString';
+import { tUI, tFeedback } from './i18n/i18n';
 import type { AgeBand, LanguageGameQuestion, LanguageGameResults, QuestionResult } from '@pequemente/shared/types/languagebee';
+import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
 const SESSION_CONFIG = {
   questionCount: 5,
@@ -37,6 +41,10 @@ interface MeaningToWordGameProps {
   ageBand: AgeBand;
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
+  /** NEW: optional language + CEFR context; falls back to English A1 */
+  sessionKey?: LanguageSessionKey;
+  /** UI language for labels */
+  uiLang?: string;
 }
 
 export function MeaningToWordGame({
@@ -44,6 +52,8 @@ export function MeaningToWordGame({
   ageBand = '8-10',
   onComplete,
   onExit,
+  sessionKey,
+  uiLang = 'en',
 }: MeaningToWordGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
@@ -54,32 +64,67 @@ export function MeaningToWordGame({
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
 
   const initializeGame = useCallback(() => {
-    const selectedWords = getRandomWords(SESSION_CONFIG.questionCount);
+    let generated: LanguageGameQuestion[];
 
-    const generated: LanguageGameQuestion[] = selectedWords.map((word, idx) => {
-      const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id]).map((w) => w.term);
-      const allChoices = [word.term, ...wrongChoices].sort(() => Math.random() - 0.5);
+    if (sessionKey) {
+      const langWords = getRandomSessionWords(
+        sessionKey.language,
+        sessionKey.ageBand,
+        SESSION_CONFIG.questionCount,
+      );
 
-      return {
-        id: `meaning-${Date.now()}-${idx}`,
-        type: 'meaning-to-word',
-        word,
-        prompt: `Which word means: "${word.definition}"?`,
-        choices: allChoices,
-        correctAnswer: word.term,
-        primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
-        secondarySubSkill: word.secondarySkill,
-        ageBand,
-        difficulty: 'easy',
-        learningStage: 'recall',
-        source: 'built-in',
-        languageCode: 'en',
-      };
-    });
+      generated = langWords.map((langWord, idx) => {
+        const distractors = getDistractors(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map(w => w.target.word);
+        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const definitionText = tField(langWord.target.definition, uiLang);
+
+        return {
+          id: `meaning-${Date.now()}-${idx}`,
+          type: 'meaning-to-word' as const,
+          word: {
+            id: langWord.id,
+            term: langWord.target.word,
+            definition: definitionText,
+            primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
+          },
+          prompt: `${tUI('pickTheWord', uiLang)} "${definitionText}"`,
+          choices: allChoices,
+          correctAnswer: langWord.target.word,
+          primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
+          ageBand,
+          difficulty: 'easy' as const,
+          learningStage: 'recall' as const,
+          source: 'built-in' as const,
+          languageCode: sessionKey.language,
+        };
+      });
+    } else {
+      const selectedWords = getRandomWords(SESSION_CONFIG.questionCount);
+      generated = selectedWords.map((word, idx) => {
+        const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id]).map(w => w.term);
+        const allChoices = [word.term, ...wrongChoices].sort(() => Math.random() - 0.5);
+        return {
+          id: `meaning-${Date.now()}-${idx}`,
+          type: 'meaning-to-word' as const,
+          word,
+          prompt: `${tUI('pickTheWord', uiLang)} "${word.definition}"`,
+          choices: allChoices,
+          correctAnswer: word.term,
+          primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
+          secondarySubSkill: word.secondarySkill,
+          ageBand,
+          difficulty: 'easy' as const,
+          learningStage: 'recall' as const,
+          source: 'built-in' as const,
+          languageCode: 'en' as const,
+        };
+      });
+    }
 
     setQuestions(generated);
     setQuestionStartTime(Date.now());
-  }, [ageBand]);
+  }, [ageBand, sessionKey, uiLang]);
 
   useEffect(() => {
     initializeGame();
@@ -87,17 +132,17 @@ export function MeaningToWordGame({
 
   const finishGame = (finalResults: QuestionResult[]) => {
     const totalTimeSpent = Math.floor((Date.now() - sessionStartTime) / 1000);
-    const correctCount = finalResults.filter((r) => r.isCorrect).length;
+    const correctCount = finalResults.filter((r) => r.qualityRank === 0).length;
     const accuracy = finalResults.length > 0 ? Math.round((correctCount / finalResults.length) * 100) : 0;
 
     const skillProgress: Record<string, { correct: number; total: number }> = {};
     for (const r of finalResults) {
       if (!skillProgress[r.primarySubSkill]) skillProgress[r.primarySubSkill] = { correct: 0, total: 0 };
       skillProgress[r.primarySubSkill].total += 1;
-      if (r.isCorrect) skillProgress[r.primarySubSkill].correct += 1;
+      if (r.qualityRank === 0) skillProgress[r.primarySubSkill].correct += 1;
     }
 
-    const wordsLearned = finalResults.filter((r) => r.isCorrect).map((r) => r.wordId);
+    const wordsLearned = finalResults.filter((r) => r.qualityRank === 0).map((r) => r.wordId);
 
     const gameResults: LanguageGameResults = {
       sessionId: `meaning-${Date.now()}`,
@@ -113,8 +158,8 @@ export function MeaningToWordGame({
       completedAt: new Date(),
     };
 
-    toast.success('Nice recall! 🌟', {
-      description: `You practiced ${finalResults.length} meanings!`,
+    toast.success(tUI('sessionComplete', uiLang), {
+      description: `${finalResults.length} ${tUI('wordspracticed', uiLang)}`,
       duration: 2500,
     });
 
@@ -125,7 +170,8 @@ export function MeaningToWordGame({
     if (showFeedback) return;
 
     const q = questions[currentIndex];
-    const isCorrect = answer === q.correctAnswer;
+    const isAnswerCorrect = answer === q.correctAnswer;
+    const qualityRank: 0 | 1 | 2 | 3 = isAnswerCorrect ? 0 : 3;
     const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
 
     setSelectedAnswer(answer);
@@ -134,22 +180,22 @@ export function MeaningToWordGame({
     const res: QuestionResult = {
       questionId: q.id,
       wordId: q.word.id,
-      isCorrect,
+      isCorrect: isAnswerCorrect, // @deprecated — use qualityRank
+      qualityRank,
       timeSpent,
       learningStage: 'recall',
       primarySubSkill: q.primarySubSkill,
       secondarySubSkill: q.secondarySubSkill,
     };
 
-    // Store the new result for use in finishGame
     const updatedResults = [...results, res];
     setResults((prev) => [...prev, res]);
 
-    if (isCorrect) {
-      toast.success('You remembered it! 💪', { duration: 1800 });
+    if (qualityRank === 0) {
+      toast.success(tFeedback(0, ageBand, uiLang), { duration: 1800 });
     } else {
-      toast.info('Good try! 👀', {
-        description: `"${q.correctAnswer}" means: ${q.word.definition}`,
+      toast.info(tFeedback(3, ageBand, uiLang), {
+        description: `"${q.correctAnswer}" — ${q.word.definition}`,
         duration: 2400,
       });
     }
@@ -157,7 +203,6 @@ export function MeaningToWordGame({
     setTimeout(() => {
       const last = currentIndex >= questions.length - 1;
       if (last) {
-        // Pass updated results to finishGame to avoid async state issue
         finishGame(updatedResults);
       } else {
         setCurrentIndex((i) => i + 1);
@@ -176,7 +221,7 @@ export function MeaningToWordGame({
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
         <div className="text-center">
           <Sparkles className="w-16 h-16 text-purple-600 mx-auto mb-4 animate-pulse" />
-          <p className="text-xl font-semibold text-gray-700">Loading meanings...</p>
+          <p className="text-xl font-semibold text-gray-700">{tUI('loading', uiLang)}</p>
         </div>
       </div>
     );
@@ -260,7 +305,7 @@ export function MeaningToWordGame({
             </Card>
 
             <div className="text-center text-sm text-gray-500 font-medium">
-              You\'re building a strong word brain — one step at a time.
+              {tUI('encourageThinking', uiLang)}
             </div>
           </motion.div>
         </AnimatePresence>

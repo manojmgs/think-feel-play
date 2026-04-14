@@ -1,26 +1,33 @@
 // @languagebee-mode
-// Enforces: WORD_PRIORITY_INSTRUCTIONS.md, LANGUAGE_AGE_RULES.md, LANGUAGE_SKILL_MAP.md
-
 /**
- * LanguageBee Home - Game Launcher
+ * LanguageBeeHome — Multi-Language + CEFR
  *
- * Shows available language games for the child's age band
- * Displays progress overview and word mastery stats
- * Mobile-first, child-friendly design
- *
- * Age-gates games based on LANGUAGE_AGE_RULES.md
- *
- * @see doc/languagebee/README.md
+ * MODULE_BIBLE compliance:
+ * - All static labels via tUI() — never hardcoded English
+ * - No scores, points, or leaderboards
+ * - Progress shown as "words learned" (identity-based)
+ * - CEFR level badge (not performance label)
  */
 
-import { Sparkles, Star, BookOpen, Heart, Zap, Trophy } from 'lucide-react';
+import { useState } from 'react';
+import { Sparkles, Star, BookOpen, Zap, Trophy, Globe } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 import { TIER_0_WORD_COUNT } from '@/data/languagebee/foundationWords';
+import { LanguageSelector, LanguageBadge } from './LanguageSelector';
+import {
+  TARGET_LANGUAGES,
+  CEFR_LEVEL_META,
+  AGE_BAND_CEFR_ACCESS,
+} from './types/languageBeeLanguage';
+import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress, SupportLanguage } from './types/languageBeeLanguage';
+import { tUI } from './i18n/i18n';
+
+// ── Game catalogue ────────────────────────────────────────────────────────────
 
 interface GameMetadata {
   id: LanguageGameType;
@@ -28,116 +35,39 @@ interface GameMetadata {
   emoji: string;
   description: string;
   minAge: number;
+  minCEFR?: CEFRLevel;
   primarySkill: string;
   available: boolean;
 }
 
+const CEFR_ORDER: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
 const ALL_GAMES: GameMetadata[] = [
-  {
-    id: 'pronunciation',
-    name: 'Speak & Learn',
-    emoji: '🎤',
-    description: 'Listen and say words - practice pronunciation!',
-    minAge: 3,  // Available for all ages
-    primarySkill: 'Speaking',
-    available: true,
-  },
-  {
-    id: 'flashcard',
-    name: 'Word Match',
-    emoji: '🎴',
-    description: 'Match words to their meanings',
-    minAge: 3,  // Available for all ages
-    primarySkill: 'Classification',
-    available: true,
-  },
-  {
-    id: 'meaning-to-word',
-    name: 'Word Recall',
-    emoji: '🧠',
-    description: 'Remember and find the right word',
-    minAge: 5,  // Needs some reading ability
-    primarySkill: 'Memory',
-    available: true,
-  },
-  {
-    id: 'sentence-to-word',
-    name: 'Fill the Blank',
-    emoji: '📝',
-    description: 'Complete sentences with the right words',
-    minAge: 6,  // Needs sentence comprehension
-    primarySkill: 'Context',
-    available: true,
-  },
-  {
-    id: 'emotion-matching',
-    name: 'Feeling Words',
-    emoji: '😊',
-    description: 'Match feeling words to situations',
-    minAge: 3,  // Emotions are age-appropriate
-    primarySkill: 'Emotions',
-    available: true,
-  },
-  {
-    id: 'mixed-practice',
-    name: 'Word Challenge',
-    emoji: '⚡',
-    description: 'Mix of all word games you know',
-    minAge: 8,
-    primarySkill: 'Confidence',
-    available: false,  // Coming soon
-  },
-  {
-    id: 'timed-practice',
-    name: 'Speed Round',
-    emoji: '⏱️',
-    description: 'Quick word challenges against the clock',
-    minAge: 8,
-    primarySkill: 'Speed',
-    available: false,  // Coming soon
-  },
-  {
-    id: 'sentence-builder',
-    name: 'Sentence Builder',
-    emoji: '🏗️',
-    description: 'Build sentences from word blocks',
-    minAge: 7,
-    primarySkill: 'Grammar',
-    available: false,  // Coming soon
-  },
+  { id: 'pronunciation',    name: 'Speak & Learn',    emoji: '🎤', description: 'Listen and say words — practice your accent!',    minAge: 3,  primarySkill: 'Speaking',    available: true  },
+  { id: 'flashcard',        name: 'Word Match',        emoji: '🎴', description: 'Match words to their meanings',                   minAge: 3,  primarySkill: 'Recognition', available: true  },
+  { id: 'meaning-to-word',  name: 'Word Recall',       emoji: '🧠', description: 'Remember and find the right word',               minAge: 5,  primarySkill: 'Memory',      available: true  },
+  { id: 'sentence-to-word', name: 'Fill the Blank',    emoji: '📝', description: 'Complete sentences with the right word',         minAge: 6,  minCEFR: 'A2', primarySkill: 'Context',     available: true  },
+  { id: 'emotion-matching', name: 'Feeling Words',     emoji: '😊', description: 'Match feeling words to situations',              minAge: 3,  primarySkill: 'Emotions',    available: true  },
+  { id: 'mixed-practice',   name: 'Word Challenge',    emoji: '⚡', description: 'Mix of all word games you know',                  minAge: 8,  minCEFR: 'A2', primarySkill: 'Confidence', available: false },
+  { id: 'timed-practice',   name: 'Speed Round',       emoji: '⏱️', description: 'Quick word challenges against the clock',        minAge: 8,  minCEFR: 'A2', primarySkill: 'Speed',       available: false },
+  { id: 'sentence-builder', name: 'Sentence Builder',  emoji: '🏗️', description: 'Build sentences from word blocks',               minAge: 7,  minCEFR: 'A2', primarySkill: 'Grammar',     available: false },
+  { id: 'rewrite-tone',     name: 'Rewrite & Tone',    emoji: '🎭', description: 'Change how a sentence sounds',                   minAge: 11, minCEFR: 'B2', primarySkill: 'Register',    available: false },
+  { id: 'argument-debate',  name: 'Argue & Debate',    emoji: '💬', description: 'Pick a side and write your case',                minAge: 13, minCEFR: 'C1', primarySkill: 'Argument',    available: false },
 ];
 
-interface LanguageBeeHomeProps {
-  profileId: string;
-  childName: string;
-  ageBand: AgeBand;
-  unlockedThroughAgeBand?: AgeBand;
-  onSelectGame: (gameType: LanguageGameType) => void;
-  onExit: () => void;
-  // Progress data (simplified for Phase 1, will connect to service in Phase 2)
-  wordsMastered?: number;
-  totalSessions?: number;
-  streakDays?: number;
-  // Best accuracy for unlock tracking
-  bestAccuracyByGame?: Partial<Record<LanguageGameType, number>>;
-}
-
-// Map of required games per age band to unlock next band
-// These should be games available AT the current band that need mastery
 const UNLOCK_REQUIREMENTS: Record<AgeBand, LanguageGameType[]> = {
-  '3-5': ['pronunciation'],      // Need to master Speak & Learn to unlock 5-7
-  '5-7': ['flashcard'],          // Need to master Word Match to unlock 8-10
-  '8-10': ['meaning-to-word'],   // Need to master Word Recall to unlock 11-13
-  '11-13': ['sentence-to-word'], // Need to master Fill the Blank to unlock 14-17
-  '14-17': [],                   // No next level
+  '3-5':   ['pronunciation'],
+  '5-7':   ['flashcard'],
+  '8-10':  ['meaning-to-word'],
+  '11-13': ['sentence-to-word'],
+  '14-17': [],
 };
 
-// Human-friendly game names
 const GAME_NAMES: Record<LanguageGameType, string> = {
-  'flashcard': 'Word Match',
+  flashcard: 'Word Match',
   'meaning-to-word': 'Word Recall',
   'sentence-to-word': 'Fill the Blank',
-  'pronunciation': 'Speak & Learn',
+  pronunciation: 'Speak & Learn',
   'emotion-matching': 'Emotion Match',
   'mixed-practice': 'Word Challenge',
   'timed-practice': 'Timed Practice',
@@ -145,6 +75,162 @@ const GAME_NAMES: Record<LanguageGameType, string> = {
   'argument-debate': 'Argument & Debate',
   'sentence-builder': 'Sentence Builder',
 };
+
+// ── Props ─────────────────────────────────────────────────────────────────────
+
+interface LanguageBeeHomeProps {
+  profileId: string;
+  childName: string;
+  ageBand: AgeBand;
+  onSelectGame: (gameType: LanguageGameType) => void;
+  onExit: () => void;
+  wordsMastered?: number;
+  totalSessions?: number;
+  streakDays?: number;
+  bestAccuracyByGame?: Partial<Record<LanguageGameType, number>>;
+  unlockedThroughAgeBand?: AgeBand;
+  // Multi-language props (optional — backward compatible)
+  activeLanguage?: TargetLanguage;
+  languageProgress?: Partial<Record<TargetLanguage, LanguageCEFRProgress>>;
+  onLanguageChange?: (language: TargetLanguage) => void;
+  /** Support/comfort language — displayed in the header and used for help text */
+  supportLanguage?: SupportLanguage;
+  onSupportLanguageChange?: (language: SupportLanguage) => void;
+  showLanguageOnboarding?: boolean;
+  onLanguageOnboardingComplete?: () => void;
+  justLeveledUpTo?: CEFRLevel | null;
+  onDismissLevelUp?: () => void;
+  /** UI language for labels (falls back to supportLanguage, then 'en') */
+  uiLang?: string;
+}
+
+// ── Level-up celebration overlay ──────────────────────────────────────────────
+
+function LevelUpCelebration({
+  level,
+  language,
+  onDismiss,
+  uiLang,
+}: {
+  level: CEFRLevel;
+  language: TargetLanguage;
+  onDismiss: () => void;
+  uiLang: string;
+}) {
+  const meta = CEFR_LEVEL_META[level];
+  const langMeta = TARGET_LANGUAGES[language];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6"
+      onClick={onDismiss}
+    >
+      <motion.div
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.8, opacity: 0 }}
+        transition={{ type: 'spring', damping: 15 }}
+        className="bg-white rounded-3xl p-8 text-center max-w-sm w-full shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="text-6xl mb-4">🎉</div>
+        <h2 className="text-2xl font-bold text-gray-900 mb-2">{tUI('levelUp', uiLang)}</h2>
+        <p className="text-gray-600 mb-4">
+          {tUI('levelUpBody', uiLang)} <span className="font-bold text-purple-700">{level} {meta.label}</span> in {langMeta.name}!
+        </p>
+        <p className="text-sm text-gray-500 mb-6">{meta.description}</p>
+        <Button
+          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 font-bold py-6 text-lg"
+          onClick={onDismiss}
+        >
+          {tUI('keepGoing', uiLang)}
+        </Button>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+// ── CEFR progress panel ───────────────────────────────────────────────────────
+
+function CEFRProgressPanel({
+  language,
+  progress,
+  ageBand,
+  uiLang,
+}: {
+  language: TargetLanguage;
+  progress: LanguageCEFRProgress;
+  ageBand: AgeBand;
+  uiLang: string;
+}) {
+  const langMeta = TARGET_LANGUAGES[language];
+  const levelMeta = CEFR_LEVEL_META[progress.currentLevel];
+  const accessibleLevels = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
+  const masteryPercent = Math.min(
+    100,
+    Math.round((progress.wordsAtLevel / levelMeta.wordsToMaster) * 100),
+  );
+
+  return (
+    <Card className="mb-6 bg-white/90 backdrop-blur border-2 border-purple-100">
+      <CardContent className="pt-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">{langMeta.flag}</span>
+            <div>
+              <p className="font-bold text-gray-900 text-sm">{langMeta.name}</p>
+              <p className="text-xs text-gray-500">{langMeta.nativeName}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <span className="inline-block bg-purple-100 text-purple-800 font-bold px-3 py-1 rounded-full text-sm border border-purple-200">
+              {progress.currentLevel} · {levelMeta.label}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex justify-between text-xs text-gray-600 font-medium">
+            <span>{tUI('wordsLearned', uiLang)} at {progress.currentLevel}</span>
+            <span>{progress.wordsAtLevel} / {levelMeta.wordsToMaster} {tUI('wordsToLevelUp', uiLang)}</span>
+          </div>
+          <Progress value={masteryPercent} className="h-2.5" />
+        </div>
+
+        <div className="flex items-center gap-2 mt-3">
+          <span className="text-xs text-gray-500">{tUI('yourLevels', uiLang)}</span>
+          <div className="flex gap-1">
+            {(['A1', 'A2', 'B1', 'B2', 'C1'] as CEFRLevel[]).map(lvl => {
+              const isUnlocked = progress.unlockedLevels.includes(lvl);
+              const isCurrent = lvl === progress.currentLevel;
+              const isAccessible = accessibleLevels.includes(lvl);
+              if (!isAccessible) return null;
+              return (
+                <span
+                  key={lvl}
+                  className={`text-xs px-2 py-0.5 rounded-full font-semibold border transition-all ${
+                    isCurrent
+                      ? 'bg-purple-600 text-white border-purple-600'
+                      : isUnlocked
+                      ? 'bg-purple-100 text-purple-700 border-purple-300'
+                      : 'bg-gray-100 text-gray-400 border-gray-200'
+                  }`}
+                >
+                  {lvl}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
 
 export function LanguageBeeHome({
   profileId: _profileId,
@@ -157,122 +243,210 @@ export function LanguageBeeHome({
   totalSessions = 0,
   streakDays = 0,
   bestAccuracyByGame = {},
+  activeLanguage = 'es',
+  languageProgress = {},
+  onLanguageChange,
+  supportLanguage = 'en',
+  onSupportLanguageChange,
+  showLanguageOnboarding = false,
+  onLanguageOnboardingComplete,
+  justLeveledUpTo = null,
+  onDismissLevelUp,
+  uiLang = 'en',
 }: LanguageBeeHomeProps) {
-  // Parse max age from band (e.g., "8-10" → 10)
-  const childMaxAge = parseInt(ageBand.split('-')[1] || ageBand.split('-')[0]);
+  // selectorMode: 'target' = changing what to learn, 'support' = changing help language
+  const [showLangSelector, setShowLangSelector] = useState(showLanguageOnboarding);
+  const [selectorMode, setSelectorMode] = useState<'target' | 'support'>('target');
 
+  const childMaxAge = parseInt(ageBand.split('-')[1] || ageBand.split('-')[0]);
   const AGE_BANDS_ORDER: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
   const currentBandIndex = AGE_BANDS_ORDER.indexOf(ageBand);
   const nextBand = currentBandIndex >= 0 ? AGE_BANDS_ORDER[currentBandIndex + 1] : undefined;
-
   const unlockedIndex = unlockedThroughAgeBand ? AGE_BANDS_ORDER.indexOf(unlockedThroughAgeBand) : -1;
   const isNextBandUnlocked = nextBand ? unlockedIndex >= AGE_BANDS_ORDER.indexOf(nextBand) : false;
-
-  // Filter games by age - show games appropriate for child's max age
   const baseAgeCap = isNextBandUnlocked && nextBand
     ? parseInt(nextBand.split('-')[1] || nextBand.split('-')[0])
     : childMaxAge;
 
-  // Available games: implemented + age appropriate
-  const availableGames = ALL_GAMES.filter(game =>
-    game.minAge <= baseAgeCap && game.available
-  );
+  const currentCEFRProgress = languageProgress[activeLanguage];
+  const currentLevel: CEFRLevel = currentCEFRProgress?.currentLevel ?? 'A1';
+  const currentCEFRIdx = CEFR_ORDER.indexOf(currentLevel);
 
-  // Coming soon games: not yet implemented but would be available at this age
-  const comingSoonGames = ALL_GAMES.filter(game =>
-    game.minAge <= baseAgeCap && !game.available
-  );
+  const availableGames = ALL_GAMES.filter(game => {
+    if (!game.available) return false;
+    if (game.minAge > baseAgeCap) return false;
+    if (game.minCEFR) {
+      const gameCEFRIdx = CEFR_ORDER.indexOf(game.minCEFR);
+      if (gameCEFRIdx > currentCEFRIdx) return false;
+    }
+    return true;
+  });
 
-  // Locked games: age-gated (require next band unlock)
+  const comingSoonGames = ALL_GAMES.filter(game => {
+    if (game.available) return false;
+    if (game.minAge > baseAgeCap) return false;
+    return true;
+  });
+
   const lockedNextBandGames = !isNextBandUnlocked && nextBand
     ? ALL_GAMES.filter(game => game.available && game.minAge > childMaxAge)
     : [];
 
   const masteryPercent = Math.round((wordsMastered / TIER_0_WORD_COUNT) * 100);
 
+  const handleLanguageSelect = (lang: TargetLanguage) => {
+    if (selectorMode === 'target') {
+      onLanguageChange?.(lang);
+      if (showLangSelector && showLanguageOnboarding) {
+        onLanguageOnboardingComplete?.();
+      }
+    } else {
+      // support language selector — cast is safe because TargetLanguage ⊆ SupportLanguage
+      onSupportLanguageChange?.(lang as SupportLanguage);
+    }
+    setShowLangSelector(false);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 pb-8">
-      {/* Header */}
+
+      {showLangSelector && (
+        <LanguageSelector
+          ageBand={ageBand}
+          activeLanguage={activeLanguage}
+          languageProgress={languageProgress}
+          onSelectLanguage={handleLanguageSelect}
+          onClose={() => setShowLangSelector(false)}
+          isOnboarding={showLanguageOnboarding && Object.keys(languageProgress).length === 0}
+          uiLang={uiLang}
+        />
+      )}
+
+      <AnimatePresence>
+        {justLeveledUpTo && (
+          <LevelUpCelebration
+            level={justLeveledUpTo}
+            language={activeLanguage}
+            onDismiss={() => onDismissLevelUp?.()}
+            uiLang={uiLang}
+          />
+        )}
+      </AnimatePresence>
+
       <div className="max-w-4xl mx-auto pt-4">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <Sparkles className="w-10 h-10 text-purple-600" />
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-              LanguageBee
-            </h1>
-            <Sparkles className="w-10 h-10 text-pink-600" />
+
+        {/* Header */}
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Sparkles className="w-9 h-9 text-purple-600" />
+              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                {tUI('appTitle', uiLang)}
+              </h1>
+            </div>
+            <div className="flex items-center gap-2">
+              {/* Support language switcher — changes help/comfort language */}
+              {onSupportLanguageChange && (
+                <button
+                  onClick={() => { setSelectorMode('support'); setShowLangSelector(true); }}
+                  title={tUI('switchSupportLanguage', uiLang)}
+                  className="text-sm px-2 py-1 rounded-full bg-gray-100 hover:bg-gray-200 border border-gray-200 font-medium text-gray-700 transition-all"
+                >
+                  {TARGET_LANGUAGES[supportLanguage as TargetLanguage]?.flag ?? '🌐'} {tUI('helpIn', uiLang)}
+                </button>
+              )}
+              {/* Target language badge — changes what language is being learned */}
+              <LanguageBadge
+                language={activeLanguage}
+                cefrLevel={currentLevel}
+                onClick={() => { setSelectorMode('target'); setShowLangSelector(true); }}
+              />
+            </div>
           </div>
-          <p className="text-lg md:text-xl text-gray-600 font-medium">
-            Hi {childName}! Ready to learn new words? 🎉
+          <p className="text-lg text-gray-600 font-medium mt-2">
+            Hi {childName}! {tUI('greeting', uiLang)} 🎉
           </p>
         </motion.div>
 
-        {/* Progress Overview */}
+        {/* CEFR progress panel */}
+        {currentCEFRProgress ? (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1 }}
+          >
+            <CEFRProgressPanel
+              language={activeLanguage}
+              progress={currentCEFRProgress}
+              ageBand={ageBand}
+              uiLang={uiLang}
+            />
+          </motion.div>
+        ) : null}
+
+        {/* Overall stats */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.1 }}
+          transition={{ delay: 0.15 }}
         >
           <Card className="mb-8 bg-white/80 backdrop-blur border-2 border-purple-200">
-            <CardHeader>
+            <CardHeader className="pb-2">
               <CardTitle className="flex items-center gap-2 text-xl">
                 <Trophy className="w-6 h-6 text-yellow-500" />
-                Your Progress
+                {tUI('yourProgress', uiLang)}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                {/* Words Mastered */}
-                <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border-2 border-green-200">
-                  <Star className="w-8 h-8 text-green-600 mx-auto mb-2 fill-current" />
-                  <div className="text-3xl font-bold text-green-700">{wordsMastered}</div>
-                  <div className="text-sm text-green-600 font-medium">Words Mastered</div>
+              <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border-2 border-green-200">
+                  <Star className="w-7 h-7 text-green-600 mx-auto mb-1 fill-current" />
+                  <div className="text-2xl font-bold text-green-700">{wordsMastered}</div>
+                  <div className="text-xs text-green-600 font-medium">{tUI('words', uiLang)}</div>
                 </div>
-
-                {/* Sessions Played */}
-                <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border-2 border-blue-200">
-                  <BookOpen className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-                  <div className="text-3xl font-bold text-blue-700">{totalSessions}</div>
-                  <div className="text-sm text-blue-600 font-medium">Games Played</div>
+                <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border-2 border-blue-200">
+                  <BookOpen className="w-7 h-7 text-blue-600 mx-auto mb-1" />
+                  <div className="text-2xl font-bold text-blue-700">{totalSessions}</div>
+                  <div className="text-xs text-blue-600 font-medium">{tUI('sessions', uiLang)}</div>
                 </div>
-
-                {/* Streak */}
-                <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border-2 border-orange-200">
-                  <Zap className="w-8 h-8 text-orange-600 mx-auto mb-2" />
-                  <div className="text-3xl font-bold text-orange-700">{streakDays}</div>
-                  <div className="text-sm text-orange-600 font-medium">Day Streak 🔥</div>
+                <div className="text-center p-3 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border-2 border-orange-200">
+                  <Zap className="w-7 h-7 text-orange-600 mx-auto mb-1" />
+                  <div className="text-2xl font-bold text-orange-700">{streakDays}</div>
+                  <div className="text-xs text-orange-600 font-medium">{tUI('dayStreak', uiLang)}</div>
                 </div>
               </div>
-
-              {/* Mastery Progress Bar */}
-              <div className="space-y-2">
+              <div className="space-y-1">
                 <div className="flex justify-between text-sm text-gray-600 font-medium">
-                  <span>Overall Progress</span>
-                  <span>{wordsMastered} / {TIER_0_WORD_COUNT} words</span>
+                  <span>{tUI('overallProgress', uiLang)}</span>
+                  <span>{wordsMastered} / {TIER_0_WORD_COUNT} {tUI('words', uiLang)}</span>
                 </div>
-                <Progress value={masteryPercent} className="h-3" />
-                <p className="text-xs text-gray-500 text-center italic">
-                  {masteryPercent < 10 && "Just getting started! 🌱"}
-                  {masteryPercent >= 10 && masteryPercent < 30 && "You're making progress! 🌿"}
-                  {masteryPercent >= 30 && masteryPercent < 60 && "Great work! Keep it up! 🌳"}
-                  {masteryPercent >= 60 && masteryPercent < 90 && "Almost there! You're amazing! ⭐"}
-                  {masteryPercent >= 90 && "Wow! You're a word master! 🏆"}
-                </p>
+                <Progress value={masteryPercent} className="h-2.5" />
               </div>
             </CardContent>
           </Card>
         </motion.div>
 
-        {/* Games Grid */}
+        {/* Add language prompt */}
+        {Object.keys(languageProgress).length <= 1 && onLanguageChange && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mb-6">
+            <button
+              onClick={() => setShowLangSelector(true)}
+              className="w-full flex items-center justify-between px-4 py-3 bg-white/70 hover:bg-white border-2 border-dashed border-purple-200 hover:border-purple-400 rounded-xl transition-all group"
+            >
+              <div className="flex items-center gap-2">
+                <Globe className="w-5 h-5 text-purple-500" />
+                <span className="text-sm font-medium text-purple-700">{tUI('learnAnotherLanguage', uiLang)}</span>
+              </div>
+              <span className="text-sm text-gray-400 group-hover:text-purple-600 transition-colors">
+                {tUI('addLanguageHint', uiLang)}
+              </span>
+            </button>
+          </motion.div>
+        )}
+
+        {/* Games grid */}
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <Heart className="w-6 h-6 text-pink-500 fill-current" />
-            Choose a Game
-          </h2>
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">{tUI('chooseGame', uiLang)}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {availableGames.map((game, idx) => (
@@ -280,7 +454,7 @@ export function LanguageBeeHome({
                 key={game.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 * idx }}
+                transition={{ delay: 0.08 * idx }}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
               >
@@ -295,9 +469,7 @@ export function LanguageBeeHome({
                           <span className="text-4xl">{game.emoji}</span>
                           <span>{game.name}</span>
                         </CardTitle>
-                        <CardDescription className="text-base">
-                          {game.description}
-                        </CardDescription>
+                        <CardDescription className="text-base">{game.description}</CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -306,11 +478,8 @@ export function LanguageBeeHome({
                       <span className="text-sm text-purple-600 font-medium bg-purple-50 px-3 py-1 rounded-full">
                         {game.primarySkill}
                       </span>
-                      <Button
-                        variant="default"
-                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                      >
-                        Play Now! →
+                      <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+                        {tUI('playNow', uiLang)} →
                       </Button>
                     </div>
                   </CardContent>
@@ -319,28 +488,20 @@ export function LanguageBeeHome({
             ))}
           </div>
 
+          {/* Locked next band games */}
           {lockedNextBandGames.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">Next Level (Locked)</h3>
-              {/* Show specific unlock requirements */}
+              <h3 className="text-lg font-semibold text-gray-700 mb-2">{tUI('nextBandLocked', uiLang)}</h3>
               <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
-                <p className="text-sm text-purple-700 font-medium mb-2">
-                  🎯 To unlock the next level, get <span className="font-bold">80%</span> in:
-                </p>
+                <p className="text-sm text-purple-700 font-medium mb-2">{tUI('toUnlockGet80', uiLang)}</p>
                 <ul className="text-sm text-purple-600 space-y-1">
-                  {(UNLOCK_REQUIREMENTS[ageBand] || []).map((gameType) => {
+                  {(UNLOCK_REQUIREMENTS[ageBand] || []).map(gameType => {
                     const bestScore = bestAccuracyByGame[gameType] ?? 0;
                     const isComplete = bestScore >= 80;
                     return (
                       <li key={gameType} className="flex items-center gap-2">
-                        {isComplete ? (
-                          <span className="text-green-600">✅</span>
-                        ) : (
-                          <span className="text-orange-500">🔸</span>
-                        )}
-                        <span className={isComplete ? 'line-through text-gray-400' : ''}>
-                          {GAME_NAMES[gameType]}
-                        </span>
+                        {isComplete ? <span className="text-green-600">✅</span> : <span className="text-orange-500">🔸</span>}
+                        <span className={isComplete ? 'line-through text-gray-400' : ''}>{GAME_NAMES[gameType]}</span>
                         {bestScore > 0 && (
                           <span className={`text-xs px-2 py-0.5 rounded ${isComplete ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
                             Best: {bestScore}%
@@ -351,46 +512,24 @@ export function LanguageBeeHome({
                   })}
                 </ul>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {lockedNextBandGames.map((game) => (
-                  <Card
-                    key={game.id}
-                    className="bg-gray-50 border-dashed border-2 border-gray-300 opacity-70"
-                  >
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2 text-xl">
-                        <span className="text-4xl">{game.emoji}</span>
-                        <span>{game.name}</span>
-                        <span className="ml-auto text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full">Locked</span>
-                      </CardTitle>
-                      <CardDescription className="text-base">{game.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Button disabled className="w-full">
-                        Locked (need 80%)
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
             </div>
           )}
 
-          {/* Coming Soon Games */}
+          {/* Coming soon */}
           {comingSoonGames.length > 0 && (
             <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-500 mb-3">Coming Soon 🚀</h3>
+              <h3 className="text-lg font-semibold text-gray-500 mb-3">{tUI('comingSoon', uiLang)} 🚀</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {comingSoonGames.map((game) => (
-                  <Card
-                    key={game.id}
-                    className="bg-gray-50/50 border-dashed border-2 border-gray-200 opacity-60"
-                  >
+                {comingSoonGames.map(game => (
+                  <Card key={game.id} className="bg-gray-50/50 border-dashed border-2 border-gray-200 opacity-60">
                     <CardHeader className="pb-2">
                       <CardTitle className="flex items-center gap-2 text-lg text-gray-500">
                         <span className="text-3xl grayscale">{game.emoji}</span>
                         <span>{game.name}</span>
-                        <span className="ml-auto text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">Soon</span>
+                        {game.minCEFR && (
+                          <span className="ml-auto text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full">{game.minCEFR}+</span>
+                        )}
+                        <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">{tUI('comingSoon', uiLang)}</span>
                       </CardTitle>
                       <CardDescription className="text-sm text-gray-400">{game.description}</CardDescription>
                     </CardHeader>
@@ -401,14 +540,9 @@ export function LanguageBeeHome({
           )}
         </div>
 
-        {/* Exit Button */}
         <div className="text-center">
-          <Button
-            variant="outline"
-            onClick={onExit}
-            className="border-2 hover:bg-gray-50"
-          >
-            Back to Main Menu
+          <Button variant="outline" onClick={onExit} className="border-2 hover:bg-gray-50">
+            {tUI('backToMenu', uiLang)}
           </Button>
         </div>
       </div>

@@ -6,10 +6,13 @@ import {
 import ScenarioQuestionsPackPolicy from '@/services/scenarioQuestionsPackPolicy';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 
+import type { AgeBand } from '@pequemente/config/ageBands';
+
 export type ScenarioQuestionsQuery = {
   /** Which ScenarioQuestions pack to use (defaults to logic-detectives for now). */
   packId?: ScenarioQuestionsPackId;
-  ageBand?: '8-12' | '12-15';
+  /** Canonical age band — '3-5' | '5-7' | '8-10' | '11-13' | '14-17' */
+  ageBand?: AgeBand | string;
   difficulty?: 'easy' | 'medium' | 'hard' | 'expert';
   count?: number;
 };

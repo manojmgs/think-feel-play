@@ -22,7 +22,14 @@ export type AttemptResult = {
   tryAgainPrompt?: LocalizedString;
 };
 
-export type ScenarioChoiceOutcome = 'optimal' | 'suboptimal' | 'risky';
+/**
+ * Outcome quality for a scenario choice.
+ *  optimal    → qualityRank 0 (best strategic approach)
+ *  good       → qualityRank 1 (valid, minor gaps — near-miss promotes, Decision D1)
+ *  suboptimal → qualityRank 2 (partial, needs scaffolding)
+ *  risky      → qualityRank 3 (creates new problems — triggers reflection)
+ */
+export type ScenarioChoiceOutcome = 'optimal' | 'good' | 'suboptimal' | 'risky';
 
 export type ScenarioChoice = {
   id: string;

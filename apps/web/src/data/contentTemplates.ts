@@ -415,7 +415,7 @@ export const sudokuThemes: SudokuTheme[] = [
       de: 'Nature'
     },
     emoji: '🌿',
-    difficulty: 'expert',
+    difficulty: 'hard',
     words: [
       { id: 'sun', text: { en: 'Sun', es: 'Sol', hi: 'सूरज', ar: 'شمس', de: 'Sun' }, emoji: '☀️', pronunciation: { en: 'sun', es: 'SOL', hi: 'suraj', ar: 'shams', de: 'sun' } },
       { id: 'moon', text: { en: 'Moon', es: 'Luna', hi: 'चांद', ar: 'قمر', de: 'Moon' }, emoji: '🌙', pronunciation: { en: 'moon', es: 'LOO-na', hi: 'chand', ar: 'qamar', de: 'moon' } },
@@ -428,11 +428,108 @@ export const sudokuThemes: SudokuTheme[] = [
       { id: 'mountain', text: { en: 'Mountain', es: 'Montaña', hi: 'पहाड़', ar: 'جبل', de: 'Mountain' }, emoji: '🏔️', pronunciation: { en: 'mountain', es: 'mon-TA-nya', hi: 'pahad', ar: 'jabal', de: 'mountain' } },
     ],
   },
+  {
+    id: 'sports',
+    name: {
+      en: 'Sports',
+      es: 'Deportes',
+      hi: 'खेल',
+      ar: 'رياضة',
+      de: 'Sports'
+    },
+    emoji: '⚽',
+    difficulty: 'hard',
+    words: [
+      { id: 'football', text: { en: 'Football', es: 'Fútbol', hi: 'फुटबॉल', ar: 'كرة القدم', de: 'Football' }, emoji: '⚽', pronunciation: { en: 'football', es: 'FOOT-bol', hi: 'football', ar: 'kurat al-qadam', de: 'football' } },
+      { id: 'basketball', text: { en: 'Basketball', es: 'Baloncesto', hi: 'बास्केटबॉल', ar: 'كرة السلة', de: 'Basketball' }, emoji: '🏀', pronunciation: { en: 'basketball', es: 'ba-lon-SES-to', hi: 'basketball', ar: 'kurat al-salla', de: 'basketball' } },
+      { id: 'swimming', text: { en: 'Swimming', es: 'Natación', hi: 'तैराकी', ar: 'سباحة', de: 'Swimming' }, emoji: '🏊', pronunciation: { en: 'swimming', es: 'na-ta-SYON', hi: 'tairaki', ar: 'sibaha', de: 'swimming' } },
+      { id: 'running', text: { en: 'Running', es: 'Correr', hi: 'दौड़ना', ar: 'جري', de: 'Running' }, emoji: '🏃', pronunciation: { en: 'running', es: 'ko-REHR', hi: 'daudna', ar: 'jary', de: 'running' } },
+      { id: 'tennis', text: { en: 'Tennis', es: 'Tenis', hi: 'टेनिस', ar: 'تنس', de: 'Tennis' }, emoji: '🎾', pronunciation: { en: 'tennis', es: 'TEH-nis', hi: 'tennis', ar: 'tenis', de: 'tennis' } },
+      { id: 'cycling', text: { en: 'Cycling', es: 'Ciclismo', hi: 'साइकिलिंग', ar: 'ركوب الدراجات', de: 'Cycling' }, emoji: '🚴', pronunciation: { en: 'cycling', es: 'si-KLIS-mo', hi: 'cycling', ar: 'rukub al-darrajat', de: 'cycling' } },
+      { id: 'volleyball', text: { en: 'Volleyball', es: 'Voleibol', hi: 'वॉलीबॉल', ar: 'كرة الطائرة', de: 'Volleyball' }, emoji: '🏐', pronunciation: { en: 'volleyball', es: 'vo-lei-BOL', hi: 'volleyball', ar: 'kurat al-taira', de: 'volleyball' } },
+      { id: 'gymnastics', text: { en: 'Gymnastics', es: 'Gimnasia', hi: 'जिम्नास्टिक्स', ar: 'جمباز', de: 'Gymnastics' }, emoji: '🤸', pronunciation: { en: 'gymnastics', es: 'him-NA-sya', hi: 'gymnastics', ar: 'jumbaz', de: 'gymnastics' } },
+      { id: 'archery', text: { en: 'Archery', es: 'Tiro con arco', hi: 'तीरंदाजी', ar: 'رماية', de: 'Archery' }, emoji: '🏹', pronunciation: { en: 'archery', es: 'TEE-ro kon AR-ko', hi: 'teerandazi', ar: 'rimaya', de: 'archery' } },
+    ],
+  },
+  {
+    id: 'food',
+    name: {
+      en: 'Food',
+      es: 'Comida',
+      hi: 'खाना',
+      ar: 'طعام',
+      de: 'Food'
+    },
+    emoji: '🍎',
+    difficulty: 'hard',
+    words: [
+      { id: 'apple', text: { en: 'Apple', es: 'Manzana', hi: 'सेब', ar: 'تفاحة', de: 'Apple' }, emoji: '🍎', pronunciation: { en: 'apple', es: 'man-SA-na', hi: 'seb', ar: 'tuffaha', de: 'apple' } },
+      { id: 'bread', text: { en: 'Bread', es: 'Pan', hi: 'रोटी', ar: 'خبز', de: 'Bread' }, emoji: '🍞', pronunciation: { en: 'bread', es: 'PAN', hi: 'roti', ar: 'khubz', de: 'bread' } },
+      { id: 'milk', text: { en: 'Milk', es: 'Leche', hi: 'दूध', ar: 'حليب', de: 'Milk' }, emoji: '🥛', pronunciation: { en: 'milk', es: 'LEH-cheh', hi: 'doodh', ar: 'haleeb', de: 'milk' } },
+      { id: 'egg', text: { en: 'Egg', es: 'Huevo', hi: 'अंडा', ar: 'بيضة', de: 'Egg' }, emoji: '🥚', pronunciation: { en: 'egg', es: 'WEH-vo', hi: 'anda', ar: 'bayd', de: 'egg' } },
+      { id: 'rice', text: { en: 'Rice', es: 'Arroz', hi: 'चावल', ar: 'أرز', de: 'Rice' }, emoji: '🍚', pronunciation: { en: 'rice', es: 'a-RROS', hi: 'chawal', ar: 'aruzz', de: 'rice' } },
+      { id: 'chicken', text: { en: 'Chicken', es: 'Pollo', hi: 'मुर्गी', ar: 'دجاج', de: 'Chicken' }, emoji: '🍗', pronunciation: { en: 'chicken', es: 'PO-yo', hi: 'murgi', ar: 'dajaj', de: 'chicken' } },
+      { id: 'soup', text: { en: 'Soup', es: 'Sopa', hi: 'सूप', ar: 'شوربة', de: 'Soup' }, emoji: '🍲', pronunciation: { en: 'soup', es: 'SO-pa', hi: 'soup', ar: 'shurba', de: 'soup' } },
+      { id: 'salad', text: { en: 'Salad', es: 'Ensalada', hi: 'सलाद', ar: 'سلطة', de: 'Salad' }, emoji: '🥗', pronunciation: { en: 'salad', es: 'en-sa-LA-da', hi: 'salad', ar: 'salata', de: 'salad' } },
+      { id: 'pizza', text: { en: 'Pizza', es: 'Pizza', hi: 'पिज़्ज़ा', ar: 'بيتزا', de: 'Pizza' }, emoji: '🍕', pronunciation: { en: 'pizza', es: 'PEE-tsa', hi: 'pizza', ar: 'bitza', de: 'pizza' } },
+    ],
+  },
+  // ==================== EXPERT (9x9) ====================
+  {
+    id: 'body-parts',
+    name: {
+      en: 'Body Parts',
+      es: 'Partes del cuerpo',
+      hi: 'शरीर के अंग',
+      ar: 'أجزاء الجسم',
+      de: 'Body Parts'
+    },
+    emoji: '🫀',
+    difficulty: 'expert',
+    words: [
+      { id: 'head', text: { en: 'Head', es: 'Cabeza', hi: 'सिर', ar: 'رأس', de: 'Head' }, emoji: '🧠', pronunciation: { en: 'head', es: 'ka-BEH-sa', hi: 'sir', ar: 'ras', de: 'head' } },
+      { id: 'hand', text: { en: 'Hand', es: 'Mano', hi: 'हाथ', ar: 'يد', de: 'Hand' }, emoji: '✋', pronunciation: { en: 'hand', es: 'MA-no', hi: 'haath', ar: 'yad', de: 'hand' } },
+      { id: 'foot', text: { en: 'Foot', es: 'Pie', hi: 'पैर', ar: 'قدم', de: 'Foot' }, emoji: '🦶', pronunciation: { en: 'foot', es: 'PYEH', hi: 'pair', ar: 'qadam', de: 'foot' } },
+      { id: 'eye', text: { en: 'Eye', es: 'Ojo', hi: 'आँख', ar: 'عين', de: 'Eye' }, emoji: '👁️', pronunciation: { en: 'eye', es: 'O-ho', hi: 'aankh', ar: 'ayn', de: 'eye' } },
+      { id: 'ear', text: { en: 'Ear', es: 'Oreja', hi: 'कान', ar: 'أذن', de: 'Ear' }, emoji: '👂', pronunciation: { en: 'ear', es: 'o-REH-ha', hi: 'kaan', ar: 'udhn', de: 'ear' } },
+      { id: 'nose', text: { en: 'Nose', es: 'Nariz', hi: 'नाक', ar: 'أنف', de: 'Nose' }, emoji: '👃', pronunciation: { en: 'nose', es: 'na-REES', hi: 'naak', ar: 'anf', de: 'nose' } },
+      { id: 'mouth', text: { en: 'Mouth', es: 'Boca', hi: 'मुँह', ar: 'فم', de: 'Mouth' }, emoji: '👄', pronunciation: { en: 'mouth', es: 'BO-ka', hi: 'munh', ar: 'fam', de: 'mouth' } },
+      { id: 'arm', text: { en: 'Arm', es: 'Brazo', hi: 'बाँह', ar: 'ذراع', de: 'Arm' }, emoji: '💪', pronunciation: { en: 'arm', es: 'BRA-so', hi: 'banh', ar: 'dhira', de: 'arm' } },
+      { id: 'leg', text: { en: 'Leg', es: 'Pierna', hi: 'टाँग', ar: 'ساق', de: 'Leg' }, emoji: '🦵', pronunciation: { en: 'leg', es: 'PYEHR-na', hi: 'taang', ar: 'saq', de: 'leg' } },
+    ],
+  },
+  {
+    id: 'school',
+    name: {
+      en: 'School',
+      es: 'Escuela',
+      hi: 'स्कूल',
+      ar: 'مدرسة',
+      de: 'School'
+    },
+    emoji: '🏫',
+    difficulty: 'expert',
+    words: [
+      { id: 'pencil', text: { en: 'Pencil', es: 'Lápiz', hi: 'पेंसिल', ar: 'قلم رصاص', de: 'Pencil' }, emoji: '✏️', pronunciation: { en: 'pencil', es: 'LA-pees', hi: 'pencil', ar: 'qalam rasas', de: 'pencil' } },
+      { id: 'book', text: { en: 'Book', es: 'Libro', hi: 'किताब', ar: 'كتاب', de: 'Book' }, emoji: '📚', pronunciation: { en: 'book', es: 'LEE-bro', hi: 'kitab', ar: 'kitab', de: 'book' } },
+      { id: 'teacher', text: { en: 'Teacher', es: 'Maestro', hi: 'शिक्षक', ar: 'معلم', de: 'Teacher' }, emoji: '👩‍🏫', pronunciation: { en: 'teacher', es: 'ma-EHS-tro', hi: 'shikshak', ar: 'mualim', de: 'teacher' } },
+      { id: 'classroom', text: { en: 'Classroom', es: 'Aula', hi: 'कक्षा', ar: 'فصل', de: 'Classroom' }, emoji: '🏫', pronunciation: { en: 'classroom', es: 'OW-la', hi: 'kaksha', ar: 'fasil', de: 'classroom' } },
+      { id: 'homework', text: { en: 'Homework', es: 'Tarea', hi: 'गृहकार्य', ar: 'واجب', de: 'Homework' }, emoji: '📝', pronunciation: { en: 'homework', es: 'ta-REH-a', hi: 'grihkarya', ar: 'wajib', de: 'homework' } },
+      { id: 'backpack', text: { en: 'Backpack', es: 'Mochila', hi: 'बस्ता', ar: 'حقيبة ظهر', de: 'Backpack' }, emoji: '🎒', pronunciation: { en: 'backpack', es: 'mo-CHEE-la', hi: 'basta', ar: 'haqeeba dhahr', de: 'backpack' } },
+      { id: 'ruler', text: { en: 'Ruler', es: 'Regla', hi: 'पैमाना', ar: 'مسطرة', de: 'Ruler' }, emoji: '📏', pronunciation: { en: 'ruler', es: 'REH-gla', hi: 'paimana', ar: 'mastara', de: 'ruler' } },
+      { id: 'scissors', text: { en: 'Scissors', es: 'Tijeras', hi: 'कैंची', ar: 'مقص', de: 'Scissors' }, emoji: '✂️', pronunciation: { en: 'scissors', es: 'ti-HEH-ras', hi: 'kainchi', ar: 'miqass', de: 'scissors' } },
+      { id: 'globe', text: { en: 'Globe', es: 'Globo terráqueo', hi: 'ग्लोब', ar: 'كرة أرضية', de: 'Globe' }, emoji: '🌍', pronunciation: { en: 'globe', es: 'GLO-bo teh-RRA-keo', hi: 'globe', ar: 'kura ardiya', de: 'globe' } },
+    ],
+  },
 ];
 
-// Helper to get themes by difficulty
+// Helper to get themes by difficulty (with grid-size fallback so it never returns empty)
 export const getThemesByDifficulty = (difficulty: DifficultyLevel): SudokuTheme[] => {
-  return sudokuThemes.filter(theme => theme.difficulty === difficulty);
+  const exact = sudokuThemes.filter(theme => theme.difficulty === difficulty);
+  if (exact.length > 0) return exact;
+  // Fallback: return themes whose word count >= grid size for this difficulty
+  const gridSize = sudokuGridSizes[difficulty];
+  return sudokuThemes.filter(theme => theme.words.length >= gridSize);
 };
 
 // Get a random theme for a difficulty

@@ -1,5 +1,5 @@
 // TypeScript
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -11,7 +11,7 @@ import {
   SITUATION_INDICATORS,
   isHelpfulChoice
 } from '@pequemente/shared/types/consequence';
-import { Volume2, ArrowRight, RotateCcw } from 'lucide-react';
+import { Volume2, ArrowRight } from 'lucide-react';
 import { speakText } from '@/lib/tts';
 import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 
@@ -39,6 +39,45 @@ export const DEFAULT_TIMINGS: TimingConfig = {
   consequenceToReflectionMs: 6000, // previously 4000
 };
 
+/**
+ * Calculate adaptive timings based on text length and child age.
+ * Younger kids + longer texts → more reading time.
+ * MODULE_BIBLE §4 — cognitive limits per age band.
+ */
+function computeAdaptiveTimings(
+  setupText: string,
+  challengeText: string,
+  consequenceText: string,
+  playerAge: number,
+): TimingConfig {
+  // Words-per-minute reading speed by age (approximate)
+  // Ages 3-5: ~60 wpm (text is read aloud / TTS), ages 5-7: ~80 wpm,
+  // ages 8-10: ~120 wpm, ages 11-13: ~160 wpm, ages 14+: ~200 wpm
+  const wpm = playerAge <= 5 ? 60 : playerAge <= 7 ? 80 : playerAge <= 10 ? 120 : playerAge <= 13 ? 160 : 200;
+  const msPerWord = (60 / wpm) * 1000;
+
+  // Extra buffer: 2s for younger, 1s for older (attention + processing)
+  const bufferMs = playerAge <= 7 ? 3000 : playerAge <= 10 ? 2000 : 1000;
+
+  const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+  const setupWords = wordCount(setupText);
+  const challengeWords = wordCount(challengeText);
+  const consequenceWords = wordCount(consequenceText);
+
+  // Minimum thresholds so screens don't flash by
+  const setupMs = Math.max(4000, Math.round(setupWords * msPerWord) + bufferMs);
+  const challengeMs = Math.max(3000, Math.round(challengeWords * msPerWord) + bufferMs);
+  const consequenceMs = Math.max(4000, Math.round(consequenceWords * msPerWord) + bufferMs);
+
+  return {
+    setupToChallengeMs: Math.min(setupMs, 15000),      // cap at 15s
+    challengeToChoicesMs: Math.min(challengeMs, 12000), // cap at 12s
+    choiceToConsequenceMs: 800,                          // fixed — user just clicked
+    consequenceToReflectionMs: Math.min(consequenceMs, 12000),
+  };
+}
+
 type CardPhase = 'setup' | 'challenge' | 'choices' | 'consequence' | 'reflection';
 
 interface ConsequenceCardProps {
@@ -55,6 +94,8 @@ interface ConsequenceCardProps {
   showReflection?: boolean;
   // Optional per-instance override for timings
   timings?: Partial<TimingConfig>;
+  /** Child age — used for adaptive timing. Falls back to 8 if not provided. */
+  playerAge?: number;
 }
 
 const ConsequenceCard = ({
@@ -63,16 +104,27 @@ const ConsequenceCard = ({
                            onQuit,
                            showReflection = true,
                            timings: timingsProp,
+                           playerAge = 8,
                          }: ConsequenceCardProps) => {
   const { t, language } = useLanguage();
   const { playClick, playCorrect } = useSoundEffects();
 
-  const timings: TimingConfig = { ...DEFAULT_TIMINGS, ...(timingsProp || {}) };
+  // Compute adaptive timings based on question text + age, then merge overrides
+  const adaptiveBase = computeAdaptiveTimings(
+    getText(question.scenario.setup, language),
+    getText(question.challenge, language),
+    // consequence text isn't known until choice is made — use setup as proxy
+    getText(question.scenario.setup, language),
+    playerAge,
+  );
+  const timings: TimingConfig = { ...adaptiveBase, ...(timingsProp || {}) };
 
   const [phase, setPhase] = useState<CardPhase>('setup');
   const [selectedChoice, setSelectedChoice] = useState<ConsequenceChoice | null>(null);
   const [decisionStartTime, setDecisionStartTime] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
+  /** Ref to the consequence→reflection auto-advance timer — cancelable via Next button */
+  const consequenceAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setPhase('setup');
@@ -113,7 +165,7 @@ const ConsequenceCard = ({
         playCorrect();
       }
 
-      setTimeout(() => {
+      consequenceAdvanceRef.current = setTimeout(() => {
         if (showReflection && question.reflection) {
           setPhase('reflection');
         } else {
@@ -127,6 +179,7 @@ const ConsequenceCard = ({
           });
         }
         setIsAnimating(false);
+        consequenceAdvanceRef.current = null;
       }, timings.consequenceToReflectionMs);
     }, timings.choiceToConsequenceMs);
   }, [isAnimating, decisionStartTime, playClick, playCorrect, showReflection, question, onComplete, timings.choiceToConsequenceMs, timings.consequenceToReflectionMs]);
@@ -146,6 +199,41 @@ const ConsequenceCard = ({
       helpful: isHelpfulChoice(selectedChoice.helpfulness),
     });
   }, [selectedChoice, decisionStartTime, playClick, question, onComplete]);
+
+  /**
+   * Manual advance — triggered by the "Next" button in consequence phase.
+   * Cancels the auto-advance timer and immediately moves to reflection or complete.
+   */
+  const handleManualAdvance = useCallback(() => {
+    if (consequenceAdvanceRef.current) {
+      clearTimeout(consequenceAdvanceRef.current);
+      consequenceAdvanceRef.current = null;
+    }
+    if (!selectedChoice) return;
+    playClick();
+    const decisionTimeMs = decisionStartTime ? (Date.now() - decisionStartTime) : 0;
+    if (showReflection && question.reflection) {
+      setPhase('reflection');
+      setIsAnimating(false);
+    } else {
+      onComplete({
+        questionId: question.id,
+        choiceId: selectedChoice.id,
+        helpfulness: selectedChoice.helpfulness,
+        thinkingPattern: selectedChoice.thinkingPattern,
+        decisionTimeMs,
+        helpful: isHelpfulChoice(selectedChoice.helpfulness),
+      });
+      setIsAnimating(false);
+    }
+  }, [selectedChoice, decisionStartTime, playClick, showReflection, question, onComplete]);
+
+  // Clear advance timer on unmount to prevent state updates after unmount
+  useEffect(() => {
+    return () => {
+      if (consequenceAdvanceRef.current) clearTimeout(consequenceAdvanceRef.current);
+    };
+  }, []);
 
   const speak = useCallback((text: string) => {
     speakText(text, language);
@@ -197,6 +285,17 @@ const ConsequenceCard = ({
                   >
                     <Volume2 className="h-5 w-5" />
                   </Button>
+
+                  {/* Skip / Next button — lets the child advance when ready */}
+                  <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 rounded-full px-6"
+                      onClick={() => setPhase('challenge')}
+                  >
+                    <ArrowRight className="mr-1 h-4 w-4" />
+                    {t('game.consequence.ready') || 'Ready!'}
+                  </Button>
                 </motion.div>
             )}
 
@@ -223,6 +322,17 @@ const ConsequenceCard = ({
                   <p className="text-lg text-gray-700 leading-relaxed font-medium">
                     {getText(question.challenge, language)}
                   </p>
+
+                  {/* Skip to choices — lets the child advance when ready */}
+                  <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-4 rounded-full px-6"
+                      onClick={() => setPhase('choices')}
+                  >
+                    <ArrowRight className="mr-1 h-4 w-4" />
+                    {t('game.consequence.showChoices') || 'Show choices'}
+                  </Button>
                 </motion.div>
             )}
 
@@ -357,6 +467,22 @@ const ConsequenceCard = ({
                         💭 {getText(selectedChoice.consequence.longTermHint, language)}
                       </motion.p>
                   )}
+
+                  {/* Next / Continue button — lets child advance without waiting for auto-timer */}
+                  <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 1.5 }}
+                      className="mt-6"
+                  >
+                    <Button
+                        onClick={handleManualAdvance}
+                        className="w-full h-12 rounded-2xl text-base font-semibold"
+                    >
+                      {t('game.consequence.continue') || 'Continue'}
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                  </motion.div>
                 </motion.div>
             )}
 

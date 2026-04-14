@@ -27,7 +27,8 @@ export type GamePhaseShell =
   | 'clock-playing'
   | 'hanoi'
   | 'santa-delivery'
-  | 'language-games'; // NEW: LanguageBee module
+  | 'language-games'
+  | 'logic-detective-playing'; // NEW: Logic Detectives standalone module
 
 export interface ThinkFeelGameShellProps {
   // Chrome
@@ -65,6 +66,7 @@ export interface ThinkFeelGameShellProps {
   santaDelivery?: ReactNode;
   scenarioPlaying?: ReactNode;
   languageGames?: ReactNode; // NEW: LanguageBee
+  logicDetectivesPlaying?: ReactNode; // NEW: Logic Detectives standalone
 }
 
 export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
@@ -93,6 +95,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
     santaDelivery,
     scenarioPlaying,
     languageGames, // NEW: LanguageBee
+    logicDetectivesPlaying, // NEW: Logic Detectives standalone
   } = props;
 
   return (
@@ -124,6 +127,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
         {gamePhase === 'santa-delivery' && santaDelivery}
         {gamePhase === 'scenario-playing' && scenarioPlaying}
         {gamePhase === 'language-games' && languageGames}
+        {gamePhase === 'logic-detective-playing' && logicDetectivesPlaying}
       </div>
     </>
   );

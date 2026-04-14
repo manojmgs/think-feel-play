@@ -93,22 +93,35 @@ describe('Commandment #1 — qualityRank not isCorrect', () => {
   });
 });
 
+// ── Helpers ───────────────────────────────────────────────────────────────────
+/** Flatten a string | LocalizedString | undefined to an array of plain strings. */
+function toStrings(val: unknown): string[] {
+  if (!val) return [];
+  if (typeof val === 'string') return [val];
+  if (typeof val === 'object') {
+    // LocalizedString — extract all locale values
+    return Object.values(val as Record<string, unknown>)
+      .filter((v): v is string => typeof v === 'string');
+  }
+  return [];
+}
+
 // ── Banned word scan (TEST_BIBLE Rule 3) ─────────────────────────────────────
 describe('banned words scan', () => {
   const allTexts: string[] = [];
 
   // Collect all user-facing text from puzzles and scenarios
   logicPuzzlesAge3to5.forEach(q => {
-    allTexts.push(q.challenge, q.scenario.setup);
-    q.choices.forEach(c => allTexts.push(c.text, c.consequence));
+    allTexts.push(...toStrings(q.challenge), ...toStrings(q.scenario.setup));
+    q.choices.forEach(c => allTexts.push(...toStrings(c.text), ...toStrings(c.consequence)));
   });
 
   [...logicScenariosAge8to10, ...logicScenariosAge11to13, ...logicScenariosAge14to17].forEach(q => {
-    allTexts.push(q.challenge, q.scenario.text);
+    allTexts.push(...toStrings(q.challenge), ...toStrings(q.scenario.text));
     q.choices.forEach(c => {
-      allTexts.push(c.action);
-      allTexts.push(c.attemptResult.step1.text, c.attemptResult.step2.text, c.attemptResult.step3.text);
-      if (c.attemptResult.tryAgainPrompt) allTexts.push(c.attemptResult.tryAgainPrompt);
+      allTexts.push(...toStrings(c.action));
+      allTexts.push(...toStrings(c.attemptResult.step1.text), ...toStrings(c.attemptResult.step2.text), ...toStrings(c.attemptResult.step3.text));
+      if (c.attemptResult.tryAgainPrompt) allTexts.push(...toStrings(c.attemptResult.tryAgainPrompt));
     });
   });
 

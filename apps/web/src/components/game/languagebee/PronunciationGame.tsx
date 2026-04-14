@@ -373,6 +373,7 @@ export function PronunciationGame({
       questionId: currentQuestion.id,
       wordId: currentQuestion.word?.id ?? currentQuestion.id,
       isCorrect,
+      qualityRank: isCorrect ? 0 : 3, // MODULE_BIBLE §7: 0 = best, 3 = needs practice
       timeSpent,
       learningStage: 'production',
       primarySubSkill: currentQuestion.primarySubSkill,

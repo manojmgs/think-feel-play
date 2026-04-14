@@ -7,7 +7,7 @@ import { selectQuestionsForRound } from '@/services/game/QuestionSelector';
 import { GAME_CONFIG } from '@/config/gameConfig';
 import { featureFlags } from '@/config/featureFlags';
 import { loadDailyUsage, recordPlay, canPlayToday } from '@/lib/usageLimits';
-import { canAccessDifficulty } from '@/lib/accessControl';
+import { isLevelAllowed } from '@/components/game/think-feel/engine/ageBand';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { ABTestingService } from '@/services/ABTestingService';
 import ScenarioQuestionsAPI from '@/api/scenarioQuestions';
@@ -15,22 +15,25 @@ import ConsequenceQuestionsAPI from '@/api/consequenceQuestions';
 import { toast } from 'sonner';
 import { questionHistoryService } from '@/services/QuestionHistoryService';
 import ApiClient from '@/services/api/ApiClient';
+import { getAgeBandFromAge, type AgeBand } from '@pequemente/config/ageBands';
 
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 import type { SupportedLanguage } from '@/contexts/LanguageContext';
 import type { UserProfile } from '@/contexts/AuthContext';
+import type { GamePhaseShell } from '../ThinkFeelGameShell';
 
-export type UseGameSetupPhase =
-  | 'difficulty'
-  | 'playing'
-  | 'consequence-playing'
-  | 'scenario-playing'
-  | 'sudoku-playing';
+/**
+ * @deprecated UseGameSetupPhase is replaced by GamePhaseShell.
+ * Kept as alias for backward compat during migration.
+ */
+export type UseGameSetupPhase = GamePhaseShell;
 
 export interface PlayerStatsLike {
   name: string;
+  /** @deprecated — scores violate Commandment #3 (no extrinsic rewards). Retained for legacy compat. */
   score: number;
+  /** @deprecated — use qualityRank instead of correct/wrong. Retained for legacy compat. */
   correctAnswers: number;
   skills: Record<string, number>;
 }
@@ -46,6 +49,8 @@ export interface UseGameSetupParams {
   user: { id: string; role: string; emailOrPhone?: string };
   language: SupportedLanguage;
   currentProfileId?: string;
+  /** Child's age from profile — drives age-band selection instead of difficulty picker */
+  childAge?: number;
 
   currentGameMode: GameModeId;
   isSinglePlayer: boolean;
@@ -75,11 +80,32 @@ export interface UseGameSetupParams {
   setAbTestSessionId: (id: string | null) => void;
   setGameStartTs: (ts: number) => void;
 
-  setGamePhase: (phase: UseGameSetupPhase) => void;
+  setGamePhase: (phase: GamePhaseShell) => void;
 }
 
 export interface UseGameSetupReturn {
   handleSelectDifficulty: (diff: DifficultyLevel) => void;
+  /** Start game using child's age band — no difficulty picker needed */
+  handleStartByAge: () => void;
+}
+
+/**
+ * Derive the correct DifficultyLevel from the child's age using AgeBandAdvisor logic.
+ * This replaces the manual difficulty picker for child players.
+ */
+function getAgeBandDifficulty(age: number): DifficultyLevel {
+  if (age <= 7) return 'easy';
+  if (age <= 10) return 'medium';
+  if (age <= 13) return 'hard';
+  return 'expert';
+}
+
+/**
+ * Get the age group string from numeric age for question filtering.
+ */
+function getAgeGroupFromAge(age: number): string {
+  const band: AgeBand = getAgeBandFromAge(age);
+  return band; // '3-5', '5-7', '8-10', '11-13', '14-17'
 }
 
 export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
@@ -87,6 +113,7 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
     user,
     language,
     currentProfileId,
+    childAge,
     currentGameMode,
     isSinglePlayer,
     player1Name,
@@ -111,37 +138,45 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
     setGamePhase,
   } = params;
 
-  const handleSelectDifficulty = useCallback(
+  /**
+   * Core game setup logic — shared between handleSelectDifficulty and handleStartByAge.
+   * Age-band driven: the child's profile age determines content, not a premium/hard gate.
+   */
+  const setupGame = useCallback(
     async (diff: DifficultyLevel) => {
-      // Safety guard: ensure user can actually access this difficulty
-      // Map minimal user object to full UserProfile required by helpers
-      const mapRoleToUserType = (role?: string): UserProfile['userType'] => {
-        if (!role) return 'player';
-        const r = role.toLowerCase();
-        if (r.includes('teacher')) return 'teacher-admin';
-        if (r.includes('parent')) return 'parent-admin';
-        if (r.includes('college')) return 'college-admin';
-        return 'player';
-      };
-
-      const typedUser: UserProfile = {
-        id: (user && (user as any).id) || String(Math.random()).slice(2),
-        role: (user && (user as any).role) as any || 'freePlayer',
-        userType: mapRoleToUserType((user && (user as any).role) as string),
-        emailOrPhone: (user && (user as any).emailOrPhone) || undefined,
-      };
-
-      if (!canAccessDifficulty(typedUser, diff)) {
-        AnalyticsService.trackEvent('DIFFICULTY_ACCESS_VIOLATION', {
+      // Age-band safety: block levels that are above the child's cognitive readiness
+      const playerAge = childAge ?? 8; // fallback to 8 (Young Thinkers) if age unknown
+      if (!isLevelAllowed(diff, playerAge)) {
+        AnalyticsService.trackEvent('AGE_BAND_GATE_BLOCKED', {
           userId: user?.id,
-          details: { difficulty: diff, role: user.role },
+          details: { difficulty: diff, age: playerAge, ageBand: getAgeGroupFromAge(playerAge) },
         });
-        setGamePhase('difficulty');
-        return;
+        toast('🌟 Let\'s try something just right for you!', {
+          description: 'We picked content matched to your learning level.',
+          duration: 3000,
+        });
+        // Downgrade to the highest allowed difficulty for this age
+        diff = getAgeBandDifficulty(playerAge);
       }
 
-      // Daily limits
+      // Daily limits (role-based, not difficulty-premium gated)
       if (featureFlags.dailyLimit) {
+        const mapRoleToUserType = (role?: string): UserProfile['userType'] => {
+          if (!role) return 'player';
+          const r = role.toLowerCase();
+          if (r.includes('teacher')) return 'teacher-admin';
+          if (r.includes('parent')) return 'parent-admin';
+          if (r.includes('college')) return 'college-admin';
+          return 'player';
+        };
+
+        const typedUser: UserProfile = {
+          id: (user && (user as any).id) || String(Math.random()).slice(2),
+          role: (user && (user as any).role) as any || 'freePlayer',
+          userType: mapRoleToUserType((user && (user as any).role) as string),
+          emailOrPhone: (user && (user as any).emailOrPhone) || undefined,
+        };
+
         const usage = loadDailyUsage();
 
         if (!canPlayToday(typedUser, diff, usage)) {
@@ -154,14 +189,14 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
             },
           });
 
-          toast('🎉 You played a lot today!', {
+          toast('🎉 You explored so much today!', {
             description:
-              'You played a lot today in this level! Come back tomorrow or ask a grown-up to unlock more fun.',
+              'You learned a lot today! Come back tomorrow for more adventures.',
             duration: 5000,
           });
 
           console.log(`[Limit] User ${user.id} (${user.role}) reached limit for ${diff}`);
-          setGamePhase('difficulty');
+          setGamePhase('mode-select');
           return;
         }
 
@@ -170,31 +205,27 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
 
       setDifficulty(diff);
 
-      // Logic Detectives uses ScenarioQuestions
+      // Age-band derived values
+      const ageGroup = getAgeGroupFromAge(playerAge);
+      const studentId = currentProfileId || user?.id || 'guest';
+
+      // ── Logic Detectives: age-band driven scenario questions ──
       if (currentGameMode === 'logic-detectives') {
-        // Map difficulty to appropriate ageBand (simplified - actual age filtering happens in question selection)
-        const ageBand = diff === 'easy' ? '8-12' : '12-15';
-        const studentAge = ageBand === '8-12' ? 10 : 14;
+        const allScenarioQs = ScenarioQuestionsAPI.list({ ageBand: ageGroup });
 
-        // Get all available questions
-        const allScenarioQs = ScenarioQuestionsAPI.list({ ageBand });
-
-        // Use QuestionHistoryService to prevent repetition
-        const studentId = currentProfileId || user?.id || 'guest';
         const scenarioQs = questionHistoryService.getNextQuestions(
           studentId,
           allScenarioQs,
           getStoredSettings().questionsPerRound,
-          studentAge,
+          playerAge,
           'logic-detectives',
           diff
         );
 
-        // Check pool health
         const poolStats = questionHistoryService.getPoolStats(
           studentId,
           allScenarioQs,
-          studentAge,
+          playerAge,
           'logic-detectives',
           diff
         );
@@ -212,13 +243,14 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
         return;
       }
 
+      // ── Spanish Sudoku ──
       if (currentGameMode === 'spanish-sudoku') {
         playGameStart();
         setGamePhase('sudoku-playing');
         return;
       }
 
-      // Think & Feel setup
+      // ── Think & Feel setup ──
       const settings = getStoredSettings();
       setGameSettings(settings);
 
@@ -227,9 +259,7 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
 
       let gameQuestions: Question[];
       try {
-        // Try backend prioritized selection first (requires profile)
-        const studentId = currentProfileId || user?.id || null;
-        if (studentId) {
+        if (studentId && studentId !== 'guest') {
           const res = await ApiClient.questions.forProfile(Number(studentId), { difficulty: questionDifficulty, limit: questionCount });
           if (res && res.data && Array.isArray(res.data.questions)) {
             const qlist = res.data.questions as Array<{
@@ -240,9 +270,7 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
               difficulty?: string;
               age_group?: string;
             }>;
-            // Map translations/localization
             gameQuestions = qlist.map((q) => {
-              // q.question_data contains scenario and options; translations may have language keys
               const localized = q.translations && q.translations[language]
                 ? q.translations[language]
                 : q.question_data;
@@ -254,12 +282,11 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
                 options: localized.options || localized.choices || [],
                 skill: q.skill_focus || (localized.skill || 'emotion'),
                 difficulty: q.difficulty || questionDifficulty,
-                ageGroup: q.age_group || '5-7',
+                ageGroup: q.age_group || ageGroup,
                 translations: q.translations || {}
               } as unknown as Question;
             }).slice(0, questionCount);
           } else {
-            // fallback to local storage selection when API returns unexpected shape
             throw new Error('Backend returned empty or invalid questions');
           }
         } else {
@@ -300,7 +327,6 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
       setPlayer1Answers([]);
       setPlayer2Answers([]);
 
-      // Skill totals for this round
       const totals: SkillTotalsLike = { emotion: 0, logic: 0, empathy: 0, 'problem-solving': 0 };
       gameQuestions.slice(0, settings.questionsPerRound).forEach((q) => {
         const key = q.skill as keyof SkillTotalsLike;
@@ -331,21 +357,8 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
       setAbTestSessionId(sessionId);
 
       if (useConsequenceMode) {
-        const ageGroupMap: Record<string, string> = {
-          easy: '5-7',
-          medium: '8-10',
-          hard: '11-13',
-          expert: '14-17',
-        };
-
-        const ageGroup = ageGroupMap[diff] || '5-7';
-        const ageGroups = diff === 'easy' ? ['3-5', '5-7'] : [ageGroup];
-
-        // Get age for anti-repetition logic
-        const studentAge = ageGroup === '3-5' ? 4 :
-                          ageGroup === '5-7' ? 6 :
-                          ageGroup === '8-10' ? 9 :
-                          ageGroup === '11-13' ? 12 : 15;
+        // Age-band driven — no hardcoded difficulty→ageGroup map
+        const ageGroups = playerAge <= 5 ? ['3-5', '5-7'] : [ageGroup];
 
         let allConsequenceQs = ConsequenceQuestionsAPI.listLocalized(language, {
            ageGroup: ageGroups[0],
@@ -360,22 +373,19 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
            allConsequenceQs = [...allConsequenceQs, ...additionalQs];
          }
 
-        // Use QuestionHistoryService to prevent repetition
-        const studentId = currentProfileId || user?.id || 'guest';
         const consequenceQs = questionHistoryService.getNextQuestions(
           studentId,
           allConsequenceQs,
           settings.questionsPerRound,
-          studentAge,
+          playerAge,
           'think-feel',
           diff
         );
 
-        // Check pool health and warn if low
         const poolStats = questionHistoryService.getPoolStats(
           studentId,
           allConsequenceQs,
-          studentAge,
+          playerAge,
           'think-feel',
           diff
         );
@@ -402,13 +412,20 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
       AnalyticsService.trackEvent('GAME_PLAY_START', {
         userId: user?.id,
         emailOrPhone: user?.emailOrPhone,
-        details: { difficulty: diff, mode: currentGameMode, startTimestamp: startTs },
+        details: {
+          difficulty: diff,
+          mode: currentGameMode,
+          ageBand: ageGroup,
+          childAge: playerAge,
+          startTimestamp: startTs,
+        },
       });
     },
     [
       user,
       language,
       currentProfileId,
+      childAge,
       currentGameMode,
       isSinglePlayer,
       player1Name,
@@ -434,5 +451,27 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
     ]
   );
 
-  return { handleSelectDifficulty };
+  /**
+   * Legacy difficulty selector handler.
+   * Still supported for teacher/admin overrides, but
+   * enforces age-band gating instead of premium gating.
+   */
+  const handleSelectDifficulty = useCallback(
+    (diff: DifficultyLevel) => {
+      void setupGame(diff);
+    },
+    [setupGame]
+  );
+
+  /**
+   * Age-band auto-start: derives difficulty from the child's profile age.
+   * This is the architect-aligned path — no difficulty picker needed.
+   */
+  const handleStartByAge = useCallback(() => {
+    const age = childAge ?? 8;
+    const diff = getAgeBandDifficulty(age);
+    void setupGame(diff);
+  }, [childAge, setupGame]);
+
+  return { handleSelectDifficulty, handleStartByAge };
 }

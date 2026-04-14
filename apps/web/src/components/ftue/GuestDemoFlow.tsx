@@ -21,7 +21,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
-import { auth, db } from '@/config/firebase';
+import { ApiClient } from '@/services/api/ApiClient';
+import { auth, db, hasFirebaseApiKey } from '@/config/firebase';
 import { setDoc as setDocFirestore, doc } from 'firebase/firestore';
 import type { AgeGroup } from '@/contexts/ThemeContext';
 
@@ -41,6 +42,83 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
   const [email, setEmail] = useState('');
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+
+  const persistDemoSession = (demoEmail: string | null, localOnly: boolean) => {
+    const demoMetadata = {
+      email,
+      demoEmail,
+      role: selectedRole,
+      age: selectedAge,
+      ageGroup: selectedAgeGroup,
+      createdAt: new Date().toISOString(),
+      isDemo: true,
+      localOnly,
+      marketingOptIn: !!marketingOptIn,
+    };
+
+    localStorage.setItem('pequemente_demo_metadata', JSON.stringify(demoMetadata));
+
+    try {
+      sessionStorage.setItem('pequemente_demo_session_active', 'true');
+      if (localOnly) {
+        sessionStorage.setItem('pequemente_demo_local_only', 'true');
+      } else {
+        sessionStorage.removeItem('pequemente_demo_local_only');
+      }
+    } catch {
+      // ignore
+    }
+
+    localStorage.setItem('pequemente_demo_verified', 'true');
+    localStorage.setItem('pequemente_demo_policy_accepted', 'true');
+  };
+
+  const saveDemoToHostedServer = async (demoEmail: string | null, localOnly: boolean, reason: string) => {
+    try {
+      await ApiClient.pending.saveConsent({
+        email,
+        consent: {
+          kind: 'guest-demo',
+          isDemo: true,
+          localOnly,
+          reason,
+          role: selectedRole,
+          age: selectedAge,
+          ageGroup: selectedAgeGroup,
+          demoEmail,
+          marketingOptIn: !!marketingOptIn,
+          createdAt: new Date().toISOString(),
+        },
+        acceptedAt: new Date().toISOString(),
+      });
+      console.info('[GuestDemoFlow] Demo metadata saved on hosted server');
+    } catch (err) {
+      console.warn('[GuestDemoFlow] Failed to save demo metadata on hosted server', err);
+    }
+  };
+
+  const completeLocalDemo = async (reason: string, demoEmail: string | null = null) => {
+    persistDemoSession(demoEmail, true);
+    void saveDemoToHostedServer(demoEmail, true, reason);
+    console.info('[GuestDemoFlow] Continuing in local-only demo mode:', reason);
+    toast({
+      title: 'Demo ready',
+      description: 'Firebase Auth is unavailable, so we opened the demo in local-only mode.',
+    });
+    onDemoComplete(selectedRole as UserRole);
+  };
+
+  const isApiKeyAuthError = (error: unknown) => {
+    const firebaseError = error as { code?: string; message?: string } | null;
+    const code = firebaseError?.code ?? '';
+    const message = firebaseError?.message ?? '';
+    return (
+      code === 'auth/api-key-not-valid' ||
+      code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' ||
+      message.includes('api-key-not-valid') ||
+      message.includes('Please pass a valid API key')
+    );
+  };
 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
@@ -91,6 +169,8 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
 
     setIsCreating(true);
 
+    let demoEmail: string | null = null;
+
     try {
       // Generate a temporary password for the demo account
       const tempPassword = `Demo!${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36).slice(-4)}`;
@@ -98,14 +178,18 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
 
       // Helper to create truly unique demo email (independent of user input)
       const makeUniqueDemoEmail = () => `demo_${Date.now().toString(36)}_${Math.random().toString(36).slice(2,5)}@pequemente.demo`;
+      demoEmail = makeUniqueDemoEmail();
 
-      let demoEmail = '';
+      if (!hasFirebaseApiKey) {
+        await completeLocalDemo('missing firebase api key', demoEmail);
+        return;
+      }
+
       let created = false;
       let lastErr: unknown = null;
 
       // Try up to 3 times to create a unique demo account (extremely low chance of collision)
       for (let attempt = 0; attempt < 3 && !created; attempt++) {
-        demoEmail = makeUniqueDemoEmail();
         try {
           if (signUpWithEmail) {
             await signUpWithEmail(demoEmail, tempPassword, displayName, true); // skip verification for demo
@@ -115,13 +199,18 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
           }
         } catch (err) {
           lastErr = err;
-          const firebaseError = err as { code?: string };
-          // If collision (very unlikely), try again with a new random suffix. For other errors, break.
+          const firebaseError = err as { code?: string; message?: string };
+          // If collision (very unlikely), retry with a new random suffix. For anything else,
+          // we still fall back to local-only demo so the user can continue.
           if (firebaseError.code === 'auth/email-already-in-use') {
             console.warn('[GuestDemoFlow] Demo email collision, retrying with new email');
             continue;
+          }
+          if (attempt < 2) {
+            console.warn('[GuestDemoFlow] Demo auth step failed, retrying before local fallback', firebaseError?.code || firebaseError?.message || err);
+            continue;
           } else {
-            // Non-collision error - rethrow after leaving loop
+            // Non-collision error after retries - fall through to local-only fallback
             break;
           }
         }
@@ -132,24 +221,7 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
       }
 
       // Save demo metadata to localStorage for tracking (store ORIGINAL email for marketing)
-      const demoMetadata = {
-        email: email, // Original email for promotional tracking
-        demoEmail, // Unique demo email used for Firebase
-        role: selectedRole,
-        age: selectedAge,
-        ageGroup: selectedAgeGroup,
-        createdAt: new Date().toISOString(),
-        isDemo: true,
-        marketingOptIn: !!marketingOptIn,
-      };
-      localStorage.setItem('pequemente_demo_metadata', JSON.stringify(demoMetadata));
-
-      // Mark this browser session as having an active demo (for refresh detection)
-      try {
-        sessionStorage.setItem('pequemente_demo_session_active', 'true');
-      } catch {
-        // ignore
-      }
+      persistDemoSession(demoEmail, false);
 
       // Persist original email and marketing consent in Firestore under the demo user's doc (non-blocking)
       try {
@@ -195,25 +267,14 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
       console.error('[GuestDemoFlow] Failed to create demo account:', error);
       const firebaseError = error as { code?: string; message?: string };
 
-      let errorMessage = 'Demo creation failed. Please try again.';
+      const reason = isApiKeyAuthError(firebaseError)
+        ? 'invalid firebase api key'
+        : typeof firebaseError?.message === 'string' && firebaseError.message.trim().length > 0
+          ? firebaseError.message
+          : 'firebase/auth/firestore/network failure';
 
-      // Handle specific Firebase auth errors
-      if (firebaseError?.code === 'auth/email-already-in-use') {
-        errorMessage = 'This email is already in use. Try a different email or use existing account.';
-      } else if (firebaseError?.code === 'auth/invalid-email') {
-        errorMessage = 'Please enter a valid email address.';
-      } else if (firebaseError?.code === 'auth/weak-password') {
-        errorMessage = 'Password is too weak (this shouldn\'t happen with auto-generated demo password).';
-      } else if (typeof firebaseError?.message === 'string') {
-        // Fallback to server message if available
-        errorMessage = firebaseError.message;
-      }
-
-      toast({
-        title: 'Demo creation failed',
-        description: errorMessage,
-        variant: 'destructive',
-      });
+      // For the guest demo, any Firebase/Auth/Firestore/network failure should still let the user in.
+      await completeLocalDemo(reason, demoEmail || null);
     } finally {
       setIsCreating(false);
     }
@@ -290,6 +351,10 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
                   Change age
                 </Button>
               </div>
+
+              <p className="text-xs text-muted-foreground -mt-2 px-1">
+                Tip: This age is for the demo only. Real age changes happen in Profile Settings.
+              </p>
 
               {/* Email Form */}
               <form onSubmit={handleEmailSubmit} className="space-y-4">

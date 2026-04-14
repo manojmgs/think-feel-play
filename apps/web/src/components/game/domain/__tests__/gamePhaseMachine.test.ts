@@ -17,8 +17,8 @@ describe('gamePhaseMachine', () => {
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'santa-delivery' })).toBe('santa-delivery');
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'yoga-kids' })).toBe('yoga-playing');
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'clock-quest' })).toBe('clock-playing');
-    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'logic-detectives' })).toBe('difficulty');
-    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'other' })).toBe('difficulty');
+    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'logic-detectives' })).toBe('welcome');
+    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'other' })).toBe('welcome');
   });
 
   it('returns to mode-select on go home', () => {

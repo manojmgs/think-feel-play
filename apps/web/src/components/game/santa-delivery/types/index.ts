@@ -20,3 +20,6 @@ export type {
   SantaThemeColors,
 } from './core';
 
+// Re-export SANTA_THEME constant so components can import it from './types'
+export { SANTA_THEME } from '../engine/constants';
+

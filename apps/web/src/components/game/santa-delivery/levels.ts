@@ -1,8 +1,8 @@
 /**
- * Santa's Delivery — Levels shim re-export.
+ * Santa's Delivery — Levels barrel (compatibility shim).
  *
- * ⚠️ DEPRECATED — import from `./engine/levels` instead.
- * This file exists only as a migration shim (Phase 2). Will be deleted in Phase 9.
+ * Components import from './levels' at the module root.
+ * All level data lives in engine/levels.ts.
  */
 export {
   EXPLORER_LEVELS,
@@ -17,3 +17,4 @@ export {
   getLevelById,
   getNextLevel,
 } from './engine/levels';
+

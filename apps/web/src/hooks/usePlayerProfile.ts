@@ -324,23 +324,38 @@ export const usePlayerProfile = () => {
   }, []);
 
   // Demo metadata helper (set by GuestDemoFlow)
-  const getActiveDemoMetadata = (): { role: 'kid' | 'parent' | 'teacher'; demoEmail: string; age?: number } | null => {
+  const getActiveDemoMetadata = (): { role: 'kid' | 'parent' | 'teacher'; demoEmail?: string; age?: number; localOnly?: boolean } | null => {
     // Demo is only "active" if:
     // 1) demo metadata exists
-    // 2) the current Firebase user is the demo user (email matches demoEmail)
+    // 2) either the current Firebase user is the demo user (email matches demoEmail)
+    //    or the session is explicitly marked as local-only demo mode.
     // This prevents demo metadata from leaking into normal logins.
     try {
       const raw = localStorage.getItem('pequemente_demo_metadata');
       if (!raw) return null;
-      const meta = JSON.parse(raw) as { role?: string; demoEmail?: string; isDemo?: boolean; age?: number };
+      const meta = JSON.parse(raw) as { role?: string; demoEmail?: string; isDemo?: boolean; age?: number; localOnly?: boolean };
       const role = meta?.role;
       if (!(role === 'kid' || role === 'parent' || role === 'teacher')) return null;
 
       const currentEmail = auth.currentUser?.email || null;
-      if (!meta?.isDemo || !meta?.demoEmail || !currentEmail) return null;
+      const localOnlyActive = meta?.localOnly === true && (() => {
+        try {
+          return sessionStorage.getItem('pequemente_demo_session_active') === 'true';
+        } catch {
+          return false;
+        }
+      })();
+
+      if (!meta?.isDemo) return null;
+
+      if (localOnlyActive && !currentEmail) {
+        return { role, demoEmail: meta.demoEmail, age: typeof meta.age === 'number' ? meta.age : undefined, localOnly: true };
+      }
+
+      if (!meta?.demoEmail || !currentEmail) return null;
       if (currentEmail !== meta.demoEmail) return null;
 
-      return { role, demoEmail: meta.demoEmail, age: typeof meta.age === 'number' ? meta.age : undefined };
+      return { role, demoEmail: meta.demoEmail, age: typeof meta.age === 'number' ? meta.age : undefined, localOnly: false };
     } catch {
       return null;
     }

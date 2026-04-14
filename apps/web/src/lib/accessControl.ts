@@ -3,30 +3,24 @@ import { featureFlags } from '../config/featureFlags';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';
 
-// Add 'admin' to the UserRole usage if not already compatible,
-// though UserProfile type comes from Context which we updated.
-
+/**
+ * Access control for difficulty levels.
+ *
+ * ARCHITECT ALIGNMENT (April 2026):
+ * - Difficulty is NO LONGER gated by premium/subscription status.
+ * - Difficulty is gated by AGE BAND via `isLevelAllowed()` in each module's engine.
+ * - This function now always returns true — the age-band gate is the
+ *   single source of truth for whether a child can access content.
+ *
+ * Retained for backward compat; callers should migrate to `isLevelAllowed()`.
+ */
 export const canAccessDifficulty = (
-  user: UserProfile,
-  difficulty: DifficultyLevel
+  _user: UserProfile,
+  _difficulty: DifficultyLevel
 ): boolean => {
-  // 1. Premium Check: Active subscription grants full access
-  if (user.subscriptionStatus === 'active') {
-      return true;
-  }
-
-  // 2. Role-based overrides (Teacher/College always have access)
-  // Re-verify logic: The prompt says default Admin is free tier.
-  // Teachers/College come from upgraded roles which have 'active' subs usually,
-  // but if they are manually assigned without sub, we trust the role.
-  if (user.role === 'teacherAdmin' || user.role === 'collegeAdmin') {
-    return true;
-  }
-
-  // 3. Free User / Anonymous / Free Parent Admin Logic / Generic Admin
-  // Allowed: easy, medium
-  // Soft-Gated: hard, expert
-  return difficulty === 'easy' || difficulty === 'medium';
+  // Age-band gating is handled by isLevelAllowed() per MODULE_BIBLE §4.
+  // No premium gate on difficulty — all tiers see age-appropriate content.
+  return true;
 };
 
 /**

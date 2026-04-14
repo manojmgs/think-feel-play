@@ -46,6 +46,7 @@ export type { Domain, DifficultyLevel, GameModeId, PerformanceData, DetectedPatt
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 export class RuleEngine {
+  public readonly storageKey = 'ruleEngine_teacher_overrides_v1';
   private readonly difficulty: AdaptiveDifficultyStrategy;
   private readonly patterns: PatternDetectionStrategy;
   private readonly ageBand: AgeBandAdvisor;
@@ -74,6 +75,7 @@ export class RuleEngine {
   getAllOverridesForTeacher(teacherId: string) { return this.presets.getAllOverridesForTeacher(teacherId); }
   saveTeacherOverride(teacherId: string, ageRange: string, override: Partial<Preset>) { this.presets.saveTeacherOverride(teacherId, ageRange, override); }
   clearTeacherOverride(teacherId: string, ageRange: string) { this.presets.clearTeacherOverride(teacherId, ageRange); }
+  loadOverrides() { return undefined; }
 
   // ── AdaptiveDifficultyStrategy delegation ──
 

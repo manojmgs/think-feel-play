@@ -32,6 +32,14 @@ type LogicDetectivesUiStrings = {
   sessionComplete: string;
   detectorTitle: string;
   noQuestionsAvailable: string;
+  /** TTS: hear scenario story */
+  hearScenarioButton: string;
+  /** TTS: hear the challenge question */
+  hearQuestionButton: string;
+  /** Go back button */
+  goBackButton: string;
+  /** Subtitle shown when no questions found */
+  noQuestionsSubtitle: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -57,6 +65,10 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     sessionComplete: 'Investigation complete!',
     detectorTitle: 'Detective Mode',
     noQuestionsAvailable: 'No questions available for this age band.',
+    hearScenarioButton: '🔊 Hear story',
+    hearQuestionButton: '🔊 Hear question',
+    goBackButton: 'Go Back',
+    noQuestionsSubtitle: 'Questions for this age group are coming soon.',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -80,6 +92,10 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     sessionComplete: 'जांच पूरी!',
     detectorTitle: 'डिटेक्टिव मोड',
     noQuestionsAvailable: 'इस आयु वर्ग के लिए कोई प्रश्न उपलब्ध नहीं।',
+    hearScenarioButton: '🔊 कहानी सुनो',
+    hearQuestionButton: '🔊 सवाल सुनो',
+    goBackButton: 'वापस जाओ',
+    noQuestionsSubtitle: 'इस आयु वर्ग के लिए प्रश्न जल्द आ रहे हैं।',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -103,6 +119,10 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     sessionComplete: '¡Investigación completa!',
     detectorTitle: 'Modo detective',
     noQuestionsAvailable: 'No hay preguntas disponibles para este grupo de edad.',
+    hearScenarioButton: '🔊 Escuchar historia',
+    hearQuestionButton: '🔊 Escuchar pregunta',
+    goBackButton: 'Volver',
+    noQuestionsSubtitle: 'Las preguntas para este grupo de edad llegarán pronto.',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -126,6 +146,10 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     sessionComplete: 'اكتمل التحقيق!',
     detectorTitle: 'وضع المحقق',
     noQuestionsAvailable: 'لا توجد أسئلة متاحة لهذه الفئة العمرية.',
+    hearScenarioButton: '🔊 استمع للقصة',
+    hearQuestionButton: '🔊 استمع للسؤال',
+    goBackButton: 'الرجوع',
+    noQuestionsSubtitle: 'أسئلة هذه الفئة العمرية قادمة قريباً.',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -149,6 +173,10 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     sessionComplete: 'Ermittlung abgeschlossen!',
     detectorTitle: 'Detektivmodus',
     noQuestionsAvailable: 'Keine Fragen für diese Altersgruppe verfügbar.',
+    hearScenarioButton: '🔊 Geschichte hören',
+    hearQuestionButton: '🔊 Frage hören',
+    goBackButton: 'Zurück',
+    noQuestionsSubtitle: 'Fragen für diese Altersgruppe kommen bald.',
   },
 };
 

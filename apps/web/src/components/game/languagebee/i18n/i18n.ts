@@ -1,0 +1,292 @@
+// @languagebee-mode
+/**
+ * LanguageBee — Module i18n (MODULE_BIBLE §13.4)
+ *
+ * Provides `tUI(key, lang)` for all static labels in the LanguageBee UI.
+ * Components MUST use tUI() instead of hardcoded English strings.
+ *
+ * ⚠️ NEVER write:   lang === 'hi' ? '...' : '...'
+ * ✅ ALWAYS write:  tUI('key', lang)
+ *
+ * ─────────────────────────────────────────────────────────
+ * HOW TO ADD A NEW UI STRING:
+ * 1. Add a key to the `LanguageBeeUIKey` union type
+ * 2. Add translations (en + hi + es REQUIRED) to LANGUAGE_BEE_UI_STRINGS
+ * 3. Call tUI('yourKey', lang) in the component
+ * ─────────────────────────────────────────────────────────
+ *
+ * Note: `tField()` from @pequemente/shared is used for DATA strings (word definitions).
+ * `tUI()` from this file is used for STATIC LABELS (buttons, titles, prompts).
+ */
+
+import type { SupportedLocale } from '@pequemente/shared/types/localizedString';
+
+// ── Key union type ────────────────────────────────────────────────────────────
+
+export type LanguageBeeUIKey =
+  // App chrome
+  | 'appTitle'
+  | 'greeting'
+  | 'backToMenu'
+  | 'exit'
+  // Games section
+  | 'chooseGame'
+  | 'playNow'
+  | 'comingSoon'
+  | 'locked'
+  | 'learnAnotherLanguage'
+  | 'addLanguageHint'
+  // Progress labels
+  | 'yourProgress'
+  | 'words'
+  | 'sessions'
+  | 'dayStreak'
+  | 'overallProgress'
+  | 'wordsLearned'
+  | 'wordsToLevelUp'
+  | 'yourLevels'
+  // Language selector
+  | 'pickLanguage'
+  | 'switchLanguage'
+  | 'pickLanguageSubtitle'
+  | 'switchLanguageSubtitle'
+  | 'startLearning'
+  | 'switchAction'
+  | 'cancelAction'
+  | 'yourLanguage'
+  | 'startFromA1'
+  | 'upToForYourAge'
+  // Support language switcher
+  | 'switchSupportLanguage'
+  | 'helpIn'
+  // Level-up celebration
+  | 'levelUp'
+  | 'levelUpBody'
+  | 'keepGoing'
+  // Game-specific prompts
+  | 'whatWordMeans'
+  | 'pickTheWord'
+  | 'whatDoesThisMean'
+  | 'howDoYouSay'
+  | 'wordOf'
+  | 'percentComplete'
+  // Feedback (age-banded — qr = qualityRank)
+  | 'feedbackQR0_3to5'
+  | 'feedbackQR0_5to7'
+  | 'feedbackQR0_8plus'
+  | 'feedbackQR3_3to5'
+  | 'feedbackQR3_5to7'
+  | 'feedbackQR3_8plus'
+  | 'encourageThinking'
+  | 'encourageAfterFeedback'
+  // Progress display
+  | 'correct'
+  | 'tried'
+  | 'loading'
+  | 'nextBandLocked'
+  | 'toUnlockGet80'
+  // Session complete
+  | 'sessionComplete'
+  | 'wordspracticed'
+  ;
+
+// ── Translations ──────────────────────────────────────────────────────────────
+
+type UIStringMap = Record<LanguageBeeUIKey, Record<SupportedLocale, string>>;
+
+const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
+  appTitle: {
+    en: 'LanguageBee', hi: 'लैंग्वेजबी', es: 'LanguageBee', fr: 'LanguageBee', ar: 'لانغويج بي', de: 'LanguageBee',
+  },
+  greeting: {
+    en: 'Ready to learn new words?', hi: 'क्या आप नए शब्द सीखने के लिए तैयार हैं?', es: '¿Listo para aprender palabras nuevas?', fr: 'Prêt à apprendre de nouveaux mots ?', ar: 'هل أنت مستعد لتعلم كلمات جديدة؟', de: 'Bereit, neue Wörter zu lernen?',
+  },
+  backToMenu: {
+    en: 'Back to Main Menu', hi: 'मुख्य मेनू पर वापस जाएं', es: 'Volver al menú principal', fr: 'Retour au menu principal', ar: 'العودة إلى القائمة الرئيسية', de: 'Zurück zum Hauptmenü',
+  },
+  exit: {
+    en: 'Exit', hi: 'बाहर निकलें', es: 'Salir', fr: 'Quitter', ar: 'خروج', de: 'Beenden',
+  },
+  chooseGame: {
+    en: 'Choose a Game', hi: 'एक खेल चुनें', es: 'Elige un juego', fr: 'Choisir un jeu', ar: 'اختر لعبة', de: 'Wähle ein Spiel',
+  },
+  playNow: {
+    en: 'Play Now!', hi: 'अभी खेलें!', es: '¡Jugar ahora!', fr: 'Jouer maintenant !', ar: 'العب الآن!', de: 'Jetzt spielen!',
+  },
+  comingSoon: {
+    en: 'Coming Soon', hi: 'जल्द आ रहा है', es: 'Próximamente', fr: 'Bientôt disponible', ar: 'قريباً', de: 'Bald verfügbar',
+  },
+  locked: {
+    en: 'Locked', hi: 'बंद है', es: 'Bloqueado', fr: 'Verrouillé', ar: 'مقفل', de: 'Gesperrt',
+  },
+  learnAnotherLanguage: {
+    en: 'Learn another language?', hi: 'एक और भाषा सीखें?', es: '¿Aprender otro idioma?', fr: 'Apprendre une autre langue ?', ar: 'هل تريد تعلم لغة أخرى؟', de: 'Eine weitere Sprache lernen?',
+  },
+  addLanguageHint: {
+    en: 'Add Spanish, French or Hindi →', hi: 'स्पेनिश, फ्रेंच या हिंदी जोड़ें →', es: 'Agregar español, francés o hindi →', fr: 'Ajouter l\'espagnol, le français ou le hindi →', ar: 'أضف الإسبانية أو الفرنسية أو الهندية →', de: 'Spanisch, Französisch oder Hindi hinzufügen →',
+  },
+  yourProgress: {
+    en: 'Your Progress', hi: 'आपकी प्रगति', es: 'Tu progreso', fr: 'Ta progression', ar: 'تقدمك', de: 'Dein Fortschritt',
+  },
+  words: {
+    en: 'Words', hi: 'शब्द', es: 'Palabras', fr: 'Mots', ar: 'كلمات', de: 'Wörter',
+  },
+  sessions: {
+    en: 'Sessions', hi: 'सत्र', es: 'Sesiones', fr: 'Séances', ar: 'جلسات', de: 'Sitzungen',
+  },
+  dayStreak: {
+    en: 'Day Streak 🔥', hi: 'लगातार दिन 🔥', es: 'Racha de días 🔥', fr: 'Jours consécutifs 🔥', ar: 'سلسلة الأيام 🔥', de: 'Tage-Streak 🔥',
+  },
+  overallProgress: {
+    en: 'Overall Progress', hi: 'कुल प्रगति', es: 'Progreso general', fr: 'Progression générale', ar: 'التقدم الكلي', de: 'Gesamtfortschritt',
+  },
+  wordsLearned: {
+    en: 'Words learned', hi: 'सीखे गए शब्द', es: 'Palabras aprendidas', fr: 'Mots appris', ar: 'الكلمات المتعلمة', de: 'Gelernte Wörter',
+  },
+  wordsToLevelUp: {
+    en: 'words to level up', hi: 'अगले स्तर तक शब्द', es: 'palabras para subir de nivel', fr: 'mots pour passer au niveau', ar: 'كلمات للوصول للمستوى التالي', de: 'Wörter zum Aufsteigen',
+  },
+  yourLevels: {
+    en: 'Your levels:', hi: 'आपके स्तर:', es: 'Tus niveles:', fr: 'Tes niveaux :', ar: 'مستوياتك:', de: 'Deine Level:',
+  },
+  pickLanguage: {
+    en: '🌍 Pick a language to learn', hi: '🌍 सीखने के लिए एक भाषा चुनें', es: '🌍 Elige un idioma para aprender', fr: '🌍 Choisir une langue à apprendre', ar: '🌍 اختر لغة للتعلم', de: '🌍 Wähle eine Sprache zum Lernen',
+  },
+  switchLanguage: {
+    en: '🌍 Switch language', hi: '🌍 भाषा बदलें', es: '🌍 Cambiar idioma', fr: '🌍 Changer de langue', ar: '🌍 تغيير اللغة', de: '🌍 Sprache wechseln',
+  },
+  pickLanguageSubtitle: {
+    en: 'You can learn multiple languages — pick your first one!', hi: 'आप कई भाषाएं सीख सकते हैं — पहली भाषा चुनें!', es: '¡Puedes aprender varios idiomas — elige el primero!', fr: 'Tu peux apprendre plusieurs langues — choisis la première !', ar: 'يمكنك تعلم لغات متعددة — اختر اللغة الأولى!', de: 'Du kannst mehrere Sprachen lernen — wähle deine erste!',
+  },
+  switchLanguageSubtitle: {
+    en: 'All your progress is saved per language', hi: 'आपकी सारी प्रगति प्रत्येक भाषा के लिए सहेजी जाती है', es: 'Todo tu progreso se guarda por idioma', fr: 'Toute ta progression est sauvegardée par langue', ar: 'يتم حفظ كل تقدمك لكل لغة', de: 'Dein Fortschritt wird pro Sprache gespeichert',
+  },
+  startLearning: {
+    en: 'Start learning', hi: 'सीखना शुरू करें', es: 'Empezar a aprender', fr: 'Commencer à apprendre', ar: 'ابدأ التعلم', de: 'Mit dem Lernen beginnen',
+  },
+  switchAction: {
+    en: 'Switch', hi: 'बदलें', es: 'Cambiar', fr: 'Changer', ar: 'تبديل', de: 'Wechseln',
+  },
+  cancelAction: {
+    en: 'Cancel', hi: 'रद्द करें', es: 'Cancelar', fr: 'Annuler', ar: 'إلغاء', de: 'Abbrechen',
+  },
+  yourLanguage: {
+    en: 'Your language', hi: 'आपकी भाषा', es: 'Tu idioma', fr: 'Ta langue', ar: 'لغتك', de: 'Deine Sprache',
+  },
+  startFromA1: {
+    en: 'Start learning from A1 ✨', hi: 'A1 से सीखना शुरू करें ✨', es: 'Empieza a aprender desde A1 ✨', fr: 'Commence à apprendre depuis A1 ✨', ar: 'ابدأ التعلم من A1 ✨', de: 'Mit A1 anfangen zu lernen ✨',
+  },
+  upToForYourAge: {
+    en: 'Up to', hi: 'आपकी उम्र के लिए', es: 'Hasta', fr: "Jusqu'à", ar: 'حتى', de: 'Bis zu',
+  },
+  switchSupportLanguage: {
+    en: 'Change help language', hi: 'मदद की भाषा बदलें', es: 'Cambiar idioma de ayuda', fr: "Changer la langue d'aide", ar: 'تغيير لغة المساعدة', de: 'Hilfssprache wechseln',
+  },
+  helpIn: {
+    en: 'Help', hi: 'मदद', es: 'Ayuda', fr: 'Aide', ar: 'مساعدة', de: 'Hilfe',
+  },
+  levelUp: {
+    en: 'Level up!', hi: 'स्तर ऊपर!', es: '¡Subiste de nivel!', fr: 'Niveau suivant !', ar: 'ترقية المستوى!', de: 'Level Up!',
+  },
+  levelUpBody: {
+    en: 'You reached', hi: 'आपने पहुंचा', es: 'Llegaste a', fr: 'Tu as atteint', ar: 'لقد وصلت إلى', de: 'Du hast erreicht',
+  },
+  keepGoing: {
+    en: 'Keep going! 🚀', hi: 'जारी रखें! 🚀', es: '¡Sigue adelante! 🚀', fr: 'Continue ! 🚀', ar: 'استمر! 🚀', de: 'Weiter so! 🚀',
+  },
+  whatWordMeans: {
+    en: 'What word means:', hi: 'किस शब्द का अर्थ है:', es: '¿Qué palabra significa:', fr: 'Quel mot signifie :', ar: 'ما الكلمة التي تعني:', de: 'Welches Wort bedeutet:',
+  },
+  pickTheWord: {
+    en: 'Pick the word:', hi: 'शब्द चुनें:', es: 'Elige la palabra:', fr: 'Choisis le mot :', ar: 'اختر الكلمة:', de: 'Wähle das Wort:',
+  },
+  whatDoesThisMean: {
+    en: 'What does this mean?', hi: 'इसका क्या अर्थ है?', es: '¿Qué significa esto?', fr: "Qu'est-ce que ça veut dire ?", ar: 'ماذا يعني هذا؟', de: 'Was bedeutet das?',
+  },
+  howDoYouSay: {
+    en: 'How do you say', hi: 'आप कैसे कहते हैं', es: '¿Cómo se dice', fr: 'Comment dit-on', ar: 'كيف تقول', de: 'Wie sagt man',
+  },
+  wordOf: {
+    en: 'Word', hi: 'शब्द', es: 'Palabra', fr: 'Mot', ar: 'كلمة', de: 'Wort',
+  },
+  percentComplete: {
+    en: '% Complete', hi: '% पूर्ण', es: '% Completo', fr: '% Terminé', ar: '% مكتمل', de: '% Abgeschlossen',
+  },
+  feedbackQR0_3to5: {
+    en: 'You got it! 🌟', hi: 'शाबाश! 🌟', es: '¡Lo lograste! 🌟', fr: 'Tu as trouvé ! 🌟', ar: 'أحسنت! 🌟', de: 'Super gemacht! 🌟',
+  },
+  feedbackQR0_5to7: {
+    en: 'Great thinking! 🌟', hi: 'बहुत अच्छा सोचा! 🌟', es: '¡Qué bien pensado! 🌟', fr: 'Bien pensé ! 🌟', ar: 'تفكير رائع! 🌟', de: 'Toll gedacht! 🌟',
+  },
+  feedbackQR0_8plus: {
+    en: 'You matched the word to its meaning! 🎯', hi: 'आपने शब्द का अर्थ सही पहचाना! 🎯', es: '¡Emparejaste la palabra con su significado! 🎯', fr: 'Tu as associé le mot à son sens ! 🎯', ar: 'ربطت الكلمة بمعناها! 🎯', de: 'Du hast das Wort mit seiner Bedeutung verbunden! 🎯',
+  },
+  feedbackQR3_3to5: {
+    en: 'Good try! 💪', hi: 'अच्छी कोशिश! 💪', es: '¡Buen intento! 💪', fr: 'Bonne tentative ! 💪', ar: 'محاولة جيدة! 💪', de: 'Guter Versuch! 💪',
+  },
+  feedbackQR3_5to7: {
+    en: 'Keep exploring! 💪', hi: 'खोजते रहो! 💪', es: '¡Sigue explorando! 💪', fr: 'Continue à explorer ! 💪', ar: 'استمر في الاستكشاف! 💪', de: 'Weiter erkunden! 💪',
+  },
+  feedbackQR3_8plus: {
+    en: 'Good try! This one needs more practice 💪', hi: 'अच्छी कोशिश! इसे और अभ्यास चाहिए 💪', es: '¡Buen intento! Este necesita más práctica 💪', fr: 'Bonne tentative ! Celui-ci a besoin de plus de pratique 💪', ar: 'محاولة جيدة! هذا يحتاج مزيداً من التدريب 💪', de: 'Guter Versuch! Dieses braucht mehr Übung 💪',
+  },
+  encourageThinking: {
+    en: 'Take your time and think! 💭', hi: 'समय लो और सोचो! 💭', es: '¡Tómate tu tiempo y piensa! 💭', fr: 'Prends ton temps et réfléchis ! 💭', ar: 'خذ وقتك وفكر! 💭', de: 'Nimm dir Zeit und denke nach! 💭',
+  },
+  encourageAfterFeedback: {
+    en: 'Great job trying! 🌟', hi: 'कोशिश करने के लिए शाबाश! 🌟', es: '¡Excelente esfuerzo! 🌟', fr: "Bravo d'avoir essayé ! 🌟", ar: 'أحسنت على المحاولة! 🌟', de: 'Toll, dass du es versucht hast! 🌟',
+  },
+  correct: {
+    en: 'Correct', hi: 'सही', es: 'Correcto', fr: 'Correct', ar: 'صحيح', de: 'Richtig',
+  },
+  tried: {
+    en: 'Tried', hi: 'कोशिश की', es: 'Intentado', fr: 'Essayé', ar: 'محاولة', de: 'Versucht',
+  },
+  loading: {
+    en: 'Loading words...', hi: 'शब्द लोड हो रहे हैं...', es: 'Cargando palabras...', fr: 'Chargement des mots...', ar: 'جارٍ تحميل الكلمات...', de: 'Wörter werden geladen...',
+  },
+  nextBandLocked: {
+    en: 'Next Level (Locked)', hi: 'अगला स्तर (बंद)', es: 'Siguiente nivel (bloqueado)', fr: 'Niveau suivant (Verrouillé)', ar: 'المستوى التالي (مقفل)', de: 'Nächstes Level (gesperrt)',
+  },
+  toUnlockGet80: {
+    en: '🎯 To unlock the next level, get 80% in:', hi: '🎯 अगला स्तर खोलने के लिए, इनमें 80% पाएं:', es: '🎯 Para desbloquear el siguiente nivel, obtén 80% en:', fr: '🎯 Pour débloquer le niveau suivant, obtiens 80% en :', ar: '🎯 لفتح المستوى التالي، احصل على 80% في:', de: '🎯 Um das nächste Level freizuschalten, erreiche 80% in:',
+  },
+  sessionComplete: {
+    en: 'Amazing work! 🎉', hi: 'शानदार काम! 🎉', es: '¡Trabajo increíble! 🎉', fr: 'Excellent travail ! 🎉', ar: 'عمل رائع! 🎉', de: 'Tolle Arbeit! 🎉',
+  },
+  wordspracticed: {
+    en: 'words practiced', hi: 'शब्दों का अभ्यास किया', es: 'palabras practicadas', fr: 'mots pratiqués', ar: 'كلمات تدرّبت عليها', de: 'Wörter geübt',
+  },
+};
+
+// ── Public API ────────────────────────────────────────────────────────────────
+
+/**
+ * Resolve a UI string key for the given locale.
+ * Falls back to English if the locale is not available.
+ *
+ * @example
+ * tUI('playNow', 'hi') // → 'अभी खेलें!'
+ * tUI('playNow', 'es') // → '¡Jugar ahora!'
+ */
+export function tUI(key: LanguageBeeUIKey, lang: string): string {
+  const entry = LANGUAGE_BEE_UI_STRINGS[key];
+  if (!entry) return key; // safety fallback — shows key name if missing
+  return (entry as Record<string, string>)[lang] ?? entry.en;
+}
+
+/**
+ * Age-banded feedback lookup.
+ * Use this instead of `as any` for qualityRank+ageBand lookups.
+ *
+ * @param qualityRank - 0 = correct, 3 = needs practice
+ * @param ageBand - child's age band
+ * @param lang - UI language
+ */
+export function tFeedback(qualityRank: 0 | 3, ageBand: string, lang: string): string {
+  const bandSuffix = ageBand === '3-5' ? '3to5' : ageBand === '5-7' ? '5to7' : '8plus';
+  const key = qualityRank === 0
+    ? (`feedbackQR0_${bandSuffix}` as LanguageBeeUIKey)
+    : (`feedbackQR3_${bandSuffix}` as LanguageBeeUIKey);
+  return tUI(key, lang);
+}

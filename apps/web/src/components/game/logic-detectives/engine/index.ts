@@ -15,10 +15,12 @@ export {
 
 // ── Reflection Gate ───────────────────────────────────────────────────────────
 export {
+  REFLECTION_TRIGGER_THRESHOLD,
   shouldTriggerGate,
   advanceReflection,
   isGateComplete,
   getReflectionPrompt,
+  getSkillReflectionPrompt,
   createInitialReflectionState,
 } from './reflectionGate';
 

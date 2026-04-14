@@ -1,0 +1,136 @@
+/**
+ * Logic Detectives — Routing Integration Tests
+ *
+ * These tests replicate the ACTUAL user flow that was broken:
+ *   User selects Logic Detectives → game shows blank screen
+ *
+ * Root cause: useGameSetup called ScenarioQuestionsAPI.list({ ageBand: '8-10' })
+ * but all questions use ageBand '8-12' → 0 results → blank.
+ *
+ * Tests are structured around the ACTUAL flow, not the standalone shell.
+ * TEST_BIBLE Rule 2: simulate full journeys for ages 4, 6, 9, 12, 16
+ */
+
+// @vitest-environment jsdom
+import { describe, it, expect } from 'vitest';
+import ScenarioQuestionsAPI from '@/api/scenarioQuestions';
+import { createInitialSessionState, startSession, currentQuestion } from '../ui/state/sessionState';
+import { allLogicPuzzles, allLogicScenarios } from '../data/index';
+import { getThemesByDifficulty, sudokuGridSizes } from '@/data/contentTemplates';
+import type { DifficultyLevel } from '@/data/contentTemplates';
+
+// ── CRITICAL: AgeBand mismatch bug simulation ─────────────────────────────────
+// This is the EXACT code path in useGameSetup.ts that caused blank screen:
+//   const ageGroup = getAgeGroupFromAge(playerAge);   // returns '8-10'
+//   const allScenarioQs = ScenarioQuestionsAPI.list({ ageBand: ageGroup });
+// The questions use '8-12' as ageBand, NOT '8-10'.
+describe('REGRESSION: ageBand mismatch (was causing blank screen)', () => {
+  it('ScenarioQuestionsAPI returns 0 for old-style ageBand like "8-10" — this is the bug that was fixed by direct routing', () => {
+    // This documents the broken behavior: the old pipeline returned 0 questions
+    const oldStyleQuery = ScenarioQuestionsAPI.list({ ageBand: '8-10' });
+    // Questions use '8-12', NOT '8-10', so this CORRECTLY returns 0
+    // The fix was to bypass this pipeline entirely for logic-detectives
+    expect(oldStyleQuery.length).toBe(0);
+  });
+
+  it('ScenarioQuestionsAPI returns questions for correct ageBand "8-12"', () => {
+    const correctQuery = ScenarioQuestionsAPI.list({ ageBand: '8-12' });
+    expect(correctQuery.length).toBeGreaterThan(0);
+  });
+
+  it('ScenarioQuestionsAPI returns questions for correct ageBand "12-15"', () => {
+    const correctQuery = ScenarioQuestionsAPI.list({ ageBand: '12-15' });
+    expect(correctQuery.length).toBeGreaterThan(0);
+  });
+});
+
+// ── LogicDetectivesShell session ALWAYS has questions (never blank) ───────────
+describe('Logic Detectives Shell: session never produces blank screen', () => {
+  const TEST_AGES = [4, 6, 9, 12, 16];
+
+  for (const age of TEST_AGES) {
+    it(`age ${age}: createInitialSessionState produces non-empty question list`, () => {
+      const state = createInitialSessionState(age, 'en');
+      expect(state.questions.length).toBeGreaterThan(0);
+    });
+
+    it(`age ${age}: after startSession, currentQuestion is NOT null`, () => {
+      const initial = createInitialSessionState(age, 'en');
+      const started = startSession(initial);
+      const q = currentQuestion(started);
+      // If q is null → blank screen
+      expect(q).not.toBeNull();
+    });
+
+    it(`age ${age}: screen transitions from home to puzzle|scenario (not stuck at home)`, () => {
+      const initial = createInitialSessionState(age, 'en');
+      expect(initial.screen).toBe('home');
+      const started = startSession(initial);
+      expect(started.screen).toMatch(/^(puzzle|scenario)$/);
+    });
+  }
+});
+
+// ── Data pool coverage (every age band has at least MIN questions) ────────────
+describe('Logic Detectives data pool coverage by age band', () => {
+  const MIN_QUESTIONS = 3;
+
+  it('3-5 puzzle pool is non-empty', () => {
+    const pool = allLogicPuzzles.filter(q => q.ageBand === '3-5');
+    expect(pool.length).toBeGreaterThanOrEqual(MIN_QUESTIONS);
+  });
+
+  it('5-7 puzzle pool is non-empty', () => {
+    const pool = allLogicPuzzles.filter(q => q.ageBand === '5-7');
+    expect(pool.length).toBeGreaterThanOrEqual(MIN_QUESTIONS);
+  });
+
+  it('8-12 scenario pool is non-empty', () => {
+    const pool = allLogicScenarios.filter(q => q.ageBand === '8-12');
+    expect(pool.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('12-15 scenario pool is non-empty', () => {
+    const pool = allLogicScenarios.filter(q => q.ageBand === '12-15');
+    expect(pool.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('ALL scenario questions use 8-12 or 12-15 ageBand format (NOT 8-10 / 11-13)', () => {
+    const validBands = new Set(['8-12', '12-15']);
+    const invalid = allLogicScenarios.filter(q => !validBands.has(q.ageBand));
+    expect(invalid.map(q => ({ id: q.id, ageBand: q.ageBand }))).toEqual([]);
+  });
+});
+
+// ── Fallback: if age band has no exact match, still gets questions ────────────
+describe('pickQuestions fallback — never returns empty for supported age', () => {
+  const SUPPORTED_AGES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+  for (const age of SUPPORTED_AGES) {
+    it(`age ${age} always yields at least 1 question via session state`, () => {
+      const state = createInitialSessionState(age, 'en');
+      expect(state.questions.length).toBeGreaterThanOrEqual(1);
+    });
+  }
+});
+
+// ── Sudoku theme coverage (was causing empty theme picker) ───────────────────
+describe('REGRESSION: Sudoku theme picker — all difficulties have themes', () => {
+  const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'] as const;
+
+  for (const diff of DIFFICULTIES) {
+    it(`${diff} difficulty returns at least 1 theme`, () => {
+      const themes = getThemesByDifficulty(diff);
+      expect(themes.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it(`${diff} difficulty themes each have enough words for their grid`, () => {
+      const gridSize = sudokuGridSizes[diff];
+      const themes = getThemesByDifficulty(diff);
+      for (const theme of themes) {
+        expect(theme.words.length).toBeGreaterThanOrEqual(gridSize);
+      }
+    });
+  }
+});
+

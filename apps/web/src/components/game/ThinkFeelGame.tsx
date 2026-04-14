@@ -29,6 +29,7 @@ import { ThinkFeelRoutes } from './routes/ThinkFeelRoutes';
 import { SudokuRoutes } from './routes/SudokuRoutes';
 import { MiniGameRoutes } from './routes/MiniGameRoutes';
 import { LanguageBeeRoute } from './routes/LanguageBeeRoute';
+import { LogicDetectivesRoute } from './routes/LogicDetectivesRoute';
 import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 import ScoreBoard from './ScoreBoard';
@@ -49,6 +50,7 @@ import type { ReflectionResponse } from './ReflectionGate';
 import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
 import { UnifiedSessionService, createThinkFeelSession, createSudokuSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { useSessionEngineSync } from '@/hooks/useSessionEngineSync';
+import { useFreeSessionTimeout } from '@/hooks/useFreeSessionTimeout';
 
 const ThinkFeelGame = () => {
   const { language } = useLanguage();
@@ -85,6 +87,30 @@ const ThinkFeelGame = () => {
   const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
   const [gameSettings, setGameSettings] = useState<GameSettings>(defaultGameSettings);
+
+  // Free-tier 30-minute session timeout
+  const isPremiumUser = user.subscriptionStatus === 'active'
+    || user.role === 'teacherAdmin'
+    || user.role === 'collegeAdmin'
+    || user.role === 'premiumPlayer';
+
+  const playingPhaseSet = new Set<string>([
+    'playing', 'consequence-playing', 'scenario-playing',
+    'sudoku-playing', 'hanoi', 'clock-playing', 'yoga-playing',
+    'review', 'results', 'language-games',
+  ]);
+  const isInPlayingPhase = playingPhaseSet.has(gamePhase);
+
+  const handleSessionTimeout = useCallback(() => {
+    setGamePhase('profile');
+  }, []);
+
+  useFreeSessionTimeout({
+    profileId: currentProfile?.id || user?.id || 'guest',
+    isPremium: isPremiumUser,
+    onTimeout: handleSessionTimeout,
+    isActive: isInPlayingPhase,
+  });
 
   // Player state
   const [isSinglePlayer, setIsSinglePlayer] = useState(true);
@@ -245,10 +271,11 @@ const ThinkFeelGame = () => {
     setSkillTotals(totals as SkillTotals);
   }, []);
 
-  const { handleSelectDifficulty } = useGameSetup({
+  const { handleSelectDifficulty, handleStartByAge } = useGameSetup({
     user: { id: user.id, role: user.role, emailOrPhone: user.emailOrPhone },
     language,
     currentProfileId: currentProfile?.id,
+    childAge: currentProfile?.age,
     currentGameMode,
     isSinglePlayer,
     player1Name,
@@ -340,6 +367,7 @@ const ThinkFeelGame = () => {
       'clock-quest': 'clock-playing',
       'santa-delivery': 'santa-delivery',
       'language-games': 'language-games', // NEW: LanguageBee
+      'logic-detectives': 'logic-detective-playing', // FIX: bypass broken useGameSetup pipeline
       lego: 'lego-coming-soon',
     };
 
@@ -374,9 +402,13 @@ const ThinkFeelGame = () => {
       setPlayer1Name(p1);
       setPlayer2Name(p2 || 'Player 2');
       setIsSinglePlayer(singlePlayer);
-      setGamePhase('difficulty');
+
+      // Age-band auto-start: derive difficulty from child's profile age.
+      // No difficulty picker needed — the adaptive engine determines content.
+      // Teacher/admin can still override via handleSelectDifficulty if needed.
+      handleStartByAge();
     },
-    []
+    [handleStartByAge]
   );
 
   // ---------------------------------------------------------------------------
@@ -765,6 +797,7 @@ const ThinkFeelGame = () => {
     scenarioQuestions,
     currentScenarioIndex,
     onScenarioComplete: handleScenarioComplete,
+    playerAge: currentProfile?.age,
   });
 
   const sudokuRoutes = SudokuRoutes({
@@ -811,6 +844,15 @@ const ThinkFeelGame = () => {
     />
   );
 
+  // Logic Detectives route — bypasses legacy useGameSetup / ScenarioQuestionsAPI pipeline
+  const logicDetectivesRoute = (
+    <LogicDetectivesRoute
+      playerName={currentProfile?.name || player1Name}
+      playerAge={currentProfile?.age || 8}
+      onExit={handleBackToModes}
+    />
+  );
+
   // ---------------------------------------------------------------------------
   // Chrome components
   // ---------------------------------------------------------------------------
@@ -819,8 +861,12 @@ const ThinkFeelGame = () => {
   // Empty languageToggle - using LanguageSwitcherFloat (bottom-right) instead
   const languageToggle = null;
 
+  const showQuitPhases = new Set<string>([
+    'playing', 'consequence-playing', 'scenario-playing',
+    'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi',
+  ]);
   const quitButton =
-    gamePhase === 'playing' ? (
+    showQuitPhases.has(gamePhase) ? (
       <Button
         variant="ghost"
         size="sm"
@@ -942,6 +988,7 @@ const ThinkFeelGame = () => {
         hanoi={miniGameRoutes.hanoi}
         santaDelivery={miniGameRoutes.santaDelivery}
         languageGames={languageBeeRoute}
+        logicDetectivesPlaying={logicDetectivesRoute}
       />
     </>
   );

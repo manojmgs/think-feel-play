@@ -4,14 +4,24 @@
  * ALL logic-detectives content lives here (MODULE_BIBLE §3.2 — NON-NEGOTIABLE).
  * NEVER import logic-detective question data from apps/web/src/data/
  *
- * Two question families:
- *  - LogicPuzzleQuestion  (ages 3-7)  — concrete classification, patterns, cause-effect
+ * Three question families:
+ *  - LogicPuzzleQuestion  (ages 3-7)  — concrete: sorting, patterns, sequencing, cause-effect
  *  - ScenarioQuestion     (ages 8-17) — 3-step anti-guessing decision chains
+ *
+ * ─────────────────────────────────────────────────────────────────────────────
+ * GOLDEN RULE: 5 questions per sub-skill per eligible age band (April 2026)
+ * @see SUBSKILL_COVERAGE_REQUIREMENT in engine/levelAgeGating.ts
+ * @see copilot-instructions.md §CONTENT_COVERAGE_GOLDEN_RULE
+ * ─────────────────────────────────────────────────────────────────────────────
  *
  * Reference architecture: time-quest/worlds/worldDefinitions.ts (self-contained)
  */
 import type { ScenarioQuestion } from '../types/core';
 import type { LogicPuzzleQuestion } from '../types/core';
+import { SUBSKILL_COVERAGE_REQUIREMENT, COVERAGE_MIN_PER_BAND } from '../engine/levelAgeGating';
+
+// ── Re-export coverage constants ──────────────────────────────────────────────
+export { SUBSKILL_COVERAGE_REQUIREMENT, COVERAGE_MIN_PER_BAND };
 
 // ── Age-band exports ──────────────────────────────────────────────────────────
 export { logicPuzzlesAge3to5 } from './puzzlesAge3to5';
@@ -20,30 +30,62 @@ export { logicScenariosAge8to10 } from './scenariosAge8to10';
 export { logicScenariosAge11to13 } from './scenariosAge11to13';
 export { logicScenariosAge14to17 } from './scenariosAge14to17';
 
+// ── Sub-skill dedicated file exports (one file per sub-skill) ─────────────────
+export { logicSortingQuestions } from './sortingQuestions';
+export { logicSequencingQuestions } from './sequencingQuestions';
+export { logicPerspectiveShiftQuestions } from './perspectiveShiftQuestions';
+export { logicConditionalPuzzles, logicConditionalScenarios } from './conditionalQuestions';
+export { logicInductiveQuestions } from './inductiveQuestions';
+export { logicHypothesisQuestions } from './hypothesisQuestions';
+export { logicSystemsQuestions } from './systemsThinkingQuestions';
+export { logicMetacognitionQuestions } from './metacognitionQuestions';
+export { logicFormalLogicQuestions } from './formalLogicQuestions';
+export { logicDeductiveQuestions, logicCriticalThinkingQuestions, logicStrategicQuestions } from './advancedReasoningQuestions';
+
 import { logicPuzzlesAge3to5 } from './puzzlesAge3to5';
 import { logicPuzzlesAge5to7 } from './puzzlesAge5to7';
 import { logicScenariosAge8to10 } from './scenariosAge8to10';
 import { logicScenariosAge11to13 } from './scenariosAge11to13';
 import { logicScenariosAge14to17 } from './scenariosAge14to17';
+import { logicSortingQuestions } from './sortingQuestions';
+import { logicSequencingQuestions } from './sequencingQuestions';
+import { logicPerspectiveShiftQuestions } from './perspectiveShiftQuestions';
+import { logicConditionalPuzzles, logicConditionalScenarios } from './conditionalQuestions';
+import { logicInductiveQuestions } from './inductiveQuestions';
+import { logicHypothesisQuestions } from './hypothesisQuestions';
+import { logicSystemsQuestions } from './systemsThinkingQuestions';
+import { logicMetacognitionQuestions } from './metacognitionQuestions';
+import { logicFormalLogicQuestions } from './formalLogicQuestions';
+import { logicDeductiveQuestions, logicCriticalThinkingQuestions, logicStrategicQuestions } from './advancedReasoningQuestions';
 
 // ── Combined pools ────────────────────────────────────────────────────────────
 export const allLogicPuzzles: LogicPuzzleQuestion[] = [
   ...logicPuzzlesAge3to5,
-  ...logicPuzzlesAge5to7 as unknown as LogicPuzzleQuestion[], // 5-7 uses ScenarioQuestion shape
+  ...logicSortingQuestions,
+  ...logicSequencingQuestions,
+  ...logicConditionalPuzzles,
+  ...logicPuzzlesAge5to7,
 ];
 
 export const allLogicScenarios: ScenarioQuestion[] = [
   ...logicScenariosAge8to10,
   ...logicScenariosAge11to13,
   ...logicScenariosAge14to17,
+  ...logicPerspectiveShiftQuestions,
+  ...logicConditionalScenarios,
+  ...logicInductiveQuestions,
+  ...logicHypothesisQuestions,
+  ...logicSystemsQuestions,
+  ...logicMetacognitionQuestions,
+  ...logicFormalLogicQuestions,
+  ...logicDeductiveQuestions,
+  ...logicCriticalThinkingQuestions,
+  ...logicStrategicQuestions,
 ];
 
 export const allLogicDetectiveQuestions = [
-  ...logicPuzzlesAge3to5,
-  ...(logicPuzzlesAge5to7 as unknown as LogicPuzzleQuestion[]),
-  ...logicScenariosAge8to10,
-  ...logicScenariosAge11to13,
-  ...logicScenariosAge14to17,
+  ...allLogicPuzzles,
+  ...allLogicScenarios,
 ];
 
 // ── Filter helper ─────────────────────────────────────────────────────────────
@@ -88,4 +130,45 @@ export function getLogicQuestionCountByAgeBand(): Record<string, number> {
   });
   return counts;
 }
+
+/** Get questions for a specific sub-skill across all age bands */
+export function getQuestionsBySubSkill(subSkillId: string, _playerAge?: number): (LogicPuzzleQuestion | ScenarioQuestion)[] {
+  return allLogicDetectiveQuestions.filter((q: { subSkill?: string }) => q.subSkill === subSkillId);
+}
+
+/**
+ * Coverage audit: count questions per sub-skill per module age band.
+ * Used by content.compliance.test.ts to assert the 5-per-band golden rule.
+ * @returns Map of subSkillId → ageBand → count
+ */
+export function getSubSkillCoverageAudit(): Record<string, Record<string, number>> {
+  const audit: Record<string, Record<string, number>> = {};
+
+  // Module age bands used in coverage requirements
+  const MODULE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+  const SCENARIO_BAND_MAP: Record<string, string[]> = {
+    '8-12': ['8-10', '11-13'],
+    '12-15': ['14-17'],
+  };
+
+  allLogicDetectiveQuestions.forEach((q: { subSkill?: string; ageBand?: string }) => {
+    const subSkill = q.subSkill;
+    if (!subSkill) return;
+
+    if (!audit[subSkill]) audit[subSkill] = {};
+
+    // Map scenario ageBand back to module bands
+    const rawBand = q.ageBand ?? 'unknown';
+    const moduleBands = SCENARIO_BAND_MAP[rawBand] ?? [rawBand];
+
+    moduleBands.forEach(band => {
+      if (MODULE_BANDS.includes(band as typeof MODULE_BANDS[number])) {
+        audit[subSkill][band] = (audit[subSkill][band] || 0) + 1;
+      }
+    });
+  });
+
+  return audit;
+}
+
 

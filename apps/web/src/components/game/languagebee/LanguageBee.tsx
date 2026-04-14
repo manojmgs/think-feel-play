@@ -2,16 +2,17 @@
 // Enforces: WORD_PRIORITY_INSTRUCTIONS.md, LANGUAGE_AGE_RULES.md, LANGUAGE_SKILL_MAP.md
 
 /**
- * LanguageBee Main Container
+ * LanguageBee Main Container — Multi-Language + CEFR
  *
- * Orchestrates all LanguageBee games
- * Manages routing between home, games, and results
- * Handles session state and progress tracking
+ * Additions over original:
+ * 1. Multi-language state (multiLangProgressRepository)
+ * 2. Passes sessionKey (language + CEFR) to every game component
+ * 3. Records language-aware session results + level-up detection
+ * 4. Language onboarding on first launch
+ * 5. All game names via tUI() — never hardcoded English
  *
- * Phase 1: Standalone with local storage
- * Phase 2: Will integrate with QuestionPriorityService and database
- *
- * @see doc/languagebee/README.md
+ * Non-breaking: existing UnifiedSessionService, ReflectionGate, unlock
+ * logic are unchanged. New language props are additive.
  */
 
 import { useState, useCallback, useMemo } from 'react';
@@ -34,11 +35,21 @@ import {
   getBestAccuracyByGameType,
   type LanguageBeeProgressState,
 } from './domain/languageBeeProgressRepository';
+import {
+  loadMultiLangState,
+  defaultMultiLangState,
+  switchActiveLanguage,
+  setSupportLanguage,
+  recordLangSession,
+  type MultiLangProgressState,
+} from './domain/multiLangProgressRepository';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import ReflectionGate, { type ReflectionResponse } from '@/components/game/ReflectionGate';
 import { persistThenReflect } from '@/components/game/reflection/reflectAfterPersist';
 
 import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
+import type { TargetLanguage, CEFRLevel, LanguageSessionKey, SupportLanguage } from './types/languageBeeLanguage';
+import { tUI } from './i18n/i18n';
 
 type Screen = 'home' | 'game' | 'results';
 
@@ -47,6 +58,8 @@ interface LanguageBeeProps {
   childName: string;
   ageBand: AgeBand;
   onExit: () => void;
+  /** UI language for labels (default: 'en') */
+  uiLang?: string;
 }
 
 export function LanguageBee({
@@ -54,40 +67,68 @@ export function LanguageBee({
   childName,
   ageBand,
   onExit,
+  uiLang = 'en',
 }: LanguageBeeProps) {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [selectedGame, setSelectedGame] = useState<LanguageGameType | null>(null);
   const [gameResults, setGameResults] = useState<LanguageGameResults | null>(null);
   const [showReflectionGate, setShowReflectionGate] = useState(false);
-  const [pendingReflectionContext, setPendingReflectionContext] = useState<{ sessionId?: string; gameId: string } | null>(null);
+  const [_pendingReflectionContext, setPendingReflectionContext] = useState<{ sessionId?: string; gameId: string } | null>(null);
+  const [leveledUpTo, setLeveledUpTo] = useState<CEFRLevel | null>(null);
 
-  // Memoize storage to prevent recreation on every render
   const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
 
-  // Load progress data from local storage
+  // ── Original progress state (unchanged) ────────────────────────────────────
   const [progressData, setProgressData] = useState<LanguageBeeProgressState>(() =>
-    loadProgressState(storage, profileId)
+    loadProgressState(storage, profileId),
   );
-
-  // Load best accuracy by game type for unlock tracking display
   const [bestAccuracyByGame, setBestAccuracyByGame] = useState(() =>
-    getBestAccuracyByGameType(storage, profileId)
+    getBestAccuracyByGameType(storage, profileId),
   );
-
-  const [unlockState, setUnlockState] = useState(() => loadLanguageBeeUnlockState(storage, profileId));
+  const [unlockState, setUnlockState] = useState(() =>
+    loadLanguageBeeUnlockState(storage, profileId),
+  );
   const highestUnlockedAgeBand = getHighestUnlockedBand(unlockState);
+
+  // ── NEW: Multi-language state ───────────────────────────────────────────────
+  const [multiLangState, setMultiLangState] = useState<MultiLangProgressState>(() => {
+    const loaded = loadMultiLangState(storage, profileId);
+    return loaded ?? defaultMultiLangState(profileId, 'es');
+  });
+
+  const activeLanguage = multiLangState.activeLanguage;
+  const isFirstLaunch = multiLangState.startedLanguages.length === 0
+    || !loadMultiLangState(storage, profileId);
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
 
   const handleSelectGame = (gameType: LanguageGameType) => {
     setSelectedGame(gameType);
     setCurrentScreen('game');
   };
 
+  const handleLanguageChange = useCallback((language: TargetLanguage) => {
+    const next = switchActiveLanguage(storage, multiLangState, language);
+    setMultiLangState(next);
+  }, [storage, multiLangState]);
+
+  /**
+   * Change the SUPPORT language (help/comfort).
+   * This is wired to the main language switcher badge.
+   * Never changes the target language.
+   */
+  const handleSupportLanguageChange = useCallback((language: SupportLanguage) => {
+    const next = setSupportLanguage(storage, multiLangState, language);
+    setMultiLangState(next);
+  }, [storage, multiLangState]);
+
   const getGameName = useCallback((gameType: LanguageGameType): string => {
+    // Game names use English for UnifiedSessionService (internal tracking)
     const names: Record<LanguageGameType, string> = {
-      'flashcard': 'Word Match',
+      flashcard: 'Word Match',
       'meaning-to-word': 'Word Recall',
       'sentence-to-word': 'Fill the Blank',
-      'pronunciation': 'Speak & Learn',
+      pronunciation: 'Speak & Learn',
       'emotion-matching': 'Emotion Match',
       'mixed-practice': 'Word Challenge',
       'timed-practice': 'Timed Practice',
@@ -107,23 +148,43 @@ export function LanguageBee({
     setGameResults(results);
     setCurrentScreen('results');
 
-    // Save progress to local storage and update state
+    // ── Original progress tracking (unchanged) ──────────────────────────────
     const newProgress = recordGameSession(storage, profileId, results);
     setProgressData(newProgress);
-
-    // Refresh best accuracy for UI display
     setBestAccuracyByGame(getBestAccuracyByGameType(storage, profileId));
-
-    // Update unlock tracking (Self-comparison only)
-    setUnlockState((prev) =>
+    setUnlockState(prev =>
       recordSessionResultAndMaybeUnlock(storage, prev, {
         playedBand: ageBand,
         gameType: results.gameType,
         accuracyPercent: results.accuracyPercent,
-      })
+      }),
     );
 
-    // Save to unified session storage for parent dashboard, then (optionally) reflect.
+    // ── NEW: Language + CEFR progress tracking ──────────────────────────────
+    const activeLangProgress = multiLangState.languageProgress[activeLanguage];
+    const currentCEFRLevel = activeLangProgress?.currentLevel ?? 'A1';
+
+    // qualityRank=0 count = correct answers (MODULE_BIBLE §7)
+    const wordsCorrect = results.questionResults.filter(
+      r => r.qualityRank === 0
+    ).length;
+
+    const { state: nextMultiLang, leveledUp, newLevel } = recordLangSession(
+      storage,
+      multiLangState,
+      {
+        language: activeLanguage,
+        cefrLevel: currentCEFRLevel,
+        ageBand,
+        wordsCorrect,
+        accuracyPercent: results.accuracyPercent,
+      },
+    );
+
+    setMultiLangState(nextMultiLang);
+    if (leveledUp) setLeveledUpTo(newLevel);
+
+    // ── Unified session + reflection (unchanged) ────────────────────────────
     void persistThenReflect({
       persist: () => {
         const gameName = getGameName(results.gameType);
@@ -139,16 +200,14 @@ export function LanguageBee({
         return UnifiedSessionService.saveSession(sessionInput);
       },
       openReflection: (session) => {
-        // Keep reflection optional and non-blocking.
-        setPendingReflectionContext({ sessionId: session?.id, gameId: session?.gameId || `languagebee-${results.gameType}` });
+        setPendingReflectionContext({
+          sessionId: session?.id,
+          gameId: session?.gameId || `languagebee-${results.gameType}`,
+        });
         setShowReflectionGate(true);
       },
     });
-
-    // Log for debugging
-    console.log('Game completed:', results);
-    console.log('Progress updated:', newProgress);
-  }, [storage, profileId, ageBand, getGameName]);
+  }, [storage, profileId, ageBand, getGameName, multiLangState, activeLanguage]);
 
   const handlePlayAgain = () => {
     setCurrentScreen('game');
@@ -167,87 +226,82 @@ export function LanguageBee({
     setGameResults(null);
   };
 
-  // Render main screen
+  // ── Build sessionKey for game components ────────────────────────────────────
+  const activeLangProgress = multiLangState.languageProgress[activeLanguage];
+  const sessionKey: LanguageSessionKey = {
+    ageBand,
+    language: activeLanguage,
+    cefrLevel: activeLangProgress?.currentLevel ?? 'A1',
+    supportLanguage: multiLangState.supportLanguage ?? 'en',
+    mode: 'learning',
+  };
+
+  const gameProps = {
+    profileId,
+    ageBand,
+    sessionKey,
+    uiLang,
+    onComplete: handleGameComplete,
+    onExit: handleExitToHome,
+  };
+
+  // ── Screen routing ─────────────────────────────────────────────────────────
   let mainContent: JSX.Element | null = null;
 
   if (currentScreen === 'home') {
     mainContent = (
-      <LanguageBeeHome
-        profileId={profileId}
-        childName={childName}
-        ageBand={ageBand}
-        onSelectGame={handleSelectGame}
-        onExit={onExit}
-        wordsMastered={progressData.wordsMastered}
-        totalSessions={progressData.totalSessions}
-        streakDays={progressData.streakDays}
-        unlockedThroughAgeBand={highestUnlockedAgeBand}
-        bestAccuracyByGame={bestAccuracyByGame}
-      />
+        <LanguageBeeHome
+          profileId={profileId}
+          childName={childName}
+          ageBand={ageBand}
+          onSelectGame={handleSelectGame}
+          onExit={onExit}
+          wordsMastered={progressData.wordsMastered}
+          totalSessions={progressData.totalSessions}
+          streakDays={progressData.streakDays}
+          unlockedThroughAgeBand={highestUnlockedAgeBand}
+          bestAccuracyByGame={bestAccuracyByGame}
+          // Multi-language props
+          activeLanguage={activeLanguage}
+          languageProgress={multiLangState.languageProgress}
+          onLanguageChange={handleLanguageChange}
+          supportLanguage={multiLangState.supportLanguage ?? 'en'}
+          onSupportLanguageChange={handleSupportLanguageChange}
+          showLanguageOnboarding={isFirstLaunch}
+          onLanguageOnboardingComplete={() => {/* handled via handleLanguageChange */}}
+          justLeveledUpTo={leveledUpTo}
+          onDismissLevelUp={() => setLeveledUpTo(null)}
+          uiLang={multiLangState.supportLanguage ?? uiLang}
+        />
     );
   } else if (currentScreen === 'game' && selectedGame) {
     switch (selectedGame) {
       case 'flashcard':
-        mainContent = (
-          <FlashcardGame
-            profileId={profileId}
-            ageBand={ageBand}
-            onComplete={handleGameComplete}
-            onExit={handleExitToHome}
-          />
-        );
+        mainContent = <FlashcardGame {...gameProps} />;
         break;
       case 'meaning-to-word':
-        mainContent = (
-          <MeaningToWordGame
-            profileId={profileId}
-            ageBand={ageBand}
-            onComplete={handleGameComplete}
-            onExit={handleExitToHome}
-          />
-        );
+        mainContent = <MeaningToWordGame {...gameProps} />;
         break;
       case 'sentence-to-word':
-        mainContent = (
-          <SentenceToWordGame
-            profileId={profileId}
-            ageBand={ageBand}
-            onComplete={handleGameComplete}
-            onExit={handleExitToHome}
-          />
-        );
+        mainContent = <SentenceToWordGame {...gameProps} />;
         break;
       case 'pronunciation':
-        mainContent = (
-          <PronunciationGame
-            profileId={profileId}
-            ageBand={ageBand}
-            onComplete={handleGameComplete}
-            onExit={handleExitToHome}
-          />
-        );
+        mainContent = <PronunciationGame {...gameProps} />;
         break;
       case 'emotion-matching':
-        mainContent = (
-          <EmotionMatchingGame
-            profileId={profileId}
-            ageBand={ageBand}
-            onComplete={handleGameComplete}
-            onExit={handleExitToHome}
-          />
-        );
+        mainContent = <EmotionMatchingGame {...gameProps} />;
         break;
       default:
         mainContent = (
           <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
             <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-700 mb-2">Coming Soon! 🚀</h2>
-              <p className="text-gray-600 mb-4">This game is being built and will be available soon.</p>
+              <h2 className="text-2xl font-bold text-gray-700 mb-2">{tUI('comingSoon', uiLang)} 🚀</h2>
+              <p className="text-gray-600 mb-4">This game is being built and will be here soon.</p>
               <button
                 onClick={handleExitToHome}
                 className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
               >
-                Back to Games
+                {tUI('backToMenu', uiLang)}
               </button>
             </div>
           </div>

@@ -3,6 +3,140 @@
 You are assisting in building a child-focused
 pedagogically constrained learning platform.
 
+---
+
+## ⚙️ ENGINEERING PRINCIPLES (MANDATORY — ALL CODE)
+
+### 1. Core Design Principles
+Apply these in every file generated or modified:
+
+| Principle | Rule |
+|-----------|------|
+| **SRP** (Single Responsibility) | Each function/class/module does ONE thing |
+| **OCP** (Open/Closed) | Open for extension via data/config; closed for algorithm changes |
+| **LSP** (Liskov Substitution) | Subtypes must be replaceable for their base types |
+| **ISP** (Interface Segregation) | Split large interfaces; consumers depend only on what they use |
+| **DIP** (Dependency Inversion) | Depend on abstractions (ports); never on concrete infra |
+| **DRY** | Extract shared logic; no copy-paste; config over code |
+| **KISS** | Simple over clever; no premature abstraction |
+| **YAGNI** | Don't build what isn't needed now |
+| **SoC** | Isolate UI / logic / data / infra in separate layers |
+
+### 2. Code Quality Metrics (Enforced)
+
+| Metric | Target | Refactor if |
+|--------|--------|-------------|
+| **Cyclomatic Complexity** | ≤ 10 per function | > 15 |
+| **Cognitive Complexity** | Prefer early returns, no deep nesting | Nested ifs > 3 deep |
+| **Function length** | ≤ 30 lines | > 50 lines → extract helpers |
+| **Naming** | Clear, intention-revealing names | No single-letter vars except loop index |
+| **Magic numbers** | Named constants only | Never raw `3`, `0.8` inline |
+
+**Patterns to achieve low complexity:**
+- Early returns (guard clauses) over nested if/else chains
+- Extract named helper functions for complex conditions
+- Data-driven dispatch (Strategy pattern) over switch/if chains
+- Pure functions with no side effects wherever possible
+
+### 3. Design Patterns to Apply
+
+**Gang of Four (GoF) — use when appropriate:**
+
+| Pattern | When to use |
+|---------|-------------|
+| **Strategy** | Per-case behavior differs → encode as data map, not conditionals |
+| **Repository** | Persistence access → single access point, inject storage port |
+| **Factory / Factory Method** | Object construction with defaults |
+| **Adapter** | Bridge existing infra to an interface (Port-Adapter = Hexagonal) |
+| **Observer** | Decouple publisher from subscriber (EventBus pattern) |
+| **Decorator** | Layered cross-cutting concerns without inheritance |
+| **Singleton** | App-level registries (ContentRegistry, ServiceContainer) — use sparingly |
+
+**Modern / Architecture Patterns:**
+- **Ports & Adapters (Hexagonal)** — ALL external services accessed via port interfaces
+- **Module Pattern** — each game module is self-contained with its own types/engine/data
+- **Functional Composition** — prefer composing pure functions over class inheritance
+- **CQRS** — only if a domain has genuinely separate read/write models
+
+### 4. React (Vite) Standards
+
+| Rule | Detail |
+|------|--------|
+| **Small components** | ≤ 150 lines; split at natural concerns |
+| **Hooks for logic** | No business logic inside component render functions |
+| **No prop drilling > 2 levels** | Use context or lightweight store |
+| **Local state** | UI state → `useState`/`useReducer` |
+| **Server state** | React Query (`useQuery`, `useMutation`) |
+| **Memoization** | `useMemo` / `useCallback` only when profiled as needed |
+| **Lazy loading** | Lazy-load all game module routes |
+| **Testing** | Vitest + React Testing Library + MSW for API mocks |
+
+### 5. Node.js Backend Standards
+
+```
+Routes → Controllers → Services → Repositories → Database
+```
+
+| Layer | Rule |
+|-------|------|
+| Controller | Validate input only; delegate to service; never contains logic |
+| Service | Business logic only; no SQL; no direct DB calls |
+| Repository | All DB access; parameterized queries only; transactions for multi-step ops |
+| Error handling | Typed error classes; centralized middleware; never expose internals |
+| Async | `async/await` throughout; transactions wrap multi-step mutations |
+| Security | Validate + sanitize all inputs; never raw user data in SQL |
+| Testing | Unit: Vitest; Integration: Supertest + test container |
+
+### 6. MariaDB Standards
+
+| Area | Rule |
+|------|------|
+| Schema | Normalize to 3NF; foreign keys required; correct types (no TEXT unless needed) |
+| Indexes | Index FK columns; index frequently filtered columns; avoid over-indexing |
+| Queries | Never `SELECT *`; avoid N+1; use transactions for atomic ops |
+| Migrations | Migration tool only (Knex/Prisma); never modify production schema manually |
+
+### 7. Testing Pyramid
+
+| Level | Target share | Tools |
+|-------|-------------|-------|
+| Unit | 60–70% | Vitest, pure function testing |
+| Integration | 20–30% | Vitest + Supertest + RTL |
+| E2E | 5–10% | Playwright |
+
+**Principles:**
+- Test pure functions directly (no mocks needed)
+- Use `Fake*` classes (FakeEventBus, FakeSink) over mock libraries
+- Every public function has at least one happy-path and one error-path test
+
+### 8. Cross-Cutting Standards
+
+| Area | Rule |
+|------|------|
+| Logging | Structured logs (JSON); no `console.log` in production code |
+| Config | Environment variables; never hardcode secrets or feature-flag values |
+| Documentation | JSDoc/TSDoc on all exported functions; README per module |
+| Version control | Conventional commits; feature branches; PR required |
+
+---
+
+## 🎯 Final Instruction for Copilot
+
+When generating code, Copilot must:
+
+1. **Follow all principles above** — SOLID, DRY, KISS, YAGNI, SoC in every file
+2. **Prefer simplicity over abstraction** — no premature patterns; earn each abstraction
+3. **Keep functions small and testable** — ≤ 30 lines; pure where possible; side-effect-free
+4. **Use clean architecture boundaries** — UI / logic / data / infra never cross without a port
+5. **Avoid unnecessary patterns** — use GoF only when the pattern solves a real problem
+6. **Produce readable, maintainable code** — naming reveals intent; no magic numbers; no raw strings
+7. **Never violate MODULE_BIBLE** — `qualityRank` not `isCorrect`; no banned words; always LocalizedString
+8. **Test-first mindset** — if a function can't be unit-tested trivially, it needs refactoring
+9. **Engine = pure functions only** — no React, no DOM, no I/O inside engine/domain files
+10. **Every exported symbol has TSDoc** — purpose, parameters, return, compliance notes
+
+---
+
 ## Architecture Reference
 - **`doc/ARCHITECT.md` (v4.0)** is the definitive engineering bible — read it first.
 - **`.github/MODULE_BIBLE.md` (v1.0)** is the module development law — read it for ANY game/module work.
@@ -14,6 +148,49 @@ pedagogically constrained learning platform.
 - `doc/AGE_COGNITIVE_PROFILES.md` defines limits
 - `doc/languagebee/LANGUAGE_AGE_RULES.md` must be enforced
 - No skill may be introduced outside SKILL_TAXONOMY (`doc/CANONICAL_SKILLS_ARCHITECTURE.md`)
+
+## 🗂️ CONTENT COVERAGE GOLDEN RULE (MANDATORY — ALL GAME MODULES)
+
+### 5-Sets-Per-Sub-Skill Rule (Architecture Decision — April 2026)
+
+**Every game module MUST provide exactly 5 distinct question sets per sub-skill per eligible age band.**
+
+| Rule | Detail |
+|------|--------|
+| **Minimum coverage** | 5 questions per sub-skill × per eligible age band |
+| **Eligibility** | Age band is eligible when `playerAge ≥ SUBSKILL_MIN_AGE[subSkillId]` |
+| **Anti-repetition** | 5 questions in the same sub-skill/age-band pool MUST vary: different scenarios, characters, themes |
+| **Coverage verification** | Each module's `data/index.ts` MUST export a `SUBSKILL_COVERAGE_REQUIREMENT` constant |
+| **Zero-coverage blocker** | A sub-skill with 0 questions in any eligible age band **BLOCKS module from shipping** |
+| **Gap documentation** | Unfilled slots MUST be marked: `// TODO: Q3/5 — <subSkillId> <ageBand>` |
+| **Applies to ALL modules** | Logic Detectives, Think-Feel (EQ), LanguageBee, Clock Master, all future modules |
+
+**Enforcement (content.compliance.test.ts MUST assert):**
+```typescript
+// Required assertion in every module's compliance test
+Object.entries(SUBSKILL_COVERAGE_REQUIREMENT).forEach(([subSkillId, bands]) => {
+  bands.forEach(ageBand => {
+    const count = questions.filter(q => q.subSkill === subSkillId && q.ageBand === ageBand).length;
+    expect(count).toBeGreaterThanOrEqual(COVERAGE_MIN_PER_BAND); // 5
+  });
+});
+```
+
+**For Logic Detectives (17 sub-skills):**
+- Each sub-skill must have 5 Qs × number of eligible age bands
+- Required total: ~305 questions (17 sub-skills × avg ~3.6 eligible bands × 5)
+- Current status (April 2026): ~35 questions — **content authoring in progress**
+- Files: One dedicated file per sub-skill in `<module>/data/`
+
+**For Think-Feel / EQ (10 EQ sub-skills):**
+- Same rule applies to EQ sub-skills across age bands
+- EQ sub-skill taxonomy: `EQ_EMPATHY`, `EQ_EMOTION_RECOGNITION`, `EQ_SELF_REGULATION`, `EQ_COMMUNICATION`, `EQ_PROBLEM_SOLVING`, `EQ_SOCIAL_AWARENESS`, `EQ_PERSPECTIVE_TAKING`, `EQ_CONFLICT_RESOLUTION`, `EQ_RESILIENCE`, `EQ_SELF_AWARENESS`
+- Age bands for EQ: 3-5, 5-7, 8-10, 11-13, 14-17
+- Questions using the old `skill` field (e.g. `"empathy"`) must be migrated to the `EQ_*` sub-skill taxonomy
+
+**Coverage Gap = Compliance Failure = DO NOT SHIP**
+
+---
 
 ## Module Rules (from MODULE_BIBLE.md — MANDATORY)
 - NEVER use `isCorrect: boolean` — use `qualityRank: 0|1|2|3`
