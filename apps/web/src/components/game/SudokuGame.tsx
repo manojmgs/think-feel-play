@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DifficultyLevel,
@@ -107,6 +107,7 @@ const SudokuGame = ({
   const maxHints = sudokuHintsAllowed[difficulty];
 
   const [theme, setTheme] = useState<SudokuTheme | null>(null);
+  const [showThemePicker, setShowThemePicker] = useState(true);
   const [solution, setSolution] = useState<SudokuWord[][]>([]);
   const [puzzle, setPuzzle] = useState<Cell[][]>([]);
   const [selectedCell, setSelectedCell] = useState<{ row: number; col: number } | null>(null);
@@ -123,14 +124,12 @@ const SudokuGame = ({
   const size = sudokuGridSizes[difficulty];
   const totalCells = size * size;
 
-  // Initialize game
-  useEffect(() => {
-    const themes = getThemesByDifficulty(difficulty);
-    if (themes.length === 0) return;
+  const availableThemes = getThemesByDifficulty(difficulty);
 
-    // Pick random theme
-    const selectedTheme = themes[Math.floor(Math.random() * themes.length)];
+  // Start game with selected theme
+  const startWithTheme = useCallback((selectedTheme: SudokuTheme) => {
     setTheme(selectedTheme);
+    setShowThemePicker(false);
 
     const words = selectedTheme.words.slice(0, gridSize);
     const newSolution = generateSudokuSolution(words, gridSize);
@@ -143,6 +142,15 @@ const SudokuGame = ({
     const emptyCells = newPuzzle.flat().filter(cell => !cell.isGiven).length;
     setTotalEmptyCells(emptyCells);
   }, [difficulty, gridSize]);
+
+  // Pick random theme shortcut
+  const startRandom = useCallback(() => {
+    if (availableThemes.length === 0) return;
+    const randomTheme = availableThemes[Math.floor(Math.random() * availableThemes.length)];
+    startWithTheme(randomTheme);
+  }, [availableThemes, startWithTheme]);
+
+  // Game is initialized when user picks a theme via startWithTheme()
 
   const handleCellClick = useCallback((row: number, col: number) => {
     if (puzzle[row][col].isGiven) {
@@ -258,6 +266,51 @@ const SudokuGame = ({
       }, 500);
     }
   }, [hintsUsed, maxHints, selectedCell, solution, completedCells, totalEmptyCells, mistakes, playCorrect, playVictory, onComplete, language]);
+
+  if (showThemePicker) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-b from-teal-50 to-white">
+        <div className="text-center mb-6">
+          <span className="text-5xl inline-block mb-2">🧩</span>
+          <h2 className="text-2xl font-black text-slate-800">{t('choosePuzzleTheme') || 'Choose a Word Theme'}</h2>
+          <p className="text-sm text-slate-500 mt-1">{t('pickThemeDescription') || 'Pick the words you want to practice!'}</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-md mb-6">
+          {availableThemes.map((th) => (
+            <button
+              key={th.id}
+              onClick={() => startWithTheme(th)}
+              className="flex items-center gap-3 p-4 rounded-2xl bg-white border-2 border-gray-100 hover:border-primary hover:shadow-lg transition-all text-left group"
+            >
+              <span className="text-3xl group-hover:scale-110 transition-transform">{th.emoji}</span>
+              <div>
+                <p className="font-bold text-slate-800">{th.name[language] || th.name.en}</p>
+                <p className="text-xs text-slate-400">{th.words.length} {t('words') || 'words'}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex gap-3">
+          <Button
+            variant="default"
+            className="rounded-2xl px-6"
+            onClick={startRandom}
+          >
+            🎲 {t('randomTheme') || 'Surprise Me!'}
+          </Button>
+          <Button
+            variant="ghost"
+            className="rounded-2xl px-6"
+            onClick={onQuit}
+          >
+            ← {t('goBack') || 'Back'}
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (!theme || puzzle.length === 0) {
     return (

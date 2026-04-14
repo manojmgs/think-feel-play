@@ -11,7 +11,29 @@
  * @see doc/languagebee/LANGUAGE_GAME_TEMPLATE.md
  */
 
-export type SupportedLanguage = 'en' | 'es' | 'hi' | 'ar';
+export type SupportedLanguage = 'en' | 'es' | 'hi' | 'ar' | 'fr' | 'de';
+
+/**
+ * Target language for learning (what the child is PRACTISING).
+ * Phase 1: en, es  |  Phase 2: fr, hi
+ * Language-neutral — no language is privileged as anchor.
+ */
+export type TargetLanguage = 'en' | 'es' | 'fr' | 'hi';
+
+/**
+ * Support language — the language used for help text, definitions, and UI comfort.
+ * Chosen by the child/parent via the language switcher.
+ * Deliberately the same union as TargetLanguage so any learned language
+ * can also be used as the help language.
+ */
+export type SupportLanguage = TargetLanguage;
+
+/**
+ * CEFR proficiency level.
+ * A child's CEFR level moves independently of their age band.
+ * Age band gates the CEILING; CEFR tracks actual progress.
+ */
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
 /**
  * Learning stages for vocabulary mastery
@@ -139,11 +161,23 @@ export interface LanguageGameSession {
 
 /**
  * Question result
+ *
+ * MODULE_BIBLE §7 — NEVER use `isCorrect: boolean`.
+ * Use `qualityRank: 0|1|2|3` (0 = best).
+ * `isCorrect` is kept for backward compatibility during migration;
+ * new code MUST use `qualityRank` instead.
  */
 export interface QuestionResult {
   questionId: string;
   wordId: string;
+  /** @deprecated Use qualityRank instead. Will be removed in next major version. */
   isCorrect: boolean;
+  /**
+   * Quality rank of the answer (MODULE_BIBLE Commandment #1).
+   * 0 = correct/best, 1 = near-miss, 2 = wrong with context, 3 = wrong
+   * For multiple-choice vocabulary: 0 = correct, 3 = wrong.
+   */
+  qualityRank: 0 | 1 | 2 | 3;
   timeSpent: number; // seconds
   learningStage: LearningStage;
   primarySubSkill: string;

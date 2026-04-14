@@ -36,25 +36,35 @@ import { toast } from 'sonner';
 
 import { getRandomWords } from '@/data/languagebee/foundationWords';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
+import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
+import { tField } from '@pequemente/shared/types/localizedString';
+import { tUI, tFeedback } from './i18n/i18n';
 import type {
   LanguageGameQuestion,
   QuestionResult,
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
+import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
 interface FlashcardGameProps {
   profileId: string;
   ageBand: AgeBand;
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
+  /** NEW: optional language + CEFR context; falls back to English A1 */
+  sessionKey?: LanguageSessionKey;
+  /** UI language for labels */
+  uiLang?: string;
 }
 
 export function FlashcardGame({
   profileId,
   ageBand = '8-10',
   onComplete,
-  onExit
+  onExit,
+  sessionKey,
+  uiLang = 'en',
 }: FlashcardGameProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
@@ -72,37 +82,74 @@ export function FlashcardGame({
   };
 
   const initializeGame = useCallback(() => {
-    // Get random Tier-0 words (respects WORD_PRIORITY_INSTRUCTIONS.md)
-    const selectedWords = getRandomWords(SESSION_CONFIG.questionCount);
+    // Use language-aware word bank when sessionKey provided; fall back to English
+    let generatedQuestions: LanguageGameQuestion[];
 
-    const generatedQuestions: LanguageGameQuestion[] = selectedWords.map((word, idx) => {
-      // Generate wrong choices from other Tier-0 words
-      const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id])
-        .map(w => w.term);
+    if (sessionKey) {
+      const langWords = getRandomSessionWords(
+        sessionKey.language,
+        sessionKey.ageBand,
+        SESSION_CONFIG.questionCount,
+      );
 
-      const allChoices = [word.term, ...wrongChoices]
-        .sort(() => Math.random() - 0.5);
+      generatedQuestions = langWords.map((langWord, idx) => {
+        const distractors = getDistractors(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map(w => w.target.word);
+        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
 
-      return {
-        id: `flashcard-${Date.now()}-${idx}`,
-        type: 'flashcard',
-        word,
-        prompt: `What word means: "${word.definition}"?`,
-        choices: allChoices,
-        correctAnswer: word.term,
-        primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
-        secondarySubSkill: word.secondarySkill,
-        ageBand,
-        difficulty: 'easy',
-        learningStage: 'recognition',
-        source: 'built-in',
-        languageCode: 'en',
-      };
-    });
+        // Prompt: "What does <target word> mean?" OR "How do you say <english word> in <lang>?"
+        const isEnglish = sessionKey.language === 'en';
+        const prompt = isEnglish
+          ? `${tUI('whatWordMeans', uiLang)} "${tField(langWord.english.definition, uiLang)}"`
+          : `${tUI('whatDoesThisMean', uiLang)} "${langWord.target.word}"`;
+
+        return {
+          id: `flashcard-${Date.now()}-${idx}`,
+          type: 'flashcard' as const,
+          word: {
+            id: langWord.id,
+            term: langWord.target.word,
+            definition: tField(langWord.target.definition, uiLang),
+            primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
+          },
+          prompt,
+          choices: allChoices,
+          correctAnswer: langWord.target.word,
+          primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
+          ageBand,
+          difficulty: 'easy' as const,
+          learningStage: 'recognition' as const,
+          source: 'built-in' as const,
+          languageCode: sessionKey.language,
+        };
+      });
+    } else {
+      // Legacy fallback: English foundation words
+      const selectedWords = getRandomWords(SESSION_CONFIG.questionCount);
+      generatedQuestions = selectedWords.map((word, idx) => {
+        const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id]).map(w => w.term);
+        const allChoices = [word.term, ...wrongChoices].sort(() => Math.random() - 0.5);
+        return {
+          id: `flashcard-${Date.now()}-${idx}`,
+          type: 'flashcard' as const,
+          word,
+          prompt: `${tUI('whatWordMeans', uiLang)} "${word.definition}"`,
+          choices: allChoices,
+          correctAnswer: word.term,
+          primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
+          secondarySubSkill: word.secondarySkill,
+          ageBand,
+          difficulty: 'easy' as const,
+          learningStage: 'recognition' as const,
+          source: 'built-in' as const,
+          languageCode: 'en' as const,
+        };
+      });
+    }
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand]);
+  }, [ageBand, sessionKey, uiLang]);
 
   useEffect(() => {
     initializeGame();
@@ -112,41 +159,42 @@ export function FlashcardGame({
     if (showFeedback) return;
 
     const currentQuestion = questions[currentIndex];
-    const isCorrect = answer === currentQuestion.correctAnswer;
+    const isAnswerCorrect = answer === currentQuestion.correctAnswer;
+    // MODULE_BIBLE §7: qualityRank=0 correct, qualityRank=3 needs practice
+    const qualityRank: 0 | 1 | 2 | 3 = isAnswerCorrect ? 0 : 3;
     const timeSpent = Math.floor((Date.now() - questionStartTime) / 1000);
 
     setSelectedAnswer(answer);
     setShowFeedback(true);
 
-    // Record result
+    // Record result — qualityRank is the canonical field; isCorrect preserved for compat
     const result: QuestionResult = {
       questionId: currentQuestion.id,
       wordId: currentQuestion.word.id,
-      isCorrect,
+      isCorrect: isAnswerCorrect, // @deprecated — use qualityRank
+      qualityRank,
       timeSpent,
       learningStage: 'recognition',
       primarySubSkill: currentQuestion.primarySubSkill,
       secondarySubSkill: currentQuestion.secondarySubSkill,
     };
 
-    // Store the new result for use in finishGame
     const updatedResults = [...results, result];
     setResults(updatedResults);
 
-    // Growth mindset feedback (PEDAGOGY_REFERENCE.md - praise effort)
-    if (isCorrect) {
-      toast.success('Great thinking! 🌟', {
-        description: 'You matched the word to its meaning!',
+    // Age-banded feedback — never says "Wrong" or "Incorrect"
+    if (qualityRank === 0) {
+      toast.success(tFeedback(0, ageBand, uiLang), {
+        description: `"${currentQuestion.correctAnswer}"`,
         duration: 2000,
       });
     } else {
-      toast.info('Good try! 💪', {
-        description: `"${currentQuestion.correctAnswer}" means: ${currentQuestion.word.definition}`,
+      toast.info(tFeedback(3, ageBand, uiLang), {
+        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
         duration: 2500,
       });
     }
 
-    // Auto-advance after feedback
     setTimeout(() => {
       if (currentIndex < questions.length - 1) {
         setCurrentIndex(currentIndex + 1);
@@ -154,7 +202,6 @@ export function FlashcardGame({
         setShowFeedback(false);
         setQuestionStartTime(Date.now());
       } else {
-        // Pass updated results to finishGame to avoid async state issue
         finishGame(updatedResults);
       }
     }, 2000);
@@ -162,25 +209,22 @@ export function FlashcardGame({
 
   const finishGame = (finalResults: QuestionResult[]) => {
     const totalTimeSpent = Math.floor((Date.now() - sessionStartTime) / 1000);
-    const correctCount = finalResults.filter(r => r.isCorrect).length;
+    // qualityRank=0 = correct (MODULE_BIBLE §7)
+    const correctCount = finalResults.filter(r => r.qualityRank === 0).length;
     const accuracy = Math.round((correctCount / finalResults.length) * 100);
 
-    // Aggregate skill progress
     const skillProgress: Record<string, { correct: number; total: number }> = {};
     finalResults.forEach(r => {
       if (!skillProgress[r.primarySubSkill]) {
         skillProgress[r.primarySubSkill] = { correct: 0, total: 0 };
       }
       skillProgress[r.primarySubSkill].total++;
-      if (r.isCorrect) {
+      if (r.qualityRank === 0) {
         skillProgress[r.primarySubSkill].correct++;
       }
     });
 
-    // Words that progressed toward mastery
-    const wordsLearned = finalResults
-      .filter(r => r.isCorrect)
-      .map(r => r.wordId);
+    const wordsLearned = finalResults.filter(r => r.qualityRank === 0).map(r => r.wordId);
 
     const gameResults: LanguageGameResults = {
       sessionId: `flashcard-${Date.now()}`,
@@ -196,9 +240,8 @@ export function FlashcardGame({
       completedAt: new Date(),
     };
 
-    // Celebrate completion
-    toast.success('Amazing work! 🎉', {
-      description: `You practiced ${finalResults.length} words!`,
+    toast.success(tUI('sessionComplete', uiLang), {
+      description: `${finalResults.length} ${tUI('wordspracticed', uiLang)}`,
       duration: 3000,
     });
 
@@ -209,14 +252,14 @@ export function FlashcardGame({
 
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;
-  const correctSoFar = results.filter(r => r.isCorrect).length;
+  const correctSoFar = results.filter(r => r.qualityRank === 0).length;
 
   if (!currentQuestion) {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
         <div className="text-center">
           <Sparkles className="w-16 h-16 text-purple-600 mx-auto mb-4 animate-pulse" />
-          <p className="text-xl font-semibold text-gray-700">Loading words...</p>
+          <p className="text-xl font-semibold text-gray-700">{tUI('loading', uiLang)}</p>
         </div>
       </div>
     );
@@ -228,25 +271,25 @@ export function FlashcardGame({
       <div className="max-w-2xl mx-auto mb-6 pt-2">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <Sparkles className="w-7 h-7 text-purple-600" />
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Word Match</h1>
+              <Sparkles className="w-7 h-7 text-purple-600" />
+              <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Word Match</h1>
+            </div>
+            <Button
+              variant="ghost"
+              onClick={onExit}
+              className="flex items-center gap-2"
+            >
+              <Home className="w-5 h-5" />
+              <span className="hidden md:inline">{tUI('exit', uiLang)}</span>
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            onClick={onExit}
-            className="flex items-center gap-2"
-          >
-            <Home className="w-5 h-5" />
-            <span className="hidden md:inline">Exit</span>
-          </Button>
-        </div>
 
-        {/* Progress Bar */}
-        <div className="space-y-2">
-          <div className="flex justify-between text-sm text-gray-600 font-medium">
-            <span>Word {currentIndex + 1} of {questions.length}</span>
-            <span>{Math.round(progress)}% Complete</span>
-          </div>
+          {/* Progress Bar */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm text-gray-600 font-medium">
+              <span>{tUI('wordOf', uiLang)} {currentIndex + 1} of {questions.length}</span>
+              <span>{Math.round(progress)}{tUI('percentComplete', uiLang)}</span>
+            </div>
           <Progress value={progress} className="h-3" />
         </div>
       </div>
@@ -316,8 +359,8 @@ export function FlashcardGame({
               <div className="mt-6 text-center">
                 <p className="text-base md:text-lg text-gray-600 italic font-medium">
                   {showFeedback
-                    ? "Great job trying! 🌟"
-                    : "Take your time and think! 💭"}
+                    ? tUI('encourageAfterFeedback', uiLang)
+                    : tUI('encourageThinking', uiLang)}
                 </p>
               </div>
             </Card>
@@ -328,12 +371,12 @@ export function FlashcardGame({
         <div className="flex justify-center gap-6 text-lg md:text-xl font-bold">
           <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-full">
             <Star className="w-5 h-5 fill-current" />
-            <span>{correctSoFar} Correct</span>
+            <span>{correctSoFar} {tUI('correct', uiLang)}</span>
           </div>
           <div className="text-gray-400 flex items-center">•</div>
           <div className="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-full">
             <ArrowRight className="w-5 h-5" />
-            <span>{results.length} Tried</span>
+            <span>{results.length} {tUI('tried', uiLang)}</span>
           </div>
         </div>
       </div>

@@ -133,6 +133,7 @@ export function FlashcardGame({
       questionId: currentQuestion.id,
       wordId: currentQuestion.word.id,
       isCorrect,
+      qualityRank: isCorrect ? 0 : 3, // MODULE_BIBLE §7: 0 = best, 3 = needs practice
       timeSpent,
       learningStage: 'recognition',
       primarySubSkill: currentQuestion.primarySubSkill,

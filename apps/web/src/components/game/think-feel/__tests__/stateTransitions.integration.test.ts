@@ -48,7 +48,8 @@ function simulateThinkFeelJourney(playerAge: number, difficulty: 'easy' | 'mediu
   // 2. Select Think & Feel mode
   dispatch({ type: 'MODE_SELECTED', mode: 'think-feel' });               // → welcome
 
-  // 3. Difficulty selection
+  // 3. Age-band auto-start: difficulty is derived from age, goes directly to playing
+  //    (GO_DIFFICULTY + DIFFICULTY_SELECTED happen internally in useGameSetup)
   dispatch({ type: 'GO_DIFFICULTY' });                                    // → difficulty
   dispatch({ type: 'DIFFICULTY_SELECTED' });                              // → playing
 

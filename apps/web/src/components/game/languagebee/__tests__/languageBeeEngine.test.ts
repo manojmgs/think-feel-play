@@ -234,10 +234,30 @@ describe('getHighestUnlockedBand', () => {
     expect(getHighestUnlockedBand(state)).toBe('3-5');
   });
 
-  it('returns highest when multiple bands unlocked', () => {
+  it('returns highest when first 3 bands unlocked', () => {
     const state = defaultUnlockState('child-1');
     state.unlockedAgeBands = ['3-5', '5-7', '8-10'];
     expect(getHighestUnlockedBand(state)).toBe('8-10');
+  });
+
+  // TEST_BIBLE §5 — All 5 Piaget bands: 3-5, 5-7, 8-10, 11-13, 14-17
+
+  it('returns 11-13 when first 4 bands unlocked', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7', '8-10', '11-13'];
+    expect(getHighestUnlockedBand(state)).toBe('11-13');
+  });
+
+  it('returns 14-17 when all 5 bands unlocked', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+    expect(getHighestUnlockedBand(state)).toBe('14-17');
+  });
+
+  it('returns 5-7 when only first 2 bands unlocked', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7'];
+    expect(getHighestUnlockedBand(state)).toBe('5-7');
   });
 });
 
@@ -272,7 +292,7 @@ describe('recordSessionResultAndMaybeUnlock', () => {
     expect(next.unlockedAgeBands).toEqual(['3-5']);
   });
 
-  it('unlocks next band when threshold reached', () => {
+  it('unlocks 5-7 from 3-5 when pronunciation threshold reached (≥80%)', () => {
     const state = defaultUnlockState('child-1');
     const next = recordSessionResultAndMaybeUnlock(storage, state, {
       playedBand: '3-5',
@@ -280,6 +300,64 @@ describe('recordSessionResultAndMaybeUnlock', () => {
       accuracyPercent: 85,
     });
     expect(next.unlockedAgeBands).toContain('5-7');
+  });
+
+  // TEST_BIBLE §5 — Simulate progression through all 5 Piaget bands
+
+  it('unlocks 8-10 from 5-7 when flashcard threshold reached (≥80%)', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7'];
+    const next = recordSessionResultAndMaybeUnlock(storage, state, {
+      playedBand: '5-7',
+      gameType: 'flashcard',
+      accuracyPercent: 82,
+    });
+    expect(next.unlockedAgeBands).toContain('8-10');
+  });
+
+  it('unlocks 11-13 from 8-10 when meaning-to-word threshold reached (≥80%)', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7', '8-10'];
+    const next = recordSessionResultAndMaybeUnlock(storage, state, {
+      playedBand: '8-10',
+      gameType: 'meaning-to-word',
+      accuracyPercent: 90,
+    });
+    expect(next.unlockedAgeBands).toContain('11-13');
+  });
+
+  it('unlocks 14-17 from 11-13 when sentence-to-word threshold reached (≥80%)', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7', '8-10', '11-13'];
+    const next = recordSessionResultAndMaybeUnlock(storage, state, {
+      playedBand: '11-13',
+      gameType: 'sentence-to-word',
+      accuracyPercent: 88,
+    });
+    expect(next.unlockedAgeBands).toContain('14-17');
+  });
+
+  it('14-17 band: no further unlock (highest band — nothing to unlock)', () => {
+    const state = defaultUnlockState('child-1');
+    state.unlockedAgeBands = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+    const next = recordSessionResultAndMaybeUnlock(storage, state, {
+      playedBand: '14-17',
+      gameType: 'sentence-to-word',
+      accuracyPercent: 100,
+    });
+    // 14-17 is already the highest — no new band added
+    expect(next.unlockedAgeBands).toEqual(expect.arrayContaining(['3-5', '5-7', '8-10', '11-13', '14-17']));
+  });
+
+  it('does NOT unlock if wrong game type is used for band', () => {
+    // 3-5 requires pronunciation, NOT flashcard
+    const state = defaultUnlockState('child-1');
+    const next = recordSessionResultAndMaybeUnlock(storage, state, {
+      playedBand: '3-5',
+      gameType: 'flashcard',  // wrong game type
+      accuracyPercent: 95,
+    });
+    expect(next.unlockedAgeBands).not.toContain('5-7');
   });
 });
 

@@ -40,11 +40,13 @@ export type LogicAgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
 
 // ── Logic Puzzle (ages 3-7) ───────────────────────────────────────────────────
 export type PuzzleInteractionType =
-  | 'image-choice'   // tap a picture
-  | 'yes-no'         // simple binary
-  | 'what-next'      // sequence completion
+  | 'image-choice'       // tap a picture
+  | 'yes-no'             // simple binary
+  | 'what-next'          // sequence completion
   | 'pattern-completion' // fill the missing item
-  | 'scenario-choice';   // short story, pick what happens next
+  | 'scenario-choice'    // short story, pick what happens next
+  | 'drag-sort'          // drag item into labelled category bucket (ages 3-7)
+  | 'drag-match';        // drag item to its matching pair (ages 5-7)
 
 export type LogicPuzzleChoice = {
   id: string;
@@ -85,8 +87,11 @@ export type LogicPuzzleQuestion = {
 // ── Evaluation ────────────────────────────────────────────────────────────────
 export type EvaluationResult = {
   qualityRank: QualityRank;
-  /** Internal outcome tag (never shown as right/wrong) */
-  outcomeTag: 'optimal' | 'suboptimal' | 'risky' | 'off-track';
+  /**
+   * Internal outcome tag — never shown as right/wrong.
+   * near-optimal = qualityRank 1 (promotes like optimal, per Decision D1)
+   */
+  outcomeTag: 'optimal' | 'near-optimal' | 'suboptimal' | 'risky' | 'off-track';
   skillTag: string;
   /** Scaffolding support message shown to child — MUST be LocalizedString */
   supportMessage: LocalizedString;

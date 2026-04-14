@@ -76,7 +76,7 @@ export interface AdaptiveDecision {
   readonly nextDifficulty: DifficultyLevel;
   readonly questionType: 'consequence' | 'scenario' | 'sorting' | 'matching' | 'open-ended';
   readonly reason: string;               // explainability for parent dashboard
-  readonly strategy: 'zpd' | 'spacing' | 'weakness-first' | 'coverage' | 'review';
+  readonly strategy: 'zpd' | 'spacing' | 'weakness-first' | 'coverage' | 'review' | 'age-band';
   readonly spacingApplied: boolean;
   readonly confidence: number;           // 0-1
 }

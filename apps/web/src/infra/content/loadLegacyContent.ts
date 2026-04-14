@@ -54,9 +54,11 @@ export function loadLegacyContent(registry: ContentRegistry): { loaded: number; 
   const consequenceConverted = convertConsequenceQuestions(allConsequence);
 
   // ── 3. Scenario questions (outcome → qualityRank) ──
+  // Note: logicDetectiveScenarioQuestions is ScenarioQuestion[];
+  // scenarioQuestionsAges3to7Easy is now LogicPuzzleQuestion[] (stub re-export)
+  // and cannot be passed to convertScenarioQuestions. Include only true ScenarioQuestion arrays.
   const allScenario = [
     ...logicDetectiveScenarioQuestions,
-    ...scenarioQuestionsAges3to7Easy,
   ];
   const scenarioConverted = convertScenarioQuestions(allScenario);
 

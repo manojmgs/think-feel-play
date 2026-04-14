@@ -4,6 +4,6 @@
  * MODULE_BIBLE §3.2: module data MUST live inside <module>/data/
  */
 export {
-  logicScenariosAge8to10 as logicDetectiveScenarioQuestions,
+  allLogicScenarios as logicDetectiveScenarioQuestions,
   allLogicDetectiveQuestions,
 } from '@/components/game/logic-detectives/data';

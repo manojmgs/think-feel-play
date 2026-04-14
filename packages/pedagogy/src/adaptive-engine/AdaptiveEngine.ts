@@ -17,6 +17,7 @@ import { ZPDStrategy } from './ZPDStrategy';
 import { SpacedRepetitionStrategy } from './SpacedRepetitionStrategy';
 import { AdaptiveDifficultyStrategy } from '../strategies/AdaptiveDifficultyStrategy';
 import { PatternDetectionStrategy } from '../strategies/PatternDetectionStrategy';
+import { AgeBandAdvisor } from '../strategies/AgeBandAdvisor';
 
 import type {
   AdaptiveInput,
@@ -57,6 +58,7 @@ export class AdaptiveEngine {
   private readonly spacing: SpacedRepetitionStrategy;
   private readonly difficulty: AdaptiveDifficultyStrategy;
   private readonly patterns: PatternDetectionStrategy;
+  private readonly ageBandAdvisor: AgeBandAdvisor;
   private readonly config: Required<AdaptiveEngineConfig>;
 
   constructor(config: AdaptiveEngineConfig = {}) {
@@ -65,6 +67,7 @@ export class AdaptiveEngine {
     this.spacing = new SpacedRepetitionStrategy(this.config.spacing);
     this.difficulty = new AdaptiveDifficultyStrategy();
     this.patterns = new PatternDetectionStrategy();
+    this.ageBandAdvisor = new AgeBandAdvisor(this.difficulty);
   }
 
   /**
@@ -85,6 +88,10 @@ export class AdaptiveEngine {
     // ── Step 3: Coverage — pick an uncovered skill this session ──
     const coverageDecision = this.checkCoverage(input);
     if (coverageDecision) return coverageDecision;
+
+    // ── Step 3.5: Age-Band Check — cross-age-band adjustment based on performance ──
+    const ageBandDecision = this.checkAgeBand(input);
+    if (ageBandDecision) return ageBandDecision;
 
     // ── Step 4: ZPD — continue with current skill, adjust difficulty ──
     return this.zpdDecision(input);
@@ -172,6 +179,53 @@ export class AdaptiveEngine {
       spacingApplied: false,
       confidence: 0.7,
     };
+  }
+
+  // ── Strategy 3.5: Age-Band Advisor (cross-age-band adjustment) ──
+
+  private checkAgeBand(input: AdaptiveInput): AdaptiveDecision | null {
+    // Need enough data for meaningful evaluation
+    if (input.session.questionsAnswered < 5) return null;
+
+    // Convert HistoryEntry[] to PerformanceData[] for AgeBandAdvisor
+    const perfHistory: PerformanceData[] = input.history.map((h) => ({
+      userId: input.user.profileId,
+      sessionId: '',
+      gameMode: input.session.moduleId as PerformanceData['gameMode'],
+      difficulty: h.difficulty,
+      questionId: '',
+      attempts: 1,
+      timeToComplete: h.responseTimeMs,
+      efficiency: h.correct ? 0.8 : 0.2,
+      planningTime: 0,
+      hintsUsed: 0,
+      optionsExamined: 4,
+      totalOptions: 4,
+      correct: h.correct,
+      timestamp: h.timestamp,
+      ageAtPlay: input.user.age,
+    }));
+
+    const rec = this.ageBandAdvisor.recommend(input.user.age, perfHistory);
+
+    // Only intervene on actual changes (not 'continue')
+    if (rec.action === 'change-age-band' || rec.action === 'add-scaffolding') {
+      const subSkillId = input.skills.weakSkills[0]
+        ?? Array.from(input.skills.masteryMap.keys())[0]
+        ?? 'default';
+
+      return {
+        nextSubSkillId: subSkillId,
+        nextDifficulty: rec.targetDifficulty,
+        questionType: this.pickQuestionType(input.session.questionsAnswered),
+        reason: `Age-band — ${rec.reason} (${rec.message})`,
+        strategy: 'age-band',
+        spacingApplied: false,
+        confidence: 0.9,
+      };
+    }
+
+    return null;
   }
 
   // ── Strategy 4: ZPD (default) ──

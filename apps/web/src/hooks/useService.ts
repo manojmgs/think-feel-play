@@ -15,9 +15,21 @@ export const ServiceContext = createContext<ContainerType | null>(null);
 
 export function useService<T>(token: symbol): T {
   const container = useContext(ServiceContext);
+  const activeContainer = container ?? ServiceContainer;
   if (!container) {
-    throw new Error('useService must be used within a <ServiceProvider>');
+    // Tests and isolated renders can safely fall back to the shared container.
+    // The app still uses the provider when mounted normally.
+    console.warn('[useService] ServiceProvider missing; falling back to shared ServiceContainer.');
   }
-  return container.resolve<T>(token);
+  return activeContainer.resolve<T>(token);
+}
+
+export function useOptionalService<T>(token: symbol): T | null {
+  const container = useContext(ServiceContext) ?? ServiceContainer;
+  try {
+    return container.resolve<T>(token);
+  } catch {
+    return null;
+  }
 }
 

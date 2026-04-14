@@ -34,6 +34,11 @@ export type LocalizedString = {
    * @compliance Missing es = compliance failure (enforced by tests)
    */
   es?: string;
+  /**
+   * French — REQUIRED for content authored via concept4().
+   * Optional in type to allow gradual migration of older content.
+   */
+  fr?: string;
   /** Arabic — optional extended locale */
   ar?: string;
   /** German — optional extended locale */
@@ -52,7 +57,7 @@ export function tField(
 }
 
 /** All supported locales — ordered by priority. */
-export type SupportedLocale = 'en' | 'hi' | 'es' | 'ar' | 'de';
+export type SupportedLocale = 'en' | 'hi' | 'es' | 'fr' | 'ar' | 'de';
 
 /** Minimum required locales for any authored content (enforced by compliance tests). */
 export const REQUIRED_LOCALES: readonly SupportedLocale[] = ['en', 'hi', 'es'] as const;

@@ -13,6 +13,8 @@ import {
   isGateComplete,
   createInitialReflectionState,
   getReflectionPrompt,
+  getSkillReflectionPrompt,
+  REFLECTION_TRIGGER_THRESHOLD,
 } from '../engine/reflectionGate';
 import { advanceCycle, createInitialCycleState } from '../engine/learningCycle';
 import { getDifficultyConfig, getMaxChoices, isPlanningTokensEnabled } from '../engine/difficulty';
@@ -30,62 +32,100 @@ import type { ScenarioChoice } from '../types/core';
 // ── Evaluator ─────────────────────────────────────────────────────────────────
 describe('deriveQualityRank', () => {
   it('optimal → rank 0', () => expect(deriveQualityRank('optimal')).toBe(0));
+  it('good → rank 1 (Decision D1: near-miss promotes)', () => expect(deriveQualityRank('good')).toBe(1));
   it('suboptimal → rank 2', () => expect(deriveQualityRank('suboptimal')).toBe(2));
   it('risky → rank 3', () => expect(deriveQualityRank('risky')).toBe(3));
 });
 
 describe('evaluateScenarioChoice', () => {
   const mkChoice = (outcome: ScenarioChoice['outcome']): ScenarioChoice => ({
-    id: 'a', action: 'test', emoji: '🔍', outcome,
+    id: 'a', action: { en: 'test', hi: 'परीक्षण', es: 'prueba' }, emoji: '🔍', outcome,
     attemptResult: {
-      step1: { text: 's1', visual: 'v1' },
-      step2: { text: 's2', visual: 'v2' },
-      step3: { text: 's3', visual: 'v3' },
+      step1: { text: { en: 's1', hi: 'स1', es: 'p1' }, visual: 'v1' },
+      step2: { text: { en: 's2', hi: 'स2', es: 'p2' }, visual: 'v2' },
+      step3: { text: { en: 's3', hi: 'स3', es: 'p3' }, visual: 'v3' },
     },
   });
 
-  it('optimal → qualityRank 0', () => {
+  it('optimal → qualityRank 0, outcomeTag optimal', () => {
     const r = evaluateScenarioChoice(mkChoice('optimal'), '8-10', 1);
     expect(r.qualityRank).toBe(0);
+    expect(r.outcomeTag).toBe('optimal');
+  });
+
+  it('good → qualityRank 1, outcomeTag near-optimal (Decision D1)', () => {
+    const r = evaluateScenarioChoice(mkChoice('good'), '8-10', 1);
+    expect(r.qualityRank).toBe(1);
+    expect(r.outcomeTag).toBe('near-optimal');
   });
 
   it('risky → qualityRank 3', () => {
     const r = evaluateScenarioChoice(mkChoice('risky'), '8-10', 1);
     expect(r.qualityRank).toBe(3);
+    expect(r.outcomeTag).toBe('risky');
   });
 
-  it('shouldTriggerReflection = false for attempt 3', () => {
-    const r = evaluateScenarioChoice(mkChoice('suboptimal'), '8-10', 3);
+  it('shouldTriggerReflection = false for attempt < THRESHOLD', () => {
+    const r = evaluateScenarioChoice(mkChoice('suboptimal'), '8-10', REFLECTION_TRIGGER_THRESHOLD - 1);
     expect(r.shouldTriggerReflection).toBe(false);
   });
 
-  it('shouldTriggerReflection = true for attempt 4+', () => {
-    const r = evaluateScenarioChoice(mkChoice('suboptimal'), '8-10', 4);
+  it('shouldTriggerReflection = true for suboptimal at attempt THRESHOLD', () => {
+    const r = evaluateScenarioChoice(mkChoice('suboptimal'), '8-10', REFLECTION_TRIGGER_THRESHOLD);
     expect(r.shouldTriggerReflection).toBe(true);
   });
 
-  it('result has supportMessage with en + hi', () => {
+  it('shouldTriggerReflection = false for good (near-miss) even at THRESHOLD (Decision D1)', () => {
+    const r = evaluateScenarioChoice(mkChoice('good'), '8-10', REFLECTION_TRIGGER_THRESHOLD);
+    expect(r.shouldTriggerReflection).toBe(false);
+  });
+
+  it('shouldTriggerReflection = false for optimal even at THRESHOLD', () => {
+    const r = evaluateScenarioChoice(mkChoice('optimal'), '8-10', REFLECTION_TRIGGER_THRESHOLD);
+    expect(r.shouldTriggerReflection).toBe(false);
+  });
+
+  it('result has supportMessage with en + hi + es', () => {
     const r = evaluateScenarioChoice(mkChoice('optimal'), '8-10', 1);
     expect(r.supportMessage.en).toBeTruthy();
     expect(r.supportMessage.hi).toBeTruthy();
+    expect(r.supportMessage.es).toBeTruthy();
   });
 });
 
 describe('evaluatePuzzleChoice', () => {
-  it('returns qualityRank 0 for best choice', () => {
+  it('qualityRank 0 → outcomeTag optimal', () => {
     const r = evaluatePuzzleChoice(0, '3-5', 'LOGIC_CLASSIFICATION');
     expect(r.qualityRank).toBe(0);
-    expect(r.shouldTriggerReflection).toBe(false); // never for 3-7
+    expect(r.outcomeTag).toBe('optimal');
+    expect(r.shouldTriggerReflection).toBe(false);
+  });
+
+  it('qualityRank 1 → outcomeTag near-optimal (not suboptimal — Decision D1)', () => {
+    const r = evaluatePuzzleChoice(1, '5-7', 'LOGIC_PATTERNS');
+    expect(r.qualityRank).toBe(1);
+    expect(r.outcomeTag).toBe('near-optimal');
+  });
+
+  it('qualityRank 3 → outcomeTag risky', () => {
+    const r = evaluatePuzzleChoice(3, '5-7', 'LOGIC_PATTERNS');
+    expect(r.outcomeTag).toBe('risky');
   });
 });
 
 // ── Reflection Gate FSM ────────────────────────────────────────────────────────
-describe('shouldTriggerGate', () => {
-  it('returns false for attempts 1-3', () => {
-    [1, 2, 3].forEach(n => expect(shouldTriggerGate(n)).toBe(false));
+describe('REFLECTION_TRIGGER_THRESHOLD', () => {
+  it('is exported and equals 4 (single source of truth — DRY)', () => {
+    expect(REFLECTION_TRIGGER_THRESHOLD).toBe(4);
   });
-  it('returns true for attempt 4+', () => {
-    [4, 5, 10].forEach(n => expect(shouldTriggerGate(n)).toBe(true));
+});
+
+describe('shouldTriggerGate', () => {
+  it('returns false for attempts below threshold', () => {
+    [1, 2, REFLECTION_TRIGGER_THRESHOLD - 1].forEach(n => expect(shouldTriggerGate(n)).toBe(false));
+  });
+  it('returns true for attempts at and above threshold', () => {
+    [REFLECTION_TRIGGER_THRESHOLD, 5, 10].forEach(n => expect(shouldTriggerGate(n)).toBe(true));
   });
 });
 
@@ -93,16 +133,11 @@ describe('reflectionGate FSM transitions', () => {
   it('idle → notice → explain → fix_attempt → transfer → complete', () => {
     let state = createInitialReflectionState();
     expect(state).toBe('idle');
-    state = advanceReflection(state);
-    expect(state).toBe('notice');
-    state = advanceReflection(state);
-    expect(state).toBe('explain');
-    state = advanceReflection(state);
-    expect(state).toBe('fix_attempt');
-    state = advanceReflection(state);
-    expect(state).toBe('transfer');
-    state = advanceReflection(state);
-    expect(state).toBe('complete');
+    state = advanceReflection(state); expect(state).toBe('notice');
+    state = advanceReflection(state); expect(state).toBe('explain');
+    state = advanceReflection(state); expect(state).toBe('fix_attempt');
+    state = advanceReflection(state); expect(state).toBe('transfer');
+    state = advanceReflection(state); expect(state).toBe('complete');
   });
 
   it('complete stays complete', () => {
@@ -114,12 +149,13 @@ describe('reflectionGate FSM transitions', () => {
     expect(isGateComplete('transfer')).toBe(false);
   });
 
-  it('prompts have en + hi for all non-idle states', () => {
+  it('prompts have en + hi + es for all non-idle states (TEST_BIBLE Rule 6)', () => {
     const nonIdle = ['notice', 'explain', 'fix_attempt', 'transfer', 'complete'] as const;
     nonIdle.forEach(state => {
       const p = getReflectionPrompt(state, 10);
       expect(p.en).toBeTruthy();
       expect(p.hi).toBeTruthy();
+      expect(p.es).toBeTruthy();
     });
   });
 
@@ -129,6 +165,34 @@ describe('reflectionGate FSM transitions', () => {
     const parsed = JSON.parse(serialized);
     expect(parsed.state).toBe(state);
     expect(advanceReflection(parsed.state)).toBe('transfer');
+  });
+});
+
+describe('getSkillReflectionPrompt', () => {
+  it('returns LocalizedString (en + hi + es) for known skill', () => {
+    const p = getSkillReflectionPrompt('LOGIC_SORTING', 10);
+    expect(p.notice.en).toBeTruthy();
+    expect(p.notice.hi).toBeTruthy();
+    expect(p.notice.es).toBeTruthy();
+    expect(p.strategy.en).toBeTruthy();
+  });
+
+  it('falls back to nearest older band for age below minimum', () => {
+    // LOGIC_CAUSE_EFFECT has no 3-5 entry — should fall back to generic
+    const p = getSkillReflectionPrompt('LOGIC_CAUSE_EFFECT', 4);
+    expect(p.notice.en).toBeTruthy();
+  });
+
+  it('falls back to generic for unknown skill', () => {
+    const p = getSkillReflectionPrompt('NONEXISTENT_SKILL', 10);
+    expect(p.notice.en).toBeTruthy();
+  });
+
+  it('gives age-split prompts for 11-13 vs 14-17 (canonical AgeBand)', () => {
+    const p11 = getSkillReflectionPrompt('LOGIC_SORTING', 12);
+    const p14 = getSkillReflectionPrompt('LOGIC_SORTING', 15);
+    // 14-17 has more advanced notice
+    expect(p14.notice.en).not.toBe(p11.notice.en);
   });
 });
 

@@ -16,10 +16,6 @@ vi.mock('@/services/ABTestingService', () => ({
   },
 }));
 
-vi.mock('@/lib/accessControl', () => ({
-  canAccessDifficulty: vi.fn(() => true),
-}));
-
 vi.mock('@/config/featureFlags', () => ({
   featureFlags: {
     dailyLimit: false,
@@ -64,83 +60,170 @@ function runHookOnce(params: Parameters<typeof useGameSetup>[0]) {
   return api;
 }
 
+function createDefaultParams(overrides: Partial<Parameters<typeof useGameSetup>[0]> = {}) {
+  return {
+    user: { id: 'u1', role: 'teacher', emailOrPhone: 'x' },
+    language: 'en' as const,
+    currentGameMode: 'think-feel' as const,
+    isSinglePlayer: true,
+    player1Name: 'p1',
+    player2Name: 'p2',
+    playGameStart: vi.fn(),
+    setDifficulty: vi.fn(),
+    setGameSettings: vi.fn(),
+    setQuestions: vi.fn(),
+    setCurrentQuestionIndex: vi.fn(),
+    setCurrentPlayer: vi.fn(),
+    setPlayer1Answers: vi.fn(),
+    setPlayer2Answers: vi.fn(),
+    setSkillTotals: vi.fn(),
+    setPlayer1Stats: vi.fn(),
+    setPlayer2Stats: vi.fn(),
+    setScenarioQuestionsState: vi.fn(),
+    setCurrentScenarioIndex: vi.fn(),
+    setConsequenceQuestionsState: vi.fn(),
+    setCurrentConsequenceIndex: vi.fn(),
+    setAbTestSessionId: vi.fn(),
+    setGameStartTs: vi.fn(),
+    setGamePhase: vi.fn(),
+    ...overrides,
+  };
+}
+
 describe('useGameSetup', () => {
-  it('blocks difficulty selection if canAccessDifficulty returns false', async () => {
-    const { canAccessDifficulty } = await import('@/lib/accessControl');
-    (canAccessDifficulty as unknown as ReturnType<typeof vi.fn>).mockReturnValue(false);
-
+  it('age-band gates: blocks hard for a 6-year-old and downgrades to easy', () => {
     const setGamePhase = vi.fn();
+    const setDifficulty = vi.fn();
 
-    const { handleSelectDifficulty } = runHookOnce({
-      user: { id: 'u1', role: 'teacher', emailOrPhone: 'x' },
-      language: 'en',
-      currentGameMode: 'think-feel',
-      isSinglePlayer: true,
-      player1Name: 'p1',
-      player2Name: 'p2',
-      playGameStart: vi.fn(),
-
-      setDifficulty: vi.fn(),
-      setGameSettings: vi.fn(),
-      setQuestions: vi.fn(),
-      setCurrentQuestionIndex: vi.fn(),
-      setCurrentPlayer: vi.fn(),
-      setPlayer1Answers: vi.fn(),
-      setPlayer2Answers: vi.fn(),
-      setSkillTotals: vi.fn(),
-      setPlayer1Stats: vi.fn(),
-      setPlayer2Stats: vi.fn(),
-      setScenarioQuestionsState: vi.fn(),
-      setCurrentScenarioIndex: vi.fn(),
-      setConsequenceQuestionsState: vi.fn(),
-      setCurrentConsequenceIndex: vi.fn(),
-      setAbTestSessionId: vi.fn(),
-      setGameStartTs: vi.fn(),
+    const params = createDefaultParams({
+      childAge: 6,
       setGamePhase,
+      setDifficulty,
     });
 
+    const { handleSelectDifficulty } = runHookOnce(params);
+
+    // hard is blocked for age 6 (min age is 8)
+    // The hook should downgrade to 'easy' (age-band appropriate)
     handleSelectDifficulty('hard');
-    expect(setGamePhase).toHaveBeenCalledWith('difficulty');
+
+    // Should NOT go to 'difficulty' phase (old premium gate)
+    // Should proceed with an age-appropriate difficulty
+    expect(setDifficulty).toHaveBeenCalledWith('easy');
   });
 
-  it('routes to scenario-playing in logic-detectives mode', async () => {
-    // Reset the mock to return true for this test
-    const { canAccessDifficulty } = await import('@/lib/accessControl');
-    (canAccessDifficulty as unknown as ReturnType<typeof vi.fn>).mockReturnValue(true);
-
+  it('routes to scenario-playing in logic-detectives mode', () => {
     const setGamePhase = vi.fn();
     const setScenarioQuestionsState = vi.fn();
 
-    const { handleSelectDifficulty } = runHookOnce({
-      user: { id: 'u1', role: 'teacher', emailOrPhone: 'x' },
-      language: 'en',
+    const params = createDefaultParams({
       currentGameMode: 'logic-detectives',
-      isSinglePlayer: true,
-      player1Name: 'p1',
-      player2Name: 'p2',
-      playGameStart: vi.fn(),
-
-      setDifficulty: vi.fn(),
-      setGameSettings: vi.fn(),
-      setQuestions: vi.fn(),
-      setCurrentQuestionIndex: vi.fn(),
-      setCurrentPlayer: vi.fn(),
-      setPlayer1Answers: vi.fn(),
-      setPlayer2Answers: vi.fn(),
-      setSkillTotals: vi.fn(),
-      setPlayer1Stats: vi.fn(),
-      setPlayer2Stats: vi.fn(),
-      setScenarioQuestionsState,
-      setCurrentScenarioIndex: vi.fn(),
-      setConsequenceQuestionsState: vi.fn(),
-      setCurrentConsequenceIndex: vi.fn(),
-      setAbTestSessionId: vi.fn(),
-      setGameStartTs: vi.fn(),
+      childAge: 10,
       setGamePhase,
+      setScenarioQuestionsState,
     });
+
+    const { handleSelectDifficulty } = runHookOnce(params);
 
     handleSelectDifficulty('easy');
     expect(setScenarioQuestionsState).toHaveBeenCalled();
     expect(setGamePhase).toHaveBeenCalledWith('scenario-playing');
+  });
+
+  it('handleStartByAge uses age-derived difficulty', () => {
+    const setDifficulty = vi.fn();
+    const setGamePhase = vi.fn();
+
+    const params = createDefaultParams({
+      childAge: 4,
+      setDifficulty,
+      setGamePhase,
+    });
+
+    const { handleStartByAge } = runHookOnce(params);
+
+    handleStartByAge();
+    // Age 4 → easy difficulty
+    expect(setDifficulty).toHaveBeenCalledWith('easy');
+  });
+
+  it('handleStartByAge derives medium for age 9', () => {
+    const setDifficulty = vi.fn();
+
+    const params = createDefaultParams({
+      childAge: 9,
+      setDifficulty,
+    });
+
+    const { handleStartByAge } = runHookOnce(params);
+
+    handleStartByAge();
+    expect(setDifficulty).toHaveBeenCalledWith('medium');
+  });
+
+  it('handleStartByAge derives hard for age 12', () => {
+    const setDifficulty = vi.fn();
+
+    const params = createDefaultParams({
+      childAge: 12,
+      setDifficulty,
+    });
+
+    const { handleStartByAge } = runHookOnce(params);
+
+    handleStartByAge();
+    expect(setDifficulty).toHaveBeenCalledWith('hard');
+  });
+
+  it('handleStartByAge derives expert for age 16', () => {
+    const setDifficulty = vi.fn();
+
+    const params = createDefaultParams({
+      childAge: 16,
+      setDifficulty,
+    });
+
+    const { handleStartByAge } = runHookOnce(params);
+
+    handleStartByAge();
+    expect(setDifficulty).toHaveBeenCalledWith('expert');
+  });
+
+  it('no canAccessDifficulty premium gate — always passes', () => {
+    const setDifficulty = vi.fn();
+    const setGamePhase = vi.fn();
+
+    // Free player with childAge 12 should be able to access 'hard'
+    const params = createDefaultParams({
+      user: { id: 'u1', role: 'freePlayer', emailOrPhone: 'x' },
+      childAge: 12,
+      setDifficulty,
+      setGamePhase,
+    });
+
+    const { handleSelectDifficulty } = runHookOnce(params);
+
+    handleSelectDifficulty('hard');
+    // Should set difficulty to 'hard' — no premium gating
+    expect(setDifficulty).toHaveBeenCalledWith('hard');
+  });
+
+  it('logic-detectives uses age-band for scenario filtering, not hardcoded 8-12/12-15', () => {
+    const setScenarioQuestionsState = vi.fn();
+    const setGamePhase = vi.fn();
+
+    const params = createDefaultParams({
+      currentGameMode: 'logic-detectives',
+      childAge: 6,
+      setScenarioQuestionsState,
+      setGamePhase,
+    });
+
+    const { handleStartByAge } = runHookOnce(params);
+
+    handleStartByAge();
+    // Should route to scenario-playing with age-appropriate content
+    expect(setGamePhase).toHaveBeenCalledWith('scenario-playing');
+    expect(setScenarioQuestionsState).toHaveBeenCalled();
   });
 });

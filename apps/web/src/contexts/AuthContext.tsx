@@ -354,13 +354,22 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       const raw = localStorage.getItem('pequemente_demo_metadata');
       if (!raw) return;
-      const meta = JSON.parse(raw) as { demoEmail?: string; isDemo?: boolean };
+      const meta = JSON.parse(raw) as { demoEmail?: string; isDemo?: boolean; localOnly?: boolean };
       const currentEmail = fbUser?.email || null;
       // If a real user signs in (or different email), demo state must not apply.
+      if (meta?.isDemo && meta?.localOnly === true && !currentEmail) {
+        return;
+      }
       if (!meta?.isDemo || !meta?.demoEmail || !currentEmail || currentEmail !== meta.demoEmail) {
         localStorage.removeItem('pequemente_demo_metadata');
         localStorage.removeItem('pequemente_demo_verified');
         localStorage.removeItem('pequemente_demo_policy_accepted');
+        try {
+          sessionStorage.removeItem('pequemente_demo_session_active');
+          sessionStorage.removeItem('pequemente_demo_local_only');
+        } catch {
+          // ignore
+        }
       }
     } catch {
       // If parsing fails, clear to be safe
@@ -368,6 +377,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         localStorage.removeItem('pequemente_demo_metadata');
         localStorage.removeItem('pequemente_demo_verified');
         localStorage.removeItem('pequemente_demo_policy_accepted');
+        sessionStorage.removeItem('pequemente_demo_session_active');
+        sessionStorage.removeItem('pequemente_demo_local_only');
       } catch {
         // ignore
       }
@@ -426,11 +437,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // User is signed out
         // Clear last processed UID so future sign-ins will be processed
         lastFbUidRef.current = null;
-        // Clear demo keys on sign-out
+        // Preserve local-only demo sessions so offline demo can survive auth failures / refresh.
         try {
-          localStorage.removeItem('pequemente_demo_metadata');
-          localStorage.removeItem('pequemente_demo_verified');
-          localStorage.removeItem('pequemente_demo_policy_accepted');
+          const raw = localStorage.getItem('pequemente_demo_metadata');
+          const meta = raw ? JSON.parse(raw) as { isDemo?: boolean; localOnly?: boolean } : null;
+          const preserveLocalDemo = !!meta?.isDemo && meta?.localOnly === true && sessionStorage.getItem('pequemente_demo_session_active') === 'true';
+
+          if (!preserveLocalDemo) {
+            localStorage.removeItem('pequemente_demo_metadata');
+            localStorage.removeItem('pequemente_demo_verified');
+            localStorage.removeItem('pequemente_demo_policy_accepted');
+            sessionStorage.removeItem('pequemente_demo_session_active');
+            sessionStorage.removeItem('pequemente_demo_local_only');
+          }
         } catch {
           // ignore
         }
