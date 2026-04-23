@@ -11,16 +11,15 @@ import {
   SITUATION_INDICATORS,
   isHelpfulChoice
 } from '@pequemente/shared/types/consequence';
-import { Volume2, ArrowRight } from 'lucide-react';
-import { speakText } from '@/lib/tts';
+import { ArrowRight } from 'lucide-react';
 import type { LocalizedString } from '@pequemente/shared/types/localizedString';
+import { useAgeDesign } from '@/hooks/useAgeDesign';
+import { AudioNarrator } from '@/components/ui/AudioNarrator';
 
 // Helper: Extract text from LocalizedString or plain string
-const getText = (text: LocalizedString | string, lang: string): string => {
-  if (typeof text === 'string') {
-    return text;
-  }
-  // text is LocalizedString
+const getText = (text: LocalizedString | string | undefined | null, lang: string): string => {
+  if (!text) return '';
+  if (typeof text === 'string') return text;
   return (text as Record<string, string>)[lang] || (text as Record<string, string>)['en'] || '';
 };
 
@@ -101,19 +100,29 @@ interface ConsequenceCardProps {
 const ConsequenceCard = ({
                            question,
                            onComplete,
-                           onQuit,
+                           onQuit: _onQuit,
                            showReflection = true,
                            timings: timingsProp,
                            playerAge = 8,
                          }: ConsequenceCardProps) => {
   const { t, language } = useLanguage();
   const { playClick, playCorrect } = useSoundEffects();
+  const design = useAgeDesign(playerAge);
+
+  /**
+   * Safe translation helper.
+   * t() returns the key itself when a translation is missing (i18next behaviour).
+   * This helper falls back to the English default in that case.
+   */
+  const tSafe = useCallback((key: string, fallback: string): string => {
+    const val = t(key);
+    return (!val || val === key) ? fallback : val;
+  }, [t]);
 
   // Compute adaptive timings based on question text + age, then merge overrides
   const adaptiveBase = computeAdaptiveTimings(
     getText(question.scenario.setup, language),
     getText(question.challenge, language),
-    // consequence text isn't known until choice is made — use setup as proxy
     getText(question.scenario.setup, language),
     playerAge,
   );
@@ -123,7 +132,6 @@ const ConsequenceCard = ({
   const [selectedChoice, setSelectedChoice] = useState<ConsequenceChoice | null>(null);
   const [decisionStartTime, setDecisionStartTime] = useState<number | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
-  /** Ref to the consequence→reflection auto-advance timer — cancelable via Next button */
   const consequenceAdvanceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -235,318 +243,361 @@ const ConsequenceCard = ({
     };
   }, []);
 
-  const speak = useCallback((text: string) => {
-    speakText(text, language);
-  }, [language]);
 
   const situationIndicator = selectedChoice
       ? SITUATION_INDICATORS[selectedChoice.consequence.situationChange]
       : null;
 
+  // ── Derived template vars ────────────────────────────────────
+  const setupText     = getText(question.scenario.setup, language);
+  const challengeText = getText(question.challenge, language);
+
   return (
-      <div className="w-full max-w-2xl mx-auto px-4">
-        <motion.div
-            className="bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-primary/20"
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.3 }}
-        >
-          <AnimatePresence mode="wait">
-            {phase === 'setup' && (
-                <motion.div
-                    key="setup"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-8 text-center"
-                >
-                  <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.2, type: "spring" }}
-                      className="text-7xl mb-4"
-                  >
-                    {EMOTION_EMOJIS[question.scenario.emotion]}
-                  </motion.div>
+    <div className="w-full max-w-2xl mx-auto px-3 sm:px-4">
+      <motion.div
+        className="theme-card-bg rounded-3xl shadow-2xl overflow-hidden border-2 theme-border"
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
+        <AnimatePresence mode="wait">
 
-                  <h2 className="text-2xl font-black text-primary mb-4">
-                    {question.scenario.character}
-                  </h2>
+          {/* ── SETUP (Story Time) ─────────────────────────────── */}
+          {phase === 'setup' && (
+            <motion.div
+              key="setup"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={`${design.cardPadding} text-center`}
+            >
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: 'spring' }}
+                className={`${design.heroEmojiClass} mb-4`}
+              >
+                {EMOTION_EMOJIS[question.scenario.emotion]}
+              </motion.div>
 
-                  <p className="text-lg text-gray-700 leading-relaxed">
-                    {getText(question.scenario.setup, language)}
-                  </p>
+              <h2 className={`${design.titleClass} theme-heading mb-3`}>
+                {question.scenario.character}
+              </h2>
 
-                  <Button
-                      variant="ghost"
-                      size="icon"
-                      className="mt-4"
-                      onClick={() => speak(getText(question.scenario.setup, language))}
-                  >
-                    <Volume2 className="h-5 w-5" />
-                  </Button>
+              <p className={`${design.bodyClass} theme-text leading-relaxed mb-4`}>
+                {setupText}
+              </p>
 
-                  {/* Skip / Next button — lets the child advance when ready */}
-                  <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 rounded-full px-6"
-                      onClick={() => setPhase('challenge')}
-                  >
-                    <ArrowRight className="mr-1 h-4 w-4" />
-                    {t('game.consequence.ready') || 'Ready!'}
-                  </Button>
-                </motion.div>
-            )}
+              {/* Audio narration button — visible for all ages; auto-plays ages ≤ 7 */}
+              <div className="flex items-center justify-center gap-3 mb-5">
+                <AudioNarrator
+                  text={`${question.scenario.character}. ${setupText}`}
+                  autoPlay={design.useVoiceFirst}
+                  size={playerAge <= 7 ? 'lg' : 'md'}
+                  label={playerAge <= 7 ? 'Hear the story' : undefined}
+                />
+              </div>
 
-            {phase === 'challenge' && (
-                <motion.div
-                    key="challenge"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="p-8 text-center bg-gradient-to-b from-amber-50 to-white"
-                >
-                  <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="text-6xl mb-4"
-                  >
-                    🤔
-                  </motion.div>
+              <Button
+                variant="outline"
+                size="sm"
+                className={`${design.buttonRadius} px-6 theme-border theme-text`}
+                onClick={() => setPhase('challenge')}
+              >
+                <ArrowRight className="mr-1 h-4 w-4" />
+                {tSafe('game.consequence.ready', 'Ready!')}
+              </Button>
+            </motion.div>
+          )}
 
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">
-                    {t('game.consequence.decisionTime') || 'Decision Time'}
+          {/* ── CHALLENGE (Decision Time intro) ─────────────────── */}
+          {phase === 'challenge' && (
+            <motion.div
+              key="challenge"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className={`${design.cardPadding} text-center theme-surface-story`}
+            >
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className={`${design.heroEmojiClass} mb-4`}
+              >
+                🤔
+              </motion.div>
+
+              <h3 className={`${design.subtitleClass} theme-heading mb-4`}>
+                {tSafe('game.consequence.decisionTime', 'Decision Time')}
+              </h3>
+
+              <p className={`${design.bodyClass} theme-text leading-relaxed font-medium mb-5`}>
+                {challengeText}
+              </p>
+
+              <div className="flex items-center justify-center gap-3 mb-5">
+                <AudioNarrator
+                  text={challengeText}
+                  autoPlay={design.useVoiceFirst}
+                  size={playerAge <= 7 ? 'lg' : 'md'}
+                  label={playerAge <= 7 ? 'What happens?' : undefined}
+                />
+              </div>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className={`${design.buttonRadius} px-6 theme-border theme-text`}
+                onClick={() => setPhase('choices')}
+              >
+                <ArrowRight className="mr-1 h-4 w-4" />
+                {tSafe('game.consequence.showChoices', 'Show choices')}
+              </Button>
+            </motion.div>
+          )}
+
+          {/* ── CHOICES ──────────────────────────────────────────── */}
+          {phase === 'choices' && (
+            <motion.div
+              key="choices"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={design.cardPadding}
+            >
+              {/* Story context recap */}
+              <div className={`mb-4 pb-4 border-b theme-border-subtle`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className={design.inlineEmojiClass}>📖</span>
+                  <h3 className={`${design.labelClass} text-primary`}>
+                    {tSafe('game.consequence.storyTime', 'Story Time')}
                   </h3>
+                </div>
+                <div className="flex items-start gap-3">
+                  <span className={`${design.inlineEmojiClass} flex-shrink-0`}>
+                    {EMOTION_EMOJIS[question.scenario.emotion]}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <p className={`font-bold theme-heading`}>{question.scenario.character}</p>
+                    <p className={`${design.bodyClass} theme-text leading-relaxed mt-1`}>
+                      {setupText}
+                    </p>
+                  </div>
+                  <AudioNarrator
+                    text={`${question.scenario.character}. ${setupText}`}
+                    size="sm"
+                    className="flex-shrink-0 mt-1"
+                  />
+                </div>
+              </div>
 
-                  <p className="text-lg text-gray-700 leading-relaxed font-medium">
-                    {getText(question.challenge, language)}
-                  </p>
+              {/* Decision prompt */}
+              <div className="flex items-center gap-2 mb-3">
+                <span className={design.inlineEmojiClass}>🤔</span>
+                <h3 className={`${design.labelClass} text-amber-600 dark:text-amber-400`}>
+                  {tSafe('game.consequence.decisionTime', 'Decision Time!')}
+                </h3>
+                <AudioNarrator text={challengeText} size="sm" className="ml-auto" />
+              </div>
 
-                  {/* Skip to choices — lets the child advance when ready */}
-                  <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-4 rounded-full px-6"
-                      onClick={() => setPhase('choices')}
+              <p className={`${design.bodyClass} theme-text font-medium mb-4 pl-7`}>
+                {challengeText}
+              </p>
+
+              {/* Choices — limited by age-band maxChoices */}
+              <div className="space-y-3">
+                {question.choices.slice(0, design.maxChoices).map((choice, index) => (
+                  <motion.button
+                    key={choice.id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.08 }}
+                    onClick={() => handleChoiceSelect(choice)}
+                    disabled={isAnimating}
+                    /* pm-choice-btn: themed card-face button — works in all 5 themes.
+                       No Tailwind color classes here; all colors come from CSS vars. */
+                    className={[
+                      'pm-choice-btn',
+                      design.buttonRadius,
+                      design.showEmoji ? '' : 'items-center',
+                    ].filter(Boolean).join(' ')}
                   >
-                    <ArrowRight className="mr-1 h-4 w-4" />
-                    {t('game.consequence.showChoices') || 'Show choices'}
-                  </Button>
-                </motion.div>
-            )}
-
-            {phase === 'choices' && (
-                <motion.div
-                    key="choices"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-6"
-                >
-                  {/* Scenario Setup - Story Context */}
-                  <div className="mb-4 pb-4 border-b border-gray-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xl">📖</span>
-                      <h3 className="text-sm font-bold text-primary">Story Time</h3>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <span className="text-3xl flex-shrink-0">{EMOTION_EMOJIS[question.scenario.emotion]}</span>
-                      <div>
-                        <p className="font-bold text-gray-800">{question.scenario.character}</p>
-                        <p className="text-base text-gray-700 leading-relaxed mt-1">
-                          {getText(question.scenario.setup, language)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Decision Time Header */}
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-xl">🤔</span>
-                    <h3 className="text-sm font-bold text-amber-600">
-                      {t('game.consequence.decisionTime') || 'Decision Time!'}
-                    </h3>
-                  </div>
-
-                  <p className="text-base text-gray-700 font-medium mb-4 pl-7">
-                    {getText(question.challenge, language)}
-                  </p>
-
-                  <div className="space-y-3">
-                    {question.choices.map((choice, index) => (
-                        <motion.button
-                            key={choice.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.1 }}
-                            onClick={() => handleChoiceSelect(choice)}
-                            disabled={isAnimating}
-                            className={`
-                      w-full p-4 rounded-2xl border-2 text-left transition-all
-                      flex items-start gap-3 group
-                      ${isAnimating
-                                ? 'opacity-50 cursor-not-allowed'
-                                : 'hover:border-primary hover:bg-primary/5 hover:shadow-md cursor-pointer'
-                            }
-                      border-gray-200
-                    `}
-                        >
-                    <span className="text-2xl flex-shrink-0 group-hover:scale-110 transition-transform">
-                      {choice.emoji || '👆'}
-                    </span>
-                          <span className="font-medium text-gray-700 leading-relaxed">
+                    {design.showEmoji && (
+                      <span className={`${design.inlineEmojiClass} flex-shrink-0`}>
+                        {choice.emoji || '👆'}
+                      </span>
+                    )}
+                    <span className={`${design.bodyClass} font-medium leading-relaxed`}>
                       {getText(choice.action, language)}
                     </span>
-                        </motion.button>
-                    ))}
-                  </div>
+                  </motion.button>
+                ))}
+              </div>
 
-                  <p className="text-center text-sm text-gray-400 mt-4 italic">
-                    💭 {t('game.consequence.takeYourTime') || 'Take your time to think about what might happen'}
+              <p className={`text-center ${design.captionClass} theme-text-secondary mt-4 italic`}>
+                💭 {tSafe('game.consequence.takeYourTime', 'Take your time to think about what might happen')}
+              </p>
+            </motion.div>
+          )}
+
+          {/* ── CONSEQUENCE ───────────────────────────────────────── */}
+          {phase === 'consequence' && selectedChoice && (
+            <motion.div
+              key="consequence"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={design.cardPadding}
+            >
+              <div className="text-center mb-6">
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: 'spring', stiffness: 200 }}
+                  className={`${design.heroEmojiClass} mb-2`}
+                >
+                  {EMOTION_EMOJIS[selectedChoice.consequence.characterReaction]}
+                </motion.div>
+
+                <p className={`${design.subtitleClass} theme-heading font-bold`}>
+                  {question.scenario.character}
+                </p>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className={`theme-surface-neutral rounded-2xl ${design.cardPadding} mb-4 border theme-border-subtle`}
+              >
+                <p className={`${design.bodyClass} theme-text leading-relaxed text-center`}>
+                  {getText(selectedChoice.consequence.immediate, language)}
+                </p>
+                <div className="flex justify-center mt-3">
+                  <AudioNarrator
+                    text={getText(selectedChoice.consequence.immediate, language)}
+                    autoPlay={design.useVoiceFirst}
+                    size={playerAge <= 7 ? 'md' : 'sm'}
+                  />
+                </div>
+              </motion.div>
+
+              {situationIndicator && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                  className="flex items-center justify-center gap-2 mb-3"
+                >
+                  <span className={design.inlineEmojiClass}>{situationIndicator.emoji}</span>
+                  <span className={`${design.bodyClass} font-bold ${situationIndicator.color}`}>
+                    {tSafe(
+                      `game.consequence.situation.${selectedChoice.consequence.situationChange}`,
+                      `The situation ${situationIndicator.label.toLowerCase()}`
+                    )}
+                  </span>
+                </motion.div>
+              )}
+
+              {selectedChoice.consequence.longTermHint && (
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.9 }}
+                  className={`text-center ${design.captionClass} theme-text-secondary mt-3 italic`}
+                >
+                  💭 {getText(selectedChoice.consequence.longTermHint, language)}
+                </motion.p>
+              )}
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1.5 }}
+                className="mt-6"
+              >
+                <Button
+                  onClick={handleManualAdvance}
+                  className={`w-full ${design.buttonMinHeight} ${design.buttonRadius} ${design.bodyClass} font-semibold`}
+                >
+                  {tSafe('game.consequence.continue', 'Continue')}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* ── REFLECTION ────────────────────────────────────────── */}
+          {phase === 'reflection' && question.reflection && selectedChoice && (
+            <motion.div
+              key="reflection"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className={design.cardPadding}
+            >
+              <div className="text-center mb-6">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className={`${design.heroEmojiClass} mb-2`}
+                >
+                  💡
+                </motion.div>
+                <h3 className={`${design.titleClass} theme-heading`}>
+                  {tSafe('game.consequence.reflection', 'Time to Reflect')}
+                </h3>
+              </div>
+
+              <div className={`theme-surface-story rounded-2xl ${design.cardPadding} mb-6 border-2 theme-border`}>
+                <div className="flex items-start gap-3">
+                  <p className={`${design.bodyClass} theme-text text-center font-medium flex-1`}>
+                    {getText(question.reflection.prompt, language)}
                   </p>
-                </motion.div>
-            )}
+                  <AudioNarrator
+                    text={getText(question.reflection.prompt, language)}
+                    autoPlay={design.useVoiceFirst}
+                    size="sm"
+                    className="flex-shrink-0"
+                  />
+                </div>
+              </div>
 
-            {phase === 'consequence' && selectedChoice && (
-                <motion.div
-                    key="consequence"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-8"
-                >
-                  <div className="text-center mb-6">
-                    <motion.div
-                        initial={{ scale: 0, rotate: -180 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 200 }}
-                        className="text-8xl mb-2"
-                    >
-                      {EMOTION_EMOJIS[selectedChoice.consequence.characterReaction]}
-                    </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 }}
+                className={`theme-surface-success rounded-2xl ${design.cardPadding} mb-6 border-2 theme-border-subtle`}
+              >
+                <p className={`text-center theme-text font-medium ${design.bodyClass}`}>
+                  ✨ {getText(question.reflection.insightToReveal, language)}
+                </p>
+              </motion.div>
 
-                    <p className="text-lg font-bold text-gray-800">
-                      {question.scenario.character}
-                    </p>
-                  </div>
-
-                  <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.3 }}
-                      className="bg-gray-50 rounded-2xl p-6 mb-4"
-                  >
-                    <p className="text-lg text-gray-700 leading-relaxed text-center">
-                      {getText(selectedChoice.consequence.immediate, language)}
-                    </p>
-                  </motion.div>
-
-                  {situationIndicator && (
-                      <motion.div
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.6 }}
-                          className="flex items-center justify-center gap-2"
-                      >
-                        <span className="text-2xl">{situationIndicator.emoji}</span>
-                        <span className={`font-bold ${situationIndicator.color}`}>
-                    {t(`game.consequence.situation.${selectedChoice.consequence.situationChange}`) ||
-                        `The situation ${situationIndicator.label.toLowerCase()}`}
-                  </span>
-                      </motion.div>
-                  )}
-
-                  {selectedChoice.consequence.longTermHint && (
-                      <motion.p
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ delay: 0.9 }}
-                          className="text-center text-sm text-gray-500 mt-4 italic"
-                      >
-                        💭 {getText(selectedChoice.consequence.longTermHint, language)}
-                      </motion.p>
-                  )}
-
-                  {/* Next / Continue button — lets child advance without waiting for auto-timer */}
-                  <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 1.5 }}
-                      className="mt-6"
-                  >
-                    <Button
-                        onClick={handleManualAdvance}
-                        className="w-full h-12 rounded-2xl text-base font-semibold"
-                    >
-                      {t('game.consequence.continue') || 'Continue'}
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </motion.div>
-                </motion.div>
-            )}
-
-            {phase === 'reflection' && question.reflection && selectedChoice && (
-                <motion.div
-                    key="reflection"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-8"
-                >
-                  <div className="text-center mb-6">
-                    <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="text-6xl mb-2"
-                    >
-                      💡
-                    </motion.div>
-                    <h3 className="text-xl font-bold text-gray-800">
-                      {t('game.consequence.reflection') || 'Time to Reflect'}
-                    </h3>
-                  </div>
-
-                  <div className="bg-amber-50 rounded-2xl p-6 mb-6 border-2 border-amber-100">
-                    <p className="text-lg text-gray-700 text-center font-medium">
-                      {getText(question.reflection.prompt, language)}
-                    </p>
-                  </div>
-
-                  <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1 }}
-                      className="bg-emerald-50 rounded-2xl p-6 mb-6 border-2 border-emerald-100"
-                  >
-                    <p className="text-center text-emerald-700 font-medium">
-                      ✨ {getText(question.reflection.insightToReveal, language)}
-                    </p>
-                  </motion.div>
-
-                  <div className="text-center mb-6">
+              <div className="text-center mb-6">
                 <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 rounded-full">
-                  <span className="text-sm font-bold text-primary">
-                    🧠 {t('game.consequence.patternLearned') || 'Pattern Learned'}:
+                  <span className={`${design.captionClass} font-bold text-primary`}>
+                    🧠 {tSafe('game.consequence.patternLearned', 'Pattern Learned')}:
                   </span>
-                  <span className="text-sm text-primary">
+                  <span className={`${design.captionClass} text-primary`}>
                     {selectedChoice.thinkingPattern}
                   </span>
                 </span>
-                  </div>
+              </div>
 
-                  <Button
-                      onClick={handleReflectionComplete}
-                      className="w-full h-14 text-lg rounded-2xl bg-gradient-to-r from-primary to-primary/80"
-                  >
-                    {t('game.consequence.continue') || 'Continue'}
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-      </div>
+              <Button
+                onClick={handleReflectionComplete}
+                className={`w-full ${design.buttonMinHeight} ${design.bodyClass} ${design.buttonRadius} bg-gradient-to-r from-primary to-primary/80`}
+              >
+                {tSafe('game.consequence.continue', 'Continue')}
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </motion.div>
+          )}
+
+        </AnimatePresence>
+      </motion.div>
+    </div>
   );
 };
 

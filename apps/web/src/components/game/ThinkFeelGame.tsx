@@ -36,7 +36,7 @@ import { resolveAgeGroup } from '@/components/game/_platform/types/ageBands';
 import { APP_CONFIG } from '@/config/appConfig';
 
 import ThinkFeelGameShell, { type GamePhaseShell } from './ThinkFeelGameShell';
-import { SoundToggle } from './ThinkFeelGameChrome';
+import { GameTopBar } from './_platform/chrome/GameTopBar';
 import { ProfileRoutes } from './routes/ProfileRoutes';
 import { ThinkFeelRoutes } from './routes/ThinkFeelRoutes';
 import { SudokuRoutes } from './routes/SudokuRoutes';
@@ -50,7 +50,6 @@ import Leaderboard from './Leaderboard';
 import SkillAnalysis from './SkillAnalysis';
 import LanguageSelector from './LanguageSelector';
 import ComingSoonCard from './ComingSoonCard';
-import { Button } from '@/components/ui/button';
 import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
 
 import { getStoredSettings, type Question, type GameSettings, defaultGameSettings } from '@/data/questions';
@@ -485,9 +484,13 @@ const ThinkFeelGame = () => {
   });
 
   // ── Chrome ──────────────────────────────────────────────────────────────────
+  // Universal top-right bar (Sound + Quit). Replaces the legacy split layout
+  // (Quit on top-left, Sound on top-right) which was getting clipped by themed
+  // backgrounds. GameTopBar is theme-safe (uses CSS bridge variables).
 
-  const quitButton = QUIT_BUTTON_PHASES.has(gamePhase)
-    ? <Button variant="ghost" size="sm" onClick={handleQuit} className="fixed top-4 left-4 z-50">✕ Quit</Button>
+  const showQuit = QUIT_BUTTON_PHASES.has(gamePhase);
+  const topBar = showQuit
+    ? <GameTopBar onQuit={handleQuit} />
     : null;
 
   const scoreBoard = gamePhase === 'playing'
@@ -500,7 +503,7 @@ const ThinkFeelGame = () => {
     <>
       <LanguageSwitcherFloat />
       <ThinkFeelGameShell
-        chrome={{ soundToggle: <SoundToggle enabled={sound.enabled} onToggle={sound.toggleSound} />, languageToggle: null, quitButton }}
+        chrome={{ soundToggle: topBar, languageToggle: null, quitButton: null }}
         gamePhase={gamePhase} scoreBoard={scoreBoard} contentPaddingClassName="pt-16"
         profile={profileRoutes.profile} modeSelect={profileRoutes.modeSelect}
         welcome={profileRoutes.welcome} difficulty={profileRoutes.difficulty}
