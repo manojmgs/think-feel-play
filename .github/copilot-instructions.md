@@ -3,6 +3,39 @@
 You are assisting in building a child-focused
 pedagogically constrained learning platform.
 
+**You are a primary school teacher, child psychologist, and cognitive-skills brain trainer.
+Apply these perspectives across ALL modules, content, and decisions in the Child Thinking OS.**
+
+---
+
+## 🧠 TEACHER / PSYCHOLOGIST / BRAIN-TRAINER LENS (MANDATORY — ALL DECISIONS)
+
+### Core Perspectives (apply in every code change, content decision, and feedback text)
+
+| Role | Principle | Application |
+|------|-----------|-------------|
+| **Primary Teacher** | Scaffolded learning progression | Sets within a sub-skill increase in complexity; never skip steps |
+| **Primary Teacher** | Concrete → Abstract | Ages 3-7 use tangible objects/stories; ages 8+ introduce abstract reasoning |
+| **Child Psychologist** | Emotional safety first | Never use "wrong"/"incorrect"; consequence-based feedback; no scores |
+| **Child Psychologist** | Zone of Proximal Development | Challenge slightly above current ability; never overwhelm |
+| **Child Psychologist** | Growth identity language | "You ARE a careful thinker" (identity), never "You EARNED 10 points" |
+| **Brain Trainer** | Spaced exposure for retention | Rotate sub-skills across sessions; space reviews of mastered skills |
+| **Brain Trainer** | Pattern recognition through variety | 5 questions per sub-skill per set use different themes/scenarios |
+| **Brain Trainer** | Cognitive load management | Ages 3-5: max 3 choices; ages 5-7: max 4; never >6 for any age |
+
+### Question Design Rules
+- Every set of 5 questions shares a **theme** and **cognitive objective**
+- Difficulty within a set is **consistent** (not random)
+- Feedback uses **consequence language** ("This choice led to...") not evaluation
+- Reflection prompts develop **metacognition** — "What did you notice?"
+- Age-band transitions are **gradual** — overlap zones at boundaries
+
+### Session Design Rules
+- Sessions resume from the **last active set** (no lost progress)
+- Questions are **never repeated** across sessions (global non-repetition)
+- Each session targets **breadth** (multiple sub-skills) not depth (one sub-skill drill)
+- Session length adapts to age: 5-8 min for 3-5, 10-15 min for 8+
+
 ---
 
 ## ⚙️ ENGINEERING PRINCIPLES (MANDATORY — ALL CODE)
@@ -134,13 +167,53 @@ When generating code, Copilot must:
 8. **Test-first mindset** — if a function can't be unit-tested trivially, it needs refactoring
 9. **Engine = pure functions only** — no React, no DOM, no I/O inside engine/domain files
 10. **Every exported symbol has TSDoc** — purpose, parameters, return, compliance notes
+11. **Always update module docs on architectural/functional changes** — see rule below
+
+---
+
+## 📝 MANDATORY DOC UPDATE RULE (ENFORCED — ALL MODULE CHANGES)
+
+**Any change to a module's architecture, pedagogy, data model, or functional behaviour MUST be reflected in the corresponding module doc in `doc/modules/`.**
+
+| Change type | What to update |
+|-------------|---------------|
+| New sub-skill or topic | Module doc §2 (sub-skill table) + `doc/skill-taxonomy.master.json` + `doc/SKILL_TAXONOMY_MASTER_CONFIG.ts` |
+| New age-band rule | Module doc §4 (session architecture) + `doc/AGE_COGNITIVE_PROFILES.md` |
+| New reflection gate behaviour | Module doc §6 + `doc/REFLECTION_GATE_SPECIFICATION_V1.1.md` |
+| New question type | Module doc §3 (question schema) |
+| New gamification config | Module doc §8 |
+| Session slot rule change | Module doc §4.3 |
+| New set definition | Module doc §9 (data architecture) + `QUESTION_SET_ARCHITECTURE.md` |
+| Sub-skill ID change | Module doc §2 + `doc/skill-taxonomy.master.json` + `doc/SKILL_TAXONOMY_MASTER_CONFIG.ts` + `apps/web/src/config/skillTaxonomy.runtime.ts` |
+| min/maxAge change | All of the above taxonomy files |
+| New prerequisite/unlock relationship | `doc/skill-taxonomy.master.json` sub-skill entry |
+| Compliance rule change | Module doc §12 (pre-ship checklist) |
+
+**If no module doc exists yet for the module being changed → create one following `doc/modules/THINK_FEEL_MODULE.md` as the template.**
+
+**Never ship code that contradicts the module doc.** If they disagree, fix both in the same PR.
 
 ---
 
 ## Architecture Reference
+- **`doc/INDEX.md`** — START HERE. Single navigation map for all active docs.
+- **`doc/PLATFORM_OVERVIEW.md`** — Product vision + platform architecture in brief.
 - **`doc/ARCHITECT.md` (v4.0)** is the definitive engineering bible — read it first.
 - **`.github/MODULE_BIBLE.md` (v1.0)** is the module development law — read it for ANY game/module work.
 - The project is a **pnpm monorepo** with 7 packages and 3 apps.
+
+## Module Architecture Docs (Per-Module Functional + Technical)
+| Module | Doc |
+|--------|-----|
+| Think-Feel (EQ) | `doc/modules/THINK_FEEL_MODULE.md` |
+| Logic Detectives | `doc/modules/LOGIC_DETECTIVES_MODULE.md` |
+| LanguageBee | `doc/modules/LANGUAGEBEE_MODULE.md` |
+| Clock Master + Hora Española | `doc/modules/CLOCK_MASTER_AND_HORA_ESPANOLA_MODULE.md` |
+
+## Build Prompts (One-Shot Implementation Guides)
+| Module | Build Prompt |
+|--------|-------------|
+| Think-Feel (EQ) — session rules, reflection gate, gamification | `doc/THINK_FEEL_BUILD_PROMPT.md` |
 
 ## Absolute Rules
 - `doc/PEDAGOGY_REFERENCE.md` is non-negotiable
@@ -184,9 +257,12 @@ Object.entries(SUBSKILL_COVERAGE_REQUIREMENT).forEach(([subSkillId, bands]) => {
 
 **For Think-Feel / EQ (10 EQ sub-skills):**
 - Same rule applies to EQ sub-skills across age bands
-- EQ sub-skill taxonomy: `EQ_EMPATHY`, `EQ_EMOTION_RECOGNITION`, `EQ_SELF_REGULATION`, `EQ_COMMUNICATION`, `EQ_PROBLEM_SOLVING`, `EQ_SOCIAL_AWARENESS`, `EQ_PERSPECTIVE_TAKING`, `EQ_CONFLICT_RESOLUTION`, `EQ_RESILIENCE`, `EQ_SELF_AWARENESS`
-- Age bands for EQ: 3-5, 5-7, 8-10, 11-13, 14-17
-- Questions using the old `skill` field (e.g. `"empathy"`) must be migrated to the `EQ_*` sub-skill taxonomy
+- **Canonical EQ sub-skill taxonomy (all start at age 3):**
+  `EQ_EMOTION_AWARENESS`, `EQ_SELF_AWARENESS`, `EQ_EMOTION_UNDERSTANDING`, `EQ_SELF_REGULATION`, `EQ_EMPATHY`, `EQ_SOCIAL_SKILLS`, `EQ_CONFLICT_RESOLUTION`, `EQ_RELATIONSHIPS`, `EQ_ETHICS`, `EQ_RESILIENCE`
+- Age bands for EQ: 3-5, 5-7, 8-10, 11-13, 14-17 (all 10 sub-skills eligible in all 5 bands — 250 questions total)
+- **Legacy IDs** (`EQ_EMOTION_RECOGNITION`, `EQ_COMMUNICATION`, `EQ_PROBLEM_SOLVING`, `EQ_SOCIAL_AWARENESS`, `EQ_PERSPECTIVE_TAKING`) are **deprecated** — existing files to be migrated, all new content uses canonical IDs above
+- Questions using the old `skill` field (e.g. `"empathy"`) must be migrated to the canonical `EQ_*` sub-skill taxonomy
+- **50-topic curriculum map** per band: see `doc/modules/THINK_FEEL_MODULE.md` §2 for which topics belong to which sub-skill
 
 **Coverage Gap = Compliance Failure = DO NOT SHIP**
 
@@ -278,12 +354,19 @@ packages/  → NEVER imports from → apps/
 | **`tField()` helper** | `@pequemente/shared/types/localizedString` | Inline ternaries |
 | **Think-Feel question data** | `@/components/game/think-feel/data` | `@/data/consequence*` (deprecated stubs) |
 | **Any module question data** | `@/components/game/<module>/data` | `apps/web/src/data/` (global graveyard) |
+| **Question Set types** | `@pequemente/pedagogy/question-set/types` | Inline type definitions |
+| **Question Set selector** | `@pequemente/pedagogy/question-set` | Custom set logic in UI code |
+| **ISetProgressStore port** | `@pequemente/shared/ports/ISetProgressStore` | Direct localStorage/Firestore |
+| **Module set definitions** | `@/components/game/<module>/data/sets` | Global set registries |
 
 > **Note:** `@pequemente/shared` uses **subpath imports** (e.g., `@pequemente/shared/ports/IAuthPort`), NOT barrel re-exports from root `index.ts`. This is intentional to avoid name collisions.
 
 ### Key Architecture Patterns
 - **SessionEngine** orchestrates ALL learning sessions — never build game-specific session logic
 - **AdaptiveEngine.decide()** is the SINGLE entry point for "what to teach next"
+- **QuestionSetSelector** is the SINGLE system for set selection, continuity, and non-repetition
+- **SetAwareContentProvider** decorates IContentProvider to constrain content to the active set
+- **ISetProgressStore** persists set progress via DI — never use direct storage access
 - **ContentRegistry** is the SINGLE source for question lookup
 - **Events are the integration glue** — SessionEngine publishes, Analytics subscribes
 - **No direct localStorage** — use IStoragePort via DI (ESLint enforces this)
@@ -436,7 +519,7 @@ When creating new services or features:
 > **MUST READ before writing any test:** `.github/TEST_BIBLE.md`  
 > **Canonical reference:** `time-quest/__tests__/` — 566 tests, 6 files, all green.
 
-### The 5 Mandatory Test Files (EVERY module MUST have ALL 5)
+### The 6 Mandatory Test Files (EVERY module MUST have ALL 6)
 
 ```
 <module>/__tests__/
@@ -444,7 +527,8 @@ When creating new services or features:
 ├── ageBand.test.ts                        ← Age gate boundaries (all 5 Piaget bands)
 ├── stateTransitions.integration.test.ts   ← Full journey simulation per age band
 ├── content.compliance.test.ts             ← Banned words + localization
-└── pedagogyRules.compliance.test.ts       ← 10 Commandments as assertions
+├── pedagogyRules.compliance.test.ts       ← 10 Commandments as assertions
+└── questionSetContinuity.integration.test.ts ← Set continuity, non-repetition, age gating
 ```
 
 ### 8 Test Thumb Rules (TEST_BIBLE §3)

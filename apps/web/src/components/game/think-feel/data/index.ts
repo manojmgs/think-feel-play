@@ -39,20 +39,26 @@ import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
  * Used by content.compliance.test.ts assertions.
  */
 export const EQ_SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
-  EQ_EMPATHY:             ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_EMOTION_RECOGNITION: ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_SELF_REGULATION:     ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_COMMUNICATION:       ['5-7', '8-10', '11-13', '14-17'],
-  EQ_PROBLEM_SOLVING:     ['5-7', '8-10', '11-13', '14-17'],
-  EQ_SOCIAL_AWARENESS:    ['5-7', '8-10', '11-13', '14-17'],
-  EQ_PERSPECTIVE_TAKING:  ['8-10', '11-13', '14-17'],
-  EQ_CONFLICT_RESOLUTION: ['8-10', '11-13', '14-17'],
-  EQ_RESILIENCE:          ['8-10', '11-13', '14-17'],
-  EQ_SELF_AWARENESS:      ['5-7', '8-10', '11-13', '14-17'],
+  EQ_EMOTION_AWARENESS:    ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_SELF_AWARENESS:       ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_EMOTION_UNDERSTANDING:['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_SELF_REGULATION:      ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_EMPATHY:              ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_SOCIAL_SKILLS:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_CONFLICT_RESOLUTION:  ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_RELATIONSHIPS:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_ETHICS:               ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_RESILIENCE:           ['3-5', '5-7', '8-10', '11-13', '14-17'],
 };
 
 /** Minimum questions per EQ sub-skill per eligible age band (Golden Rule) */
 export const EQ_COVERAGE_MIN_PER_BAND = 5;
+
+// ── Question Set Definitions (§27 Question Set Management) ────────────────────
+export { QUESTION_SET_DEFINITIONS as EQ_QUESTION_SET_DEFINITIONS, getCompleteSets as getEQCompleteSets, getSetCoverageAudit as getEQSetCoverageAudit, EQ_SUBSKILL_MIN_AGE } from './sets/index';
+
+// ── Dimensioned EQ questions (Phase 0-1 compliant) ───────────────────────────
+export { EQ_DIMENSIONED_QUESTIONS, getEQQuestions, EQ_CANONICAL_COVERAGE, COVERAGE_MIN_PER_BAND } from './eqDimensionedQuestions';
 
 // ── Age-band question banks ──────────────────────────────────────────────────
 export { consequenceQuestionsAge3to5 } from './consequenceQuestionsAge3to5';

@@ -1,7 +1,7 @@
 {
   "$schema": "./skill-taxonomy.schema.json",
-  "version": "1.0",
-  "updated": "2026-02-05",
+  "version": "1.1",
+  "updated": "2026-04-21",
   "pillars": {
     "EQ": {
       "id": "EQ",
@@ -138,133 +138,533 @@
   "subSkills": {
     "EQ_EMOTION_AWARENESS": {
       "id": "EQ_EMOTION_AWARENESS",
-      "name": "EQ_EMOTION_AWARENESS",
+      "name": "Emotion Awareness & Vocabulary",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 1,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "The ability to identify, name, and express emotions in oneself and others. Beginning with the four core feelings (happy, sad, angry, scared), children progressively build a richer emotional vocabulary. This is the entry point to all EQ — you cannot regulate what you cannot name. Topics by band: feelings recognition + emotion expression (3-5); emotion words with reasons (5-7); complex and mixed emotions (8-10); nuanced vocabulary like ambivalence and nostalgia (11-17).",
+      "prerequisiteSkills": [],
+      "unlocksSkills": ["EQ_EMOTION_UNDERSTANDING", "EQ_SELF_AWARENESS"],
+      "workingMemoryLoad": 1,
+      "coreCompetencies": [
+        "Identify and name basic emotions (happy, sad, angry, scared)",
+        "Read facial expressions and body language cues",
+        "Use emotion vocabulary in context",
+        "Distinguish between emotions of different intensity",
+        "Describe simultaneous or mixed emotions (ages 8+)"
+      ],
+      "allowedQuestionTypes": ["image-choice", "emotion-face", "scenario-choice", "what-would-you-do", "tap-to-select"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "Mia just got a puppy! Look at her face. Is she happy, sad, or angry?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Dev fell off his bicycle and hurt his knee. His friends laughed. How do you think Dev feels right now?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "Priya worked hard on her drawing but it was not selected for the art show. She feels proud of her work but also disappointed. What are these two feelings called together?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Raj achieved something he worked hard for, but his best friend did not. He feels happy for himself yet awkward around his friend. Which emotion word best describes this mix?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You feel happy that summer has started but also sad because you will miss your school friends. This simultaneous feeling is called what, and how does naming it help you manage it?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Start with only 4 core emotions. Add vocabulary gradually as children gain confidence. Use emotion word walls and daily check-ins. Never correct an emotion label — explore it: 'Tell me more about that feeling.'",
+      "psychologistNote": "Ages 3-5 are pre-operational and cannot hold two emotions simultaneously — mixed feelings develop from age 6. Do not test mixed emotions before age 6. Emotion recognition is the prerequisite for all self-regulation and empathy work.",
+      "brainTrainerNote": "Keep choices at 3 max for ages 3-5. Working memory load of 1 means one emotion, one context cue, one question. Increase complexity via vocabulary richness and emotional nuance, not via question structure."
     },
     "EQ_SELF_AWARENESS": {
       "id": "EQ_SELF_AWARENESS",
-      "name": "EQ_SELF_AWARENESS",
+      "name": "Self-Awareness & Identity",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 2,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Understanding one's own feelings, triggers, strengths, and emerging identity. Topics progress from gentle self-talk (3-5) through confidence-building (5-7), managing self-image and comparison (8-10), forming identity (11-13), to integrating self-worth and personal values (14-17). This sub-skill is the internal mirror that shapes how children relate to challenge, failure, and growth.",
+      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
+      "unlocksSkills": ["EQ_SELF_REGULATION", "EQ_RESILIENCE"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Describe personal feelings and what causes them",
+        "Use kind self-talk instead of harsh inner criticism",
+        "Identify personal strengths and areas for growth",
+        "Manage social comparison and self-image pressure",
+        "Build a coherent sense of identity and personal values"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "what-would-you-do", "emotion-face", "open-response"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "You drew a picture but it didn't look the way you wanted. What could you say to yourself to feel better?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Aisha is nervous about speaking in class. She thinks 'I can't do this.' What could she say to herself instead?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "Your classmate always gets higher grades. You're starting to feel like you're not smart enough. What is a helpful way to think about this?"
+        },
+        "11-13": {
+          "choicesMax": 4,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Your group of friends all like football but you prefer painting. They tease you for it. How do you stay confident in who you are?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You've changed your opinion on something you used to believe strongly. Does this mean you were wrong before, or does it mean you're growing? What does this say about your identity?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Children build self-concept from age 3 through how adults reflect them. Avoid comparisons with peers in feedback. Focus on 'I notice you…' language to strengthen self-perception accurately and kindly.",
+      "psychologistNote": "Social comparison (downward and upward) peaks at ages 8-12 and creates significant identity disruption. Self-awareness work at this stage must actively counter comparison pressure before it becomes internalised negative self-talk.",
+      "brainTrainerNote": "Self-awareness requires metacognitive loop: observe feeling → name it → trace its cause. Each step is a separate cognitive act. For ages 3-7 only ask the first step; add layers progressively."
     },
     "EQ_EMOTION_UNDERSTANDING": {
       "id": "EQ_EMOTION_UNDERSTANDING",
-      "name": "EQ_EMOTION_UNDERSTANDING",
+      "name": "Emotion Understanding & Cause-Effect",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 2,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Understanding why emotions arise, how they change, and how the same event can produce different feelings in different people. Topics progress from basic cause-effect of feelings (3-5) to mixed feelings and emotion words with reasons (5-7), predicting emotional reactions in others (8-10), identifying emotional triggers and understanding emotional contagion (11-13), and exploring long-term emotional consequences and emotional complexity in relationships (14-17).",
+      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
+      "unlocksSkills": ["EQ_EMPATHY", "EQ_CONFLICT_RESOLUTION"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Connect events to the emotions they cause",
+        "Understand that emotions have reasons",
+        "Predict how another person might feel in a given situation",
+        "Recognise mixed or contradictory feelings",
+        "Trace long-term emotional consequences of choices"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-next", "what-would-you-do"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "Sam's ice cream fell on the floor. How do you think Sam feels? Why?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Lena got invited to a party and is happy, but her best friend was not invited. How might Lena feel about going now? Choose the best words."
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "The team won the match, but one player who made a mistake is not celebrating. Why might that player feel differently from the rest of the team?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Your friend gets angry whenever homework is mentioned. What might be the deeper reason behind this emotional trigger, and how could understanding it change how you talk to them?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You chose to end a friendship to protect your mental health, but now feel guilty. Trace the chain of feelings: what caused the guilt, and what does that tell you about what you value?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Ask 'Why do you think they feel that way?' after every emotion identification. The 'because' is the whole point. Avoid giving the reason — let children reason it themselves.",
+      "psychologistNote": "Theory of Mind (understanding others have different inner states) develops between ages 4-6. Before age 4, children expect everyone feels what they feel. Do not test perspective-emotion prediction before age 5.",
+      "brainTrainerNote": "Cause-effect reasoning requires holding two things in working memory: the event AND the emotion. For ages 3-5, present one clue at a time. For 8+, add complexity by introducing multiple actors with different emotional states."
     },
     "EQ_SELF_REGULATION": {
       "id": "EQ_SELF_REGULATION",
-      "name": "EQ_SELF_REGULATION",
+      "name": "Self-Regulation & Impulse Control",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 2,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Managing emotions and impulses through calming strategies, delayed gratification, and coping techniques. Topics span calm-down skills and waiting/patience (3-5), basic self-control and simple strategies (5-7), frustration tolerance (8-10), identifying and coping with emotional triggers (11-13), and advanced stress regulation under social and academic pressure (14-17). The prefrontal cortex matures into the mid-20s, so regulation is always age-appropriate, not character-based.",
+      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
+      "unlocksSkills": ["EQ_CONFLICT_RESOLUTION", "EQ_RESILIENCE"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Use calming strategies (deep breaths, counting, body scan)",
+        "Tolerate waiting and manage frustration",
+        "Choose a thoughtful response over an impulsive one",
+        "Identify personal triggers before reacting",
+        "Apply stress-regulation techniques under pressure"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "strategy-game"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "You really want the red crayon but your friend is using it. Your hands want to grab it. What is a calmer thing to do instead?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Mia is very angry because her brother broke her toy. She wants to shout. What are two things she could do to calm down before she talks to him?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "You are losing a board game and start feeling really frustrated. You want to flip the board. What does that feeling tell you, and what would you do instead?"
+        },
+        "11-13": {
+          "choicesMax": 4,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Every time a certain classmate speaks, you feel your jaw tighten. You realise this is a trigger. What is the first step to managing your response before it becomes a reaction?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You have exams, a friendship problem, and a family disagreement all at once. Your body feels tight and your mind is scattered. Design a personal stress-regulation sequence that works for you. What are the steps?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Teach regulation strategies as tools, not commands. Never say 'calm down' — model the strategy first. Validate the emotion before offering the strategy: 'I can see you are really frustrated. Let's try…'",
+      "psychologistNote": "Impulse control is neurological, not moral. The prefrontal cortex is not fully developed until age 25. Treat dysregulation as a skill gap, not a character flaw. Consequence-framing replaces blame. Ages 3-5 need physical strategies (big breath, squeeze a pillow); ages 11+ benefit from cognitive reappraisal.",
+      "brainTrainerNote": "Self-regulation is the highest-load EQ task — it requires simultaneously noticing the feeling, recalling the strategy, and suppressing the impulse. Reduce load by automating strategies through practice scenarios before real-life application."
     },
     "EQ_EMPATHY": {
       "id": "EQ_EMPATHY",
-      "name": "EQ_EMPATHY",
+      "name": "Empathy & Perspective-Taking",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 2,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "The ability to understand and share another person's feelings, and to see situations from their viewpoint. Topics progress from kindness and inclusion (3-5) through perspective-taking in friendships (5-7), deeper empathy under peer pressure and digital contexts (8-10), social inclusion and leadership empathy (11-13), to advanced empathic reasoning across cultural and ethical differences (14-17). Empathy is the engine of all prosocial behaviour.",
+      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
+      "unlocksSkills": ["EQ_SOCIAL_SKILLS", "EQ_CONFLICT_RESOLUTION"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Identify and share in another person's emotional experience",
+        "Take another's perspective in a conflict or disagreement",
+        "Act with kindness and inclusion towards others",
+        "Recognise when someone is excluded and respond",
+        "Extend empathy across cultural, digital, and abstract contexts"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "case-study"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "A new child at school is sitting alone at lunch and looks sad. What is a kind thing you could do?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Your friend wanted to play with you but you chose another game. Now your friend looks upset. How do you think your friend feels, and what could you do?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "Someone in your class is being left out of the group chat. They haven't said anything but you've noticed. How might they be feeling, and what is one thing you could do — even if it's uncomfortable?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "A classmate from another culture celebrates differently than your group does. Some people are making jokes about it. What does this feel like from the classmate's perspective, and what would a leader in your group do?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You strongly disagree with a classmate's opinion on a social issue. Before you respond, you try to genuinely understand why they hold that view. What questions would you ask yourself, and how does this change your response?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Empathy is taught through modelling and role-play, not instruction. Ask 'How do you think THEY felt?' not 'How would YOU feel?' — the distinction builds genuine other-focused perspective-taking rather than self-projection.",
+      "psychologistNote": "True empathy (cognitive + affective) is distinct from sympathy (feeling sorry). Ages 3-5 show emotional contagion but not yet perspective-taking. Cognitive empathy (understanding another's viewpoint without sharing the feeling) develops from age 7-8. Both forms must be nurtured.",
+      "brainTrainerNote": "Perspective-taking is a dual-load task: hold your own view AND simultaneously model another's. Ages 3-5 can only do one. Design questions for 3-5 that only ask them to identify another's emotion from a clue, not to simultaneously hold their own view."
     },
     "EQ_SOCIAL_SKILLS": {
       "id": "EQ_SOCIAL_SKILLS",
-      "name": "EQ_SOCIAL_SKILLS",
+      "name": "Social Skills & Communication",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 2,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "The practical skills of positive social interaction: sharing, turn-taking, helping, listening, expressing gratitude, cooperating in groups, and communicating assertively. Topics span sharing and turn-taking (3-5), gratitude and friend group dynamics (5-7), peer pressure and team cooperation (8-10), leadership and digital social behaviour (11-13), to managing social pressure and advocating for oneself and others (14-17).",
+      "prerequisiteSkills": ["EQ_EMPATHY"],
+      "unlocksSkills": ["EQ_CONFLICT_RESOLUTION", "EQ_RELATIONSHIPS"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Share materials and take turns without conflict",
+        "Listen actively and respond with care",
+        "Express gratitude and kindness in everyday interactions",
+        "Cooperate in team settings under rules",
+        "Navigate peer pressure and social dynamics assertively"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "chat-simulation", "what-would-you-do", "drag-drop"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "There is only one ball and two children want to play with it. What is a fair thing to do?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Your teacher helped you when you were stuck. What is a good way to show you are thankful?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "Your group project team disagrees about the idea to present. Two people are louder than the others. What is the fairest way to make a decision together?"
+        },
+        "11-13": {
+          "choicesMax": 4,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Your friend group wants you to post something online that you think is unkind. Everyone is doing it. What do you say, and how do you say it without losing the friendship?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You are selected as team leader for a project. Two teammates clash constantly and won't cooperate. As the leader, what is your approach to make the team function well — without taking sides?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Social skills are practised, not taught through instruction. Design scenarios that require cooperation, not just knowledge of cooperation. Role-play and pair activities are more effective than talking about social skills.",
+      "psychologistNote": "Peer relationships become the primary developmental context from age 7-8 onwards. Social skills failures at this stage can cause lasting rejection sensitivity. Build assertiveness skills (as distinct from aggression or passivity) explicitly from age 8.",
+      "brainTrainerNote": "Social cognition is high-load: you must read the room, manage your own response, and model others' states simultaneously. Ages 3-5: focus on one social act (sharing OR listening). Ages 8+: introduce multi-person social dynamics."
     },
     "EQ_CONFLICT_RESOLUTION": {
       "id": "EQ_CONFLICT_RESOLUTION",
-      "name": "EQ_CONFLICT_RESOLUTION",
+      "name": "Conflict Resolution & Repair",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 3,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Resolving interpersonal disagreements constructively, apologising sincerely, repairing broken trust, and negotiating compromise. Topics begin with apology and simple repair (3-5), move to structured conflict resolution and problem-solving (5-7), tackle peer disagreements and fairness disputes (8-10), develop mediation and negotiation skills (11-13), and culminate in repairing serious relationship breaks and facilitating others' conflicts (14-17).",
+      "prerequisiteSkills": ["EQ_SOCIAL_SKILLS", "EQ_EMPATHY"],
+      "unlocksSkills": ["EQ_RELATIONSHIPS", "EQ_ETHICS"],
+      "workingMemoryLoad": 3,
+      "coreCompetencies": [
+        "Offer a sincere apology and understand its purpose",
+        "Identify what went wrong in a conflict without blame",
+        "Negotiate a compromise that both parties can accept",
+        "Mediate between others without taking sides",
+        "Repair serious relationship breaks after significant harm"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "debate"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "You accidentally knocked over your friend's tower of blocks. They look upset. What should you do first?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "You and your friend both want to be the leader in the game. You both feel strongly. What is one fair way you could solve this problem together?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "Your friend told a secret you shared and now others know. You feel betrayed. Before you confront them, what are the steps you should take to have a conversation that could fix things?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Two of your close friends are in a serious fight and both want you to take their side. You want to help them resolve it. What is the approach that helps them both without sacrificing any friendship?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "A close friendship was damaged because of something serious you said in anger. You want to repair it. A simple 'sorry' doesn't feel like enough. Design a full repair process — what does genuine repair look like step by step?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Teach the difference between an apology (acknowledging impact) and an excuse (explaining cause). 'I'm sorry I hurt you' is different from 'I'm sorry you felt hurt.' The first is repair; the second is deflection. Use real classroom conflicts as teaching moments when appropriate.",
+      "psychologistNote": "Children under 5 cannot yet take full responsibility in conflict — their egocentrism makes it hard to see their contribution. Frame conflict resolution at ages 3-5 as repair (fixing the broken thing), not blame or fault-finding. Blame-based conflict resolution before age 8 is developmentally inappropriate.",
+      "brainTrainerNote": "Conflict resolution is the highest-load EQ task at its peak complexity: it requires emotional regulation, perspective-taking, and collaborative problem-solving simultaneously. Design scenarios for 3-5 that only require one repair action. Add complexity step by step as age increases."
     },
     "EQ_RELATIONSHIPS": {
       "id": "EQ_RELATIONSHIPS",
-      "name": "EQ_RELATIONSHIPS",
+      "name": "Relationships & Boundaries",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 3,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Building, maintaining, and protecting healthy relationships — from early friendship formation through to romantic relationships and consent. Topics span friendship and basic boundaries (3-5), friend group dynamics (5-7), trust and belonging in peer groups (8-10), identity within relationships and healthy digital boundaries (11-13), and romantic relationships, consent, and repairing serious relational harm (14-17).",
+      "prerequisiteSkills": ["EQ_SOCIAL_SKILLS", "EQ_EMPATHY"],
+      "unlocksSkills": ["EQ_ETHICS"],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Recognise what makes a friendship feel safe and good",
+        "Understand and assert personal boundaries",
+        "Identify signs of healthy and unhealthy friendships",
+        "Navigate trust, belonging, and loyalty in peer groups",
+        "Understand consent and healthy romantic boundaries"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "case-study", "ethical-dilemma", "what-would-you-do"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "A child at the park keeps taking your hat without asking. You don't like it. What could you say to them?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "Your best friend now wants to play only with another child and keeps leaving you out. How does this make you feel, and what is one thing you could do or say?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "A friend group has an unspoken rule: you must always agree with the leader or risk being excluded. You don't agree this time. What does belonging in a healthy group look like, and what would you do?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "Your best friend shares your private messages with others 'as a joke.' You feel your trust has been broken. How do you decide whether to repair the friendship or step back, and what factors matter?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "Someone you are romantically interested in keeps asking for things that make you uncomfortable, but they say everyone does it and you are overreacting. What does this situation tell you about consent and healthy boundaries in a relationship?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Teach boundary language explicitly from age 3: 'That's my body and only I decide who touches it' and 'I don't like that — please stop.' Do not wait until relationships are complicated to introduce boundaries. At ages 14-17, do not avoid romantic relationships in SEL — absence of education creates vulnerability.",
+      "psychologistNote": "Peer acceptance is the dominant psychological need from age 8-13. Rejection in this period has measurable negative long-term effects. Build a growth identity around values, not peer approval. At 14-17, attachment theory applies: adolescents transfer attachment needs from parents to peers/partners — this is developmentally normal.",
+      "brainTrainerNote": "Boundary-setting requires simultaneous self-assertion and social risk assessment — a dual load. For ages 3-5, focus on simple scripts ('Stop — I don't like that'). Add complexity gradually. For 14-17, consent and romantic boundaries require abstract value reasoning combined with social pressure tolerance."
     },
     "EQ_ETHICS": {
       "id": "EQ_ETHICS",
-      "name": "EQ_ETHICS",
+      "name": "Ethics, Fairness & Values",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 3,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Developing moral reasoning — from basic fairness to complex ethical decision-making. Topics progress from fairness (3-5) through responsibility and honesty (5-7, 8-10), shame vs responsibility and digital ethics (11-13), to values clarification, consent as an ethical act, online reputation, and advocacy for others (14-17). Ethics is not rules — it is the habit of choosing based on values when no one is watching.",
+      "prerequisiteSkills": ["EQ_EMOTION_UNDERSTANDING", "EQ_SOCIAL_SKILLS"],
+      "unlocksSkills": [],
+      "workingMemoryLoad": 3,
+      "coreCompetencies": [
+        "Distinguish what is fair from what is merely convenient",
+        "Take responsibility for actions without shame spiralling",
+        "Apply honesty as a value in difficult social situations",
+        "Navigate fairness vs equality (same vs equitable treatment)",
+        "Make ethical decisions under social pressure and digital contexts"
+      ],
+      "allowedQuestionTypes": ["ethical-dilemma", "case-study", "scenario-choice", "debate", "argument-construction"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "There are 3 cookies and 4 children. Is it fair if one child takes two? What would be a fairer way to share?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "You broke a classroom rule accidentally. Your teacher does not know. Nobody saw. What do you do, and why?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "The teacher gives extra time only to children who find the test hard. Some children say this is unfair because everyone should get the same time. Others say it IS fair because everyone gets what they need. Who do you think is right, and why?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "You made a mistake that hurt your friend. You feel terrible — part of you wants to hide from them. The other part knows you should face it. What is the difference between feeling shame (wanting to hide) and taking responsibility (facing it)?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You find out that a product you use was made using child labour in another country. You enjoy the product. You can't change the whole system alone. What is the ethical response available to you, and what does choosing not to act say about your values?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Ethics grows from moral emotion (feeling unfairness physically) before it becomes moral reasoning. At ages 3-7, focus on feeling-level fairness ('How would you feel if…'). Only from age 8 should you introduce abstract ethical principles. Never impose a moral conclusion — guide the reasoning.",
+      "psychologistNote": "Kohlberg's stages: ages 3-7 are pre-conventional (rule = authority). Ages 8-12 are conventional (rule = social order). Ages 13+ begin post-conventional reasoning (rule = principle). Design questions that meet children at their current stage and nudge gently toward the next.",
+      "brainTrainerNote": "Ethical dilemmas are high cognitive load — they require holding multiple values simultaneously and accepting discomfort without resolution. Reduce load for younger ages by presenting binary choices with clear feelings attached. For teens, ambiguity and lack of clean answers is precisely the point."
     },
     "EQ_RESILIENCE": {
       "id": "EQ_RESILIENCE",
-      "name": "EQ_RESILIENCE",
+      "name": "Resilience & Mental Wellbeing",
       "pillar": "EQ",
       "tier": "free",
+      "cognitiveStage": "concrete",
+      "developmentalTier": 3,
       "minAge": 3,
       "maxAge": 17,
-      "description": "",
-      "coreCompetencies": [],
-      "allowedQuestionTypes": [],
-      "difficulties": {},
-      "gameMode": "Think & Feel"
+      "description": "Bouncing back from difficulty, learning from mistakes, building growth mindset, and seeking help when needed. Topics span mistakes and repair (3-5), basic growth mindset (5-7), frustration tolerance and resilience under peer pressure (8-10), building confidence after identity challenges (11-13), and mental health awareness with help-seeking behaviour (14-17). Resilience is not toughness — it is the ability to feel, process, and recover.",
+      "prerequisiteSkills": ["EQ_SELF_REGULATION", "EQ_SELF_AWARENESS"],
+      "unlocksSkills": [],
+      "workingMemoryLoad": 2,
+      "coreCompetencies": [
+        "Treat mistakes as information, not as evidence of failure",
+        "Apply growth mindset framing in difficult situations",
+        "Return to equilibrium after emotional disruption",
+        "Identify when to seek help and overcome the barrier to asking",
+        "Build and maintain mental health habits under stress"
+      ],
+      "allowedQuestionTypes": ["scenario-choice", "what-would-you-do", "goal-tracker", "open-response"],
+      "difficulties": {
+        "3-5": {
+          "choicesMax": 3,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "You tried to build a tall tower but it fell down. You feel sad. What could you tell yourself, and what could you do next?"
+        },
+        "5-7": {
+          "choicesMax": 4,
+          "scenarioType": "concrete_story",
+          "examplePrompt": "You practised a lot for a spelling test but still got some answers wrong. Your friend got them all right. How do you think about this in a way that helps you feel better and try again?"
+        },
+        "8-10": {
+          "choicesMax": 4,
+          "scenarioType": "social_scenario",
+          "examplePrompt": "You were left out of a school event by mistake and felt really hurt. The next day you have to face the same group. What is the resilient response — and what would make it harder?"
+        },
+        "11-13": {
+          "choicesMax": 5,
+          "scenarioType": "interpersonal",
+          "examplePrompt": "You are struggling in school and feel embarrassed to ask for help because you worry it makes you look stupid. What is getting in the way of asking for help, and what is the first step to overcome that barrier?"
+        },
+        "14-17": {
+          "choicesMax": 5,
+          "scenarioType": "abstract_reflective",
+          "examplePrompt": "You've been feeling low for a few weeks — not a bad day, but a persistent heaviness. You know something is off but you don't know what to do. What does mental health awareness mean in this moment, and what are the concrete steps available to you?"
+        }
+      },
+      "gameMode": "Think & Feel",
+      "teacherNote": "Resilience cannot be built by telling children to 'be stronger.' It is built through supported exposure to manageable difficulty — where the adult stays present, validates the struggle, and guides back to agency. Celebrate the attempt, not the result.",
+      "psychologistNote": "Growth mindset (Dweck) works when paired with emotional validation — effort praise without first acknowledging the difficulty can feel dismissive. The sequence is: validate emotion → identify learning → acknowledge effort. Skip the first step and children disengage.",
+      "brainTrainerNote": "Help-seeking is the highest resilience skill because it requires overcoming shame (a social emotion). Build help-seeking as a positive identity marker from age 8: 'Asking for help is what clever people do.' Never frame asking for help as weakness in any scenario question."
     },
     "LOGIC_SORTING": {
       "id": "LOGIC_SORTING",
@@ -275,7 +675,7 @@
       "developmentalTier": 1,
       "minAge": 3,
       "maxAge": 17,
-      "description": "Grouping objects or ideas by one visible rule (colour, shape, size, type). Entry point to all logic — prerequisite for LOGIC_CLASSIFICATION.",
+      "description": "Grouping objects or ideas by one visible rule (colour, shape, size, type). The entry point to all logic — the first skill that makes the world organisable. Prerequisite for LOGIC_CLASSIFICATION.",
       "prerequisiteSkills": [],
       "unlocksSkills": ["LOGIC_CLASSIFICATION", "LOGIC_COMPARING"],
       "workingMemoryLoad": 2,
@@ -286,10 +686,25 @@
       ],
       "allowedQuestionTypes": ["multiple_choice", "tap_to_select", "drag_to_sort"],
       "difficulties": {
-        "3-5": { "variablesAllowed": 2, "groupsAllowed": 2, "rulesAllowed": 1, "scenarioType": "concrete_visible" },
-        "5-7": { "variablesAllowed": 3, "groupsAllowed": 2, "rulesAllowed": 1, "scenarioType": "concrete_visible" }
+        "3-5": {
+          "variablesAllowed": 2,
+          "groupsAllowed": 2,
+          "rulesAllowed": 1,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "Bear has apples, bananas, and carrots. Which ones are fruit? Tap them all."
+        },
+        "5-7": {
+          "variablesAllowed": 3,
+          "groupsAllowed": 2,
+          "rulesAllowed": 1,
+          "scenarioType": "concrete_visible",
+          "examplePrompt": "Sort these animals into 'lives in water' and 'lives on land'."
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Children do this naturally at age 3 with toys. The job is to make it conscious and name the rule they are using.",
+      "psychologistNote": "Pre-operational stage. Child can sort by one feature but will fail on two simultaneous rules — entirely normal until age 6-7.",
+      "brainTrainerNote": "Two variables max, two groups max. Any more and working memory overflows before the logic exercise begins."
     },
     "LOGIC_PATTERNS": {
       "id": "LOGIC_PATTERNS",
@@ -300,7 +715,7 @@
       "developmentalTier": 1,
       "minAge": 3,
       "maxAge": 17,
-      "description": "Noticing and continuing repeating or growing sequences. Foundation of mathematical thinking.",
+      "description": "Noticing and continuing repeating or growing sequences. The foundation of mathematical thinking and narrative reasoning. Trains the brain to expect that the world follows rules. Does not require reasoning — only perception — making it safe and accessible at age 3.",
       "prerequisiteSkills": [],
       "unlocksSkills": ["LOGIC_SEQUENCING", "LOGIC_HYPOTHESIS"],
       "workingMemoryLoad": 2,
@@ -312,11 +727,26 @@
       ],
       "allowedQuestionTypes": ["multiple_choice", "tap_to_select", "fill_the_blank"],
       "difficulties": {
-        "3-5": { "patternType": "AB_repeating", "elementsVisible": "all" },
-        "5-7": { "patternType": "ABC_repeating", "elementsVisible": "all" },
-        "8-10": { "patternType": "growing_sequence", "elementsVisible": "partial" }
+        "3-5": {
+          "patternType": "AB_repeating",
+          "elementsVisible": "all",
+          "examplePrompt": "Sun, moon, sun, moon, ___. What comes next?"
+        },
+        "5-7": {
+          "patternType": "ABC_repeating",
+          "elementsVisible": "all",
+          "examplePrompt": "Red, blue, green, red, blue, ___. What comes next?"
+        },
+        "8-10": {
+          "patternType": "growing_sequence",
+          "elementsVisible": "partial",
+          "examplePrompt": "2, 4, 8, 16, ___. What is the rule? What comes next?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Patterns are everywhere in the classroom — clapping rhythms, lining up, story structure. Use them constantly before any formal logic work.",
+      "psychologistNote": "Pattern recognition is pre-logical — it requires perception, not reasoning. This makes it the safest and most accessible entry point.",
+      "brainTrainerNote": "AB patterns first (age 3). ABC patterns from age 5. Growing sequences from age 6. Never skip the AB stage even with older children who are new to logic."
     },
     "LOGIC_COMPARING": {
       "id": "LOGIC_COMPARING",
@@ -327,7 +757,7 @@
       "developmentalTier": 1,
       "minAge": 3,
       "maxAge": 17,
-      "description": "Directly comparing two or more things on one or more dimensions.",
+      "description": "Directly comparing two things on a single dimension — which has more, which is bigger, what is the same, what is different. Logically prior to cause-effect: you must be able to compare before you can notice a change. Design note: avoid Piagetian conservation scenarios (tall thin glass vs short wide glass) before age 6-7.",
       "prerequisiteSkills": ["LOGIC_SORTING"],
       "unlocksSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_CLASSIFICATION"],
       "workingMemoryLoad": 2,
@@ -339,11 +769,26 @@
       ],
       "allowedQuestionTypes": ["multiple_choice", "tap_to_select"],
       "difficulties": {
-        "3-5": { "dimensions": 1, "objects": 2 },
-        "5-7": { "dimensions": 1, "objects": 2 },
-        "8-10": { "dimensions": 2, "objects": 3 }
+        "3-5": {
+          "dimensions": 1,
+          "objects": 2,
+          "examplePrompt": "Fox has 3 acorns. Rabbit has 5 acorns. Who has more?"
+        },
+        "5-7": {
+          "dimensions": 1,
+          "objects": 2,
+          "examplePrompt": "The red tower has 6 blocks. The blue tower has 4 blocks. Which is taller? How many more blocks does it have?"
+        },
+        "8-10": {
+          "dimensions": 2,
+          "objects": 3,
+          "examplePrompt": "Compare these three animals by size AND speed. Which is fastest AND smallest?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Use comparing before reasoning. 'Look at these two pictures — what is different?' It trains children to look carefully before concluding.",
+      "psychologistNote": "Conservation (Piaget) — children aged 3-5 believe a tall thin glass has more water. This is developmental, not wrong. Design questions to avoid this before age 6-7.",
+      "brainTrainerNote": "Single dimension only under age 6. Two dimensions only from age 7+. Never compare more than 3 objects at once for under-10s."
     },
     "LOGIC_SEQUENCING": {
       "id": "LOGIC_SEQUENCING",
@@ -354,7 +799,7 @@
       "developmentalTier": 1,
       "minAge": 4,
       "maxAge": 17,
-      "description": "Ordering events or steps into the correct sequence. Cognitive prerequisite for cause-effect and conditional thinking.",
+      "description": "Ordering events or steps into their correct sequence. The cognitive prerequisite for both cause-effect reasoning and conditional (if/then) thinking. A child who cannot order events will confuse cause and effect — they often reverse them. This skill was missing from the original taxonomy and is arguably the most critical foundation skill.",
       "prerequisiteSkills": ["LOGIC_PATTERNS"],
       "unlocksSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_CONDITIONAL", "LOGIC_PROBLEM_SOLVING"],
       "workingMemoryLoad": 3,
@@ -366,11 +811,27 @@
       ],
       "allowedQuestionTypes": ["drag_to_order", "multiple_choice", "fill_the_blank"],
       "difficulties": {
-        "3-5": { "stepsAllowed": 3, "scenarioType": "familiar_routine" },
-        "5-7": { "stepsAllowed": 4, "scenarioType": "simple_story" },
-        "8-10": { "stepsAllowed": 5, "scenarioType": "procedural_task", "missingStepIncluded": true }
+        "3-5": {
+          "stepsAllowed": 3,
+          "scenarioType": "familiar_routine",
+          "examplePrompt": "Bear wants to make toast. What comes first? [put bread in toaster] [eat the toast] [take toast out]"
+        },
+        "5-7": {
+          "stepsAllowed": 4,
+          "scenarioType": "simple_story",
+          "examplePrompt": "Put these 4 steps in order to plant a flower: [water the plant] [dig a hole] [the flower grows] [put the seed in]."
+        },
+        "8-10": {
+          "stepsAllowed": 5,
+          "scenarioType": "procedural_task",
+          "missingStepIncluded": true,
+          "examplePrompt": "These 5 steps for making a sandcastle are jumbled. One step is also missing. Can you put them right and add what is missing?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Teach through stories before logic. Children already know beginning-middle-end from bedtime stories. Transfer that existing structure.",
+      "psychologistNote": "Temporal sequencing emerges around age 4. By 5, children handle 3-step sequences reliably. 4-step from age 6. More than 4 steps: age 7+.",
+      "brainTrainerNote": "3-step sequences for ages 4-6. 4-step from age 6. Never more than 4 for under-8s — working memory ceiling."
     },
     "LOGIC_CAUSE_EFFECT": {
       "id": "LOGIC_CAUSE_EFFECT",
@@ -381,23 +842,39 @@
       "developmentalTier": 1,
       "minAge": 5,
       "maxAge": 17,
-      "description": "Identifying that one event directly caused another. First step into genuine reasoning.",
+      "description": "Identifying that one event directly caused another. The first step into genuine reasoning — moving from observation to explanation. At ages 5-7, causation must be immediate and visible. Delayed or probabilistic causation requires age 9+. This skill bridges Tier 1 and Tier 2. Never mix immediate and delayed causation in the same question for under-9s.",
       "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_COMPARING"],
       "unlocksSkills": ["LOGIC_CONDITIONAL", "LOGIC_HYPOTHESIS", "LOGIC_SYSTEMS"],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Identify the cause of an immediate, visible event",
         "Identify the effect of a known cause",
-        "Distinguish cause from effect",
-        "Identify multiple possible causes (age 9+)"
+        "Distinguish cause from effect (not reverse them)",
+        "Identify multiple possible causes (age 9+)",
+        "Reason about delayed or invisible causation (age 9+)"
       ],
       "allowedQuestionTypes": ["multiple_choice", "scenario_choice"],
       "difficulties": {
-        "5-7": { "causationType": "immediate_visible", "variablesAllowed": 2 },
-        "8-10": { "causationType": "slightly_delayed", "variablesAllowed": 3 },
-        "11-13": { "causationType": "chain_of_causes", "variablesAllowed": 4 }
+        "5-7": {
+          "causationType": "immediate_visible",
+          "variablesAllowed": 2,
+          "examplePrompt": "Mia left her ice cream in the sun. Now it has melted. Why did the ice cream melt?"
+        },
+        "8-10": {
+          "causationType": "slightly_delayed",
+          "variablesAllowed": 3,
+          "examplePrompt": "Jake did not sleep the night before his race. He ran much slower than usual. What probably caused this? Is there anything else that might have?"
+        },
+        "11-13": {
+          "causationType": "chain_of_causes",
+          "variablesAllowed": 4,
+          "examplePrompt": "A factory pollutes a river. Fish in the river die. Fishermen lose their jobs. What is the original cause? Can you trace the full chain?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Always do sequencing before cause-effect. A child who cannot order events yet will reverse cause and effect — they describe the effect first.",
+      "psychologistNote": "Immediate causation: age 5-6. Long-term or probabilistic causation: age 9+. Never mix them at the same question for under-9s.",
+      "brainTrainerNote": "Two variables only at ages 5-7: one cause, one effect. The moment you add 'but what if...' you have jumped to conditional reasoning — a different skill."
     },
     "LOGIC_CLASSIFICATION": {
       "id": "LOGIC_CLASSIFICATION",
@@ -408,7 +885,7 @@
       "developmentalTier": 2,
       "minAge": 7,
       "maxAge": 17,
-      "description": "Grouping things by two or more rules simultaneously and handling exceptions. Distinct from LOGIC_SORTING.",
+      "description": "Grouping things by two or more rules simultaneously, and handling exceptions to those rules. Cognitively distinct from LOGIC_SORTING (which uses one rule). A whale is a mammal even though it lives in water. A tomato is a fruit even though we call it a vegetable. The key cognitive move is: the rule matters more than the obvious feature. Handling exceptions is what separates classification from sorting.",
       "prerequisiteSkills": ["LOGIC_SORTING", "LOGIC_COMPARING"],
       "unlocksSkills": ["LOGIC_DEDUCTIVE", "LOGIC_INDUCTIVE"],
       "workingMemoryLoad": 3,
@@ -421,10 +898,21 @@
       ],
       "allowedQuestionTypes": ["multiple_choice", "scenario_choice", "tap_to_select"],
       "difficulties": {
-        "7-9": { "rulesAllowed": 2, "exceptionsIncluded": true },
-        "10-12": { "rulesAllowed": 3, "exceptionsIncluded": true }
+        "7-9": {
+          "rulesAllowed": 2,
+          "exceptionsIncluded": true,
+          "examplePrompt": "Lena says: 'All flying things are birds.' Sam says: 'A bat flies but is not a bird.' Who is right, and why?"
+        },
+        "10-12": {
+          "rulesAllowed": 3,
+          "exceptionsIncluded": true,
+          "examplePrompt": "Can something be both alive and not able to move? Give an example. Does that make it an animal?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Children love arguing about exceptions at age 8-9. 'Is a spider an insect?' That argument IS the learning — emotional engagement signals the cognitive load is exactly right.",
+      "psychologistNote": "Piaget's concrete operations: children aged 7-11 can handle class inclusion with concrete examples. Pure symbolic classification requires age 11+.",
+      "brainTrainerNote": "Two classification rules max for ages 7-9. Three rules only from age 10+. Always anchor with a concrete example before asking for the abstract rule."
     },
     "LOGIC_CONDITIONAL": {
       "id": "LOGIC_CONDITIONAL",
@@ -435,7 +923,7 @@
       "developmentalTier": 2,
       "minAge": 7,
       "maxAge": 17,
-      "description": "Understanding if-then-else rules. Foundation of planning, rule-following, and ethical reasoning.",
+      "description": "Understanding that an action or condition leads to a specific consequence — and that a different condition leads to a different consequence. If...then...else. Requires holding the condition AND the consequence in working memory simultaneously. Foundation of planning, rule-following, and ethical reasoning. Introduce 'else' only after the child has mastered 'if-then' alone.",
       "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_CAUSE_EFFECT"],
       "unlocksSkills": ["LOGIC_PROBLEM_SOLVING", "LOGIC_DEDUCTIVE", "LOGIC_STRATEGIC"],
       "workingMemoryLoad": 3,
@@ -443,15 +931,28 @@
         "Apply a single if-then rule to a new case",
         "Apply an if-then-else rule correctly",
         "Handle double conditionals (if A and if B, then C) — age 9+",
-        "Handle nested conditionals — age 11+"
+        "Handle nested conditionals — age 11+",
+        "Identify when a conditional rule has been broken"
       ],
       "allowedQuestionTypes": ["multiple_choice", "scenario_choice"],
       "difficulties": {
-        "7-9": { "conditionalDepth": "single" },
-        "9-11": { "conditionalDepth": "double" },
-        "11-13": { "conditionalDepth": "nested" }
+        "7-9": {
+          "conditionalDepth": "single",
+          "examplePrompt": "The park is open if it is not raining. It is raining today. Is the park open?"
+        },
+        "9-11": {
+          "conditionalDepth": "double",
+          "examplePrompt": "You can have dessert if you finish your dinner AND tidy your plate. Mia finished her dinner but did not tidy her plate. Does she get dessert?"
+        },
+        "11-13": {
+          "conditionalDepth": "nested",
+          "examplePrompt": "If the alarm goes off, check the building. If you smell smoke, call the fire brigade. If you do not smell smoke, reset the alarm. The alarm went off and you smell smoke. What do you do?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Introduce through school rules first — 'If you run in the corridor, then...' The child already lives in a world of conditionals. We make them explicit and conscious.",
+      "psychologistNote": "Single conditionals emerge at age 6-7. Double conditionals (if A and B then C) require age 9+. Nested conditionals are age 11+.",
+      "brainTrainerNote": "Never introduce 'else' before the child masters 'if-then' alone. Two steps: teach the condition, then add the alternative. Rushing this creates confusion not complexity."
     },
     "LOGIC_PROBLEM_SOLVING": {
       "id": "LOGIC_PROBLEM_SOLVING",
@@ -462,7 +963,7 @@
       "developmentalTier": 2,
       "minAge": 7,
       "maxAge": 17,
-      "description": "Naming the problem, generating solutions, choosing the best one.",
+      "description": "Identifying a problem, generating possible solutions, selecting the best one, and explaining why. True problem-solving requires holding the goal state, the current state, and the path between them simultaneously. This is executive function in action. The key teaching move: name the problem explicitly before jumping to solutions. Most children (and adults) skip this step.",
       "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_CAUSE_EFFECT", "LOGIC_COMPARING"],
       "unlocksSkills": ["LOGIC_STRATEGIC", "LOGIC_SYSTEMS"],
       "workingMemoryLoad": 4,
@@ -470,15 +971,35 @@
         "Name and define the problem clearly",
         "Generate at least two possible solutions",
         "Evaluate solutions against a criterion",
-        "Select and justify the best solution"
+        "Select and justify the best solution",
+        "Anticipate consequences of the chosen solution (age 10+)",
+        "Devise plans with branching paths (age 12+)"
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning", "multiple_choice"],
       "difficulties": {
-        "7-9": { "steps": 2, "optionsProvided": true },
-        "9-11": { "steps": 3, "optionsProvided": false, "childGeneratesOptions": true },
-        "12-14": { "steps": 4, "childGeneratesOptions": true, "anticipateConsequences": true }
+        "7-9": {
+          "steps": 2,
+          "optionsProvided": true,
+          "examplePrompt": "Kai wants to get to school but missed the bus. He has no money for a taxi. What are two things he could try?"
+        },
+        "9-11": {
+          "steps": 3,
+          "optionsProvided": false,
+          "childGeneratesOptions": true,
+          "examplePrompt": "The class wants to raise money for a trip but only has one week. What are 3 things they could try? Which is most realistic, and why?"
+        },
+        "12-14": {
+          "steps": 4,
+          "optionsProvided": false,
+          "childGeneratesOptions": true,
+          "anticipateConsequences": true,
+          "examplePrompt": "You need to revise for 3 exams happening in the same week, but you also have football practice every evening. Design a plan. What will you have to give up, and is that the right trade-off?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "The critical move is teaching children to NAME the problem before jumping to solutions. Most skip this. 'What exactly is the problem here?' changes everything.",
+      "psychologistNote": "Planning ability develops through ages 7-10: two-step plans at 7, three-step at 10, branching plans at 12+. Scaffold the steps — do not demand the full chain.",
+      "brainTrainerNote": "Frame every problem as three explicit questions: What is the goal? What is blocking it? What are the options? Never collapse these into one. The structure IS the cognitive training."
     },
     "LOGIC_PERSPECTIVE_SHIFT": {
       "id": "LOGIC_PERSPECTIVE_SHIFT",
@@ -489,7 +1010,7 @@
       "developmentalTier": 2,
       "minAge": 8,
       "maxAge": 17,
-      "description": "Recognising the same situation can look different from another person's view. Bridge to deductive, inductive, and critical thinking.",
+      "description": "Recognising that the same situation has a different logical interpretation depending on who is looking at it — and that both interpretations can be valid. NOT the same as EQ empathy (which is about feelings). This is the cognitive recognition that information, evidence, or a problem looks different from a different vantage point. It is the bridge to deductive, inductive, and critical thinking. It was entirely absent from the original taxonomy.",
       "prerequisiteSkills": ["LOGIC_COMPARING", "LOGIC_CAUSE_EFFECT"],
       "unlocksSkills": ["LOGIC_DEDUCTIVE", "LOGIC_INDUCTIVE", "LOGIC_CRITICAL"],
       "workingMemoryLoad": 4,
@@ -501,11 +1022,25 @@
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
       "difficulties": {
-        "8-10": { "informationDifference": "explicit" },
-        "11-13": { "informationDifference": "implicit", "childMustInfer": true },
-        "14-17": { "informationDifference": "structural", "childMustConstruct": true }
+        "8-10": {
+          "informationDifference": "explicit",
+          "examplePrompt": "Alex thinks the vase broke by accident. Sam thinks someone broke it on purpose. They saw different things happen. Can both of them be making sense? Why?"
+        },
+        "11-13": {
+          "informationDifference": "implicit",
+          "childMustInfer": true,
+          "examplePrompt": "A school introduces uniforms. A parent, a teacher, and a student all have different opinions. What information does each person have that the others might not?"
+        },
+        "14-17": {
+          "informationDifference": "structural",
+          "childMustConstruct": true,
+          "examplePrompt": "'People who work hard always succeed.' Argue both that this is true and that this is false. Which argument is stronger? Why?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "This is the skill that signals readiness for debate. 'Can you argue the other side?' If yes, they have perspective shift. If not, they are not ready — do not force it.",
+      "psychologistNote": "Theory of mind matures by age 6-7, but LOGICAL perspective-shift — understanding that different information leads to different valid conclusions — emerges at 8-9. It is cognitively later than emotional perspective-taking.",
+      "brainTrainerNote": "Always give the child the other person's information first, explicitly. Do not make them infer it. The cognitive load should be in the reasoning — not in decoding what the other person knows."
     },
     "LOGIC_HYPOTHESIS": {
       "id": "LOGIC_HYPOTHESIS",
@@ -516,7 +1051,7 @@
       "developmentalTier": 2,
       "minAge": 8,
       "maxAge": 17,
-      "description": "Making a prediction with a reason and evaluating evidence. Scientific reasoning loop: predict → observe → conclude.",
+      "description": "Making a prediction (with a reason) and then evaluating whether the evidence supports or refutes it. The scientific reasoning loop: predict → observe → conclude. Not the same as guessing — a hypothesis requires a reason. This is the gateway to inductive reasoning in Tier 3. The sequence is non-negotiable: always predict BEFORE seeing the evidence.",
       "prerequisiteSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_PATTERNS"],
       "unlocksSkills": ["LOGIC_INDUCTIVE", "LOGIC_CRITICAL"],
       "workingMemoryLoad": 3,
@@ -524,14 +1059,26 @@
         "Make a prediction and state a reason for it",
         "Evaluate whether evidence supports or refutes the hypothesis",
         "Design a simple test for a hypothesis (age 10+)",
-        "Recognise confirmation bias (age 11+)"
+        "Recognise confirmation bias — the tendency to look for supporting evidence only (age 11+)"
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
       "difficulties": {
-        "8-10": { "hypothesisProvided": true, "evidenceProvided": true },
-        "10-12": { "hypothesisProvided": false, "childGeneratesHypothesis": true, "evidenceProvided": true }
+        "8-10": {
+          "hypothesisProvided": true,
+          "evidenceProvided": true,
+          "examplePrompt": "Mia says: 'I think heavier things fall faster.' They drop a heavy ball and a light ball — both land at the same time. What does this tell us about Mia's idea?"
+        },
+        "10-12": {
+          "hypothesisProvided": false,
+          "childGeneratesHypothesis": true,
+          "evidenceProvided": true,
+          "examplePrompt": "Every time the teacher is late, the class gets noisy. What is your prediction about what happens tomorrow if the teacher is late? Why? What evidence would change your mind?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Always ask 'What do you think will happen AND why?' — the 'why' is the hypothesis. Without it we are just guessing.",
+      "psychologistNote": "Children can hypothesise from age 7-8 but have strong confirmation bias — they look for supporting evidence and ignore disconfirming evidence. By age 10-11, with prompting, they can actively seek counter-evidence.",
+      "brainTrainerNote": "Always provide evidence AFTER the hypothesis. Never before. The sequence is: predict → evidence → evaluate. Reversing it collapses the exercise."
     },
     "LOGIC_SYSTEMS": {
       "id": "LOGIC_SYSTEMS",
@@ -542,7 +1089,7 @@
       "developmentalTier": 2,
       "minAge": 8,
       "maxAge": 17,
-      "description": "Understanding how changing one part affects the whole system.",
+      "description": "Understanding that changing one part of a system affects other parts — and that a system can behave in ways that none of its individual parts explain. Foundation of ecological thinking, social awareness, economics, and science. At this age it stays concrete: the classroom, the family, the sports team. Abstract systems (ecosystems, economies) come at age 11+.",
       "prerequisiteSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_COMPARING"],
       "unlocksSkills": ["LOGIC_STRATEGIC", "LOGIC_FORMAL"],
       "workingMemoryLoad": 4,
@@ -550,15 +1097,33 @@
         "Identify how one change affects another part of a system",
         "Trace a chain of effects through a 2-3 part system",
         "Understand that removing one part changes the whole system",
-        "Recognise feedback loops (age 11+)"
+        "Recognise feedback loops (age 11+)",
+        "Reason about abstract systems like ecosystems or economies (age 12+)"
       ],
       "allowedQuestionTypes": ["scenario_choice", "multiple_choice", "open_reasoning"],
       "difficulties": {
-        "8-10": { "systemParts": 2, "scenarioType": "concrete_social" },
-        "11-13": { "systemParts": 3, "scenarioType": "semi_abstract" },
-        "14-17": { "systemParts": 4, "scenarioType": "abstract", "feedbackLoopIncluded": true }
+        "8-10": {
+          "systemParts": 2,
+          "scenarioType": "concrete_social",
+          "examplePrompt": "In a relay race, if one runner falls, what happens to the whole team's chance — even if the other three runners are very fast?"
+        },
+        "11-13": {
+          "systemParts": 3,
+          "scenarioType": "semi_abstract",
+          "feedbackLoopIncluded": false,
+          "examplePrompt": "A school closes its tuck shop to improve healthy eating. What might happen to: (1) what children eat, (2) the school budget, (3) how children feel about school?"
+        },
+        "14-17": {
+          "systemParts": 4,
+          "scenarioType": "abstract",
+          "feedbackLoopIncluded": true,
+          "examplePrompt": "How does raising the minimum wage affect: workers, small business owners, prices, and unemployment? Can you identify any feedback loops in this system?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Use the class as the first system. 'If everyone talked at once, what would happen?' Children understand systems through their own social experience first.",
+      "psychologistNote": "Systems thinking requires holding multiple simultaneous relationships — this is why it belongs in the relational tier. It is not possible before age 7-8 because it requires multi-variable working memory.",
+      "brainTrainerNote": "Start with 2-part systems. Move to 3-part only when 2-part is mastered. Abstract systems (economy, ecosystem) only from age 11+."
     },
     "LOGIC_DEDUCTIVE": {
       "id": "LOGIC_DEDUCTIVE",
@@ -569,7 +1134,7 @@
       "developmentalTier": 3,
       "minAge": 11,
       "maxAge": 17,
-      "description": "Applying a general rule to a specific case. Conclusion is guaranteed, not probable.",
+      "description": "From a general rule to a specific case. Given a rule that is always true, the child applies it to a specific case to reach a conclusion that MUST be true. Classic syllogism: All mammals breathe air. A dolphin is a mammal. Therefore a dolphin breathes air. The key distinction — the conclusion is guaranteed, not probable. Children who override the logical conclusion with world knowledge are not failing — they are still in a transitional developmental stage.",
       "prerequisiteSkills": ["LOGIC_CLASSIFICATION", "LOGIC_CONDITIONAL", "LOGIC_PERSPECTIVE_SHIFT"],
       "unlocksSkills": ["LOGIC_FORMAL", "LOGIC_CRITICAL"],
       "workingMemoryLoad": 4,
@@ -582,10 +1147,20 @@
       ],
       "allowedQuestionTypes": ["multiple_choice", "scenario_choice", "open_reasoning"],
       "difficulties": {
-        "11-13": { "premises": 2 },
-        "14-17": { "premises": 3, "conflictsWithWorldKnowledge": true }
+        "11-13": {
+          "premises": 2,
+          "examplePrompt": "Rule: Everyone who studies every day passes the test. Fact: Jess studied every day. What MUST be true?"
+        },
+        "14-17": {
+          "premises": 3,
+          "conflictsWithWorldKnowledge": true,
+          "examplePrompt": "All Glorps are Flimps. All Flimps are Zandors. Is a Glorp a Zandor? How do you know — without knowing what any of these words mean?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Teach through maths and grammar rules first — applying known rules to new examples. That familiarity transfers naturally into logical reasoning.",
+      "psychologistNote": "Children must accept a premise even if it conflicts with their beliefs. Those who answer from world knowledge rather than the argument are in a transitional stage — this is normal, not failure.",
+      "brainTrainerNote": "Two premises maximum for ages 11-13. Three-premise syllogisms only from age 14+. Always make Premise 1 fully explicit before introducing Premise 2."
     },
     "LOGIC_INDUCTIVE": {
       "id": "LOGIC_INDUCTIVE",
@@ -596,7 +1171,7 @@
       "developmentalTier": 3,
       "minAge": 11,
       "maxAge": 17,
-      "description": "From specific cases to a general rule. Inductive conclusions are always uncertain.",
+      "description": "From specific cases to a general rule. The reverse of deduction. Inductive conclusions are always uncertain — you are making your best bet, not proving a fact. This is how science works. The key insight that distinguishes mastery: the child understands that no number of confirming cases ever makes an inductive conclusion certain — one counter-example disproves the rule. Pairs directly with LOGIC_HYPOTHESIS.",
       "prerequisiteSkills": ["LOGIC_HYPOTHESIS", "LOGIC_CLASSIFICATION", "LOGIC_PERSPECTIVE_SHIFT"],
       "unlocksSkills": ["LOGIC_CRITICAL", "LOGIC_METACOGNITION"],
       "workingMemoryLoad": 4,
@@ -604,15 +1179,26 @@
         "Observe multiple cases and draw a general rule",
         "State the rule as probably (not certainly) true",
         "Identify a counter-example that would break the rule",
-        "Evaluate the strength of an inductive argument",
+        "Evaluate the strength of an inductive argument by number and quality of cases",
         "Distinguish strong inductive arguments from weak ones"
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
       "difficulties": {
-        "11-13": { "casesProvided": 4, "certaintyRequired": false },
-        "14-17": { "casesProvided": 3, "weakArgumentDetection": true }
+        "11-13": {
+          "casesProvided": 4,
+          "certaintyRequired": false,
+          "examplePrompt": "Every time it rains, the school garden floods. It has rained 6 times this term and flooded all 6 times. What can we probably say? Is this a certain fact or a strong pattern? What could prove you wrong?"
+        },
+        "14-17": {
+          "casesProvided": 3,
+          "weakArgumentDetection": true,
+          "examplePrompt": "Three students who ate breakfast all got good marks. Does this prove breakfast improves grades? What is missing from this argument? How could you make it stronger?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "This is how history and science are taught. Always ask: 'Is there any case where this might NOT be true?' That question teaches the limits of induction.",
+      "psychologistNote": "Inductive reasoning develops slightly after deductive because it requires comfort with uncertainty. Teens who need certainty struggle here — this is an important emotional-cognitive crossover.",
+      "brainTrainerNote": "Provide 3-4 examples minimum before asking for the rule. Too few and there is no pattern to see. Too many and cognitive load overflows — they stop looking for the rule."
     },
     "LOGIC_CRITICAL": {
       "id": "LOGIC_CRITICAL",
@@ -623,7 +1209,7 @@
       "developmentalTier": 3,
       "minAge": 11,
       "maxAge": 17,
-      "description": "Evaluating whether an argument is well-reasoned. Most important real-world skill in the taxonomy.",
+      "description": "Evaluating whether an argument is well-reasoned — whether the evidence actually supports the conclusion, whether there are holes in the logic, whether the person has expertise or an agenda. The most important real-world skill in the entire taxonomy. The cognitive defence against misinformation, manipulation, and bad decisions. Requires regulatory stability: a teen who is emotionally activated cannot think critically — they evaluate arguments through the lens of their feelings.",
       "prerequisiteSkills": ["LOGIC_HYPOTHESIS", "LOGIC_PERSPECTIVE_SHIFT", "LOGIC_INDUCTIVE"],
       "unlocksSkills": ["LOGIC_METACOGNITION", "LOGIC_FORMAL"],
       "workingMemoryLoad": 5,
@@ -631,16 +1217,31 @@
         "Ask: Is the evidence real and verifiable?",
         "Ask: Does the evidence prove the conclusion, or merely suggest it?",
         "Ask: Who benefits from me believing this?",
-        "Identify common logical fallacies (age 13+)",
-        "Construct a counter-argument to a given position"
+        "Identify common logical fallacies (strawman, ad hominem, false dichotomy — age 13+)",
+        "Construct a counter-argument to a given position",
+        "Evaluate the relative strength of two opposing arguments"
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
       "difficulties": {
-        "11-12": { "flawType": "unsupported_claim" },
-        "13-15": { "flawType": "logical_fallacy", "fallacyNamed": false },
-        "15-17": { "flawType": "complex_argument", "opposingArgumentRequired": true }
+        "11-12": {
+          "flawType": "unsupported_claim",
+          "examplePrompt": "An advert says: '9 out of 10 dentists recommend BrightSmile toothpaste.' What questions would you ask before deciding this is a good reason to buy it?"
+        },
+        "13-15": {
+          "flawType": "logical_fallacy",
+          "fallacyNamed": false,
+          "examplePrompt": "Someone says: 'If you really cared about the environment, you would never take a flight.' Is this a good argument? What is wrong with how it is structured?"
+        },
+        "15-17": {
+          "flawType": "complex_argument",
+          "opposingArgumentRequired": true,
+          "examplePrompt": "Read this argument for and against social media age limits. Which argument is stronger, and why? What evidence would change your mind?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Start with advertising. 'This celebrity's hair is shiny because of this shampoo.' Children immediately see the hole. Then transfer that lens to harder real-world examples.",
+      "psychologistNote": "Critical thinking is highly vulnerable to emotional state and social pressure. This is why the Regulate-before-Reason rule is even more critical here than in EQ. A dysregulated teen cannot evaluate arguments — they will pattern-match to their feelings.",
+      "brainTrainerNote": "Teach three questions explicitly as a tool: (1) Is the evidence real? (2) Does the evidence prove the conclusion or just suggest it? (3) Who benefits from me believing this? Children who memorise these three questions have a cognitive scaffold they can use forever."
     },
     "LOGIC_STRATEGIC": {
       "id": "LOGIC_STRATEGIC",
@@ -651,22 +1252,34 @@
       "developmentalTier": 3,
       "minAge": 11,
       "maxAge": 17,
-      "description": "Planning multiple moves ahead and anticipating others' responses.",
+      "description": "Planning multiple moves ahead — anticipating others' responses, future obstacles, and competing objectives. Requires holding a goal, a current state, anticipated future states, AND other agents' likely actions in working memory simultaneously. The logic of games, negotiations, and long-term decisions. Scaffold it step by step — never ask for the full chain at once.",
       "prerequisiteSkills": ["LOGIC_PROBLEM_SOLVING", "LOGIC_CONDITIONAL", "LOGIC_PERSPECTIVE_SHIFT"],
       "unlocksSkills": ["LOGIC_METACOGNITION"],
       "workingMemoryLoad": 5,
       "coreCompetencies": [
         "Plan a 2-move sequence that anticipates one other agent's response",
-        "Identify the goal of an opponent or other person",
+        "Identify the goal of an opponent or other person in a situation",
         "Plan a 3-move sequence with a contingency",
-        "Evaluate a strategy against possible counter-strategies"
+        "Evaluate a strategy against possible counter-strategies",
+        "Adapt a plan when the situation changes (age 13+)"
       ],
       "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
       "difficulties": {
-        "11-12": { "moves": 2, "agentsInvolved": 2 },
-        "13-15": { "moves": 3, "agentsInvolved": 3 }
+        "11-12": {
+          "moves": 2,
+          "agentsInvolved": 2,
+          "examplePrompt": "You want to stay up late on a Friday. Your parents usually say no. What could you do differently to give yourself the best chance of them saying yes?"
+        },
+        "13-15": {
+          "moves": 3,
+          "agentsInvolved": 3,
+          "examplePrompt": "Your team needs to win the last two games to qualify. Your next opponents are very strong. What 3-step plan gives you the best overall chance? What if step 1 fails?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Chess teaches this perfectly but you do not need a board. 'If you ask your teacher this way, what might they say? And then what will you do?' That conversation IS strategic thinking.",
+      "psychologistNote": "Multi-step planning requires a substantially developed prefrontal cortex — this is why teenagers are famously bad at it. The PFC is still developing until age 25. Questions must scaffold the chain, not demand it all at once.",
+      "brainTrainerNote": "Build the chain with the child one move at a time. Ask for move 1, confirm it, then ask what happens next. Never ask for all 4 moves simultaneously."
     },
     "LOGIC_METACOGNITION": {
       "id": "LOGIC_METACOGNITION",
@@ -677,7 +1290,7 @@
       "developmentalTier": 3,
       "minAge": 12,
       "maxAge": 17,
-      "description": "Thinking about your own thinking. Highest-order skill in the taxonomy.",
+      "description": "Thinking about your own thinking — reflecting on HOW you arrived at a conclusion, what assumptions you made, and where your reasoning might have broken down. The highest-order skill in the taxonomy. Distinguishes a child who gets a wrong answer from one who gets a wrong answer AND can explain where their reasoning broke down. The foundation of self-directed learning. Key prompt: 'What would you do differently next time?' (forward-looking) not 'What went wrong?' (backward-looking).",
       "prerequisiteSkills": ["LOGIC_CRITICAL", "LOGIC_STRATEGIC", "LOGIC_PERSPECTIVE_SHIFT"],
       "unlocksSkills": ["LOGIC_FORMAL"],
       "workingMemoryLoad": 5,
@@ -690,10 +1303,19 @@
       ],
       "allowedQuestionTypes": ["open_reasoning", "scenario_choice"],
       "difficulties": {
-        "12-14": { "focusOn": "incorrect_confidence" },
-        "14-17": { "focusOn": "reasoning_audit" }
+        "12-14": {
+          "focusOn": "incorrect_confidence",
+          "examplePrompt": "You were very sure your answer was right, but it turned out to be wrong. What might have caused you to be so confident? What could you check next time before being that certain?"
+        },
+        "14-17": {
+          "focusOn": "reasoning_audit",
+          "examplePrompt": "Walk me through exactly how you reached that conclusion. What did you assume? At which point might someone reasonable disagree with your reasoning?"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Never say 'that's wrong.' Say: 'Walk me through how you got there.' That question teaches metacognition — the child makes their invisible thinking visible.",
+      "psychologistNote": "Genuine metacognition requires age 12+ because it demands recursive thinking — thinking about thinking. Younger children asked 'how did you think about that?' will describe WHAT they thought, not HOW. That distinction is the developmental marker.",
+      "brainTrainerNote": "The most powerful prompt is: 'What would you do differently next time?' — not 'what went wrong.' Backward-looking creates shame. Forward-looking activates planning circuits."
     },
     "LOGIC_FORMAL": {
       "id": "LOGIC_FORMAL",
@@ -704,23 +1326,32 @@
       "developmentalTier": 3,
       "minAge": 13,
       "maxAge": 17,
-      "description": "Reasoning with abstract statements and logical operators. Underpins mathematics, computer science, and legal reasoning.",
+      "description": "Reasoning with abstract statements, variables, and logical operators (AND, OR, NOT, IF/THEN) independent of any concrete content. The most abstract skill in the taxonomy. The child can evaluate whether an argument is logically valid even if its premises are false or absurd. Underpins mathematics, computer science, philosophy, and legal reasoning. Always introduce through a familiar scenario first, then strip the content to reveal the abstract structure — never start with the abstraction.",
       "prerequisiteSkills": ["LOGIC_DEDUCTIVE", "LOGIC_METACOGNITION", "LOGIC_SYSTEMS"],
       "unlocksSkills": [],
       "workingMemoryLoad": 6,
       "coreCompetencies": [
         "Evaluate the validity of a two-premise syllogism",
         "Apply AND / OR / NOT operators correctly",
-        "Test the converse, inverse, and contrapositive of a conditional",
+        "Test the converse, inverse, and contrapositive of a conditional statement",
         "Recognise that a valid argument can have false premises",
         "Reason with variables and abstract symbols (age 14+)"
       ],
       "allowedQuestionTypes": ["multiple_choice", "open_reasoning"],
       "difficulties": {
-        "13-14": { "contentType": "relatable_scenario" },
-        "15-17": { "contentType": "abstract_variables" }
+        "13-14": {
+          "contentType": "relatable_scenario",
+          "examplePrompt": "Statement: 'If it is a square, then it has four equal sides.' Is the reverse true: 'If it has four equal sides, it is a square'? Think of a shape that breaks this."
+        },
+        "15-17": {
+          "contentType": "abstract_variables",
+          "examplePrompt": "If P then Q. P is false. What can you say about Q? (Nothing certain — explain why.)"
+        }
       },
-      "gameMode": "Logic Detectives"
+      "gameMode": "Logic Detectives",
+      "teacherNote": "Link explicitly to coding (IF/ELSE) and algebra (variables). When a child writes code or solves algebra, they are doing formal logic. Name it that way — it gives them ownership and pride.",
+      "psychologistNote": "Piaget's formal operations emerge at 12-15. Not all adults reach full formal operations — it requires both neurological maturation and deliberate practice. This is the developmental ceiling for good reason.",
+      "brainTrainerNote": "Always introduce through a familiar scenario first, then strip the content and reveal the abstract structure. Never start with the abstraction cold — it causes disengagement even in gifted teenagers."
     },
     "FIN_COUNTING_MONEY": {
       "id": "FIN_COUNTING_MONEY",

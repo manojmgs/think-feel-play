@@ -44,6 +44,8 @@ export const SESSION_EVENTS = {
   COMPLETED: 'session:completed',
   PAUSED: 'session:paused',
   RESUMED: 'session:resumed',
+  SET_COMPLETED: 'session:set-completed',
+  SET_ASSIGNED: 'session:set-assigned',
 } as const;
 
 export interface IEventSink {

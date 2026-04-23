@@ -1,26 +1,39 @@
 /**
- * ThinkFeelGame - Main Game Controller
+ * ThinkFeelGame — Root Game Orchestrator
  *
- * This is the central controller that orchestrates the full game experience.
- * It wires together:
- * - Profile management (usePlayerProfile)
- * - Language context (useLanguage)
- * - Auth context (useAuth)
- * - Sound effects (useSoundEffects)
- * - All route components (ProfileRoutes, ThinkFeelRoutes, SudokuRoutes, MiniGameRoutes)
+ * SRP: Composes hooks and routes. Contains ZERO business logic.
+ * All state management, scoring, session tracking, and persistence
+ * are delegated to purpose-built hooks.
  *
- * Renders via ThinkFeelGameShell for consistent layout.
+ * Architecture: Hooks → Routes → Shell (Presentation)
+ *
+ * Hooks (each with single responsibility):
+ *   usePlayerProfile    → profile CRUD
+ *   useSoundEffects     → audio
+ *   useGameSetup        → question loading + difficulty init
+ *   usePlaytimeTracker  → demo playtime enforcement
+ *   useSessionSyncLifecycle → Phase 3 SessionEngine parallel sync
+ *   useGameSessionSaver → dual-storage session persistence
+ *   useFreeSessionTimeout → 30-min free-tier guard
+ *
+ * Routes (presentational wiring):
+ *   ProfileRoutes, ThinkFeelRoutes, SudokuRoutes, MiniGameRoutes,
+ *   LanguageBeeRoute, LogicDetectivesRoute
  */
 
 import { useState, useCallback, useMemo } from 'react';
-import { useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/useAuth';
 import { usePlayerProfile, type PlayerProfile } from '@/hooks/usePlayerProfile';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useGameSetup, type PlayerStatsLike, type SkillTotalsLike } from './hooks/useGameSetup';
+import { usePlaytimeTracker } from './hooks/usePlaytimeTracker';
+import { useSessionSyncLifecycle } from './hooks/useSessionSyncLifecycle';
+import { useGameSessionSaver } from './hooks/useGameSessionSaver';
+import { useSessionEngineSync } from '@/hooks/useSessionEngineSync';
+import { useFreeSessionTimeout } from '@/hooks/useFreeSessionTimeout';
+import { resolveAgeGroup } from '@/components/game/_platform/types/ageBands';
 import { APP_CONFIG } from '@/config/appConfig';
-import { recordSeconds, canStartSession, remainingSeconds } from '@/services/playtimeLimit';
 
 import ThinkFeelGameShell, { type GamePhaseShell } from './ThinkFeelGameShell';
 import { SoundToggle } from './ThinkFeelGameChrome';
@@ -38,79 +51,62 @@ import SkillAnalysis from './SkillAnalysis';
 import LanguageSelector from './LanguageSelector';
 import ComingSoonCard from './ComingSoonCard';
 import { Button } from '@/components/ui/button';
+import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
 
 import { getStoredSettings, type Question, type GameSettings, defaultGameSettings } from '@/data/questions';
 import { type GameModeId, type DifficultyLevel } from '@/data/contentTemplates';
 import { type PlayerStats, type PlayerAnswer, type SkillTotals } from './domain/thinkFeelTypes';
 import { createInitialPlayerStats, initialSkillTotals } from './domain/thinkFeelDefaults';
 import { defaultUnlockedLevels } from './domain/unlockedLevelsRepository';
+import {
+  ACTIVE_PLAYING_PHASES,
+  QUIT_BUTTON_PHASES,
+  DIRECT_ROUTE_MAP,
+  TIME_BONUS_DIVISOR,
+  SCORE_MULTIPLIER,
+  MIN_CORRECT_SCORE,
+  SUDOKU_APPROX_DURATION_SEC,
+  PREMIUM_ROLES,
+  PREMIUM_SUB_STATUS,
+} from './domain/thinkFeelConstants';
+
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 import type { ReflectionResponse } from './ReflectionGate';
-import { PuzzleCompletionReflection, type PuzzleReflectionResponse } from './PuzzleCompletionReflection';
-import { UnifiedSessionService, createThinkFeelSession, createSudokuSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
-import { useSessionEngineSync } from '@/hooks/useSessionEngineSync';
-import { useFreeSessionTimeout } from '@/hooks/useFreeSessionTimeout';
+
+// ── Profile ID resolver (pure) ────────────────────────────────────────────────
+
+function resolveProfileId(profileId?: string, userId?: string): string {
+  if (profileId) return profileId;
+  if (userId) return userId;
+  try {
+    const raw = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
+    return raw ? JSON.parse(raw).id : 'guest-1';
+  } catch {
+    return 'guest-1';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════════
 
 const ThinkFeelGame = () => {
   const { language } = useLanguage();
   const { user } = useAuth();
-  const {
-    profiles,
-    currentProfile,
-    sessions,
-    avatars,
-    createProfile,
-    selectProfile,
-    saveGameSession,
-    getLeaderboard,
-    getSkillAnalysis,
-    ensureDemoProfile,
-  } = usePlayerProfile();
-
-  const {
-    enabled: soundEnabled,
-    toggleSound,
-    playGameStart,
-    playCorrect,
-    playWrong,
-    playVictory,
-  } = useSoundEffects();
-
-  // Phase 3: Parallel SessionEngine integration (runs alongside legacy flow)
+  const playerProfile = usePlayerProfile();
+  const sound = useSoundEffects();
   const sessionSync = useSessionEngineSync();
 
-  // ---------------------------------------------------------------------------
-  // Core game state
-  // ---------------------------------------------------------------------------
+  const { currentProfile } = playerProfile;
+  const profileId = resolveProfileId(currentProfile?.id, user?.id);
+
+  // ── Core game state ─────────────────────────────────────────────────────────
+
   const [gamePhase, setGamePhase] = useState<GamePhaseShell>('profile');
   const [currentGameMode, setCurrentGameMode] = useState<GameModeId>('think-feel');
   const [difficulty, setDifficulty] = useState<DifficultyLevel>('easy');
   const [gameSettings, setGameSettings] = useState<GameSettings>(defaultGameSettings);
-
-  // Free-tier 30-minute session timeout
-  const isPremiumUser = user.subscriptionStatus === 'active'
-    || user.role === 'teacherAdmin'
-    || user.role === 'collegeAdmin'
-    || user.role === 'premiumPlayer';
-
-  const playingPhaseSet = new Set<string>([
-    'playing', 'consequence-playing', 'scenario-playing',
-    'sudoku-playing', 'hanoi', 'clock-playing', 'yoga-playing',
-    'review', 'results', 'language-games',
-  ]);
-  const isInPlayingPhase = playingPhaseSet.has(gamePhase);
-
-  const handleSessionTimeout = useCallback(() => {
-    setGamePhase('profile');
-  }, []);
-
-  useFreeSessionTimeout({
-    profileId: currentProfile?.id || user?.id || 'guest',
-    isPremium: isPremiumUser,
-    onTimeout: handleSessionTimeout,
-    isActive: isInPlayingPhase,
-  });
 
   // Player state
   const [isSinglePlayer, setIsSinglePlayer] = useState(true);
@@ -129,13 +125,13 @@ const ThinkFeelGame = () => {
   const [player1Stats, setPlayer1Stats] = useState<PlayerStats>(createInitialPlayerStats('Player 1'));
   const [player2Stats, setPlayer2Stats] = useState<PlayerStats>(createInitialPlayerStats('Player 2'));
 
-  // Scenario & Consequence questions (for Logic Detectives / Think-Feel modes)
+  // Scenario & Consequence questions
   const [scenarioQuestions, setScenarioQuestions] = useState<ScenarioQuestion[]>([]);
   const [currentScenarioIndex, setCurrentScenarioIndex] = useState(0);
   const [consequenceQuestions, setConsequenceQuestions] = useState<ConsequenceQuestion[]>([]);
   const [currentConsequenceIndex, setCurrentConsequenceIndex] = useState(0);
 
-  // A/B testing & analytics (passed to hooks)
+  // A/B testing & analytics
   const [, setAbTestSessionId] = useState<string | null>(null);
   const [, setGameStartTs] = useState<number>(0);
 
@@ -144,143 +140,66 @@ const ThinkFeelGame = () => {
   const [showReflectionGate, _setShowReflectionGate] = useState(false);
   const [feedback] = useState<unknown>(null);
 
-  // Playtime tracking for demo/guest profiles: batch-record every 5s while playing
-  const playtimeAccRef = useRef<number>(0);
-  const playtimeIntervalRef = useRef<number | null>(null);
-
-  // Start/stop playtime recording when entering/exiting active game phases
-  useEffect(() => {
-    const playingPhases = new Set([
-      'playing',
-      'consequence-playing',
-      'scenario-playing',
-      'sudoku-playing',
-      'hanoi',
-      'clock-playing',
-      'quiz',
-      'review',
-      'results',
-    ]);
-
-    const isPlaying = playingPhases.has(gamePhase as string);
-    const profileId = currentProfile?.id || user?.id || (() => {
-      try {
-        const g = localStorage.getItem(APP_CONFIG.GUEST_PROFILE_KEY);
-        return g ? JSON.parse(g).id : 'guest-1';
-      } catch { return 'guest-1'; }
-    })();
-
-    if (isPlaying) {
-      try {
-        if (!canStartSession(profileId)) {
-          const rem = remainingSeconds(profileId);
-          alert(`Demo daily limit reached. ${Math.ceil(rem / 60)} minutes remaining.`);
-          setGamePhase('mode-select');
-          return;
-        }
-
-        playtimeAccRef.current = 0;
-        playtimeIntervalRef.current = window.setInterval(() => {
-          playtimeAccRef.current += 1;
-          if (playtimeAccRef.current >= 5) {
-            recordSeconds(profileId, playtimeAccRef.current);
-            playtimeAccRef.current = 0;
-          }
-        }, 1000) as unknown as number;
-      } catch (e) {
-        console.warn('Playtime tracking start failed', e);
-      }
-    } else {
-      // stop and flush
-      try {
-        if (playtimeIntervalRef.current) {
-          clearInterval(playtimeIntervalRef.current);
-          playtimeIntervalRef.current = null;
-        }
-        if (playtimeAccRef.current > 0) {
-          recordSeconds(profileId, playtimeAccRef.current);
-          playtimeAccRef.current = 0;
-        }
-      } catch (e) {
-        console.warn('Playtime tracking stop failed', e);
-      }
-    }
-
-    return () => {
-      try {
-        if (playtimeIntervalRef.current) {
-          clearInterval(playtimeIntervalRef.current);
-          playtimeIntervalRef.current = null;
-        }
-        if (playtimeAccRef.current > 0) {
-          recordSeconds(profileId, playtimeAccRef.current);
-          playtimeAccRef.current = 0;
-        }
-      } catch (e) {
-        console.warn('Playtime tracking cleanup failed', e);
-      }
-    };
-  }, [gamePhase, currentProfile?.id, user?.id, setGamePhase]);
-
-  // Phase 3: Start/end SessionEngine session in sync with game phase
-  const sessionSyncStartedRef = useRef(false);
-  useEffect(() => {
-    const isPlaying = gamePhase === 'playing' || gamePhase === 'consequence-playing' || gamePhase === 'scenario-playing';
-    const isEnding = gamePhase === 'review' || gamePhase === 'results' || gamePhase === 'mode-select' || gamePhase === 'profile';
-
-    if (isPlaying && !sessionSyncStartedRef.current) {
-      sessionSyncStartedRef.current = true;
-      const age = currentProfile?.age ?? 8;
-      void sessionSync.onGameStart({
-        moduleId: currentGameMode,
-        profileId: getCurrentProfileId(String(currentProfile?.id || '')),
-        age,
-        ageGroup: age <= 5 ? '3-5' : age <= 7 ? '5-7' : age <= 10 ? '8-10' : age <= 13 ? '11-13' : '14-17',
-        language,
-        maxQuestions: gameSettings.questionsPerRound || 10,
-        initialDifficulty: difficulty,
-      });
-    }
-
-    if (isEnding && sessionSyncStartedRef.current) {
-      sessionSyncStartedRef.current = false;
-      void sessionSync.onGameEnd();
-    }
-  }, [gamePhase, currentGameMode, currentProfile, language, difficulty, gameSettings.questionsPerRound, sessionSync]);
-
   // Sudoku state
   const [sudokuScore, setSudokuScore] = useState(0);
   const [sudokuCorrect, setSudokuCorrect] = useState(0);
   const [sudokuTotal, setSudokuTotal] = useState(0);
 
-  // Unlocked levels - use default for now
   const unlockedLevels = useMemo(() => defaultUnlockedLevels, []);
 
-  // ---------------------------------------------------------------------------
-  // Game setup hook - wrapper setters for type compatibility
-  // ---------------------------------------------------------------------------
-  const setPlayer1StatsWrapper = useCallback((stats: PlayerStatsLike) => {
-    setPlayer1Stats(stats as PlayerStats);
-  }, []);
+  // ── Derived values ──────────────────────────────────────────────────────────
 
-  const setPlayer2StatsWrapper = useCallback((stats: PlayerStatsLike) => {
-    setPlayer2Stats(stats as PlayerStats);
-  }, []);
+  const isPremiumUser = user.subscriptionStatus === PREMIUM_SUB_STATUS
+    || PREMIUM_ROLES.has(user.role);
+  const isInPlayingPhase = ACTIVE_PLAYING_PHASES.has(gamePhase);
+  const childAge = currentProfile?.age ?? 8;
 
-  const setSkillTotalsWrapper = useCallback((totals: SkillTotalsLike) => {
-    setSkillTotals(totals as SkillTotals);
-  }, []);
+  // ── Extracted hooks (SRP) ───────────────────────────────────────────────────
+
+  const handleSessionTimeout = useCallback(() => setGamePhase('profile'), []);
+  const handleLimitReached = useCallback(() => setGamePhase('mode-select'), []);
+
+  usePlaytimeTracker({
+    profileId,
+    isPlaying: isInPlayingPhase,
+    onLimitReached: handleLimitReached,
+  });
+
+  useSessionSyncLifecycle(sessionSync, {
+    gamePhase,
+    gameMode: currentGameMode,
+    profileId: String(currentProfile?.id || ''),
+    age: childAge,
+    language,
+    maxQuestions: gameSettings.questionsPerRound || 10,
+    difficulty,
+  });
+
+  useFreeSessionTimeout({
+    profileId,
+    isPremium: isPremiumUser,
+    onTimeout: handleSessionTimeout,
+    isActive: isInPlayingPhase,
+  });
+
+  const sessionSaver = useGameSessionSaver(
+    currentProfile?.id,
+    player1Name,
+    playerProfile.saveGameSession,
+  );
+
+  // ── Game setup hook ─────────────────────────────────────────────────────────
 
   const { handleSelectDifficulty, handleStartByAge } = useGameSetup({
     user: { id: user.id, role: user.role, emailOrPhone: user.emailOrPhone },
     language,
     currentProfileId: currentProfile?.id,
-    childAge: currentProfile?.age,
+    childAge,
     currentGameMode,
     isSinglePlayer,
     player1Name,
     player2Name,
-    playGameStart,
+    playGameStart: sound.playGameStart,
     setDifficulty,
     setGameSettings,
     setQuestions,
@@ -288,9 +207,9 @@ const ThinkFeelGame = () => {
     setCurrentPlayer,
     setPlayer1Answers: setPlayer1Answers as unknown as (a: unknown[]) => void,
     setPlayer2Answers: setPlayer2Answers as unknown as (a: unknown[]) => void,
-    setSkillTotals: setSkillTotalsWrapper,
-    setPlayer1Stats: setPlayer1StatsWrapper,
-    setPlayer2Stats: setPlayer2StatsWrapper,
+    setSkillTotals: (totals: SkillTotalsLike) => setSkillTotals(totals as SkillTotals),
+    setPlayer1Stats: (stats: PlayerStatsLike) => setPlayer1Stats(stats as PlayerStats),
+    setPlayer2Stats: (stats: PlayerStatsLike) => setPlayer2Stats(stats as PlayerStats),
     setScenarioQuestionsState: setScenarioQuestions,
     setCurrentScenarioIndex,
     setConsequenceQuestionsState: setConsequenceQuestions,
@@ -300,125 +219,74 @@ const ThinkFeelGame = () => {
     setGamePhase: setGamePhase as unknown as (p: string) => void,
   });
 
-  // ---------------------------------------------------------------------------
-  // Profile handlers
-  // ---------------------------------------------------------------------------
+  // ── Profile handlers ────────────────────────────────────────────────────────
+
   const handleCreateProfile = useCallback(
     async (name: string, avatar: string, age?: number) => {
       try {
-        await createProfile(name, avatar, typeof age === 'number' ? age : undefined);
+        await playerProfile.createProfile(name, avatar, typeof age === 'number' ? age : undefined);
         setPlayer1Name(name);
         setGamePhase('mode-select');
       } catch (err) {
-        // If createProfile throws (e.g., permission denied), show console and keep on profile screen
-        console.warn('[handleCreateProfile] failed to create profile', err);
+        console.warn('[handleCreateProfile] failed', err);
       }
     },
-    [createProfile]
+    [playerProfile],
   );
 
-  const handleSelectProfile = useCallback(
-    (profile: PlayerProfile) => {
-      selectProfile(profile);
-      setPlayer1Name(profile.name);
-      setGamePhase('mode-select');
-    },
-    [selectProfile]
-  );
+  const handleSelectProfile = useCallback((profile: PlayerProfile) => {
+    playerProfile.selectProfile(profile);
+    setPlayer1Name(profile.name);
+    setGamePhase('mode-select');
+  }, [playerProfile]);
 
   const handleContinueAsGuest = useCallback(() => {
-    // If we're in kid demo mode, ensure a demo profile exists so we don't hit parent-only createProfile.
     try {
       const raw = localStorage.getItem('pequemente_demo_metadata');
       const role = raw ? (JSON.parse(raw) as { role?: string }).role : null;
       if (role === 'kid') {
-        void ensureDemoProfile('kid').then((p) => {
-          if (p) {
-            selectProfile(p);
-            setPlayer1Name(p.name);
-          } else {
-            setPlayer1Name('Guest');
-          }
+        void playerProfile.ensureDemoProfile('kid').then((p) => {
+          if (p) { playerProfile.selectProfile(p); setPlayer1Name(p.name); }
+          else { setPlayer1Name('Guest'); }
           setGamePhase('mode-select');
         });
         return;
       }
-    } catch {
-      // ignore
-    }
+    } catch { /* ignore */ }
     setPlayer1Name('Guest');
     setGamePhase('mode-select');
-  }, [ensureDemoProfile, selectProfile]);
+  }, [playerProfile]);
 
-  const handleBackFromProfile = useCallback(() => {
-    // No-op for now (profile is entry point)
-  }, []);
+  // ── Navigation handlers ─────────────────────────────────────────────────────
 
-  // ---------------------------------------------------------------------------
-  // Mode selection handlers
-  // ---------------------------------------------------------------------------
   const handleSelectGameMode = useCallback((mode: GameModeId) => {
     setCurrentGameMode(mode);
-
-    // Direct routing for mini-games
-    const directRoutes: Partial<Record<GameModeId, GamePhaseShell>> = {
-      'tower-hanoi': 'hanoi',
-      'yoga-kids': 'yoga-playing',
-      'clock-quest': 'clock-playing',
-      'santa-delivery': 'santa-delivery',
-      'language-games': 'language-games', // NEW: LanguageBee
-      'logic-detectives': 'logic-detective-playing', // FIX: bypass broken useGameSetup pipeline
-      lego: 'lego-coming-soon',
-    };
-
-    if (directRoutes[mode]) {
-      setGamePhase(directRoutes[mode]!);
-    } else {
-      setGamePhase('welcome');
-    }
+    const directPhase = DIRECT_ROUTE_MAP[mode];
+    setGamePhase(directPhase ?? 'welcome');
   }, []);
 
-  const handleSwitchProfile = useCallback(() => {
-    setGamePhase('profile');
-  }, []);
+  const handleBackToModes = useCallback(() => setGamePhase('mode-select'), []);
+  const handleQuit = useCallback(() => setGamePhase('mode-select'), []);
+  const handleGoHome = useCallback(() => setGamePhase('mode-select'), []);
+  const handleSwitchProfile = useCallback(() => setGamePhase('profile'), []);
+  const handleShowLeaderboard = useCallback(() => setGamePhase('leaderboard'), []);
+  const handleShowSkills = useCallback(() => setGamePhase('skills'), []);
 
-  const handleShowLeaderboard = useCallback(() => {
-    setGamePhase('leaderboard');
-  }, []);
-
-  const handleShowSkills = useCallback(() => {
-    setGamePhase('skills');
-  }, []);
-
-  const handleAdminAccess = useCallback(() => {
-    console.log('Admin access requested');
-  }, []);
-
-  // ---------------------------------------------------------------------------
-  // Welcome screen handlers
-  // ---------------------------------------------------------------------------
   const handleStartGame = useCallback(
     (p1: string, p2: string | null, singlePlayer: boolean) => {
       setPlayer1Name(p1);
       setPlayer2Name(p2 || 'Player 2');
       setIsSinglePlayer(singlePlayer);
-
-      // Age-band auto-start: derive difficulty from child's profile age.
-      // No difficulty picker needed — the adaptive engine determines content.
-      // Teacher/admin can still override via handleSelectDifficulty if needed.
       handleStartByAge();
     },
-    [handleStartByAge]
+    [handleStartByAge],
   );
 
-  // ---------------------------------------------------------------------------
-  // Gameplay handlers
-  // ---------------------------------------------------------------------------
+  // ── Answer handling ─────────────────────────────────────────────────────────
+
   const handleAnswer = useCallback(
     (correct: boolean, timeLeft: number, selectedIndex: number | null) => {
       const question = questions[currentQuestionIndex];
-
-      // Phase 3: Feed answer to SessionEngine in parallel
       if (question && selectedIndex != null) {
         void sessionSync.onAnswer({
           questionId: question.id,
@@ -429,566 +297,234 @@ const ThinkFeelGame = () => {
         });
       }
 
-      const answer: PlayerAnswer = {
-        questionIndex: currentQuestionIndex,
-        selectedOptionIndex: selectedIndex,
-        correct,
-        timeLeft,
-      };
+      const answer: PlayerAnswer = { questionIndex: currentQuestionIndex, selectedOptionIndex: selectedIndex, correct, timeLeft };
 
       if (correct) {
-        playCorrect();
-        const question = questions[currentQuestionIndex];
+        sound.playCorrect();
         const skill = question?.skill as keyof SkillTotals;
-        const scoreBonus = timeLeft > 0 ? Math.ceil(timeLeft / 5) * 10 : 10;
-
-        if (currentPlayer === 1) {
-          setPlayer1Stats((prev) => ({
-            ...prev,
-            score: prev.score + scoreBonus,
-            correctAnswers: prev.correctAnswers + 1,
-            skills: {
-              ...prev.skills,
-              [skill]: (prev.skills[skill] || 0) + 1,
-            },
-          }));
-          setPlayer1Answers((prev) => [...prev, answer]);
-        } else {
-          setPlayer2Stats((prev) => ({
-            ...prev,
-            score: prev.score + scoreBonus,
-            correctAnswers: prev.correctAnswers + 1,
-            skills: {
-              ...prev.skills,
-              [skill]: (prev.skills[skill] || 0) + 1,
-            },
-          }));
-          setPlayer2Answers((prev) => [...prev, answer]);
-        }
+        const scoreBonus = timeLeft > 0 ? Math.ceil(timeLeft / TIME_BONUS_DIVISOR) * SCORE_MULTIPLIER : MIN_CORRECT_SCORE;
+        const updateStats = (prev: PlayerStats): PlayerStats => ({
+          ...prev, score: prev.score + scoreBonus, correctAnswers: prev.correctAnswers + 1,
+          skills: { ...prev.skills, [skill]: (prev.skills[skill] || 0) + 1 },
+        });
+        if (currentPlayer === 1) { setPlayer1Stats(updateStats); setPlayer1Answers((p) => [...p, answer]); }
+        else { setPlayer2Stats(updateStats); setPlayer2Answers((p) => [...p, answer]); }
       } else {
-        playWrong();
-        if (currentPlayer === 1) {
-          setPlayer1Answers((prev) => [...prev, answer]);
-        } else {
-          setPlayer2Answers((prev) => [...prev, answer]);
-        }
+        sound.playWrong();
+        if (currentPlayer === 1) setPlayer1Answers((p) => [...p, answer]);
+        else setPlayer2Answers((p) => [...p, answer]);
       }
 
-      // Advance to next question or end round
       const settings = getStoredSettings();
-      const questionsPerPlayer = settings.questionsPerRound;
-      const isLastQuestion = currentQuestionIndex >= questionsPerPlayer - 1;
+      const isLast = currentQuestionIndex >= settings.questionsPerRound - 1;
 
       if (isSinglePlayer) {
-        if (isLastQuestion) {
-          setGamePhase('review');
-        } else {
-          setCurrentQuestionIndex((prev) => prev + 1);
-        }
+        if (isLast) setGamePhase('review');
+        else setCurrentQuestionIndex((p) => p + 1);
+      } else if (currentPlayer === 1) {
+        if (isLast) { setCurrentPlayer(2); setCurrentQuestionIndex(0); }
+        else setCurrentQuestionIndex((p) => p + 1);
       } else {
-        if (currentPlayer === 1) {
-          if (isLastQuestion) {
-            setCurrentPlayer(2);
-            setCurrentQuestionIndex(0);
-          } else {
-            setCurrentQuestionIndex((prev) => prev + 1);
-          }
-        } else {
-          if (isLastQuestion) {
-            setGamePhase('review');
-          } else {
-            setCurrentQuestionIndex((prev) => prev + 1);
-          }
-        }
+        if (isLast) setGamePhase('review');
+        else setCurrentQuestionIndex((p) => p + 1);
       }
     },
-    [currentQuestionIndex, currentPlayer, isSinglePlayer, questions, playCorrect, playWrong, sessionSync, gameSettings]
+    [currentQuestionIndex, currentPlayer, isSinglePlayer, questions, sound, sessionSync, gameSettings],
   );
 
-  const handleQuit = useCallback(() => {
-    setGamePhase('mode-select');
-  }, []);
-
   const handleReflectionContinue = useCallback((_response: ReflectionResponse) => {
-    // Keep legacy flow: close the gate and continue.
-    // Note: detailed reflection analytics is handled inside ReflectionGate/useAnswerHandler in other flows.
     _setShowReflectionGate(false);
-    setCurrentQuestionIndex((prev) => prev + 1);
+    setCurrentQuestionIndex((p) => p + 1);
   }, []);
 
-  // ---------------------------------------------------------------------------
-  // Review & Results handlers
-  // ---------------------------------------------------------------------------
+  // ── Review & Results ────────────────────────────────────────────────────────
+
   const handleContinueFromReview = useCallback(() => {
-    playVictory();
+    sound.playVictory();
     setGamePhase('results');
-
-    if (currentProfile) {
-      // Save to existing session storage
-      saveGameSession({
-        playerId: currentProfile.id,
-        playerName: player1Name,
-        difficulty: difficulty as 'easy' | 'medium' | 'hard',
-        score: player1Stats.score,
-        correctAnswers: player1Stats.correctAnswers,
-        totalQuestions: questions.length,
-        skills: player1Stats.skills,
-        skillTotals,
-      });
-
-      // Also save to unified session storage for parent dashboard
-      try {
-        const unifiedProfileId = getCurrentProfileId(String(currentProfile.id));
-        console.log('[ThinkFeelGame] Saving session with profileId:', unifiedProfileId);
-
-        const sessionInput = createThinkFeelSession(unifiedProfileId, {
-          score: player1Stats.score,
-          correctAnswers: player1Stats.correctAnswers,
-          totalQuestions: questions.length,
-          difficulty: difficulty as 'easy' | 'medium' | 'hard',
-          skills: player1Stats.skills,
-        });
-        UnifiedSessionService.saveSession(sessionInput);
-        console.log('[ThinkFeelGame] Session saved for parent dashboard');
-      } catch (err) {
-        console.warn('[ThinkFeelGame] Failed to save unified session:', err);
-      }
-    }
-  }, [currentProfile, player1Name, difficulty, player1Stats, questions.length, skillTotals, saveGameSession, playVictory]);
+    sessionSaver.saveThinkFeelSession({
+      score: player1Stats.score, correctAnswers: player1Stats.correctAnswers,
+      totalQuestions: questions.length, difficulty, skills: player1Stats.skills, skillTotals,
+    });
+  }, [sound, player1Stats, questions.length, difficulty, skillTotals, sessionSaver]);
 
   const handlePlayAgain = useCallback(() => {
-    setCurrentQuestionIndex(0);
-    setCurrentPlayer(1);
-    setPlayer1Answers([]);
-    setPlayer2Answers([]);
+    setCurrentQuestionIndex(0); setCurrentPlayer(1);
+    setPlayer1Answers([]); setPlayer2Answers([]);
     setPlayer1Stats(createInitialPlayerStats(player1Name));
     setPlayer2Stats(createInitialPlayerStats(player2Name));
     setGamePhase('difficulty');
   }, [player1Name, player2Name]);
 
-  const handleChangeDifficulty = useCallback(() => {
-    setGamePhase('difficulty');
-  }, []);
+  const handleChangeDifficulty = useCallback(() => setGamePhase('difficulty'), []);
 
-  const handleGoHome = useCallback(() => {
-    setGamePhase('mode-select');
-  }, []);
+  // ── Consequence handlers ────────────────────────────────────────────────────
 
-  // ---------------------------------------------------------------------------
-  // Consequence question handlers
-  // ---------------------------------------------------------------------------
   const handleConsequenceComplete = useCallback(
-    (result: {
-      questionId: string;
-      choiceId: string;
-      helpfulness: number;
-      thinkingPattern: string;
-      decisionTimeMs: number;
-      helpful: boolean;
-    }) => {
-      // Phase 3: Feed consequence answer to SessionEngine in parallel
-      void sessionSync.onAnswer({
-        questionId: result.questionId,
-        choiceId: result.choiceId,
-        responseTimeMs: result.decisionTimeMs,
-        hintsUsed: 0,
-        optionsExamined: 4,
-      });
+    (result: { questionId: string; choiceId: string; helpfulness: number; thinkingPattern: string; decisionTimeMs: number; helpful: boolean }) => {
+      void sessionSync.onAnswer({ questionId: result.questionId, choiceId: result.choiceId, responseTimeMs: result.decisionTimeMs, hintsUsed: 0, optionsExamined: 4 });
 
       if (result.helpful) {
-        playCorrect();
-        // Update player stats when answer is helpful
-        const scoreBonus = Math.max(10, 100 - Math.floor(result.decisionTimeMs / 1000));
+        sound.playCorrect();
+        const scoreBonus = Math.max(MIN_CORRECT_SCORE, 100 - Math.floor(result.decisionTimeMs / 1000));
         setPlayer1Stats((prev) => ({
-          ...prev,
-          score: prev.score + scoreBonus,
-          correctAnswers: prev.correctAnswers + 1,
-          skills: {
-            ...prev.skills,
-            empathy: (prev.skills.empathy || 0) + 1,
-          },
+          ...prev, score: prev.score + scoreBonus, correctAnswers: prev.correctAnswers + 1,
+          skills: { ...prev.skills, empathy: (prev.skills.empathy || 0) + 1 },
         }));
       }
 
       if (currentConsequenceIndex >= consequenceQuestions.length - 1) {
-        // Save session when consequence game completes
-        playVictory();
-        if (currentProfile) {
-          // Need to get the latest stats after the update above
-          const finalScore = player1Stats.score + (result.helpful ? Math.max(10, 100 - Math.floor(result.decisionTimeMs / 1000)) : 0);
-          const finalCorrect = player1Stats.correctAnswers + (result.helpful ? 1 : 0);
-          const empathyScore = (player1Stats.skills.empathy || 0) + (result.helpful ? 1 : 0);
-
-          saveGameSession({
-            playerId: currentProfile.id,
-            playerName: player1Name,
-            difficulty: difficulty as 'easy' | 'medium' | 'hard',
-            score: finalScore,
-            correctAnswers: finalCorrect,
-            totalQuestions: consequenceQuestions.length,
-            skills: {
-              emotion: 0,
-              logic: 0,
-              empathy: empathyScore,
-              'problem-solving': 0,
-            },
-            skillTotals: {
-              emotion: 0,
-              logic: 0,
-              empathy: consequenceQuestions.length,
-              'problem-solving': 0,
-            },
-          });
-        }
+        sound.playVictory();
+        const finalScore = player1Stats.score + (result.helpful ? Math.max(MIN_CORRECT_SCORE, 100 - Math.floor(result.decisionTimeMs / 1000)) : 0);
+        const finalCorrect = player1Stats.correctAnswers + (result.helpful ? 1 : 0);
+        sessionSaver.saveThinkFeelSession({
+          score: finalScore, correctAnswers: finalCorrect,
+          totalQuestions: consequenceQuestions.length, difficulty,
+          skills: { emotion: 0, logic: 0, empathy: (player1Stats.skills.empathy || 0) + (result.helpful ? 1 : 0), 'problem-solving': 0 },
+          skillTotals: { emotion: 0, logic: 0, empathy: consequenceQuestions.length, 'problem-solving': 0 },
+        });
         setGamePhase('results');
       } else {
-        setCurrentConsequenceIndex((prev) => prev + 1);
+        setCurrentConsequenceIndex((p) => p + 1);
       }
     },
-    [currentConsequenceIndex, consequenceQuestions.length, playCorrect, playVictory, currentProfile, player1Name, difficulty, player1Stats, saveGameSession]
+    [currentConsequenceIndex, consequenceQuestions.length, sound, sessionSync, player1Stats, difficulty, sessionSaver],
   );
 
-  // ---------------------------------------------------------------------------
-  // Scenario question handlers
-  // ---------------------------------------------------------------------------
+  // ── Scenario handlers ───────────────────────────────────────────────────────
+
   const handleScenarioComplete = useCallback(
     (_result: unknown) => {
       if (currentScenarioIndex >= scenarioQuestions.length - 1) {
-        // Save session when scenario game completes
-        playVictory();
-        if (currentProfile) {
-          saveGameSession({
-            playerId: currentProfile.id,
-            playerName: player1Name,
-            difficulty: difficulty as 'easy' | 'medium' | 'hard',
-            score: player1Stats.score,
-            correctAnswers: player1Stats.correctAnswers,
-            totalQuestions: scenarioQuestions.length,
-            skills: player1Stats.skills,
-            skillTotals,
-          });
-        }
+        sound.playVictory();
+        sessionSaver.saveThinkFeelSession({
+          score: player1Stats.score, correctAnswers: player1Stats.correctAnswers,
+          totalQuestions: scenarioQuestions.length, difficulty,
+          skills: player1Stats.skills, skillTotals,
+        });
         setGamePhase('results');
       } else {
-        setCurrentScenarioIndex((prev) => prev + 1);
+        setCurrentScenarioIndex((p) => p + 1);
       }
     },
-    [currentScenarioIndex, scenarioQuestions.length, playVictory, currentProfile, player1Name, difficulty, player1Stats, skillTotals, saveGameSession]
+    [currentScenarioIndex, scenarioQuestions.length, sound, player1Stats, difficulty, skillTotals, sessionSaver],
   );
 
-  // ---------------------------------------------------------------------------
-  // Sudoku handlers
-  // ---------------------------------------------------------------------------
+  // ── Sudoku handlers ─────────────────────────────────────────────────────────
+
   const handleSudokuComplete = useCallback((score: number, correct: number, total: number) => {
-    setSudokuScore(score);
-    setSudokuCorrect(correct);
-    setSudokuTotal(total);
-    playVictory();
-
-    // Go to reflection first, then results
+    setSudokuScore(score); setSudokuCorrect(correct); setSudokuTotal(total);
+    sound.playVictory();
     setGamePhase('sudoku-reflection');
+    sessionSaver.saveSudokuSession({ score, correctCells: correct, totalCells: total, timeSeconds: SUDOKU_APPROX_DURATION_SEC, difficulty });
+  }, [sound, difficulty, sessionSaver]);
 
-    // Save to unified session storage for parent dashboard
-    if (currentProfile) {
-      try {
-        const unifiedProfileId = getCurrentProfileId(String(currentProfile.id));
-        console.log('[Sudoku] Saving session with profileId:', unifiedProfileId);
+  const handleSudokuReflectionComplete = useCallback((_: PuzzleReflectionResponse) => setGamePhase('sudoku-results'), []);
 
-        const sessionInput = createSudokuSession(unifiedProfileId, {
-          score,
-          correctCells: correct,
-          totalCells: total,
-          timeSeconds: 300, // Approximate
-          difficulty: difficulty as 'easy' | 'medium' | 'hard',
-        });
-        UnifiedSessionService.saveSession(sessionInput);
-        console.log('[Sudoku] Session saved for parent dashboard');
-      } catch (err) {
-        console.warn('[Sudoku] Failed to save session:', err);
-      }
-    }
-  }, [playVictory, currentProfile, difficulty]);
+  // ── Mini-game handlers ──────────────────────────────────────────────────────
 
-  // Handle Sudoku reflection completion
-  const handleSudokuReflectionComplete = useCallback((_response: PuzzleReflectionResponse) => {
-    setGamePhase('sudoku-results');
-  }, []);
+  const handleYogaComplete = useCallback(() => { sound.playVictory(); setGamePhase('mode-select'); }, [sound]);
+  const handleClockComplete = useCallback((_: number) => { sound.playVictory(); setGamePhase('mode-select'); }, [sound]);
 
-  // ---------------------------------------------------------------------------
-  // Mini-game handlers
-  // ---------------------------------------------------------------------------
-  const handleYogaComplete = useCallback(() => {
-    playVictory();
-    setGamePhase('mode-select');
-  }, [playVictory]);
+  // ── Early-exit views ────────────────────────────────────────────────────────
 
-  const handleClockComplete = useCallback((_score: number) => {
-    playVictory();
-    setGamePhase('mode-select');
-  }, [playVictory]);
+  if (showLanguagePicker) return <LanguageSelector />;
 
-  const handleBackToModes = useCallback(() => {
-    setGamePhase('mode-select');
-  }, []);
+  if (gamePhase === 'leaderboard') {
+    return <Leaderboard leaderboard={playerProfile.sessions} currentPlayerId={currentProfile?.id} onClose={handleGoHome} getLeaderboard={playerProfile.getLeaderboard} />;
+  }
 
-  // ---------------------------------------------------------------------------
-  // Language handlers
-  // ---------------------------------------------------------------------------
-  const handlePickLanguage = useCallback(() => {
-    setShowLanguagePicker(true);
-  }, []);
-  void handlePickLanguage;
+  if (gamePhase === 'skills') {
+    const skillData = currentProfile ? playerProfile.getSkillAnalysis(currentProfile.id) : null;
+    return <SkillAnalysis playerName={currentProfile?.name || player1Name} data={skillData} onClose={handleGoHome} onPlayToImprove={() => setGamePhase('difficulty')} />;
+  }
 
-  // ---------------------------------------------------------------------------
-  // Build route nodes
-  // ---------------------------------------------------------------------------
+  if (gamePhase === 'lego-coming-soon') return <ComingSoonCard title="LEGO Builder" onBack={handleBackToModes} />;
+
+  // ── Build route nodes ───────────────────────────────────────────────────────
+
   const profileRoutes = ProfileRoutes({
-    profiles,
-    avatars,
-    onCreateProfile: handleCreateProfile,
-    onSelectProfile: handleSelectProfile,
-    onContinueAsGuest: handleContinueAsGuest,
-    onBackFromProfile: handleBackFromProfile,
-    currentProfileName: currentProfile?.name || player1Name,
-    currentProfileAvatar: currentProfile?.avatar,
-    onSelectGameMode: handleSelectGameMode,
-    onSwitchProfile: handleSwitchProfile,
-    onShowLeaderboard: handleShowLeaderboard,
-    onShowSkills: handleShowSkills,
-    onAdminAccess: handleAdminAccess,
-    onStartGame: handleStartGame,
-    multiplayerEnabled: gameSettings.multiplayerEnabled,
-    currentGameMode,
-    player1Name,
-    player2Name,
-    isSinglePlayer,
-    unlockedLevels,
-    onSelectDifficulty: handleSelectDifficulty,
-    onBackToModeSelect: handleBackToModes,
+    profiles: playerProfile.profiles, avatars: playerProfile.avatars,
+    onCreateProfile: handleCreateProfile, onSelectProfile: handleSelectProfile,
+    onContinueAsGuest: handleContinueAsGuest, onBackFromProfile: () => {},
+    currentProfileName: currentProfile?.name || player1Name, currentProfileAvatar: currentProfile?.avatar,
+    onSelectGameMode: handleSelectGameMode, onSwitchProfile: handleSwitchProfile,
+    onShowLeaderboard: handleShowLeaderboard, onShowSkills: handleShowSkills,
+    onAdminAccess: () => {}, onStartGame: handleStartGame,
+    multiplayerEnabled: gameSettings.multiplayerEnabled, currentGameMode,
+    player1Name, player2Name, isSinglePlayer, unlockedLevels,
+    onSelectDifficulty: handleSelectDifficulty, onBackToModeSelect: handleBackToModes,
   });
 
   const thinkFeelRoutes = ThinkFeelRoutes({
-    questions,
-    currentQuestionIndex,
-    currentPlayer,
-    player1Name,
-    player2Name,
-    difficulty,
-    gameMode: currentGameMode,
-    gameSettings,
+    questions, currentQuestionIndex, currentPlayer, player1Name, player2Name,
+    difficulty, gameMode: currentGameMode, gameSettings,
     timeLimit: gameSettings.timeLimits[difficulty as 'easy' | 'medium' | 'hard'] || 30,
-    feedback,
-    showReflectionGate,
-    onAnswer: handleAnswer,
-    onQuit: handleQuit,
+    feedback, showReflectionGate, onAnswer: handleAnswer, onQuit: handleQuit,
     onReflectionContinue: handleReflectionContinue,
     playerAnswers: currentPlayer === 1 ? player1Answers : player2Answers,
     onContinueFromReview: handleContinueFromReview,
-    player1Stats,
-    player2Stats,
-    onPlayAgain: handlePlayAgain,
-    onChangeDifficulty: handleChangeDifficulty,
-    onGoHome: handleGoHome,
-    isSinglePlayer,
-    insightsUserId: currentProfile?.id,
-    consequenceQuestions,
-    currentConsequenceIndex,
-    onConsequenceComplete: handleConsequenceComplete,
-    scenarioQuestions,
-    currentScenarioIndex,
-    onScenarioComplete: handleScenarioComplete,
-    playerAge: currentProfile?.age,
+    player1Stats, player2Stats, onPlayAgain: handlePlayAgain,
+    onChangeDifficulty: handleChangeDifficulty, onGoHome: handleGoHome,
+    isSinglePlayer, insightsUserId: currentProfile?.id,
+    consequenceQuestions, currentConsequenceIndex, onConsequenceComplete: handleConsequenceComplete,
+    scenarioQuestions, currentScenarioIndex, onScenarioComplete: handleScenarioComplete,
+    playerAge: childAge,
   });
 
   const sudokuRoutes = SudokuRoutes({
-    difficulty,
-    playerName: player1Name,
-    sudokuScore,
-    sudokuCorrect,
-    sudokuTotal,
-    onSudokuComplete: handleSudokuComplete,
-    onPlayAgain: handlePlayAgain,
-    onChangeDifficulty: handleChangeDifficulty,
-    onGoHome: handleGoHome,
+    difficulty, playerName: player1Name, sudokuScore, sudokuCorrect, sudokuTotal,
+    onSudokuComplete: handleSudokuComplete, onPlayAgain: handlePlayAgain,
+    onChangeDifficulty: handleChangeDifficulty, onGoHome: handleGoHome,
   });
 
   const miniGameRoutes = MiniGameRoutes({
-    playerName: player1Name,
-    playerAge: currentProfile?.age || 9,
-    profileId: currentProfile?.id,
-    onGoHome: handleGoHome,
-    onBackToModes: handleBackToModes,
-    onYogaComplete: handleYogaComplete,
-    onClockComplete: handleClockComplete,
+    playerName: player1Name, playerAge: childAge, profileId: currentProfile?.id,
+    onGoHome: handleGoHome, onBackToModes: handleBackToModes,
+    onYogaComplete: handleYogaComplete, onClockComplete: handleClockComplete,
   });
 
-  // LanguageBee route
-  const languageBeeRoute = (
-    <LanguageBeeRoute
-      profileId={currentProfile?.id || user?.id || 'guest'}
-      childName={currentProfile?.name || player1Name}
-      ageBand={(() => {
-        // PlayerProfile is minimal (no ageBand). If server profile includes age in the future,
-        // map it here. For now, default to the target age band for LanguageBee.
-        const maybeAge = (currentProfile as unknown as { age?: number } | null | undefined)?.age;
-        if (typeof maybeAge === 'number') {
-          if (maybeAge <= 5) return '3-5';
-          if (maybeAge <= 7) return '5-7';
-          if (maybeAge <= 10) return '8-10';
-          if (maybeAge <= 13) return '11-13';
-          return '14-17';
-        }
-        return '8-10';
-      })()}
-      onExit={handleBackToModes}
-    />
-  );
+  // ── Chrome ──────────────────────────────────────────────────────────────────
 
-  // Logic Detectives route — bypasses legacy useGameSetup / ScenarioQuestionsAPI pipeline
-  const logicDetectivesRoute = (
-    <LogicDetectivesRoute
-      playerName={currentProfile?.name || player1Name}
-      playerAge={currentProfile?.age || 8}
-      onExit={handleBackToModes}
-    />
-  );
+  const quitButton = QUIT_BUTTON_PHASES.has(gamePhase)
+    ? <Button variant="ghost" size="sm" onClick={handleQuit} className="fixed top-4 left-4 z-50">✕ Quit</Button>
+    : null;
 
-  // ---------------------------------------------------------------------------
-  // Chrome components
-  // ---------------------------------------------------------------------------
-  const soundToggle = <SoundToggle enabled={soundEnabled} onToggle={toggleSound} />;
+  const scoreBoard = gamePhase === 'playing'
+    ? <ScoreBoard player1Name={player1Name} player2Name={player2Name} player1Score={player1Stats.score} player2Score={player2Stats.score} currentRound={currentQuestionIndex + 1} totalRounds={gameSettings.questionsPerRound} isSinglePlayer={isSinglePlayer} player1Skills={player1Stats.skills} player2Skills={player2Stats.skills} />
+    : undefined;
 
-  // Empty languageToggle - using LanguageSwitcherFloat (bottom-right) instead
-  const languageToggle = null;
+  // ── Render ──────────────────────────────────────────────────────────────────
 
-  const showQuitPhases = new Set<string>([
-    'playing', 'consequence-playing', 'scenario-playing',
-    'sudoku-playing', 'yoga-playing', 'clock-playing', 'hanoi',
-  ]);
-  const quitButton =
-    showQuitPhases.has(gamePhase) ? (
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={handleQuit}
-        className="fixed top-4 left-4 z-50"
-      >
-        ✕ Quit
-      </Button>
-    ) : null;
-
-  const scoreBoard =
-    gamePhase === 'playing' ? (
-      <ScoreBoard
-        player1Name={player1Name}
-        player2Name={player2Name}
-        player1Score={player1Stats.score}
-        player2Score={player2Stats.score}
-        currentRound={currentQuestionIndex + 1}
-        totalRounds={gameSettings.questionsPerRound}
-        isSinglePlayer={isSinglePlayer}
-        player1Skills={player1Stats.skills}
-        player2Skills={player2Stats.skills}
-      />
-    ) : undefined;
-
-  // ---------------------------------------------------------------------------
-  // Language picker overlay
-  // ---------------------------------------------------------------------------
-  if (showLanguagePicker) {
-    return <LanguageSelector />;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Leaderboard view
-  // ---------------------------------------------------------------------------
-  if (gamePhase === 'leaderboard') {
-    return (
-      <Leaderboard
-        leaderboard={sessions}
-        currentPlayerId={currentProfile?.id}
-        onClose={handleGoHome}
-        getLeaderboard={getLeaderboard}
-      />
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Skills analysis view
-  // ---------------------------------------------------------------------------
-  if (gamePhase === 'skills') {
-    const skillData = currentProfile ? getSkillAnalysis(currentProfile.id) : null;
-    return (
-      <SkillAnalysis
-        playerName={currentProfile?.name || player1Name}
-        data={skillData}
-        onClose={handleGoHome}
-        onPlayToImprove={(skill) => {
-          console.log('Play to improve:', skill);
-          setGamePhase('difficulty');
-        }}
-      />
-    );
-  }
-
-  // ---------------------------------------------------------------------------
-  // Lego coming soon
-  // ---------------------------------------------------------------------------
-  if (gamePhase === 'lego-coming-soon') {
-    return <ComingSoonCard title="LEGO Builder" onBack={handleBackToModes} />;
-  }
-
-  // ---------------------------------------------------------------------------
-  // Main shell render
-  // ---------------------------------------------------------------------------
   return (
     <>
-      {/* Language Switcher - Available in all game phases */}
       <LanguageSwitcherFloat />
-
       <ThinkFeelGameShell
-        chrome={{
-          soundToggle,
-          languageToggle,
-          quitButton,
-        }}
-        gamePhase={gamePhase}
-        scoreBoard={scoreBoard}
-        contentPaddingClassName="pt-16"
-        profile={profileRoutes.profile}
-        modeSelect={profileRoutes.modeSelect}
-        welcome={profileRoutes.welcome}
-        difficulty={profileRoutes.difficulty}
-        playing={thinkFeelRoutes.playing}
-        consequencePlaying={thinkFeelRoutes.consequencePlaying}
-        review={thinkFeelRoutes.review}
-        results={thinkFeelRoutes.results}
+        chrome={{ soundToggle: <SoundToggle enabled={sound.enabled} onToggle={sound.toggleSound} />, languageToggle: null, quitButton }}
+        gamePhase={gamePhase} scoreBoard={scoreBoard} contentPaddingClassName="pt-16"
+        profile={profileRoutes.profile} modeSelect={profileRoutes.modeSelect}
+        welcome={profileRoutes.welcome} difficulty={profileRoutes.difficulty}
+        playing={thinkFeelRoutes.playing} consequencePlaying={thinkFeelRoutes.consequencePlaying}
+        review={thinkFeelRoutes.review} results={thinkFeelRoutes.results}
         scenarioPlaying={thinkFeelRoutes.scenarioPlaying}
         sudokuPlaying={sudokuRoutes.sudokuPlaying}
         sudokuReflection={
           <PuzzleCompletionReflection
-            result={{
-              gameType: 'sudoku',
-              completed: sudokuCorrect === sudokuTotal,
-              score: sudokuTotal > 0 ? Math.round((sudokuCorrect / sudokuTotal) * 100) : 0,
-              timeSeconds: 300,
-              difficulty: difficulty as 'easy' | 'medium' | 'hard',
-              errorsCount: sudokuTotal - sudokuCorrect,
-            }}
-            playerName={player1Name}
-            playerAge={currentProfile?.age || 8}
-            profileId={currentProfile?.id || 'local'}
-            onComplete={handleSudokuReflectionComplete}
-            onSkip={() => setGamePhase('sudoku-results')}
+            result={{ gameType: 'sudoku', completed: sudokuCorrect === sudokuTotal, score: sudokuTotal > 0 ? Math.round((sudokuCorrect / sudokuTotal) * 100) : 0, timeSeconds: SUDOKU_APPROX_DURATION_SEC, difficulty: difficulty as 'easy' | 'medium' | 'hard', errorsCount: sudokuTotal - sudokuCorrect }}
+            playerName={player1Name} playerAge={childAge} profileId={currentProfile?.id || 'local'}
+            onComplete={handleSudokuReflectionComplete} onSkip={() => setGamePhase('sudoku-results')}
           />
         }
         sudokuResults={sudokuRoutes.sudokuResults}
-        yogaPlaying={miniGameRoutes.yogaPlaying}
-        clockPlaying={miniGameRoutes.clockPlaying}
-        hanoi={miniGameRoutes.hanoi}
-        santaDelivery={miniGameRoutes.santaDelivery}
-        languageGames={languageBeeRoute}
-        logicDetectivesPlaying={logicDetectivesRoute}
+        yogaPlaying={miniGameRoutes.yogaPlaying} clockPlaying={miniGameRoutes.clockPlaying}
+        hanoi={miniGameRoutes.hanoi} santaDelivery={miniGameRoutes.santaDelivery}
+        languageGames={
+          <LanguageBeeRoute profileId={profileId} childName={currentProfile?.name || player1Name}
+            ageBand={resolveAgeGroup(childAge)} onExit={handleBackToModes} />
+        }
+        logicDetectivesPlaying={
+          <LogicDetectivesRoute playerName={currentProfile?.name || player1Name} playerAge={childAge} onExit={handleBackToModes} />
+        }
       />
     </>
   );

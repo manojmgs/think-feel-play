@@ -11,3 +11,4 @@ export * from './types';
 export * from './strategies';
 export * from './adaptive-engine';
 export * from './session-engine';
+export * from './question-set';

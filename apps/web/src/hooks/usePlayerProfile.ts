@@ -338,9 +338,17 @@ export const usePlayerProfile = () => {
       if (!(role === 'kid' || role === 'parent' || role === 'teacher')) return null;
 
       const currentEmail = auth.currentUser?.email || null;
+      // BUG FIX (April 2026): sessionStorage is wiped on every page reload.
+      // For local-only demos that have completed FTUE, treat `ftue_completed` as proof
+      // of an active session so the demo context survives page reloads (e.g. when Firebase is down).
+      const ftueDone = (() => {
+        try { return localStorage.getItem('pequemente_ftue_completed') === 'true'; } catch { return false; }
+      })();
       const localOnlyActive = meta?.localOnly === true && (() => {
         try {
-          return sessionStorage.getItem('pequemente_demo_session_active') === 'true';
+          if (sessionStorage.getItem('pequemente_demo_session_active') === 'true') return true;
+          // Fallback: FTUE completion = local demo is an active ongoing session
+          return ftueDone;
         } catch {
           return false;
         }
