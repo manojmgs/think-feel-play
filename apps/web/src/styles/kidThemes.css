@@ -49,10 +49,173 @@
   --kid-bounce: ease-out;
 }
 
-/* ============================================
-   Theme-Specific Full Overrides
-   These apply when data-kid-theme is set on <html>
-   ============================================ */
+/* ============================================================================
+   CSS DESIGN TOKEN SYSTEM — 3-LAYER WORLD-STANDARD ARCHITECTURE  (April 2026)
+   ============================================================================
+   LAYER 1 — Primitives  (per-theme html[data-kid-theme="*"] blocks, see below)
+   LAYER 2 — Semantics   (stable names; bridge L1 → L3 utility classes)
+   LAYER 3 — Utility Classes  (single-purpose; compose in JSX)
+
+   RULES:
+   • Components use Layer-3 classes (.pm-*, .theme-*) or Layer-2 vars ONLY.
+   • Themes override Layer-1 vars (--theme-*) ONLY; never touch components.
+   • NO [class*="substring"] selectors for color overrides — far too broad;
+     they break semantic Tailwind utilities (amber labels, emerald badges…).
+   ============================================================================ */
+
+/* ── LAYER 2: SEMANTIC TOKENS — light / default ─────────────────────────── */
+:root {
+  /* --- Text hierarchy --- */
+  --color-text:              var(--theme-text, #212121);
+  --color-text-secondary:    var(--theme-text-muted, #757575);
+  --color-heading:           var(--theme-text, #1a1a1a);
+
+  /* --- Surface hierarchy --- */
+  --color-card:              var(--theme-surface, #ffffff);
+  --color-surface-story:     #fffbeb;   /* warm amber-50  — story/setup panels  */
+  --color-surface-neutral:   #f9fafb;   /* gray-50        — info/consequence    */
+  --color-surface-success:   #f0fdf4;   /* green-50       — reflection/insight  */
+  --color-surface-insight:   #eff6ff;   /* blue-50        — insight callouts    */
+
+  /* Choice-button card face (light themes: white; dark: semi-transparent) */
+  --color-surface-choice:       #ffffff;
+  --color-surface-choice-hover: #f3f4f6;
+
+  /* --- Borders --- */
+  --color-border-subtle:     rgba(0, 0, 0, 0.08);
+  --color-border-default:    rgba(0, 0, 0, 0.14);
+  --color-border-accent:     rgba(0, 0, 0, 0.22);
+  --color-border-choice:     rgba(0, 0, 0, 0.14);
+  --color-border-choice-hover: var(--theme-primary, #4caf50);
+
+  /* --- Page bg & action --- */
+  --color-bg:                var(--theme-background, #ffffff);
+  --color-primary:           var(--theme-primary, #4caf50);
+}
+
+/* ── LAYER 2: DARK-THEME OVERRIDES (surface & border tokens only) ──────── */
+html[data-kid-theme="space-quest"],
+html[data-kid-theme="neon-city"],
+html[data-kid-theme="cyber-core"] {
+  --color-text:              var(--theme-text);
+  --color-text-secondary:    var(--theme-text-muted);
+  --color-heading:           var(--theme-text);
+  --color-card:              var(--theme-surface);
+
+  --color-surface-story:     rgba(255, 255, 255, 0.07);
+  --color-surface-neutral:   rgba(255, 255, 255, 0.05);
+  --color-surface-success:   rgba(0,  230, 118,  0.09);
+  --color-surface-insight:   rgba(0,  188, 212,  0.08);
+
+  /* Choice buttons: semi-transparent "raised card" on dark background */
+  --color-surface-choice:       rgba(255, 255, 255, 0.07);
+  --color-surface-choice-hover: rgba(255, 255, 255, 0.14);
+
+  --color-border-subtle:     rgba(255, 255, 255, 0.08);
+  --color-border-default:    rgba(255, 255, 255, 0.14);
+  --color-border-accent:     rgba(255, 255, 255, 0.26);
+  --color-border-choice:     rgba(255, 255, 255, 0.16);
+}
+
+/* ── LAYER 3: UTILITY CLASSES ───────────────────────────────────────────── */
+
+/* — Text — */
+.pm-text            { color: var(--color-text)           !important; }
+.pm-text-secondary  { color: var(--color-text-secondary) !important; }
+.pm-heading         { color: var(--color-heading)        !important; font-weight: 700; }
+
+/* Legacy aliases (keep so existing components compile without churn) */
+.theme-text            { color: var(--color-text)           !important; }
+.theme-text-secondary  { color: var(--color-text-secondary) !important; }
+.theme-heading         { color: var(--color-heading)        !important; }
+
+/* — Surfaces — */
+.pm-surface         { background-color: var(--color-card)            !important;
+                      color:            var(--color-text)            !important; }
+.pm-surface-story   { background-color: var(--color-surface-story)   !important;
+                      color:            var(--color-text)            !important; }
+.pm-surface-neutral { background-color: var(--color-surface-neutral) !important;
+                      color:            var(--color-text)            !important; }
+.pm-surface-success { background-color: var(--color-surface-success) !important;
+                      color:            var(--color-text)            !important; }
+.pm-surface-insight { background-color: var(--color-surface-insight) !important;
+                      color:            var(--color-text)            !important; }
+
+/* Legacy aliases */
+.theme-card-bg          { background-color: var(--color-card)            !important; }
+.theme-surface-story    { background-color: var(--color-surface-story)   !important; }
+.theme-surface-neutral  { background-color: var(--color-surface-neutral) !important; }
+.theme-surface-success  { background-color: var(--color-surface-success) !important; }
+.theme-surface-insight  { background-color: var(--color-surface-insight) !important; }
+
+/* — Borders — */
+.pm-border        { border-color: var(--color-border-default) !important; }
+.pm-border-subtle { border-color: var(--color-border-subtle)  !important; }
+.pm-border-accent { border-color: var(--color-border-accent)  !important; }
+
+/* Legacy aliases */
+.theme-border        { border-color: var(--color-border-default) !important; }
+.theme-border-subtle { border-color: var(--color-border-subtle)  !important; }
+.theme-border-accent { border-color: var(--color-border-accent)  !important; }
+
+/* ── GAME CHOICE BUTTON — semantic component class ──────────────────────────
+   Apply on list-card answer buttons in any game module.
+   Looks like a selectable card, NOT a primary CTA.
+   Safe for ALL themes: light uses white card face; dark uses translucent face.
+   ─────────────────────────────────────────────────────────────────────────── */
+.pm-choice-btn {
+  display:          flex;
+  align-items:      flex-start;
+  gap:              0.75rem;
+  width:            100%;
+  text-align:       left;
+  background-color: var(--color-surface-choice);
+  color:            var(--color-text);
+  border:           2px solid var(--color-border-choice);
+  border-radius:    var(--theme-border-radius, 16px);
+  padding:          0.75rem 1rem;
+  min-height:       var(--kid-button-min-size, 52px);
+  font-weight:      500;
+  line-height:      1.5;
+  cursor:           pointer;
+  transition:       background-color 150ms ease,
+                    border-color     150ms ease,
+                    transform        120ms ease,
+                    box-shadow       150ms ease;
+}
+
+.pm-choice-btn:hover:not(:disabled) {
+  background-color: var(--color-surface-choice-hover);
+  border-color:     var(--color-border-choice-hover);
+  transform:        translateY(-2px);
+  box-shadow:       var(--kid-glow, 0 4px 12px rgba(0, 0, 0, 0.12));
+}
+
+.pm-choice-btn:active:not(:disabled) {
+  transform:   translateY(0) scale(0.98);
+  box-shadow:  none;
+}
+
+.pm-choice-btn:disabled {
+  opacity:     0.45;
+  cursor:      not-allowed;
+  transform:   none;
+}
+
+/* ── MINIMAL DARK-THEME TAG OVERRIDES  ──────────────────────────────────────
+   Only safe, tag-level selectors. NO [class*] substring selectors.
+   Components that need white text should use .pm-text/.theme-text instead.
+   ─────────────────────────────────────────────────────────────────────────── */
+html[data-kid-theme="space-quest"] li,
+html[data-kid-theme="space-quest"] label,
+html[data-kid-theme="neon-city"]   li,
+html[data-kid-theme="neon-city"]   label,
+html[data-kid-theme="cyber-core"]  li,
+html[data-kid-theme="cyber-core"]  label {
+  color: var(--theme-text) !important;
+}
+
+/* ── THEME-SPECIFIC FULL OVERRIDES (Layer 1 primitives) ── */
 
 /* 🌈 Candy Land (Ages 3-5) - Bright, warm, large targets */
 html[data-kid-theme="candy-land"] {
@@ -253,10 +416,23 @@ html[data-kid-theme] [role="button"]:not([class*="ghost"]):not([class*="outline"
   transition: all var(--theme-animation-duration) var(--kid-bounce) !important;
 }
 
-/* Primary buttons */
+/* ── ESCAPE HATCH — Top-bar / global controls ──────────────────────────────
+   GameTopBar buttons must NEVER be re-skinned by theme overrides.
+   The component carries `[data-pm-control="top-bar"]` on the wrapping div
+   so we can opt-out of every themed override below.
+   ──────────────────────────────────────────────────────────────────────── */
+html[data-kid-theme] [data-pm-control="top-bar"] button {
+  min-height: 48px !important;
+  border-radius: 9999px !important;
+  background: var(--color-card, #ffffff) !important;
+  color: var(--color-text, #212121) !important;
+}
+
+/* Primary buttons — use exact class, NOT substring match (would catch hover:bg-primary/5) */
 html[data-kid-theme] .bg-primary,
-html[data-kid-theme] button[class*="primary"] {
+html[data-kid-theme] button.bg-primary {
   background: var(--theme-primary) !important;
+  color:       #ffffff                !important;
 }
 
 /* Muted text */

@@ -18,6 +18,7 @@ import { PuzzleQuestionScreen } from './screens/PuzzleQuestionScreen';
 import { ScenarioQuestionScreen } from './screens/ScenarioQuestionScreen';
 import { ReflectionScreen } from './screens/ReflectionScreen';
 import { SessionCompleteScreen } from './screens/SessionCompleteScreen';
+import { GameTopBar } from '../../_platform/chrome/GameTopBar';
 import { tUI } from '../i18n/i18n';
 import {
   createInitialSessionState,
@@ -85,6 +86,8 @@ function LogicDetectivesShellInner({
 
   return (
     <div className="relative w-full">
+      {/* Universal top-right Quit + Sound controls — always visible across all themes */}
+      <GameTopBar onQuit={onQuit} quitLabel={tUI('goBackButton', lang)} />
       {/*
         initial={false}: skip the enter-animation on first mount so the
         HomeScreen is visible immediately (opacity 1) — prevents the

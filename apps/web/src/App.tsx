@@ -9,6 +9,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { CloudSyncProvider } from "@/contexts/CloudSyncContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ServiceProvider } from "@/contexts/ServiceProvider";
+import { GlobalSoundProvider } from "@/contexts/GlobalSoundContext";
 import { AGE_BANDS } from "@/config/ageBands";
 import { ThemeSwitcherFloat } from "@/components/theme/ThemeSwitcherFloat";
 import "@/styles/kidThemes.css";
@@ -42,6 +43,7 @@ const App = () => {
         <AuthProvider>
           <CloudSyncProvider>
             <ThemeProvider initialAgeGroup={AGE_BANDS.EARLY_EXPLORERS}>
+              <GlobalSoundProvider>
               <QueryClientProvider client={queryClient}>
                 <TooltipProvider>
                   <Toaster />
@@ -72,6 +74,7 @@ const App = () => {
                   </BrowserRouter>
                 </TooltipProvider>
               </QueryClientProvider>
+              </GlobalSoundProvider>
             </ThemeProvider>
           </CloudSyncProvider>
         </AuthProvider>
