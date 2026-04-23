@@ -40,6 +40,8 @@ type LogicDetectivesUiStrings = {
   goBackButton: string;
   /** Subtitle shown when no questions found */
   noQuestionsSubtitle: string;
+  /** Age label — use {age} placeholder. MODULE_BIBLE: NEVER inline lang ternaries */
+  ageLabelAge: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -69,6 +71,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearQuestionButton: '🔊 Hear question',
     goBackButton: 'Go Back',
     noQuestionsSubtitle: 'Questions for this age group are coming soon.',
+    ageLabelAge: 'Age {age}',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -96,6 +99,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearQuestionButton: '🔊 सवाल सुनो',
     goBackButton: 'वापस जाओ',
     noQuestionsSubtitle: 'इस आयु वर्ग के लिए प्रश्न जल्द आ रहे हैं।',
+    ageLabelAge: 'आयु {age}',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -123,6 +127,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearQuestionButton: '🔊 Escuchar pregunta',
     goBackButton: 'Volver',
     noQuestionsSubtitle: 'Las preguntas para este grupo de edad llegarán pronto.',
+    ageLabelAge: 'Edad {age}',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -150,6 +155,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearQuestionButton: '🔊 استمع للسؤال',
     goBackButton: 'الرجوع',
     noQuestionsSubtitle: 'أسئلة هذه الفئة العمرية قادمة قريباً.',
+    ageLabelAge: 'العمر {age}',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -177,6 +183,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearQuestionButton: '🔊 Frage hören',
     goBackButton: 'Zurück',
     noQuestionsSubtitle: 'Fragen für diese Altersgruppe kommen bald.',
+    ageLabelAge: 'Alter {age}',
   },
 };
 

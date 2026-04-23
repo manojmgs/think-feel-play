@@ -29,6 +29,8 @@ export { logicPuzzlesAge5to7 } from './puzzlesAge5to7';
 export { logicScenariosAge8to10 } from './scenariosAge8to10';
 export { logicScenariosAge11to13 } from './scenariosAge11to13';
 export { logicScenariosAge14to17 } from './scenariosAge14to17';
+// Advanced 14-17 content: LOGIC_STRATEGIC Set 0 completions + LOGIC_DEDUCTIVE Set 1 starts
+export { logicStrategicAdvanced, logicDeductiveAdvanced } from './scenarios14to17_advanced';
 
 // ── Sub-skill dedicated file exports (one file per sub-skill) ─────────────────
 export { logicSortingQuestions } from './sortingQuestions';
@@ -42,11 +44,15 @@ export { logicMetacognitionQuestions } from './metacognitionQuestions';
 export { logicFormalLogicQuestions } from './formalLogicQuestions';
 export { logicDeductiveQuestions, logicCriticalThinkingQuestions, logicStrategicQuestions } from './advancedReasoningQuestions';
 
+// ── Question Set Definitions (§27 Question Set Management) ────────────────────
+export { QUESTION_SET_DEFINITIONS, getCompleteSets, getSetCoverageAudit } from './sets/index';
+
 import { logicPuzzlesAge3to5 } from './puzzlesAge3to5';
 import { logicPuzzlesAge5to7 } from './puzzlesAge5to7';
 import { logicScenariosAge8to10 } from './scenariosAge8to10';
 import { logicScenariosAge11to13 } from './scenariosAge11to13';
 import { logicScenariosAge14to17 } from './scenariosAge14to17';
+import { logicStrategicAdvanced, logicDeductiveAdvanced } from './scenarios14to17_advanced';
 import { logicSortingQuestions } from './sortingQuestions';
 import { logicSequencingQuestions } from './sequencingQuestions';
 import { logicPerspectiveShiftQuestions } from './perspectiveShiftQuestions';
@@ -71,6 +77,8 @@ export const allLogicScenarios: ScenarioQuestion[] = [
   ...logicScenariosAge8to10,
   ...logicScenariosAge11to13,
   ...logicScenariosAge14to17,
+  ...logicStrategicAdvanced,   // LOGIC_STRATEGIC Set 0 Q2-Q5 (ld-strat-1215-002..005)
+  ...logicDeductiveAdvanced,   // LOGIC_DEDUCTIVE Set 1 Q2-Q3 (ld-ded-1517-002..003)
   ...logicPerspectiveShiftQuestions,
   ...logicConditionalScenarios,
   ...logicInductiveQuestions,
@@ -102,6 +110,7 @@ export function getLogicQuestions(options?: {
     const ageBandMap: Record<string, string> = {
       '8-10': '8-12', '11-13': '8-12', '14-17': '12-15',
     };
+    // Note: '15-17' data ageBand also stored as '12-15' to match SCENARIO_BAND_MAP
     const scenarioBand = ageBandMap[band] ?? band;
     filtered = filtered.filter(q => q.ageBand === scenarioBand);
   }

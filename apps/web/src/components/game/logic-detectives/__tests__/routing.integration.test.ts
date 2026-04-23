@@ -4,8 +4,10 @@
  * These tests replicate the ACTUAL user flow that was broken:
  *   User selects Logic Detectives → game shows blank screen
  *
- * Root cause: useGameSetup called ScenarioQuestionsAPI.list({ ageBand: '8-10' })
+ * Root cause (FIXED April 2026): useGameSetup called ScenarioQuestionsAPI.list({ ageBand: '8-10' })
  * but all questions use ageBand '8-12' → 0 results → blank.
+ *
+ * Fix: ScenarioQuestionsAPI.list now maps canonical bands to internal bands.
  *
  * Tests are structured around the ACTUAL flow, not the standalone shell.
  * TEST_BIBLE Rule 2: simulate full journeys for ages 4, 6, 9, 12, 16
@@ -19,28 +21,45 @@ import { allLogicPuzzles, allLogicScenarios } from '../data/index';
 import { getThemesByDifficulty, sudokuGridSizes } from '@/data/contentTemplates';
 import type { DifficultyLevel } from '@/data/contentTemplates';
 
-// ── CRITICAL: AgeBand mismatch bug simulation ─────────────────────────────────
-// This is the EXACT code path in useGameSetup.ts that caused blank screen:
-//   const ageGroup = getAgeGroupFromAge(playerAge);   // returns '8-10'
-//   const allScenarioQs = ScenarioQuestionsAPI.list({ ageBand: ageGroup });
-// The questions use '8-12' as ageBand, NOT '8-10'.
-describe('REGRESSION: ageBand mismatch (was causing blank screen)', () => {
-  it('ScenarioQuestionsAPI returns 0 for old-style ageBand like "8-10" — this is the bug that was fixed by direct routing', () => {
-    // This documents the broken behavior: the old pipeline returned 0 questions
-    const oldStyleQuery = ScenarioQuestionsAPI.list({ ageBand: '8-10' });
-    // Questions use '8-12', NOT '8-10', so this CORRECTLY returns 0
-    // The fix was to bypass this pipeline entirely for logic-detectives
-    expect(oldStyleQuery.length).toBe(0);
+// ── FIXED: AgeBand mapping ─────────────────────────────────────────────────
+// The API now maps canonical bands ('8-10', '11-13', '14-17') to internal
+// storage bands ('8-12', '12-15') so useGameSetup gets results.
+describe('REGRESSION FIX: ageBand mapping (was causing blank screen)', () => {
+  it('ScenarioQuestionsAPI now returns questions for canonical ageBand "8-10" (was 0 before fix)', () => {
+    // Before fix: questions use '8-12', canonical '8-10' returned 0 → blank screen
+    // After fix: '8-10' maps to '8-12' internally → returns questions
+    const query = ScenarioQuestionsAPI.list({ ageBand: '8-10' });
+    expect(query.length).toBeGreaterThan(0);
   });
 
-  it('ScenarioQuestionsAPI returns questions for correct ageBand "8-12"', () => {
+  it('ScenarioQuestionsAPI returns questions for canonical ageBand "11-13"', () => {
+    const query = ScenarioQuestionsAPI.list({ ageBand: '11-13' });
+    expect(query.length).toBeGreaterThan(0);
+  });
+
+  it('ScenarioQuestionsAPI returns questions for canonical ageBand "14-17"', () => {
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17' });
+    expect(query.length).toBeGreaterThan(0);
+  });
+
+  it('ScenarioQuestionsAPI still works with internal ageBand "8-12" directly', () => {
     const correctQuery = ScenarioQuestionsAPI.list({ ageBand: '8-12' });
     expect(correctQuery.length).toBeGreaterThan(0);
   });
 
-  it('ScenarioQuestionsAPI returns questions for correct ageBand "12-15"', () => {
+  it('ScenarioQuestionsAPI still works with internal ageBand "12-15" directly', () => {
     const correctQuery = ScenarioQuestionsAPI.list({ ageBand: '12-15' });
     expect(correctQuery.length).toBeGreaterThan(0);
+  });
+
+  it('difficulty "expert" falls back to "hard" — no blank screen for age 14+', () => {
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17', difficulty: 'expert' });
+    expect(query.length).toBeGreaterThan(0);
+  });
+
+  it('difficulty "hard" returns questions for age 14-17', () => {
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17', difficulty: 'hard' });
+    expect(query.length).toBeGreaterThan(0);
   });
 });
 

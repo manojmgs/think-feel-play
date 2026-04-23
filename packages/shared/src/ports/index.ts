@@ -12,4 +12,5 @@ export type { IOfflineProfileStore, OfflineProfile } from './IOfflineProfileStor
 export type { IPendingActionsQueue, PendingAction, PendingActionType } from './IPendingActionsQueue';
 export type { IConnectivityPort, ConnectivityStatus, ConnectivityListener } from './IConnectivityPort';
 export type { ISyncEngine, SyncEngineState, SyncEngineStatus } from './ISyncEngine';
+export type { ISetProgressStore, SetProgressRecord, SetAssignmentRecord, SetProgressStatus } from './ISetProgressStore';
 

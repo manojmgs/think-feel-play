@@ -37,12 +37,17 @@ const AGE_BAND_COLOR: Record<LogicAgeBand, string> = {
   '14-17': 'from-slate-700 via-slate-600 to-indigo-700',
 };
 
+/** Age-band player label keys */
+const AGE_LABEL: Record<string, { key: 'ageLabelAge' }> = {};
+void AGE_LABEL; // unused – age label is via tUI
+
 export function HomeScreen({ playerName, playerAge, ageBand, lang, onStart, onQuit }: HomeScreenProps) {
   const emoji = AGE_BAND_EMOJI[ageBand];
   const gradient = AGE_BAND_COLOR[ageBand];
+  const ageLabelText = tUI('ageLabelAge', lang).replace('{age}', String(playerAge));
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-slate-50 to-indigo-50 px-4 py-8">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-indigo-50 via-slate-50 to-indigo-100 px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -60,7 +65,7 @@ export function HomeScreen({ playerName, playerAge, ageBand, lang, onStart, onQu
               {tUI('gameSubtitle', lang)}
             </p>
             <div className="mt-1 rounded-full bg-white/20 px-4 py-1.5 text-sm font-bold backdrop-blur">
-              {playerName} · {lang === 'hi' ? `आयु ${playerAge}` : lang === 'es' ? `Edad ${playerAge}` : `Age ${playerAge}`}
+              {playerName} · {ageLabelText}
             </div>
           </CardContent>
         </Card>

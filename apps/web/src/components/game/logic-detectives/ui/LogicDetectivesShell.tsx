@@ -12,6 +12,7 @@ import React, { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { GameModuleProps } from '../../_platform/registry/ModuleManifest';
+import { LogicDetectivesErrorBoundary } from './LogicDetectivesErrorBoundary';
 import { HomeScreen } from './screens/HomeScreen';
 import { PuzzleQuestionScreen } from './screens/PuzzleQuestionScreen';
 import { ScenarioQuestionScreen } from './screens/ScenarioQuestionScreen';
@@ -35,7 +36,7 @@ import type { QualityRank, ReflectionGateState } from '../types/core';
 /** Languages Logic Detectives i18n supports */
 const LD_SUPPORTED_LANGS = new Set(['en', 'hi', 'es', 'ar', 'de']);
 
-export default function LogicDetectivesShell({
+function LogicDetectivesShellInner({
   playerName,
   playerAge = 8,
   onQuit,
@@ -84,7 +85,14 @@ export default function LogicDetectivesShell({
 
   return (
     <div className="relative w-full">
-      <AnimatePresence mode="wait">
+      {/*
+        initial={false}: skip the enter-animation on first mount so the
+        HomeScreen is visible immediately (opacity 1) — prevents the
+        "blank white screen" UX bug when opening Logic Detectives.
+        Transitions BETWEEN screens (home→puzzle, home→scenario) still animate.
+        See: shellRender.integration.test.tsx – "HomeScreen renders for all age bands"
+      */}
+      <AnimatePresence mode="wait" initial={false}>
         {session.screen === 'home' && (
           <HomeScreen
             key="home"
@@ -176,3 +184,13 @@ export default function LogicDetectivesShell({
     </div>
   );
 }
+
+/** Exported shell wrapped in error boundary — prevents blank screen on any crash. */
+export default function LogicDetectivesShell(props: GameModuleProps) {
+  return (
+    <LogicDetectivesErrorBoundary onQuit={props.onQuit}>
+      <LogicDetectivesShellInner {...props} />
+    </LogicDetectivesErrorBoundary>
+  );
+}
+

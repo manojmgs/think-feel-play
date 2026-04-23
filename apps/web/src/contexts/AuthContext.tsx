@@ -438,10 +438,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // Clear last processed UID so future sign-ins will be processed
         lastFbUidRef.current = null;
         // Preserve local-only demo sessions so offline demo can survive auth failures / refresh.
+        // BUG FIX (April 2026): sessionStorage is wiped on every page reload (it's tab-ephemeral).
+        // The old check required sessionStorage.demo_session_active === 'true', which meant a valid
+        // local-only demo session was deleted on EVERY page reload when Firebase was unavailable.
+        // Fix: also treat a completed FTUE as proof that the local demo is a valid ongoing session.
         try {
           const raw = localStorage.getItem('pequemente_demo_metadata');
           const meta = raw ? JSON.parse(raw) as { isDemo?: boolean; localOnly?: boolean } : null;
-          const preserveLocalDemo = !!meta?.isDemo && meta?.localOnly === true && sessionStorage.getItem('pequemente_demo_session_active') === 'true';
+          const ftueDone = localStorage.getItem('pequemente_ftue_completed') === 'true';
+          const preserveLocalDemo = !!meta?.isDemo && meta?.localOnly === true && (
+            sessionStorage.getItem('pequemente_demo_session_active') === 'true' ||
+            ftueDone  // If FTUE was completed, this local demo is an active ongoing session
+          );
 
           if (!preserveLocalDemo) {
             localStorage.removeItem('pequemente_demo_metadata');

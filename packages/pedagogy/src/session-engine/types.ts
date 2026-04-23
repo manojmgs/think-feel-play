@@ -21,6 +21,13 @@ export interface SessionConfig {
   readonly maxQuestions: number;
   readonly timeLimitMs: number;          // 0 = no limit
   readonly initialDifficulty: DifficultyLevel;
+  /** Active question set ID (optional — set-aware sessions only) */
+  readonly activeSetId?: string;
+  /** Active set progress snapshot (optional — set-aware sessions only) */
+  readonly setProgressSnapshot?: {
+    readonly currentIndex: number;
+    readonly attemptedQuestionIds: readonly string[];
+  };
 }
 
 export const DEFAULT_SESSION_CONFIG: Partial<SessionConfig> = {

@@ -1304,6 +1304,132 @@ useEffect(() => {
 
 ---
 
+## §27: Question Set Management System (April 2026)
+
+### 27.1 Overview
+
+The Question Set Management system provides **session continuity**, **non-repetition**, and **scaffolded progression** for all game modules. Questions are grouped into themed sets of 5 per sub-skill per age band.
+
+**Design Philosophy — Teacher/Psychologist/Brain-Trainer Lens:**
+- **Primary Teacher**: Sets within a sub-skill increase in complexity (scaffolded learning)
+- **Child Psychologist**: Sessions resume from last active set (emotional safety — no lost progress)
+- **Brain Trainer**: Sub-skills rotate across sessions for breadth (spaced exposure)
+
+### 27.2 Architecture
+
+```
+┌─────────────────────────────────────────────────────┐
+│                  SessionEngine                       │
+│  (unchanged — calls getQuestion() on provider)       │
+└──────────────────┬──────────────────────────────────┘
+                   │
+        ┌──────────▼──────────┐
+        │ SetAwareContent-    │   ← Decorator pattern
+        │ Provider             │   Constrains content to
+        │ (implements          │   active set's 5 question IDs
+        │  IContentProvider)   │
+        └──────────┬──────────┘
+                   │
+        ┌──────────▼──────────┐
+        │ Inner Content-      │   ← Original provider
+        │ Provider             │   Fetches actual question
+        │ (unchanged)          │   content by ID
+        └─────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│           QuestionSetSelector                        │
+│  (pure functions — no I/O)                           │
+│                                                      │
+│  selectNextSet()     → picks next unattempted set    │
+│  resumeOrAssign()    → session continuity            │
+│  advanceSetProgress() → tracks answered questions    │
+│  filterEligibleSets() → age-band + sub-skill gating │
+└─────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────┐
+│           ISetProgressStore (Port)                    │
+│  (persists set progress and assignments)             │
+│                                                      │
+│  Adapters: LocalStorage, Firestore, InMemory(test)   │
+└─────────────────────────────────────────────────────┘
+```
+
+### 27.3 Domain Types
+
+| Type | Purpose | Location |
+|------|---------|----------|
+| `QuestionSetDefinition` | 5 themed questions for a sub-skill + age band | `@pequemente/pedagogy/question-set/types` |
+| `SetProgress` | Child's progress through a set | `@pequemente/pedagogy/question-set/types` |
+| `SetAssignment` | Active set + completed set IDs per child | `@pequemente/pedagogy/question-set/types` |
+| `ISetProgressStore` | Persistence port | `@pequemente/shared/ports/ISetProgressStore` |
+
+### 27.4 Set Selection Algorithm
+
+```
+1. Filter eligible sets:
+   - ageBand must match child's current band (resolveAgeBand())
+   - Sub-skill min age must be ≤ child's age (SUBSKILL_MIN_AGE)
+   - Set must have exactly 5 questions (QUESTIONS_PER_SET)
+
+2. Exclude completed sets (non-repetition guarantee)
+
+3. If session has covered sub-skills → prefer uncovered ones (breadth)
+
+4. Within candidates → pick lowest setIndex (scaffolded progression)
+```
+
+### 27.5 Session Continuity Flow
+
+```
+Child logs in:
+  1. getActiveSetProgress(profileId, moduleId) → SetProgress | null
+  2. If in-progress → resumeOrAssign() returns same set
+  3. If null → selectNextSet() picks next unattempted set
+  4. SetAwareContentProvider.activateSet(set, progress)
+  5. SessionEngine.startSession() proceeds normally
+
+Child answers a question:
+  1. SessionEngine.submitAnswer() → AnswerEvaluation
+  2. advanceSetProgress(progress, questionId) → updated progress
+  3. saveSetProgress(updated)
+  4. If set complete → markSetCompleted() + publish SET_COMPLETED event
+
+Child leaves mid-set:
+  1. SessionEngine.pause() → saveSetProgress(current)
+  2. Next login → step 1 above (resume from currentIndex)
+```
+
+### 27.6 Non-Repetition Guarantees
+
+| Level | Mechanism |
+|-------|-----------|
+| Within-session | SessionEngine.history.excludeIds (existing) |
+| Within-set | SetProgress.attemptedQuestionIds |
+| Across-sets | SetAssignment.completedSetIds excludes already-finished sets |
+| Global (cross-module) | IQuestionHistoryRepository.getRecentQuestionIds (existing) |
+
+### 27.7 Module Requirements
+
+Every game module MUST:
+1. Define `QUESTION_SET_DEFINITIONS` in `<module>/data/sets/index.ts`
+2. Export `SUBSKILL_MIN_AGE` map in engine/levelAgeGating.ts
+3. Have `questionSetContinuity.integration.test.ts` in `__tests__/`
+4. Each set has exactly 5 questions, a theme, and a cognitiveObjective
+
+### 27.8 Cognitive Development Integration
+
+The set system enforces cognitive-development principles at the data layer:
+
+| Principle | Implementation |
+|-----------|---------------|
+| Scaffolded discovery | setIndex 0 = introductory; higher = more nuanced |
+| Zone of Proximal Development | AdaptiveEngine adjusts difficulty within set bounds |
+| Spaced repetition | Completed sets excluded; mastered skills reviewed via spacing strategy |
+| Concrete → Abstract | Ages 3-7 sets use tangible themes; 8+ use abstract/logical themes |
+| Cognitive load management | Max 3 choices ages 3-5, max 4 ages 5-7 (enforced in UI, validated in compliance tests) |
+
+---
+
 ## Document History
 
 | Version | Date | Author | Changes |
@@ -1312,6 +1438,7 @@ useEffect(() => {
 | 2.0 | Jan 17, 2026 | Co-Founder Team | Complete redesign with concrete standards |
 | 3.0 | Feb 1, 2026 | Co-Founder + Child Psychologist + Education Specialist | Major update — 48 gaps closed. MariaDB primary DB. TTS + AI layer. 6 pillars. 18-doc framework. |
 | **4.0** | **Apr 9, 2026** | **Architecture Team** | **Hexagonal monorepo refactoring. Added 7 new packages (@pq/pedagogy, @pq/content, @pq/analytics, @pq/config, @pq/db, @pq/firebase, @pq/shared expanded). New core engines: Adaptive Engine (ZPD + Spaced Repetition + Pattern Detection), Session Engine (full lifecycle orchestrator), Content System (ContentRegistry + Generator + Validator), Analytics Pipeline (event-driven collectors + analyzers), Multi-Tenant readiness (TenantConfigService + TenantScopeMixin). DI container (ServiceContainer + composition roots for web/api). GoF patterns applied: Strategy, Facade, Factory, Singleton, Observer, Adapter, Decorator, Template Method, Chain of Responsibility, Command. RuleEngine God Class (821 lines) split into 4 Strategy classes + thin Facade. app.ts God Class (280 lines) split into 5 composable modules. ESLint complexity gates enforced. Architecture boundary rules. New sections 21-26 added.** |
+| **4.1** | **Apr 14, 2026** | **Architecture Team** | **Added §27: Question Set Management System. QuestionSetSelector (pure logic), SetAwareContentProvider (decorator), ISetProgressStore (port). Session continuity, non-repetition, age-band gating. Teacher/Psychologist/Brain-Trainer lens integrated into all set design rules.** |
 
 ---
 
@@ -1559,5 +1686,24 @@ configService.isPillarEnabled(tenant, 'FIN');             // → true/false
 ---
 
 **This document is binding. When in doubt, reference this. When this is insufficient, reference MASTER_DESIGN_FRAMEWORK.md.**
+
+---
+
+## 27. MODULE REFERENCE TABLE (Added April 2026)
+
+For per-module functional + technical architecture, see `doc/modules/`:
+
+| Module | ID | Primary Doc | Status |
+|--------|----|-------------|--------|
+| Think-Feel (EQ) | `think-feel` | `doc/modules/THINK_FEEL_MODULE.md` | ✅ Active |
+| Logic Detectives | `logic-detectives` | `doc/modules/LOGIC_DETECTIVES_MODULE.md` | 🟡 Content in progress |
+| LanguageBee | `languagebee` | `doc/modules/LANGUAGEBEE_MODULE.md` | ✅ Active |
+| Clock Master | `clock-master` | `doc/modules/CLOCK_MASTER_AND_HORA_ESPANOLA_MODULE.md` | ✅ Reference implementation |
+| Hora Española | `hora-espanola` | `doc/modules/CLOCK_MASTER_AND_HORA_ESPANOLA_MODULE.md` | 🟡 Phases 1-4 |
+| Time Quest | `time-quest` | Reference: `doc/UNIFIED_SESSION_ARCHITECTURE.md` | ✅ Active |
+
+**Full documentation navigation:** `doc/INDEX.md`
+
+**Question Set Architecture (all modules):** `doc/QUESTION_SET_ARCHITECTURE.md`
 
 **Now go build something magical. 🚀**

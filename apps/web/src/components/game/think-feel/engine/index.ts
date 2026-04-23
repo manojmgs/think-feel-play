@@ -58,3 +58,48 @@ export {
   persistThenReflect,
 } from '../../reflection/reflectAfterPersist';
 
+// ── Session sequencing rules (Phase 1) ──────────────────────────────────────
+export {
+  SESSION_MAX_QUESTIONS,
+  INITIAL_SESSION_STATE,
+  isEligibleForSlot,
+  pickNextQuestion,
+  advanceSequenceState,
+  isSessionComplete,
+} from './sessionRules';
+export type { SessionSequenceState } from './sessionRules';
+
+// ── Reflection gate (Phase 2) ───────────────────────────────────────────────
+export {
+  evaluateReflectionGate,
+  buildGateLanguage,
+  captureReflectionEvent,
+} from './reflectionGate';
+export type {
+  GateExit,
+  ReflectionGateInput,
+  ReflectionGateOutput,
+  ReflectionGateLanguage,
+  ReflectionEvent,
+} from './reflectionGate';
+
+// ── Gamification config (Phase 3) ───────────────────────────────────────────
+export {
+  GAMIFICATION_CONFIG,
+} from './gamificationConfig';
+export type { AgeBandGamificationConfig } from './gamificationConfig';
+
+// ── Session continuity manager ──────────────────────────────────────────────
+export {
+  createInitialEQProgress,
+  resumeOrStartSession,
+  assignSet,
+  recordAnswer,
+  isSetMastered,
+  getRemainingInSet,
+  serializeEQProgress,
+  deserializeEQProgress,
+  getStorageKey,
+} from './sessionContinuity';
+export type { EQSessionProgress } from './sessionContinuity';
+

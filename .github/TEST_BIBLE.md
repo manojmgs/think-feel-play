@@ -47,18 +47,24 @@ A failing pedagogy test = wrong content may reach a child. Ship nothing until P0
 
 # 2. THE 5 MANDATORY TEST FILES
 
-Every module in `apps/web/src/components/game/<module>/` **MUST** have these 5 files:
+Every module in `apps/web/src/components/game/<module>/` **MUST** have these 6 files:
 
 ```
 <module>/__tests__/
-├── 1. engine.test.ts                         ← Pure logic: evaluator, scheduler, cycles
-├── 2. ageBand.test.ts                        ← Age gate boundaries (all 5 Piaget bands)
-├── 3. stateTransitions.integration.test.ts   ← Full journey simulation per age band
-├── 4. content.compliance.test.ts             ← Banned words + localization + structure
-└── 5. pedagogyRules.compliance.test.ts       ← 10 Commandments as executable assertions
+├── 1. engine.test.ts                              ← Pure logic: evaluator, scheduler, cycles
+├── 2. ageBand.test.ts                             ← Age gate boundaries (all 5 Piaget bands)
+├── 3. stateTransitions.integration.test.ts        ← Full journey simulation per age band
+├── 4. content.compliance.test.ts                  ← Banned words + localization + structure
+├── 5. pedagogyRules.compliance.test.ts            ← 10 Commandments as executable assertions
+└── 6. shellRender.integration.test.tsx            ← React render: no blank screen, AnimatePresence guard
 ```
 
-**Acceptable if merged into fewer files for smaller modules, but all 5 CATEGORIES must be covered.**
+**Acceptable if merged into fewer files for smaller modules, but all 6 CATEGORIES must be covered.**
+
+> **Rule 9 (April 2026):** `shellRender.integration.test.tsx` was added after the Logic Detectives blank-screen
+> incident. `AnimatePresence` without `initial={false}` causes content to start at `opacity:0` on first mount.
+> If the background is near-white (e.g., `from-slate-50`), the screen appears blank. Pure logic tests don't
+> catch this — only React render tests do.
 
 ---
 
@@ -541,6 +547,44 @@ A module with passing engine tests but failing compliance tests does NOT ship.
 
 ---
 
+## Rule 9: Always Test Shell React Render (no blank-screen regression)
+
+Every module that has a `<ModuleShell>` component MUST have a `shellRender.integration.test.tsx` file.
+
+**When to apply:** Any module with an `AnimatePresence`-wrapped screen FSM (game shell).
+
+**Why:** Pure logic tests don't catch visual blank-screen bugs. A shell can have correct state but
+render invisible content if `AnimatePresence` starts with `opacity:0` and the background is light.
+
+```typescript
+// File: <module>/__tests__/shellRender.integration.test.tsx
+// @vitest-environment jsdom
+
+// REQUIRED mocks: framer-motion (passthrough), LanguageContext, shadcn/ui, lucide-react
+
+// MANDATORY assertions per age band representative (4, 6, 9, 12, 16):
+it('HomeScreen renders game title immediately', () => { ... });
+it('Start button is visible', () => { ... });
+it('HomeScreen background is non-white (bg-gradient contains from-indigo-* or similar)', () => { ... });
+
+// MANDATORY regression guards:
+it('AnimatePresence initial={false} — content in DOM on first render', () => { ... });
+it('age label uses tUI() NOT inline lang ternary', () => { ... });
+it('<gamePhase>-playing IS in ACTIVE_PLAYING_PHASES', () => { ... });
+```
+
+**Root cause this rule guards against (Logic Detectives, April 2026):**
+- `AnimatePresence` without `initial={false}` causes first child to start at `opacity:0`
+- Background `from-slate-50 to-indigo-50` ≈ white → screen appears blank for 0.4s
+- Fix: `<AnimatePresence mode="wait" initial={false}>` + richer background gradient
+
+**3 things to check when a module shows blank screen with no console error:**
+1. `AnimatePresence` missing `initial={false}` on the shell's screen router
+2. Background color indistinguishable from page background
+3. Module's playing phase missing from `ACTIVE_PLAYING_PHASES` in `thinkFeelConstants.ts`
+
+---
+
 ## Quick Reference Card
 
 ```
@@ -555,11 +599,16 @@ A module with passing engine tests but failing compliance tests does NOT ship.
 │ Rule 6: en + hi present for ALL strings                   │
 │ Rule 7: State survives JSON round-trip                    │
 │ Rule 8: "You ARE", never "You EARNED"                     │
+│ Rule 9: shellRender.integration.test.tsx for every shell  │
+│         → AnimatePresence initial={false} guard           │
+│         → non-white background guard                      │
+│         → ACTIVE_PLAYING_PHASES guard                     │
 ├──────────────────────────────────────────────────────────┤
-│ 5 mandatory files: engine / ageBand / state /             │
-│                    content.compliance / pedagogyRules     │
+│ 6 mandatory files: engine / ageBand / state /             │
+│   content.compliance / pedagogyRules / shellRender        │
 ├──────────────────────────────────────────────────────────┤
 │ Reference: time-quest/__tests__/ (566 tests, all green)   │
+│ Reference: logic-detectives/__tests__/ (277 tests)        │
 └──────────────────────────────────────────────────────────┘
 ```
 
