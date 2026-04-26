@@ -39,6 +39,26 @@ export interface QuestionSchema {
   translationStatus?: 'original-only' | 'pending-review' | 'approved';
   createdBy: string;
   createdAt: number;
+
+  /**
+   * Bloom Layer — Phase 1 (optional), Phase 4 (required).
+   * See doc/BLOOM_TAXONOMY_LAYER.md.
+   */
+
+  /**
+   * Dotted competency identifier: `<SUB_SKILL_ID>.<COMPETENCY_NAME_UPPER_SNAKE>`.
+   * MUST match a competency declared on the question's sub-skill in
+   * `doc/skill-taxonomy.master.json`.
+   */
+  competencyId?: string;
+
+  /**
+   * Cognitive depth of this question per Bloom's revised taxonomy.
+   * MUST be one of `BLOOM_LEVELS` (see `./bloom.ts`), MUST be in the declared
+   * competency's `bloomLevels[]`, AND MUST be permitted for `ageBand` per
+   * `BLOOM_GATING_BY_AGE`.
+   */
+  bloomLevel?: import('./bloom').BloomLevel;
 }
 
 export default QuestionSchema;

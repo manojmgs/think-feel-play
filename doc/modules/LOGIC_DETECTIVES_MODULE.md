@@ -1,284 +1,145 @@
-# Logic Detectives Module Architecture
-**Module ID:** `logic-detectives`  
-**Status:** Active — Content Authoring In Progress  
-**Last Updated:** April 2026
+# Logic Detectives Module — Pedagogical & Technical Guide
+
+> **Module:** Logic Detectives | **Pillar:** LOGIC (Logical Reasoning) | **Status:** ✅ Active
+> **Path:** `apps/web/src/components/game/logic-detectives/`
 
 ---
 
-## 1. Purpose & Pedagogical Role
+## 1. Purpose & Pillar Mapping
 
-Logic Detectives is the **Cognitive Reasoning pillar** of the Thinking OS. It develops a child's capacity for logical thinking — pattern recognition, cause-effect reasoning, deductive chains, critical analysis, and strategic decision-making.
+Logic Detectives teaches **structured thinking** — from sorting toys by colour (age 3) to evaluating competing philosophical arguments (age 17). It builds the cognitive scaffolding that makes all academic learning possible.
 
-Children play as "detectives" solving real-world reasoning puzzles. The framing is investigative and playful, never academic.
+**Pillar:** LOGIC — Logical Reasoning
+**Game Mode:** Logic Detectives
+**Icon:** 🧩 | **Color:** `#3B82F6`
 
-**Age span:** 3–17 (sub-skills gated by cognitive readiness)  
-**Skill domain:** `LOGIC` (main), with sub-skills across 17 reasoning categories
-
----
-
-## 2. Sub-Skill Taxonomy
-
-| Sub-Skill ID | Friendly Name | Min Age | Eligible Bands |
-|---|---|---|---|
-| `LOGIC_SORTING` | Sorting & Classification | 3 | 3-5, 5-7, 8-10 |
-| `LOGIC_PATTERNS` | Pattern Recognition | 3 | 3-5, 5-7, 8-10 |
-| `LOGIC_SEQUENCING` | Sequencing | 4 | 3-5, 5-7, 8-10 |
-| `LOGIC_CAUSE_EFFECT` | Cause & Effect | 5 | 5-7, 8-10 |
-| `LOGIC_CONDITIONAL` | Conditional Reasoning | 5 | 5-7, 8-10 |
-| `LOGIC_INDUCTIVE` | Inductive Reasoning | 8 | 8-10, 11-13 |
-| `LOGIC_HYPOTHESIS` | Hypothesis Testing | 8 | 8-10, 11-13 |
-| `LOGIC_SYSTEMS` | Systems Thinking | 8 | 8-10, 11-13 |
-| `LOGIC_METACOGNITION` | Metacognition | 8 | 8-10, 11-13, 14-17 |
-| `LOGIC_FORMAL` | Formal Logic | 8 | 8-10, 11-13 |
-| `LOGIC_PERSPECTIVE_SHIFT` | Perspective Shifting | 8 | 8-10, 11-13 |
-| `LOGIC_DEDUCTIVE` | Deductive Reasoning | 11 | 11-13, 14-17 |
-| `LOGIC_CRITICAL` | Critical Thinking | 11 | 11-13, 14-17 |
-| `LOGIC_STRATEGIC` | Strategic Thinking | 11 | 11-13, 14-17 |
-| `LOGIC_INFERENCE` | Inference | 5 | 5-7, 8-10, 11-13 |
-| `LOGIC_SPATIAL` | Spatial Reasoning | 5 | 5-7, 8-10 |
-| `LOGIC_PROBABILITY` | Probability & Uncertainty | 11 | 11-13, 14-17 |
-
-→ **Reference:** `doc/CANONICAL_SKILLS_ARCHITECTURE.md`, `doc/skill-taxonomy.master.json`
+**Why it matters:**
+- Logical reasoning is the single strongest predictor of academic achievement across all subjects
+- Children who can sequence, compare, and reason causally learn to read, write, and do maths faster
+- Critical thinking (the apex skill) is the cognitive defence against misinformation, manipulation, and poor decisions
+- Logical reasoning scaffolds ALL OTHER pillars — EQ regulation, creative iteration, and executive planning all require logic
 
 ---
 
-## 3. Question Architecture
+## 2. Sub-Skills (18 LOGIC Sub-Skills)
 
-### 3.1 Two Question Families
+| Sub-Skill | ID | Min Age | Dev Tier | Cognitive Stage | WM Load |
+|-----------|----|---------|----------|-----------------|---------|
+| Sorting | LOGIC_SORTING | 3 | 1 | concrete | 2 |
+| Patterns | LOGIC_PATTERNS | 3 | 1 | concrete | 2 |
+| Comparing | LOGIC_COMPARING | 3 | 1 | concrete | 2 |
+| Sequencing | LOGIC_SEQUENCING | 4 | 1 | concrete | 3 |
+| Cause & Effect | LOGIC_CAUSE_EFFECT | 5 | 1 | concrete | 2 |
+| Classification | LOGIC_CLASSIFICATION | 7 | 2 | relational | 3 |
+| Conditional | LOGIC_CONDITIONAL | 7 | 2 | relational | 3 |
+| Problem Solving | LOGIC_PROBLEM_SOLVING | 7 | 2 | relational | 4 |
+| Perspective Shift | LOGIC_PERSPECTIVE_SHIFT | 8 | 2 | relational | 4 |
+| Hypothesis | LOGIC_HYPOTHESIS | 8 | 2 | relational | 3 |
+| Systems Thinking | LOGIC_SYSTEMS | 8 | 2 | relational | 4 |
+| Argumentation | LOGIC_ARGUMENTATION | 9 | 2 | relational | 4 |
+| Deductive | LOGIC_DEDUCTIVE | 11 | 3 | abstract | 4 |
+| Inductive | LOGIC_INDUCTIVE | 11 | 3 | abstract | 4 |
+| Critical Thinking | LOGIC_CRITICAL | 11 | 3 | abstract | 5 |
+| Strategic | LOGIC_STRATEGIC | 11 | 3 | abstract | 5 |
+| Metacognition | LOGIC_METACOGNITION | 12 | 3 | abstract | 5 |
+| Formal Logic | LOGIC_FORMAL | 13 | 3 | abstract | 6 |
 
-**Family 1: LogicPuzzleQuestion (Ages 3-7)**
-- Concrete, visual, tangible
-- Sorting, patterns, sequencing activities
-- Max 3 choices (ages 3-5), max 4 (ages 5-7)
-- Uses emoji, images, illustrated options
-- No text-only buttons for under-7
+---
 
-**Family 2: ScenarioQuestion (Ages 8-17)**
-- Real-world reasoning scenarios
-- 3-step anti-guessing consequence chain
-- Step 1 → Step 2 → Step 3 reveals thinking process
-- `rationalePrompt` available (ages 8+)
-- `reflectionGate` triggered after 3 attempts
+## 3. How Logic Detectives Helps a Child
 
-### 3.2 Scenario Question Schema (Ages 8-17)
+### Ages 3-5: Making the World Organised
+- **Skills:** Sorting, Patterns, Comparing
+- **What happens:** Child sorts objects by one rule, spots AB patterns, compares two things
+- **Brain impact:** Builds the foundation for ALL higher reasoning — if the world can be organised, it can be understood
+- **Parent benefit:** Child stops random guessing, starts looking for rules
+
+### Ages 5-7: Connecting Events
+- **Skills:** Sequencing, Cause & Effect
+- **What happens:** Orders daily routines, predicts simple outcomes ("ice cream in sun → melts")
+- **Brain impact:** Temporal reasoning + causal reasoning = foundation for reading comprehension
+- **Parent benefit:** Child can follow multi-step instructions and explain why things happen
+
+### Ages 8-10: Seeing Multiple Sides
+- **Skills:** Classification, Conditional, Problem Solving, Perspective Shift, Hypothesis, Systems, Argumentation
+- **What happens:** Multi-rule classification, if-then reasoning, structured problem solving, seeing others' viewpoints
+- **Brain impact:** Massive cognitive leap — the child can now hold multiple variables and reason relationally
+- **Parent benefit:** Child can plan, argue logically, and understand that others think differently
+
+### Ages 11-13: Abstract Reasoning
+- **Skills:** Deductive, Inductive, Critical, Strategic, Metacognition
+- **What happens:** Syllogisms, evidence evaluation, fallacy detection, strategic planning, thinking about thinking
+- **Brain impact:** Formal operations emerge — the child reasons about hypothetical, not just actual
+- **Parent benefit:** Child can evaluate news, advertisements, social pressure with genuine critical analysis
+
+### Ages 14-17: Expert Logic
+- **Skills:** Formal Logic, Advanced Critical & Strategic, Metacognition
+- **What happens:** Abstract variables, proof by contradiction, game theory, reasoning audits
+- **Brain impact:** The apex of logical development — the teenager becomes a self-correcting reasoner
+- **Parent benefit:** Ready for university-level intellectual challenge
+
+---
+
+## 4. Question Schema
 
 ```typescript
-{
-  id: string                    // globally unique
-  ageBand: string               // data-level: '8-12', '12-15' (maps to system bands)
-  difficulty: DifficultyLevel   // 'easy' | 'medium' | 'hard' | 'expert'
-  mainSkill: 'LOGIC'
-  subSkill: string              // LOGIC_* sub-skill ID
-  scenario: { text: LocalizedString }  // en + hi + es required
-  challenge: LocalizedString
-  choices: [{
-    id: string
-    action: LocalizedString
-    outcome: 'optimal' | 'suboptimal'
-    attemptResult: {
-      step1: { text: LocalizedString }
-      step2: { text: LocalizedString }
-      step3: { text: LocalizedString }
-    }
-  }]
-  reflectionGate: {
-    triggersAfter: number
-    questions: [{ text: LocalizedString; required: boolean; minLength?: number }]
-  }
-}
-```
-
-### 3.3 Age Band Mapping (Data vs System)
-
-The data files use non-standard band labels that map to system bands:
-
-| Data `ageBand` | System Band | Notes |
-|---|---|---|
-| `'3-5'` | `'3-5'` | Direct |
-| `'5-7'` | `'5-7'` | Direct |
-| `'8-12'` | `'8-10'` + `'11-13'` | Split across two system bands |
-| `'12-15'` | `'14-17'` | Maps to top system band |
-| `'15-17'` | `'14-17'` | Stored as `'12-15'` for map compatibility |
-
-→ **Implementation:** `apps/web/src/components/game/logic-detectives/data/index.ts` (SCENARIO_BAND_MAP)
-
----
-
-## 4. Question Set System
-
-### 4.1 Golden Rule
-**5 questions × 5 sets = 25 questions per sub-skill per eligible age band minimum**
-
-### 4.2 Current Status (April 2026)
-
-| Sub-Skill | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 | Status |
-|---|---|---|---|---|---|---|
-| LOGIC_SORTING | Set 0 (partial) | TODO | TODO | — | — | 🔴 Incomplete |
-| LOGIC_PATTERNS | Set 0 (partial) | TODO | TODO | — | — | 🔴 Incomplete |
-| LOGIC_SEQUENCING | Set 0 (partial) | TODO | TODO | — | — | 🔴 Incomplete |
-| LOGIC_CAUSE_EFFECT | — | Set 0 (4Q) | TODO | — | — | 🟡 Near complete |
-| LOGIC_STRATEGIC | — | — | — | Set 0 (1Q) | **Set 0 COMPLETE** ✅ | 🟡 Mixed |
-| LOGIC_DEDUCTIVE | — | — | — | Set 0 (partial) | Set 0 (1Q) + Set 1 (2Q) | 🔴 Incomplete |
-| LOGIC_CRITICAL | — | — | — | Set 0 (partial) | Set 0 (1Q) | 🔴 Incomplete |
-
-**Complete sets (5/5 questions, ship-ready):**
-- `logic-detectives:LOGIC_STRATEGIC:14-17:0` ✅ (`ld-strat-1215-001` through `ld-strat-1215-005`)
-
-→ **Set registry:** `apps/web/src/components/game/logic-detectives/data/sets/index.ts`
-
-### 4.3 Set ID Format
-```
-{moduleId}:{subSkillId}:{ageBand}:{setIndex}
-e.g. logic-detectives:LOGIC_SORTING:3-5:0
+// Same ScenarioQuestion type as Think-Feel but with logic-specific pedagogyTags
+// See UNIVERSAL_QUESTION_SET_STRUCTURE.md §4.1
 ```
 
 ---
 
-## 5. Content Files Structure
+## 5. Content Coverage
+
+| Target | Current | Gap |
+|--------|---------|-----|
+| 252 sets (18 skills × varying bands × 6 sets) | ~12 sets | ~240 sets |
+| 1,260 questions | ~38 questions | ~1,222 questions |
+
+**Priority:** LOGIC_SORTING, LOGIC_PATTERNS (Tier 1) → LOGIC_CAUSE_EFFECT, LOGIC_SEQUENCING → Tier 2 → Tier 3
+
+---
+
+## 6. Data Architecture
 
 ```
-apps/web/src/components/game/logic-detectives/
-├── data/
-│   ├── index.ts                          ← barrel, combined pools, coverage audit
-│   ├── puzzlesAge3to5.ts                 ← LogicPuzzleQuestion (3-5)
-│   ├── puzzlesAge5to7.ts                 ← LogicPuzzleQuestion (5-7)
-│   ├── scenariosAge8to10.ts              ← ScenarioQuestion (8-10)
-│   ├── scenariosAge11to13.ts             ← ScenarioQuestion (11-13)
-│   ├── scenariosAge14to17.ts             ← ScenarioQuestion (14-17, Set 0 base)
-│   ├── scenarios14to17_advanced.ts       ← Set 0 completions + Set 1 starts (Apr 2026)
-│   ├── sortingQuestions.ts
-│   ├── sequencingQuestions.ts
-│   ├── perspectiveShiftQuestions.ts
-│   ├── conditionalQuestions.ts
-│   ├── inductiveQuestions.ts
-│   ├── hypothesisQuestions.ts
-│   ├── systemsThinkingQuestions.ts
-│   ├── metacognitionQuestions.ts
-│   ├── formalLogicQuestions.ts
-│   ├── advancedReasoningQuestions.ts
-│   └── sets/
-│       └── index.ts                      ← QuestionSetDefinition registry
-├── engine/
-│   └── levelAgeGating.ts                 ← LEVEL_MIN_AGE, SUBSKILL_COVERAGE_REQUIREMENT
-├── types/
-│   └── core.ts                           ← ScenarioQuestion, LogicPuzzleQuestion
-└── __tests__/
-    ├── engine.test.ts
-    ├── ageBand.test.ts
-    ├── stateTransitions.integration.test.ts
-    ├── content.compliance.test.ts
-    ├── pedagogyRules.compliance.test.ts
-    └── questionSetContinuity.integration.test.ts
+logic-detectives/data/
+├── sets/
+│   └── index.ts                    → QUESTION_SET_DEFINITIONS
+├── sortingQuestions.ts
+├── puzzlesAge3to5.ts / puzzlesAge5to7.ts
+├── sequencingQuestions.ts
+├── conditionalQuestions.ts
+├── hypothesisQuestions.ts
+├── metacognitionQuestions.ts
+├── perspectiveShiftQuestions.ts
+├── scenariosAge8to10.ts / scenariosAge11to13.ts / scenariosAge14to17.ts
+├── advancedReasoningQuestions.ts
+├── argumentationQuestions.ts
+├── formalLogicQuestions.ts
+├── inductiveQuestions.ts
+├── systemsThinkingQuestions.ts
+└── index.ts
 ```
 
 ---
 
-## 6. Session Architecture
+## 7. Key Pedagogy Rules
 
-Logic Detectives uses the platform-level `SessionEngine` + `AdaptiveEngine`:
-
-```
-SessionEngine.nextQuestion()
-  → AdaptiveEngine.decide()        ← ZPD, spacing, weakness, coverage
-  → selectWithProgression()        ← current band → advance → fallback
-  → SetAwareContentProvider        ← constrains to active question set
-```
-
-**Track separation:**  
-Logic questions belong to the `'LOGICAL'` track. They alternate with `'EQ'` track questions in multi-module sessions. No Logic question belongs to the EQ pool — they are completely separate.
+1. **Concrete before abstract:** Never present a formal logic question to a child whose sorting/patterns aren't mastered
+2. **One variable at a time:** Ages 3-5 single-variable only (one sorting rule, one pattern type)
+3. **Sequencing before cause-effect:** A child who can't order events will reverse cause and effect
+4. **Working memory ceiling:** Respect WM-load numbers from taxonomy — NEVER exceed them
+5. **Logic, not authority:** Consequence text explains WHY via reasoning, not "because the teacher says so"
+6. **Perspective shift before debate:** Only introduce argumentation after perspective-shift is solid (age 9+)
 
 ---
 
-## 7. Age-Band Design Rules
+## 8. Pre-Ship Checklist
 
-### Ages 3-5 (Concrete / Pre-operational)
-- Sorting, pattern, sequencing only — NO abstract reasoning
-- Max 3 choices, all illustrated
-- Concrete objects: animals, toys, food, daily routines
-- TTS mandatory auto-play
-- No text input
-
-### Ages 5-7 (Early Concrete)
-- Cause-effect introduced, simple if-then
-- Max 4 choices, illustrated + short labels
-- Scenarios: familiar school, home, playground contexts
-
-### Ages 8-10 (Concrete Operational)
-- Hypothesis testing, inductive reasoning, systems thinking
-- Scenario format (3-step anti-guessing chain)
-- Human characters (Maya, Sam)
-- Reflection gate enabled
-
-### Ages 11-13 (Early Formal)
-- Deductive reasoning, critical thinking, formal logic
-- Multi-premise arguments
-- Peer context scenarios (school projects, social dynamics)
-
-### Ages 14-17 (Formal Operational)
-- Expert-level: modus tollens, Kantian ethics, game theory, Nash equilibria
-- Near-adult scenarios: scientific, legal, ethical, economic
-- Written reflection prompts (minLength: 25+)
-- No characters — clean card UI
-
----
-
-## 8. Adaptive Progression
-
-### Advance (Exhaustion → Next Band)
-When all complete sets in current age-band are finished:
-→ `selectWithProgression(direction: 'advance')` picks `easy` sets from next band
-
-### Fallback (Struggling → Previous Band)
-When `AgeBandAdvisor` detects ≥60% failure rate:
-→ `selectWithProgression(direction: 'fallback')` picks `hard` sets from previous band
-
-→ **Reference:** `doc/QUESTION_SET_ARCHITECTURE.md §2`, `packages/pedagogy/src/strategies/AgeBandAdvisor.ts`
-
----
-
-## 9. Content Authoring Status & Roadmap
-
-**Immediate priority (Q2 2026):**
-- Complete all Set 0 skeleton sets (fill Q2-Q5 for partial sets)
-- LOGIC_SORTING:3-5 — needs Q4, Q5
-- LOGIC_PATTERNS:3-5 — needs Q2-Q5
-- LOGIC_SEQUENCING:3-5 — needs Q3-Q5
-- LOGIC_CAUSE_EFFECT:5-7 — needs Q5
-
-**Next priority:**
-- Add Set 1 for all sub-skills with complete Set 0
-- Add '11-13' sets for LOGIC_DEDUCTIVE, LOGIC_CRITICAL, LOGIC_STRATEGIC
-
-**Full coverage target:**
-~305 questions (17 sub-skills × avg 3.6 eligible bands × 5 questions)
-
----
-
-## 10. Compliance Checklist (Pre-Ship)
-
-- [ ] All 6 `__tests__/` files present and green
-- [ ] Zero `isCorrect` — only `qualityRank` or `outcome: 'optimal' | 'suboptimal'`
-- [ ] All `scenario.text`, `challenge`, `choices[].action` have `en + hi + es`
-- [ ] No banned words: `wrong`, `incorrect`, `failed`, `game over`
-- [ ] `QUESTION_SET_DEFINITIONS` exported from `data/sets/index.ts`
-- [ ] `SUBSKILL_COVERAGE_REQUIREMENT` exported from `engine/levelAgeGating.ts`
-- [ ] `content.compliance.test.ts` passes before engine tests
-- [ ] No `TINY_EXPLORERS` question has `context: 'online'`
-- [ ] No incomplete set (< 5 questions) is included in `getCompleteSets()`
-
----
-
-## 11. Key Reference Documents
-
-| Need | Document |
-|------|---------|
-| Scenario question spec | `doc/SCENARIOQUESTIONS_TECHNICAL.md` |
-| Consequence question spec | `doc/CONSEQUENCE_QUESTIONS_TECHNICAL.md` |
-| Reflection gate | `doc/REFLECTION_GATE_SPECIFICATION_V1.1.md` |
-| Question set system | `doc/QUESTION_SET_ARCHITECTURE.md` |
-| Skills taxonomy | `doc/CANONICAL_SKILLS_ARCHITECTURE.md` |
-| Age cognitive limits | `doc/AGE_COGNITIVE_PROFILES.md` |
-| Pedagogy rules | `doc/PEDAGOGY_REFERENCE.md` |
-| Module dev law | `.github/MODULE_BIBLE.md` |
-| Test rules | `.github/TEST_BIBLE.md` |
-
+- [ ] 6+ complete sets per sub-skill per eligible age band
+- [ ] All 6 test files pass
+- [ ] No question tests a different sub-skill than claimed
+- [ ] Working memory load respected in question design
+- [ ] Age-band gating verified (no 3-year-old gets LOGIC_DEDUCTIVE)
+- [ ] Module doc matches implementation

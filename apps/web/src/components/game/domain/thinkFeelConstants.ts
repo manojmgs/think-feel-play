@@ -15,6 +15,8 @@ export const ACTIVE_PLAYING_PHASES: ReadonlySet<string> = new Set<GamePhaseShell
   'sudoku-playing', 'hanoi', 'clock-playing', 'yoga-playing',
   'review', 'results', 'language-games',
   'logic-detective-playing', // Logic Detectives manages its own session loop
+  'creative-lab-playing',    // Creative Lab manages its own session loop
+  'focus-arena-playing',     // Focus Arena manages its own session loop
 ]);
 
 /** Phases where a quit button should be visible. */
@@ -37,6 +39,8 @@ export const DIRECT_ROUTE_MAP: Partial<Record<GameModeId, GamePhaseShell>> = {
   'santa-delivery': 'santa-delivery',
   'language-games': 'language-games',
   'logic-detectives': 'logic-detective-playing',
+  'creative-lab': 'creative-lab-playing',
+  'focus-arena': 'focus-arena-playing',
   lego: 'lego-coming-soon',
 };
 

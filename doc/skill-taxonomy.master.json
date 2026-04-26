@@ -1,7 +1,7 @@
 {
   "$schema": "./skill-taxonomy.schema.json",
-  "version": "1.1",
-  "updated": "2026-04-21",
+  "version": "1.3",
+  "updated": "2026-04-24",
   "pillars": {
     "EQ": {
       "id": "EQ",
@@ -147,7 +147,10 @@
       "maxAge": 17,
       "description": "The ability to identify, name, and express emotions in oneself and others. Beginning with the four core feelings (happy, sad, angry, scared), children progressively build a richer emotional vocabulary. This is the entry point to all EQ — you cannot regulate what you cannot name. Topics by band: feelings recognition + emotion expression (3-5); emotion words with reasons (5-7); complex and mixed emotions (8-10); nuanced vocabulary like ambivalence and nostalgia (11-17).",
       "prerequisiteSkills": [],
-      "unlocksSkills": ["EQ_EMOTION_UNDERSTANDING", "EQ_SELF_AWARENESS"],
+      "unlocksSkills": [
+        "EQ_EMOTION_UNDERSTANDING",
+        "EQ_SELF_AWARENESS"
+      ],
       "workingMemoryLoad": 1,
       "coreCompetencies": [
         "Identify and name basic emotions (happy, sad, angry, scared)",
@@ -156,7 +159,23 @@
         "Distinguish between emotions of different intensity",
         "Describe simultaneous or mixed emotions (ages 8+)"
       ],
-      "allowedQuestionTypes": ["image-choice", "emotion-face", "scenario-choice", "what-would-you-do", "tap-to-select"],
+      "competencies": [
+        {
+          "id": "EQ_EMOTION_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "image-choice",
+        "emotion-face",
+        "scenario-choice",
+        "what-would-you-do",
+        "tap-to-select"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -199,8 +218,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Understanding one's own feelings, triggers, strengths, and emerging identity. Topics progress from gentle self-talk (3-5) through confidence-building (5-7), managing self-image and comparison (8-10), forming identity (11-13), to integrating self-worth and personal values (14-17). This sub-skill is the internal mirror that shapes how children relate to challenge, failure, and growth.",
-      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
-      "unlocksSkills": ["EQ_SELF_REGULATION", "EQ_RESILIENCE"],
+      "prerequisiteSkills": [
+        "EQ_EMOTION_AWARENESS"
+      ],
+      "unlocksSkills": [
+        "EQ_SELF_REGULATION",
+        "EQ_RESILIENCE"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Describe personal feelings and what causes them",
@@ -209,7 +233,22 @@
         "Manage social comparison and self-image pressure",
         "Build a coherent sense of identity and personal values"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "what-would-you-do", "emotion-face", "open-response"],
+      "competencies": [
+        {
+          "id": "EQ_SELF_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "what-would-you-do",
+        "emotion-face",
+        "open-response"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -252,8 +291,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Understanding why emotions arise, how they change, and how the same event can produce different feelings in different people. Topics progress from basic cause-effect of feelings (3-5) to mixed feelings and emotion words with reasons (5-7), predicting emotional reactions in others (8-10), identifying emotional triggers and understanding emotional contagion (11-13), and exploring long-term emotional consequences and emotional complexity in relationships (14-17).",
-      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
-      "unlocksSkills": ["EQ_EMPATHY", "EQ_CONFLICT_RESOLUTION"],
+      "prerequisiteSkills": [
+        "EQ_EMOTION_AWARENESS"
+      ],
+      "unlocksSkills": [
+        "EQ_EMPATHY",
+        "EQ_CONFLICT_RESOLUTION"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Connect events to the emotions they cause",
@@ -262,7 +306,22 @@
         "Recognise mixed or contradictory feelings",
         "Trace long-term emotional consequences of choices"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-next", "what-would-you-do"],
+      "competencies": [
+        {
+          "id": "EQ_EMOTION_UNDERSTANDING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "multi-step-consequence",
+        "what-next",
+        "what-would-you-do"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -305,8 +364,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Managing emotions and impulses through calming strategies, delayed gratification, and coping techniques. Topics span calm-down skills and waiting/patience (3-5), basic self-control and simple strategies (5-7), frustration tolerance (8-10), identifying and coping with emotional triggers (11-13), and advanced stress regulation under social and academic pressure (14-17). The prefrontal cortex matures into the mid-20s, so regulation is always age-appropriate, not character-based.",
-      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
-      "unlocksSkills": ["EQ_CONFLICT_RESOLUTION", "EQ_RESILIENCE"],
+      "prerequisiteSkills": [
+        "EQ_EMOTION_AWARENESS"
+      ],
+      "unlocksSkills": [
+        "EQ_CONFLICT_RESOLUTION",
+        "EQ_RESILIENCE"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Use calming strategies (deep breaths, counting, body scan)",
@@ -315,7 +379,22 @@
         "Identify personal triggers before reacting",
         "Apply stress-regulation techniques under pressure"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "strategy-game"],
+      "competencies": [
+        {
+          "id": "EQ_SELF_REGULATION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "multi-step-consequence",
+        "what-would-you-do",
+        "strategy-game"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -358,8 +437,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "The ability to understand and share another person's feelings, and to see situations from their viewpoint. Topics progress from kindness and inclusion (3-5) through perspective-taking in friendships (5-7), deeper empathy under peer pressure and digital contexts (8-10), social inclusion and leadership empathy (11-13), to advanced empathic reasoning across cultural and ethical differences (14-17). Empathy is the engine of all prosocial behaviour.",
-      "prerequisiteSkills": ["EQ_EMOTION_AWARENESS"],
-      "unlocksSkills": ["EQ_SOCIAL_SKILLS", "EQ_CONFLICT_RESOLUTION"],
+      "prerequisiteSkills": [
+        "EQ_EMOTION_AWARENESS"
+      ],
+      "unlocksSkills": [
+        "EQ_SOCIAL_SKILLS",
+        "EQ_CONFLICT_RESOLUTION"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Identify and share in another person's emotional experience",
@@ -368,7 +452,12 @@
         "Recognise when someone is excluded and respond",
         "Extend empathy across cultural, digital, and abstract contexts"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "case-study"],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "multi-step-consequence",
+        "what-would-you-do",
+        "case-study"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -399,7 +488,33 @@
       "gameMode": "Think & Feel",
       "teacherNote": "Empathy is taught through modelling and role-play, not instruction. Ask 'How do you think THEY felt?' not 'How would YOU feel?' — the distinction builds genuine other-focused perspective-taking rather than self-projection.",
       "psychologistNote": "True empathy (cognitive + affective) is distinct from sympathy (feeling sorry). Ages 3-5 show emotional contagion but not yet perspective-taking. Cognitive empathy (understanding another's viewpoint without sharing the feeling) develops from age 7-8. Both forms must be nurtured.",
-      "brainTrainerNote": "Perspective-taking is a dual-load task: hold your own view AND simultaneously model another's. Ages 3-5 can only do one. Design questions for 3-5 that only ask them to identify another's emotion from a clue, not to simultaneously hold their own view."
+      "brainTrainerNote": "Perspective-taking is a dual-load task: hold your own view AND simultaneously model another's. Ages 3-5 can only do one. Design questions for 3-5 that only ask them to identify another's emotion from a clue, not to simultaneously hold their own view.",
+      "competencies": [
+        {
+          "id": "EQ_EMPATHY.EMOTION_RECOGNITION",
+          "name": "Emotion Recognition",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "EQ_EMPATHY.PERSPECTIVE_TAKING",
+          "name": "Perspective Taking",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "EQ_EMPATHY.SOCIAL_DECISION_MAKING",
+          "name": "Social Decision-Making",
+          "bloomLevels": [
+            "EVALUATE",
+            "CREATE"
+          ]
+        }
+      ]
     },
     "EQ_SOCIAL_SKILLS": {
       "id": "EQ_SOCIAL_SKILLS",
@@ -411,8 +526,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "The practical skills of positive social interaction: sharing, turn-taking, helping, listening, expressing gratitude, cooperating in groups, and communicating assertively. Topics span sharing and turn-taking (3-5), gratitude and friend group dynamics (5-7), peer pressure and team cooperation (8-10), leadership and digital social behaviour (11-13), to managing social pressure and advocating for oneself and others (14-17).",
-      "prerequisiteSkills": ["EQ_EMPATHY"],
-      "unlocksSkills": ["EQ_CONFLICT_RESOLUTION", "EQ_RELATIONSHIPS"],
+      "prerequisiteSkills": [
+        "EQ_EMPATHY"
+      ],
+      "unlocksSkills": [
+        "EQ_CONFLICT_RESOLUTION",
+        "EQ_RELATIONSHIPS"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Share materials and take turns without conflict",
@@ -421,7 +541,22 @@
         "Cooperate in team settings under rules",
         "Navigate peer pressure and social dynamics assertively"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "chat-simulation", "what-would-you-do", "drag-drop"],
+      "competencies": [
+        {
+          "id": "EQ_SOCIAL_SKILLS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "chat-simulation",
+        "what-would-you-do",
+        "drag-drop"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -464,8 +599,14 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Resolving interpersonal disagreements constructively, apologising sincerely, repairing broken trust, and negotiating compromise. Topics begin with apology and simple repair (3-5), move to structured conflict resolution and problem-solving (5-7), tackle peer disagreements and fairness disputes (8-10), develop mediation and negotiation skills (11-13), and culminate in repairing serious relationship breaks and facilitating others' conflicts (14-17).",
-      "prerequisiteSkills": ["EQ_SOCIAL_SKILLS", "EQ_EMPATHY"],
-      "unlocksSkills": ["EQ_RELATIONSHIPS", "EQ_ETHICS"],
+      "prerequisiteSkills": [
+        "EQ_SOCIAL_SKILLS",
+        "EQ_EMPATHY"
+      ],
+      "unlocksSkills": [
+        "EQ_RELATIONSHIPS",
+        "EQ_ETHICS"
+      ],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
         "Offer a sincere apology and understand its purpose",
@@ -474,7 +615,22 @@
         "Mediate between others without taking sides",
         "Repair serious relationship breaks after significant harm"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "multi-step-consequence", "what-would-you-do", "debate"],
+      "competencies": [
+        {
+          "id": "EQ_CONFLICT_RESOLUTION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "multi-step-consequence",
+        "what-would-you-do",
+        "debate"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -517,8 +673,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Building, maintaining, and protecting healthy relationships — from early friendship formation through to romantic relationships and consent. Topics span friendship and basic boundaries (3-5), friend group dynamics (5-7), trust and belonging in peer groups (8-10), identity within relationships and healthy digital boundaries (11-13), and romantic relationships, consent, and repairing serious relational harm (14-17).",
-      "prerequisiteSkills": ["EQ_SOCIAL_SKILLS", "EQ_EMPATHY"],
-      "unlocksSkills": ["EQ_ETHICS"],
+      "prerequisiteSkills": [
+        "EQ_SOCIAL_SKILLS",
+        "EQ_EMPATHY"
+      ],
+      "unlocksSkills": [
+        "EQ_ETHICS"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Recognise what makes a friendship feel safe and good",
@@ -527,7 +688,22 @@
         "Navigate trust, belonging, and loyalty in peer groups",
         "Understand consent and healthy romantic boundaries"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "case-study", "ethical-dilemma", "what-would-you-do"],
+      "competencies": [
+        {
+          "id": "EQ_RELATIONSHIPS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "case-study",
+        "ethical-dilemma",
+        "what-would-you-do"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -570,7 +746,10 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Developing moral reasoning — from basic fairness to complex ethical decision-making. Topics progress from fairness (3-5) through responsibility and honesty (5-7, 8-10), shame vs responsibility and digital ethics (11-13), to values clarification, consent as an ethical act, online reputation, and advocacy for others (14-17). Ethics is not rules — it is the habit of choosing based on values when no one is watching.",
-      "prerequisiteSkills": ["EQ_EMOTION_UNDERSTANDING", "EQ_SOCIAL_SKILLS"],
+      "prerequisiteSkills": [
+        "EQ_EMOTION_UNDERSTANDING",
+        "EQ_SOCIAL_SKILLS"
+      ],
       "unlocksSkills": [],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
@@ -580,7 +759,23 @@
         "Navigate fairness vs equality (same vs equitable treatment)",
         "Make ethical decisions under social pressure and digital contexts"
       ],
-      "allowedQuestionTypes": ["ethical-dilemma", "case-study", "scenario-choice", "debate", "argument-construction"],
+      "competencies": [
+        {
+          "id": "EQ_ETHICS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "ethical-dilemma",
+        "case-study",
+        "scenario-choice",
+        "debate",
+        "argument-construction"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -623,7 +818,10 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Bouncing back from difficulty, learning from mistakes, building growth mindset, and seeking help when needed. Topics span mistakes and repair (3-5), basic growth mindset (5-7), frustration tolerance and resilience under peer pressure (8-10), building confidence after identity challenges (11-13), and mental health awareness with help-seeking behaviour (14-17). Resilience is not toughness — it is the ability to feel, process, and recover.",
-      "prerequisiteSkills": ["EQ_SELF_REGULATION", "EQ_SELF_AWARENESS"],
+      "prerequisiteSkills": [
+        "EQ_SELF_REGULATION",
+        "EQ_SELF_AWARENESS"
+      ],
       "unlocksSkills": [],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
@@ -633,7 +831,22 @@
         "Identify when to seek help and overcome the barrier to asking",
         "Build and maintain mental health habits under stress"
       ],
-      "allowedQuestionTypes": ["scenario-choice", "what-would-you-do", "goal-tracker", "open-response"],
+      "competencies": [
+        {
+          "id": "EQ_RESILIENCE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario-choice",
+        "what-would-you-do",
+        "goal-tracker",
+        "open-response"
+      ],
       "difficulties": {
         "3-5": {
           "choicesMax": 3,
@@ -677,14 +890,31 @@
       "maxAge": 17,
       "description": "Grouping objects or ideas by one visible rule (colour, shape, size, type). The entry point to all logic — the first skill that makes the world organisable. Prerequisite for LOGIC_CLASSIFICATION.",
       "prerequisiteSkills": [],
-      "unlocksSkills": ["LOGIC_CLASSIFICATION", "LOGIC_COMPARING"],
+      "unlocksSkills": [
+        "LOGIC_CLASSIFICATION",
+        "LOGIC_COMPARING"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Group by a single observable property",
         "Recognise that things can belong to a category",
         "Separate items that do and do not fit a rule"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "tap_to_select", "drag_to_sort"],
+      "competencies": [
+        {
+          "id": "LOGIC_SORTING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "tap_to_select",
+        "drag_to_sort"
+      ],
       "difficulties": {
         "3-5": {
           "variablesAllowed": 2,
@@ -717,7 +947,10 @@
       "maxAge": 17,
       "description": "Noticing and continuing repeating or growing sequences. The foundation of mathematical thinking and narrative reasoning. Trains the brain to expect that the world follows rules. Does not require reasoning — only perception — making it safe and accessible at age 3.",
       "prerequisiteSkills": [],
-      "unlocksSkills": ["LOGIC_SEQUENCING", "LOGIC_HYPOTHESIS"],
+      "unlocksSkills": [
+        "LOGIC_SEQUENCING",
+        "LOGIC_HYPOTHESIS"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Identify a repeating pattern (AB, ABC, AABB)",
@@ -725,7 +958,21 @@
         "Identify what is missing from a sequence",
         "Extend a growing pattern"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "tap_to_select", "fill_the_blank"],
+      "competencies": [
+        {
+          "id": "LOGIC_PATTERNS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "tap_to_select",
+        "fill_the_blank"
+      ],
       "difficulties": {
         "3-5": {
           "patternType": "AB_repeating",
@@ -758,8 +1005,13 @@
       "minAge": 3,
       "maxAge": 17,
       "description": "Directly comparing two things on a single dimension — which has more, which is bigger, what is the same, what is different. Logically prior to cause-effect: you must be able to compare before you can notice a change. Design note: avoid Piagetian conservation scenarios (tall thin glass vs short wide glass) before age 6-7.",
-      "prerequisiteSkills": ["LOGIC_SORTING"],
-      "unlocksSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_CLASSIFICATION"],
+      "prerequisiteSkills": [
+        "LOGIC_SORTING"
+      ],
+      "unlocksSkills": [
+        "LOGIC_CAUSE_EFFECT",
+        "LOGIC_CLASSIFICATION"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Compare two objects on one dimension (bigger, smaller, more, less)",
@@ -767,7 +1019,20 @@
         "Identify differences between two things",
         "Compare on two dimensions simultaneously (age 7+)"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "tap_to_select"],
+      "competencies": [
+        {
+          "id": "LOGIC_COMPARING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "tap_to_select"
+      ],
       "difficulties": {
         "3-5": {
           "dimensions": 1,
@@ -800,8 +1065,14 @@
       "minAge": 4,
       "maxAge": 17,
       "description": "Ordering events or steps into their correct sequence. The cognitive prerequisite for both cause-effect reasoning and conditional (if/then) thinking. A child who cannot order events will confuse cause and effect — they often reverse them. This skill was missing from the original taxonomy and is arguably the most critical foundation skill.",
-      "prerequisiteSkills": ["LOGIC_PATTERNS"],
-      "unlocksSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_CONDITIONAL", "LOGIC_PROBLEM_SOLVING"],
+      "prerequisiteSkills": [
+        "LOGIC_PATTERNS"
+      ],
+      "unlocksSkills": [
+        "LOGIC_CAUSE_EFFECT",
+        "LOGIC_CONDITIONAL",
+        "LOGIC_PROBLEM_SOLVING"
+      ],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
         "Order 3 steps of a familiar routine (first, then, last)",
@@ -809,7 +1080,21 @@
         "Identify what step is missing from a sequence",
         "Explain why the order matters"
       ],
-      "allowedQuestionTypes": ["drag_to_order", "multiple_choice", "fill_the_blank"],
+      "competencies": [
+        {
+          "id": "LOGIC_SEQUENCING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "drag_to_order",
+        "multiple_choice",
+        "fill_the_blank"
+      ],
       "difficulties": {
         "3-5": {
           "stepsAllowed": 3,
@@ -843,8 +1128,15 @@
       "minAge": 5,
       "maxAge": 17,
       "description": "Identifying that one event directly caused another. The first step into genuine reasoning — moving from observation to explanation. At ages 5-7, causation must be immediate and visible. Delayed or probabilistic causation requires age 9+. This skill bridges Tier 1 and Tier 2. Never mix immediate and delayed causation in the same question for under-9s.",
-      "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_COMPARING"],
-      "unlocksSkills": ["LOGIC_CONDITIONAL", "LOGIC_HYPOTHESIS", "LOGIC_SYSTEMS"],
+      "prerequisiteSkills": [
+        "LOGIC_SEQUENCING",
+        "LOGIC_COMPARING"
+      ],
+      "unlocksSkills": [
+        "LOGIC_CONDITIONAL",
+        "LOGIC_HYPOTHESIS",
+        "LOGIC_SYSTEMS"
+      ],
       "workingMemoryLoad": 2,
       "coreCompetencies": [
         "Identify the cause of an immediate, visible event",
@@ -853,7 +1145,27 @@
         "Identify multiple possible causes (age 9+)",
         "Reason about delayed or invisible causation (age 9+)"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "scenario_choice"],
+      "competencies": [
+        {
+          "id": "LOGIC_CAUSE_EFFECT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CAUSE_EFFECT.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "scenario_choice"
+      ],
       "difficulties": {
         "5-7": {
           "causationType": "immediate_visible",
@@ -886,8 +1198,14 @@
       "minAge": 7,
       "maxAge": 17,
       "description": "Grouping things by two or more rules simultaneously, and handling exceptions to those rules. Cognitively distinct from LOGIC_SORTING (which uses one rule). A whale is a mammal even though it lives in water. A tomato is a fruit even though we call it a vegetable. The key cognitive move is: the rule matters more than the obvious feature. Handling exceptions is what separates classification from sorting.",
-      "prerequisiteSkills": ["LOGIC_SORTING", "LOGIC_COMPARING"],
-      "unlocksSkills": ["LOGIC_DEDUCTIVE", "LOGIC_INDUCTIVE"],
+      "prerequisiteSkills": [
+        "LOGIC_SORTING",
+        "LOGIC_COMPARING"
+      ],
+      "unlocksSkills": [
+        "LOGIC_DEDUCTIVE",
+        "LOGIC_INDUCTIVE"
+      ],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
         "Apply two classification rules simultaneously",
@@ -896,7 +1214,28 @@
         "Apply three rules simultaneously (age 10+)",
         "Work with abstract or symbolic categories (age 11+)"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "scenario_choice", "tap_to_select"],
+      "competencies": [
+        {
+          "id": "LOGIC_CLASSIFICATION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CLASSIFICATION.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "scenario_choice",
+        "tap_to_select"
+      ],
       "difficulties": {
         "7-9": {
           "rulesAllowed": 2,
@@ -924,8 +1263,15 @@
       "minAge": 7,
       "maxAge": 17,
       "description": "Understanding that an action or condition leads to a specific consequence — and that a different condition leads to a different consequence. If...then...else. Requires holding the condition AND the consequence in working memory simultaneously. Foundation of planning, rule-following, and ethical reasoning. Introduce 'else' only after the child has mastered 'if-then' alone.",
-      "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_CAUSE_EFFECT"],
-      "unlocksSkills": ["LOGIC_PROBLEM_SOLVING", "LOGIC_DEDUCTIVE", "LOGIC_STRATEGIC"],
+      "prerequisiteSkills": [
+        "LOGIC_SEQUENCING",
+        "LOGIC_CAUSE_EFFECT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_PROBLEM_SOLVING",
+        "LOGIC_DEDUCTIVE",
+        "LOGIC_STRATEGIC"
+      ],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
         "Apply a single if-then rule to a new case",
@@ -934,7 +1280,27 @@
         "Handle nested conditionals — age 11+",
         "Identify when a conditional rule has been broken"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "scenario_choice"],
+      "competencies": [
+        {
+          "id": "LOGIC_CONDITIONAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CONDITIONAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "scenario_choice"
+      ],
       "difficulties": {
         "7-9": {
           "conditionalDepth": "single",
@@ -964,8 +1330,15 @@
       "minAge": 7,
       "maxAge": 17,
       "description": "Identifying a problem, generating possible solutions, selecting the best one, and explaining why. True problem-solving requires holding the goal state, the current state, and the path between them simultaneously. This is executive function in action. The key teaching move: name the problem explicitly before jumping to solutions. Most children (and adults) skip this step.",
-      "prerequisiteSkills": ["LOGIC_SEQUENCING", "LOGIC_CAUSE_EFFECT", "LOGIC_COMPARING"],
-      "unlocksSkills": ["LOGIC_STRATEGIC", "LOGIC_SYSTEMS"],
+      "prerequisiteSkills": [
+        "LOGIC_SEQUENCING",
+        "LOGIC_CAUSE_EFFECT",
+        "LOGIC_COMPARING"
+      ],
+      "unlocksSkills": [
+        "LOGIC_STRATEGIC",
+        "LOGIC_SYSTEMS"
+      ],
       "workingMemoryLoad": 4,
       "coreCompetencies": [
         "Name and define the problem clearly",
@@ -975,7 +1348,28 @@
         "Anticipate consequences of the chosen solution (age 10+)",
         "Devise plans with branching paths (age 12+)"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning", "multiple_choice"],
+      "competencies": [
+        {
+          "id": "LOGIC_PROBLEM_SOLVING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_PROBLEM_SOLVING.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning",
+        "multiple_choice"
+      ],
       "difficulties": {
         "7-9": {
           "steps": 2,
@@ -1011,8 +1405,15 @@
       "minAge": 8,
       "maxAge": 17,
       "description": "Recognising that the same situation has a different logical interpretation depending on who is looking at it — and that both interpretations can be valid. NOT the same as EQ empathy (which is about feelings). This is the cognitive recognition that information, evidence, or a problem looks different from a different vantage point. It is the bridge to deductive, inductive, and critical thinking. It was entirely absent from the original taxonomy.",
-      "prerequisiteSkills": ["LOGIC_COMPARING", "LOGIC_CAUSE_EFFECT"],
-      "unlocksSkills": ["LOGIC_DEDUCTIVE", "LOGIC_INDUCTIVE", "LOGIC_CRITICAL"],
+      "prerequisiteSkills": [
+        "LOGIC_COMPARING",
+        "LOGIC_CAUSE_EFFECT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_DEDUCTIVE",
+        "LOGIC_INDUCTIVE",
+        "LOGIC_CRITICAL"
+      ],
       "workingMemoryLoad": 4,
       "coreCompetencies": [
         "Recognise that two people with different information reach different valid conclusions",
@@ -1020,7 +1421,28 @@
         "Identify what information someone would need to agree with you",
         "Evaluate whose reasoning is stronger given the same information (age 11+)"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_PERSPECTIVE_SHIFT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_PERSPECTIVE_SHIFT.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "8-10": {
           "informationDifference": "explicit",
@@ -1052,8 +1474,14 @@
       "minAge": 8,
       "maxAge": 17,
       "description": "Making a prediction (with a reason) and then evaluating whether the evidence supports or refutes it. The scientific reasoning loop: predict → observe → conclude. Not the same as guessing — a hypothesis requires a reason. This is the gateway to inductive reasoning in Tier 3. The sequence is non-negotiable: always predict BEFORE seeing the evidence.",
-      "prerequisiteSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_PATTERNS"],
-      "unlocksSkills": ["LOGIC_INDUCTIVE", "LOGIC_CRITICAL"],
+      "prerequisiteSkills": [
+        "LOGIC_CAUSE_EFFECT",
+        "LOGIC_PATTERNS"
+      ],
+      "unlocksSkills": [
+        "LOGIC_INDUCTIVE",
+        "LOGIC_CRITICAL"
+      ],
       "workingMemoryLoad": 3,
       "coreCompetencies": [
         "Make a prediction and state a reason for it",
@@ -1061,7 +1489,28 @@
         "Design a simple test for a hypothesis (age 10+)",
         "Recognise confirmation bias — the tendency to look for supporting evidence only (age 11+)"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_HYPOTHESIS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_HYPOTHESIS.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "8-10": {
           "hypothesisProvided": true,
@@ -1090,8 +1539,14 @@
       "minAge": 8,
       "maxAge": 17,
       "description": "Understanding that changing one part of a system affects other parts — and that a system can behave in ways that none of its individual parts explain. Foundation of ecological thinking, social awareness, economics, and science. At this age it stays concrete: the classroom, the family, the sports team. Abstract systems (ecosystems, economies) come at age 11+.",
-      "prerequisiteSkills": ["LOGIC_CAUSE_EFFECT", "LOGIC_COMPARING"],
-      "unlocksSkills": ["LOGIC_STRATEGIC", "LOGIC_FORMAL"],
+      "prerequisiteSkills": [
+        "LOGIC_CAUSE_EFFECT",
+        "LOGIC_COMPARING"
+      ],
+      "unlocksSkills": [
+        "LOGIC_STRATEGIC",
+        "LOGIC_FORMAL"
+      ],
       "workingMemoryLoad": 4,
       "coreCompetencies": [
         "Identify how one change affects another part of a system",
@@ -1100,7 +1555,29 @@
         "Recognise feedback loops (age 11+)",
         "Reason about abstract systems like ecosystems or economies (age 12+)"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "multiple_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_SYSTEMS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_SYSTEMS.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "multiple_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "8-10": {
           "systemParts": 2,
@@ -1135,8 +1612,15 @@
       "minAge": 11,
       "maxAge": 17,
       "description": "From a general rule to a specific case. Given a rule that is always true, the child applies it to a specific case to reach a conclusion that MUST be true. Classic syllogism: All mammals breathe air. A dolphin is a mammal. Therefore a dolphin breathes air. The key distinction — the conclusion is guaranteed, not probable. Children who override the logical conclusion with world knowledge are not failing — they are still in a transitional developmental stage.",
-      "prerequisiteSkills": ["LOGIC_CLASSIFICATION", "LOGIC_CONDITIONAL", "LOGIC_PERSPECTIVE_SHIFT"],
-      "unlocksSkills": ["LOGIC_FORMAL", "LOGIC_CRITICAL"],
+      "prerequisiteSkills": [
+        "LOGIC_CLASSIFICATION",
+        "LOGIC_CONDITIONAL",
+        "LOGIC_PERSPECTIVE_SHIFT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_FORMAL",
+        "LOGIC_CRITICAL"
+      ],
       "workingMemoryLoad": 4,
       "coreCompetencies": [
         "Apply a stated rule to a new case to reach a forced conclusion",
@@ -1145,7 +1629,36 @@
         "Handle two-premise syllogisms",
         "Handle three-premise syllogisms (age 14+)"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_DEDUCTIVE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_DEDUCTIVE.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_DEDUCTIVE.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "11-13": {
           "premises": 2,
@@ -1172,8 +1685,15 @@
       "minAge": 11,
       "maxAge": 17,
       "description": "From specific cases to a general rule. The reverse of deduction. Inductive conclusions are always uncertain — you are making your best bet, not proving a fact. This is how science works. The key insight that distinguishes mastery: the child understands that no number of confirming cases ever makes an inductive conclusion certain — one counter-example disproves the rule. Pairs directly with LOGIC_HYPOTHESIS.",
-      "prerequisiteSkills": ["LOGIC_HYPOTHESIS", "LOGIC_CLASSIFICATION", "LOGIC_PERSPECTIVE_SHIFT"],
-      "unlocksSkills": ["LOGIC_CRITICAL", "LOGIC_METACOGNITION"],
+      "prerequisiteSkills": [
+        "LOGIC_HYPOTHESIS",
+        "LOGIC_CLASSIFICATION",
+        "LOGIC_PERSPECTIVE_SHIFT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_CRITICAL",
+        "LOGIC_METACOGNITION"
+      ],
       "workingMemoryLoad": 4,
       "coreCompetencies": [
         "Observe multiple cases and draw a general rule",
@@ -1182,7 +1702,35 @@
         "Evaluate the strength of an inductive argument by number and quality of cases",
         "Distinguish strong inductive arguments from weak ones"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_INDUCTIVE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_INDUCTIVE.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_INDUCTIVE.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "11-13": {
           "casesProvided": 4,
@@ -1210,8 +1758,15 @@
       "minAge": 11,
       "maxAge": 17,
       "description": "Evaluating whether an argument is well-reasoned — whether the evidence actually supports the conclusion, whether there are holes in the logic, whether the person has expertise or an agenda. The most important real-world skill in the entire taxonomy. The cognitive defence against misinformation, manipulation, and bad decisions. Requires regulatory stability: a teen who is emotionally activated cannot think critically — they evaluate arguments through the lens of their feelings.",
-      "prerequisiteSkills": ["LOGIC_HYPOTHESIS", "LOGIC_PERSPECTIVE_SHIFT", "LOGIC_INDUCTIVE"],
-      "unlocksSkills": ["LOGIC_METACOGNITION", "LOGIC_FORMAL"],
+      "prerequisiteSkills": [
+        "LOGIC_HYPOTHESIS",
+        "LOGIC_PERSPECTIVE_SHIFT",
+        "LOGIC_INDUCTIVE"
+      ],
+      "unlocksSkills": [
+        "LOGIC_METACOGNITION",
+        "LOGIC_FORMAL"
+      ],
       "workingMemoryLoad": 5,
       "coreCompetencies": [
         "Ask: Is the evidence real and verifiable?",
@@ -1221,7 +1776,35 @@
         "Construct a counter-argument to a given position",
         "Evaluate the relative strength of two opposing arguments"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_CRITICAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CRITICAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_CRITICAL.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "11-12": {
           "flawType": "unsupported_claim",
@@ -1253,8 +1836,14 @@
       "minAge": 11,
       "maxAge": 17,
       "description": "Planning multiple moves ahead — anticipating others' responses, future obstacles, and competing objectives. Requires holding a goal, a current state, anticipated future states, AND other agents' likely actions in working memory simultaneously. The logic of games, negotiations, and long-term decisions. Scaffold it step by step — never ask for the full chain at once.",
-      "prerequisiteSkills": ["LOGIC_PROBLEM_SOLVING", "LOGIC_CONDITIONAL", "LOGIC_PERSPECTIVE_SHIFT"],
-      "unlocksSkills": ["LOGIC_METACOGNITION"],
+      "prerequisiteSkills": [
+        "LOGIC_PROBLEM_SOLVING",
+        "LOGIC_CONDITIONAL",
+        "LOGIC_PERSPECTIVE_SHIFT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_METACOGNITION"
+      ],
       "workingMemoryLoad": 5,
       "coreCompetencies": [
         "Plan a 2-move sequence that anticipates one other agent's response",
@@ -1263,7 +1852,35 @@
         "Evaluate a strategy against possible counter-strategies",
         "Adapt a plan when the situation changes (age 13+)"
       ],
-      "allowedQuestionTypes": ["scenario_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_STRATEGIC.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_STRATEGIC.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_STRATEGIC.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "scenario_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "11-12": {
           "moves": 2,
@@ -1291,8 +1908,14 @@
       "minAge": 12,
       "maxAge": 17,
       "description": "Thinking about your own thinking — reflecting on HOW you arrived at a conclusion, what assumptions you made, and where your reasoning might have broken down. The highest-order skill in the taxonomy. Distinguishes a child who gets a wrong answer from one who gets a wrong answer AND can explain where their reasoning broke down. The foundation of self-directed learning. Key prompt: 'What would you do differently next time?' (forward-looking) not 'What went wrong?' (backward-looking).",
-      "prerequisiteSkills": ["LOGIC_CRITICAL", "LOGIC_STRATEGIC", "LOGIC_PERSPECTIVE_SHIFT"],
-      "unlocksSkills": ["LOGIC_FORMAL"],
+      "prerequisiteSkills": [
+        "LOGIC_CRITICAL",
+        "LOGIC_STRATEGIC",
+        "LOGIC_PERSPECTIVE_SHIFT"
+      ],
+      "unlocksSkills": [
+        "LOGIC_FORMAL"
+      ],
       "workingMemoryLoad": 5,
       "coreCompetencies": [
         "Make their reasoning process visible and explicit",
@@ -1301,7 +1924,35 @@
         "Distinguish what they know from what they assumed",
         "Generate a forward-looking correction strategy"
       ],
-      "allowedQuestionTypes": ["open_reasoning", "scenario_choice"],
+      "competencies": [
+        {
+          "id": "LOGIC_METACOGNITION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_METACOGNITION.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_METACOGNITION.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "open_reasoning",
+        "scenario_choice"
+      ],
       "difficulties": {
         "12-14": {
           "focusOn": "incorrect_confidence",
@@ -1327,7 +1978,11 @@
       "minAge": 13,
       "maxAge": 17,
       "description": "Reasoning with abstract statements, variables, and logical operators (AND, OR, NOT, IF/THEN) independent of any concrete content. The most abstract skill in the taxonomy. The child can evaluate whether an argument is logically valid even if its premises are false or absurd. Underpins mathematics, computer science, philosophy, and legal reasoning. Always introduce through a familiar scenario first, then strip the content to reveal the abstract structure — never start with the abstraction.",
-      "prerequisiteSkills": ["LOGIC_DEDUCTIVE", "LOGIC_METACOGNITION", "LOGIC_SYSTEMS"],
+      "prerequisiteSkills": [
+        "LOGIC_DEDUCTIVE",
+        "LOGIC_METACOGNITION",
+        "LOGIC_SYSTEMS"
+      ],
       "unlocksSkills": [],
       "workingMemoryLoad": 6,
       "coreCompetencies": [
@@ -1337,7 +1992,35 @@
         "Recognise that a valid argument can have false premises",
         "Reason with variables and abstract symbols (age 14+)"
       ],
-      "allowedQuestionTypes": ["multiple_choice", "open_reasoning"],
+      "competencies": [
+        {
+          "id": "LOGIC_FORMAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_FORMAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_FORMAL.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
+      "allowedQuestionTypes": [
+        "multiple_choice",
+        "open_reasoning"
+      ],
       "difficulties": {
         "13-14": {
           "contentType": "relatable_scenario",
@@ -1362,6 +2045,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_COUNTING_MONEY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1375,6 +2068,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_EARNING_CONCEPT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1388,6 +2091,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_SAVING_VS_SPENDING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1401,6 +2114,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_BUDGETING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1414,6 +2137,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_TRADE_OFFS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1427,6 +2160,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_NEEDS_VS_WANTS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1440,6 +2183,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_GIVING_SHARING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1453,6 +2206,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_BASIC_INVESTMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1466,6 +2229,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_DAILY_PLANNING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1479,6 +2252,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_SIMPLE_COOKING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1492,6 +2275,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_TIME_MANAGEMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1505,6 +2298,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_SAFETY_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1518,6 +2321,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_HEALTH_DECISIONS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1531,6 +2344,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_HOUSEHOLD_TASKS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1544,6 +2367,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_GOAL_SETTING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1557,6 +2390,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_PROBLEM_SOLVING_REAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1570,6 +2413,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_ONLINE_SAFETY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1583,6 +2436,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_STRANGER_DANGER.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1596,6 +2459,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_SCREEN_TIME.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1609,6 +2482,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_HOW_APPS_WORK.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1622,6 +2505,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_DATA_PRIVACY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1635,6 +2528,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_FAKE_NEWS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1648,6 +2551,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_CODING_THINKING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1661,6 +2574,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_AI_LITERACY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1674,6 +2597,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_FAIRNESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1687,6 +2620,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_TEAMWORK.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1700,6 +2643,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_HELPING_OTHERS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1713,6 +2666,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_ENVIRONMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1726,6 +2689,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_CULTURAL_RESPECT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1739,6 +2712,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_LEADERSHIP.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1752,6 +2735,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_VOTING_DECISIONS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1765,6 +2758,16 @@
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_GLOBAL_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"

@@ -34,7 +34,7 @@ interface GameItem {
   isComingSoon?: boolean;
 }
 
-type GameCategory = 'eq' | 'logic' | 'language' | 'strategy' | 'coming-soon';
+type GameCategory = 'eq' | 'logic' | 'language' | 'strategy' | 'creativity' | 'executive' | 'coming-soon';
 type FilterType = 'all' | 'logic' | 'algo';
 
 const GAME_CATEGORIES: Record<GameCategory, { name: string; emoji: string }> = {
@@ -42,6 +42,8 @@ const GAME_CATEGORIES: Record<GameCategory, { name: string; emoji: string }> = {
   logic: { name: 'Logic & Reasoning', emoji: '🧩' },
   language: { name: 'Language & Learning', emoji: '📚' },
   strategy: { name: 'Strategy & Planning', emoji: '🎯' },
+  creativity: { name: 'Creativity', emoji: '💡' },
+  executive: { name: 'Executive Function', emoji: '🎯' },
   'coming-soon': { name: 'Coming Soon', emoji: '🚀' },
 };
 
@@ -60,6 +62,10 @@ const GAMES: GameItem[] = [
   // EQ
   { id: 'think-feel', name: 'Think & Feel', emoji: '❤️', category: 'eq', difficulty: 2, timeMinutes: 10 },
   { id: 'eq-scenario', name: 'Emotion Scenarios', emoji: '🎭', category: 'eq', difficulty: 2, timeMinutes: 12 },
+  // Creativity
+  { id: 'creative-lab', name: 'Creative Lab', emoji: '💡', category: 'creativity', difficulty: 2, timeMinutes: 10, isNew: true },
+  // Executive Function
+  { id: 'focus-arena', name: 'Focus Arena', emoji: '🎯', category: 'executive', difficulty: 2, timeMinutes: 10, isNew: true },
   // Coming Soon (existing short/old IDs kept but marked)
   { id: 'probability', name: 'Probability', emoji: '🎲', category: 'coming-soon', difficulty: 2, timeMinutes: 8, isComingSoon: true },
   { id: 'tictactoe', name: 'Tic-Tac-Toe Pro', emoji: '❌', category: 'coming-soon', difficulty: 2, timeMinutes: 5, isComingSoon: true },

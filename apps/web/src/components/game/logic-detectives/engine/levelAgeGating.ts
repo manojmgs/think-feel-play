@@ -75,6 +75,7 @@ export const SUBSKILL_MIN_AGE: Record<string, number> = {
   LOGIC_STRATEGIC:         11,
   LOGIC_METACOGNITION:     12,
   LOGIC_FORMAL:            13,
+  LOGIC_ARGUMENTATION:     9,
 };
 
 /** MODULE_BIBLE §4.2 — required export */
@@ -133,6 +134,7 @@ export const SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
   LOGIC_STRATEGIC:          ['11-13', '14-17'],
   LOGIC_METACOGNITION:      ['11-13', '14-17'],
   LOGIC_FORMAL:             ['11-13', '14-17'],
+  LOGIC_ARGUMENTATION:      ['8-10', '11-13', '14-17'],
 };
 
 /** Minimum questions per sub-skill per age band (Golden Rule) */

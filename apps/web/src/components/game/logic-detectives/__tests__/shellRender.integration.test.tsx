@@ -29,7 +29,7 @@
  *   useFreeSessionTimeout to not track playtime for Logic Detectives sessions.
  */
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeAll } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
@@ -68,11 +68,6 @@ vi.mock('@/components/ui/button', () => ({
     <button onClick={onClick} {...rest}>{children}</button>,
 }));
 
-// lucide-react icons
-vi.mock('lucide-react', () => ({
-  ArrowLeft: () => <span data-testid="arrow-left">←</span>,
-  Sparkles: () => <span data-testid="sparkles">✨</span>,
-}));
 
 // cn utility
 vi.mock('@/lib/utils', () => ({

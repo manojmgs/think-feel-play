@@ -4,6 +4,8 @@
  * Groups all Logic Detectives questions into themed sets of 5.
  * Each set is internally consistent in difficulty, theme, and cognitive skill.
  *
+ * **GOLDEN RULE (v1.1): 6 sets minimum per sub-skill per eligible age band.**
+ *
  * Teacher/Psychologist/Brain-Trainer design principles:
  * - Scaffolded progression: setIndex 0 is introductory, higher = more nuanced
  * - Narrative coherence: each set shares a theme for engagement

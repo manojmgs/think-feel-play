@@ -603,6 +603,10 @@ it('<gamePhase>-playing IS in ACTIVE_PLAYING_PHASES', () => { ... });
 │         → AnimatePresence initial={false} guard           │
 │         → non-white background guard                      │
 │         → ACTIVE_PLAYING_PHASES guard                     │
+│ Rule 10: Bloom coverage & age-gating (see §11)            │
+│         → competencyId + bloomLevel on every question     │
+│         → bloomLevel ∈ BLOOM_GATING_BY_AGE[ageBand]       │
+│         → ≥2 questions per (comp × bloom × age) triple    │
 ├──────────────────────────────────────────────────────────┤
 │ 6 mandatory files: engine / ageBand / state /             │
 │   content.compliance / pedagogyRules / shellRender        │
@@ -611,4 +615,100 @@ it('<gamePhase>-playing IS in ACTIVE_PLAYING_PHASES', () => { ... });
 │ Reference: logic-detectives/__tests__/ (277 tests)        │
 └──────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## Rule 10: Always Verify Bloom Layer Coverage and Gating
+
+Every module's `content.compliance.test.ts` and `pedagogyRules.compliance.test.ts`
+MUST include the following Bloom assertions. Full spec: **`doc/BLOOM_TAXONOMY_LAYER.md`**.
+
+### In `content.compliance.test.ts`
+
+```typescript
+import {
+  BLOOM_LEVELS,
+  BLOOM_GATING_BY_AGE,
+  isBloomAllowedForAge,
+  type BloomLevel,
+} from '@pequemente/shared/types/bloom';
+import skillTaxonomy from '../../../../../doc/skill-taxonomy.master.json';
+
+const allQuestions = collectAllQuestions(); // module-specific
+
+describe('Bloom Layer — content compliance (Rule 10)', () => {
+  it('every question declares competencyId', () => {
+    allQuestions.forEach(q => expect(q.competencyId).toBeTruthy());
+  });
+
+  it('every question declares a valid bloomLevel', () => {
+    allQuestions.forEach(q => expect(BLOOM_LEVELS).toContain(q.bloomLevel));
+  });
+
+  it('competencyId matches a competency declared on its sub-skill', () => {
+    allQuestions.forEach(q => {
+      const sub = (skillTaxonomy as any).subSkills[q.subSkill];
+      const comp = sub?.competencies?.find((c: any) => c.id === q.competencyId);
+      expect(comp, `Unknown competency ${q.competencyId}`).toBeTruthy();
+    });
+  });
+
+  it('bloomLevel is within the competency\'s declared bloomLevels[]', () => {
+    allQuestions.forEach(q => {
+      const sub = (skillTaxonomy as any).subSkills[q.subSkill];
+      const comp = sub.competencies.find((c: any) => c.id === q.competencyId);
+      expect(comp.bloomLevels).toContain(q.bloomLevel);
+    });
+  });
+
+  it('bloomLevel is permitted for ageBand', () => {
+    allQuestions.forEach(q => {
+      expect(isBloomAllowedForAge(q.bloomLevel, q.ageBand)).toBe(true);
+    });
+  });
+
+  it('≥2 questions per (competency × bloom × age) triple', () => {
+    const counts = new Map<string, number>();
+    allQuestions.forEach(q => {
+      const k = `${q.competencyId}|${q.bloomLevel}|${q.ageBand}`;
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    });
+    counts.forEach((n, k) => expect(n, `Triple "${k}" has only ${n}`).toBeGreaterThanOrEqual(2));
+  });
+});
+```
+
+### In `pedagogyRules.compliance.test.ts`
+
+```typescript
+describe('Bloom × Age — hard gates (Rule 10)', () => {
+  const FORBIDDEN: Array<[BloomLevel, string[]]> = [
+    ['CREATE',   ['3-5', '5-7', '8-10', '11-13']],
+    ['EVALUATE', ['3-5', '5-7', '8-10']],
+    ['ANALYZE',  ['3-5', '5-7']],
+    ['APPLY',    ['3-5']],
+  ];
+
+  FORBIDDEN.forEach(([level, bands]) => {
+    bands.forEach(band => {
+      it(`No ${level} questions for age ${band}`, () => {
+        const violators = allQuestions.filter(q => q.ageBand === band && q.bloomLevel === level);
+        expect(violators, `Found ${violators.length} ${level}@${band}`).toHaveLength(0);
+      });
+    });
+  });
+
+  it('Bloom distribution is non-degenerate per age band', () => {
+    const allowed = BLOOM_GATING_BY_AGE['11-13'];
+    const usedAt1113 = new Set(allQuestions.filter(q => q.ageBand === '11-13').map(q => q.bloomLevel));
+    // Expect at least 3 of the 5 allowed levels to appear
+    expect(usedAt1113.size).toBeGreaterThanOrEqual(Math.min(3, allowed.length));
+  });
+});
+```
+
+**Why this rule guards children:** Without it, a 4-year-old can be served a
+`CREATE`-level open-ended synthesis prompt — beyond their cognitive stage —
+and the engine would never know it was over their head. Bloom gating is the
+*depth* counterpart to age gating's *breadth*.
 

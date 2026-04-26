@@ -50,9 +50,18 @@ export interface Vehicle {
 
 // ── Level Definition ────────────────────────────────────────────────────────
 
+import type { LocalizedString } from '@pequemente/shared/types/localizedString';
+
 export interface SantaLevel {
   readonly id: string;
+  /**
+   * Plain English label — kept for backward compatibility with legacy
+   * callers and analytics. New code should prefer `nameI18n` via the
+   * module's `getLevelName()` resolver.
+   */
   readonly name: string;
+  /** LocalizedString form of `name`. REQUIRED for ages 3-7 (TTS auto-play). */
+  readonly nameI18n?: LocalizedString;
   readonly ageGroup: SantaAgeGroup;
   readonly tier: SantaTier;
   readonly nodes: readonly MapNode[];
@@ -63,7 +72,10 @@ export interface SantaLevel {
   readonly optimalRoute: readonly string[];
   readonly optimalTime: number;
   readonly optimalCost: number;
+  /** Plain English coaching hint (kept for backward compatibility). */
   readonly hint?: string;
+  /** LocalizedString form of `hint`. REQUIRED for ages 3-7. */
+  readonly hintI18n?: LocalizedString;
 }
 
 // ── Game State ──────────────────────────────────────────────────────────────

@@ -38,7 +38,35 @@
           "minAge": { "type": "number" },
           "maxAge": { "type": "number" },
           "description": { "type": "string" },
-          "coreCompetencies": { "type": "array", "items": { "type": "string" } },
+          "coreCompetencies": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "DEPRECATED in v1.3 — use `competencies[]`. Kept through Phase 3 for backward compatibility, removed in Phase 4."
+          },
+          "competencies": {
+            "type": "array",
+            "description": "Named cognitive 'movements' within this sub-skill. Each owns 1-2 Bloom levels. See doc/BLOOM_TAXONOMY_LAYER.md.",
+            "items": {
+              "type": "object",
+              "required": ["id", "name", "bloomLevels"],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]+\\.[A-Z][A-Z0-9_]+$",
+                  "description": "Dotted identifier: <SUB_SKILL_ID>.<COMPETENCY_NAME_UPPER_SNAKE>."
+                },
+                "name": { "type": "string" },
+                "bloomLevels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "items": {
+                    "enum": ["REMEMBER", "UNDERSTAND", "APPLY", "ANALYZE", "EVALUATE", "CREATE"]
+                  }
+                }
+              }
+            }
+          },
           "allowedQuestionTypes": { "type": "array", "items": { "type": "string" } },
           "difficulties": { "type": "object" },
           "gameMode": { "type": "string" }

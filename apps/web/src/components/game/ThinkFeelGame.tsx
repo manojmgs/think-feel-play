@@ -43,6 +43,8 @@ import { SudokuRoutes } from './routes/SudokuRoutes';
 import { MiniGameRoutes } from './routes/MiniGameRoutes';
 import { LanguageBeeRoute } from './routes/LanguageBeeRoute';
 import { LogicDetectivesRoute } from './routes/LogicDetectivesRoute';
+import { CreativeLabRoute } from './routes/CreativeLabRoute';
+import { FocusArenaRoute } from './routes/FocusArenaRoute';
 import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 import ScoreBoard from './ScoreBoard';
@@ -527,6 +529,12 @@ const ThinkFeelGame = () => {
         }
         logicDetectivesPlaying={
           <LogicDetectivesRoute playerName={currentProfile?.name || player1Name} playerAge={childAge} onExit={handleBackToModes} />
+        }
+        creativeLabPlaying={
+          <CreativeLabRoute playerName={currentProfile?.name || player1Name} playerAge={childAge} profileId={currentProfile?.id} onExit={handleBackToModes} />
+        }
+        focusArenaPlaying={
+          <FocusArenaRoute playerName={currentProfile?.name || player1Name} playerAge={childAge} profileId={currentProfile?.id} onExit={handleBackToModes} />
         }
       />
     </>

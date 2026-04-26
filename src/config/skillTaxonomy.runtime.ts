@@ -7,8 +7,8 @@
 
 export const SKILL_TAXONOMY = {
   "$schema": "./skill-taxonomy.schema.json",
-  "version": "1.1",
-  "updated": "2026-04-21",
+  "version": "1.3",
+  "updated": "2026-04-24",
   "pillars": {
     "EQ": {
       "id": "EQ",
@@ -166,6 +166,16 @@ export const SKILL_TAXONOMY = {
         "Distinguish between emotions of different intensity",
         "Describe simultaneous or mixed emotions (ages 8+)"
       ],
+      "competencies": [
+        {
+          "id": "EQ_EMOTION_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "image-choice",
         "emotion-face",
@@ -230,6 +240,16 @@ export const SKILL_TAXONOMY = {
         "Manage social comparison and self-image pressure",
         "Build a coherent sense of identity and personal values"
       ],
+      "competencies": [
+        {
+          "id": "EQ_SELF_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario-choice",
         "what-would-you-do",
@@ -293,6 +313,16 @@ export const SKILL_TAXONOMY = {
         "Recognise mixed or contradictory feelings",
         "Trace long-term emotional consequences of choices"
       ],
+      "competencies": [
+        {
+          "id": "EQ_EMOTION_UNDERSTANDING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario-choice",
         "multi-step-consequence",
@@ -355,6 +385,16 @@ export const SKILL_TAXONOMY = {
         "Choose a thoughtful response over an impulsive one",
         "Identify personal triggers before reacting",
         "Apply stress-regulation techniques under pressure"
+      ],
+      "competencies": [
+        {
+          "id": "EQ_SELF_REGULATION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario-choice",
@@ -455,7 +495,33 @@ export const SKILL_TAXONOMY = {
       "gameMode": "Think & Feel",
       "teacherNote": "Empathy is taught through modelling and role-play, not instruction. Ask 'How do you think THEY felt?' not 'How would YOU feel?' — the distinction builds genuine other-focused perspective-taking rather than self-projection.",
       "psychologistNote": "True empathy (cognitive + affective) is distinct from sympathy (feeling sorry). Ages 3-5 show emotional contagion but not yet perspective-taking. Cognitive empathy (understanding another's viewpoint without sharing the feeling) develops from age 7-8. Both forms must be nurtured.",
-      "brainTrainerNote": "Perspective-taking is a dual-load task: hold your own view AND simultaneously model another's. Ages 3-5 can only do one. Design questions for 3-5 that only ask them to identify another's emotion from a clue, not to simultaneously hold their own view."
+      "brainTrainerNote": "Perspective-taking is a dual-load task: hold your own view AND simultaneously model another's. Ages 3-5 can only do one. Design questions for 3-5 that only ask them to identify another's emotion from a clue, not to simultaneously hold their own view.",
+      "competencies": [
+        {
+          "id": "EQ_EMPATHY.EMOTION_RECOGNITION",
+          "name": "Emotion Recognition",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "EQ_EMPATHY.PERSPECTIVE_TAKING",
+          "name": "Perspective Taking",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "EQ_EMPATHY.SOCIAL_DECISION_MAKING",
+          "name": "Social Decision-Making",
+          "bloomLevels": [
+            "EVALUATE",
+            "CREATE"
+          ]
+        }
+      ]
     },
     "EQ_SOCIAL_SKILLS": {
       "id": "EQ_SOCIAL_SKILLS",
@@ -481,6 +547,16 @@ export const SKILL_TAXONOMY = {
         "Express gratitude and kindness in everyday interactions",
         "Cooperate in team settings under rules",
         "Navigate peer pressure and social dynamics assertively"
+      ],
+      "competencies": [
+        {
+          "id": "EQ_SOCIAL_SKILLS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario-choice",
@@ -546,6 +622,16 @@ export const SKILL_TAXONOMY = {
         "Mediate between others without taking sides",
         "Repair serious relationship breaks after significant harm"
       ],
+      "competencies": [
+        {
+          "id": "EQ_CONFLICT_RESOLUTION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario-choice",
         "multi-step-consequence",
@@ -609,6 +695,16 @@ export const SKILL_TAXONOMY = {
         "Navigate trust, belonging, and loyalty in peer groups",
         "Understand consent and healthy romantic boundaries"
       ],
+      "competencies": [
+        {
+          "id": "EQ_RELATIONSHIPS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario-choice",
         "case-study",
@@ -669,6 +765,16 @@ export const SKILL_TAXONOMY = {
         "Apply honesty as a value in difficult social situations",
         "Navigate fairness vs equality (same vs equitable treatment)",
         "Make ethical decisions under social pressure and digital contexts"
+      ],
+      "competencies": [
+        {
+          "id": "EQ_ETHICS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "ethical-dilemma",
@@ -732,6 +838,16 @@ export const SKILL_TAXONOMY = {
         "Identify when to seek help and overcome the barrier to asking",
         "Build and maintain mental health habits under stress"
       ],
+      "competencies": [
+        {
+          "id": "EQ_RESILIENCE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario-choice",
         "what-would-you-do",
@@ -791,6 +907,16 @@ export const SKILL_TAXONOMY = {
         "Recognise that things can belong to a category",
         "Separate items that do and do not fit a rule"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_SORTING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "tap_to_select",
@@ -838,6 +964,16 @@ export const SKILL_TAXONOMY = {
         "Predict what comes next in a sequence",
         "Identify what is missing from a sequence",
         "Extend a growing pattern"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_PATTERNS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "multiple_choice",
@@ -890,6 +1026,16 @@ export const SKILL_TAXONOMY = {
         "Identify differences between two things",
         "Compare on two dimensions simultaneously (age 7+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_COMPARING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "tap_to_select"
@@ -940,6 +1086,16 @@ export const SKILL_TAXONOMY = {
         "Order 4 steps of a simple process",
         "Identify what step is missing from a sequence",
         "Explain why the order matters"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_SEQUENCING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "drag_to_order",
@@ -996,6 +1152,23 @@ export const SKILL_TAXONOMY = {
         "Identify multiple possible causes (age 9+)",
         "Reason about delayed or invisible causation (age 9+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_CAUSE_EFFECT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CAUSE_EFFECT.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "scenario_choice"
@@ -1048,6 +1221,23 @@ export const SKILL_TAXONOMY = {
         "Apply three rules simultaneously (age 10+)",
         "Work with abstract or symbolic categories (age 11+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_CLASSIFICATION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CLASSIFICATION.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "scenario_choice",
@@ -1096,6 +1286,23 @@ export const SKILL_TAXONOMY = {
         "Handle double conditionals (if A and if B, then C) — age 9+",
         "Handle nested conditionals — age 11+",
         "Identify when a conditional rule has been broken"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_CONDITIONAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CONDITIONAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "multiple_choice",
@@ -1147,6 +1354,23 @@ export const SKILL_TAXONOMY = {
         "Select and justify the best solution",
         "Anticipate consequences of the chosen solution (age 10+)",
         "Devise plans with branching paths (age 12+)"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_PROBLEM_SOLVING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_PROBLEM_SOLVING.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario_choice",
@@ -1204,6 +1428,24 @@ export const SKILL_TAXONOMY = {
         "Identify what information someone would need to agree with you",
         "Evaluate whose reasoning is stronger given the same information (age 11+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_PERSPECTIVE_SHIFT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_PERSPECTIVE_SHIFT.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario_choice",
         "open_reasoning"
@@ -1254,6 +1496,24 @@ export const SKILL_TAXONOMY = {
         "Design a simple test for a hypothesis (age 10+)",
         "Recognise confirmation bias — the tendency to look for supporting evidence only (age 11+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_HYPOTHESIS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_HYPOTHESIS.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario_choice",
         "open_reasoning"
@@ -1301,6 +1561,24 @@ export const SKILL_TAXONOMY = {
         "Understand that removing one part changes the whole system",
         "Recognise feedback loops (age 11+)",
         "Reason about abstract systems like ecosystems or economies (age 12+)"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_SYSTEMS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_SYSTEMS.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario_choice",
@@ -1358,6 +1636,31 @@ export const SKILL_TAXONOMY = {
         "Handle two-premise syllogisms",
         "Handle three-premise syllogisms (age 14+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_DEDUCTIVE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_DEDUCTIVE.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_DEDUCTIVE.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "scenario_choice",
@@ -1405,6 +1708,31 @@ export const SKILL_TAXONOMY = {
         "Identify a counter-example that would break the rule",
         "Evaluate the strength of an inductive argument by number and quality of cases",
         "Distinguish strong inductive arguments from weak ones"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_INDUCTIVE.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_INDUCTIVE.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_INDUCTIVE.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario_choice",
@@ -1454,6 +1782,31 @@ export const SKILL_TAXONOMY = {
         "Identify common logical fallacies (strawman, ad hominem, false dichotomy — age 13+)",
         "Construct a counter-argument to a given position",
         "Evaluate the relative strength of two opposing arguments"
+      ],
+      "competencies": [
+        {
+          "id": "LOGIC_CRITICAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_CRITICAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_CRITICAL.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
       ],
       "allowedQuestionTypes": [
         "scenario_choice",
@@ -1506,6 +1859,31 @@ export const SKILL_TAXONOMY = {
         "Evaluate a strategy against possible counter-strategies",
         "Adapt a plan when the situation changes (age 13+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_STRATEGIC.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_STRATEGIC.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_STRATEGIC.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "scenario_choice",
         "open_reasoning"
@@ -1553,6 +1931,31 @@ export const SKILL_TAXONOMY = {
         "Distinguish what they know from what they assumed",
         "Generate a forward-looking correction strategy"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_METACOGNITION.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_METACOGNITION.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_METACOGNITION.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "open_reasoning",
         "scenario_choice"
@@ -1596,6 +1999,31 @@ export const SKILL_TAXONOMY = {
         "Recognise that a valid argument can have false premises",
         "Reason with variables and abstract symbols (age 14+)"
       ],
+      "competencies": [
+        {
+          "id": "LOGIC_FORMAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        },
+        {
+          "id": "LOGIC_FORMAL.APPLICATION",
+          "name": "Application & Analysis",
+          "bloomLevels": [
+            "APPLY",
+            "ANALYZE"
+          ]
+        },
+        {
+          "id": "LOGIC_FORMAL.EVALUATION",
+          "name": "Evaluation & Creation",
+          "bloomLevels": [
+            "EVALUATE"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [
         "multiple_choice",
         "open_reasoning"
@@ -1624,6 +2052,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_COUNTING_MONEY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1637,6 +2075,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_EARNING_CONCEPT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1650,6 +2098,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_SAVING_VS_SPENDING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1663,6 +2121,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_BUDGETING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1676,6 +2144,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_TRADE_OFFS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1689,6 +2167,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_NEEDS_VS_WANTS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1702,6 +2190,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_GIVING_SHARING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1715,6 +2213,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "FIN_BASIC_INVESTMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Money Matters"
@@ -1728,6 +2236,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_DAILY_PLANNING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1741,6 +2259,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_SIMPLE_COOKING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1754,6 +2282,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_TIME_MANAGEMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1767,6 +2305,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_SAFETY_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1780,6 +2328,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_HEALTH_DECISIONS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1793,6 +2351,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_HOUSEHOLD_TASKS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1806,6 +2374,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_GOAL_SETTING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1819,6 +2397,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "LIFE_PROBLEM_SOLVING_REAL.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Real World"
@@ -1832,6 +2420,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_ONLINE_SAFETY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1845,6 +2443,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_STRANGER_DANGER.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1858,6 +2466,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_SCREEN_TIME.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1871,6 +2489,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_HOW_APPS_WORK.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1884,6 +2512,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_DATA_PRIVACY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1897,6 +2535,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_FAKE_NEWS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1910,6 +2558,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_CODING_THINKING.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1923,6 +2581,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "TECH_AI_LITERACY.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Tech Detectives"
@@ -1936,6 +2604,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_FAIRNESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1949,6 +2627,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_TEAMWORK.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1962,6 +2650,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_HELPING_OTHERS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1975,6 +2673,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_ENVIRONMENT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -1988,6 +2696,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_CULTURAL_RESPECT.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -2001,6 +2719,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_LEADERSHIP.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -2014,6 +2742,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_VOTING_DECISIONS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"
@@ -2027,6 +2765,16 @@ export const SKILL_TAXONOMY = {
       "maxAge": 17,
       "description": "",
       "coreCompetencies": [],
+      "competencies": [
+        {
+          "id": "CIVIC_GLOBAL_AWARENESS.RECOGNITION",
+          "name": "Recognition & Understanding",
+          "bloomLevels": [
+            "REMEMBER",
+            "UNDERSTAND"
+          ]
+        }
+      ],
       "allowedQuestionTypes": [],
       "difficulties": {},
       "gameMode": "Community Builder"

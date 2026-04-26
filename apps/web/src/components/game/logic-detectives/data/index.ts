@@ -42,6 +42,7 @@ export { logicHypothesisQuestions } from './hypothesisQuestions';
 export { logicSystemsQuestions } from './systemsThinkingQuestions';
 export { logicMetacognitionQuestions } from './metacognitionQuestions';
 export { logicFormalLogicQuestions } from './formalLogicQuestions';
+export { logicArgumentationQuestions } from './argumentationQuestions';
 export { logicDeductiveQuestions, logicCriticalThinkingQuestions, logicStrategicQuestions } from './advancedReasoningQuestions';
 
 // ── Question Set Definitions (§27 Question Set Management) ────────────────────
@@ -62,6 +63,7 @@ import { logicHypothesisQuestions } from './hypothesisQuestions';
 import { logicSystemsQuestions } from './systemsThinkingQuestions';
 import { logicMetacognitionQuestions } from './metacognitionQuestions';
 import { logicFormalLogicQuestions } from './formalLogicQuestions';
+import { logicArgumentationQuestions } from './argumentationQuestions';
 import { logicDeductiveQuestions, logicCriticalThinkingQuestions, logicStrategicQuestions } from './advancedReasoningQuestions';
 
 // ── Combined pools ────────────────────────────────────────────────────────────
@@ -86,6 +88,7 @@ export const allLogicScenarios: ScenarioQuestion[] = [
   ...logicSystemsQuestions,
   ...logicMetacognitionQuestions,
   ...logicFormalLogicQuestions,
+  ...logicArgumentationQuestions,
   ...logicDeductiveQuestions,
   ...logicCriticalThinkingQuestions,
   ...logicStrategicQuestions,
