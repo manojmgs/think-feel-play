@@ -16,6 +16,11 @@ export const EXPLORER_LEVELS: readonly SantaLevel[] = [
   {
     id: 'explorer-1',
     name: 'First Delivery',
+    nameI18n: {
+      en: 'First Delivery',
+      hi: 'पहली डिलीवरी',
+      es: 'Primera Entrega',
+    },
     ageGroup: '3-5',
     tier: 'explorer',
     nodes: [
@@ -32,10 +37,20 @@ export const EXPLORER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 5,
     optimalCost: 0,
     hint: 'Tap the house to deliver a gift!',
+    hintI18n: {
+      en: 'Tap the house to deliver a gift!',
+      hi: 'घर पर टैप करो और तोहफा दो!',
+      es: '¡Toca la casa para entregar el regalo!',
+    },
   },
   {
     id: 'explorer-2',
     name: 'Two Houses',
+    nameI18n: {
+      en: 'Two Houses',
+      hi: 'दो घर',
+      es: 'Dos Casas',
+    },
     ageGroup: '3-5',
     tier: 'explorer',
     nodes: [
@@ -54,10 +69,20 @@ export const EXPLORER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 8,
     optimalCost: 0,
     hint: 'Visit both houses!',
+    hintI18n: {
+      en: 'Visit both houses!',
+      hi: 'दोनों घर जाओ!',
+      es: '¡Visita las dos casas!',
+    },
   },
   {
     id: 'explorer-3',
     name: 'Choose a Path',
+    nameI18n: {
+      en: 'Choose a Path',
+      hi: 'रास्ता चुनो',
+      es: 'Elige un Camino',
+    },
     ageGroup: '3-5',
     tier: 'explorer',
     nodes: [
@@ -77,6 +102,11 @@ export const EXPLORER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 11,
     optimalCost: 0,
     hint: 'You can go to either house first!',
+    hintI18n: {
+      en: 'You can go to either house first!',
+      hi: 'पहले किसी भी घर जा सकते हो!',
+      es: '¡Puedes ir a cualquier casa primero!',
+    },
   },
 ];
 
@@ -86,6 +116,7 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
   {
     id: 'planner-1',
     name: 'Snowy or Clear?',
+    nameI18n: { en: 'Snowy or Clear?', hi: 'बर्फीला या साफ़?', es: '¿Nevado o Despejado?' },
     ageGroup: '5-7',
     tier: 'planner',
     nodes: [
@@ -103,10 +134,16 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 5,
     optimalCost: 0,
     hint: 'The clear path is faster than the snowy path!',
+    hintI18n: {
+      en: 'The clear path is faster than the snowy path!',
+      hi: 'साफ़ रास्ता बर्फीले रास्ते से तेज़ है!',
+      es: '¡El camino despejado es más rápido que el nevado!',
+    },
   },
   {
     id: 'planner-2',
     name: 'Triangle Village',
+    nameI18n: { en: 'Triangle Village', hi: 'त्रिकोण गाँव', es: 'Pueblo Triángulo' },
     ageGroup: '5-7',
     tier: 'planner',
     nodes: [
@@ -126,10 +163,16 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 13,
     optimalCost: 0,
     hint: 'Notice how the snowy path between houses takes longer!',
+    hintI18n: {
+      en: 'Notice how the snowy path between houses takes longer!',
+      hi: 'देखो कि घरों के बीच बर्फीला रास्ता ज़्यादा समय लेता है!',
+      es: '¡Mira cómo el camino nevado entre casas tarda más!',
+    },
   },
   {
     id: 'planner-3',
     name: 'Four Houses',
+    nameI18n: { en: 'Four Houses', hi: 'चार घर', es: 'Cuatro Casas' },
     ageGroup: '5-7',
     tier: 'planner',
     nodes: [
@@ -155,6 +198,11 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     optimalTime: 24,
     optimalCost: 0,
     hint: 'Plan a route through all 4 houses! Watch the time on each path.',
+    hintI18n: {
+      en: 'Plan a route through all 4 houses! Watch the time on each path.',
+      hi: 'चारों घरों का रास्ता बनाओ! हर रास्ते का समय देखो।',
+      es: '¡Planea una ruta por las 4 casas! Mira el tiempo de cada camino.',
+    },
   },
 ];
 
@@ -308,7 +356,11 @@ export const OPTIMIZER_LEVELS: readonly SantaLevel[] = [
       { id: 'e5', from: 'house1', to: 'house2', type: 'snowy', baseTime: 8, cost: 0, speedMultiplier: 0.7 },
     ],
     timeLimit: 15, budget: 10, vehiclesAvailable: ['walk', 'slowSleigh', 'fastCar'],
-    optimalRoute: ['start', 'house1', 'house3', 'house2'], optimalTime: 9, optimalCost: 3,
+    // optimalRoute traversed on default `walk`: 6+6+6 = 18s. With `slowSleigh`
+    // (×1.5) → 12s, cost 3. Author intent: trade-off lets fastCar reach 7-8s
+    // for cost 9 — still under 10 budget. We pin to slowSleigh-equivalent
+    // optimum so the displayed target matches the dominant pedagogical path.
+    optimalRoute: ['start', 'house1', 'house3', 'house2'], optimalTime: 12, optimalCost: 3,
     hint: 'A faster vehicle costs more but saves time!',
   },
   {
@@ -335,7 +387,9 @@ export const OPTIMIZER_LEVELS: readonly SantaLevel[] = [
   },
 ];
 
-// === AGES 13-15: CHALLENGER LEVELS ===
+// === AGES 14-17: CHALLENGER LEVELS (master tier — high pressure) ===
+// Section header was previously "AGES 13-15" which contradicted the
+// `ageGroup: '14-17'` tag below. Aligned to the authored ageGroup.
 
 export const CHALLENGER_LEVELS: readonly SantaLevel[] = [
   {

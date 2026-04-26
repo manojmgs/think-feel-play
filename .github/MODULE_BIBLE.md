@@ -814,6 +814,15 @@ Before any module is merged, verify:
   □ No peer comparison
   □ Failure = scaffolding, not shame
 
+□ BLOOM LAYER (doc/BLOOM_TAXONOMY_LAYER.md)
+  □ Every question declares competencyId matching skill-taxonomy.master.json
+  □ Every question declares bloomLevel ∈ BLOOM_LEVELS
+  □ bloomLevel ∈ competency.bloomLevels[]
+  □ bloomLevel ∈ BLOOM_GATING_BY_AGE[ageBand] (NEVER CREATE for <14, EVALUATE <11, ANALYZE <8, APPLY <5)
+  □ ≥2 questions per (competency × bloomLevel × ageBand) triple
+  □ Each set of 5 has ≥2 distinct competencies and (when eligible) ≥2 distinct Bloom levels
+  □ Adaptive engine walks Bloom levels in order (lowest unmastered first)
+
 □ AGE GATING
   □ LEVEL_MIN_AGE map exported and enforced
   □ isLevelAllowed() used before presenting content

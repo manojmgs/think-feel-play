@@ -259,6 +259,21 @@ export function SantaMap({
 }: SantaMapProps) {
   const { t } = useLanguage();
 
+  // Mobile-first touch targets per AGE_COGNITIVE_PROFILES.md:
+  //   • 3-5  → ≥60×60 px (fat-finger). We use r=36 (≈72 px diameter at 1×).
+  //   • 5-7  → ≥48×48 px. r=32 (≈64 px).
+  //   • 8+   → r=30 (default).
+  // Edge hit-slop scales similarly so paths are easy to tap.
+  const NODE_RADIUS_BY_BAND: Record<string, number> = {
+    '3-5': 36,
+    '5-7': 32,
+    '8-10': 30,
+    '11-13': 28,
+    '14-17': 28,
+  };
+  const nodeRadius = NODE_RADIUS_BY_BAND[level.ageGroup] ?? 30;
+  const edgeHitSlop = level.ageGroup === '3-5' ? 36 : level.ageGroup === '5-7' ? 30 : 24;
+
   // Calculate SVG viewBox based on node positions
   const viewBox = useMemo(() => {
     if (level.nodes.length === 0) return '0 0 500 400';
@@ -405,7 +420,7 @@ export function SantaMap({
             <path
               d={pathData}
               stroke="transparent"
-              strokeWidth={24}
+              strokeWidth={edgeHitSlop}
               fill="none"
               className={cn(edge.type !== 'blocked' ? "cursor-pointer" : "")}
               onClick={() => edge.type !== 'blocked' && onEdgeClick(edge.id)}
@@ -493,12 +508,12 @@ export function SantaMap({
             whileTap={{ scale: 0.95 }}
           >
             {/* Shadow */}
-            <circle cx="0" cy="4" r="30" fill="rgba(0,0,0,0.15)" filter="url(#shadow-sm)" />
+            <circle cx="0" cy="4" r={nodeRadius} fill="rgba(0,0,0,0.15)" filter="url(#shadow-sm)" />
 
             {/* Selection Pulse Ring */}
             {current && (
               <motion.circle
-                cx="0" cy="0" r="40"
+                cx="0" cy="0" r={nodeRadius + 10}
                 fill="none" stroke="#eab308" strokeWidth="3"
                 initial={{ scale: 0.8, opacity: 1 }}
                 animate={{ scale: 1.2, opacity: 0 }}
@@ -508,14 +523,14 @@ export function SantaMap({
 
             {/* Hover/Next Target Ring */}
             {nextTarget && !current && (
-               <circle cx="0" cy="0" r="36" fill="none" stroke={SANTA_THEME.highlight} strokeWidth="3" strokeDasharray="6 4" className="animate-spin-slow" />
+               <circle cx="0" cy="0" r={nodeRadius + 6} fill="none" stroke={SANTA_THEME.highlight} strokeWidth="3" strokeDasharray="6 4" className="animate-spin-slow" />
             )}
 
             {/* Main Node Shape */}
             <motion.circle
               cx="0"
               cy="0"
-              r="30"
+              r={nodeRadius}
               fill={visited ? '#86efac' : current ? '#fef08a' : houseColor}
               stroke={current ? '#eab308' : visited ? '#22c55e' : '#cbd5e1'}
               strokeWidth={current ? 4 : 3}

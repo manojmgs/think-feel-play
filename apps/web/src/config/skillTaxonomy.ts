@@ -13,4 +13,11 @@
  *   pure-data TS/JSON format) and have `skillsConfig.ts` consume it.
  */
 
+/**
+ * @deprecated TOMBSTONE — empty stub, superseded.
+ *
+ * Clock/time skill IDs: import from `@pequemente/config` (CLOCK_SKILLS, etc.)
+ * Platform pillar + sub-skill IDs: import from `@pequemente/config/skills`
+ */
+
 export {};

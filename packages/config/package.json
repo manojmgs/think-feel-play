@@ -10,7 +10,8 @@
     "./skills": "./src/skills/index.ts",
     "./ageBands": "./src/ageBands.ts",
     "./featureFlags": "./src/featureFlags.ts",
-    "./gameConfig": "./src/gameConfig.ts"
+    "./gameConfig": "./src/gameConfig.ts",
+    "./skillTaxonomy": "./src/skillTaxonomy.ts"
   }
 }
 

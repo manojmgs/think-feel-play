@@ -5,12 +5,14 @@ import path from 'node:path';
  * Generates a build-safe TS runtime module from the governance JSON taxonomy.
  *
  * Input:  doc/skill-taxonomy.master.json
- * Output: src/config/skillTaxonomy.runtime.ts
+ * Output: packages/config/src/skills/runtime.ts   (canonical — v1.1+)
+ *         src/config/skillTaxonomy.runtime.ts     (legacy tombstone — keep in sync)
  */
 
 const repoRoot = process.cwd();
 const inputPath = path.join(repoRoot, 'doc', 'skill-taxonomy.master.json');
-const outPath = path.join(repoRoot, 'src', 'config', 'skillTaxonomy.runtime.ts');
+const canonicalOutPath = path.join(repoRoot, 'packages', 'config', 'src', 'skills', 'runtime.ts');
+const legacyOutPath = path.join(repoRoot, 'src', 'config', 'skillTaxonomy.runtime.ts');
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -77,21 +79,24 @@ const banner = `/**\n * AUTO-GENERATED FILE. DO NOT EDIT.\n *\n * Source: doc/sk
 const ts = `${banner}` +
 `export const SKILL_TAXONOMY = ${JSON.stringify(data, null, 2)} as const;\n`;
 
-fs.mkdirSync(path.dirname(outPath), { recursive: true });
-
-// Idempotent behavior: if the existing file content is identical, skip writing
-let wrote = false;
-if (fs.existsSync(outPath)) {
-  try {
-    const existing = fs.readFileSync(outPath, 'utf-8');
-    if (existing === ts) {
-      console.log('[skill-taxonomy] Up-to-date, no changes');
-      process.exit(0);
+/** Write `ts` to `outPath` if its content differs. Returns true when a write occurred. */
+function writeIfChanged(outPath, ts) {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  if (fs.existsSync(outPath)) {
+    try {
+      const existing = fs.readFileSync(outPath, 'utf-8');
+      if (existing === ts) {
+        console.log(`[skill-taxonomy] Up-to-date: ${path.relative(repoRoot, outPath)}`);
+        return false;
+      }
+    } catch (_err) {
+      // Fall through and overwrite on any read error.
     }
-  } catch (err) {
-    // If reading fails for any reason, fall through and overwrite the file.
   }
+  fs.writeFileSync(outPath, ts, 'utf-8');
+  console.log(`[skill-taxonomy] Wrote ${path.relative(repoRoot, outPath)}`);
+  return true;
 }
 
-fs.writeFileSync(outPath, ts, 'utf-8');
-console.log(`[skill-taxonomy] Wrote ${path.relative(repoRoot, outPath)}`);
+writeIfChanged(canonicalOutPath, ts);
+writeIfChanged(legacyOutPath, ts);

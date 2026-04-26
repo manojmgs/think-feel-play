@@ -1237,6 +1237,115 @@ TTSPort.configure({
 |---------|------|--------|---------|
 | **1.0** | **Feb 1, 2026** | **Child Psychologist + Education Specialist + Co-Founder Team** | **Initial specification.** |
 | **2.0** | **Apr 9, 2026** | **Co-Founder Team** | **Major update: (1) §12 Visual Summary — age band quick-reference table + learning loop flowchart + feedback progression; (2) §13 Implementation Bridge — pedagogy-to-code mapping, AdaptiveEngine pseudo-code, ZPD zone diagram, interleaving algorithm, TTS rules; (3) §14 Assessment Rubrics — qualityRank system, per-pillar rubrics for LOGIC/EQ/FIN, assessment frequency table; (4) §9.3 Proto-Metacognition — micro-metacognition for ages 3-5 with prediction prompts (Whitebread 2009, Marulis 2016); (5) §15 Engagement Monitoring — disengagement signals, response protocol, micro-break activities, analytics integration (Baker 2010, D'Mello 2012); (6) §16 Do-Not Zones — hard/soft blocks per age band with enforcement code; (7) §17 Citations regrouped by section with 4 new references [18-21]. TOC expanded from 12 to 17 sections.** |
+| **2.1** | **Apr 24, 2026** | **Pedagogy + Engineering** | **Added §18 — Bloom's Revised Taxonomy as the Vertical Depth Layer (Anderson & Krathwohl 2001). Defines competency decomposition per sub-skill, age × Bloom hard gates, set composition rules, and adaptive Bloom progression. Full spec: `doc/BLOOM_TAXONOMY_LAYER.md`.** |
+
+---
+
+## 18. Bloom's Revised Taxonomy — The Vertical Depth Layer
+
+> **Added:** April 24, 2026 · **Source:** Anderson & Krathwohl (2001),
+> *A Taxonomy for Learning, Teaching, and Assessing*.
+> **Authoritative spec:** `doc/BLOOM_TAXONOMY_LAYER.md` (P0 binding).
+> This section is the *pedagogical justification*; the linked doc is the *operational contract*.
+
+### 18.1 Why we need a depth axis
+
+Sub-skills (`EQ_EMPATHY`, `LOGIC_DEDUCTIVE`, …) tell us *what* is being trained.
+Age bands tell us *for whom*. Without a third axis, two questions tagged
+`EQ_EMPATHY @ 8-10` can be cognitively miles apart:
+
+- "Which face is sad?" — recognition, ~1 second of thought
+- "Design a way to help a classmate who feels excluded." — synthesis, multi-minute thought
+
+Authors silently mix these depths and the adaptive engine cannot tell whether
+a child is practising **recall** or **constructing original responses**. Bloom
+makes that depth explicit, gates it by age, and lets the engine progress a
+child *up the depth ladder within a sub-skill*, not just laterally across
+difficulty bands.
+
+### 18.2 The 6 levels (low → high)
+
+| # | Level | Cognitive demand | Example (EQ_EMPATHY) |
+|---|-------|------------------|----------------------|
+| 1 | **REMEMBER**   | recognize, recall | "Which face is sad?" |
+| 2 | **UNDERSTAND** | explain, classify | "Why might Maya feel sad?" |
+| 3 | **APPLY**      | use, choose | "Choose what you would say to Maya." |
+| 4 | **ANALYZE**    | compare, infer | "Compare Maya's and Aarav's perspectives." |
+| 5 | **EVALUATE**   | judge, justify | "Which response best supports Maya, and why?" |
+| 6 | **CREATE**     | design, generate | "Write your own ending where everyone feels included." |
+
+Order is binding. The adaptive engine NEVER serves a higher level for a
+sub-skill until the child is *proficient* at the lower one for the current age band.
+
+### 18.3 Competencies — the named "movement" within a sub-skill
+
+Each sub-skill is decomposed into 2–4 **competencies**, each owning 1–2 Bloom levels:
+
+```
+EQ_EMPATHY
+├── EMOTION_RECOGNITION       → REMEMBER, UNDERSTAND
+├── PERSPECTIVE_TAKING        → APPLY, ANALYZE
+└── SOCIAL_DECISION_MAKING    → EVALUATE, CREATE
+```
+
+Stored under `subSkills.<ID>.competencies[]` in `doc/skill-taxonomy.master.json` v1.3.
+Identifier format: `<SUB_SKILL_ID>.<COMPETENCY_NAME_UPPER_SNAKE>`.
+
+### 18.4 Age × Bloom — pedagogical justification
+
+The cumulative gates below align with §2.1 (Piaget) and §9 (Metacognition):
+
+| Age | Allowed Bloom Levels | Pedagogical reason |
+|-----|----------------------|--------------------|
+| 3-5  | REMEMBER, UNDERSTAND | Preoperational — symbolic recall + simple causal explanation; cannot hold 2 mental models |
+| 5-7  | + APPLY              | Pre→Concrete — can act on a known rule; choice within a known frame |
+| 8-10 | + ANALYZE            | Concrete Operational — decomposition + contrast become available |
+| 11-13 | + EVALUATE          | Concrete→Formal — multi-criterion judgement with reasoned justification |
+| 14-17 | + CREATE            | Formal Operational — sustained synthesis of original responses graded against criteria |
+
+> **`CREATE` is reserved for graded synthesis at 14+** — younger children of course
+> *make* things in Creative Lab, but those tasks are tagged `APPLY` (using divergent
+> thinking) or `ANALYZE` (combining ideas). The label denotes *evaluative depth*,
+> not the *act of making*. This avoids contradicting §16 Do-Not Zones for ages 3-5.
+
+### 18.5 Pedagogical implications for authoring
+
+- **Vary depth, not just topic.** Two REMEMBER questions on different scenarios are
+  still both shallow — author must *also* climb the Bloom ladder over a session.
+- **Per-set composition.** A set of 5 must contain ≥2 distinct competencies AND
+  (when eligible) ≥2 distinct Bloom levels, lowest first as warm-up.
+- **Coverage rule.** ≥2 questions per `(competency × Bloom × age)` triple — small
+  pool, repeated practice within depth, then advance.
+- **Adaptive progression.** The engine walks REMEMBER → UNDERSTAND → APPLY → … in
+  order, advancing only when ≥70% qualityRank ∈ {0,1} on the last 3 attempts at
+  the current level. Spaced reviews retain their original Bloom level.
+
+### 18.6 What the research says
+
+- **Anderson & Krathwohl (2001)** — the revised taxonomy reframes the original
+  1956 nouns as verbs (REMEMBER vs. KNOWLEDGE) precisely because cognitive *acts*
+  are what we assess, not static knowledge states.
+- **Bloom et al. (1956)** — established that mastery of lower levels is a
+  prerequisite for higher levels; skipping levels produces fragile understanding.
+- **Krathwohl (2002)** — argues for explicit Bloom tagging at the question level
+  to expose hidden depth biases in curricula (most authored questions cluster at
+  REMEMBER/UNDERSTAND because they are easier to write).
+- This aligns with our existing **scaffolded progression** (§1.1) and **ZPD**
+  (§1.2) — Bloom is the *vertical* axis of ZPD; difficulty is the *horizontal*.
+
+### 18.7 What this changes in code
+
+| Surface | Change |
+|---------|--------|
+| `QuestionSchema` | adds `competencyId` + `bloomLevel` (optional Phase 1-3, required Phase 4) |
+| `skill-taxonomy.master.json` | bumped to v1.3 — `subSkills.<id>.competencies[]` block |
+| `@pequemente/shared/types/bloom` | new — `BLOOM_LEVELS`, `BLOOM_GATING_BY_AGE`, helpers |
+| `AdaptiveEngine.decide()` | new step `pickLowestUnmasteredBloomForSkill()` |
+| `SkillMastery` | replaces scalar mastery with `bloomMasteryMap` per sub-skill |
+| Compliance tests | new Rule 10 in `TEST_BIBLE.md` |
+
+> Anything above that contradicts `doc/BLOOM_TAXONOMY_LAYER.md` is wrong;
+> the linked doc wins. Then update both in the same PR.
 
 ---
 

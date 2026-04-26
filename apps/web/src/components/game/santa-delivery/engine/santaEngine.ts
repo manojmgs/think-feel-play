@@ -63,15 +63,31 @@ export const resolveEdgeForHop = (
 
 // ── Completion check ────────────────────────────────────────────────────────
 
+/**
+ * A level is complete iff:
+ *   1. every non-start node has been visited at least once,
+ *   2. total elapsed time ≤ `timeLimit` (if set), and
+ *   3. total cost ≤ `budget` (if set).
+ *
+ * `totalCost` is optional for backward compatibility — when omitted the
+ * budget constraint is not enforced (legacy callers).
+ *
+ * @complexity O(V)
+ */
 export const isLevelComplete = (
   level: SantaLevel,
   selectedPath: readonly string[],
   totalTime: number,
+  totalCost?: number,
 ): boolean => {
   const allHousesVisited = level.nodes
     .filter(n => n.type !== 'start')
     .every(n => selectedPath.includes(n.id));
 
-  return allHousesVisited && (level.timeLimit === null || totalTime <= level.timeLimit);
+  const withinTime = level.timeLimit === null || totalTime <= level.timeLimit;
+  const withinBudget =
+    level.budget === null || totalCost === undefined || totalCost <= level.budget;
+
+  return allHousesVisited && withinTime && withinBudget;
 };
 

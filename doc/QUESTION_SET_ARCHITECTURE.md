@@ -1,6 +1,6 @@
 # Question Set Architecture — All Modules
 
-> **Version 1.0 — April 2026**
+> **Version 1.1 — April 2026**
 > Covers Logic Detectives, Think-Feel/EQ, LanguageBee, and all future modules.
 
 ---
@@ -8,6 +8,11 @@
 ## 1. Core Concept
 
 A **Question Set** = 5 themed questions (or words) for one sub-skill × one age-band.
+**Minimum: 6 sets per sub-skill per eligible age band** (updated from 5, April 2026).
+
+> See `doc/UNIVERSAL_QUESTION_SET_STRUCTURE.md` for file structure & content requirements.
+> See `doc/AI_CONTENT_GENERATION_PROMPT_TEMPLATE.md` for batch content generation.
+> See `doc/BLOOM_TAXONOMY_LAYER.md` for the Bloom Layer rules that govern set composition.
 
 ```
 QuestionSetDefinition {
@@ -19,12 +24,23 @@ QuestionSetDefinition {
   setIndex:           0           ← 0 = first set, 1 = second set (different theme)
   theme:              "Animal Friends Sorting"
   cognitiveObjective: "Group objects by a single visible attribute"
-  questionIds:        [5 IDs]
+  questionIds:        [5 IDs]     ← each question carries its own competencyId + bloomLevel
   source?:            "system" | "teacher" | "parent"
   createdBy?:         "teacher-abc123"
   priority?:          0           ← lower = picked first
 }
 ```
+
+### Set composition rule (Bloom Layer — binding)
+
+Each set of 5 MUST contain:
+- **≥2 distinct competencies** (no single-competency sets)
+- **≥2 distinct Bloom levels** when the age band has ≥2 eligible (per `BLOOM_GATING_BY_AGE`)
+- **First question** at the lowest eligible Bloom level for the lead competency (warm-up)
+
+Selector logic (in `QuestionSetSelector`) prefers sets that introduce the lowest
+unmastered Bloom level first, then advance one level at a time per
+`AdaptiveEngine.BloomProgressionStrategy` (see `UNIFIED_SESSION_ARCHITECTURE.md`).
 
 ---
 
@@ -103,14 +119,14 @@ SessionEngine.nextQuestion()
 
 | Sub-Skill | Min Age | Age Bands | Sets per Band | Total Sets Needed |
 |-----------|---------|-----------|---------------|-------------------|
-| LOGIC_SORTING | 3 | 3-5, 5-7, 8-10 | 5 | 15 |
-| LOGIC_PATTERNS | 3 | 3-5, 5-7, 8-10 | 5 | 15 |
-| LOGIC_SEQUENCING | 4 | 3-5, 5-7, 8-10 | 5 | 15 |
-| LOGIC_CAUSE_EFFECT | 5 | 5-7, 8-10 | 5 | 10 |
-| LOGIC_PERSPECTIVE_SHIFT | 8 | 8-10, 11-13 | 5 | 10 |
-| LOGIC_DEDUCTIVE | 11 | 11-13, 14-17 | 5 | 10 |
-| LOGIC_CRITICAL | 11 | 11-13, 14-17 | 5 | 10 |
-| LOGIC_STRATEGIC | 11 | 11-13, 14-17 | 5 | 10 |
+| LOGIC_SORTING | 3 | 3-5, 5-7, 8-10 | 6 | 18 |
+| LOGIC_PATTERNS | 3 | 3-5, 5-7, 8-10 | 6 | 18 |
+| LOGIC_SEQUENCING | 4 | 3-5, 5-7, 8-10 | 6 | 18 |
+| LOGIC_CAUSE_EFFECT | 5 | 5-7, 8-10 | 6 | 12 |
+| LOGIC_PERSPECTIVE_SHIFT | 8 | 8-10, 11-13 | 6 | 12 |
+| LOGIC_DEDUCTIVE | 11 | 11-13, 14-17 | 6 | 12 |
+| LOGIC_CRITICAL | 11 | 11-13, 14-17 | 6 | 12 |
+| LOGIC_STRATEGIC | 11 | 11-13, 14-17 | 6 | 12 |
 | ... | ... | ... | 5 | ... |
 
 **Set files:** `logic-detectives/data/sets/index.ts`
@@ -122,18 +138,18 @@ SessionEngine.nextQuestion()
 
 | Sub-Skill | Min Age | Age Bands | Sets per Band | Total Sets Needed |
 |-----------|---------|-----------|---------------|-------------------|
-| EQ_EMOTION_AWARENESS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_SELF_AWARENESS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_EMOTION_UNDERSTANDING | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_SELF_REGULATION | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_EMPATHY | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_SOCIAL_SKILLS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_CONFLICT_RESOLUTION | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_RELATIONSHIPS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_ETHICS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
-| EQ_RESILIENCE | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 5 | 25 |
+| EQ_EMOTION_AWARENESS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_SELF_AWARENESS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_EMOTION_UNDERSTANDING | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_SELF_REGULATION | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_EMPATHY | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_SOCIAL_SKILLS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_CONFLICT_RESOLUTION | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_RELATIONSHIPS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_ETHICS | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
+| EQ_RESILIENCE | 3 | 3-5, 5-7, 8-10, 11-13, 14-17 | 6 | 30 |
 
-**Total required: 250 EQ questions** (10 sub-skills × 5 bands × 5 questions)
+**Total required: 1,500 EQ questions** (10 sub-skills × 5 bands × 6 sets × 5 questions)
 
 **Set files:** `think-feel/data/sets/index.ts`
 
@@ -143,11 +159,11 @@ LanguageBee sets are **word-based** (5 words per set, not scenarios).
 
 | Sub-Skill | CEFR | Min Age | Topics | Sets per Topic×Band | Note |
 |-----------|------|---------|--------|---------------------|------|
-| LANG_VOCAB_A1 | A1 | 3 | 8 topics | 5 | colours, animals, family, etc. |
-| LANG_VOCAB_A2 | A2 | 5 | 8 topics | 5 | routines, feelings, school, etc. |
-| LANG_VOCAB_B1 | B1 | 8 | 6 topics | 5 | travel, technology, etc. |
-| LANG_VOCAB_B2 | B2 | 11 | 5 topics | 5 | abstract, identity, society |
-| LANG_VOCAB_C1 | C1 | 14 | 4 topics | 5 | ethics, politics, literature |
+| LANG_VOCAB_A1 | A1 | 3 | 8 topics | 6 | colours, animals, family, etc. |
+| LANG_VOCAB_A2 | A2 | 5 | 8 topics | 6 | routines, feelings, school, etc. |
+| LANG_VOCAB_B1 | B1 | 8 | 6 topics | 6 | travel, technology, etc. |
+| LANG_VOCAB_B2 | B2 | 11 | 5 topics | 6 | abstract, identity, society |
+| LANG_VOCAB_C1 | C1 | 14 | 4 topics | 6 | ethics, politics, literature |
 
 **Set files:** `languagebee/data/sets/index.ts`
 **Word files:** `languagebee/data/words/a1/*.ts`, `a2/*.ts`, `b1/*.ts`
@@ -235,7 +251,41 @@ Same flow, but `source='parent'`, `priority=2` (after teacher sets).
 
 ---
 
-## 7. Key Files Reference
+## 7. Randomness Engine — Set Selection Algorithm
+
+### 7.1 Selection Priority Order
+
+```
+1. Teacher-created sets (source='teacher', priority=1) — always picked first
+2. Parent-created sets (source='parent', priority=2)   — picked second
+3. System sets (source='system', priority=0)           — default pool
+```
+
+### 7.2 Fisher-Yates Shuffle (Within Same Priority)
+
+Sets within the same priority tier are shuffled using Fisher-Yates.
+The child never gets a predictable order. Each session start re-shuffles.
+
+### 7.3 Wrap-Around (All Sets Exhausted)
+
+When ALL sets for a sub-skill across ALL eligible age bands are completed:
+1. Clear `completedSetIds` for that sub-skill
+2. Increment `cycleCount` in the child's progress store
+3. Re-shuffle and start a fresh cycle
+4. `attemptedQuestionIds` still prevents exact question repetition within a cycle
+5. After 2+ cycles, even `attemptedQuestionIds` can be cleared for that sub-skill
+
+### 7.4 Adding New Sets — Hot Reload
+
+When new sets are appended to `data/sets/index.ts`:
+- `SetRegistry` discovers them automatically at next session start
+- Existing `completedSetIds` remain valid (new set has a new unique ID)
+- No migration, no config change — just add and go
+- Tests will require ≥6 complete sets per sub-skill/band before shipping
+
+---
+
+## 8. Key Files Reference
 
 | File | Purpose |
 |------|---------|

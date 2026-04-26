@@ -1,8 +1,36 @@
 # Unified Game Session Architecture
 
-**Date:** February 4, 2026  
-**Status:** Implemented  
+**Date:** February 4, 2026 (rev. April 24, 2026 — Bloom Layer integration)
+**Status:** Implemented
 **Purpose:** Centralized session tracking for all games in the platform
+
+---
+
+## Bloom Layer Integration (April 2026)
+
+`AdaptiveEngine.decide()` now contains a **`BloomProgressionStrategy`** step
+that runs between *weakness* and *coverage* selection:
+
+```
+Step 1   pickReviewIfDue()                    ← spaced repetition
+Step 2   pickWeakestSkill()                   ← lowest mastery first
+Step 2.5 pickLowestUnmasteredBloomForSkill()  ← NEW (Bloom Layer)
+Step 3   pickCoverageSkill()                  ← breadth
+Step 4   fallback()
+```
+
+**Rule (binding):** Within a session for a given `subSkillId`, always serve the
+**lowest Bloom level** that (a) is age-eligible per `BLOOM_GATING_BY_AGE`,
+AND (b) the child has not yet reached `proficient` mastery on
+(≥70% qualityRank ∈ {0,1} across last 3 attempts at that bloom).
+Spaced-repetition reviews retain their *original* `bloomLevel`.
+
+State changes:
+- `SkillMastery` → adds `bloomMasteryMap: Record<BloomLevel, MasteryState>` per sub-skill
+- `AdaptiveDecision` → adds `bloomLevel: BloomLevel`
+- Session history entries record `bloomLevel` for every served question
+
+Full contract: **`doc/BLOOM_TAXONOMY_LAYER.md` (P0 binding).**
 
 ---
 

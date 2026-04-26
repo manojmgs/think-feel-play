@@ -9,16 +9,25 @@
 
 import { Button } from '@/components/ui/button';
 import { SantaCharacter } from './SantaCharacter';
-import { Clock, Coins, Gift, TrendingUp, Brain, RotateCcw, ArrowRight, Home } from 'lucide-react';
+import { Clock, Coins, Gift, TrendingUp, Brain, RotateCcw, ArrowRight, Home, Sparkles, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { SantaGameResult } from './types';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useMemo, useState } from 'react';
 
-import { getLevelById } from './levels';
+import { getLevelById } from './engine/levels';
+import { getLevelHint } from './engine/i18n';
+import { StoryNarrator } from './components/StoryNarrator';
 
 interface SantaWinScreenProps {
   result: SantaGameResult;
+  /**
+   * REFLECTION_GATE_SPECIFICATION_V1.1: when 2+ recent completions are
+   * sub-optimal (rank ≤ 1) we surface a gentle reflection prompt.
+   */
+  shouldReflect?: boolean;
+  /** Player age — drives TTS auto-play of story beats for ages 3-7. */
+  playerAge?: number;
   onReplay: () => void;
   onNext: () => void;
   onBackToGames: () => void;
@@ -197,8 +206,8 @@ const getEfficiencyHint = (result: SantaGameResult, level: ReturnType<typeof get
   return hints.join('\n\n');
 };
 
-export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: SantaWinScreenProps) {
-  const { t } = useLanguage();
+export function SantaWinScreen({ result, shouldReflect = false, playerAge, onReplay, onNext, onBackToGames }: SantaWinScreenProps) {
+  const { t, language } = useLanguage();
   const [showBestStrategy, setShowBestStrategy] = useState(false);
 
   // Per santa rule blueprint: Explorer tier (ages 3-5) shows NO metrics, only celebration
@@ -231,14 +240,15 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
     }
 
     // Fallback: use the level hint (already designed to be non-spoilery)
+    const localizedHint = getLevelHint(level, language);
     return {
       title: 'Best strategy idea',
       lines: [
-        `💡 Hint: ${level.hint || 'Look for the fastest roads and fewer stops.'}`,
+        `💡 Hint: ${localizedHint || 'Look for the fastest roads and fewer stops.'}`,
         `⏱️ Goal for 100%: ${result.optimalTime}s`,
       ],
     };
-  }, [level, result.optimalTime]);
+  }, [level, language, result.optimalTime]);
 
   const canShowBestStrategy = Boolean(
     level &&
@@ -247,6 +257,21 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
     result.overallEfficiency < 95 &&
     bestStrategy
   );
+
+  // ── Story phase derivation (gap S-01..S-04 → SANTA_DELIVERY_GAPS.md) ─────
+  // Reflection takes precedence (it's a teaching moment), then personal-best
+  // celebration, then success / try-again. The narrator owns auto-TTS for 3-7.
+  const storyPhase: 'reflection' | 'personal_best' | 'success' | 'try_again' =
+    shouldReflect
+      ? 'reflection'
+      : result.completed && result.isNewPersonalBest
+        ? 'personal_best'
+        : result.completed
+          ? 'success'
+          : 'try_again';
+
+  const ageBand = (level?.ageGroup ?? '8-10') as
+    | '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
 
   return (
     <div className="fixed inset-0 bg-gradient-to-b from-sky-200 to-white overflow-hidden relative">
@@ -281,6 +306,16 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
               <SantaCharacter
                 size="large"
                 emotion={isExplorerTier ? 'proud' : (result.completed ? 'proud' : 'tired')}
+              />
+            </div>
+
+            {/* Story narrator — owns auto-TTS for ages 3-7, tap-to-hear for 8+ */}
+            <div className="mb-4 flex justify-center">
+              <StoryNarrator
+                phase={storyPhase}
+                ageBand={ageBand}
+                playerAge={playerAge}
+                variant="hero"
               />
             </div>
 
@@ -535,6 +570,54 @@ export function SantaWinScreen({ result, onReplay, onNext, onBackToGames }: Sant
                     })}
                   </div>
                 </div>
+
+                {/* ── Personal Best (Commandment #6: compare to past self) ── */}
+                {result.completed && result.isNewPersonalBest && (
+                  <div className="bg-gradient-to-r from-amber-100 to-yellow-100 rounded-2xl p-4 mb-6 border-2 border-amber-300 text-center">
+                    <div className="flex items-center justify-center gap-2 mb-1">
+                      <Sparkles className="h-5 w-5 text-amber-600" />
+                      <p className="text-lg font-black text-amber-700 uppercase tracking-wide">
+                        New Personal Best!
+                      </p>
+                    </div>
+                    <p className="text-sm text-amber-700">
+                      {result.previousBestEfficiency !== null
+                        ? `Up from ${Math.round(result.previousBestEfficiency)}% — that's growth.`
+                        : 'Your first completion of this level. Beat it next time!'}
+                    </p>
+                  </div>
+                )}
+                {result.completed && !result.isNewPersonalBest && result.previousBestEfficiency !== null && (
+                  <div className="bg-slate-50 rounded-xl p-3 mb-4 text-center text-xs text-slate-500">
+                    Your best on this level: <span className="font-bold text-slate-700">{Math.round(result.previousBestEfficiency)}%</span>
+                  </div>
+                )}
+
+                {/* ── Reflection Gate (REFLECTION_GATE_SPECIFICATION_V1.1) ── */}
+                {/* Surfaces only after 2+ consecutive sub-optimal completions. */}
+                {/* Identity language ("you ARE a careful thinker"), no judgement. */}
+                {shouldReflect && (
+                  <div
+                    className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-2xl p-4 mb-6 border-2 border-indigo-200 text-left"
+                    role="region"
+                    aria-label="Reflection prompt"
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <Target className="h-5 w-5 text-indigo-600" />
+                      <p className="text-sm font-black text-indigo-800 uppercase tracking-wide">
+                        Pause and think
+                      </p>
+                    </div>
+                    <p className="text-sm text-indigo-700 leading-relaxed">
+                      You ARE a careful thinker. Before the next try, ask yourself:
+                    </p>
+                    <ul className="text-sm text-indigo-700 mt-2 space-y-1 list-disc list-inside">
+                      <li>Which path took the longest?</li>
+                      <li>Could you visit a closer house first?</li>
+                      <li>What would you change about your route?</li>
+                    </ul>
+                  </div>
+                )}
 
                 {/* Action buttons */}
                 <div className="space-y-4">

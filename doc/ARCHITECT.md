@@ -690,7 +690,7 @@ interface ThinkingProfile {
 
 ### Skill Progress
 ```typescript
-type SkillPillar = 'EQ' | 'LOGIC' | 'FIN' | 'LIFE' | 'TECH' | 'CIVIC';
+type SkillPillar = 'EQ' | 'LOGIC' | 'CREATIVITY' | 'EXEC' | 'FIN' | 'LIFE' | 'TECH' | 'CIVIC';
 
 interface SkillProgress {
   pillar: SkillPillar;
@@ -1212,20 +1212,22 @@ Used by: [consumers]
 
 ---
 
-# 19. THE 6 SKILL PILLARS QUICK REFERENCE
+# 19. THE 8 SKILL PILLARS QUICK REFERENCE
 
-Every game, question, and suggestion maps to exactly one pillar. This table is the fast lookup the coding agent uses when it needs to know "what pillar am I in?" without hunting through other docs.
+> **Source of truth:** `doc/skill-taxonomy.master.json` v1.2 → `packages/config/src/skills/ids.ts`
 
-| Pillar | Name | Game Mode | Sub-Skill IDs | Min Age | Tier |
-|--------|------|-----------|---------------|---------|------|
-| `EQ` | Emotional Intelligence | Think & Feel | EQ_EMOTION_AWARENESS, EQ_SELF_AWARENESS, EQ_EMOTION_UNDERSTANDING, EQ_SELF_REGULATION, EQ_EMPATHY, EQ_SOCIAL_SKILLS, EQ_CONFLICT_RESOLUTION, EQ_RELATIONSHIPS, EQ_ETHICS, EQ_RESILIENCE | 3 | Free |
-| `LOGIC` | Logical Reasoning | Logic Detectives | LOGIC_CLASSIFICATION, LOGIC_PATTERNS, LOGIC_COMPARING, LOGIC_CAUSE_EFFECT, LOGIC_CONDITIONAL, LOGIC_PROBLEM_SOLVING, LOGIC_DEDUCTIVE, LOGIC_INDUCTIVE, LOGIC_SYSTEMS, LOGIC_CRITICAL, LOGIC_HYPOTHESIS, LOGIC_STRATEGIC, LOGIC_METACOGNITION, LOGIC_FORMAL | 3 | Free |
-| `FIN` | Financial Literacy | Money Matters | FIN_COUNTING_MONEY, FIN_EARNING_CONCEPT, FIN_SAVING_VS_SPENDING, FIN_BUDGETING, FIN_TRADE_OFFS, FIN_NEEDS_VS_WANTS, FIN_GIVING_SHARING, FIN_BASIC_INVESTMENT | 3 | **Premium** |
-| `LIFE` | Life Mastery | Real World | LIFE_DAILY_PLANNING, LIFE_SIMPLE_COOKING, LIFE_TIME_MANAGEMENT, LIFE_SAFETY_AWARENESS, LIFE_HEALTH_DECISIONS, LIFE_HOUSEHOLD_TASKS, LIFE_GOAL_SETTING, LIFE_PROBLEM_SOLVING_REAL | 3 | **Premium** |
-| `TECH` | Digital & Tech Thinking | Tech Detectives | TECH_ONLINE_SAFETY, TECH_STRANGER_DANGER, TECH_SCREEN_TIME, TECH_HOW_APPS_WORK, TECH_DATA_PRIVACY, TECH_FAKE_NEWS, TECH_CODING_THINKING, TECH_AI_LITERACY | 5 | **Premium** |
-| `CIVIC` | Social & Civic Responsibility | Community Builder | CIVIC_FAIRNESS, CIVIC_TEAMWORK, CIVIC_HELPING_OTHERS, CIVIC_ENVIRONMENT, CIVIC_CULTURAL_RESPECT, CIVIC_LEADERSHIP, CIVIC_VOTING_DECISIONS, CIVIC_GLOBAL_AWARENESS | 3 | **Premium** |
+| Pillar | Name | Game Mode | Sub-skills | Min Age | Tier |
+|--------|------|-----------|------------|---------|------|
+| `EQ` | Emotional Intelligence | Think & Feel | 10 (EQ_EMOTION_AWARENESS … EQ_RESILIENCE) | 3 | Free |
+| `LOGIC` | Logical Reasoning | Logic Detectives | 18 (LOGIC_SORTING … LOGIC_ARGUMENTATION) | 3 | Free |
+| `CREATIVITY` | Creativity | Creative Lab | 6 (CREATE_DIVERGENT … CREATE_AESTHETIC) | 3 | Free |
+| `EXEC` | Executive Function | Focus Arena | 8 (EXEC_INITIATION … EXEC_PRESENTATION) | 4 | Free |
+| `FIN` | Financial Literacy | Money Matters | 8 | 3 | **Premium** |
+| `LIFE` | Life Mastery | Real World | 8 | 3 | **Premium** |
+| `TECH` | Digital & Tech Thinking | Tech Detectives | 8 | 5 | **Premium** |
+| `CIVIC` | Social & Civic Responsibility | Community Builder | 8 | 3 | **Premium** |
 
-> **Import rule:** All pillar and sub-skill IDs live in `src/config/questionConfig.ts`. Never hard-code them anywhere else in the codebase.
+> **Import rule:** All IDs live in `@pequemente/config/skills`. Never hard-code them.
 
 ---
 

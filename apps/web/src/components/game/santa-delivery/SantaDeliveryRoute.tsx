@@ -16,23 +16,33 @@ import { UnifiedSessionService, getCurrentProfileId } from '@/services/game/Unif
 import { SantaStartScreen } from './SantaStartScreen';
 import { SantaGame } from './SantaGame';
 import { SantaWinScreen } from './SantaWinScreen';
-import { getNextLevel } from './levels';
+import {
+  getNextLevel,
+  recordPersonalBest,
+  recordRecentRank,
+  readRecentRanks,
+  deriveQualityRank,
+  shouldTriggerReflectionGate,
+} from './engine';
 import type { SantaStartOptions, SantaGameResult } from './types';
 
 interface SantaDeliveryRouteProps {
   onBackToModes: () => void;
+  /** Player age — needed for TTS auto-play gating (3-7). */
+  playerAge?: number;
 }
 
 /**
  * Self-contained router for Santa's Delivery.
  * Manages game flow: start → playing → win → next level
  */
-export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
+export function SantaDeliveryRoute({ onBackToModes, playerAge }: SantaDeliveryRouteProps) {
   const { user } = useAuth();
 
   const [phase, setPhase] = useState<'start' | 'playing' | 'win'>('start');
   const [options, setOptions] = useState<SantaStartOptions | null>(null);
   const [result, setResult] = useState<SantaGameResult | null>(null);
+  const [shouldReflect, setShouldReflect] = useState(false);
 
   // Track attempts per level (persisted) so we can gate coaching after 3 tries
   const [attemptsForCurrentLevel, setAttemptsForCurrentLevel] = useState<number>(1);
@@ -80,10 +90,32 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
   // Handle game completion
   const handleWin = useCallback(
     (res: SantaGameResult) => {
-      // Attach attempts to result so win screen can gate coaching/strategy reveals
+      // ── Personal-best comparison (Commandment #6) ──
+      const profileId = getCurrentProfileId(user?.id) || 'anon';
+      const { previousBest, isNewPersonalBest } = recordPersonalBest(
+        profileId,
+        res.levelId,
+        res.overallEfficiency,
+        res.completed,
+      );
+
+      // ── Reflection-gate detection (REFLECTION_GATE_SPECIFICATION_V1.1) ──
+      // Track recent qualityRanks per profile and trigger after 2 consecutive
+      // sub-optimal completions (rank ≤ 1).
+      const rank = deriveQualityRank({
+        completed: res.completed,
+        overallEfficiency: res.overallEfficiency,
+      });
+      const updatedRanks = recordRecentRank(profileId, rank);
+      const reflect = shouldTriggerReflectionGate(updatedRanks, 2);
+      setShouldReflect(reflect);
+
+      // Attach attempts + personal-best to result so win screen can use them
       const resWithAttempts: SantaGameResult = {
         ...res,
         attempts: attemptsForCurrentLevel,
+        isNewPersonalBest,
+        previousBestEfficiency: previousBest,
       };
 
       setResult(resWithAttempts);
@@ -101,12 +133,14 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           timeUsed: res.timeUsed,
           costUsed: res.costUsed,
           attempts: attemptsForCurrentLevel,
+          qualityRank: rank,
+          isNewPersonalBest,
+          reflectionTriggered: reflect,
         },
       });
 
       // Save to unified session storage for parent dashboard
       try {
-        const profileId = getCurrentProfileId(user?.id);
         console.log('[SantaDelivery] Saving session with profileId:', profileId);
 
         UnifiedSessionService.saveSession({
@@ -119,6 +153,10 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
           durationSeconds: res.timeUsed || 0,
           score: res.overallEfficiency,
           scoreType: 'percentage',
+          // Canonical skills practiced. Strings are kept compatible with
+          // SessionService's SkillCategory enum; canonical platform IDs
+          // (LOGIC_STRATEGIC, LOGIC_PROBLEM_SOLVING, LOGIC_SYSTEMS) are
+          // recorded in metadata for the analytics pipeline.
           skillsPracticed: ['strategic-thinking', 'problem-solving'],
           difficulty: res.levelId.includes('1') ? 'easy' : res.levelId.includes('2') ? 'medium' : 'hard',
           level: res.levelId,
@@ -126,6 +164,14 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
             pathsConsidered: res.pathsConsidered,
             planningTimeMs: res.planningTimeMs,
             attempts: attemptsForCurrentLevel,
+            qualityRank: rank,
+            isNewPersonalBest,
+            previousBestEfficiency: previousBest,
+            canonicalSkillIds: [
+              'LOGIC_PROBLEM_SOLVING',
+              'LOGIC_SYSTEMS',
+              ...(res.tier === 'optimizer' || res.tier === 'master' ? ['LOGIC_STRATEGIC'] : []),
+            ],
           },
         });
         console.log('[SantaDelivery] Session saved for parent dashboard');
@@ -172,6 +218,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
       <SantaGame
         options={options}
         attempts={attemptsForCurrentLevel}
+        playerAge={playerAge}
         onBack={() => setPhase('start')}
         onWin={handleWin}
       />
@@ -182,6 +229,7 @@ export function SantaDeliveryRoute({ onBackToModes }: SantaDeliveryRouteProps) {
     return (
       <SantaWinScreen
         result={result}
+        shouldReflect={shouldReflect}
         onReplay={handleReplay}
         onNext={handleNext}
         onBackToGames={onBackToModes}

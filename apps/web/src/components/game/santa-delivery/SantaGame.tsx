@@ -27,8 +27,20 @@ import {
   MobilePerformanceMonitor,
   useSantaMobile
 } from './SantaMobileSystem';
-import { initializeSantaSounds, getSantaSoundSystem } from './SantaSoundSystem';
-import { getLevelById } from './levels';
+import { initializeSantaSounds, getSantaSoundSystem } from './engine/santaSounds';
+import {
+  getLevelById,
+  createInitialState,
+  isLevelComplete,
+  computeEffectiveTime,
+  resolveEdgeForHop,
+  calculateOverallEfficiency,
+  getLevelName,
+  getLevelHint,
+} from './engine';
+import { useSantaTTS } from './hooks/useSantaTTS';
+import { StoryNarrator } from './components/StoryNarrator';
+import type { StoryPhase } from './engine';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type {
@@ -42,29 +54,12 @@ import type {
 interface SantaGameProps {
   options: SantaStartOptions;
   attempts?: number;
+  playerAge?: number;
   onWin: (result: SantaGameResult) => void;
   onBack: () => void;
 }
 
-const createInitialState = (level: SantaLevel): SantaGameState => ({
-  currentNode: 'start',
-  visitedNodes: ['start'],
-  selectedPath: ['start'],
-  selectedEdges: [],  // Track which specific edges are selected
-  deliveredGifts: 0,
-  // FIX: Count houses (nodes excluding start), not sum of gifts property
-  // Per santa rule: 1 gift per house, display should show houses visited
-  totalGifts: level.nodes.filter(n => n.type !== 'start').length,
-  timeUsed: 0,
-  timeRemaining: level.timeLimit,
-  costUsed: 0,
-  budgetRemaining: level.budget,
-  currentVehicle: level.vehiclesAvailable[0] || 'walk',
-  emotion: 'happy',
-  phase: 'planning',
-});
-
-export function SantaGame({ options, attempts = 1, onWin, onBack }: SantaGameProps) {
+export function SantaGame({ options, attempts = 1, playerAge, onWin, onBack }: SantaGameProps) {
   const { t } = useLanguage();
   const level = getLevelById(options.levelId);
 
@@ -79,18 +74,28 @@ export function SantaGame({ options, attempts = 1, onWin, onBack }: SantaGamePro
     );
   }
 
-  return <SantaGameInner level={level} options={options} attempts={attempts} onWin={onWin} onBack={onBack} />;
+  return (
+    <SantaGameInner
+      level={level}
+      options={options}
+      attempts={attempts}
+      playerAge={playerAge}
+      onWin={onWin}
+      onBack={onBack}
+    />
+  );
 }
 
 interface SantaGameInnerProps {
   level: SantaLevel;
   options: SantaStartOptions;
   attempts: number;
+  playerAge?: number;
   onWin: (result: SantaGameResult) => void;
   onBack: () => void;
 }
 
-function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameInnerProps) {
+function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: SantaGameInnerProps) {
   const [gameState, setGameState] = useState<SantaGameState>(() => createInitialState(level));
   const [selectedEdge, setSelectedEdge] = useState<string | null>(null);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -147,7 +152,7 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     localStorage.setItem(key, '1');
   }, [attempts, level.id, gameState.phase]);
 
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Planning time tracking (per ARCHITECT.md Commandment #8)
   const [planningStartTime] = useState(Date.now());
@@ -156,6 +161,21 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
 
   // Sound effects
   const { playClick, playCorrect, playVictory } = useSoundEffects({ preferSynth: true });
+
+  // ── Story Mission narration (SANTA_DELIVERY_GAPS.md §S-01) ──
+  // Map game phase + first-attempt status to a `StoryPhase`. The narrator
+  // owns its own TTS auto-play for ages 3-7 (no duplicate speak() calls).
+  const { speak: ttsSpeak } = useSantaTTS(playerAge);
+  const storyPhase: StoryPhase = (() => {
+    if (gameState.phase === 'complete') return 'success';
+    if (gameState.phase === 'failed') return 'try_again';
+    if (gameState.phase === 'executing') return 'executing';
+    // Planning: first time → mission intro; after a reset → planning beat
+    if (gameState.selectedPath.length <= 1 && routeChanges === 0) {
+      return 'mission_intro';
+    }
+    return 'planning';
+  })();
 
   // NEW: Determine tier-specific UI behavior
   const isExplorer = level.tier === 'explorer';
@@ -293,21 +313,16 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     // FIX: Track unique houses delivered to prevent double-counting on revisits
     const housesDeliveredSet = new Set<string>();
 
+    const activeVehicle = gameState.currentVehicle;
+
     for (let i = 1; i < gameState.selectedPath.length; i++) {
       const fromNode = gameState.selectedPath[i - 1];
       const toNode = gameState.selectedPath[i];
 
-      // CRITICAL FIX: Use the stored edge ID from selectedEdges array
-      // This ensures we use the EXACT edge the user clicked, not just any edge between nodes
+      // Use stored edge ID when present (player explicitly clicked an edge);
+      // otherwise the engine resolver picks the cheapest connecting edge.
       const edgeId = gameState.selectedEdges[i - 1];
-      let edge = edgeId ? level.edges.find(e => e.id === edgeId) : null;
-
-      // Fallback: if no stored edge (legacy/node-click), find any matching edge
-      if (!edge) {
-        edge = level.edges.find(
-          e => (e.from === fromNode && e.to === toNode) || (e.to === fromNode && e.from === toNode)
-        );
-      }
+      const edge = resolveEdgeForHop(level.edges, fromNode, toNode, edgeId);
 
       if (edge) {
         // Play movement sound based on path type
@@ -317,11 +332,15 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
           playSantaSound('bellChime');
         }
 
-        totalTime += edge.baseTime;
+        // Effective time = baseTime / (vehicleMultiplier × edgeMultiplier).
+        // Rounded to whole seconds for child-facing display consistency.
+        const effective = computeEffectiveTime(edge, activeVehicle);
+        const stepTime = Math.max(1, Math.round(effective));
+        totalTime += stepTime;
         totalCost += edge.cost;
 
-        // Animate movement with dynamic timing based on edge type
-        const animationDuration = Math.max(500, edge.baseTime * 50); // Scale with travel time
+        // Animate movement scaled to the effective travel time.
+        const animationDuration = Math.max(500, stepTime * 50);
         await new Promise(resolve => setTimeout(resolve, animationDuration));
 
         setGameState(prev => ({
@@ -357,13 +376,8 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     // FIX: Use housesDeliveredSet.size for accurate count
     const deliveredGifts = housesDeliveredSet.size;
 
-    // Check completion
-    const allHousesVisited = level.nodes
-      .filter(n => n.type !== 'start')
-      .every(n => gameState.selectedPath.includes(n.id));
-
-    const completed = allHousesVisited &&
-      (level.timeLimit === null || totalTime <= level.timeLimit);
+    // Engine-owned completion check (also enforces `budget` if set).
+    const completed = isLevelComplete(level, gameState.selectedPath, totalTime, totalCost);
 
     setIsAnimating(false);
     setGameState(prev => ({
@@ -389,7 +403,36 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
 
     // Calculate result
     const totalHouses = level.nodes.filter(n => n.type !== 'start').length;
-    const deliveryCompletionRate = totalHouses > 0 ? deliveredGifts / totalHouses : 0;
+
+    const timeEfficiency =
+      level.optimalTime > 0
+        ? Math.min(
+            100,
+            Math.max(0, 100 - ((totalTime - level.optimalTime) / level.optimalTime) * 100),
+          )
+        : 100;
+
+    const costEfficiency =
+      level.optimalCost === 0 && totalCost === 0
+        ? 100
+        : Math.min(
+            100,
+            Math.max(
+              0,
+              100 - ((totalCost - level.optimalCost) / Math.max(1, level.optimalCost)) * 100,
+            ),
+          );
+
+    // Engine-owned efficiency calc — single source of truth.
+    const overallEfficiency = calculateOverallEfficiency({
+      timeEfficiency,
+      costEfficiency,
+      deliveredGifts,
+      totalHouses,
+      completed,
+      planningTimeMs: finalPlanningTime,
+      pathsConsidered,
+    });
 
     const result: SantaGameResult = {
       levelId: level.id,
@@ -402,57 +445,19 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
       optimalTime: level.optimalTime,
       costUsed: totalCost,
       optimalCost: level.optimalCost,
-      timeEfficiency: level.optimalTime > 0
-        ? Math.min(100, Math.max(0, 100 - ((totalTime - level.optimalTime) / level.optimalTime) * 100))
-        : 100,
-      costEfficiency: level.optimalCost >= 0
-        ? (level.optimalCost === 0 && totalCost === 0)
-          ? 100
-          : Math.min(100, Math.max(0, 100 - ((totalCost - level.optimalCost) / Math.max(1, level.optimalCost)) * 100))
-        : 100,
-      overallEfficiency: 0, // Calculated below
+      timeEfficiency,
+      costEfficiency,
+      overallEfficiency,
       planningTimeMs: finalPlanningTime,
       pathsConsidered,
       routeChanges,
-      isNewPersonalBest: false, // TODO: Compare with stored best
+      // Personal-best comparison is owned by the parent route (it knows
+      // the profileId via auth context); we hand off the raw efficiency.
+      isNewPersonalBest: false,
       previousBestEfficiency: null,
       route: gameState.selectedPath,
       routeEdges: gameState.selectedEdges,
     };
-
-    // Overall efficiency factors in: time, cost, delivery completion, AND planning quality
-    // Per MASTER_DESIGN_FRAMEWORK: "Thou Shalt Make Thinking Visible" + track planning time
-
-    // 1. Base efficiency from time + cost
-    const baseEfficiency = (result.timeEfficiency + result.costEfficiency) / 2;
-
-    // 2. Delivery completion is CRITICAL - if not all houses, efficiency is scaled down
-    // Delivering 1/3 houses = 33% of potential efficiency
-    const completionAdjustedEfficiency = baseEfficiency * deliveryCompletionRate;
-
-    // 3. Planning quality bonus (per framework: reward "thoughtful planning 30+ seconds")
-    // Only applies if delivery was completed - no bonus for incomplete deliveries
-    let planningBonus = 0;
-    if (completed && finalPlanningTime >= 30000) {
-      // Took 30+ seconds to plan = thoughtful approach, small bonus (max 5%)
-      planningBonus = Math.min(5, Math.floor((finalPlanningTime - 30000) / 10000) + 2);
-    } else if (completed && finalPlanningTime >= 10000) {
-      // Took 10-30 seconds = some planning
-      planningBonus = 1;
-    }
-    // Note: Rushing (<10s) gets no bonus, but also no penalty - consequence is natural inefficiency
-
-    // 4. Paths explored bonus (per framework: reward exploration)
-    let explorationBonus = 0;
-    if (completed && pathsConsidered >= 3) {
-      // Explored multiple options before deciding
-      explorationBonus = Math.min(3, pathsConsidered - 2);
-    }
-
-    // Final efficiency: capped at 100%
-    result.overallEfficiency = Math.min(100, Math.round(
-      completionAdjustedEfficiency + planningBonus + explorationBonus
-    ));
 
     // Delay before showing win screen
     setTimeout(() => {
@@ -461,7 +466,8 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
 
   }, [
     gameState.selectedPath,
-    gameState.selectedEdges,  // CRITICAL: needed to use correct edges during execution
+    gameState.selectedEdges,
+    gameState.currentVehicle,
     level,
     options.tier,
     planningStartTime,
@@ -470,6 +476,8 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
     playCorrect,
     playVictory,
     onWin,
+    playSantaSound,
+    triggerHaptic,
   ]);
 
 
@@ -583,13 +591,18 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
           className="p-3 flex items-start justify-between pointer-events-auto"
         >
           {/* Back / Menu Button */}
+          {/* Back / Menu Button — sized for fat fingers (≥60 px on 3-5) */}
           <Button
             variant="ghost"
             size="icon"
             onClick={onBack}
-            className="h-10 w-10 bg-white/40 hover:bg-white/60 backdrop-blur-md shadow-sm rounded-full text-slate-700"
+            aria-label={t('common.back') || 'Back'}
+            className={cn(
+              'bg-white/60 hover:bg-white/80 backdrop-blur-md shadow-md rounded-full text-slate-700 active:scale-95 transition-transform',
+              level.ageGroup === '3-5' ? 'h-[60px] w-[60px]' : level.ageGroup === '5-7' ? 'h-12 w-12' : 'h-11 w-11',
+            )}
           >
-            <ArrowLeft className="h-6 w-6" />
+            <ArrowLeft className={cn(level.ageGroup === '3-5' ? 'h-8 w-8' : 'h-6 w-6')} />
           </Button>
 
           {/* Level Title & Stats Capsule */}
@@ -648,24 +661,21 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
               {/* Explorer Mode: Just show simple level name */}
               {isExplorer && (
                 <span className="px-3 font-bold text-slate-700 text-sm">
-                  {level.name}
+                  {getLevelName(level, language)}
                 </span>
               )}
             </div>
 
-            {/* Hint Chip (Auto-appears for young kids) */}
-            <AnimatePresence>
-               {isExplorer && level.hint && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="bg-sky-100/90 text-sky-800 text-xs font-bold px-3 py-1 rounded-full shadow-sm border border-sky-200"
-                >
-                  💡 {level.hint}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Story Mission narrator — narrates `(phase, ageBand)` and
+                auto-plays TTS for ages 3-7. Replaces the per-tier hint chip
+                so every age band gets the same immersive Christmas-night
+                story (SANTA_DELIVERY_GAPS.md §S-01..S-04). */}
+            <StoryNarrator
+              phase={storyPhase}
+              ageBand={level.ageGroup}
+              playerAge={playerAge}
+              variant="compact"
+            />
 
           </div>
 
@@ -774,14 +784,6 @@ function SantaGameInner({ level, options, attempts, onWin, onBack }: SantaGameIn
   );
 }
 
-// Helper icon
-const MapIcon = ({ className }: { className?: string }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
-    <line x1="9" x2="9" y1="3" y2="18" />
-    <line x1="15" x2="15" y1="6" y2="21" />
-  </svg>
-);
 
 // NOTE: SantaGame is already a named export above.
 // Avoid default export to prevent TS2323 redeclare/export conflicts.

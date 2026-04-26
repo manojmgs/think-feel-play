@@ -648,6 +648,12 @@
 | **Impulse Control** | Very low | Low | Moderate | Moderate-High | High (but developing) |
 | **Moral Reasoning** | None | Rule-based | Rule-based | Principle emerging | Principle-based |
 | **Button Size Min** | 60x60px | 48x48px | 44x44px | 44x44px | 44x44px |
+| **Allowed Bloom Levels** | REMEMBER, UNDERSTAND | + APPLY | + ANALYZE | + EVALUATE | + CREATE |
+
+> **Bloom Layer:** the cumulative `Allowed Bloom Levels` row above is the
+> binding age-Bloom gate. Code helper: `isBloomAllowedForAge(level, ageBand)`
+> from `@pequemente/shared/types/bloom`. Full spec & rationale:
+> **`doc/BLOOM_TAXONOMY_LAYER.md` (P0 binding).**
 
 ---
 

@@ -28,7 +28,9 @@ export type GamePhaseShell =
   | 'hanoi'
   | 'santa-delivery'
   | 'language-games'
-  | 'logic-detective-playing'; // NEW: Logic Detectives standalone module
+  | 'logic-detective-playing' // Logic Detectives standalone module
+  | 'creative-lab-playing'    // Creative Lab standalone module
+  | 'focus-arena-playing';    // Focus Arena standalone module
 
 export interface ThinkFeelGameShellProps {
   // Chrome
@@ -65,8 +67,10 @@ export interface ThinkFeelGameShellProps {
   hanoi?: ReactNode;
   santaDelivery?: ReactNode;
   scenarioPlaying?: ReactNode;
-  languageGames?: ReactNode; // NEW: LanguageBee
-  logicDetectivesPlaying?: ReactNode; // NEW: Logic Detectives standalone
+  languageGames?: ReactNode; // LanguageBee
+  logicDetectivesPlaying?: ReactNode; // Logic Detectives standalone
+  creativeLabPlaying?: ReactNode;  // Creative Lab standalone
+  focusArenaPlaying?: ReactNode;   // Focus Arena standalone
 }
 
 export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
@@ -94,8 +98,10 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
     hanoi,
     santaDelivery,
     scenarioPlaying,
-    languageGames, // NEW: LanguageBee
-    logicDetectivesPlaying, // NEW: Logic Detectives standalone
+    languageGames,
+    logicDetectivesPlaying,
+    creativeLabPlaying,
+    focusArenaPlaying,
   } = props;
 
   return (
@@ -128,6 +134,8 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
         {gamePhase === 'scenario-playing' && scenarioPlaying}
         {gamePhase === 'language-games' && languageGames}
         {gamePhase === 'logic-detective-playing' && logicDetectivesPlaying}
+        {gamePhase === 'creative-lab-playing' && creativeLabPlaying}
+        {gamePhase === 'focus-arena-playing' && focusArenaPlaying}
       </div>
     </>
   );

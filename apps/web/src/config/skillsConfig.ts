@@ -1,22 +1,57 @@
 /**
- * Skills Configuration
+ * Skills Configuration — Web App Layer
  *
- * Single source of truth for all skill definitions, sub-skills,
- * and age-appropriate mappings per SKILL_BASED_QUESTION_SYSTEM.md
+ * UI-specific skill metadata: display names, icons, colors, game routes,
+ * competency text, and age-band pre-computations.
+ *
+ * ID constants and pure taxonomy accessors are imported from the package:
+ * @see @pequemente/config/skills
  *
  * @see SKILL_BASED_QUESTION_SYSTEM.md Section 2: Skill Taxonomy
  */
 
 import { AGE_GROUPS, type AgeGroupValue } from './questionConfig';
 
-// ============================================================================
-// AGE BANDS
-// ============================================================================
+// Re-export taxonomy IDs + types so existing app imports keep working
+// without touching the 9 files that import from this path.
+export {
+  MAIN_SKILLS,
+  EQ_SUB_SKILLS,
+  LOGIC_SUB_SKILLS,
+  ALL_EQ_SUB_SKILLS,
+  ALL_LOGIC_SUB_SKILLS,
+  ALL_SUB_SKILLS,
+  type MainSkillId,
+  type EQSubSkillId,
+  type LogicSubSkillId,
+  type SubSkillId,
+} from '@pequemente/config/skills';
 
-export type AgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+import {
+  MAIN_SKILLS,
+  EQ_SUB_SKILLS,
+  LOGIC_SUB_SKILLS,
+  ALL_EQ_SUB_SKILLS,
+  ALL_LOGIC_SUB_SKILLS,
+  type MainSkillId,
+  type EQSubSkillId,
+  type LogicSubSkillId,
+  type SubSkillId,
+} from '@pequemente/config/skills';
 
+// Re-export AgeBand from the canonical package so consumers keep working.
+export {
+  type AgeBand,
+  AGE_BAND_INFO,
+  getAgeBandFromAge,
+} from '@pequemente/config/ageBands';
+
+import { type AgeBand, getAgeBandFromAge as _getAgeBand } from '@pequemente/config/ageBands';
+
+/** Ordered AgeBand array (UI display order). */
 export const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
 
+/** Human-readable labels for each age band. */
 export const AGE_BAND_LABELS: Record<AgeBand, string> = {
   '3-5': 'Explorers (3-5)',
   '5-7': 'Causal Thinkers (5-7)',
@@ -25,71 +60,52 @@ export const AGE_BAND_LABELS: Record<AgeBand, string> = {
   '14-17': 'Mastery (14-17)',
 };
 
-/**
- * Get age band from numeric age
- */
-export function getAgeBandFromAge(age: number): AgeBand {
-  if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
-  if (age <= 10) return '8-10';
-  if (age <= 13) return '11-13';
-  return '14-17';
-}
 
 // ============================================================================
-// MAIN SKILLS
+// MAIN SKILL UI METADATA (display, colors, icons — app layer only)
+// IDs are imported from @pequemente/config/skills above.
 // ============================================================================
-
-export const MAIN_SKILLS = {
-  EQ: 'EQ',
-  LOGIC: 'LOGIC',
-} as const;
-
-export type MainSkillId = typeof MAIN_SKILLS[keyof typeof MAIN_SKILLS];
 
 export const MAIN_SKILL_DISPLAY_NAMES: Record<MainSkillId, string> = {
   [MAIN_SKILLS.EQ]: 'Emotional Intelligence',
   [MAIN_SKILLS.LOGIC]: 'Logical Reasoning',
+  [MAIN_SKILLS.CREATIVITY]: 'Creativity',
+  [MAIN_SKILLS.EXEC]: 'Executive Function',
 };
 
 export const MAIN_SKILL_DESCRIPTIONS: Record<MainSkillId, string> = {
   [MAIN_SKILLS.EQ]: 'Social-emotional learning and empathy development',
   [MAIN_SKILLS.LOGIC]: 'Critical thinking, problem-solving, and reasoning',
+  [MAIN_SKILLS.CREATIVITY]: 'Divergent thinking, imagination, and creative problem-solving',
+  [MAIN_SKILLS.EXEC]: 'Task initiation, planning, focus, and follow-through',
 };
 
 export const MAIN_SKILL_GAME_MODES: Record<MainSkillId, string> = {
   [MAIN_SKILLS.EQ]: 'think-feel',
   [MAIN_SKILLS.LOGIC]: 'logic-detectives',
+  [MAIN_SKILLS.CREATIVITY]: 'creative-lab',
+  [MAIN_SKILLS.EXEC]: 'focus-arena',
 };
 
 export const MAIN_SKILL_COLORS: Record<MainSkillId, string> = {
   [MAIN_SKILLS.EQ]: 'bg-purple-500/10 text-purple-600',
   [MAIN_SKILLS.LOGIC]: 'bg-blue-500/10 text-blue-600',
+  [MAIN_SKILLS.CREATIVITY]: 'bg-amber-500/10 text-amber-600',
+  [MAIN_SKILLS.EXEC]: 'bg-emerald-500/10 text-emerald-600',
 };
 
 export const MAIN_SKILL_ICONS: Record<MainSkillId, string> = {
   [MAIN_SKILLS.EQ]: '💜',
   [MAIN_SKILLS.LOGIC]: '🧠',
+  [MAIN_SKILLS.CREATIVITY]: '💡',
+  [MAIN_SKILLS.EXEC]: '🎯',
 };
 
 // ============================================================================
-// EQ SUB-SKILLS (10 total)
+// EQ SUB-SKILL UI DETAILS (display metadata — app layer only)
+// IDs (EQ_SUB_SKILLS, EQSubSkillId) come from @pequemente/config/skills.
 // ============================================================================
 
-export const EQ_SUB_SKILLS = {
-  EMOTION_AWARENESS: 'EQ_EMOTION_AWARENESS',
-  SELF_AWARENESS: 'EQ_SELF_AWARENESS',
-  EMOTION_UNDERSTANDING: 'EQ_EMOTION_UNDERSTANDING',
-  SELF_REGULATION: 'EQ_SELF_REGULATION',
-  EMPATHY: 'EQ_EMPATHY',
-  SOCIAL_SKILLS: 'EQ_SOCIAL_SKILLS',
-  CONFLICT_RESOLUTION: 'EQ_CONFLICT_RESOLUTION',
-  RELATIONSHIPS: 'EQ_RELATIONSHIPS',
-  ETHICS: 'EQ_ETHICS',
-  RESILIENCE: 'EQ_RESILIENCE',
-} as const;
-
-export type EQSubSkillId = typeof EQ_SUB_SKILLS[keyof typeof EQ_SUB_SKILLS];
 
 export const EQ_SUB_SKILL_DETAILS: Record<EQSubSkillId, {
   name: string;
@@ -99,6 +115,19 @@ export const EQ_SUB_SKILL_DETAILS: Record<EQSubSkillId, {
   maxAge: number;
   competencies: string[];
 }> = {
+  [EQ_SUB_SKILLS.MINDFULNESS]: {
+    name: 'Mindfulness & Body Awareness',
+    description: 'Noticing body signals and the present moment without judgement',
+    icon: '🧘',
+    minAge: 3,
+    maxAge: 17,
+    competencies: [
+      'Notice physical sensations (tight chest, fast heartbeat)',
+      'Use a simple breathing or grounding technique',
+      'Pause before reacting to a trigger',
+      'Observe thoughts without immediately acting on them',
+    ],
+  },
   [EQ_SUB_SKILLS.EMOTION_AWARENESS]: {
     name: 'Emotion Awareness/Vocabulary',
     description: 'Identify emotions, facial expressions, emotion words',
@@ -232,27 +261,12 @@ export const EQ_SUB_SKILL_DETAILS: Record<EQSubSkillId, {
 };
 
 // ============================================================================
-// LOGIC SUB-SKILLS (14 total)
+// LOGIC SUB-SKILL UI DETAILS (display metadata — app layer only)
+// IDs (LOGIC_SUB_SKILLS, LogicSubSkillId) come from @pequemente/config/skills.
+// NOTE: v1.1 taxonomy adds LOGIC_SORTING, LOGIC_SEQUENCING, LOGIC_PERSPECTIVE_SHIFT
+//       — add UI detail records for those three when content is authored.
 // ============================================================================
 
-export const LOGIC_SUB_SKILLS = {
-  CLASSIFICATION: 'LOGIC_CLASSIFICATION',
-  PATTERNS: 'LOGIC_PATTERNS',
-  COMPARING: 'LOGIC_COMPARING',
-  CAUSE_EFFECT: 'LOGIC_CAUSE_EFFECT',
-  CONDITIONAL: 'LOGIC_CONDITIONAL',
-  PROBLEM_SOLVING: 'LOGIC_PROBLEM_SOLVING',
-  DEDUCTIVE: 'LOGIC_DEDUCTIVE',
-  INDUCTIVE: 'LOGIC_INDUCTIVE',
-  SYSTEMS: 'LOGIC_SYSTEMS',
-  CRITICAL: 'LOGIC_CRITICAL',
-  HYPOTHESIS: 'LOGIC_HYPOTHESIS',
-  STRATEGIC: 'LOGIC_STRATEGIC',
-  METACOGNITION: 'LOGIC_METACOGNITION',
-  FORMAL: 'LOGIC_FORMAL',
-} as const;
-
-export type LogicSubSkillId = typeof LOGIC_SUB_SKILLS[keyof typeof LOGIC_SUB_SKILLS];
 
 export const LOGIC_SUB_SKILL_DETAILS: Record<LogicSubSkillId, {
   name: string;
@@ -444,17 +458,49 @@ export const LOGIC_SUB_SKILL_DETAILS: Record<LogicSubSkillId, {
       'Evaluate argument validity',
     ],
   },
+  // ── v1.1 additions — UI detail records pending content authoring ──
+  // TODO: add full detail records for these three sub-skills when content ready
+  [LOGIC_SUB_SKILLS.SORTING]: {
+    name: 'Sorting',
+    description: 'Grouping objects by one visible rule (colour, shape, size)',
+    icon: '🗂️',
+    minAge: 3,
+    maxAge: 17,
+    competencies: ['Group by a single observable property', 'Separate items that fit vs do not fit a rule'],
+  },
+  [LOGIC_SUB_SKILLS.SEQUENCING]: {
+    name: 'Sequencing',
+    description: 'Ordering events or steps into their correct sequence',
+    icon: '📋',
+    minAge: 4,
+    maxAge: 17,
+    competencies: ['Order 3 steps of a familiar routine', 'Identify what step is missing from a sequence'],
+  },
+  [LOGIC_SUB_SKILLS.PERSPECTIVE_SHIFT]: {
+    name: 'Perspective Shift',
+    description: 'Recognising that the same situation looks different from a different vantage point',
+    icon: '🔭',
+    minAge: 8,
+    maxAge: 17,
+    competencies: ['Argue a position opposite to your own belief', 'Recognise that different information leads to different valid conclusions'],
+  },
+  [LOGIC_SUB_SKILLS.ARGUMENTATION]: {
+    name: 'Argumentation',
+    description: 'Constructing structured persuasive arguments: claim → evidence → warrant',
+    icon: '🗣️',
+    minAge: 9,
+    maxAge: 17,
+    competencies: [
+      'State a clear claim',
+      'Provide evidence to support a claim',
+      'Connect evidence to claim with a warrant (because/since)',
+      'Argue both sides of an issue',
+    ],
+  },
 };
 
-// ============================================================================
-// COMBINED SUB-SKILL TYPE
-// ============================================================================
-
-export type SubSkillId = EQSubSkillId | LogicSubSkillId;
-
-export const ALL_EQ_SUB_SKILLS: EQSubSkillId[] = Object.values(EQ_SUB_SKILLS);
-export const ALL_LOGIC_SUB_SKILLS: LogicSubSkillId[] = Object.values(LOGIC_SUB_SKILLS);
-export const ALL_SUB_SKILLS: SubSkillId[] = [...ALL_EQ_SUB_SKILLS, ...ALL_LOGIC_SUB_SKILLS];
+// SubSkillId, ALL_EQ_SUB_SKILLS, ALL_LOGIC_SUB_SKILLS, ALL_SUB_SKILLS
+// are imported from @pequemente/config/skills and re-exported at the top of this file.
 
 // ============================================================================
 // SUB-SKILLS BY AGE BAND
@@ -726,6 +772,8 @@ export function getGamesGroupedByCategory(): Record<GameDefinition['category'], 
     logic: [],
     language: [],
     strategy: [],
+    creativity: [],
+    executive: [],
   };
 
   for (const game of Object.values(GAME_DEFINITIONS)) {
@@ -743,6 +791,8 @@ export const GAME_CATEGORY_LABELS: Record<GameDefinition['category'], { name: st
   logic: { name: 'Logic & Reasoning', emoji: '🧩' },
   language: { name: 'Language & Learning', emoji: '📚' },
   strategy: { name: 'Strategy & Planning', emoji: '🎯' },
+  creativity: { name: 'Creativity', emoji: '💡' },
+  executive: { name: 'Executive Function', emoji: '🎯' },
 };
 
 // ============================================================================
@@ -879,6 +929,12 @@ export const GAME_TYPES = {
   SPANISH_SUDOKU: 'spanish-sudoku',
   LANGUAGE_GAMES: 'language-games',
 
+  // Creativity Games
+  CREATIVE_LAB: 'creative-lab',
+
+  // Executive Function Games
+  FOCUS_ARENA: 'focus-arena',
+
   // Strategy Games
   SANTA_DELIVERY: 'santa-delivery',
 } as const;
@@ -893,7 +949,7 @@ export interface GameDefinition {
   name: string;
   emoji: string;
   description: string;
-  category: 'eq' | 'logic' | 'language' | 'strategy';
+  category: 'eq' | 'logic' | 'language' | 'strategy' | 'creativity' | 'executive';
   minAge: number;
   maxAge: number;
   difficulties: ('easy' | 'medium' | 'hard' | 'expert')[];
@@ -981,11 +1037,12 @@ export const GAME_DEFINITIONS: Record<GameTypeId, GameDefinition> = {
       LOGIC_SUB_SKILLS.CRITICAL,
     ],
     skillWeights: {
-      [LOGIC_SUB_SKILLS.DEDUCTIVE]: 0.35,
-      [LOGIC_SUB_SKILLS.PROBLEM_SOLVING]: 0.30,
-      [LOGIC_SUB_SKILLS.CAUSE_EFFECT]: 0.20,
+      [LOGIC_SUB_SKILLS.DEDUCTIVE]: 0.30,
+      [LOGIC_SUB_SKILLS.PROBLEM_SOLVING]: 0.25,
+      [LOGIC_SUB_SKILLS.CAUSE_EFFECT]: 0.15,
       [LOGIC_SUB_SKILLS.CONDITIONAL]: 0.10,
-      [LOGIC_SUB_SKILLS.CRITICAL]: 0.05,
+      [LOGIC_SUB_SKILLS.CRITICAL]: 0.10,
+      [LOGIC_SUB_SKILLS.ARGUMENTATION]: 0.10,
     },
   },
 
@@ -1117,6 +1174,44 @@ export const GAME_DEFINITIONS: Record<GameTypeId, GameDefinition> = {
       [LOGIC_SUB_SKILLS.CLASSIFICATION]: 0.50,
       [LOGIC_SUB_SKILLS.PATTERNS]: 0.30,
       [LOGIC_SUB_SKILLS.COMPARING]: 0.20,
+    },
+  },
+
+  // ========== CREATIVE LAB (Creativity pillar) ==========
+  [GAME_TYPES.CREATIVE_LAB]: {
+    id: 'creative-lab',
+    name: 'Creative Lab',
+    emoji: '💡',
+    description: 'Divergent thinking, reframing, storytelling, and creative problem-solving',
+    category: 'creativity',
+    minAge: 3,
+    maxAge: 17,
+    difficulties: ['easy', 'medium', 'hard'],
+    primarySkills: [
+      LOGIC_SUB_SKILLS.PROBLEM_SOLVING, // nearest EQSubSkillId | LogicSubSkillId proxy
+    ],
+    secondarySkills: [],
+    skillWeights: {
+      [LOGIC_SUB_SKILLS.PROBLEM_SOLVING]: 1.0,
+    },
+  },
+
+  // ========== FOCUS ARENA (Executive Function pillar) ==========
+  [GAME_TYPES.FOCUS_ARENA]: {
+    id: 'focus-arena',
+    name: 'Focus Arena',
+    emoji: '🎯',
+    description: 'Task initiation, planning, sustained attention, impulse control, and follow-through',
+    category: 'executive',
+    minAge: 4,
+    maxAge: 17,
+    difficulties: ['easy', 'medium', 'hard'],
+    primarySkills: [
+      LOGIC_SUB_SKILLS.STRATEGIC,
+    ],
+    secondarySkills: [],
+    skillWeights: {
+      [LOGIC_SUB_SKILLS.STRATEGIC]: 1.0,
     },
   },
 

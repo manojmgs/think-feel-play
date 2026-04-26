@@ -22,7 +22,9 @@ export type GameModeId =
   | 'clock-quest'
   | 'lego'
   | 'santa-delivery'
-  | 'language-games'; // NEW: LanguageBee module
+  | 'language-games'
+  | 'creative-lab'   // Creative Lab (CREATIVITY pillar)
+  | 'focus-arena';   // Focus Arena (EXEC pillar)
 
 export interface GameMode {
   id: GameModeId;
@@ -117,6 +119,24 @@ export const gameModes: GameMode[] = [
     emoji: '🎤📚',
     description: 'Practice pronunciation, match words, and build vocabulary!',
     color: 'bg-gradient-to-br from-green-400 to-blue-500',
+    available: true,
+  },
+  {
+    id: 'creative-lab',
+    title: 'Creative Lab',
+    subtitle: 'Think Outside the Box',
+    emoji: '💡',
+    description: 'Divergent thinking, reframing, storytelling and creative problem-solving!',
+    color: 'bg-gradient-to-br from-amber-400 to-orange-500',
+    available: true,
+  },
+  {
+    id: 'focus-arena',
+    title: 'Focus Arena',
+    subtitle: 'Plan & Finish',
+    emoji: '🎯',
+    description: 'Build task initiation, attention, planning, and follow-through skills!',
+    color: 'bg-gradient-to-br from-emerald-400 to-teal-600',
     available: true,
   },
 ];

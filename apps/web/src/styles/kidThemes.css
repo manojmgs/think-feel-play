@@ -217,6 +217,82 @@ html[data-kid-theme="cyber-core"]  label {
 
 /* ── THEME-SPECIFIC FULL OVERRIDES (Layer 1 primitives) ── */
 
+/* ── TAILWIND HSL VARIABLE OVERRIDES PER KID-THEME ─────────────────────────
+   These override the HSL tokens that Tailwind utilities like bg-background,
+   from-background, via-muted, to-background use so that gradient divs change
+   colour when the kid theme is switched.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* 🌈 Candy Land (Ages 3-5) */
+html[data-kid-theme="candy-land"] {
+  --background: 346 100% 97%;        /* #FFF5F7 */
+  --foreground: 263 46% 20%;         /* #2D1B4E */
+  --card: 0 0% 100%;
+  --card-foreground: 263 46% 20%;
+  --muted: 346 60% 93%;
+  --muted-foreground: 263 25% 60%;
+  --primary: 332 100% 71%;           /* #FF6B9D */
+  --primary-foreground: 0 0% 100%;
+  --border: 346 60% 88%;
+  --gradient-hero: linear-gradient(135deg, #FFF5F7 0%, #FFE0EC 60%, #FFF5CE 100%);
+}
+
+/* 🏝️ Adventure Island (Ages 5-7) */
+html[data-kid-theme="adventure-island"] {
+  --background: 125 39% 94%;        /* #E8F5E9 */
+  --foreground: 124 52% 24%;        /* #1B5E20 */
+  --card: 0 0% 100%;
+  --card-foreground: 124 52% 24%;
+  --muted: 125 35% 88%;
+  --muted-foreground: 124 28% 50%;
+  --primary: 122 39% 49%;           /* #4CAF50 */
+  --primary-foreground: 0 0% 100%;
+  --border: 125 30% 82%;
+  --gradient-hero: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 60%, #B3E5FC 100%);
+}
+
+/* 🚀 Space Quest (Ages 8-10) — dark */
+html[data-kid-theme="space-quest"] {
+  --background: 233 27% 14%;        /* #1A1A2E */
+  --foreground: 0 0% 100%;
+  --card: 218 41% 17%;              /* #16213E */
+  --card-foreground: 0 0% 100%;
+  --muted: 233 30% 20%;
+  --muted-foreground: 218 15% 70%;
+  --primary: 258 100% 67%;          /* #7C4DFF */
+  --primary-foreground: 0 0% 100%;
+  --border: 218 30% 28%;
+  --gradient-hero: linear-gradient(180deg, #1A1A2E 0%, #16213E 60%, #0F3460 100%);
+}
+
+/* ⚡ Neon City (Ages 11-13) — dark */
+html[data-kid-theme="neon-city"] {
+  --background: 0 0% 5%;            /* #0D0D0D */
+  --foreground: 0 0% 100%;
+  --card: 0 0% 10%;                 /* #1A1A1A */
+  --card-foreground: 0 0% 100%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 62%;
+  --primary: 338 83% 51%;           /* #E91E63 */
+  --primary-foreground: 0 0% 100%;
+  --border: 0 0% 22%;
+  --gradient-hero: linear-gradient(135deg, #0D0D0D 0%, #1A0A1E 50%, #0D1A0D 100%);
+}
+
+/* 🎮 Cyber Core (Ages 14-17) — dark */
+html[data-kid-theme="cyber-core"] {
+  --background: 0 0% 4%;            /* #0A0A0A */
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;                  /* #141414 */
+  --card-foreground: 0 0% 98%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 0 0% 46%;
+  --primary: 51 100% 50%;           /* #FFD700 */
+  --primary-foreground: 0 0% 10%;
+  --border: 0 0% 18%;
+  --gradient-hero: linear-gradient(135deg, #0A0A0A 0%, #141414 60%, #0A1428 100%);
+}
+
 /* 🌈 Candy Land (Ages 3-5) - Bright, warm, large targets */
 html[data-kid-theme="candy-land"] {
   --theme-primary: #FF6B9D;
