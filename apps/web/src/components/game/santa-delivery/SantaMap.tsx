@@ -494,6 +494,18 @@ export function SantaMap({
              transform={`translate(${node.position.x}, ${node.position.y})`}
              className="cursor-pointer group"
              onClick={() => onNodeClick(node.id)}
+             role="button"
+             aria-label={
+               node.type === 'start'
+                 ? "Santa's start — North Pole"
+                 : visited
+                   ? `House ${node.label ?? node.id} — gift delivered`
+                   : current
+                     ? `House ${node.label ?? node.id} — selected next stop`
+                     : `House ${node.label ?? node.id} — tap to visit`
+             }
+             tabIndex={0}
+             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onNodeClick(node.id); }}
           >
           <motion.g
             initial={{ scale: 0, opacity: 0 }}

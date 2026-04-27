@@ -18,9 +18,9 @@ import { SantaGame } from './SantaGame';
 import { SantaWinScreen } from './SantaWinScreen';
 import {
   getNextLevel,
+  getLevelById,
   recordPersonalBest,
   recordRecentRank,
-  readRecentRanks,
   deriveQualityRank,
   shouldTriggerReflectionGate,
 } from './engine';
@@ -43,6 +43,25 @@ export function SantaDeliveryRoute({ onBackToModes, playerAge }: SantaDeliveryRo
   const [options, setOptions] = useState<SantaStartOptions | null>(null);
   const [result, setResult] = useState<SantaGameResult | null>(null);
   const [shouldReflect, setShouldReflect] = useState(false);
+
+  /**
+   * Gap P-06 (SANTA_DELIVERY_GAPS.md): `playerAge` might be undefined when
+   * accessed from a route that doesn't pass the profile. Derive a safe default
+   * from the ageGroup's lower bound so TTS is never silently disabled for
+   * non-readers (ages 3-7).
+   */
+  const AGE_GROUP_LOWER_BOUND: Record<string, number> = {
+    '3-5': 4, '5-7': 6, '8-10': 9, '11-13': 12, '14-17': 15,
+  };
+  const resolvedPlayerAge: number = (() => {
+    if (playerAge !== undefined) return playerAge;
+    if (options?.levelId) {
+      const lvl = getLevelById(options.levelId);
+      if (lvl) return AGE_GROUP_LOWER_BOUND[lvl.ageGroup] ?? 9;
+    }
+    return 9; // safe default — no auto-TTS, tap-to-hear available
+  })();
+
 
   // Track attempts per level (persisted) so we can gate coaching after 3 tries
   const [attemptsForCurrentLevel, setAttemptsForCurrentLevel] = useState<number>(1);
@@ -218,7 +237,7 @@ export function SantaDeliveryRoute({ onBackToModes, playerAge }: SantaDeliveryRo
       <SantaGame
         options={options}
         attempts={attemptsForCurrentLevel}
-        playerAge={playerAge}
+        playerAge={resolvedPlayerAge}
         onBack={() => setPhase('start')}
         onWin={handleWin}
       />
@@ -230,6 +249,7 @@ export function SantaDeliveryRoute({ onBackToModes, playerAge }: SantaDeliveryRo
       <SantaWinScreen
         result={result}
         shouldReflect={shouldReflect}
+        playerAge={resolvedPlayerAge}
         onReplay={handleReplay}
         onNext={handleNext}
         onBackToGames={onBackToModes}

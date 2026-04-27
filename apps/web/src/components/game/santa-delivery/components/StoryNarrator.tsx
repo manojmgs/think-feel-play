@@ -17,7 +17,7 @@
  */
 
 import { useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { cn } from '@/lib/utils';
@@ -52,6 +52,7 @@ export function StoryNarrator({
 }: StoryNarratorProps) {
   const { language } = useLanguage();
   const { autoPlayEnabled, speak } = useSantaTTS(playerAge);
+  const prefersReducedMotion = useReducedMotion();
 
   const beat = useMemo(() => getStoryBeat(phase, ageBand), [phase, ageBand]);
   const text = useMemo(() => tField(beat.text, language), [beat.text, language]);
@@ -67,6 +68,10 @@ export function StoryNarrator({
 
   const sizingClasses = TOUCH_TARGET_BY_BAND[ageBand];
   const isHero = variant === 'hero';
+  // Respect prefers-reduced-motion: skip translate/scale animation but keep fade.
+  const variants = prefersReducedMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : { initial: { opacity: 0, y: -16, scale: 0.95 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -16, scale: 0.95 } };
 
   return (
     <AnimatePresence mode="wait">
@@ -75,10 +80,8 @@ export function StoryNarrator({
         type="button"
         onClick={() => speak(text)}
         aria-label={text}
-        initial={{ opacity: 0, y: -16, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -16, scale: 0.95 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 22 }}
+        {...variants}
+        transition={{ type: prefersReducedMotion ? 'tween' : 'spring', stiffness: 220, damping: 22 }}
         className={cn(
           'flex items-center gap-3 rounded-2xl border-2 shadow-lg backdrop-blur-md',
           'bg-gradient-to-br from-white/95 to-amber-50/95 border-amber-200',

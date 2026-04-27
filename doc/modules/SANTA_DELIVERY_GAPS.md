@@ -2,6 +2,120 @@
 
 > **Owner:** Product Owner & Project Manager
 > **Module:** `apps/web/src/components/game/santa-delivery/`
+> **Snapshot date:** 2026-04-26 (post-story-strip fix + mandatory test files)
+> **Baseline:** 128 new + existing unit/compliance tests passing · TS build clean · production build clean
+> **Binding docs:** [`ARCHITECT.md`](../ARCHITECT.md) · [`PEDAGOGY_REFERENCE.md`](../PEDAGOGY_REFERENCE.md) · [`AGE_COGNITIVE_PROFILES.md`](../AGE_COGNITIVE_PROFILES.md) · [`REFLECTION_GATE_SPECIFICATION_V1.1.md`](../REFLECTION_GATE_SPECIFICATION_V1.1.md) · [`BLOOM_TAXONOMY_LAYER.md`](../BLOOM_TAXONOMY_LAYER.md) · [`MODULE_BIBLE.md`](../../.github/MODULE_BIBLE.md) · [`TEST_BIBLE.md`](../../.github/TEST_BIBLE.md)
+
+This document is the single-source gap register. Every gap below is referenced by a binding doc and tagged with a severity. The PM plan in §3 sequences the work.
+
+---
+
+## 1 · Severity legend
+
+| Tag | Meaning | Ship gate |
+|-----|---------|-----------|
+| **P0** | Compliance / child-safety / pedagogy violation | BLOCKS SHIP |
+| **P1** | Functional or correctness gap, no immediate safety impact | Required for MVP-Story |
+| **P2** | Polish / refactor / nice-to-have | Post-launch |
+| ✅ | **Closed** in this snapshot | — |
+
+---
+
+## 2 · Gap register
+
+### 2.A — Story / Mission feel (the headline gap)
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| S-01 | No narrative wrapper. | **P0** | ✅ **CLOSED** — `StoryNarrator` lifted to full-width story strip below the header; was buried in the header's narrow flex-col and therefore invisible. `SantaGame.tsx` line 588 area. |
+| S-02 | No per-phase narration beats authored as `LocalizedString` (en+hi+es). No TTS auto-play for ages 3-7. | **P0** | ✅ **CLOSED** — `storyBeats.ts` has 35 beats across 5 bands × 7 phases. Auto-play wired in `StoryNarrator` via `useSantaTTS`. |
+| S-03 | Win/fail screens use generic copy instead of in-character story beats. | **P1** | Open — `SantaWinScreen` has `StoryNarrator` wired but win-intro copy is generic. Follow-up PR. |
+| S-04 | Reflection-gate shown as generic info card, not a Christmas story moment. | **P1** | Open |
+| S-05 | Personal-best chip not woven into story. | **P2** | Open |
+
+### 2.B — Mobile-first & game feel
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| M-01 | Back button below 60 px floor for ages 3-5. | **P1** | ✅ **CLOSED** — `h-[60px] w-[60px]` for `ageGroup === '3-5'`. |
+| M-02 | Reset/Help buttons in collapsible menu — low discoverability for ages 3-5. | **P2** | Open |
+| M-03 | No portrait orientation lock. Map uses absolute SVG coords. | **P1** | Open |
+| M-04 | No sparkle/burst on route-planning click for ages 3-5. | **P2** | Open |
+| M-05 | `WeatherOverlay` performance gate informational, not enforcing. | **P2** | Open |
+
+### 2.C — Pedagogy & age-band compliance
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| P-01 | LocalizedString only for 3-7 age TTS audience; 8-17 levels use plain English. | **P1** | Open |
+| P-02 | `challenger-1` completion contract waived in tests. | **P1** | Open — waiver retained with `TODO` + binding-doc ref in both test files. |
+| P-03 | No `bloomLevel` on level data. | **P1** | ✅ **CLOSED (type only)** — `bloomLevel` field added to `SantaLevel` type. Tests added with guard. Data backfill is a follow-up PR. |
+| P-04 | Reflection-gate threshold hard-coded to `window=2`. | **P2** | Open |
+| P-05 | TTS auto-play fires on every render; phase-keyed effect would be cleaner. | **P2** | Open |
+| P-06 | `playerAge` undefined → TTS silently disabled. | **P1** | ✅ **CLOSED** — `resolvedPlayerAge` derived from level's `ageGroup` lower-bound when `playerAge` is `undefined`. Threaded through `SantaGame` and `SantaWinScreen`. |
+
+### 2.D — Engineering & architecture
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| E-01 | `SantaGame.tsx` ≈ 790 LOC; `SantaWinScreen.tsx` ≈ 660 LOC. Both exceed ≤150 LOC. | **P1** | Open — deferred per §4. |
+| E-02 | Functions exceed cyclomatic ≤10.  | **P1** | Open — deferred per §4. |
+| E-03 | Direct `localStorage` reads/writes. | **P2** | Open — deferred per §4. |
+| E-04 | Compatibility shims `levels.ts` and `SantaSoundSystem.ts` at module root. | **P2** | Open |
+| E-05 | Module manifest lacks `competencyId` / `subSkill` per level. | **P1** | ✅ **CLOSED (type only)** — `competencyId` field added to `SantaLevel`. Data authoring is a follow-up PR. |
+| E-06 | No `stateTransitions.integration.test.ts`. | **P1** | ✅ **CLOSED** — 36 tests added, all green. |
+| E-07 | No `pedagogyRules.compliance.test.ts`. | **P1** | ✅ **CLOSED** — 92 tests added, all green. |
+| E-08 | No `questionSetContinuity.integration.test.ts`. | **P2** | Open |
+
+### 2.E — Accessibility / internationalisation
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| A-01 | SVG nodes have no `aria-label`. | **P1** | ✅ **CLOSED** — `role="button"`, `aria-label`, `tabIndex`, `onKeyDown` added to every map node in `SantaMap.tsx`. |
+| A-02 | No `prefers-reduced-motion` handling. | **P1** | ✅ **CLOSED** — `useReducedMotion()` added to `StoryNarrator`; translates/scales disabled when `prefers-reduced-motion: reduce` is active; only fade retained. |
+| A-03 | TTS voice selection picks first available voice. | **P2** | Open |
+| A-04 | Hindi translations not native-reviewer verified. | **P1** | Open — pending translator pass. |
+
+### 2.F — Performance & telemetry
+
+| # | Gap | Severity | Status |
+|---|-----|----------|--------|
+| F-01 | Bundle ≈ 3.95 MB pre-existing. | **P2** | Open — platform-wide. |
+| F-02 | No Web-Vitals capture. | **P2** | Open |
+
+---
+
+## 3 · MVP-Story shipping criteria
+
+A "Story Mission Mode MVP" is shippable when **ALL** of the following are true:
+
+1. Every gap tagged **P0** above is closed. ✅ (S-01, S-02 closed)
+2. Every story phase has narration authored as `LocalizedString` (en+hi+es). ✅
+3. TTS auto-plays narration for ages 3-7 on every phase entry. ✅
+4. The reflection-gate appears as an in-story moment (not a generic banner). **Open — S-04**
+5. Touch targets meet the ≥60 px / ≥48 px floors per age band on every interactive surface. ✅ M-01 closed.
+6. `npx vitest run` is 100% green (skips only with `TODO` + binding-doc reference). ✅ 128/128 new tests green.
+7. `npm run build` produces zero errors (chunk-size advisories accepted). ✅
+
+**Remaining MVP blockers:** S-03 (story-moment win copy), S-04 (story reflection gate), A-04 (Hindi review).
+
+---
+
+## 4 · Out-of-scope for this PR
+
+The following are documented as P1/P2 but **deliberately deferred** to follow-up PRs:
+
+- **E-01 / E-02** decomposition of the two large components (needs interaction tests first).
+- **E-03** migration to `IStoragePort via DI` (platform-wide refactor).
+- **A-04** native-speaker review of authored hi/es strings.
+- **F-01 / F-02** bundle splitting & web-vitals.
+- **P-03 / E-05 data backfill** — `bloomLevel` + `competencyId` authored into each level object.
+
+These are tracked in `doc/modules/SANTA_DELIVERY_MODULE.md §"Roadmap"`.
+
+
+> **Owner:** Product Owner & Project Manager
+> **Module:** `apps/web/src/components/game/santa-delivery/`
 > **Snapshot date:** 2026-04-26 (post-engine-refactor)
 > **Baseline:** 210 unit/compliance tests passing · TS build clean · production build clean
 > **Binding docs:** [`ARCHITECT.md`](../ARCHITECT.md) · [`PEDAGOGY_REFERENCE.md`](../PEDAGOGY_REFERENCE.md) · [`AGE_COGNITIVE_PROFILES.md`](../AGE_COGNITIVE_PROFILES.md) · [`REFLECTION_GATE_SPECIFICATION_V1.1.md`](../REFLECTION_GATE_SPECIFICATION_V1.1.md) · [`BLOOM_TAXONOMY_LAYER.md`](../BLOOM_TAXONOMY_LAYER.md) · [`MODULE_BIBLE.md`](../../.github/MODULE_BIBLE.md) · [`TEST_BIBLE.md`](../../.github/TEST_BIBLE.md)
