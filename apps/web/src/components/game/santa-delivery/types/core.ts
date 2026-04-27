@@ -76,6 +76,16 @@ export interface SantaLevel {
   readonly hint?: string;
   /** LocalizedString form of `hint`. REQUIRED for ages 3-7. */
   readonly hintI18n?: LocalizedString;
+  /**
+   * Bloom level gate for this level (gap P-03 / BLOOM_TAXONOMY_LAYER.md).
+   * Defaults to the floor for the ageBand if omitted.
+   */
+  readonly bloomLevel?: 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYZE' | 'EVALUATE' | 'CREATE';
+  /**
+   * Canonical competency ID from skill-taxonomy.master.json (gap E-05 / MODULE_BIBLE §4).
+   * Used by analytics + adaptive engine.
+   */
+  readonly competencyId?: string;
 }
 
 // ── Game State ──────────────────────────────────────────────────────────────
