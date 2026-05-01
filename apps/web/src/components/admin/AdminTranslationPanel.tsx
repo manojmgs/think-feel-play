@@ -47,7 +47,8 @@ import {
   type CustomTranslation,
   type TranslationRequest,
 } from '@/services/CustomTranslationService';
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
+import { LANGUAGE_REGISTRY } from '@/i18n/languageRegistry';
 
 interface AdminTranslationPanelProps {
   adminId: string;
@@ -167,14 +168,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
   };
 
   const getLanguageFlag = (lang: SupportedLanguage) => {
-    const flags: Record<SupportedLanguage, string> = {
-      en: '🇬🇧',
-      es: '🇪🇸',
-      hi: '🇮🇳',
-      ar: '🇸🇦',
-      de: '🇩🇪',
-    };
-    return flags[lang] || '🌐';
+    return LANGUAGE_REGISTRY[lang]?.flag ?? '🌐';
   };
 
   return (

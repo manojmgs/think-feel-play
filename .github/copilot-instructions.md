@@ -75,6 +75,9 @@ Module docs: `doc/modules/<MODULE_NAME>_MODULE.md`
 - NEVER `lang === 'hi' ? '...' : '...'` → use `tUI('key', lang)` / `tField(field, lang)`
 - NEVER plain `string` for user-facing content → use `LocalizedString` (en + hi + es required)
 - NEVER put module data in `apps/web/src/data/` → data lives in `<module>/data/`
+- NEVER store module-owned translations in `apps/web/src/locales/` → keep them in `<module>/i18n/`
+- NEVER add country/region locales by duplicating full trees first → add base language to the registry, then add regional overrides only if needed
+- NEVER invent ad-hoc locale lists in components/services → import the central language registry
 - NEVER import concrete infra in domain code → use ports via DI
 - NEVER hard-code skill IDs → import from `@pequemente/config/skills`
 - NEVER invent skills outside `doc/skill-taxonomy.master.json`
@@ -94,11 +97,27 @@ packages/ → NEVER imports from → apps/
 | Skill IDs | `@pequemente/config/skills` |
 | Ports (IAuthPort, ITTSPort, ICreativityEvaluator) | `@pequemente/shared/ports/` |
 | LocalizedString / tField | `@pequemente/shared/types/localizedString` |
+| App language type (`SupportedLanguage`) | `@/contexts/i18n` |
+| App language registry / locale fallback | `@/i18n/languageRegistry` |
 | Session/Adaptive Engine | `@pequemente/pedagogy` |
 | Age band helpers (getAgeBandForAge, buildModuleGating) | `@pequemente/pedagogy` |
 | Module question data | `@/components/game/<module>/data` |
+| Module-owned translations | `@/components/game/<module>/i18n` |
 | DI container | `@pequemente/shared/di/ServiceContainer` |
 | Config / feature flags | `@pequemente/config` |
+
+### i18n Future Handling
+
+1. **App-level only** in `apps/web/src/locales/`: shared shell text, auth text, common/admin chrome.
+2. **Module-level only** in `apps/web/src/components/game/<module>/i18n/`: question packs, module feedback, module-only static labels.
+3. Supported base languages today: `en | es | fr | ar | hi | de`.
+4. Future country variants must resolve through the registry fallback chain, e.g. `fr-CA -> fr -> en`.
+5. Import `SupportedLanguage` from `@/contexts/i18n`, not from `LanguageContext`; the context owns runtime state, not the canonical type.
+6. When adding a new language, update in this order:
+   - central registry
+   - app-shell translations (if needed)
+   - each affected module's `i18n/`
+   - module tests + module docs
 
 ---
 

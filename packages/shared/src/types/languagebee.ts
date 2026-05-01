@@ -11,13 +11,21 @@
  * @see doc/languagebee/LANGUAGE_GAME_TEMPLATE.md
  */
 
-export type SupportedLanguage = 'en' | 'es' | 'hi' | 'ar' | 'fr' | 'de';
+// Note: French ('fr') staged for future release. Remove from active supported
+// languages until content translations are available to avoid widespread
+// missing-key compile errors. Add back 'fr' only when translation coverage is
+// completed across the codebase.
+export type SupportedLanguage = 'en' | 'es' | 'hi' | 'ar' | 'de';
 
 /**
  * Target language for learning (what the child is PRACTISING).
  * Phase 1: en, es  |  Phase 2: fr, hi
  * Language-neutral — no language is privileged as anchor.
  */
+// Target languages for learning. French is staged for Phase 2 but excluded
+// from the active union until translations/content are available project-wide.
+// Target languages for learning. French is planned and available as a
+// target language even if it's not yet exposed as a UI supported language.
 export type TargetLanguage = 'en' | 'es' | 'fr' | 'hi';
 
 /**
@@ -139,7 +147,8 @@ export interface LanguageGameQuestion {
   learningStage: LearningStage;
   source: ContentSource;
   createdBy?: string; // parentId or teacherId
-  languageCode: SupportedLanguage;
+  /** The language code of the target language the question belongs to (what the child is learning) */
+  languageCode: TargetLanguage;
 }
 
 /**

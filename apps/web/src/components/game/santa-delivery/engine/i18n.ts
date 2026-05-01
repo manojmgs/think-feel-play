@@ -17,7 +17,7 @@
 import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 import { tField } from '@pequemente/shared/types/localizedString';
 import type { SantaLevel } from '../types/core';
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 /** Extension to SantaLevel — additive, optional, backward-compatible. */
 export interface LocalizedSantaLevel {

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * useGameSessionSaver — Saves game sessions to both legacy and unified storage.
  *
  * SRP: ONLY handles session persistence. No scoring or state updates.
@@ -13,8 +13,8 @@ import {
   createSudokuSession,
   getCurrentProfileId,
 } from '@/services/game/UnifiedSessionService';
+import type { EQSessionDetail } from '@/services/game/UnifiedSessionService';
 import type { DifficultyLevel } from '@/data/contentTemplates';
-
 /** Skills map shape used across Think-Feel games. */
 export interface SkillMap {
   readonly emotion: number;
@@ -22,7 +22,6 @@ export interface SkillMap {
   readonly empathy: number;
   readonly 'problem-solving': number;
 }
-
 export interface LegacySessionInput {
   readonly playerId: string;
   readonly playerName: string;
@@ -33,7 +32,6 @@ export interface LegacySessionInput {
   readonly skills: Record<string, number>;
   readonly skillTotals?: Record<string, number>;
 }
-
 export interface GameSessionSaverReturn {
   /** Save a Think-Feel game session to both legacy and unified storage. */
   saveThinkFeelSession: (input: {
@@ -43,8 +41,9 @@ export interface GameSessionSaverReturn {
     difficulty: DifficultyLevel;
     skills: Record<string, number>;
     skillTotals?: Record<string, number>;
+    /** Rich EQ answer records for parent reporting. Pass when playing dimensioned EQ mode. */
+    eqDetail?: EQSessionDetail;
   }) => void;
-
   /** Save a Sudoku session to unified storage. */
   saveSudokuSession: (input: {
     score: number;
@@ -54,7 +53,6 @@ export interface GameSessionSaverReturn {
     difficulty: DifficultyLevel;
   }) => void;
 }
-
 /**
  * @param profileId - Current profile ID (raw, will be resolved internally)
  * @param playerName - Display name for the player
@@ -65,7 +63,6 @@ export function useGameSessionSaver(
   playerName: string,
   saveLegacySession: (input: LegacySessionInput) => void,
 ): GameSessionSaverReturn {
-
   const saveThinkFeelSession = useCallback((input: {
     score: number;
     correctAnswers: number;
@@ -73,9 +70,9 @@ export function useGameSessionSaver(
     difficulty: DifficultyLevel;
     skills: Record<string, number>;
     skillTotals?: Record<string, number>;
+    eqDetail?: EQSessionDetail;
   }) => {
     if (!profileId) return;
-
     // Legacy storage
     saveLegacySession({
       playerId: profileId,
@@ -87,7 +84,6 @@ export function useGameSessionSaver(
       skills: input.skills,
       skillTotals: input.skillTotals,
     });
-
     // Unified storage (parent dashboard)
     try {
       const unifiedId = getCurrentProfileId(String(profileId));
@@ -97,13 +93,13 @@ export function useGameSessionSaver(
         totalQuestions: input.totalQuestions,
         difficulty: input.difficulty as 'easy' | 'medium' | 'hard',
         skills: input.skills,
+        eqDetail: input.eqDetail,
       });
       UnifiedSessionService.saveSession(session);
     } catch {
-      // Silent fail — unified storage is non-critical
+      // Silent fail - unified storage is non-critical
     }
   }, [profileId, playerName, saveLegacySession]);
-
   const saveSudokuSession = useCallback((input: {
     score: number;
     correctCells: number;
@@ -112,7 +108,6 @@ export function useGameSessionSaver(
     difficulty: DifficultyLevel;
   }) => {
     if (!profileId) return;
-
     try {
       const unifiedId = getCurrentProfileId(String(profileId));
       const session = createSudokuSession(unifiedId, {
@@ -124,10 +119,8 @@ export function useGameSessionSaver(
       });
       UnifiedSessionService.saveSession(session);
     } catch {
-      // Silent fail — unified storage is non-critical
+      // Silent fail - unified storage is non-critical
     }
   }, [profileId]);
-
   return { saveThinkFeelSession, saveSudokuSession };
 }
-

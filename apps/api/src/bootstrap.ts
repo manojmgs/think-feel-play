@@ -19,6 +19,7 @@ import { SequelizeAssignmentRepository } from './infra/repositories/SequelizeAss
 import { SequelizeAssignmentSubmissionRepository } from './infra/repositories/SequelizeAssignmentSubmissionRepository';
 import { SequelizeTeacherStudentRepository } from './infra/repositories/SequelizeTeacherStudentRepository';
 import { SequelizeAnalyticsEventRepository } from './infra/repositories/SequelizeAnalyticsEventRepository';
+import { SequelizeBandProgressStore } from './infra/repositories/SequelizeBandProgressStore';
 
 // Domain
 import { DomainEventBus } from './domain/events/DomainEventBus';
@@ -34,6 +35,7 @@ import { DEFAULT_FEATURE_FLAGS } from '@pequemente/config';
 import { SessionService } from './application/services/SessionService';
 import { AssignmentService } from './application/services/AssignmentService';
 import { AnalyticsService } from './application/services/AnalyticsService';
+import { EQDashboardService } from './application/services/EQDashboardService';
 
 import type { IUserRepository } from '@pequemente/shared/repositories/IUserRepository';
 import type { IProfileRepository } from '@pequemente/shared/repositories/IProfileRepository';
@@ -43,6 +45,7 @@ import type { IAssignmentRepository } from '@pequemente/shared/repositories/IAss
 import type { IAssignmentSubmissionRepository } from '@pequemente/shared/repositories/IAssignmentSubmissionRepository';
 import type { ITeacherStudentRepository } from '@pequemente/shared/repositories/ITeacherStudentRepository';
 import type { IAnalyticsEventRepository } from '@pequemente/shared/repositories/IAnalyticsEventRepository';
+import type { IBandProgressStore } from '@pequemente/shared/ports/IBandProgressStore';
 
 /**
  * Bootstrap the backend DI container.
@@ -71,6 +74,7 @@ export function bootstrap(): void {
   ServiceContainer.singleton(TOKENS.SubmissionRepo, (): IAssignmentSubmissionRepository => new SequelizeAssignmentSubmissionRepository());
   ServiceContainer.singleton(TOKENS.TeacherStudentRepo, (): ITeacherStudentRepository => new SequelizeTeacherStudentRepository());
   ServiceContainer.singleton(TOKENS.AnalyticsEventRepo, (): IAnalyticsEventRepository => new SequelizeAnalyticsEventRepository());
+  ServiceContainer.singleton(TOKENS.BandProgressStore, (): IBandProgressStore => new SequelizeBandProgressStore());
 
   // ── Application Services ──
   ServiceContainer.singleton(TOKENS.SessionService, () =>
@@ -100,6 +104,12 @@ export function bootstrap(): void {
       ServiceContainer.resolve<ISessionRepository>(TOKENS.SessionRepo),
       ServiceContainer.resolve<IProfileRepository>(TOKENS.ProfileRepo),
       ServiceContainer.resolve<IUserRepository>(TOKENS.UserRepo),
+    ),
+  );
+
+  ServiceContainer.singleton(TOKENS.EQDashboardService, () =>
+    new EQDashboardService(
+      ServiceContainer.resolve<IBandProgressStore>(TOKENS.BandProgressStore),
     ),
   );
 }

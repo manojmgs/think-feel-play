@@ -19,6 +19,9 @@ import {
 import { doc, setDoc, getDoc, serverTimestamp, increment, updateDoc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { AuthContext as CoreAuthContext, AuthContextType, UserProfile, UserRole, UserType, SubscriptionStatus } from './AuthCore';
+import { ServiceContainer } from '@pequemente/shared/di/ServiceContainer';
+import { TOKENS } from '@/tokens';
+import type { IPendingActionsQueue, PendingAction } from '@pequemente/shared/ports/IPendingActionsQueue';
 
 // Re-export types for backward compatibility
 export type { UserProfile, UserRole, UserType, SubscriptionStatus } from './AuthCore';
@@ -55,6 +58,28 @@ type PaymentDetails = {
   sku?: string;
 };
 
+/** Enqueue an action in the offline-first pending queue (fire-and-forget). */
+function enqueueOfflineAction(
+  type: PendingAction['type'],
+  payload: Record<string, unknown>,
+  originUid?: string,
+): void {
+  try {
+    const queue = ServiceContainer.resolve<IPendingActionsQueue>(TOKENS.PendingActionsQueue);
+    if (!queue.isAvailable()) return;
+    void queue.enqueue({
+      id: generateId(),
+      type,
+      payload,
+      createdAt: Date.now(),
+      retryCount: 0,
+      originUid,
+    });
+  } catch {
+    // DI not yet initialised at module load — safe to skip
+  }
+}
+
 // Google Auth Provider
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -69,8 +94,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   });
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOfflineSession, setIsOfflineSession] = useState(false);
 
-  const isAuthenticated = user.role !== 'anonymous' && !!firebaseUser;
+  const isAuthenticated = user.role !== 'anonymous' && (!!firebaseUser || isOfflineSession);
 
   // --- Refs/guards (single canonical definitions) ---
   // Sync guards
@@ -141,11 +167,16 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }).then(res => {
           if (!res.ok) {
             console.warn('[AuthContext] Backend login increment returned non-ok', res.status);
+            if (res.status >= 500) {
+              // Server error — enqueue for retry
+              enqueueOfflineAction('LOGIN_TRACK', { uid, timestamp: new Date().toISOString() }, uid);
+            }
           } else {
             console.log('[AuthContext] ✅ Backend login incremented');
           }
         }).catch(err => {
-          console.warn('[AuthContext] Backend login increment failed', err);
+          console.warn('[AuthContext] Backend login increment failed — enqueuing', err);
+          enqueueOfflineAction('LOGIN_TRACK', { uid, timestamp: new Date().toISOString() }, uid);
         });
       }
     } catch (e) {
@@ -317,6 +348,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.warn('[AuthContext] Failed to sync user with backend:', e);
       syncAttemptsRef.current.set(userId, MAX_SYNC_ATTEMPTS);
       syncingRef.current.delete(userId);
+      // Enqueue so the sync retries when service is back
+      enqueueOfflineAction('UPDATE_PROFILE', { uid: userId }, userId);
       return false;
     }
   };
@@ -329,24 +362,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.warn('[AuthContext] Cannot save to Firestore - missing firebaseUid');
       return;
     }
+    const minimalData = {
+      id: profile.firebaseUid,
+      firebaseUid: profile.firebaseUid,
+      emailOrPhone: profile.emailOrPhone || null,
+      displayName: profile.displayName || null,
+      role: profile.role,
+      userType: profile.userType,
+      loginCount: 1,
+      updatedAt: serverTimestamp(),
+    };
     try {
       const userRef = doc(db, 'users', profile.firebaseUid);
-      // Only save minimal user doc: UID, email, role, displayName
-      // CRITICAL: Use firebaseUid as both document key AND id field (single point of truth)
-      const minimalData = {
-        id: profile.firebaseUid, // Must match document key
-        firebaseUid: profile.firebaseUid,
-        emailOrPhone: profile.emailOrPhone || null,
-        displayName: profile.displayName || null,
-        role: profile.role,
-        userType: profile.userType,
-        loginCount: 1,
-        updatedAt: serverTimestamp(),
-      };
       await setDoc(userRef, minimalData, { merge: true });
       console.log('[AuthContext] ✅ Firestore user doc saved (single entry)', profile.firebaseUid);
     } catch (e) {
-      console.warn('[AuthContext] Failed to save minimal user doc to Firestore', e);
+      console.warn('[AuthContext] Firestore write failed — enqueuing for later sync', e);
+      // Enqueue for offline sync so data is not lost
+      enqueueOfflineAction('UPDATE_PROFILE', minimalData as unknown as Record<string, unknown>, profile.firebaseUid);
     }
   };
 
@@ -434,7 +467,30 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           details: { role: profile.role, method: 'firebase' }
         });
       } else {
-        // User is signed out
+        // User is signed out — but check if this is a real sign-out or a network failure.
+        // When the device is offline, Firebase fires null (can't verify token) even though
+        // the user has an active session. We detect this and restore from localStorage cache.
+        const deviceOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
+        const cachedProfileRaw = (() => {
+          try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+        })();
+        const cachedProfile = cachedProfileRaw ? (() => {
+          try { return JSON.parse(cachedProfileRaw) as UserProfile; } catch { return null; }
+        })() : null;
+
+        if (!deviceOnline && cachedProfile?.firebaseUid) {
+          // Offline + cached profile → treat as offline session, do NOT clear state
+          console.info('[AuthContext] Offline + cached profile → restoring as offline session');
+          setFirebaseUser(null);
+          setUser(cachedProfile);
+          setIsOfflineSession(true);
+          setIsLoading(false);
+          return;
+        }
+
+        // Genuine sign-out: clear offline session flag
+        setIsOfflineSession(false);
+
         // Clear last processed UID so future sign-ins will be processed
         lastFbUidRef.current = null;
         // Preserve local-only demo sessions so offline demo can survive auth failures / refresh.
@@ -489,6 +545,19 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
     }
   }, [user]);
+
+  // When device comes back online while in an offline session, clear the flag so
+  // Firebase's onAuthStateChanged can re-fire and fully restore the session.
+  useEffect(() => {
+    if (!isOfflineSession) return;
+    const handleOnline = () => {
+      console.info('[AuthContext] Device back online — clearing offline session flag');
+      setIsOfflineSession(false);
+      lastFbUidRef.current = null; // Allow onAuthStateChanged to re-process
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [isOfflineSession]);
 
   // --- Auth Methods ---
 
@@ -696,7 +765,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             expiresAt.setFullYear(expiresAt.getFullYear() + 1);
           }
 
-          await setDoc(doc(db, 'subscriptions', user.id), {
+          const subPayload = {
             userId: user.id,
             status: 'active',
             tier: 'premium_player',
@@ -705,8 +774,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
             lastPaymentMethod: pd?.method,
             lastPaymentAmount: pd?.amount,
             lastPaymentCurrency: pd?.currency,
-            updatedAt: serverTimestamp()
-          }, { merge: true });
+          };
+
+          try {
+            await setDoc(doc(db, 'subscriptions', user.id), {
+              ...subPayload,
+              updatedAt: serverTimestamp()
+            }, { merge: true });
+          } catch (firestoreErr) {
+            console.warn('[upgradeToPremium] Firestore write failed — enqueuing for sync', firestoreErr);
+            enqueueOfflineAction('SUBSCRIPTION_UPDATE', subPayload as unknown as Record<string, unknown>, user.firebaseUid);
+          }
         }
       } else {
         // Manual payments need verification - set status to pending
@@ -859,13 +937,21 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
       // Update subscription document - use firebaseUid as canonical user identifier
       const subDocId = docId || user.id;
-      await setDoc(doc(db, 'subscriptions', subDocId), {
+      const trialSubPayload = {
         userId: subDocId,
         status: 'trial',
         trialStartedAt: now.toISOString(),
         trialEndsAt: trialEndsAt.toISOString(),
-        createdAt: serverTimestamp()
-      }, { merge: true });
+      };
+      try {
+        await setDoc(doc(db, 'subscriptions', subDocId), {
+          ...trialSubPayload,
+          createdAt: serverTimestamp()
+        }, { merge: true });
+      } catch (firestoreErr) {
+        console.warn('[startTrial] Firestore write failed — enqueuing for sync', firestoreErr);
+        enqueueOfflineAction('SUBSCRIPTION_UPDATE', trialSubPayload as unknown as Record<string, unknown>, user.firebaseUid);
+      }
 
       cacheSubscriptionStatus(user.id, 'trial');
 
@@ -950,6 +1036,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         firebaseUser,
         isLoading,
         isAuthenticated,
+        isOfflineSession,
         loginAdmin,
         logout,
         signInWithEmail,

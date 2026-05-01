@@ -16,6 +16,10 @@ import { progressAggregator } from '@/services/storage/progressAggregator';
 import { historyRepository } from '@/services/storage/historyRepository';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { toGameSession } from '@/hooks/usePlayerProfile';
+import { useOptionalService } from '@/hooks/useService';
+import { TOKENS } from '@/tokens';
+import type { ISyncEngine } from '@pequemente/shared/ports/ISyncEngine';
+import type { IConnectivityPort } from '@pequemente/shared/ports/IConnectivityPort';
 
 // --- Types ---
 
@@ -52,11 +56,17 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
   const { firebaseUser, isAuthenticated, user } = useAuth();
   const subscriptionStatus = user?.subscriptionStatus || 'inactive';
 
+  // Resolve DI services (optional — graceful fallback if provider not mounted yet)
+  const syncEngine = useOptionalService<ISyncEngine>(TOKENS.SyncEngine);
+  const connectivity = useOptionalService<IConnectivityPort>(TOKENS.Connectivity);
+
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cloudProgress, setCloudProgress] = useState<CloudProgress | null>(null);
-  const [isOffline, setIsOffline] = useState(false);
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false,
+  );
 
   // Track if we've synced for this user session
   const hasSyncedRef = useRef<string | null>(null);
@@ -208,21 +218,26 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
   }, [firebaseUser?.uid, cloudProgress]);
 
   /**
-   * Force immediate sync (bypass debounce)
+   * Force immediate sync (bypass debounce).
+   * Uses the ISyncEngine (offline queue drain) when available, otherwise falls back
+   * to the legacy cloudSyncService.
    */
   const forceSync = useCallback(async () => {
-    if (!firebaseUser?.uid) {
-      console.warn('[CloudSyncContext] forceSync: No Firebase user');
-      return;
-    }
     setSyncStatus('syncing');
     setError(null);
     try {
-      // Use new bulk sync endpoints
-      await bulkSyncSessions(firebaseUser.uid);
-      await bulkSyncProgress(firebaseUser.uid);
-      const status = await getSyncStatus(firebaseUser.uid);
-      setLastSyncedAt(new Date(status.lastSynced));
+      if (syncEngine) {
+        await syncEngine.syncNow();
+      } else if (firebaseUser?.uid) {
+        // Legacy fallback for when DI not wired
+        const historyRecords = historyRepository.getHistory();
+        const sessions = playerRepository.getSessions().map(toGameSession);
+        const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
+        await cloudSyncService.pushProgress(firebaseUser.uid, localProgress);
+      }
+      const now = new Date();
+      try { localStorage.setItem(LAST_SYNC_KEY, now.toISOString()); } catch { /* ignore */ }
+      setLastSyncedAt(now);
       setSyncStatus('success');
       setTimeout(() => setSyncStatus('idle'), 3000);
     } catch (err) {
@@ -233,7 +248,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
         syncQueueRef.current.push(forceSync);
       }
     }
-  }, [firebaseUser?.uid, isOffline]);
+  }, [syncEngine, firebaseUser?.uid, isOffline]);
 
   /**
    * Push player profile update
@@ -286,22 +301,28 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   }, [isOffline]);
 
-  // Offline indicator logic (MariaDB unreachable)
-  const checkBackendStatus = useCallback(async () => {
-    try {
-      // Use new sync status endpoint
-      await getSyncStatus(firebaseUser?.uid);
-      setIsOffline(false);
-    } catch {
-      setIsOffline(true);
-    }
-  }, [firebaseUser?.uid]);
-
+  // Offline indicator — driven by ConnectivityAdapter when available.
+  // Falls back to navigator.onLine + window events.
   useEffect(() => {
-    if (firebaseUser?.uid) {
-      checkBackendStatus();
+    if (connectivity) {
+      const unsub = connectivity.onStatusChange((status) => {
+        setIsOffline(!status.online);
+      });
+      // Kick off an initial probe
+      void connectivity.refresh().then((status) => setIsOffline(!status.online));
+      return unsub;
     }
-  }, [firebaseUser?.uid, checkBackendStatus]);
+
+    // Fallback: browser events only
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [connectivity]);
 
   return (
     <CloudSyncContext.Provider value={{
@@ -337,16 +358,3 @@ export const useCloudSyncOptional = () => {
   return useContext(CloudSyncContext);
 };
 
-// --- Local stub for missing cloudSyncService methods ---
-const bulkSyncSessions = async (uid: string) => {
-  // TODO: Implement API call to POST /api/v1/sync/sessions
-  return Promise.resolve();
-};
-const bulkSyncProgress = async (uid: string) => {
-  // TODO: Implement API call to POST /api/v1/sync/progress
-  return Promise.resolve();
-};
-const getSyncStatus = async (uid: string) => {
-  // TODO: Implement API call to GET /api/v1/sync/status
-  return { lastSynced: new Date().toISOString() };
-};

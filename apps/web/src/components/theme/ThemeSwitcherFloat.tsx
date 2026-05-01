@@ -9,10 +9,11 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Palette, X, Check, Sparkles } from 'lucide-react';
+import { X, Check, Sparkles } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import {
   THEMES,
+  THEME_NAMES,
   getAllThemes,
   getThemeForAgeBand,
   getAppropriateThemesForAge,
@@ -23,6 +24,40 @@ import {
 
 // Storage key for theme preference
 const THEME_STORAGE_KEY = 'pequemente_kid_theme';
+
+const ISLAND_THEME_IDS = new Set<ThemeName>([
+  THEME_NAMES.CANDY_LAND,
+  THEME_NAMES.ADVENTURE_ISLAND,
+]);
+
+function getThemeFamily(themeId: ThemeName): 'island' | 'cyber' {
+  return ISLAND_THEME_IDS.has(themeId) ? 'island' : 'cyber';
+}
+
+function readStoredThemeName(): ThemeName | null {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return saved && THEMES[saved as ThemeName] ? (saved as ThemeName) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredThemeName(themeId: ThemeName): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, themeId);
+  } catch {
+    // Persisting the preference is best-effort only.
+  }
+}
+
+function clearStoredThemeName(): void {
+  try {
+    window.localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Persisting the preference is best-effort only.
+  }
+}
 
 interface ThemeSwitcherFloatProps {
   /** Position of the floating button */
@@ -35,24 +70,17 @@ export function ThemeSwitcherFloat({
   position = 'bottom-left',
   show = true
 }: ThemeSwitcherFloatProps) {
-  const { ageGroup } = useTheme();
+  const { ageGroup, overrideTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(() => {
-    // Try to restore from localStorage
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved && THEMES[saved as ThemeName]) {
-        return THEMES[saved as ThemeName];
-      }
-    } catch {}
-    // Default to age-appropriate theme
-    return getThemeForAgeBand(ageGroup);
+    const savedThemeName = readStoredThemeName();
+    return savedThemeName ? THEMES[savedThemeName] : getThemeForAgeBand(ageGroup);
   });
   const [showConfetti, setShowConfetti] = useState(false);
 
   // Update theme when age group changes
   useEffect(() => {
-    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    const savedTheme = readStoredThemeName();
     if (!savedTheme) {
       setCurrentTheme(getThemeForAgeBand(ageGroup));
     }
@@ -71,9 +99,20 @@ export function ThemeSwitcherFloat({
     root.setAttribute('data-kid-theme', currentTheme.id);
   }, [currentTheme]);
 
+  useEffect(() => {
+    const savedTheme = readStoredThemeName();
+
+    if (!savedTheme) {
+      overrideTheme(null);
+      return;
+    }
+
+    overrideTheme(getThemeFamily(currentTheme.id));
+  }, [currentTheme.id, overrideTheme]);
+
   const handleThemeSelect = (theme: ThemeConfig) => {
     setCurrentTheme(theme);
-    localStorage.setItem(THEME_STORAGE_KEY, theme.id);
+    writeStoredThemeName(theme.id);
 
     // Show celebration
     setShowConfetti(true);
@@ -84,17 +123,32 @@ export function ThemeSwitcherFloat({
   };
 
   const handleResetToDefault = () => {
-    localStorage.removeItem(THEME_STORAGE_KEY);
+    clearStoredThemeName();
     setCurrentTheme(getThemeForAgeBand(ageGroup));
     setIsOpen(false);
   };
 
   // Position classes
   const positionClasses = {
-    'top-left': 'top-4 left-4',
-    'top-right': 'top-4 right-4',
-    'bottom-left': 'bottom-20 left-4',
-    'bottom-right': 'bottom-20 right-4',
+    'top-left': 'left-4',
+    'top-right': 'right-4',
+    'bottom-left': 'left-4',
+    'bottom-right': 'right-4',
+  };
+
+  const positionStyles: Record<NonNullable<ThemeSwitcherFloatProps['position']>, React.CSSProperties> = {
+    'top-left': {
+      top: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
+    },
+    'top-right': {
+      top: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
+    },
+    'bottom-left': {
+      bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
+    },
+    'bottom-right': {
+      bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
+    },
   };
 
   if (!show) return null;
@@ -111,11 +165,13 @@ export function ThemeSwitcherFloat({
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 1, type: 'spring', stiffness: 200 }}
         onClick={() => setIsOpen(true)}
-        className={`fixed ${positionClasses[position]} z-40 w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110 active:scale-95`}
+        className={`fixed ${positionClasses[position]} z-40 flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/40 shadow-xl backdrop-blur-xl transition-all hover:scale-110 active:scale-95`}
         style={{
+          ...positionStyles[position],
           background: currentTheme.colors.gradient,
         }}
         aria-label="Change theme"
+        aria-haspopup="dialog"
       >
         <span className="text-xl">{currentTheme.emoji}</span>
       </motion.button>
@@ -138,10 +194,11 @@ export function ThemeSwitcherFloat({
               initial={{ opacity: 0, scale: 0.9, y: 50 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 50 }}
-              className="fixed inset-x-4 bottom-4 top-auto z-50 max-w-lg mx-auto rounded-3xl shadow-2xl overflow-hidden"
+              className="fixed inset-x-3 top-auto z-50 mx-auto max-w-lg overflow-hidden rounded-3xl border border-white/10 shadow-2xl"
               style={{
                 background: currentTheme.colors.surface,
-                maxHeight: '80vh',
+                bottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)',
+                maxHeight: 'min(80vh, 720px)',
               }}
             >
               {/* Header */}

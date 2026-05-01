@@ -110,6 +110,14 @@ languagebee/data/
 └── index.ts
 ```
 
+### 7.1 Language ownership contract
+
+- **`activeLanguage`** = the language the child is learning in the session.
+- **`supportLanguage`** = the help / comfort language for definitions, prompts, and feedback.
+- **App `uiLang`** = route-level shell/chrome language passed in from the app language context.
+
+Binding rule: app-level UI changes must **never** overwrite LanguageBee's persisted `supportLanguage` or `activeLanguage`. Route wrappers may pass the current app UI language into LanguageBee, but gameplay help text must continue to prefer `supportLanguage`.
+
 ---
 
 ## 8. Pre-Ship Checklist

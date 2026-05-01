@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { sampleMultiLangQuestions } from '../data/multiLangQuestions';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 const mockTranslate = async (text: string, target: SupportedLanguage): Promise<string> => {
   return text && text.trim() ? `[MT:${target}] ${text}` : '';

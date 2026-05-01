@@ -2,7 +2,7 @@ import type { HoraLevel, HoraPersistedState, HoraUiLanguage } from '../types/cor
 
 export const HORA_STORAGE_VERSION = 2;
 
-const VALID_LANGS = new Set<string>(['en', 'es', 'hi', 'ar', 'de']);
+const VALID_LANGS = new Set<string>(['en', 'es', 'fr', 'hi', 'ar', 'de']);
 function toValidLang(raw: unknown, fallback: HoraUiLanguage): HoraUiLanguage {
   return typeof raw === 'string' && VALID_LANGS.has(raw) ? (raw as HoraUiLanguage) : fallback;
 }

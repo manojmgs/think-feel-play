@@ -3,9 +3,17 @@
  *
  * Input/output contracts for the adaptive decision engine.
  * Pure data — no behavior, no dependencies.
+ *
+ * v2 additions: EngagementState, ConfidenceScore, LearnerProfile, AdaptiveZone
  */
 
 import type { DifficultyLevel } from '../types/ruleEngine';
+import type { ConfidenceScore } from '../confidence-scoring/types';
+import type { LearnerProfile } from '../learner-profile/types';
+import type { AdaptiveZone, ZoneState } from '../adaptive-zones/types';
+import type { EngagementState } from '../engagement-intelligence/types';
+import type { InterventionStrategy } from '../intervention/types';
+import type { NBQScoreComponents } from '../nbq-engine/types';
 
 // ── Skill State (what the child knows) ──
 
@@ -67,6 +75,16 @@ export interface AdaptiveInput {
   readonly skills: SkillState;
   readonly session: SessionContext;
   readonly history: readonly HistoryEntry[];
+
+  // ── Elite v2 (optional — progressive enhancement) ──
+  /** Confidence scores from recent answers */
+  readonly confidenceScores?: readonly ConfidenceScore[];
+  /** Dynamic learner profile */
+  readonly learnerProfile?: LearnerProfile;
+  /** Current adaptive zone state */
+  readonly zoneState?: ZoneState;
+  /** Current engagement state */
+  readonly engagementState?: EngagementState;
 }
 
 // ── Adaptive Engine Output ──
@@ -76,9 +94,17 @@ export interface AdaptiveDecision {
   readonly nextDifficulty: DifficultyLevel;
   readonly questionType: 'consequence' | 'scenario' | 'sorting' | 'matching' | 'open-ended';
   readonly reason: string;               // explainability for parent dashboard
-  readonly strategy: 'zpd' | 'spacing' | 'weakness-first' | 'coverage' | 'review' | 'age-band';
+  readonly strategy: 'zpd' | 'spacing' | 'weakness-first' | 'coverage' | 'review' | 'age-band' | 'nbq' | 'intervention';
   readonly spacingApplied: boolean;
   readonly confidence: number;           // 0-1
+
+  // ── Elite v2 (optional — progressive enhancement) ──
+  /** Active interventions triggered this decision */
+  readonly interventions?: readonly InterventionStrategy[];
+  /** NBQ score breakdown if NBQ engine was used */
+  readonly nbqScore?: NBQScoreComponents;
+  /** Zone at the time of this decision */
+  readonly zoneAtDecision?: AdaptiveZone;
 }
 
 // ── Spacing Configuration ──
@@ -110,4 +136,3 @@ export const DEFAULT_ZPD_CONFIG: ZPDConfig = {
   toleranceBand: 0.15,
   minDataPointsForAdjustment: 5,
 };
-

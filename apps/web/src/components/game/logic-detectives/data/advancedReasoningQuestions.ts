@@ -338,6 +338,7 @@ export const logicCriticalThinkingQuestions: ScenarioQuestion[] = [
     scenario: {
       text: {
         en: "In a school debate about homework, Neha argues: 'We should have less homework because it causes stress.' Vikram responds: 'You only say that because you never do your homework anyway!'",
+        fr: "In a school debate about homework, Neha argues: 'We should have less homework because it causes stress.' Vikram responds: 'You only say that because you never do your homework anyway!'",
         hi: "होमवर्क के बारे में एक स्कूल बहस में, नेहा तर्क देती है: 'हमें कम होमवर्क होना चाहिए क्योंकि यह तनाव का कारण बनता है।' विक्रम जवाब देता है: 'तुम केवल इसलिए कहती हो क्योंकि तुम वैसे भी होमवर्क कभी नहीं करती!'",
         es: "En un debate escolar sobre los deberes, Neha argumenta: 'Deberíamos tener menos deberes porque causan estrés.' Vikram responde: '¡Solo lo dices porque tú nunca haces los deberes de todos modos!'",
       },

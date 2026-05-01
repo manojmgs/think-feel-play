@@ -22,6 +22,7 @@ import PendingConsent from './PendingConsent';
 import ParentPinRecoverySession from './ParentPinRecoverySession';
 import ParentPinRecoveryProof from './ParentPinRecoveryProof';
 import ParentConsent from './ParentConsent';
+import BandProgress from './BandProgress';
 
 // ============================================
 // ASSOCIATIONS
@@ -30,6 +31,10 @@ import ParentConsent from './ParentConsent';
 // User -> Profiles (One parent has many kid profiles)
 User.hasMany(Profile, { foreignKey: 'user_id', as: 'profiles' });
 Profile.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// Profile -> BandProgress (one-to-one)
+Profile.hasOne(BandProgress, { foreignKey: 'profile_id', as: 'bandProgress' });
+BandProgress.belongsTo(Profile, { foreignKey: 'profile_id', as: 'profile' });
 
 // Profile -> GameSessions
 Profile.hasMany(GameSession, { foreignKey: 'profile_id', as: 'gameSessions' });
@@ -115,6 +120,7 @@ export {
   ParentPinRecoverySession,
   ParentPinRecoveryProof,
   ParentConsent,
+  BandProgress,
 };
 
 export { default as ParentSecurityQuestion } from './ParentSecurityQuestion';
@@ -139,4 +145,5 @@ export default {
   ParentPinRecoverySession,
   ParentPinRecoveryProof,
   ParentConsent,
+  BandProgress,
 };

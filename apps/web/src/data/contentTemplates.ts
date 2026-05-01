@@ -1,6 +1,7 @@
 import { storageService } from '@/services/storage/storageService';
 import { UserRole } from '@/contexts/AuthContext';
 import { SupportedLanguage } from '@/contexts/i18n';
+import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 import type { SkillLiteral } from '@pequemente/shared/types/skillType';
 
 // ============================================
@@ -225,11 +226,13 @@ export const thinkFeelDifficultyDescriptions: Record<DifficultyLevel, string> = 
 // ============================================
 // SPANISH SUDOKU WORD TEMPLATE
 // ============================================
+type SupportedLanguageText = Record<SupportedLanguage, string>;
+
 export interface SudokuWord {
   id: string; // Added ID for tracking
-  text: Record<SupportedLanguage, string>;
+  text: SupportedLanguageText;
   emoji: string;
-  pronunciation?: Record<SupportedLanguage, string>;
+  pronunciation?: SupportedLanguageText;
   // Backwards-compatible fields for older components that expect direct properties
   english?: string;
   spanish?: string;
@@ -237,10 +240,31 @@ export interface SudokuWord {
 
 export interface SudokuTheme {
   id: string;
-  name: Record<SupportedLanguage, string>; // Localized theme name
+  name: SupportedLanguageText; // Localized theme name
   emoji: string;
   difficulty: DifficultyLevel;
   words: SudokuWord[];
+}
+
+interface AuthoredSudokuWord extends Omit<SudokuWord, 'text' | 'pronunciation'> {
+  text: LocalizedString;
+  pronunciation?: LocalizedString;
+}
+
+interface AuthoredSudokuTheme extends Omit<SudokuTheme, 'name' | 'words'> {
+  name: LocalizedString;
+  words: AuthoredSudokuWord[];
+}
+
+function toSupportedLanguageText(field: LocalizedString): SupportedLanguageText {
+  return {
+    en: field.en,
+    es: field.es ?? field.en,
+    fr: field.fr ?? field.en,
+    hi: field.hi ?? field.en,
+    ar: field.ar ?? field.en,
+    de: field.de ?? field.en,
+  };
 }
 
 // Backwards-compatible aliases for older code that referenced Spanish-specific types
@@ -267,7 +291,7 @@ export const sudokuHintsAllowed: Record<DifficultyLevel, number> = {
 // SUDOKU WORD THEMES
 // Add new themes by following this template!
 // ============================================
-export const sudokuThemes: SudokuTheme[] = [
+const AUTHORED_SUDOKU_THEMES: AuthoredSudokuTheme[] = [
   // ==================== EASY (4x4) ====================
   {
     id: 'daily-routine',
@@ -276,7 +300,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Rutina Diaria',
       hi: 'दैनिक दिनचर्या',
       ar: 'الروتين اليومي',
-      de: 'Daily Routine'
+      de: 'Daily Routine',
     },
     emoji: '🌅',
     difficulty: 'easy',
@@ -314,7 +338,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Colores',
       hi: 'रंग',
       ar: 'ألوان',
-      de: 'Colors'
+      de: 'Colors',
     },
     emoji: '🎨',
     difficulty: 'easy',
@@ -352,7 +376,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Animales',
       hi: 'जानवर',
       ar: 'حيوانات',
-      de: 'Animals'
+      de: 'Animals',
     },
     emoji: '🐾',
     difficulty: 'easy',
@@ -392,7 +416,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Números',
       hi: 'संख्याएँ',
       ar: 'أرقام',
-      de: 'Numbers'
+      de: 'Numbers',
     },
     emoji: '🔢',
     difficulty: 'medium',
@@ -412,7 +436,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Familia',
       hi: 'परिवार',
       ar: 'عائلة',
-      de: 'Family'
+      de: 'Family',
     },
     emoji: '👨‍👩‍👧‍👦',
     difficulty: 'medium',
@@ -432,7 +456,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Naturaleza',
       hi: 'प्रकृति',
       ar: 'طبيعة',
-      de: 'Nature'
+      de: 'Nature',
     },
     emoji: '🌿',
     difficulty: 'hard',
@@ -455,7 +479,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Deportes',
       hi: 'खेल',
       ar: 'رياضة',
-      de: 'Sports'
+      de: 'Sports',
     },
     emoji: '⚽',
     difficulty: 'hard',
@@ -478,7 +502,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Comida',
       hi: 'खाना',
       ar: 'طعام',
-      de: 'Food'
+      de: 'Food',
     },
     emoji: '🍎',
     difficulty: 'hard',
@@ -502,7 +526,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Partes del cuerpo',
       hi: 'शरीर के अंग',
       ar: 'أجزاء الجسم',
-      de: 'Body Parts'
+      de: 'Body Parts',
     },
     emoji: '🫀',
     difficulty: 'expert',
@@ -525,7 +549,7 @@ export const sudokuThemes: SudokuTheme[] = [
       es: 'Escuela',
       hi: 'स्कूल',
       ar: 'مدرسة',
-      de: 'School'
+      de: 'School',
     },
     emoji: '🏫',
     difficulty: 'expert',
@@ -542,6 +566,16 @@ export const sudokuThemes: SudokuTheme[] = [
     ],
   },
 ];
+
+export const sudokuThemes: SudokuTheme[] = AUTHORED_SUDOKU_THEMES.map((theme) => ({
+  ...theme,
+  name: toSupportedLanguageText(theme.name),
+  words: theme.words.map((word) => ({
+    ...word,
+    text: toSupportedLanguageText(word.text),
+    pronunciation: word.pronunciation ? toSupportedLanguageText(word.pronunciation) : undefined,
+  })),
+}));
 
 // Helper to get themes by difficulty (with grid-size fallback so it never returns empty)
 export const getThemesByDifficulty = (difficulty: DifficultyLevel): SudokuTheme[] => {

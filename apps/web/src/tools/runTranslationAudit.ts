@@ -1,44 +1,38 @@
 import fs from 'fs';
 import path from 'path';
-import { auditTranslations } from '../services/translation/translationAudit';
-import { sampleMultiLangQuestions } from '../data/multiLangQuestions';
 
-// Simple local audit runner that uses either the runtime audit (browser) or sample data (Node)
-const auditWithSamples = (languages: string[] = ['es','hi']) => {
-  const report = [] as any[];
-  for (const q of sampleMultiLangQuestions) {
-    const entry: any = { questionId: q.id };
-    const missingStory: string[] = [];
-    const missingQuestion: string[] = [];
-    const missingOptions: any[] = [];
+type AuditLanguage = 'en' | 'es' | 'fr' | 'ar' | 'hi' | 'de';
 
-    for (const lang of languages) {
-      if (!q.story || !q.story[lang]) missingStory.push(lang);
-      if (!q.question || !q.question[lang]) missingQuestion.push(lang);
-    }
+const BASE_LANGUAGES: readonly AuditLanguage[] = ['en', 'es', 'fr', 'ar', 'hi', 'de'];
+const REQUIRED_APP_LOCALE_FILES = ['common.ts', 'game.ts', 'admin.ts', 'yoga.ts'] as const;
 
-    (q.options || []).forEach((opt, idx) => {
-      const missingLangs: string[] = [];
-      for (const lang of languages) {
-        const textObj = (typeof opt.text === 'string') ? ({ en: opt.text } as any) : (opt.text || { en: '' });
-        if (!textObj[lang]) missingLangs.push(lang);
-      }
-      if (missingLangs.length) missingOptions.push({ optionIndex: idx, missingLangs });
-    });
+interface AuditEntry {
+  language: AuditLanguage;
+  missingFiles: string[];
+}
 
-    if (missingStory.length) entry.missingStory = missingStory;
-    if (missingQuestion.length) entry.missingQuestion = missingQuestion;
-    if (missingOptions.length) entry.missingOptions = missingOptions;
-    if (entry.missingStory || entry.missingQuestion || entry.missingOptions) report.push(entry);
-  }
-  return report;
-};
+function getLanguageLocaleDir(language: AuditLanguage): string {
+  return path.resolve(process.cwd(), 'apps/web/src/locales', language);
+}
+
+function getMissingLocaleFiles(language: AuditLanguage): string[] {
+  const languageDir = getLanguageLocaleDir(language);
+  return REQUIRED_APP_LOCALE_FILES.filter((fileName) => !fs.existsSync(path.join(languageDir, fileName)));
+}
+
+function auditLocaleFiles(languages: readonly AuditLanguage[] = BASE_LANGUAGES): AuditEntry[] {
+  return languages
+    .map((language) => ({
+      language,
+      missingFiles: getMissingLocaleFiles(language),
+    }))
+    .filter((entry) => entry.missingFiles.length > 0);
+}
 
 (async () => {
   try {
     console.log('[audit] cwd=', process.cwd());
-    // Run sample-based audit in Node
-    const report = auditWithSamples(['es','hi']);
+    const report = auditLocaleFiles();
     console.log('[audit] report entries =', report.length);
     const outPath = path.resolve(process.cwd(), 'translation-audit-report.json');
     console.log('[audit] writing to', outPath);

@@ -61,6 +61,9 @@ services:
       - "3001:3001"
     volumes:
       - ./apps/api:/app
+      # Workspace packages are required by the API (e.g. @pequemente/shared)
+      # Mount them read-only so ts-node-dev can resolve their TypeScript source
+      - ./packages:/workspace/packages:ro
     command: sh -c "npm ci --no-audit --no-fund && npm run dev"
     depends_on:
       mariadb:

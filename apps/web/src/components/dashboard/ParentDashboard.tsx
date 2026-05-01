@@ -20,10 +20,10 @@
  * ✅ Recommendations
  */
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Settings, Home, RefreshCw, Calendar, Trash2
+  Settings, Home, RefreshCw, Calendar, Trash2, Wand2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -47,6 +47,8 @@ import { useParentDashboard } from '@/components/dashboard/hooks/useParentDashbo
 import { HighlightsWidget } from '@/components/dashboard/widgets/highlights/HighlightsWidget';
 import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
+import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
+import type { MissionSpec } from '@pequemente/pedagogy';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -102,6 +104,10 @@ export function ParentDashboard({
   const selectedChild = useMemo(() => allChildren.find(c => String(c.id) === String(selectedChildId)) || null, [allChildren, selectedChildId]);
 
   const childAgeLabel = getAgeBandLabel(childAgeBand);
+
+  // Mission Author state
+  const [showMissionAuthor, setShowMissionAuthor] = useState(false);
+  const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
 
 
   // ========== DATA LOADING ==========
@@ -214,6 +220,15 @@ export function ParentDashboard({
           disabled={cloudSyncStatus === 'syncing' || isOffline}
         >
           Sync Now
+        </Button>
+        <Button
+          size="sm"
+          className="bg-purple-600 hover:bg-purple-700 text-white gap-1.5"
+          onClick={() => setShowMissionAuthor(true)}
+          title="Create a custom learning story for your child"
+        >
+          <Wand2 className="w-4 h-4" />
+          <span className="hidden sm:inline">Create Story</span>
         </Button>
       </div>
 
@@ -475,6 +490,20 @@ export function ParentDashboard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      {/* Mission Author Modal — parent creates custom learning stories */}
+      <MissionAuthorModal
+        open={showMissionAuthor}
+        onClose={() => setShowMissionAuthor(false)}
+        parentId={(user as { uid?: string; id?: string }).uid ?? (user as { uid?: string; id?: string }).id ?? 'local'}
+        onMissionSaved={(mission) => {
+          setSavedMissions((prev) => [...prev, mission]);
+          toast({
+            title: '✨ Story created!',
+            description: `"${mission.story.title}" will appear in ${childName || 'your child'}'s next session.`,
+          });
+        }}
+      />
+
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { TranslationRequestService, RequesterType } from '@/services/translation/TranslationRequestService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';

@@ -38,7 +38,8 @@
 21. [Monorepo Package Architecture](#21-monorepo-package-architecture)
 22. [Adaptive Engine](#22-adaptive-engine)
 23. [Session Engine](#23-session-engine)
-24. [Content System](#24-content-system)
+24. [Elite Adaptive Architecture v2](#235-elite-adaptive-architecture-v2)
+25. [Content System](#24-content-system)
 25. [Analytics Pipeline](#25-analytics-pipeline)
 26. [Multi-Tenant / SaaS Readiness](#26-multi-tenant--saas-readiness)
 
@@ -347,6 +348,7 @@ pequeMente/                        # pnpm monorepo root
 │   │   └── src/
 │   │       ├── bootstrap.ts       # DI composition root — wires all adapters
 │   │       ├── tokens.ts          # DI token symbols
+│   │       ├── i18n/              # App-level locale registry + shell fallback rules
 │   │       ├── infra/             # Adapter implementations (FirebaseAuth, WebSpeechTTS, etc.)
 │   │       ├── components/game/_platform/  # ModuleRegistry, BaseGameModule, ports, interfaces
 │   │       ├── contexts/          # AuthContext, ServiceProvider, LanguageContext
@@ -374,6 +376,10 @@ pequeMente/                        # pnpm monorepo root
 > **Import rule:** Packages NEVER import from apps. Apps import from packages. This is enforced by `dependency-cruiser` (Phase 6).
 
 > **Pillar/sub-skill IDs** live canonically in `packages/config/src/`. All apps re-export. Never hard-code elsewhere.
+
+> **i18n ownership rule:** app-shell strings live in `apps/web/src/locales/` + `apps/web/src/i18n/`. Module-specific content strings live inside the module that owns the content (example: `components/game/think-feel/i18n/`). Never store module content translations in a global locale folder.
+
+> **i18n type rule:** import the app language type (`SupportedLanguage`) from `apps/web/src/contexts/i18n.ts` in services, data, and helper code. `LanguageContext` is the runtime provider/hook boundary and should not be the canonical source for type-only imports.
 
 ## Naming Conventions
 
@@ -1559,6 +1565,47 @@ endSession() → SessionSummary         (publishes session:completed)
 
 ---
 
+# 23.5. ELITE ADAPTIVE ARCHITECTURE (v2)
+
+> **Location:** `packages/pedagogy/src/` (10 new sub-modules)
+> **Full spec:** `doc/ADAPTIVE_LOGIC_ELITE.md`
+
+Transforms the adaptive engine from rule-based → predictive + personalized + self-improving.
+
+## New Modules
+
+| Module | Path | One-Line Responsibility |
+|--------|------|------------------------|
+| **Micro-Skill Graph** | `micro-skill-graph/` | Decomposes sub-skills into atomic capabilities |
+| **Confidence Scoring** | `confidence-scoring/` | Classifies HOW the child answered (not just WHAT) |
+| **Learner Profile** | `learner-profile/` | Cognitive/behavioral/emotional style per child |
+| **Adaptive Zones** | `adaptive-zones/` | Dynamic 4-zone model (comfort/learning/struggle/frustration) |
+| **NBQ Engine** | `nbq-engine/` | Multi-factor "Next Best Question" scoring |
+| **Intervention** | `intervention/` | Situation → action mapping with rate limiting |
+| **Engagement Intelligence** | `engagement-intelligence/` | Real-time rage-tap/pause/exit detection |
+| **Predictive Promotion** | `predictive-promotion/` | Early band readiness prediction |
+| **Data Feedback Loop** | `data-loop/` | Self-learning from aggregate data |
+| **Explainability** | `explainability/` | Human-readable parent insights |
+| **Mission Engine** | `mission-engine/` | Content generation spec (AI, UGC, infinite content) |
+
+## Data Flow
+
+```
+Child Interaction → Signal Capture → Learner Profile → Micro-Skill Graph
+→ Adaptive Zone Engine → NBQ Engine → Intervention Engine → Question Delivery
+→ Data Feedback Loop (async)
+```
+
+## Key Design Rules
+
+1. All new fields are **optional** (backward compatible)
+2. All engines are **pure functions** (no I/O, no side effects)
+3. Feature flags control activation: `useNBQ`, `useEngagementIntelligence`
+4. **Intervention limit:** max 4 per session, 60s cooldown per type
+5. **Predictive promotion guard:** min 3 sets + 3 sessions before early promote
+
+---
+
 # 24. CONTENT SYSTEM
 
 > **Location:** `packages/content/`
@@ -1596,7 +1643,37 @@ Every question MUST have:
 - `scenario` (title + description)
 - `choices[]` with `qualityRank` (0 = best, NOT "correct/wrong" — per Commandment #1)
 - `reflection?` (prompt for ages 8+)
-- `translations?` (all 5 languages)
+- `translations?` (base languages only: `en | es | fr | ar | hi | de`; regional overrides resolve via fallback chain)
+
+## Localization Ownership (Binding)
+
+### App-level i18n
+- Owns: language registry, locale metadata, direction, app chrome, shared shell labels
+- Path: `apps/web/src/i18n/` + `apps/web/src/locales/`
+- Example: language picker labels, parent dashboard chrome, shared buttons
+
+### Module-level i18n
+- Owns: question content, feedback packs, scenario packs, module-only static UI
+- Path: `apps/web/src/components/game/<module>/i18n/`
+- Example: Think-Feel consequence translations, Logic Detectives UI strings
+
+### Fallback Strategy
+Use **base-language fallback** only at the registry level:
+
+```typescript
+fr-CA -> fr -> en
+es-MX -> es -> en
+ar-AE -> ar -> en
+```
+
+Do not duplicate complete content trees for country variants unless there is a real pedagogical, cultural, or compliance reason.
+
+### Future i18n Rules
+1. Add new base languages to the central registry first.
+2. Add regional variants only as overrides, not full copies.
+3. Keep module translations co-located with module content.
+4. Validate localized content in module tests, not only app-level tests.
+5. Never import module translation packs into unrelated modules.
 
 ## Zod Validation
 

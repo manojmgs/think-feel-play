@@ -1,8 +1,32 @@
 # Unified Game Session Architecture
 
-**Date:** February 4, 2026 (rev. April 24, 2026 — Bloom Layer integration)
+**Date:** February 4, 2026 (rev. April 30, 2026 — Elite Adaptive Architecture v2)
 **Status:** Implemented
 **Purpose:** Centralized session tracking for all games in the platform
+
+---
+
+## Elite Adaptive Architecture v2 (April 2026)
+
+The session engine now integrates with 10 new intelligence modules.
+Full specification: **`doc/ADAPTIVE_LOGIC_ELITE.md`**
+
+**New capabilities per session:**
+- Real-time engagement signal detection (rage-tap, idle, exit)
+- Confidence scoring on every answer (confident/lucky-guess/confused/struggling)
+- Dynamic 4-zone adaptation (comfort/learning/struggle/frustration)
+- Multi-factor Next Best Question selection (NBQ)
+- Profile-aware intervention engine (max 4/session)
+- Predictive promotion readiness check
+
+**New SessionState fields (optional, progressive enhancement):**
+- `engagementState?: EngagementState`
+- `currentZone?: AdaptiveZone`
+- `interventionsFired?: InterventionStrategy[]`
+
+**New AnswerRecord fields (optional):**
+- `confidenceScore?: ConfidenceScore`
+- `engagementSignals?: EngagementSignal[]`
 
 ---
 

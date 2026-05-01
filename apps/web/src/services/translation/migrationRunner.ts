@@ -1,6 +1,6 @@
 import { migrateSingleToMultiLang } from '@/data/multiLangQuestions';
 import { TranslationRequestService } from './TranslationRequestService';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 /**
  * Run migration from single-lang questions to multi-lang format.

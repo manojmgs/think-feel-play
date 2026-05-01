@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { SantaCharacter } from '../SantaCharacter';
 import { getLevelName } from '../engine';
 import type { SantaLevel, SantaGameState, SantaEmotion } from '../types';
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 interface GameHeaderProps {
   readonly level: SantaLevel;

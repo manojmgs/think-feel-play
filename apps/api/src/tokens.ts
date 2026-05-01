@@ -13,11 +13,15 @@ export const TOKENS = {
   TeacherStudentRepo: Symbol.for('ITeacherStudentRepository'),
   AnalyticsEventRepo: Symbol.for('IAnalyticsEventRepository'),
 
+  // Repositories — band progression
+  BandProgressStore: Symbol.for('IBandProgressStore'),
+
   // Application services (Phase 5 — will grow)
   ProfileService: Symbol.for('ProfileService'),
   SessionService: Symbol.for('SessionService'),
   AssignmentService: Symbol.for('AssignmentService'),
   AnalyticsService: Symbol.for('AnalyticsService'),
+  EQDashboardService: Symbol.for('EQDashboardService'),
 
   // Infrastructure
   EventBus: Symbol.for('DomainEventBus'),

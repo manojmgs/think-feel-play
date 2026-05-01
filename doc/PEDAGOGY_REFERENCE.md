@@ -1349,6 +1349,49 @@ The cumulative gates below align with §2.1 (Piaget) and §9 (Metacognition):
 
 ---
 
+## 13. ELITE ADAPTIVE PEDAGOGY (April 2026)
+
+> **Full technical spec:** `doc/ADAPTIVE_LOGIC_ELITE.md`
+
+### 13.1 Pedagogical Rationale
+
+| Enhancement | Research Basis |
+|---|---|
+| **Micro-Skill Graph** | Precision teaching (Lindsley, 1964): diagnose at the atomic skill level |
+| **Confidence Scoring** | Self-regulated learning (Zimmerman, 2002): confident vs. lucky ≠ same mastery |
+| **Learner Profiles** | Learning styles as adaptive strategy (Pashler et al., 2009) — not fixed, but dynamic |
+| **Adaptive Zones** | Flow theory (Csikszentmihalyi, 1990): balance challenge vs. skill dynamically |
+| **NBQ Engine** | Intelligent tutoring systems (VanLehn, 2011): best next step ≠ random |
+| **Intervention Engine** | Scaffolding (Wood, Bruner & Ross, 1976): timely support, not constant support |
+| **Engagement Intelligence** | Frustration detection (D'Mello & Graesser, 2012): affect-aware tutoring |
+| **Predictive Promotion** | Mastery learning (Bloom, 1968): advance when ready, not after fixed time |
+| **Data Feedback Loop** | Learning analytics (Siemens, 2013): system improves from aggregate patterns |
+| **Explainability** | Parent engagement research: transparency → trust → subscription |
+
+### 13.2 Child Safety in Interventions
+
+All intervention messages follow the NEVER rules:
+- ❌ Never "You are wrong" → ✅ "Let's try something different"
+- ❌ Never "Game Over" → ✅ "Your brain has been working hard!"
+- ❌ Never score-based → ✅ Identity language: "You ARE a careful thinker"
+- ❌ Never punitive → ✅ Consequence-based: "Let's explore what happens when..."
+
+### 13.3 Learner Archetypes (Non-Stigmatizing)
+
+| Archetype | Description | NOT labeled as |
+|---|---|---|
+| Careful Thinker | Takes time, considers options | "Slow learner" |
+| Quick Explorer | Energetic, curious | "Impulsive" to the child |
+| Persistent Builder | Steady, never gives up | — |
+| Cautious Learner | Thoughtful but needs encouragement | "Anxious" |
+| Confident Achiever | Fast and accurate | "Gifted" (avoids pressure) |
+| Sensitive Explorer | Creative, needs gentle support | "Struggling" |
+| Balanced Learner | Well-rounded | — |
+
+> **Rule:** Archetypes are INTERNAL classification for adaptation logic. They are NEVER shown to the child. Parent dashboard uses gentle language only.
+
+---
+
 **This document is the pedagogical backbone of Think-Feel-Play. Every design decision in every other document MUST align with the principles defined here. When in doubt, ask: "What does the research say?"**
 
 **Now go build learning experiences that are scientifically sound AND delightful. 🧠✨**

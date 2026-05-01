@@ -21,7 +21,7 @@ export const GAME_MODES = {
   'spanish-sudoku': 'Spanish Sudoku',
 } as const;
 
-export const DEFAULT_LANGUAGES = ['en', 'es', 'hi'] as const;
+export const DEFAULT_LANGUAGES = ['en', 'es', 'fr', 'hi'] as const;
 
 export const PRIORITY_WEIGHTS = {
   teacher: 100,

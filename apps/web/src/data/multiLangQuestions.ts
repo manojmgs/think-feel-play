@@ -1,6 +1,5 @@
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { Question } from '@/data/questions';
-import { thinkFeelQuestions } from './games/thinkFeelQuestions';
 import { contentRepository } from '@/services/storage/contentRepository';
 import { optionFallbacks } from '@/locales/optionFallbacks';
 import type { SkillType } from '@pequemente/shared/types/skillType';
@@ -94,10 +93,9 @@ export const getLocalizedQuestion = (
   };
 };
 
-// Sample multi-language questions (admin can add more)
-export const sampleMultiLangQuestions: MultiLangQuestion[] = [
-  ...thinkFeelQuestions,
-];
+// Sample multi-language questions seed — admin panel starts empty, user adds via dashboard
+// (V1 thinkFeelQuestions removed — was pre-Bible format with isCorrect: boolean)
+export const sampleMultiLangQuestions: MultiLangQuestion[] = [];
 
 // Get stored multi-lang questions or use samples (direct repository call)
 export const getStoredMultiLangQuestions = (): MultiLangQuestion[] => {

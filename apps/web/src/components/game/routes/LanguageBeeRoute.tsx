@@ -6,6 +6,7 @@
  */
 
 import { LanguageBee } from '@/components/game/languagebee';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface LanguageBeeRouteProps {
   profileId: string;
@@ -20,12 +21,15 @@ export function LanguageBeeRoute({
   ageBand,
   onExit,
 }: LanguageBeeRouteProps) {
+  const { language } = useLanguage();
+
   return (
     <LanguageBee
       profileId={profileId}
       childName={childName}
       ageBand={ageBand}
       onExit={onExit}
+      uiLang={language}
     />
   );
 }

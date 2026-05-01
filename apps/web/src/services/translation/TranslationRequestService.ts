@@ -1,7 +1,7 @@
 import { storageService } from '@/services/storage/storageService';
 import { contentRepository } from '@/services/storage/contentRepository';
 import { MultiLangQuestion, getLocalizedQuestion } from '@/data/multiLangQuestions';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 export type RequesterType = 'admin' | 'teacher' | 'parent' | 'system';
 export type TranslationStatus = 'pending' | 'in-progress' | 'completed' | 'rejected';

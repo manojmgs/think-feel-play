@@ -87,6 +87,7 @@ export const logicSystemsQuestions: ScenarioQuestion[] = [
           step1: {
             text: {
               en: "Perfect systems thinking! You traced a multi-step cascade: removing one part affected the ENTIRE ecosystem.",
+              fr: "Perfect systems thinking! You traced a multi-step cascade: removing one part affected the ENTIRE ecosystem.",
               hi: "सही सिस्टम सोच! तुमने एक बहु-चरण झरना ट्रेस किया: एक भाग को हटाने से पूरे पारिस्थितिकी तंत्र पर असर पड़ा।",
               es: "¡Perfecto pensamiento sistémico! Rastreaste una cascada de múltiples pasos: eliminar una parte afectó a TODO el ecosistema.",
             },

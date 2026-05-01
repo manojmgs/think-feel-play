@@ -221,6 +221,7 @@ export const DEFAULT_AVATAR = '👶';
 export const SUPPORTED_LANGUAGES = {
   ENGLISH: 'en',
   SPANISH: 'es',
+  FRENCH: 'fr',
   HINDI: 'hi',
   ARABIC: 'ar',
   GERMAN: 'de',
@@ -239,6 +240,7 @@ export const ALL_SUPPORTED_LANGUAGES: SupportedLanguageValue[] = Object.values(S
 export const LANGUAGE_NAMES: Record<SupportedLanguageValue, string> = {
   [SUPPORTED_LANGUAGES.ENGLISH]: 'English',
   [SUPPORTED_LANGUAGES.SPANISH]: 'Spanish',
+  [SUPPORTED_LANGUAGES.FRENCH]: 'French',
   [SUPPORTED_LANGUAGES.HINDI]: 'Hindi',
   [SUPPORTED_LANGUAGES.ARABIC]: 'Arabic',
   [SUPPORTED_LANGUAGES.GERMAN]: 'German',
@@ -250,6 +252,7 @@ export const LANGUAGE_NAMES: Record<SupportedLanguageValue, string> = {
 export const LANGUAGE_FLAGS: Record<SupportedLanguageValue, string> = {
   [SUPPORTED_LANGUAGES.ENGLISH]: '🇬🇧',
   [SUPPORTED_LANGUAGES.SPANISH]: '🇪🇸',
+  [SUPPORTED_LANGUAGES.FRENCH]: '🇫🇷',
   [SUPPORTED_LANGUAGES.HINDI]: '🇮🇳',
   [SUPPORTED_LANGUAGES.ARABIC]: '🇸🇦',
   [SUPPORTED_LANGUAGES.GERMAN]: '🇩🇪',

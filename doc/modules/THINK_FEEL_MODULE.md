@@ -87,7 +87,7 @@ interface ScenarioQuestion {
   ageBand: AgeBand;
   setId: string;
   setIndex: number;                 // 1-5 within set
-  scenario: LocalizedString;        // The scene/story (en + hi + es)
+  scenario: LocalizedString;        // The scene/story (en + hi + es + fr + ar + de)
   choices: ScenarioChoice[];        // Max: 3(3-5), 4(5-7), 5(8+)
   reflection?: LocalizedString;     // Post-answer growth message
   pedagogyTags?: string[];
@@ -131,10 +131,12 @@ interface ScenarioChoice {
 
 | Target | Current | Gap |
 |--------|---------|-----|
-| 330 sets (11 skills × 5 bands × 6 sets) | ~15 sets | ~315 sets |
-| 1,650 questions | ~75 questions | ~1,575 questions |
+| 250 sets (10 sub-skills × 5 bands × 5 sets) | **250 sets ✅** | 0 |
+| 1,250 questions | **1,250 questions ✅** | 0 |
+| All 6 languages (en, es, fr, ar, hi, de) | **All 6 languages ✅** | 0 |
 
-**Priority:** Generate EQ_EMOTION_AWARENESS and EQ_SELF_REGULATION sets first (most foundational).
+**Status:** Full coverage achieved via `eqDimensionedQuestions.ts` + expanded `SUBSKILL_TOPICS_BY_BAND` (25 topics × 50 cells).
+Each set of 5 questions draws from a distinct 5-topic slice, ensuring no topic repetition within or across sets for the same sub-skill × band.
 
 ---
 
@@ -156,6 +158,26 @@ think-feel/data/
 ├── resilienceQuestions.ts
 └── index.ts                        → aggregator
 ```
+
+### 8.1 Localization Architecture
+
+Think-Feel now uses **module-owned content localization**.
+
+| Layer | Ownership | Path | Notes |
+|------|-----------|------|-------|
+| App shell / language picker | App-level | `apps/web/src/i18n/languageRegistry.ts` | Registers supported base languages and regional fallback (`fr-CA → fr → en`) |
+| App UI strings | App-level | `apps/web/src/locales/` | Shared chrome/buttons used across modules |
+| Think-Feel consequence content | **Module-level** | `apps/web/src/components/game/think-feel/i18n/index.ts` | Canonical resolver for EQ consequence questions |
+| Think-Feel dimensioned EQ pool | **Module-level** | `apps/web/src/components/game/think-feel/data/eqDimensionedQuestions.ts` | Generated with full localized fields |
+
+**Supported base languages (April 2026):** `en`, `es`, `fr`, `ar`, `hi`, `de`
+
+**Resolution order for Think-Feel content:**
+1. Module translation pack for requested locale/base language
+2. Inline `LocalizedString` on canonical question data
+3. English fallback
+
+This keeps **module content inside the module** while still allowing the app shell to own global UI strings.
 
 ---
 
@@ -188,6 +210,82 @@ think-feel/data/
 - [ ] `ageBand.test.ts` — no age boundary violations
 - [ ] `engine.test.ts` — evaluator pure function tests pass
 - [ ] `questionSetContinuity.integration.test.ts` — non-repetition verified
-- [ ] All LocalizedString have en + hi + es
+- [ ] Think-Feel content resolver supports `en | es | fr | ar | hi | de`
+- [ ] Dimensioned EQ pool has localized strings for `en + hi + es + fr + ar + de`
 - [ ] No banned words in any content
 - [ ] Module doc (this file) matches implementation
+
+---
+
+## 12. Teaching-Band Progression Architecture
+
+> **Added April 2026.** Governs how a child moves between age bands in response to performance.
+
+### Design Principles
+
+| Principle | Implementation |
+|-----------|---------------|
+| Teaching band ≠ biological band | Child starts at bio-band; may be promoted/demoted silently |
+| 5-set randomness buffer | Never demote on fewer than 5 completed sets in the band |
+| 3-of-5 demotion gate | ≥3 "failed" sets (avgQualityRank > 1.5) in a 5-set window → demote |
+| Promotion dual-gate | 70% band coverage + ≥3 constructive reflection exits → promote |
+| Cooldowns | 48h post-demotion; 24h post-promotion (prevents bounce) |
+| Child is NEVER told | Band changes are invisible to the child |
+| Parent language | Promotions → "ready for deeper thinking!" — Demotions → "deepening foundations" |
+
+### Data Flow
+
+```
+Session ends
+   ↓
+useBandProgression.recordSetCompletion(profileId, SetCompletionInput)
+   ↓
+LocalBandProgressStore.recordSetCompletion()  → sliding window: last 5 SetQualityRecord[]
+   ↓
+BandPromotionStrategy.evaluate(profileId, completedSetIds)
+   │   evaluateDemotion() — 3-of-5 sliding window check
+   │   evaluatePromotion() — coverage + constructive-exits check
+   ↓
+BandAction: 'continue' | 'promote' | 'demote'
+   ↓
+BandPromotionStrategy.applyBandAction() → saves new currentBand to LocalBandProgressStore
+   ↓
+Next session picks up new teaching band via useBandProgression.getTeachingBand()
+```
+
+### Files
+
+| Layer | File | Role |
+|-------|------|------|
+| Port | `packages/shared/src/ports/IBandProgressStore.ts` | `BandProgressState`, `SetQualityRecord` types + port |
+| Strategy | `packages/pedagogy/src/strategies/BandPromotionStrategy.ts` | Pure promotion/demotion logic |
+| Frontend adapter | `apps/web/src/infra/LocalBandProgressStore.ts` | localStorage offline-first |
+| Backend adapter | `apps/api/src/infra/repositories/SequelizeBandProgressStore.ts` | MariaDB source of truth |
+| DB model | `apps/api/src/models/BandProgress.ts` | Sequelize model |
+| Migration | `db/migrations/020_create_band_progress.sql` | MariaDB DDL |
+| Frontend hook | `apps/web/src/hooks/useBandProgression.ts` | Session lifecycle integration |
+| Tests | `packages/pedagogy/src/strategies/__tests__/BandPromotionStrategy.test.ts` | 8 unit tests |
+
+### Set Resumption Policy
+
+**When a child returns to an unfinished set:** → **CONTINUE the in-progress set.**
+
+*Psychologist rationale:*  
+Context-switching has a cognitive cost. The child built an emotional schema during the first visit — switching them to a fresh set resets that schema and adds unnecessary working-memory load. Resumption respects the child's attention investment and reduces frustration.
+
+*Mechanism:* `QuestionSetSelector.resumeOrAssign()` checks `ISetProgressStore.getActiveSetProgress()` first. If `status === 'in-progress'`, the same set resumes from `currentIndex`.
+
+*Only exception:* If the in-progress set's definition is removed (extreme edge case), a new set is assigned.
+
+### Parent Dashboard Integration
+
+After every session, `GET /api/v1/dashboard/:profileId/eq` returns an `EQDashboardSummary`:
+- `subskillCoverage` — which of 10 sub-skills were practiced this week
+- `qualityTrend` — 4-week quality trend chart
+- `reflectionMoments` — count + constructive exits
+- `bandJourney` — human-readable description (never raw band string)
+- `wowMoments` — positive milestones: `new_subskill | quality_leap | promoted | streak`
+
+Service: `apps/api/src/application/services/EQDashboardService.ts`
+
+

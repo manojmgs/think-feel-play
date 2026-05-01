@@ -1,4 +1,4 @@
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { MultiLangQuestion } from '../multiLangQuestions';
 
 export interface YogaPose {

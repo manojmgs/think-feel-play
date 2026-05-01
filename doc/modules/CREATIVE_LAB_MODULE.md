@@ -133,11 +133,107 @@ creative-lab/data/
 
 ---
 
-## 8. Pre-Ship Checklist
+## 8. Pre-Ship Checklist (MODULE_BIBLE §15)
 
 - [ ] 6+ complete sets per sub-skill per eligible age band
-- [ ] Scaffold provided for all 3-7 questions
-- [ ] No evaluation language in any prompt text
-- [ ] minIdeas matches age band expectations
+- [ ] `content.compliance.test.ts` — PASSES (banned words + localization en+hi+es)
+- [ ] `pedagogyRules.compliance.test.ts` — PASSES (10 Commandments)
+- [ ] `ageBand.test.ts` — every age boundary tested
+- [ ] `engine.test.ts` — evaluator qualityRank paths 0-3 tested
+- [ ] `stateTransitions.integration.test.ts` — full journey ages 4, 6, 9, 12, 16
+- [ ] Scaffold provided for all ages 3-7 prompts
+- [ ] No evaluation language in any prompt text (NEVER evaluate during generation)
+- [ ] `minIdeas` matches age band expectations (3-5: 2, 5-7: 3, 8+: 5+)
 - [ ] All 6 test files pass
-- [ ] Module doc matches implementation
+- [ ] Module doc (this file) matches implementation
+
+---
+
+## 9. Teaching-Band Progression Architecture
+
+> **Pattern:** Mirrors Think-Feel §12. Band scoring signal adapted to CREATIVITY fluency metric.
+> See `doc/modules/THINK_FEEL_MODULE.md §12` for the full infrastructure reference.
+
+### Design Principles
+
+| Principle | Creative Lab Adaptation |
+|-----------|------------------------|
+| Teaching band ≠ biological band | Child starts at bio-band; silently promoted/demoted |
+| 5-set randomness buffer | Never demote on fewer than 5 completed sets |
+| 3-of-5 demotion gate | ≥3 sets with `fluencyScore < 0.5 × minIdeas` in a 5-set window → demote |
+| Promotion dual-gate | 70% band coverage + ≥3 sessions where child exceeded `minIdeas` → promote |
+| No evaluation during generation | `BandPromotionStrategy.evaluate()` is NEVER called mid-prompt — only after set completion |
+| Cooldowns | 48h post-demotion; 24h post-promotion |
+| Child never told | Band changes are invisible to the child |
+| Parent language | Promote → "imagination is really expanding!" — Demote → "building deeper creative foundations" |
+
+### Scoring Signal
+
+```
+fluencyScore = ideasGenerated / minIdeas
+  ≥ 1.0  → qualityRank 0  (exceeded target)
+  0.7–0.9 → qualityRank 1  (met target)
+  0.4–0.6 → qualityRank 2  (below target — scaffold next time)
+  < 0.4  → qualityRank 3  (needs support — set "failed" for demotion calc)
+```
+
+The `avgQualityRank` in `SetQualityRecord` is computed from these fluency scores the same way Think-Feel uses EQ ranks — making the shared `BandPromotionStrategy` directly reusable.
+
+### Shared Files
+
+| File | Role |
+|------|------|
+| `packages/shared/src/ports/IBandProgressStore.ts` | Port — unchanged |
+| `packages/pedagogy/src/strategies/BandPromotionStrategy.ts` | Strategy — unchanged |
+| `apps/web/src/infra/LocalBandProgressStore.ts` | Frontend adapter — unchanged |
+| `apps/web/src/hooks/useBandProgression.ts` | Session lifecycle hook — pass `fluencyScore` as `avgQualityRank` |
+
+---
+
+## 10. Set Resumption Policy
+
+**Rule: Child ALWAYS resumes an in-progress set.**
+
+*Why (psychologist lens):* Creative schemas are fragile. If a child is mid-way through a narrative or divergent exercise, a context-switch resets the generative state they built. Resuming from the last prompt respects the brain's creative momentum.
+
+*Mechanism:* `QuestionSetSelector.resumeOrAssign()` → `ISetProgressStore.getActiveSetProgress()` → if `status === 'in-progress'` return same set from `currentIndex`.
+
+*Exception only:* If the prompt definition has been removed from the data files (content update), assign the next available set.
+
+---
+
+## 11. Parent Dashboard Integration
+
+**Endpoint:** `GET /api/v1/dashboard/:profileId/creativity`  
+**Service:** `CreativityDashboardService.ts` *(to be created — mirrors EQDashboardService)*
+
+```typescript
+interface CreativityDashboardSummary {
+  profileId: string;
+  period: { from: number; to: number };
+  subskillCoverage: SubskillCoverageItem[];     // 6 CREATE sub-skills
+  ideaFluencyTrend: { weekLabel: string; avgFluencyScore: number }[];  // 4-week spark
+  scaffoldUsageRate: number | null;              // Ages 3-7 only: how often child needed scaffold
+  reflectionMoments: ReflectionSummary;
+  bandJourney: BandJourney;                     // Human-readable, never raw band string
+  wowMoments: WowMoment[];
+}
+```
+
+### Wow Moment Triggers
+
+| Trigger | Condition | Parent Message |
+|---------|-----------|---------------|
+| `new_subskill` | First set of a new CREATE sub-skill completed | "They just tried a completely new type of creative thinking today 🌱" |
+| `fluency_leap` | Avg ideas-per-prompt improved ≥40% vs. previous 3 sessions | "The ideas are really flowing — you can see the creative muscle growing 💡" |
+| `first_reframe` | First `CREATE_REFRAMING` set completed | "They just saw a problem from BOTH sides. That's emotional intelligence AND creativity 🔄" |
+| `promoted` | Band promotion triggered | "Their imagination is expanded into deeper challenges 🚀" |
+| `streak` | 3 consecutive sessions exceeding `minIdeas` | "Three times in a row they went beyond what was asked — intrinsic motivation at work ✨" |
+
+### Band Journey Language
+
+| Band Action | Parent-Facing Message |
+|-------------|----------------------|
+| Start at band | "Exploring creativity at exactly the right level" |
+| Promote | "Their imagination is really expanding — ready for bigger creative challenges!" |
+| Demote | "Building deeper creative foundations so every future idea grows stronger" |
