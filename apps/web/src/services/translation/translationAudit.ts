@@ -1,5 +1,5 @@
 import { contentRepository } from '@/services/storage/contentRepository';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 export interface AuditEntry {
   questionId: string;

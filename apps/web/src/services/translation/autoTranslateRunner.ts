@@ -1,6 +1,6 @@
 import { contentRepository } from '@/services/storage/contentRepository';
 import { TranslationRequestService } from './TranslationRequestService';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { MultiLangQuestion, MultiLangQuestionOption } from '@/data/multiLangQuestions';
 
 // Mock MT translator: in production swap this with a provider adapter

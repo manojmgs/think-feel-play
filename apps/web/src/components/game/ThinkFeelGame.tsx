@@ -295,6 +295,8 @@ const ThinkFeelGame = () => {
           responseTimeMs: Math.max(0, (gameSettings.timeLimits?.easy ?? 30) - timeLeft) * 1000,
           hintsUsed: 0,
           optionsExamined: question.options?.length ?? 4,
+          interactionEvents: [],
+          answerChanges: 0,
         });
       }
 
@@ -363,7 +365,7 @@ const ThinkFeelGame = () => {
 
   const handleConsequenceComplete = useCallback(
     (result: { questionId: string; choiceId: string; helpfulness: number; thinkingPattern: string; decisionTimeMs: number; helpful: boolean }) => {
-      void sessionSync.onAnswer({ questionId: result.questionId, choiceId: result.choiceId, responseTimeMs: result.decisionTimeMs, hintsUsed: 0, optionsExamined: 4 });
+      void sessionSync.onAnswer({ questionId: result.questionId, choiceId: result.choiceId, responseTimeMs: result.decisionTimeMs, hintsUsed: 0, optionsExamined: 4, interactionEvents: [], answerChanges: 0 });
 
       if (result.helpful) {
         sound.playCorrect();

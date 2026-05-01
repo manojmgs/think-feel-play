@@ -7,7 +7,7 @@
  * Priority: Custom (parent/teacher) > Admin-provided > System default
  */
 
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 export interface CustomTranslation {
   id: string; // unique translation ID

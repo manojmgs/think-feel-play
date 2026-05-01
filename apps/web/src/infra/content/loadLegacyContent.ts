@@ -1,28 +1,17 @@
 /**
  * Content Loader — Seeds the ContentRegistry at bootstrap
  *
- * Phase 1: Converts all legacy question banks to QuestionDefinition
- * and loads them into the ContentRegistry.
+ * Accepts all legacy question arrays as parameters (DI pattern).
+ * No direct imports from module data — the composition root (bootstrap.ts)
+ * supplies the concrete data so infra stays decoupled from game components.
  *
- * Called once from bootstrap.ts after the ContentRegistry is created.
- *
- * Handles validation warnings gracefully — invalid questions are
- * logged but don't block startup.
+ * MODULE_BIBLE §3.2 + Clean Architecture: infra never imports from UI/modules.
  */
 
 import type { ContentRegistry, QuestionDefinition } from '@pequemente/content';
 import { validateQuestion } from '@pequemente/content';
-
-// Legacy data sources
-import { defaultQuestions } from '@/data/questions';
-import { consequenceQuestions } from '@/data/consequenceQuestions';
-import { consequenceQuestionsAges3to7Easy } from '@/data/consequenceQuestionsAges3to7Easy';
-import { additionalConsequenceQuestions } from '@/data/consequenceQuestionsExtended';
-import { consequenceQuestionsAge3to5 } from '@/data/consequenceQuestionsAge3to5';
-import { consequenceQuestionsAge11to13 } from '@/data/consequenceQuestionsAge11to13';
-import { consequenceQuestionsAge14to17 } from '@/data/consequenceQuestionsAge14to17';
-import { logicDetectiveScenarioQuestions } from '@/data/scenarioQuestions/logicDetectives';
-import { scenarioQuestionsAges3to7Easy } from '@/data/scenarioQuestionsAges3to7Easy';
+import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
+import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 
 // Adapters
 import {
@@ -30,48 +19,34 @@ import {
   convertConsequenceQuestions,
   convertScenarioQuestions,
 } from './LegacyQuestionAdapter';
+import type { Question } from '@/data/questions';
+
+/** All data required by the legacy content loader — injected from bootstrap.ts */
+export interface LegacyDataBundle {
+  readonly basicQuestions: readonly Question[];
+  readonly consequenceQuestions: readonly ConsequenceQuestion[];
+  readonly scenarioQuestions: readonly ScenarioQuestion[];
+}
 
 /**
  * Load all legacy content into the ContentRegistry.
  * Returns count of successfully loaded questions.
  */
-export function loadLegacyContent(registry: ContentRegistry): { loaded: number; failed: number } {
+export function loadLegacyContent(
+  registry: ContentRegistry,
+  data: LegacyDataBundle,
+): { loaded: number; failed: number } {
   let loaded = 0;
   let failed = 0;
 
-  // ── 1. Basic ThinkFeel questions (isCorrect → qualityRank) ──
-  const basicConverted = convertBasicQuestions(defaultQuestions);
+  // ── Convert ──
+  const basicConverted = convertBasicQuestions(data.basicQuestions as Question[]);
+  const consequenceConverted = convertConsequenceQuestions(data.consequenceQuestions as ConsequenceQuestion[]);
+  const scenarioConverted = convertScenarioQuestions(data.scenarioQuestions as ScenarioQuestion[]);
 
-  // ── 2. Consequence questions (helpfulness → qualityRank) ──
-  const allConsequence = [
-    ...consequenceQuestions,
-    ...consequenceQuestionsAges3to7Easy,
-    ...additionalConsequenceQuestions,
-    ...consequenceQuestionsAge3to5,
-    ...consequenceQuestionsAge11to13,
-    ...consequenceQuestionsAge14to17,
-  ];
-  const consequenceConverted = convertConsequenceQuestions(allConsequence);
-
-  // ── 3. Scenario questions (outcome → qualityRank) ──
-  // Note: logicDetectiveScenarioQuestions is ScenarioQuestion[];
-  // scenarioQuestionsAges3to7Easy is now LogicPuzzleQuestion[] (stub re-export)
-  // and cannot be passed to convertScenarioQuestions. Include only true ScenarioQuestion arrays.
-  const allScenario = [
-    ...logicDetectiveScenarioQuestions,
-  ];
-  const scenarioConverted = convertScenarioQuestions(allScenario);
-
-  // ── Merge all converted questions ──
-  const allConverted = [
-    ...basicConverted,
-    ...consequenceConverted,
-    ...scenarioConverted,
-  ];
-
-  // ── Deduplicate by ID (some may overlap across files) ──
+  // ── Merge + deduplicate ──
   const seen = new Set<string>();
-  const unique = allConverted.filter((q) => {
+  const unique = [...basicConverted, ...consequenceConverted, ...scenarioConverted].filter((q) => {
     if (seen.has(q.id)) return false;
     seen.add(q.id);
     return true;

@@ -26,6 +26,8 @@ import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
 import React from 'react';
 import { ParentPinSyncBootstrap } from '@/components/parent/ParentPinSyncBootstrap';
+import { OfflineSyncBootstrap } from '@/components/offline/OfflineSyncBootstrap';
+import { OfflineBanner } from '@/components/offline/OfflineBanner';
 import SharedGamesHub from '@/pages/SharedGamesHub';
 import SharedGamePage from '@/pages/SharedGamePage';
 // Dev/test-only — clock accuracy harness at /hora-clock-test
@@ -49,6 +51,9 @@ const App = () => {
                   <Toaster />
                   <Sonner />
                   <ParentPinSyncBootstrap />
+                  {/* Offline-first: start sync engine + show banner */}
+                  <OfflineSyncBootstrap />
+                  <OfflineBanner />
                   {/* Floating Theme Switcher - available on all pages */}
                   <ThemeSwitcherFloat position="bottom-left" />
                   <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>

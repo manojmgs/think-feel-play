@@ -87,23 +87,32 @@ describe('EQ Dimensioned Question Pool — Coverage', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('all questions have en + hi + es on scenario text', () => {
+  it('all questions have en + hi + es + fr + ar + de on scenario text', () => {
     for (const q of EQ_DIMENSIONED_QUESTIONS) {
       expect(q.scenario.text.en, q.id).toBeTruthy();
       expect(q.scenario.text.hi, q.id).toBeTruthy();
       expect(q.scenario.text.es, q.id).toBeTruthy();
+      expect(q.scenario.text.fr, q.id).toBeTruthy();
+      expect(q.scenario.text.ar, q.id).toBeTruthy();
+      expect(q.scenario.text.de, q.id).toBeTruthy();
     }
   });
 
-  it('all choices have en + hi + es on action and outcome', () => {
+  it('all choices have en + hi + es + fr + ar + de on action and outcome', () => {
     for (const q of EQ_DIMENSIONED_QUESTIONS) {
       for (const c of q.choices) {
         expect(c.action.en, `${q.id}/${c.id} action`).toBeTruthy();
         expect(c.action.hi, `${q.id}/${c.id} action`).toBeTruthy();
         expect(c.action.es, `${q.id}/${c.id} action`).toBeTruthy();
+        expect(c.action.fr, `${q.id}/${c.id} action`).toBeTruthy();
+        expect(c.action.ar, `${q.id}/${c.id} action`).toBeTruthy();
+        expect(c.action.de, `${q.id}/${c.id} action`).toBeTruthy();
         expect(c.outcome.text.en, `${q.id}/${c.id} outcome`).toBeTruthy();
         expect(c.outcome.text.hi, `${q.id}/${c.id} outcome`).toBeTruthy();
         expect(c.outcome.text.es, `${q.id}/${c.id} outcome`).toBeTruthy();
+        expect(c.outcome.text.fr, `${q.id}/${c.id} outcome`).toBeTruthy();
+        expect(c.outcome.text.ar, `${q.id}/${c.id} outcome`).toBeTruthy();
+        expect(c.outcome.text.de, `${q.id}/${c.id} outcome`).toBeTruthy();
       }
     }
   });
@@ -177,9 +186,9 @@ describe('EQ Set Definitions', () => {
 describe('Banned words check on dimensioned questions', () => {
   const BANNED = ['wrong', 'incorrect', 'failed', 'easier', 'back to basics', 'game over'];
 
-  it('no banned words in any scenario/choice/outcome (en+hi+es)', () => {
+  it('no banned words in any scenario/choice/outcome (en+hi+es+fr+ar+de)', () => {
     for (const q of EQ_DIMENSIONED_QUESTIONS) {
-      for (const lang of ['en', 'hi', 'es'] as const) {
+      for (const lang of ['en', 'hi', 'es', 'fr', 'ar', 'de'] as const) {
         const scenarioText = (q.scenario.text[lang] ?? '').toLowerCase();
         for (const word of BANNED) {
           expect(scenarioText, `${q.id} scenario ${lang}`).not.toContain(word);

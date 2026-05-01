@@ -22,6 +22,10 @@ import { common as commonDe } from './de/common';
 import { game as gameDe } from './de/game';
 import { admin as adminDe } from './de/admin';
 import { yoga as yogaDe } from './de/yoga';
+import { common as commonFr } from './fr/common';
+import { game as gameFr } from './fr/game';
+import { admin as adminFr } from './fr/admin';
+import { yoga as yogaFr } from './fr/yoga';
 
 import { SupportedLanguage } from '@/contexts/i18n';
 
@@ -36,4 +40,5 @@ export const translations: Record<SupportedLanguage, {
   de: { common: commonDe, game: { ...gameDe, yoga: yogaDe }, admin: adminDe },
   hi: { common: commonHi, game: { ...gameHi, yoga: yogaHi }, admin: adminHi },
   ar: { common: commonAr, game: { ...gameAr, yoga: yogaAr }, admin: adminAr },
+  fr: { common: commonFr, game: { ...gameFr, yoga: yogaFr }, admin: adminFr },
 };

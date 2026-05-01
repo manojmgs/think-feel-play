@@ -15,7 +15,12 @@ export type PendingActionType =
   | 'SET_PARENT_EMAIL'
   | 'FTUE_COMPLETE'
   | 'UPDATE_PROFILE'
-  | 'MIGRATE_DEMO';
+  | 'MIGRATE_DEMO'
+  | 'GAME_SESSION_COMPLETE'
+  | 'PROGRESS_UPDATE'
+  | 'LOGIN_TRACK'
+  | 'PARENT_PIN_UPDATE'
+  | 'SUBSCRIPTION_UPDATE';
 
 export interface PendingAction {
   /** UUID — also used as the idempotency key (clientActionId) sent to backend. */

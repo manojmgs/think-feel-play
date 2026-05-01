@@ -1,6 +1,17 @@
 /**
  * Consequence-Based Questions for Ages 3-7 (Easy Level)
  *
+ * @deprecated MIGRATION IN PROGRESS — do NOT add new questions here.
+ *   This file uses the legacy ConsequenceQuestion format (with helpfulness instead of qualityRank).
+ *   New content MUST go into eqDimensionedQuestions.ts CONTENT_BANK.
+ *   This file covers the 5-7 age band in the old format and is kept only for:
+ *     (a) backward compatibility with the ConsequenceQuestion-typed game engine
+ *     (b) content.compliance.test.ts choice-count assertions (Commandment #5)
+ *   Once the 5-7 band is fully authored in eqDimensionedQuestions, these questions
+ *   will be migrated and this file deleted.
+ *
+ * Current status: 120+ questions. All pass choice-count compliance (≤3 choices for 5-7).
+ *
  * i18n: ALL user-facing text is LocalizedString { en, hi, es } (MODULE_BIBLE §13.2)
  *
  * Per Framework Ages 3-7 Easy Rules:

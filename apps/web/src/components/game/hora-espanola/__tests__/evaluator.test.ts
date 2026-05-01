@@ -9,6 +9,7 @@ describe('hora-espanola evaluator', () => {
     skillTag: 'analog-read',
     interactionType: 'DRAG_CLOCK',
     localizedPrompt: { en: 'Set the clock to 3:15', hi: 'घड़ी को 3:15 पर सेट करो' },
+    fr: Set the clock to 3:15Set the clock to 3:15Set the clock to 3:15,
     canonicalTime: { hours: 3, minutes: 15, seconds: 0 },
     toleranceRule: { minuteTolerance: 2, hourTolerance: 0, mode: 'kids' },
     evaluationConfig: {

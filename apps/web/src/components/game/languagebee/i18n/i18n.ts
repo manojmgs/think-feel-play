@@ -20,6 +20,7 @@
  */
 
 import type { SupportedLocale } from '@pequemente/shared/types/localizedString';
+import { resolveLanguageBeeUiLanguage } from './sessionLanguage';
 
 // ── Key union type ────────────────────────────────────────────────────────────
 
@@ -272,7 +273,8 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
 export function tUI(key: LanguageBeeUIKey, lang: string): string {
   const entry = LANGUAGE_BEE_UI_STRINGS[key];
   if (!entry) return key; // safety fallback — shows key name if missing
-  return (entry as Record<string, string>)[lang] ?? entry.en;
+  const normalizedLanguage = resolveLanguageBeeUiLanguage(lang);
+  return (entry as Record<string, string>)[normalizedLanguage] ?? entry.en;
 }
 
 /**

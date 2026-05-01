@@ -132,6 +132,28 @@ html[data-kid-theme="cyber-core"] {
 /* — Surfaces — */
 .pm-surface         { background-color: var(--color-card)            !important;
                       color:            var(--color-text)            !important; }
+.pm-surface-frosted {
+  position:         relative;
+  overflow:         hidden;
+  background-color: var(--color-card) !important;
+  color:            var(--color-text) !important;
+  backdrop-filter:  blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pm-surface-frosted::before {
+  content:        '';
+  position:       absolute;
+  inset:          0;
+  pointer-events: none;
+  background:     linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.pm-surface-frosted > * {
+  position: relative;
+  z-index:  1;
+}
+
 .pm-surface-story   { background-color: var(--color-surface-story)   !important;
                       color:            var(--color-text)            !important; }
 .pm-surface-neutral { background-color: var(--color-surface-neutral) !important;
@@ -152,6 +174,24 @@ html[data-kid-theme="cyber-core"] {
 .pm-border        { border-color: var(--color-border-default) !important; }
 .pm-border-subtle { border-color: var(--color-border-subtle)  !important; }
 .pm-border-accent { border-color: var(--color-border-accent)  !important; }
+
+.pm-floating-ui-safe {
+  padding-left:   max(1rem, calc(env(safe-area-inset-left, 0px) + 1rem));
+  padding-right:  max(1rem, calc(env(safe-area-inset-right, 0px) + 1rem));
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 6.75rem);
+}
+
+@media (min-width: 640px) {
+  .pm-floating-ui-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 7.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .pm-floating-ui-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
+  }
+}
 
 /* Legacy aliases */
 .theme-border        { border-color: var(--color-border-default) !important; }
@@ -301,7 +341,7 @@ html[data-kid-theme="candy-land"] {
   --theme-background: #FFF5F7;
   --theme-surface: #FFFFFF;
   --theme-text: #2D1B4E;
-  --theme-text-muted: #8B7AA3;
+  --theme-text-muted: #6750A4; /* UPDATED for high contrast */
   --theme-success: #7ED957;
   --theme-warning: #FFB347;
   --theme-error: #FF6B6B;
@@ -329,7 +369,7 @@ html[data-kid-theme="adventure-island"] {
   --theme-background: #E8F5E9;
   --theme-surface: #FFFFFF;
   --theme-text: #1B5E20;
-  --theme-text-muted: #66BB6A;
+  --theme-text-muted: #2E7D32; /* UPDATED for high contrast */
   --theme-success: #8BC34A;
   --theme-warning: #FFC107;
   --theme-error: #FF5722;
@@ -448,49 +488,9 @@ html[data-kid-theme="cyber-core"] .bg-background {
   background: #0A0A0A !important;
 }
 
-/* ============================================
-   Apply theme colors to common elements
-   ============================================ */
+/* Removed aggressive tag overrides to allow tailwind classes to govern color inside specific elements */
 
-/* Dark themes need light text */
-html[data-kid-theme="space-quest"] h1,
-html[data-kid-theme="space-quest"] h2,
-html[data-kid-theme="space-quest"] h3,
-html[data-kid-theme="space-quest"] h4,
-html[data-kid-theme="space-quest"] p,
-html[data-kid-theme="space-quest"] span:not(.sr-only),
-html[data-kid-theme="neon-city"] h1,
-html[data-kid-theme="neon-city"] h2,
-html[data-kid-theme="neon-city"] h3,
-html[data-kid-theme="neon-city"] h4,
-html[data-kid-theme="neon-city"] p,
-html[data-kid-theme="neon-city"] span:not(.sr-only),
-html[data-kid-theme="cyber-core"] h1,
-html[data-kid-theme="cyber-core"] h2,
-html[data-kid-theme="cyber-core"] h3,
-html[data-kid-theme="cyber-core"] h4,
-html[data-kid-theme="cyber-core"] p,
-html[data-kid-theme="cyber-core"] span:not(.sr-only) {
-  color: var(--theme-text) !important;
-}
-
-/* Cards */
-html[data-kid-theme] .game-card,
-html[data-kid-theme] [class*="rounded-lg"],
-html[data-kid-theme] [class*="rounded-xl"],
-html[data-kid-theme] .bg-card {
-  background: var(--theme-surface) !important;
-  border-radius: var(--theme-border-radius) !important;
-  box-shadow: var(--kid-shadow) !important;
-}
-
-/* Buttons */
-html[data-kid-theme] button:not([class*="ghost"]):not([class*="outline"]):not([class*="link"]),
-html[data-kid-theme] [role="button"]:not([class*="ghost"]):not([class*="outline"]) {
-  min-height: var(--kid-button-min-size) !important;
-  border-radius: var(--theme-border-radius) !important;
-  transition: all var(--theme-animation-duration) var(--kid-bounce) !important;
-}
+/* Greedy substring selectors for cards/buttons removed to allow component-specific styles and Tailwind classes */
 
 /* ── ESCAPE HATCH — Top-bar / global controls ──────────────────────────────
    GameTopBar buttons must NEVER be re-skinned by theme overrides.
@@ -607,41 +607,784 @@ html[data-kid-theme] .text-muted {
   animation: theme-float 3s ease-in-out infinite;
 }
 
-/* ============================================
-   Responsive Adjustments
-   ============================================ */
+/* ============================================================================
+   GAME-WORLD THEMING EXTENSION — Design System v3.0  (April 2026)
+   ============================================================================
+   Six new token dimensions, all exposed as CSS custom properties:
+     1. Typography   (font-family, weight, tracking, transform, line-height)
+     2. Shape        (radius set sm→xl, border-width, border-style)
+     3. Elevation    (shadow xs→lg, button-rest/hover/press, focus-ring)
+     4. Texture      (CSS-only background patterns — no external assets)
+     5. Motion       (duration set, easing, hover/press scale, hover-y)
+     6. HUD/Modal    (header-bg, header-text, tab-bar bg, active indicator,
+                      footer bg, modal-body bg)
 
-@media (max-width: 375px) {
-  :root {
-    --theme-body-size: 0.9375rem;
-    --theme-heading-size: 1.25rem;
-    --theme-spacing: 10px;
-    --theme-card-padding: 12px;
+   RULES (same as original):
+   • Themes override ONLY these Layer-1 tokens.
+   • Components use Layer-3 utility classes (.pm-*).
+   • prefers-reduced-motion block at end zeroes out all transforms/anims.
+   ============================================================================ */
+
+/* ── LAYER 1 — Per-theme EXTENSION tokens ─────────────────────────────────── */
+
+/* 🌈 Candy Land (Ages 3-5) — "Sticker Toyland" */
+html[data-kid-theme="candy-land"] {
+  /* — Typography — */
+  --theme-font-heading:      'Nunito', system-ui, sans-serif;
+  --theme-font-body:         'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:    900;
+  --theme-tracking-heading:  0em;
+  --theme-transform-heading: none;
+  --theme-line-height-heading: 1.1;
+  --theme-font-size-heading: 1.75rem;
+
+  /* — Shape — */
+  --theme-radius-xs:     12px;
+  --theme-radius-sm:     20px;
+  --theme-radius-md:     28px;
+  --theme-radius-lg:     36px;
+  --theme-radius-xl:     48px;
+  --theme-radius-pill:   9999px;
+  --theme-border-width:  3px;
+  --theme-border-style:  solid;
+
+  /* — Elevation — */
+  --theme-shadow-xs:          0 2px 8px rgba(255,107,157,0.18);
+  --theme-shadow-sm:          0 4px 16px rgba(255,107,157,0.22);
+  --theme-shadow-md:          0 8px 32px rgba(255,107,157,0.20), 0 4px 0 rgba(255,107,157,0.30);
+  --theme-shadow-lg:          0 16px 48px rgba(255,107,157,0.24);
+  --theme-shadow-btn:         0 6px 0 #c23e73, 0 8px 20px rgba(255,107,157,0.35);
+  --theme-shadow-btn-hover:   0 9px 0 #c23e73, 0 12px 28px rgba(255,107,157,0.45);
+  --theme-shadow-btn-press:   0 1px 0 #c23e73, 0 2px 8px rgba(255,107,157,0.25);
+  --theme-shadow-focus:       0 0 0 4px rgba(255,107,157,0.45);
+
+  /* — Background Texture (polka dots) — */
+  --theme-bg-texture-color:  rgba(255,107,157,0.12);
+  --theme-bg-texture-size:   30px 30px;
+
+  /* — Motion — */
+  --theme-duration-instant:  120ms;
+  --theme-duration-fast:     200ms;
+  --theme-duration-base:     420ms;
+  --theme-duration-slow:     700ms;
+  --theme-ease-default:      cubic-bezier(0.34, 1.56, 0.64, 1);
+  --theme-ease-enter:        cubic-bezier(0.34, 1.80, 0.64, 1);
+  --theme-ease-exit:         cubic-bezier(0.4, 0, 1, 1);
+  --theme-press-scale:       0.88;
+  --theme-hover-scale:       1.08;
+  --theme-hover-y:           -5px;
+
+  /* — HUD / Modal — */
+  --theme-modal-header-bg:        linear-gradient(135deg, #FF6B9D 0%, #FF8BC8 50%, #FFB347 100%);
+  --theme-modal-header-text:      #ffffff;
+  --theme-modal-header-shadow:    0 4px 0 rgba(194, 62, 115, 0.4);
+  --theme-modal-sub-text:         rgba(255,255,255,0.88);
+  --theme-modal-tab-bg:           #fff0f7;
+  --theme-modal-tab-text:         #9B4070;
+  --theme-modal-tab-active-bg:    #ffffff;
+  --theme-modal-tab-active-text:  #FF6B9D;
+  --theme-modal-tab-indicator:    #FF6B9D;
+  --theme-modal-body-bg:          #ffffff;
+  --theme-modal-footer-bg:        #fff0f7;
+  --theme-modal-footer-border:    #FFD9EA;
+  --theme-modal-radius:           36px;
+
+  /* — Focus ring — */
+  --theme-focus-color:  #FF6B9D;
+  --theme-focus-width:  3px;
+
+  /* — Reward / Win — */
+  --theme-reward-gradient: linear-gradient(135deg, #FF6B9D, #FFE66D, #4ECDC4, #FF6B9D);
+  --theme-reward-glow:     0 0 30px rgba(255,107,157,0.6), 0 0 60px rgba(255,230,109,0.4);
+}
+
+/* 🏝️ Adventure Island (Ages 5-7) — "Adventure Quest" */
+html[data-kid-theme="adventure-island"] {
+  /* — Typography — */
+  --theme-font-heading:      'Nunito', system-ui, sans-serif;
+  --theme-font-body:         'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:    800;
+  --theme-tracking-heading:  0.01em;
+  --theme-transform-heading: none;
+  --theme-line-height-heading: 1.15;
+  --theme-font-size-heading: 1.5rem;
+
+  /* — Shape — */
+  --theme-radius-xs:     8px;
+  --theme-radius-sm:     12px;
+  --theme-radius-md:     18px;
+  --theme-radius-lg:     24px;
+  --theme-radius-xl:     32px;
+  --theme-radius-pill:   9999px;
+  --theme-border-width:  2.5px;
+  --theme-border-style:  solid;
+
+  /* — Elevation (warm earthy) — */
+  --theme-shadow-xs:          0 2px 8px rgba(76,175,80,0.15);
+  --theme-shadow-sm:          0 4px 16px rgba(76,175,80,0.18);
+  --theme-shadow-md:          0 6px 24px rgba(76,175,80,0.18), 0 3px 0 rgba(46,125,50,0.25);
+  --theme-shadow-lg:          0 12px 40px rgba(76,175,80,0.22);
+  --theme-shadow-btn:         0 5px 0 #1B5E20, 0 6px 18px rgba(76,175,80,0.35);
+  --theme-shadow-btn-hover:   0 8px 0 #1B5E20, 0 10px 24px rgba(76,175,80,0.45);
+  --theme-shadow-btn-press:   0 1px 0 #1B5E20, 0 2px 8px rgba(76,175,80,0.25);
+  --theme-shadow-focus:       0 0 0 3px rgba(76,175,80,0.45);
+
+  /* — Background Texture (hex/map grid) — */
+  --theme-bg-texture-color:  rgba(76,175,80,0.07);
+  --theme-bg-texture-size:   28px 28px;
+
+  /* — Motion (natural, earthy) — */
+  --theme-duration-instant:  80ms;
+  --theme-duration-fast:     160ms;
+  --theme-duration-base:     300ms;
+  --theme-duration-slow:     500ms;
+  --theme-ease-default:      cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --theme-ease-enter:        cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-ease-exit:         cubic-bezier(0.4, 0, 1, 1);
+  --theme-press-scale:       0.94;
+  --theme-hover-scale:       1.04;
+  --theme-hover-y:           -3px;
+
+  /* — HUD / Modal — */
+  --theme-modal-header-bg:        linear-gradient(135deg, #388E3C 0%, #1976D2 100%);
+  --theme-modal-header-text:      #ffffff;
+  --theme-modal-header-shadow:    0 4px 0 rgba(27,94,32,0.5);
+  --theme-modal-sub-text:         rgba(255,255,255,0.85);
+  --theme-modal-tab-bg:           #f1f8e9;
+  --theme-modal-tab-text:         #386641;
+  --theme-modal-tab-active-bg:    #ffffff;
+  --theme-modal-tab-active-text:  #388E3C;
+  --theme-modal-tab-indicator:    #388E3C;
+  --theme-modal-body-bg:          #ffffff;
+  --theme-modal-footer-bg:        #f1f8e9;
+  --theme-modal-footer-border:    #C8E6C9;
+  --theme-modal-radius:           24px;
+
+  /* — Focus ring — */
+  --theme-focus-color:  #388E3C;
+  --theme-focus-width:  3px;
+
+  /* — Reward / Win — */
+  --theme-reward-gradient: linear-gradient(135deg, #4CAF50, #8BC34A, #FF9800, #4CAF50);
+  --theme-reward-glow:     0 0 24px rgba(76,175,80,0.6), 0 0 50px rgba(255,152,0,0.3);
+}
+
+/* 🚀 Space Quest (Ages 8-10) — "Cosmic Explorer" */
+html[data-kid-theme="space-quest"] {
+  /* — Typography — */
+  --theme-font-heading:      'Nunito', system-ui, sans-serif;
+  --theme-font-body:         'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:    700;
+  --theme-tracking-heading:  0.05em;
+  --theme-transform-heading: uppercase;
+  --theme-line-height-heading: 1.2;
+  --theme-font-size-heading: 1.25rem;
+
+  /* — Shape (tech-rounded) — */
+  --theme-radius-xs:     4px;
+  --theme-radius-sm:     8px;
+  --theme-radius-md:     12px;
+  --theme-radius-lg:     16px;
+  --theme-radius-xl:     20px;
+  --theme-radius-pill:   9999px;
+  --theme-border-width:  1px;
+  --theme-border-style:  solid;
+
+  /* — Elevation (cosmic glow) — */
+  --theme-shadow-xs:          0 2px 8px rgba(124,77,255,0.2);
+  --theme-shadow-sm:          0 4px 16px rgba(124,77,255,0.25);
+  --theme-shadow-md:          0 4px 24px rgba(124,77,255,0.28), 0 0 0 1px rgba(124,77,255,0.18);
+  --theme-shadow-lg:          0 8px 40px rgba(124,77,255,0.35), 0 0 0 1px rgba(0,188,212,0.15);
+  --theme-shadow-btn:         0 0 16px rgba(124,77,255,0.45), 0 4px 12px rgba(124,77,255,0.35);
+  --theme-shadow-btn-hover:   0 0 28px rgba(124,77,255,0.70), 0 6px 20px rgba(0,188,212,0.35);
+  --theme-shadow-btn-press:   0 0 8px rgba(124,77,255,0.30), inset 0 2px 6px rgba(0,0,0,0.35);
+  --theme-shadow-focus:       0 0 0 3px rgba(0,188,212,0.55);
+
+  /* — Background Texture (starfield dots) — */
+  --theme-bg-texture-color:  rgba(255,255,255,0.55);
+  --theme-bg-texture-size:   120px 120px;
+
+  /* — Motion (crisp, sci-fi) — */
+  --theme-duration-instant:  60ms;
+  --theme-duration-fast:     120ms;
+  --theme-duration-base:     220ms;
+  --theme-duration-slow:     400ms;
+  --theme-ease-default:      cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-ease-enter:        cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-ease-exit:         cubic-bezier(0.4, 0, 1, 1);
+  --theme-press-scale:       0.97;
+  --theme-hover-scale:       1.03;
+  --theme-hover-y:           -2px;
+
+  /* — HUD / Modal (mission briefing) — */
+  --theme-modal-header-bg:        linear-gradient(135deg, #0F3460 0%, #16213E 70%, #1A1A2E 100%);
+  --theme-modal-header-text:      #00BCD4;
+  --theme-modal-header-shadow:    0 4px 20px rgba(0,188,212,0.3);
+  --theme-modal-sub-text:         rgba(0,188,212,0.75);
+  --theme-modal-tab-bg:           rgba(22,33,62,0.95);
+  --theme-modal-tab-text:         rgba(255,255,255,0.65);
+  --theme-modal-tab-active-bg:    rgba(124,77,255,0.18);
+  --theme-modal-tab-active-text:  #00BCD4;
+  --theme-modal-tab-indicator:    #7C4DFF;
+  --theme-modal-body-bg:          #16213E;
+  --theme-modal-footer-bg:        #0F3460;
+  --theme-modal-footer-border:    rgba(124,77,255,0.25);
+  --theme-modal-radius:           16px;
+
+  /* — Focus ring — */
+  --theme-focus-color:  #00BCD4;
+  --theme-focus-width:  2px;
+
+  /* — Reward / Win — */
+  --theme-reward-gradient: linear-gradient(135deg, #7C4DFF, #00BCD4, #FF4081, #7C4DFF);
+  --theme-reward-glow:     0 0 30px rgba(124,77,255,0.7), 0 0 60px rgba(0,188,212,0.4);
+}
+
+/* ⚡ Neon City (Ages 11-13) — "Cyber Arcade" */
+html[data-kid-theme="neon-city"] {
+  /* — Typography — */
+  --theme-font-heading:      'Nunito', system-ui, sans-serif;
+  --theme-font-body:         'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:    900;
+  --theme-tracking-heading:  0.08em;
+  --theme-transform-heading: uppercase;
+  --theme-line-height-heading: 1.0;
+  --theme-font-size-heading: 1.125rem;
+
+  /* — Shape (sharp, arcade) — */
+  --theme-radius-xs:     2px;
+  --theme-radius-sm:     4px;
+  --theme-radius-md:     8px;
+  --theme-radius-lg:     10px;
+  --theme-radius-xl:     12px;
+  --theme-radius-pill:   4px;
+  --theme-border-width:  1px;
+  --theme-border-style:  solid;
+
+  /* — Elevation (neon glow) — */
+  --theme-shadow-xs:          0 0 8px rgba(233,30,99,0.2);
+  --theme-shadow-sm:          0 0 16px rgba(233,30,99,0.3);
+  --theme-shadow-md:          0 0 20px rgba(233,30,99,0.25), 0 0 40px rgba(0,229,255,0.10);
+  --theme-shadow-lg:          0 0 40px rgba(233,30,99,0.35), 0 0 80px rgba(0,229,255,0.15);
+  --theme-shadow-btn:         0 0 16px rgba(233,30,99,0.55), 0 0 32px rgba(233,30,99,0.25);
+  --theme-shadow-btn-hover:   0 0 28px rgba(233,30,99,0.85), 0 0 56px rgba(233,30,99,0.45), 0 0 70px rgba(0,229,255,0.25);
+  --theme-shadow-btn-press:   inset 0 0 16px rgba(233,30,99,0.4), 0 0 8px rgba(233,30,99,0.3);
+  --theme-shadow-focus:       0 0 0 2px rgba(0,229,255,0.75), 0 0 16px rgba(0,229,255,0.4);
+
+  /* — Background Texture (neon grid) — */
+  --theme-bg-texture-color:  rgba(233,30,99,0.06);
+  --theme-bg-texture-size:   40px 40px;
+
+  /* — Motion (razor sharp) — */
+  --theme-duration-instant:  40ms;
+  --theme-duration-fast:     80ms;
+  --theme-duration-base:     150ms;
+  --theme-duration-slow:     280ms;
+  --theme-ease-default:      cubic-bezier(0, 0, 0.2, 1);
+  --theme-ease-enter:        cubic-bezier(0, 0, 0.2, 1);
+  --theme-ease-exit:         cubic-bezier(0, 0, 1, 1);
+  --theme-press-scale:       0.96;
+  --theme-hover-scale:       1.02;
+  --theme-hover-y:           -1px;
+
+  /* — HUD / Modal (arcade neon) — */
+  --theme-modal-header-bg:        #0D0D0D;
+  --theme-modal-header-text:      #E91E63;
+  --theme-modal-header-shadow:    0 0 20px rgba(233,30,99,0.4), 0 4px 0 rgba(233,30,99,0.6);
+  --theme-modal-sub-text:         rgba(0,229,255,0.8);
+  --theme-modal-tab-bg:           #1A1A1A;
+  --theme-modal-tab-text:         rgba(255,255,255,0.55);
+  --theme-modal-tab-active-bg:    #0D0D0D;
+  --theme-modal-tab-active-text:  #E91E63;
+  --theme-modal-tab-indicator:    #E91E63;
+  --theme-modal-body-bg:          #141414;
+  --theme-modal-footer-bg:        #0D0D0D;
+  --theme-modal-footer-border:    rgba(233,30,99,0.25);
+  --theme-modal-radius:           10px;
+
+  /* — Focus ring — */
+  --theme-focus-color:  #00E5FF;
+  --theme-focus-width:  2px;
+
+  /* — Reward / Win — */
+  --theme-reward-gradient: linear-gradient(135deg, #E91E63, #00E5FF, #76FF03, #E91E63);
+  --theme-reward-glow:     0 0 40px rgba(233,30,99,0.8), 0 0 80px rgba(0,229,255,0.5);
+}
+
+/* 🎮 Cyber Core (Ages 14-17) — "Minimal Pro Gamer" */
+html[data-kid-theme="cyber-core"] {
+  /* — Typography — */
+  --theme-font-heading:      'Nunito', system-ui, sans-serif;
+  --theme-font-body:         'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:    900;
+  --theme-tracking-heading:  0.10em;
+  --theme-transform-heading: uppercase;
+  --theme-line-height-heading: 1.0;
+  --theme-font-size-heading: 1rem;
+
+  /* — Shape (minimal, precise) — */
+  --theme-radius-xs:     2px;
+  --theme-radius-sm:     3px;
+  --theme-radius-md:     4px;
+  --theme-radius-lg:     6px;
+  --theme-radius-xl:     8px;
+  --theme-radius-pill:   3px;
+  --theme-border-width:  1px;
+  --theme-border-style:  solid;
+
+  /* — Elevation (subtle, flat) — */
+  --theme-shadow-xs:          0 1px 4px rgba(0,0,0,0.4);
+  --theme-shadow-sm:          0 2px 8px rgba(0,0,0,0.5);
+  --theme-shadow-md:          0 2px 12px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,215,0,0.08);
+  --theme-shadow-lg:          0 4px 24px rgba(0,0,0,0.7);
+  --theme-shadow-btn:         0 0 12px rgba(255,215,0,0.25), 0 2px 8px rgba(0,0,0,0.5);
+  --theme-shadow-btn-hover:   0 0 20px rgba(255,215,0,0.40), 0 4px 12px rgba(0,0,0,0.6);
+  --theme-shadow-btn-press:   inset 0 2px 4px rgba(0,0,0,0.6), 0 0 8px rgba(255,215,0,0.2);
+  --theme-shadow-focus:       0 0 0 2px rgba(255,215,0,0.6);
+
+  /* — Background Texture (scanlines) — */
+  --theme-bg-texture-color:  rgba(255,255,255,0.02);
+  --theme-bg-texture-size:   100% 4px;
+
+  /* — Motion (premium, clean) — */
+  --theme-duration-instant:  50ms;
+  --theme-duration-fast:     100ms;
+  --theme-duration-base:     180ms;
+  --theme-duration-slow:     300ms;
+  --theme-ease-default:      cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-ease-enter:        cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-ease-exit:         cubic-bezier(0.4, 0, 1, 1);
+  --theme-press-scale:       0.97;
+  --theme-hover-scale:       1.01;
+  --theme-hover-y:           -1px;
+
+  /* — HUD / Modal (terminal / pro) — */
+  --theme-modal-header-bg:        #111111;
+  --theme-modal-header-text:      #FFD700;
+  --theme-modal-header-shadow:    0 0 0 1px rgba(255,215,0,0.2), 0 4px 16px rgba(0,0,0,0.5);
+  --theme-modal-sub-text:         rgba(255,215,0,0.55);
+  --theme-modal-tab-bg:           #0A0A0A;
+  --theme-modal-tab-text:         rgba(255,255,255,0.4);
+  --theme-modal-tab-active-bg:    #141414;
+  --theme-modal-tab-active-text:  #FFD700;
+  --theme-modal-tab-indicator:    #FFD700;
+  --theme-modal-body-bg:          #0E0E0E;
+  --theme-modal-footer-bg:        #0A0A0A;
+  --theme-modal-footer-border:    rgba(255,215,0,0.12);
+  --theme-modal-radius:           6px;
+
+  /* — Focus ring — */
+  --theme-focus-color:  #FFD700;
+  --theme-focus-width:  2px;
+
+  /* — Reward / Win — */
+  --theme-reward-gradient: linear-gradient(135deg, #FFD700, #1E88E5, #FF6D00, #FFD700);
+  --theme-reward-glow:     0 0 24px rgba(255,215,0,0.6), 0 0 48px rgba(30,136,229,0.3);
+}
+
+
+/* ============================================================================
+   LAYER-2 SEMANTIC ADDON TOKENS — fallbacks for components that use them
+   ============================================================================ */
+:root {
+  --theme-font-heading:         'Nunito', system-ui, sans-serif;
+  --theme-font-body:            'Nunito', system-ui, sans-serif;
+  --theme-weight-heading:       800;
+  --theme-tracking-heading:     0em;
+  --theme-transform-heading:    none;
+  --theme-line-height-heading:  1.15;
+  --theme-font-size-heading:    1.5rem;
+
+  --theme-radius-xs:     6px;
+  --theme-radius-sm:     10px;
+  --theme-radius-md:     16px;
+  --theme-radius-lg:     20px;
+  --theme-radius-xl:     28px;
+  --theme-radius-pill:   9999px;
+  --theme-border-width:  2px;
+  --theme-border-style:  solid;
+
+  --theme-shadow-xs:          0 1px 4px rgba(0,0,0,0.08);
+  --theme-shadow-sm:          0 2px 8px rgba(0,0,0,0.10);
+  --theme-shadow-md:          0 4px 16px rgba(0,0,0,0.12);
+  --theme-shadow-lg:          0 8px 32px rgba(0,0,0,0.14);
+  --theme-shadow-btn:         0 4px 0 rgba(0,0,0,0.15);
+  --theme-shadow-btn-hover:   0 6px 0 rgba(0,0,0,0.20);
+  --theme-shadow-btn-press:   0 1px 0 rgba(0,0,0,0.10);
+  --theme-shadow-focus:       0 0 0 3px rgba(0,0,0,0.2);
+
+  --theme-bg-texture-color:  rgba(0,0,0,0.04);
+  --theme-bg-texture-size:   24px 24px;
+
+  --theme-duration-instant:  80ms;
+  --theme-duration-fast:     160ms;
+  --theme-duration-base:     280ms;
+  --theme-duration-slow:     500ms;
+  --theme-ease-default:      cubic-bezier(0.4, 0, 0.2, 1);
+  --theme-ease-enter:        cubic-bezier(0.22, 1, 0.36, 1);
+  --theme-ease-exit:         cubic-bezier(0.4, 0, 1, 1);
+  --theme-press-scale:       0.95;
+  --theme-hover-scale:       1.03;
+  --theme-hover-y:           -2px;
+
+  --theme-modal-header-bg:        var(--theme-gradient, linear-gradient(135deg, #4CAF50, #2196F3));
+  --theme-modal-header-text:      #ffffff;
+  --theme-modal-header-shadow:    none;
+  --theme-modal-sub-text:         rgba(255,255,255,0.82);
+  --theme-modal-tab-bg:           #f5f5f5;
+  --theme-modal-tab-text:         #555555;
+  --theme-modal-tab-active-bg:    #ffffff;
+  --theme-modal-tab-active-text:  var(--theme-primary, #4CAF50);
+  --theme-modal-tab-indicator:    var(--theme-primary, #4CAF50);
+  --theme-modal-body-bg:          #ffffff;
+  --theme-modal-footer-bg:        #f5f5f5;
+  --theme-modal-footer-border:    #e0e0e0;
+  --theme-modal-radius:           20px;
+
+  --theme-focus-color:  var(--theme-primary, #4CAF50);
+  --theme-focus-width:  3px;
+
+  --theme-reward-gradient: linear-gradient(135deg, #4CAF50, #FFD700, #4CAF50);
+  --theme-reward-glow:     0 0 24px rgba(76,175,80,0.5);
+}
+
+
+/* ============================================================================
+   LAYER 3 — NEW UTILITY CLASSES (theme-aware game components)
+   ============================================================================ */
+
+/* — Headings with theme typography — */
+.pm-game-heading {
+  font-family:     var(--theme-font-heading) !important;
+  font-weight:     var(--theme-weight-heading) !important;
+  letter-spacing:  var(--theme-tracking-heading) !important;
+  text-transform:  var(--theme-transform-heading) !important;
+  line-height:     var(--theme-line-height-heading) !important;
+}
+
+/* — Modal structural slots — */
+.pm-modal-wrap {
+  border-radius:  var(--theme-modal-radius) !important;
+  overflow:       hidden;
+  box-shadow:     var(--theme-shadow-lg) !important;
+}
+
+.pm-modal-header {
+  background:  var(--theme-modal-header-bg) !important;
+  color:       var(--theme-modal-header-text) !important;
+  box-shadow:  var(--theme-modal-header-shadow) !important;
+}
+
+.pm-modal-header h1,
+.pm-modal-header h2,
+.pm-modal-header h3,
+.pm-modal-header .pm-game-heading {
+  color:           var(--theme-modal-header-text) !important;
+  font-family:     var(--theme-font-heading) !important;
+  font-weight:     var(--theme-weight-heading) !important;
+  letter-spacing:  var(--theme-tracking-heading) !important;
+  text-transform:  var(--theme-transform-heading) !important;
+}
+
+.pm-modal-header .pm-modal-subtitle {
+  color: var(--theme-modal-sub-text) !important;
+}
+
+.pm-modal-tabs {
+  background:   var(--theme-modal-tab-bg) !important;
+  border-bottom: var(--theme-border-width) var(--theme-border-style) var(--color-border-subtle) !important;
+}
+
+.pm-tab-trigger {
+  color:         var(--theme-modal-tab-text) !important;
+  font-family:   var(--theme-font-heading) !important;
+  font-weight:   700 !important;
+  transition:    color var(--theme-duration-fast) var(--theme-ease-default),
+                 background-color var(--theme-duration-fast) var(--theme-ease-default) !important;
+  border-radius: var(--theme-radius-sm) var(--theme-radius-sm) 0 0 !important;
+}
+
+.pm-tab-trigger:hover:not(.pm-tab-active) {
+  color:            var(--theme-modal-tab-active-text) !important;
+  background-color: rgba(0,0,0,0.04) !important;
+}
+
+.pm-tab-active {
+  background:    var(--theme-modal-tab-active-bg) !important;
+  color:         var(--theme-modal-tab-active-text) !important;
+  border-bottom: 2px solid var(--theme-modal-tab-indicator) !important;
+}
+
+.pm-modal-body {
+  background: var(--theme-modal-body-bg) !important;
+  color:      var(--color-text) !important;
+}
+
+.pm-modal-footer {
+  background:   var(--theme-modal-footer-bg) !important;
+  border-top:   var(--theme-border-width) var(--theme-border-style) var(--theme-modal-footer-border) !important;
+}
+
+/* — CTA / primary action button — */
+.pm-cta-btn {
+  display:         flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             0.5rem;
+  background:      var(--theme-modal-header-bg) !important;
+  color:           var(--theme-modal-header-text) !important;
+  border-radius:   var(--theme-radius-md) !important;
+  box-shadow:      var(--theme-shadow-btn) !important;
+  font-family:     var(--theme-font-heading) !important;
+  font-weight:     var(--theme-weight-heading) !important;
+  letter-spacing:  var(--theme-tracking-heading) !important;
+  text-transform:  var(--theme-transform-heading) !important;
+  border:          none !important;
+  cursor:          pointer;
+  transition:      transform  var(--theme-duration-fast) var(--theme-ease-default),
+                   box-shadow var(--theme-duration-fast) var(--theme-ease-default) !important;
+  will-change:     transform;
+}
+
+.pm-cta-btn:hover:not(:disabled) {
+  transform:  translateY(var(--theme-hover-y)) scale(var(--theme-hover-scale)) !important;
+  box-shadow: var(--theme-shadow-btn-hover) !important;
+}
+
+.pm-cta-btn:active:not(:disabled) {
+  transform:  scale(var(--theme-press-scale)) translateY(2px) !important;
+  box-shadow: var(--theme-shadow-btn-press) !important;
+}
+
+/* — Card info panel (replaces hardcoded bg-blue-50 etc.) — */
+.pm-info-card {
+  background:    var(--color-surface-insight) !important;
+  border:        var(--theme-border-width) var(--theme-border-style) var(--color-border-subtle) !important;
+  border-radius: var(--theme-radius-md) !important;
+  color:         var(--color-text) !important;
+  padding:       1rem;
+}
+
+.pm-info-card-warn {
+  background:    var(--color-surface-story) !important;
+  border:        var(--theme-border-width) var(--theme-border-style) rgba(255,152,0,0.25) !important;
+  border-radius: var(--theme-radius-md) !important;
+  color:         var(--color-text) !important;
+  padding:       1rem;
+}
+
+.pm-info-card-success {
+  background:    var(--color-surface-success) !important;
+  border:        var(--theme-border-width) var(--theme-border-style) rgba(76,175,80,0.25) !important;
+  border-radius: var(--theme-radius-md) !important;
+  color:         var(--color-text) !important;
+  padding:       1rem;
+}
+
+.pm-info-card-neutral {
+  background:    var(--color-surface-neutral) !important;
+  border:        var(--theme-border-width) var(--theme-border-style) var(--color-border-subtle) !important;
+  border-radius: var(--theme-radius-md) !important;
+  color:         var(--color-text) !important;
+  padding:       1rem;
+}
+
+.pm-info-card h4,
+.pm-info-card-warn h4,
+.pm-info-card-success h4,
+.pm-info-card-neutral h4 {
+  color:           var(--color-heading) !important;
+  font-family:     var(--theme-font-heading) !important;
+  font-weight:     var(--theme-weight-heading) !important;
+  letter-spacing:  var(--theme-tracking-heading) !important;
+  text-transform:  var(--theme-transform-heading) !important;
+}
+
+
+/* ── BACKGROUND TEXTURE utilities (pure CSS, no external assets) ─────────── */
+
+/* Polka dot: candy-land */
+html[data-kid-theme="candy-land"] .pm-page-bg,
+html[data-kid-theme="candy-land"] body {
+  background-color:   var(--theme-background) !important;
+  background-image:   radial-gradient(circle, var(--theme-bg-texture-color) 2px, transparent 2px) !important;
+  background-size:    var(--theme-bg-texture-size) !important;
+}
+
+/* Hex/map grid: adventure-island */
+html[data-kid-theme="adventure-island"] .pm-page-bg,
+html[data-kid-theme="adventure-island"] body {
+  background-color:   var(--theme-background) !important;
+  background-image:
+    linear-gradient(60deg,  var(--theme-bg-texture-color) 1px, transparent 1px),
+    linear-gradient(-60deg, var(--theme-bg-texture-color) 1px, transparent 1px),
+    linear-gradient(transparent 49%, var(--theme-bg-texture-color) 49%, var(--theme-bg-texture-color) 51%, transparent 51%) !important;
+  background-size:    32px 56px !important;
+}
+
+/* Starfield: space-quest */
+html[data-kid-theme="space-quest"] .pm-page-bg,
+html[data-kid-theme="space-quest"] body {
+  background-color:   var(--theme-background) !important;
+  background-image:
+    radial-gradient(1px 1px at 15% 25%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 65%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(2px 2px at 80% 15%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(1px 1px at 35% 80%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(2px 2px at 70% 45%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 55%, var(--theme-bg-texture-color) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 75%, var(--theme-bg-texture-color) 0%, transparent 100%) !important;
+  background-size:    var(--theme-bg-texture-size) !important;
+}
+
+/* Neon grid lines: neon-city */
+html[data-kid-theme="neon-city"] .pm-page-bg,
+html[data-kid-theme="neon-city"] body {
+  background-color:   var(--theme-background) !important;
+  background-image:
+    linear-gradient(var(--theme-bg-texture-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--theme-bg-texture-color) 1px, transparent 1px) !important;
+  background-size:    var(--theme-bg-texture-size) !important;
+}
+
+/* Scanlines: cyber-core */
+html[data-kid-theme="cyber-core"] .pm-page-bg,
+html[data-kid-theme="cyber-core"] body {
+  background-color:   var(--theme-background) !important;
+  background-image:   linear-gradient(transparent 50%, var(--theme-bg-texture-color) 50%) !important;
+  background-size:    var(--theme-bg-texture-size) !important;
+}
+
+
+/* ── GAME-FEEL EFFECTS ───────────────────────────────────────────────────── */
+
+/* Button press feedback — 3D bottom-shadow pop */
+.pm-btn-game {
+  position:        relative;
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  box-shadow:      var(--theme-shadow-btn);
+  border-radius:   var(--theme-radius-md);
+  font-family:     var(--theme-font-heading);
+  font-weight:     var(--theme-weight-heading);
+  letter-spacing:  var(--theme-tracking-heading);
+  text-transform:  var(--theme-transform-heading);
+  transition:
+    transform  var(--theme-duration-fast) var(--theme-ease-default),
+    box-shadow var(--theme-duration-fast) var(--theme-ease-default);
+  will-change: transform, box-shadow;
+}
+
+.pm-btn-game:hover:not(:disabled) {
+  transform:  translateY(var(--theme-hover-y)) scale(var(--theme-hover-scale));
+  box-shadow: var(--theme-shadow-btn-hover);
+}
+
+.pm-btn-game:active:not(:disabled) {
+  transform:  translateY(2px) scale(var(--theme-press-scale));
+  box-shadow: var(--theme-shadow-btn-press);
+}
+
+/* Reward highlight — animated shimmer gradient border */
+@keyframes pm-reward-spin {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+.pm-reward-highlight {
+  position:         relative;
+  background-image: var(--theme-reward-gradient) !important;
+  background-size:  300% 300% !important;
+  animation:        pm-reward-spin 2s linear infinite !important;
+}
+
+/* Animated border via outline trick */
+.pm-reward-outline::before {
+  content:       '';
+  position:      absolute;
+  inset:         -3px;
+  border-radius: calc(var(--theme-radius-lg) + 4px);
+  background:    var(--theme-reward-gradient);
+  background-size: 300% 300%;
+  animation:     pm-reward-spin 2s linear infinite;
+  z-index:       -1;
+}
+
+/* Glow pulse on win cards */
+@keyframes pm-glow-pulse {
+  0%, 100% { box-shadow: var(--theme-shadow-md); }
+  50%       { box-shadow: var(--theme-reward-glow), var(--theme-shadow-md); }
+}
+
+.pm-win-glow {
+  animation: pm-glow-pulse 2s ease-in-out infinite;
+}
+
+
+/* ── FOCUS-VISIBLE — accessible, per-theme ring ─────────────────────────── */
+html[data-kid-theme] *:focus-visible {
+  outline:        var(--theme-focus-width) solid var(--theme-focus-color) !important;
+  outline-offset: 3px !important;
+  box-shadow:     var(--theme-shadow-focus) !important;
+}
+
+
+/* ── PRINT styles — always white on paper regardless of theme ────────────── */
+@media print {
+  html[data-kid-theme] body,
+  html[data-kid-theme] .pm-page-bg {
+    background-color:  #ffffff !important;
+    background-image:  none !important;
+  }
+  html[data-kid-theme] .pm-modal-header,
+  html[data-kid-theme] .pm-modal-tabs,
+  html[data-kid-theme] .pm-modal-footer {
+    background:  #f5f5f5 !important;
+    color:       #000000 !important;
+    box-shadow:  none !important;
+  }
+  html[data-kid-theme] .pm-cta-btn,
+  html[data-kid-theme] .pm-btn-game {
+    box-shadow: none !important;
+    border: 1px solid #333 !important;
+    color: #000 !important;
+    background: #fff !important;
   }
 }
 
-@media (min-width: 376px) and (max-width: 640px) {
-  :root {
-    --theme-body-size: 1rem;
-    --theme-heading-size: 1.375rem;
-    --theme-spacing: 12px;
-  }
-}
 
-@media (min-width: 641px) and (max-width: 1024px) {
-  :root {
-    --theme-body-size: 1.0625rem;
-    --theme-heading-size: 1.5rem;
-    --theme-spacing: 14px;
-    --theme-card-padding: 18px;
+/* ── prefers-reduced-motion — zero out all transforms & animations ─────── */
+@media (prefers-reduced-motion: reduce) {
+  html[data-kid-theme] .pm-cta-btn,
+  html[data-kid-theme] .pm-btn-game,
+  html[data-kid-theme] .pm-choice-btn {
+    transition: none !important;
   }
-}
 
-@media (min-width: 1025px) {
-  :root {
-    --theme-body-size: 1.125rem;
-    --theme-heading-size: 1.75rem;
-    --theme-spacing: 16px;
-    --theme-card-padding: 20px;
+  html[data-kid-theme] .pm-cta-btn:hover,
+  html[data-kid-theme] .pm-btn-game:hover,
+  html[data-kid-theme] .pm-choice-btn:hover {
+    transform:  none !important;
+    box-shadow: var(--theme-shadow-btn) !important;
+  }
+
+  html[data-kid-theme] .pm-cta-btn:active,
+  html[data-kid-theme] .pm-btn-game:active {
+    transform:  none !important;
+  }
+
+  html[data-kid-theme] .pm-reward-highlight,
+  html[data-kid-theme] .pm-reward-outline::before,
+  html[data-kid-theme] .pm-win-glow {
+    animation: none !important;
+  }
+
+  html[data-kid-theme] .theme-animate-bounce-in,
+  html[data-kid-theme] .theme-animate-wiggle,
+  html[data-kid-theme] .theme-animate-pulse-glow,
+  html[data-kid-theme] .theme-animate-float {
+    animation: none !important;
   }
 }

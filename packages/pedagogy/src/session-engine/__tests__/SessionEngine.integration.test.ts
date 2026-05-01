@@ -11,7 +11,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 
 import { SessionEngine } from '../SessionEngine';
 import type { IEventSink } from '../SessionEngine';
-import type { IContentProvider, IMasteryStore, QuestionContent } from '../types';
+import type { IContentProvider, IMasteryStore, QuestionContent, AnswerSubmission } from '../types';
 import type { SkillMastery } from '../../adaptive-engine/types';
 
 // ── In-memory test doubles ──
@@ -95,6 +95,24 @@ function makeQuestion(id: string): QuestionContent {
   };
 }
 
+/** Helper: build a valid AnswerSubmission with required v2 fields */
+function makeSubmission(
+  questionId: string,
+  choiceId: string,
+  overrides: Partial<AnswerSubmission> = {},
+): AnswerSubmission {
+  return {
+    questionId,
+    choiceId,
+    responseTimeMs: 3000,
+    hintsUsed: 0,
+    optionsExamined: 2,
+    interactionEvents: [],
+    answerChanges: 0,
+    ...overrides,
+  };
+}
+
 // ── Tests ──
 
 describe('SessionEngine Integration', () => {
@@ -137,13 +155,11 @@ describe('SessionEngine Integration', () => {
     expect(events.events.some((e) => e.event === 'session:question-served')).toBe(true);
 
     // Submit answer (best choice)
-    const eval1 = await engine.submitAnswer({
-      questionId: q1!.questionId,
-      choiceId: q1!.content.choices[0].id,
-      responseTimeMs: 3000,
-      hintsUsed: 0,
-      optionsExamined: 2,
-    });
+    const eval1 = await engine.submitAnswer(makeSubmission(
+      q1!.questionId,
+      q1!.content.choices[0].id,
+      { responseTimeMs: 3000, hintsUsed: 0, optionsExamined: 2 },
+    ));
 
     expect(eval1.feedback).toBeTruthy();
     expect(eval1.consequence).toBeTruthy();
@@ -154,13 +170,11 @@ describe('SessionEngine Integration', () => {
     expect(q2).not.toBeNull();
 
     // Submit second answer
-    await engine.submitAnswer({
-      questionId: q2!.questionId,
-      choiceId: q2!.content.choices[1].id,
-      responseTimeMs: 5000,
-      hintsUsed: 1,
-      optionsExamined: 2,
-    });
+    await engine.submitAnswer(makeSubmission(
+      q2!.questionId,
+      q2!.content.choices[1].id,
+      { responseTimeMs: 5000, hintsUsed: 1, optionsExamined: 2 },
+    ));
 
     // End session
     const summary = await engine.endSession();
@@ -203,13 +217,11 @@ describe('SessionEngine Integration', () => {
     const q1 = await engine.nextQuestion();
     expect(q1).not.toBeNull();
 
-    await engine.submitAnswer({
-      questionId: q1!.questionId,
-      choiceId: q1!.content.choices[0].id,
-      responseTimeMs: 2000,
-      hintsUsed: 0,
-      optionsExamined: 1,
-    });
+    await engine.submitAnswer(makeSubmission(
+      q1!.questionId,
+      q1!.content.choices[0].id,
+      { responseTimeMs: 2000, hintsUsed: 0, optionsExamined: 1 },
+    ));
 
     const q2 = await engine.nextQuestion();
     expect(q2).toBeNull();
@@ -226,13 +238,11 @@ describe('SessionEngine Integration', () => {
     });
 
     const q = await engine.nextQuestion();
-    await engine.submitAnswer({
-      questionId: q!.questionId,
-      choiceId: q!.content.choices[0].id,
-      responseTimeMs: 1500,
-      hintsUsed: 0,
-      optionsExamined: 2,
-    });
+    await engine.submitAnswer(makeSubmission(
+      q!.questionId,
+      q!.content.choices[0].id,
+      { responseTimeMs: 1500, hintsUsed: 0, optionsExamined: 2 },
+    ));
 
     const mastery = await masteryStore.getSkillMastery('kid-2', q!.subSkillId);
     expect(mastery).not.toBeNull();
@@ -250,13 +260,11 @@ describe('SessionEngine Integration', () => {
     });
 
     const q = await engine.nextQuestion();
-    await engine.submitAnswer({
-      questionId: q!.questionId,
-      choiceId: q!.content.choices[0].id,
-      responseTimeMs: 2000,
-      hintsUsed: 0,
-      optionsExamined: 1,
-    });
+    await engine.submitAnswer(makeSubmission(
+      q!.questionId,
+      q!.content.choices[0].id,
+      { responseTimeMs: 2000, hintsUsed: 0, optionsExamined: 1 },
+    ));
 
     await engine.endSession();
 

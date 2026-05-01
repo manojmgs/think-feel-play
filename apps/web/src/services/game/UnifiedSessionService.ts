@@ -133,6 +133,55 @@ export type SkillCategory =
   | 'spatial-reasoning'
   | 'sequencing';
 
+// ── EQ-specific rich session data ──────────────────────────────────────────
+
+/** One answered question's quality signal — used by parent report. */
+export interface EQAnswerRecord {
+  readonly questionId: string;
+  readonly subSkillId: string;
+  /** Human-readable sub-skill label (e.g. "Empathy") */
+  readonly subSkillLabel: string;
+  /** qualityRank 0=optimal, 1=good, 2=suboptimal, 3=risky */
+  readonly qualityRank: 0 | 1 | 2 | 3;
+  /** Text of the chosen action in the session's UI language */
+  readonly chosenActionText: string;
+  /** Reflection gate was shown for this answer */
+  readonly reflectionFired: boolean;
+  /** If gate fired: which exit did the child choose? */
+  readonly reflectionExit?: 'retry' | 'micro' | 'course';
+}
+
+/**
+ * Rich EQ session detail — persisted in `metadata.eqDetail`.
+ * Drives the parent "wow moment" report.
+ */
+export interface EQSessionDetail {
+  /** Ordered list of answers given during the session. */
+  readonly answers: EQAnswerRecord[];
+  /** Canonical sub-skill IDs where child made at least one optimal/good choice. */
+  readonly skillsLearnedIds: string[];
+  /** Human-readable labels matching skillsLearnedIds. */
+  readonly skillsLearnedLabels: string[];
+  /** Count by quality tier. */
+  readonly qualityBreakdown: {
+    optimal: number;   // rank 0
+    good: number;      // rank 1
+    suboptimal: number; // rank 2
+    risky: number;     // rank 3
+  };
+  /** Reflection gate events that fired. */
+  readonly reflectionMoments: Array<{
+    readonly subSkillLabel: string;
+    readonly subSkillId: string;
+    readonly chosenActionText: string;
+    readonly exitChosen: 'retry' | 'micro' | 'course';
+  }>;
+  /** Age band the session was played in. */
+  readonly ageBand: string;
+  /** 0–100 overall quality score (% of optimal+good out of total). */
+  readonly overallQualityScore: number;
+}
+
 /**
  * Normalized session format for all games
  */
@@ -521,6 +570,8 @@ export function createThinkFeelSession(
     difficulty: 'easy' | 'medium' | 'hard';
     skills: Record<string, number>;
     durationSeconds?: number;
+    /** Rich per-question data for parent reporting. Optional — omit for legacy callers. */
+    eqDetail?: EQSessionDetail;
   }
 ): SaveSessionInput {
   const accuracy = result.totalQuestions > 0
@@ -538,6 +589,11 @@ export function createThinkFeelSession(
     .filter(k => result.skills[k] > 0)
     .map(k => skillsMap[k] || 'emotion-awareness') as SkillCategory[];
 
+  // Derive canonical sub-skill IDs from rich detail when available
+  const subSkillIdsPracticed = result.eqDetail?.skillsLearnedIds.length
+    ? result.eqDetail.skillsLearnedIds
+    : undefined;
+
   return {
     profileId,
     gameId: 'think-feel',
@@ -551,8 +607,12 @@ export function createThinkFeelSession(
     correctAnswers: result.correctAnswers,
     totalQuestions: result.totalQuestions,
     skillsPracticed: skillsPracticed.length > 0 ? skillsPracticed : ['emotion-awareness'],
+    subSkillIdsPracticed,
     difficulty: result.difficulty,
-    metadata: { rawScore: result.score },
+    metadata: {
+      rawScore: result.score,
+      ...(result.eqDetail ? { eqDetail: result.eqDetail } : {}),
+    },
   };
 }
 

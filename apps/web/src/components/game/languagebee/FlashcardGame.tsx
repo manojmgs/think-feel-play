@@ -39,6 +39,10 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import {
+  resolveLanguageBeeInstructionLanguage,
+  resolveLanguageBeeUiLanguage,
+} from './i18n/sessionLanguage';
 import type {
   LanguageGameQuestion,
   QuestionResult,
@@ -66,6 +70,8 @@ export function FlashcardGame({
   sessionKey,
   uiLang = 'en',
 }: FlashcardGameProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
+  const instructionLang = resolveLanguageBeeInstructionLanguage(sessionKey, normalizedUiLang);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
   const [results, setResults] = useState<QuestionResult[]>([]);
@@ -100,8 +106,8 @@ export function FlashcardGame({
         // Prompt: "What does <target word> mean?" OR "How do you say <english word> in <lang>?"
         const isEnglish = sessionKey.language === 'en';
         const prompt = isEnglish
-          ? `${tUI('whatWordMeans', uiLang)} "${tField(langWord.english.definition, uiLang)}"`
-          : `${tUI('whatDoesThisMean', uiLang)} "${langWord.target.word}"`;
+          ? `${tUI('whatWordMeans', instructionLang)} "${tField(langWord.english.definition, instructionLang)}"`
+          : `${tUI('whatDoesThisMean', instructionLang)} "${langWord.target.word}"`;
 
         return {
           id: `flashcard-${Date.now()}-${idx}`,
@@ -109,7 +115,7 @@ export function FlashcardGame({
           word: {
             id: langWord.id,
             term: langWord.target.word,
-            definition: tField(langWord.target.definition, uiLang),
+            definition: tField(langWord.target.definition, instructionLang),
             primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           },
           prompt,
@@ -133,7 +139,7 @@ export function FlashcardGame({
           id: `flashcard-${Date.now()}-${idx}`,
           type: 'flashcard' as const,
           word,
-          prompt: `${tUI('whatWordMeans', uiLang)} "${word.definition}"`,
+          prompt: `${tUI('whatWordMeans', normalizedUiLang)} "${word.definition}"`,
           choices: allChoices,
           correctAnswer: word.term,
           primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
@@ -149,7 +155,7 @@ export function FlashcardGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand, sessionKey, uiLang]);
+  }, [ageBand, instructionLang, sessionKey]);
 
   useEffect(() => {
     initializeGame();
@@ -184,12 +190,12 @@ export function FlashcardGame({
 
     // Age-banded feedback — never says "Wrong" or "Incorrect"
     if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, uiLang), {
+      toast.success(tFeedback(0, ageBand, instructionLang), {
         description: `"${currentQuestion.correctAnswer}"`,
         duration: 2000,
       });
     } else {
-      toast.info(tFeedback(3, ageBand, uiLang), {
+      toast.info(tFeedback(3, ageBand, instructionLang), {
         description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
         duration: 2500,
       });
@@ -240,8 +246,8 @@ export function FlashcardGame({
       completedAt: new Date(),
     };
 
-    toast.success(tUI('sessionComplete', uiLang), {
-      description: `${finalResults.length} ${tUI('wordspracticed', uiLang)}`,
+    toast.success(tUI('sessionComplete', normalizedUiLang), {
+      description: `${finalResults.length} ${tUI('wordspracticed', normalizedUiLang)}`,
       duration: 3000,
     });
 
@@ -259,7 +265,7 @@ export function FlashcardGame({
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
         <div className="text-center">
           <Sparkles className="w-16 h-16 text-purple-600 mx-auto mb-4 animate-pulse" />
-          <p className="text-xl font-semibold text-gray-700">{tUI('loading', uiLang)}</p>
+          <p className="text-xl font-semibold text-gray-700">{tUI('loading', normalizedUiLang)}</p>
         </div>
       </div>
     );
@@ -280,15 +286,15 @@ export function FlashcardGame({
               className="flex items-center gap-2"
             >
               <Home className="w-5 h-5" />
-              <span className="hidden md:inline">{tUI('exit', uiLang)}</span>
+              <span className="hidden md:inline">{tUI('exit', normalizedUiLang)}</span>
             </Button>
           </div>
 
           {/* Progress Bar */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm text-gray-600 font-medium">
-              <span>{tUI('wordOf', uiLang)} {currentIndex + 1} of {questions.length}</span>
-              <span>{Math.round(progress)}{tUI('percentComplete', uiLang)}</span>
+              <span>{tUI('wordOf', normalizedUiLang)} {currentIndex + 1} of {questions.length}</span>
+              <span>{Math.round(progress)}{tUI('percentComplete', normalizedUiLang)}</span>
             </div>
           <Progress value={progress} className="h-3" />
         </div>
@@ -307,11 +313,8 @@ export function FlashcardGame({
             <Card className="p-6 md:p-8 mb-6 bg-white shadow-xl border-2 border-purple-100">
               {/* Prompt */}
               <div className="mb-8 text-center">
-                <p className="text-sm md:text-base text-gray-500 mb-3 font-medium">
-                  What word means:
-                </p>
                 <h2 className="text-2xl md:text-4xl font-bold text-gray-900 leading-relaxed">
-                  "{currentQuestion.word.definition}"
+                  {currentQuestion.prompt}
                 </h2>
               </div>
 
@@ -359,8 +362,8 @@ export function FlashcardGame({
               <div className="mt-6 text-center">
                 <p className="text-base md:text-lg text-gray-600 italic font-medium">
                   {showFeedback
-                    ? tUI('encourageAfterFeedback', uiLang)
-                    : tUI('encourageThinking', uiLang)}
+                    ? tUI('encourageAfterFeedback', instructionLang)
+                    : tUI('encourageThinking', instructionLang)}
                 </p>
               </div>
             </Card>
@@ -371,12 +374,12 @@ export function FlashcardGame({
         <div className="flex justify-center gap-6 text-lg md:text-xl font-bold">
           <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-full">
             <Star className="w-5 h-5 fill-current" />
-            <span>{correctSoFar} {tUI('correct', uiLang)}</span>
+            <span>{correctSoFar} {tUI('correct', normalizedUiLang)}</span>
           </div>
           <div className="text-gray-400 flex items-center">•</div>
           <div className="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-full">
             <ArrowRight className="w-5 h-5" />
-            <span>{results.length} {tUI('tried', uiLang)}</span>
+            <span>{results.length} {tUI('tried', normalizedUiLang)}</span>
           </div>
         </div>
       </div>

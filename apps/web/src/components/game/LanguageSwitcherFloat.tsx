@@ -9,14 +9,17 @@
 import { useState, useContext } from 'react';
 import { Globe, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
-import { useLanguage, type SupportedLanguage } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { AuthContext } from '@/contexts/AuthContext';
 
 const LANGUAGES = [
@@ -34,29 +37,127 @@ interface LanguageSwitcherFloatProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+interface LanguageMenuItemsProps {
+  activeLanguage: SupportedLanguage;
+  isAuthenticated: boolean;
+  onLanguageChange: (language: SupportedLanguage) => void;
+  onLogout: () => Promise<void>;
+}
+
+function resolveCurrentLanguage(language: SupportedLanguage) {
+  return LANGUAGES.find((item) => item.code === language) ?? LANGUAGES[0];
+}
+
+function buildMenuOpenSetter(
+  isControlled: boolean,
+  onOpenChange: ((open: boolean) => void) | undefined,
+  setInternalOpen: (open: boolean) => void,
+) {
+  return (nextOpen: boolean) => {
+    if (isControlled) {
+      onOpenChange?.(nextOpen);
+      return;
+    }
+
+    setInternalOpen(nextOpen);
+  };
+}
+
+function LanguageMenuItems({
+  activeLanguage,
+  isAuthenticated,
+  onLanguageChange,
+  onLogout,
+}: LanguageMenuItemsProps) {
+  return (
+    <>
+      {LANGUAGES.map((lang) => (
+        <DropdownMenuItem
+          key={lang.code}
+          onClick={() => onLanguageChange(lang.code)}
+          className={`
+            flex items-center gap-3 px-4 py-3.5 rounded-2xl cursor-pointer pm-text
+            ${activeLanguage === lang.code ? 'bg-primary/10 font-bold shadow-sm' : 'hover:bg-[var(--color-surface-choice-hover)]'}
+            transition-colors text-base
+          `}
+        >
+          <span className="text-2xl" aria-hidden="true">{lang.flag}</span>
+          <div className="flex flex-1 items-center justify-between gap-3">
+            <span className="truncate text-base font-semibold">{lang.label}</span>
+            <DropdownMenuShortcut className="pm-text-secondary opacity-100">
+              {lang.code.toUpperCase()}
+            </DropdownMenuShortcut>
+          </div>
+          {activeLanguage === lang.code && (
+            <span className="text-primary text-xl">✓</span>
+          )}
+        </DropdownMenuItem>
+      ))}
+
+      {isAuthenticated && (
+        <>
+          <DropdownMenuSeparator className="my-1 pm-border-subtle opacity-30" />
+          <DropdownMenuItem
+            onClick={onLogout}
+            className="flex items-center gap-3 px-4 py-3.5 rounded-2xl cursor-pointer hover:bg-[var(--color-surface-choice-hover)] pm-text text-base"
+          >
+            <LogOut className="h-4 w-4 pm-text-secondary" />
+            <span className="text-base font-semibold pm-text">Logout</span>
+          </DropdownMenuItem>
+        </>
+      )}
+    </>
+  );
+}
+
+function LanguageTriggerButton({ disabled, flag }: { disabled: boolean; flag: string }) {
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      disabled={disabled}
+      className={cn(
+        'h-14 w-14 rounded-full border-2 shadow-xl transition-all backdrop-blur-xl pm-surface',
+        disabled
+          ? 'cursor-not-allowed opacity-50'
+          : 'border-[var(--color-border-subtle)] hover:scale-105 hover:border-primary hover:bg-primary/5 active:scale-95'
+      )}
+      title={disabled ? 'Finish consequence to change language' : 'Change Language'}
+      aria-label="Change language"
+    >
+      <div className="flex flex-col items-center">
+        <Globe className={cn('h-5 w-5', disabled ? 'pm-text-secondary' : 'text-primary')} />
+        <span className="mt-0.5 text-xs leading-none pm-text">{flag}</span>
+      </div>
+    </Button>
+  );
+}
+
+function useOptionalAuthState() {
+  const authCtx = useContext(AuthContext);
+
+  return {
+    logout: authCtx?.logout,
+    isAuthenticated: authCtx?.isAuthenticated ?? false,
+  };
+}
+
+function useControllableMenu(open: boolean | undefined, onOpenChange?: (open: boolean) => void) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isControlled = typeof open !== 'undefined';
+
+  return {
+    menuOpen: isControlled ? open : internalOpen,
+    setMenuOpen: buildMenuOpenSetter(isControlled, onOpenChange, setInternalOpen),
+  };
+}
+
 export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: LanguageSwitcherFloatProps) {
   const { language, setLanguage } = useLanguage();
+  const { logout, isAuthenticated } = useOptionalAuthState();
+  const { menuOpen, setMenuOpen } = useControllableMenu(open, onOpenChange);
 
-  // Some tests/components render LanguageSwitcherFloat without AuthProvider.
-  // Treat that as anonymous and simply hide logout.
-  const authCtx = useContext(AuthContext);
-  const logout = authCtx?.logout;
-  const isAuthenticated = authCtx?.isAuthenticated ?? false;
-
-  const [internalOpen, setInternalOpen] = useState(false);
-
-  // If `open` prop is provided, act as a controlled component
-  const isControlled = typeof open !== 'undefined';
-  const menuOpen = isControlled ? open : internalOpen;
-  const setMenuOpen = (v: boolean) => {
-    if (isControlled) {
-      onOpenChange?.(v);
-    } else {
-      setInternalOpen(v);
-    }
-  };
-
-  const currentLanguage = LANGUAGES.find((l) => l.code === language) || LANGUAGES[0];
+  const currentLanguage = resolveCurrentLanguage(language);
 
   const handleLanguageChange = (newLang: SupportedLanguage) => {
     console.log('[LanguageSwitcher] Changing language from', language, 'to', newLang);
@@ -67,69 +168,34 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
 
   const handleLogout = async () => {
     try {
-      if (logout) {
-        await logout();
-      }
+      await logout?.();
     } finally {
       setMenuOpen(false);
     }
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50">
+    <div
+      className="fixed right-4 z-50"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)' }}
+    >
       <DropdownMenu open={!disabled && menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={disabled}
-            className={`h-12 w-12 rounded-full shadow-lg border-2 transition-all ${
-              disabled
-                ? 'bg-gray-100 border-gray-300 cursor-not-allowed opacity-50'
-                : 'bg-white border-primary/20 hover:border-primary hover:bg-primary/5'
-            }`}
-            title={disabled ? 'Finish consequence to change language' : 'Change Language'}
-          >
-            <div className="flex flex-col items-center">
-              <Globe className={`h-5 w-5 ${disabled ? 'text-gray-400' : 'text-primary'}`} />
-              <span className="text-xs leading-none mt-0.5">{currentLanguage.flag}</span>
-            </div>
-          </Button>
+          <LanguageTriggerButton disabled={disabled} flag={currentLanguage.flag} />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"
           side="top"
-          className="w-48 bg-white shadow-xl border-2 border-primary/20 rounded-2xl p-2"
+          sideOffset={12}
+          className="pm-surface shadow-2xl border-2 pm-border-default rounded-3xl p-2 backdrop-blur-xl"
+          style={{ width: 'min(18rem, calc(100vw - 1.5rem))' }}
         >
-          {LANGUAGES.map((lang) => (
-            <DropdownMenuItem
-              key={lang.code}
-              onClick={() => handleLanguageChange(lang.code)}
-              className={`
-                flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer
-                ${language === lang.code ? 'bg-primary/10 font-bold' : 'hover:bg-primary/5'}
-                transition-colors
-              `}
-            >
-              <span className="text-2xl">{lang.flag}</span>
-              <span className="flex-1 text-base">{lang.label}</span>
-              {language === lang.code && (
-                <span className="text-primary text-xl">✓</span>
-              )}
-            </DropdownMenuItem>
-          ))}
-          {isAuthenticated && (
-            <>
-              <DropdownMenuSeparator className="my-1" />
-              <DropdownMenuItem
-                onClick={handleLogout}
-                className="flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer hover:bg-primary/5"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="text-base">Logout</span>
-              </DropdownMenuItem>
-            </>
-          )}
+          <LanguageMenuItems
+            activeLanguage={language}
+            isAuthenticated={isAuthenticated}
+            onLanguageChange={handleLanguageChange}
+            onLogout={handleLogout}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

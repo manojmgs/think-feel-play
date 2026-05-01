@@ -50,6 +50,7 @@ import { persistThenReflect } from '@/components/game/reflection/reflectAfterPer
 import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
 import type { TargetLanguage, CEFRLevel, LanguageSessionKey, SupportLanguage } from './types/languageBeeLanguage';
 import { tUI } from './i18n/i18n';
+import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
 
 type Screen = 'home' | 'game' | 'results';
 
@@ -69,6 +70,7 @@ export function LanguageBee({
   onExit,
   uiLang = 'en',
 }: LanguageBeeProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [selectedGame, setSelectedGame] = useState<LanguageGameType | null>(null);
   const [gameResults, setGameResults] = useState<LanguageGameResults | null>(null);
@@ -240,7 +242,7 @@ export function LanguageBee({
     profileId,
     ageBand,
     sessionKey,
-    uiLang,
+    uiLang: normalizedUiLang,
     onComplete: handleGameComplete,
     onExit: handleExitToHome,
   };
@@ -271,7 +273,7 @@ export function LanguageBee({
           onLanguageOnboardingComplete={() => {/* handled via handleLanguageChange */}}
           justLeveledUpTo={leveledUpTo}
           onDismissLevelUp={() => setLeveledUpTo(null)}
-          uiLang={multiLangState.supportLanguage ?? uiLang}
+          uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
         />
     );
   } else if (currentScreen === 'game' && selectedGame) {
@@ -295,13 +297,13 @@ export function LanguageBee({
         mainContent = (
           <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
             <div className="text-center">
-              <h2 className="text-2xl font-bold text-gray-700 mb-2">{tUI('comingSoon', uiLang)} 🚀</h2>
+              <h2 className="text-2xl font-bold text-gray-700 mb-2">{tUI('comingSoon', normalizedUiLang)} 🚀</h2>
               <p className="text-gray-600 mb-4">This game is being built and will be here soon.</p>
               <button
                 onClick={handleExitToHome}
                 className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
               >
-                {tUI('backToMenu', uiLang)}
+                {tUI('backToMenu', normalizedUiLang)}
               </button>
             </div>
           </div>

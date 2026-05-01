@@ -13,4 +13,6 @@ export type { IPendingActionsQueue, PendingAction, PendingActionType } from './I
 export type { IConnectivityPort, ConnectivityStatus, ConnectivityListener } from './IConnectivityPort';
 export type { ISyncEngine, SyncEngineState, SyncEngineStatus } from './ISyncEngine';
 export type { ISetProgressStore, SetProgressRecord, SetAssignmentRecord, SetProgressStatus } from './ISetProgressStore';
+export type { IBandProgressStore, BandProgressState, SetQualityRecord, QualityRankFloat } from './IBandProgressStore';
+
 

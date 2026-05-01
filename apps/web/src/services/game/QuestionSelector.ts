@@ -1,7 +1,7 @@
 import { Question } from '@/data/questions';
 import { GAME_CONFIG, isSystemQuestion } from '@/config/gameConfig';
 import { getLocalizedQuestion } from '@/data/multiLangQuestions';
-import { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
 /**
  * Selects questions for a game round based on available content and configuration.

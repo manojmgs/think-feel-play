@@ -65,7 +65,7 @@ export interface EQQuestionDimensions {
   readonly regulationRequired: RegulationRequired;
   /** POOL: which pool this belongs to */
   readonly track: QuestionTrack;
-  /** Localised scenario text — en + hi + es REQUIRED */
+  /** Localised scenario text — en + hi + es + fr + ar + de supported */
   readonly scenario: { readonly text: LocalizedString };
   /** Choices — qualityRank 0 = most empathic, 3 = least */
   readonly choices: ReadonlyArray<{

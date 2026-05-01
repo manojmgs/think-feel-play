@@ -1,4 +1,4 @@
-import { getConsequenceQuestions, getConsequenceQuestionCount, getConsequenceQuestionCountByAgeGroup } from '@/data/consequenceQuestions';
+import { getConsequenceQuestions, getConsequenceQuestionCount, getConsequenceQuestionCountByAgeGroup } from '@/components/game/think-feel/data';
 import {
   getLocalizedConsequenceQuestions,
   getLocalizedConsequenceQuestion,

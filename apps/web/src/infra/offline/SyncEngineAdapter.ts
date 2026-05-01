@@ -221,9 +221,29 @@ export class SyncEngineAdapter implements ISyncEngine {
  */
 export class DefaultSyncActionHandler implements SyncActionHandler {
   private readonly apiBaseUrl: string;
+  /** Optional token factory — injected by bootstrap so auth headers are sent. */
+  private readonly getToken: () => Promise<string | null>;
 
-  constructor(apiBaseUrl = '/api/v1') {
+  constructor(
+    apiBaseUrl = '/api/v1',
+    getToken: () => Promise<string | null> = async () => null,
+  ) {
     this.apiBaseUrl = apiBaseUrl;
+    this.getToken = getToken;
+  }
+
+  private async buildHeaders(actionId: string): Promise<Record<string, string>> {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'X-Client-Action-Id': actionId,
+    };
+    try {
+      const token = await this.getToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+    } catch {
+      // non-blocking — proceed without auth header
+    }
+    return headers;
   }
 
   async handle(
@@ -233,12 +253,10 @@ export class DefaultSyncActionHandler implements SyncActionHandler {
     // Try API first
     if (context.apiAvailable) {
       try {
+        const headers = await this.buildHeaders(action.id);
         const response = await fetch(`${this.apiBaseUrl}/offline-sync/actions`, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Client-Action-Id': action.id,
-          },
+          headers,
           body: JSON.stringify({
             clientActionId: action.id,
             type: action.type,

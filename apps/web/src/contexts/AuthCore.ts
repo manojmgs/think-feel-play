@@ -28,6 +28,8 @@ export interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  /** True when operating from localStorage cache because Firebase/network is down. */
+  isOfflineSession: boolean;
   loginAdmin: (username: string) => Promise<void>;
   logout: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;

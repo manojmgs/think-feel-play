@@ -17,7 +17,9 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useLanguage, type SupportedLanguage } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
+import { LANGUAGE_REGISTRY } from '@/i18n/languageRegistry';
 import { useTheme } from '@/contexts/ThemeContext';
 import { isYoungerAgeBand } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
@@ -37,18 +39,30 @@ interface LanguageOption {
   greeting: string;
 }
 
-// Only use supported languages from i18n config
-const languages: LanguageOption[] = [
-  { code: 'en', flag: '🇺🇸', name: 'English', nativeName: 'English', greeting: 'Hello!' },
-  { code: 'es', flag: '🇪🇸', name: 'Spanish', nativeName: 'Español', greeting: '¡Hola!' },
-  { code: 'hi', flag: '🇮🇳', name: 'Hindi', nativeName: 'हिंदी', greeting: 'नमस्ते!' },
-  { code: 'de', flag: '🇩🇪', name: 'German', nativeName: 'Deutsch', greeting: 'Hallo!' },
-  { code: 'ar', flag: '🇦🇪', name: 'Arabic', nativeName: 'العربية', greeting: 'مرحبا!' },
-];
+const LANGUAGE_ORDER: SupportedLanguage[] = ['en', 'es', 'fr', 'hi', 'de', 'ar'];
+
+const LANGUAGE_GREETINGS: Record<SupportedLanguage, string> = {
+  en: 'Hello!',
+  es: '¡Hola!',
+  fr: 'Bonjour !',
+  hi: 'नमस्ते!',
+  de: 'Hallo!',
+  ar: 'مرحبا!',
+};
+
+// Only use supported languages from the central registry.
+const languages: LanguageOption[] = LANGUAGE_ORDER.map((code) => ({
+  code,
+  flag: LANGUAGE_REGISTRY[code].flag,
+  name: LANGUAGE_REGISTRY[code].name,
+  nativeName: LANGUAGE_REGISTRY[code].nativeName,
+  greeting: LANGUAGE_GREETINGS[code],
+}));
 
 const greetings: Record<SupportedLanguage, string> = {
   en: 'Choose Your Language',
   es: 'Elige tu idioma',
+  fr: 'Choisis ta langue',
   hi: 'अपनी भाषा चुनें',
   de: 'Wähle deine Sprache',
   ar: 'اختر لغتك',
@@ -57,6 +71,7 @@ const greetings: Record<SupportedLanguage, string> = {
 const continueText: Record<SupportedLanguage, string> = {
   en: 'Continue',
   es: 'Continuar',
+  fr: 'Continuer',
   hi: 'जारी रखें',
   de: 'Weiter',
   ar: 'استمر',

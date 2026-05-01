@@ -144,6 +144,7 @@ export const logicHypothesisQuestions: ScenarioQuestion[] = [
           step3: {
             text: {
               en: "The best hypothesis answers: 'If I change X, then Y will change in this specific way.' Can you revise it?",
+                    fr: "The best hypothesis answers: 'If I change X, then Y will change in this specific way.' Can you revise it?",
               hi: "सबसे अच्छी परिकल्पना यह बताती है: 'अगर मैं X बदलूँ, तो Y इस विशिष्ट तरीके से बदलेगा।' क्या तुम इसे सुधार सकते हो?",
               es: "La mejor hipótesis responde: 'Si cambio X, entonces Y cambiará de esta manera específica.' ¿Puedes revisarla?",
             },
@@ -183,6 +184,7 @@ export const logicHypothesisQuestions: ScenarioQuestion[] = [
           step3: {
             text: {
               en: "Upgrade: 'If plants receive MORE sunlight, THEN they will grow TALLER.' Now it is specific, measurable, and testable!",
+              fr: "Upgrade: 'If plants receive MORE sunlight, THEN they will grow TALLER.' Now it is specific, measurable, and testable!",
               hi: "सुधार: 'अगर पौधों को अधिक धूप मिलती है, तो वे लंबे उगेंगे।' अब यह विशिष्ट, मापने योग्य और परखने योग्य है!",
               es: "Mejora: 'Si las plantas reciben MÁS luz solar, ENTONCES crecerán MÁS ALTAS.' ¡Ahora es específica, medible y comprobable!",
             },

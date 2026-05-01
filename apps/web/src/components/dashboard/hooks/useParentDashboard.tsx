@@ -458,6 +458,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                     skillsPracticed: (s.subSkillIdsPracticed && s.subSkillIdsPracticed.length > 0)
                       ? s.subSkillIdsPracticed
                       : (s.skillsPracticed as unknown as string[]),
+                    rawSession: s,
+                    childName,
                   }))
                 );
               }

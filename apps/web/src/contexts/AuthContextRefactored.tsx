@@ -367,6 +367,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         firebaseUser,
         isLoading,
         isAuthenticated,
+        isOfflineSession: false,
         loginAdmin,
         logout,
         signInWithEmail,

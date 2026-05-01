@@ -139,11 +139,109 @@ focus-arena/data/
 
 ---
 
-## 8. Pre-Ship Checklist
+## 8. Pre-Ship Checklist (MODULE_BIBLE §15)
 
 - [ ] 6+ complete sets per sub-skill per eligible age band
-- [ ] timeBoxMs values match age-appropriate attention spans
-- [ ] requiredSteps match age band capacity
+- [ ] `content.compliance.test.ts` — PASSES (banned words + localization en+hi+es)
+- [ ] `pedagogyRules.compliance.test.ts` — PASSES (10 Commandments)
+- [ ] `ageBand.test.ts` — every age boundary tested
+- [ ] `engine.test.ts` — evaluator qualityRank paths 0-3 tested
+- [ ] `stateTransitions.integration.test.ts` — full journey ages 4, 6, 9, 12, 16
+- [ ] `timeBoxMs` values match age-appropriate attention spans
+- [ ] `requiredSteps` match age band capacity (1 for 3-5, 2-3 for 5-7, 3-5 for 8+)
 - [ ] No "game over" or "you failed" language in any prompt
 - [ ] All 6 test files pass
-- [ ] Module doc matches implementation
+- [ ] Module doc (this file) matches implementation
+
+---
+
+## 9. Teaching-Band Progression Architecture
+
+> **Pattern:** Mirrors Think-Feel §12. Band scoring signal adapted to EXEC completion rate + timebox adherence.
+> See `doc/modules/THINK_FEEL_MODULE.md §12` for the full infrastructure reference.
+
+### Design Principles
+
+| Principle | Focus Arena Adaptation |
+|-----------|----------------------|
+| Teaching band ≠ biological band | Child starts at bio-band; silently promoted/demoted |
+| 5-set randomness buffer | Never demote on fewer than 5 completed sets |
+| 3-of-5 demotion gate | ≥3 sets with `completionRate < 0.6` in a 5-set window → demote |
+| Promotion dual-gate | 70% band coverage + ≥3 on-time completions → promote |
+| Cooldowns | 48h post-demotion; 24h post-promotion |
+| Child never told | Band changes are invisible to the child |
+| Parent language | Promote → "finishing power is growing!" — Demote → "strengthening follow-through foundations" |
+
+### Scoring Signal
+
+```
+completionRate = stepsCompleted / requiredSteps
+timeboxAdherence = finishedWithinMs <= timeBoxMs × 1.2
+
+qualityRank 0 → completionRate ≥ 1.0 AND timeboxAdherence = true
+qualityRank 1 → completionRate ≥ 0.8 OR timeboxAdherence = true
+qualityRank 2 → completionRate 0.6–0.79
+qualityRank 3 → completionRate < 0.6  ("failed" set for demotion calc)
+```
+
+The `avgQualityRank` in `SetQualityRecord` is computed from these completion/timebox signals — making the shared `BandPromotionStrategy` directly reusable.
+
+### Shared Files
+
+| File | Role |
+|------|------|
+| `packages/shared/src/ports/IBandProgressStore.ts` | Port — unchanged |
+| `packages/pedagogy/src/strategies/BandPromotionStrategy.ts` | Strategy — unchanged |
+| `apps/web/src/infra/LocalBandProgressStore.ts` | Frontend adapter — unchanged |
+| `apps/web/src/hooks/useBandProgression.ts` | Session lifecycle hook — pass completion rank as `avgQualityRank` |
+
+---
+
+## 10. Set Resumption Policy
+
+**Rule: Child ALWAYS resumes an in-progress set.**
+
+*Why (psychologist lens):* Executive function tasks have an initiation cost — the "launch sequence" the brain must run to start. If a child is mid-challenge, resuming preserves their plan-state and eliminates the re-initiation burden. Starting a fresh challenge requires the full launch sequence again, which is precisely what EXEC_INITIATION is training to strengthen.
+
+*Mechanism:* `QuestionSetSelector.resumeOrAssign()` → `ISetProgressStore.getActiveSetProgress()` → if `status === 'in-progress'` return same set from `currentIndex`.
+
+*Exception only:* If the challenge definition has been removed (content update), assign the next set.
+
+---
+
+## 11. Parent Dashboard Integration
+
+**Endpoint:** `GET /api/v1/dashboard/:profileId/exec`  
+**Service:** `ExecDashboardService.ts` *(to be created — mirrors EQDashboardService)*
+
+```typescript
+interface ExecDashboardSummary {
+  profileId: string;
+  period: { from: number; to: number };
+  subskillCoverage: SubskillCoverageItem[];      // 8 EXEC sub-skills
+  completionRateTrend: { weekLabel: string; avgCompletionRate: number }[];
+  focusDurationTrend: { weekLabel: string; avgFocusMinutes: number }[];
+  timeEstimateAccuracyTrend: { weekLabel: string; accuracyRatio: number }[] | null; // ages 8+ only
+  reflectionMoments: ReflectionSummary;
+  bandJourney: BandJourney;
+  wowMoments: WowMoment[];
+}
+```
+
+### Wow Moment Triggers
+
+| Trigger | Condition | Parent Message |
+|---------|-----------|---------------|
+| `new_subskill` | First set of a new EXEC sub-skill completed | "They just practised a completely new kind of self-control today 🎯" |
+| `first_ontime_finish` | First challenge completed within `timeBoxMs` × 1.0 (exactly on time) | "They finished right on time — that's real time awareness developing 🕐" |
+| `attention_record` | Longest sustained focus session this month | "They stayed focused for [X] minutes straight — a personal best 🔥" |
+| `promoted` | Band promotion triggered | "Their 'finishing muscle' is strong enough for bigger challenges!" |
+| `streak` | 3 consecutive sessions with completionRate ≥ 0.9 | "Three sessions in a row where they finished everything they started 💪" |
+
+### Band Journey Language
+
+| Band Action | Parent-Facing Message |
+|-------------|----------------------|
+| Start at band | "Building essential self-management skills at the right pace" |
+| Promote | "Their 'finishing power' is growing — now ready for more complex challenges!" |
+| Demote | "Strengthening the follow-through foundations that make everything else possible" |

@@ -3,10 +3,12 @@ import usersRouter from './users';
 import profilesRouter from './profiles';
 import parentRouter from './parent';
 import parentPinRouter from './parent-pin';
+import { dashboardEQRouter } from './dashboardEQ';
 
 export function registerRoutes(app: Express) {
   app.use('/api/users', usersRouter);
   app.use('/api/profiles', profilesRouter);
   app.use('/api/parent', parentRouter);
   app.use('/api/parent-pin', parentPinRouter);
+  app.use('/api/v1/dashboard', dashboardEQRouter);
 }

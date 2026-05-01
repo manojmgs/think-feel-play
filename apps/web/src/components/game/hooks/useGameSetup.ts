@@ -19,7 +19,7 @@ import { getAgeBandFromAge, type AgeBand } from '@pequemente/config/ageBands';
 
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
-import type { SupportedLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import type { UserProfile } from '@/contexts/AuthContext';
 import type { GamePhaseShell } from '../ThinkFeelGameShell';
 

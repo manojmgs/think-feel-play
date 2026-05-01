@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { supportedLanguages, uiStrings, SupportedLanguage } from './i18n';
+import { resolveSupportedLanguage } from '@/i18n/languageRegistry';
 import { storageService } from '@/services/storage/storageService';
 
-export type { SupportedLanguage }; // Add this export
+// Compatibility re-export only. New non-context imports should use '@/contexts/i18n'.
+export type { SupportedLanguage };
 
 export interface LanguageConfig {
   code: SupportedLanguage;
@@ -35,9 +37,9 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   // Check for stored language on mount
   useEffect(() => {
-    const stored = storageService.getItem<SupportedLanguage>(LANGUAGE_STORAGE_KEY);
-    if (stored && ['en', 'es', 'hi', 'ar'].includes(stored)) {
-      setLanguageState(stored);
+    const stored = storageService.getItem<string>(LANGUAGE_STORAGE_KEY);
+    if (stored) {
+      setLanguageState(resolveSupportedLanguage(stored));
       setIsLanguageSelected(true);
     }
   }, []);
@@ -60,11 +62,12 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const setLanguage = (lang: SupportedLanguage | null) => {
     console.log('[LanguageContext] setLanguage called with:', lang);
     if (lang) {
+      const resolvedLanguage = resolveSupportedLanguage(lang);
       console.log('[LanguageContext] Setting language to:', lang);
-      setLanguageState(lang);
+      setLanguageState(resolvedLanguage);
       setIsLanguageSelected(true);
-      storageService.setItem(LANGUAGE_STORAGE_KEY, lang);
-      console.log('[LanguageContext] Language saved to storage:', lang);
+      storageService.setItem(LANGUAGE_STORAGE_KEY, resolvedLanguage);
+      console.log('[LanguageContext] Language saved to storage:', resolvedLanguage);
     } else {
       console.log('[LanguageContext] Clearing language selection');
       setIsLanguageSelected(false);

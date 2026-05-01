@@ -58,6 +58,7 @@ export interface LocalizedText {
   en: string;
   hi?: string;
   es?: string;
+  fr?: string;
   ar?: string;
   de?: string;
 }

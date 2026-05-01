@@ -12,6 +12,8 @@
 import type { SessionCollector } from './collectors/SessionCollector';
 import type { MasteryCollector } from './collectors/MasteryCollector';
 import type { EngagementCollector } from './collectors/EngagementCollector';
+import type { SetCompletionCollector } from './collectors/SetCompletionCollector';
+import type { BandProgressionCollector } from './collectors/BandProgressionCollector';
 
 export interface EventBusPort {
   subscribe(event: string, handler: (payload?: Record<string, unknown>) => void): () => void;
@@ -25,6 +27,10 @@ export class AnalyticsSubscriber {
     private readonly sessionCollector: SessionCollector,
     private readonly masteryCollector: MasteryCollector,
     private readonly engagementCollector: EngagementCollector,
+    /** Optional — only needed when EQ module is loaded */
+    private readonly setCompletionCollector?: SetCompletionCollector,
+    /** Optional — only needed when EQ module is loaded */
+    private readonly bandProgressionCollector?: BandProgressionCollector,
   ) {}
 
   /**
@@ -58,6 +64,29 @@ export class AnalyticsSubscriber {
         }
       }),
     );
+
+    // ── EQ module events (registered only when collectors are provided) ────────
+
+    if (this.setCompletionCollector) {
+      this.unsubscribers.push(
+        this.eventBus.subscribe('eq:set:completed', (payload) => {
+          if (payload) void this.setCompletionCollector!.collect(payload as never);
+        }),
+      );
+    }
+
+    if (this.bandProgressionCollector) {
+      this.unsubscribers.push(
+        this.eventBus.subscribe('eq:band:promoted', (payload) => {
+          if (payload) void this.bandProgressionCollector!.collectPromotion(payload as never);
+        }),
+      );
+      this.unsubscribers.push(
+        this.eventBus.subscribe('eq:band:demoted', (payload) => {
+          if (payload) void this.bandProgressionCollector!.collectDemotion(payload as never);
+        }),
+      );
+    }
   }
 
   /**

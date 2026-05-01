@@ -74,6 +74,99 @@
 
 ---
 
+## 💡 Creative Lab — Growing the Imagination Muscle
+
+**What it does:** Creative Lab protects and strengthens your child's natural creative ability — divergent thinking, reframing situations, combining ideas, and building iterative work that gets better with each version.
+
+**Why this matters for your child:**
+- Creativity peaks at age 5 and declines under standard schooling — Creative Lab actively protects it
+- Reframing setbacks ("we lost, but…") is the core mechanism of cognitive-behavioural therapy — a mental health skill
+- Children who ask better questions become lifelong learners
+- The ability to generate many ideas (then improve them) is the engine of every innovation
+
+**How it supports creative growth:**
+- **Ages 3-5:** "What else could a spoon be?" — pure divergent thinking with silly, playful prompts. No wrong answers.
+- **Ages 5-7:** Combining two unrelated things to make something new. Fish + Bicycle = ? The brain learns to synthesise.
+- **Ages 8-10:** "Tell the wolf's side of the story." Taking a different perspective is cognitive reframing — the same skill that helps with every conflict ever.
+- **Ages 11-17:** V1 → V2 → V3 revision cycles. Learning that first drafts are supposed to be rough — and improvement is the point.
+
+**Our creative promise:**
+- There are NO wrong answers in Creative Lab — responses are assessed for fluency (how many), not for "correctness"
+- Evaluation NEVER interrupts the generation process — saying "good" mid-flow collapses divergent thinking
+- Every session includes prompts in multiple languages so creative thinking isn't constrained by language
+- The system tracks which creative skills need attention and offers them naturally
+
+**Teacher/Psychologist/Brain-Trainer principles applied:**
+- **Quantity before quality:** 10 rough ideas beats 1 "perfect" idea every time — the brain needs permission
+- **Constraint fuels creativity:** "Tell ANY story" produces less than "Roll the dice and tell THIS story"
+- **Identity language:** "You ARE a creative thinker" — builds the identity, not the score
+- **Reframing as mental health:** Teaching perspective-switching early gives children a tool for every hard moment ahead
+
+---
+
+## 🎯 Focus Arena — Building the "Finishing" Brain
+
+**What it does:** Focus Arena trains the executive functions that turn intention into action — starting, staying focused, finishing, managing time, and presenting results. These are the skills that make everything else possible.
+
+**Why this matters for your child:**
+- Executive function deficits are a stronger predictor of school failure than IQ or knowledge
+- Task initiation — actually starting — is the most under-trained skill in modern education
+- The "marshmallow test" skill (impulse inhibition) predicts long-term health, wealth, and relationships more reliably than almost any other childhood measure
+- These are trainable muscles — not fixed traits — and the prime window is ages 4-12
+
+**How it supports executive function:**
+- **Ages 4-5:** "Bear must pack his bag. What's the FIRST thing?" — practises the neural "launch sequence" that overcomes blank-page paralysis
+- **Ages 5-7:** Focus blocks with distractor resistance. 3-minute challenges that rebuild the attention span the phone-screen world erodes
+- **Ages 8-10:** Multi-step planning with time allocation. "If you have 15 minutes and 4 tasks, what do you do first?"
+- **Ages 11-17:** Backward planning from deadlines. The self-managing learner — independent study, project completion, calm presentation
+
+**How it adapts to your child:**
+- Time boxes are age-appropriate — a 5-year-old gets a 5-minute challenge; a 15-year-old gets 25 minutes
+- Every challenge resumes exactly where your child left off — no lost progress
+- For ages 8+, the system compares estimated vs. actual time — and that gap is itself the lesson
+- Difficulty adjusts based on completion rates, never exposing your child to challenges too far above their current capacity
+
+**Teacher/Psychologist/Brain-Trainer principles applied:**
+- **Smallest first action always:** "Open the book" is more achievable than "Do your homework" — and achieving the small step builds the habit
+- **Pair every "don't" with a "do":** "Don't tap red" must be followed by "DO tap green" — inhibition needs a direction
+- **Celebrate finishing, not perfection:** "Done and shown" is always better than "perfect and hidden"
+- **Naming distractors builds resistance:** End every session with "What tried to pull your attention away?" — awareness is the first step
+
+---
+
+## 🗺️ Quest Builder — Thinking Across All Skills
+
+**What it does:** Quest Builder is the integration engine — multi-phase story quests that require emotional intelligence, logical reasoning, creative thinking, AND executive function working together. Because real-world challenges never come with a single-skill label.
+
+**Why this matters for your child:**
+- Real problems (friendship conflicts, school projects, family decisions) require all four thinking skills simultaneously — only Quest Builder trains this integration
+- Multi-phase quests build genuine project management experience — the child must stay engaged across multiple sittings
+- Narrative engagement sustains motivation far better than isolated exercises
+- Seeing how EQ + LOGIC + CREATIVITY + EXEC connect creates a child who is genuinely capable — not just knowledgeable
+
+**How quests work:**
+Each quest has 2–5 phases. Every phase focuses on ONE skill from ONE pillar:
+
+| Quest Example | Phase 1 | Phase 2 | Phase 3 |
+|--------------|---------|---------|---------|
+| Help Farmer Priya (ages 5-7) | 💜 Empathy (understand the problem) | 🧩 Logic (plan the solution) | — |
+| Save the Neighbourhood (ages 8-10) | 💡 Creative (brainstorm approaches) | 🧩 Logic (evaluate options) | 🎯 Exec (execute the plan) |
+| Plan a Community Event (ages 14-17) | 💜 Empathy (understand participants) | 💡 Creative (design the event) | 🧩 Logic (schedule + resources) | 🎯 Exec (present the plan) |
+
+**How it adapts to your child:**
+- If your child leaves mid-quest, they pick up EXACTLY at the phase they left — the story context is preserved
+- Each phase uses the age-appropriate difficulty for that skill (the same systems as Think-Feel, Creative Lab, Focus Arena)
+- When your child is thriving, quests get longer and mix more pillars. When they need more support, shorter quests give immediate completion satisfaction
+- Every quest ends with a "present your work" phase — because finishing AND sharing is the complete cycle
+
+**Teacher/Psychologist/Brain-Trainer principles applied:**
+- **Authentic complexity:** Real problems don't announce "this is an empathy problem" — and neither do quests
+- **Completion as identity:** Every finished quest builds "I am someone who finishes what I start"
+- **Phase reflection:** After each phase, a brief reflection: "How was that thinking different from the last one?"
+- **No wrong path through a quest:** Different choices produce different Phase 2 content — all paths are developmentally valid
+
+---
+
 ## How We Design Every Module
 
 **As primary teachers**, we ensure:
@@ -95,4 +188,6 @@
 ---
 
 *pequeMente — Where every child's thinking grows at their own perfect pace.* 🌱
+
+
 

@@ -71,6 +71,10 @@ export interface RecentSession {
   score: number;
   duration: number;
   skillsPracticed: string[];
+  /** Full unified session for rich EQ parent report. Optional — only present for unified sessions. */
+  rawSession?: import('@/services/game/UnifiedSessionService').UnifiedGameSession;
+  /** Child display name for personalised report copy. */
+  childName?: string;
 }
 
 // ============================================================================

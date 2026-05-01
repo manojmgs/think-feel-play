@@ -7,6 +7,10 @@
 
 import type { DifficultyLevel } from '../types/ruleEngine';
 import type { AdaptiveDecision } from '../adaptive-engine/types';
+import type { InteractionEvent, EngagementSignal, EngagementState } from '../engagement-intelligence/types';
+import type { ConfidenceScore } from '../confidence-scoring/types';
+import type { AdaptiveZone } from '../adaptive-zones/types';
+import type { InterventionStrategy } from '../intervention/types';
 
 // ── Session Lifecycle ──
 
@@ -50,6 +54,14 @@ export interface SessionState {
   readonly currentDifficulty: DifficultyLevel;
   readonly elapsedMs: number;
   readonly history: readonly AnswerRecord[];
+
+  // ── Elite v2 ──
+  /** Current engagement state (signals, level) */
+  readonly engagementState?: EngagementState;
+  /** Current adaptive zone */
+  readonly currentZone?: AdaptiveZone;
+  /** Interventions triggered this session */
+  readonly interventionsFired?: readonly InterventionStrategy[];
 }
 
 // ── Question Delivery (what the session serves to the UI) ──
@@ -89,6 +101,20 @@ export interface AnswerSubmission {
   readonly responseTimeMs: number;
   readonly hintsUsed: number;
   readonly optionsExamined: number;
+
+  // ── Elite v2 (REQUIRED — Adaptive Elite engines depend on these) ──
+  /**
+   * Raw interaction events during this question.
+   * Collected by `useInteractionTracker` hook in the UI.
+   * Empty array `[]` is valid for legacy callers; `undefined` is NOT.
+   * @binding REQUIRED for Adaptive v2 — confidence scoring, engagement detection.
+   */
+  readonly interactionEvents: readonly InteractionEvent[];
+  /**
+   * Number of answer changes before final submission.
+   * 0 = first choice was final. Used by ConfidenceScorer.
+   */
+  readonly answerChanges: number;
 }
 
 // ── Answer Evaluation Result ──
@@ -123,6 +149,12 @@ export interface AnswerRecord {
   readonly responseTimeMs: number;
   readonly difficulty: DifficultyLevel;
   readonly timestamp: number;
+
+  // ── Elite v2 ──
+  /** Confidence score for this answer */
+  readonly confidenceScore?: ConfidenceScore;
+  /** Engagement signals detected during this answer */
+  readonly engagementSignals?: readonly EngagementSignal[];
 }
 
 // ── Session Summary (final output) ──

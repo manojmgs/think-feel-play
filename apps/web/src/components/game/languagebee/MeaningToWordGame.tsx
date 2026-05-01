@@ -27,6 +27,10 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import {
+  resolveLanguageBeeInstructionLanguage,
+  resolveLanguageBeeUiLanguage,
+} from './i18n/sessionLanguage';
 import type { AgeBand, LanguageGameQuestion, LanguageGameResults, QuestionResult } from '@pequemente/shared/types/languagebee';
 import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
@@ -55,6 +59,8 @@ export function MeaningToWordGame({
   sessionKey,
   uiLang = 'en',
 }: MeaningToWordGameProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
+  const instructionLang = resolveLanguageBeeInstructionLanguage(sessionKey, normalizedUiLang);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
   const [results, setResults] = useState<QuestionResult[]>([]);
@@ -77,7 +83,7 @@ export function MeaningToWordGame({
         const distractors = getDistractors(langWord, SESSION_CONFIG.choiceCount - 1);
         const wrongChoices = distractors.map(w => w.target.word);
         const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
-        const definitionText = tField(langWord.target.definition, uiLang);
+        const definitionText = tField(langWord.target.definition, instructionLang);
 
         return {
           id: `meaning-${Date.now()}-${idx}`,
@@ -88,7 +94,7 @@ export function MeaningToWordGame({
             definition: definitionText,
             primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           },
-          prompt: `${tUI('pickTheWord', uiLang)} "${definitionText}"`,
+          prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
           choices: allChoices,
           correctAnswer: langWord.target.word,
           primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
@@ -108,7 +114,7 @@ export function MeaningToWordGame({
           id: `meaning-${Date.now()}-${idx}`,
           type: 'meaning-to-word' as const,
           word,
-          prompt: `${tUI('pickTheWord', uiLang)} "${word.definition}"`,
+          prompt: `${tUI('pickTheWord', normalizedUiLang)} "${word.definition}"`,
           choices: allChoices,
           correctAnswer: word.term,
           primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
@@ -124,7 +130,7 @@ export function MeaningToWordGame({
 
     setQuestions(generated);
     setQuestionStartTime(Date.now());
-  }, [ageBand, sessionKey, uiLang]);
+  }, [ageBand, instructionLang, sessionKey]);
 
   useEffect(() => {
     initializeGame();
@@ -158,8 +164,8 @@ export function MeaningToWordGame({
       completedAt: new Date(),
     };
 
-    toast.success(tUI('sessionComplete', uiLang), {
-      description: `${finalResults.length} ${tUI('wordspracticed', uiLang)}`,
+    toast.success(tUI('sessionComplete', normalizedUiLang), {
+      description: `${finalResults.length} ${tUI('wordspracticed', normalizedUiLang)}`,
       duration: 2500,
     });
 
@@ -192,9 +198,9 @@ export function MeaningToWordGame({
     setResults((prev) => [...prev, res]);
 
     if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, uiLang), { duration: 1800 });
+      toast.success(tFeedback(0, ageBand, instructionLang), { duration: 1800 });
     } else {
-      toast.info(tFeedback(3, ageBand, uiLang), {
+      toast.info(tFeedback(3, ageBand, instructionLang), {
         description: `"${q.correctAnswer}" — ${q.word.definition}`,
         duration: 2400,
       });
@@ -221,7 +227,7 @@ export function MeaningToWordGame({
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
         <div className="text-center">
           <Sparkles className="w-16 h-16 text-purple-600 mx-auto mb-4 animate-pulse" />
-          <p className="text-xl font-semibold text-gray-700">{tUI('loading', uiLang)}</p>
+          <p className="text-xl font-semibold text-gray-700">{tUI('loading', normalizedUiLang)}</p>
         </div>
       </div>
     );
@@ -237,14 +243,14 @@ export function MeaningToWordGame({
           </div>
           <Button variant="ghost" onClick={onExit} className="flex items-center gap-2">
             <Home className="w-5 h-5" />
-            <span className="hidden md:inline">Exit</span>
+            <span className="hidden md:inline">{tUI('exit', normalizedUiLang)}</span>
           </Button>
         </div>
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm text-gray-600 font-medium">
-            <span>Meaning {currentIndex + 1} of {questions.length}</span>
-            <span>{Math.round(progress)}% Complete</span>
+            <span>{tUI('wordOf', normalizedUiLang)} {currentIndex + 1} of {questions.length}</span>
+            <span>{Math.round(progress)}{tUI('percentComplete', normalizedUiLang)}</span>
           </div>
           <Progress value={progress} className="h-3" />
         </div>
@@ -261,7 +267,7 @@ export function MeaningToWordGame({
           >
             <Card className="p-6 md:p-8 mb-6 bg-white shadow-xl border-2 border-purple-100">
               <div className="mb-6 text-center">
-                <p className="text-sm md:text-base text-gray-500 font-medium">Pick the word:</p>
+                <p className="text-sm md:text-base text-gray-500 font-medium">{tUI('pickTheWord', instructionLang)}</p>
               </div>
 
               <div className="mb-8 p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border-2 border-purple-200">
@@ -305,7 +311,7 @@ export function MeaningToWordGame({
             </Card>
 
             <div className="text-center text-sm text-gray-500 font-medium">
-              {tUI('encourageThinking', uiLang)}
+              {tUI('encourageThinking', instructionLang)}
             </div>
           </motion.div>
         </AnimatePresence>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { TranslationRequestService, TranslationRequest } from '@/services/translation/TranslationRequestService';
-import { useLanguage, SupportedLanguage } from '@/contexts/LanguageContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import type { SupportedLanguage } from '@/contexts/i18n';
 import { MultiLangQuestion, getStoredMultiLangQuestions } from '@/data/multiLangQuestions';
 import { TranslationUploader } from './TranslationUploader';
 

@@ -24,6 +24,7 @@ describe('Commandment #1: qualityRank drives feedback, not isCorrect boolean', (
     skillTag: 'analog-read',
     interactionType: 'DRAG_CLOCK',
     localizedPrompt: { en: 'Set to 3:15', hi: '3:15 पर सेट करो' },
+    fr: Set to 3:15Set to 3:15Set to 3:15,
     canonicalTime: { hours: 3, minutes: 15, seconds: 0 },
     toleranceRule: { minuteTolerance: 2, hourTolerance: 0, mode: 'kids' },
     evaluationConfig: { checkHour: true, checkMinute: true, checkSecond: false, checkFormat: false, acceptBothTimeFormats: false },

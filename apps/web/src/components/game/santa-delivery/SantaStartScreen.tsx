@@ -6,13 +6,15 @@
  * - MASTER_DESIGN_FRAMEWORK.md: Progressive complexity
  */
 
-import { useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Gift, Snowflake, Star, Zap, Trophy, HelpCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SantaCharacter } from './SantaCharacter';
 import { HowToPlayModal } from './HowToPlayModal';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { SantaTier, SantaAgeGroup, SantaStartOptions } from './types';
 
@@ -24,253 +26,382 @@ interface SantaStartScreenProps {
 interface TierCard {
   tier: SantaTier;
   ageGroup: SantaAgeGroup;
-  title: string;
-  subtitle: string;
   emoji: string;
-  icon: React.ReactNode;
-  color: string;
-  description: string;
+  icon: ReactNode;
+  gradient: string;
+  auraColor: string;
 }
+
+interface SnowParticle {
+  id: number;
+  left: string;
+  delay: string;
+  duration: string;
+  size: string;
+  opacity: number;
+}
+
+const AGE_SUPPORT_BAND: SantaAgeGroup = '3-5';
+const SNOW_PARTICLE_COUNT = 18;
 
 const TIER_CARDS: TierCard[] = [
   {
     tier: 'explorer',
     ageGroup: '3-5',
-    title: 'Little Explorer',
-    subtitle: 'Ages 3-5',
     emoji: '🎁',
     icon: <Gift className="h-6 w-6" />,
-    color: 'from-green-400 to-green-600',
-    description: 'Help Santa deliver to nearby houses',
+    gradient: 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)',
+    auraColor: 'rgba(34, 197, 94, 0.38)',
   },
   {
     tier: 'planner',
     ageGroup: '5-7',
-    title: 'Path Planner',
-    subtitle: 'Ages 5-7',
     emoji: '❄️',
     icon: <Snowflake className="h-6 w-6" />,
-    color: 'from-blue-400 to-blue-600',
-    description: 'Choose the best path through the village',
+    gradient: 'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)',
+    auraColor: 'rgba(59, 130, 246, 0.38)',
   },
   {
     tier: 'strategist',
     ageGroup: '8-10',
-    title: 'Route Strategist',
-    subtitle: 'Ages 8-10',
     emoji: '⭐',
     icon: <Star className="h-6 w-6" />,
-    color: 'from-yellow-400 to-orange-500',
-    description: 'Beat the clock with smart planning',
+    gradient: 'linear-gradient(135deg, #facc15 0%, #fb923c 100%)',
+    auraColor: 'rgba(251, 146, 60, 0.34)',
   },
   {
     tier: 'optimizer',
     ageGroup: '11-13',
-    title: 'Delivery Optimizer',
-    subtitle: 'Ages 11-13',
     emoji: '⚡',
     icon: <Zap className="h-6 w-6" />,
-    color: 'from-purple-400 to-purple-600',
-    description: 'Balance time, cost, and efficiency',
+    gradient: 'linear-gradient(135deg, #c084fc 0%, #9333ea 100%)',
+    auraColor: 'rgba(192, 132, 252, 0.32)',
   },
   {
     tier: 'master',
     ageGroup: '14-17',
-    title: 'Logistics Master',
-    subtitle: 'Ages 14-17',
     emoji: '🏆',
     icon: <Trophy className="h-6 w-6" />,
-    color: 'from-red-400 to-red-600',
-    description: 'Master complex delivery networks',
+    gradient: 'linear-gradient(135deg, #f87171 0%, #dc2626 100%)',
+    auraColor: 'rgba(248, 113, 113, 0.32)',
   },
 ];
 
+function createSnowParticles(count: number): SnowParticle[] {
+  return Array.from({ length: count }, (_, id) => ({
+    id,
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 5}s`,
+    duration: `${6 + Math.random() * 6}s`,
+    size: `${10 + Math.random() * 16}px`,
+    opacity: 0.28 + Math.random() * 0.36,
+  }));
+}
+
+function SnowBackdrop({ particles }: { particles: SnowParticle[] }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.22),transparent_42%),linear-gradient(180deg,rgba(255,255,255,0.12),transparent_62%)]" />
+      {particles.map((particle) => (
+        <span
+          key={particle.id}
+          className="pm-santa-snowflake absolute select-none text-white"
+          style={{
+            left: particle.left,
+            animationDelay: particle.delay,
+            animationDuration: particle.duration,
+            fontSize: particle.size,
+            opacity: particle.opacity,
+          }}
+        >
+          ❄
+        </span>
+      ))}
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,transparent_0%,rgba(255,255,255,0.10)_100%)]" />
+    </div>
+  );
+}
+
+interface ChallengeCardProps {
+  card: TierCard;
+  index: number;
+  isSelected: boolean;
+  onSelect: (card: TierCard) => void;
+  shouldReduceMotion: boolean;
+  t: (key: string) => string;
+}
+
+function ChallengeCard({
+  card,
+  index,
+  isSelected,
+  onSelect,
+  shouldReduceMotion,
+  t,
+}: ChallengeCardProps) {
+  const title = t(`game.santaTiers.${card.tier}.title`);
+  const subtitle = t(`game.santaTiers.${card.tier}.subtitle`);
+  const description = t(`game.santaTiers.${card.tier}.description`);
+
+  return (
+    <motion.button
+      type="button"
+      aria-pressed={isSelected}
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={shouldReduceMotion ? { opacity: 1, y: 0, scale: 1 } : { opacity: 1, y: [0, -4, 0], scale: 1 }}
+      transition={shouldReduceMotion
+        ? { duration: 0.3, delay: index * 0.05 }
+        : {
+            opacity: { duration: 0.3, delay: index * 0.05 },
+            scale: { duration: 0.3, delay: index * 0.05 },
+            y: { duration: 4.8 + index * 0.25, repeat: Infinity, ease: 'easeInOut', delay: index * 0.08 },
+          }}
+      whileHover={shouldReduceMotion ? undefined : { y: -8, scale: 1.02 }}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
+      onClick={() => onSelect(card)}
+      className={cn(
+        'group relative flex min-h-[286px] w-full flex-col overflow-hidden rounded-[calc(var(--theme-radius-lg)+8px)] border-2 p-5 text-left touch-manipulation pm-surface-frosted',
+        isSelected
+          ? 'border-[var(--theme-primary)] pm-win-glow'
+          : 'pm-border-subtle hover:border-[var(--color-border-accent)]'
+      )}
+      style={{
+        boxShadow: isSelected ? 'var(--theme-shadow-lg)' : 'var(--theme-shadow-md)',
+      }}
+    >
+      <div className="absolute right-4 top-3 h-24 w-24 rounded-full blur-3xl" style={{ background: card.auraColor }} />
+
+      <div className="mb-5 flex items-start justify-between gap-3">
+        <span className="inline-flex rounded-full border px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] pm-surface-neutral pm-border-subtle pm-text sm:text-sm">
+          {subtitle}
+        </span>
+        <span className={cn('text-2xl drop-shadow-sm', isSelected ? 'text-primary' : 'opacity-90')} aria-hidden="true">
+          {isSelected ? '✨' : card.emoji}
+        </span>
+      </div>
+
+      <div className="mb-5 flex items-center gap-4">
+        <motion.div
+          animate={shouldReduceMotion ? undefined : { rotate: [0, -3, 3, 0], scale: [1, 1.04, 1] }}
+          transition={{ duration: 3.8 + index * 0.2, repeat: Infinity, ease: 'easeInOut' }}
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[calc(var(--theme-radius-md)+2px)] text-white shadow-lg"
+          style={{ backgroundImage: card.gradient }}
+        >
+          <span className="scale-[1.35] drop-shadow-md">{card.icon}</span>
+        </motion.div>
+
+        <div className="min-w-0">
+          <h3 className="pm-game-heading pm-heading text-[1.55rem] leading-tight sm:text-[1.75rem]">
+            {title}
+          </h3>
+        </div>
+      </div>
+
+      <p className="flex-1 text-sm font-semibold leading-6 pm-text-secondary sm:text-base">
+        {description}
+      </p>
+
+      <div className="mt-5 flex items-center gap-2 text-sm font-bold pm-text">
+        <span className="inline-flex h-2.5 w-2.5 rounded-full" style={{ background: card.auraColor }} />
+        <span>{subtitle}</span>
+      </div>
+    </motion.button>
+  );
+}
+
+/**
+ * Premium, mobile-first challenge selection screen for Santa's Delivery.
+ */
 export function SantaStartScreen({ onStart, onBack }: SantaStartScreenProps) {
   const [selectedTier, setSelectedTier] = useState<TierCard | null>(null);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
 
-  const { playGameStart } = useSoundEffects();
+  const { playClick, playGameStart } = useSoundEffects();
+  const { hapticClick, hapticSuccess } = useDeviceFeedback();
   const { t } = useLanguage();
+  const shouldReduceMotion = useReducedMotion();
+  const snowParticles = useMemo(() => createSnowParticles(SNOW_PARTICLE_COUNT), []);
 
-  const handleStart = () => {
-    if (selectedTier) {
-      // Play start sound
-      try { playGameStart(); } catch (e) { /* ignore */ }
+  const handleTierSelect = (card: TierCard) => {
+    setSelectedTier(card);
 
-      onStart({
-        levelId: `${selectedTier.tier}-1`, // Start with first level of tier
-        tier: selectedTier.tier,
-        ageGroup: selectedTier.ageGroup,
-      });
+    try {
+      playClick();
+      hapticClick();
+    } catch {
+      // Non-critical delight only.
     }
   };
 
+  const handleStart = () => {
+    if (!selectedTier) {
+      return;
+    }
+
+    try {
+      playGameStart();
+      hapticSuccess();
+    } catch {
+      // Non-critical delight only.
+    }
+
+    onStart({
+      levelId: `${selectedTier.tier}-1`,
+      tier: selectedTier.tier,
+      ageGroup: selectedTier.ageGroup,
+    });
+  };
+
+  const selectedTitle = selectedTier ? t(`game.santaTiers.${selectedTier.tier}.title`) : null;
+  const selectedDescription = selectedTier ? t(`game.santaTiers.${selectedTier.tier}.description`) : null;
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-200 via-sky-100 to-white flex flex-col">
-      {/* Animated snow background */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        {[...Array(20)].map((_, i) => (
-          <div
-            key={i}
-            className="absolute text-white text-opacity-60 animate-fall"
-            style={{
-              left: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 5}s`,
-              animationDuration: `${5 + Math.random() * 5}s`,
-              fontSize: `${8 + Math.random() * 16}px`,
-            }}
+    <div className="pm-page-bg relative min-h-screen overflow-x-hidden">
+      <SnowBackdrop particles={snowParticles} />
+
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col gap-6 px-4 pt-4 sm:px-6 lg:px-8 pm-floating-ui-safe">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="min-h-[52px] w-full justify-center gap-2 rounded-full border-2 px-5 text-base font-bold pm-surface-frosted pm-border-subtle pm-text sm:w-auto"
           >
-            ❄
-          </div>
-        ))}
-      </div>
+            <ArrowLeft className="h-5 w-5" />
+            <span>{t('common.back')}</span>
+          </Button>
 
-      {/* Header */}
-      <header className="p-4 flex items-center justify-between relative z-10">
-        <Button
-          variant="ghost"
-          onClick={onBack}
-          className="flex items-center gap-2 text-gray-700 hover:bg-white/50"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="hidden sm:inline">{t('common.back')}</span>
-        </Button>
+          <Button
+            onClick={() => setShowHowToPlay(true)}
+            className="pm-cta-btn min-h-[54px] w-full rounded-full px-6 text-base sm:w-auto"
+          >
+            <HelpCircle className="h-5 w-5" />
+            <span>{t('game.santa.startScreen.howToPlay')}</span>
+          </Button>
+        </header>
 
-        <Button
-          onClick={() => setShowHowToPlay(true)}
-          className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-lg"
-        >
-          <HelpCircle className="h-5 w-5" />
-          <span className="font-bold">{t('game.santa.startScreen.howToPlay')}</span>
-        </Button>
-      </header>
+        <main className="flex flex-1 flex-col gap-8 pb-2 sm:gap-10 lg:gap-12">
+          <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="rounded-[calc(var(--theme-radius-xl)+6px)] border border-white/15 px-4 py-6 shadow-[var(--theme-shadow-lg)] pm-surface-frosted sm:px-6 lg:px-8"
+          >
+            <div className="grid items-center gap-6 lg:grid-cols-[auto,1fr] lg:gap-8">
+              <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-full border border-white/15 bg-white/10 shadow-lg sm:h-32 sm:w-32 lg:mx-0">
+                <SantaCharacter size="large" emotion="excited" />
+              </div>
 
-      {/* Main content */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 pb-8 relative z-10">
-        {/* Title */}
-        <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <SantaCharacter size="large" emotion="excited" />
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-black text-red-600 mb-2 drop-shadow-lg">
-            {t('game.santa.startScreen.title')}
-          </h1>
-          <p className="text-lg text-gray-600">
-            {t('game.santa.startScreen.subtitle')}
-          </p>
-        </div>
-
-        {/* Tier selection */}
-        <div className="w-full max-w-4xl">
-          <h2 className="text-2xl font-black text-center text-blue-900 mb-6 uppercase tracking-wider drop-shadow-sm">
-            {t('game.santa.startScreen.chooseChallenge')}
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {TIER_CARDS.map((card) => (
-              <button
-                key={card.tier}
-                onClick={() => setSelectedTier(card)}
-                className={cn(
-                  "relative group flex flex-col items-center p-6 rounded-3xl transition-all duration-200 outline-none",
-                  "bg-white border-2 border-transparent",
-                  "shadow-[0_8px_0_0_rgba(0,0,0,0.05)] hover:shadow-[0_12px_20px_0_rgba(0,0,0,0.1)]",
-                  "hover:-translate-y-2 active:translate-y-0 active:shadow-none",
-                  selectedTier?.tier === card.tier ? 'ring-4 ring-offset-4 ring-blue-500 scale-[1.02]' : 'hover:border-blue-200'
-                )}
-              >
-                {/* Card Icon Header */}
-                <div className={cn(
-                  "w-20 h-20 rounded-2xl flex items-center justify-center mb-4 text-white shadow-inner transform group-hover:scale-110 transition-transform duration-300",
-                  "bg-gradient-to-br",
-                  card.color
-                )}>
-                  <div className="transform scale-150 drop-shadow-md">
-                     {card.icon}
-                  </div>
+              <div className="text-center lg:text-left">
+                <div className="mb-4 inline-flex items-center rounded-full border px-4 py-2 text-xs font-black uppercase tracking-[0.22em] pm-surface-neutral pm-border-subtle pm-text sm:text-sm">
+                  {t('game.santa.startScreen.chooseChallenge')}
                 </div>
+                <h1 className="pm-game-heading pm-heading text-4xl leading-none sm:text-5xl lg:text-6xl">
+                  {t('game.santa.startScreen.title')}
+                </h1>
+                <p className="mx-auto mt-4 max-w-2xl text-base font-semibold leading-7 pm-text-secondary sm:text-lg lg:mx-0 lg:text-xl">
+                  {t('game.santa.startScreen.subtitle')}
+                </p>
+              </div>
+            </div>
+          </motion.section>
 
-                <div className="text-center w-full">
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    <h3 className="text-xl font-black text-gray-800">{t(`game.santaTiers.${card.tier}.title`)}</h3>
-                    <span className="text-2xl animate-bounce-gentle" style={{ animationDelay: '0.5s' }}>{card.emoji}</span>
-                  </div>
+          <section className="flex flex-col gap-5 sm:gap-6">
+            <div className="text-center">
+              <h2 className="pm-game-heading pm-heading text-2xl sm:text-3xl">
+                {t('game.santa.startScreen.chooseChallenge')}
+              </h2>
+              <p className="mt-2 text-sm font-bold pm-text-secondary sm:text-base">
+                {t('game.santa.startScreen.selectLevelPrompt')}
+              </p>
+            </div>
 
-                  <div className="inline-block px-3 py-1 bg-gray-100 rounded-full text-xs font-bold text-gray-500 mb-3 uppercase tracking-wide">
-                    {t(`game.santaTiers.${card.tier}.subtitle`)}
-                  </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+              {TIER_CARDS.map((card, index) => (
+                <ChallengeCard
+                  key={card.tier}
+                  card={card}
+                  index={index}
+                  isSelected={selectedTier?.tier === card.tier}
+                  onSelect={handleTierSelect}
+                  shouldReduceMotion={shouldReduceMotion}
+                  t={t}
+                />
+              ))}
+            </div>
+          </section>
 
-                  <p className="text-sm text-gray-500 font-medium leading-relaxed">
-                    {t(`game.santaTiers.${card.tier}.description`)}
+          <section className="mt-auto flex flex-col gap-4 pb-2">
+            {selectedTier ? (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25 }}
+                className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="rounded-[calc(var(--theme-radius-lg)+4px)] border-2 p-5 shadow-[var(--theme-shadow-md)] pm-info-card lg:flex-1">
+                  <p className="text-xs font-black uppercase tracking-[0.2em] pm-text-secondary">
+                    {t('game.santa.startScreen.chooseChallenge')}
+                  </p>
+                  <h3 className="mt-2 pm-game-heading pm-heading text-2xl">
+                    {selectedTitle}
+                  </h3>
+                  <p className="mt-2 text-sm font-semibold leading-6 pm-text-secondary sm:text-base">
+                    {selectedDescription}
                   </p>
                 </div>
 
-                {/* 'Select' indicator that appears on hover/select */}
-                <div className={cn(
-                  "absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200",
-                  selectedTier?.tier === card.tier && "opacity-100"
-                )}>
-                </div>
-              </button>
-            ))}
-          </div>
+                <Button
+                  onClick={handleStart}
+                  className="pm-cta-btn min-h-[64px] w-full rounded-[calc(var(--theme-radius-md)+6px)] px-8 py-4 text-lg sm:text-xl lg:w-auto lg:min-w-[17rem]"
+                >
+                  {t('game.santa.startScreen.startGameButton')}
+                  <span aria-hidden="true">🚀</span>
+                </Button>
+              </motion.div>
+            ) : (
+              <div className="mx-auto inline-flex max-w-full items-center justify-center rounded-full border px-5 py-3 text-center text-sm font-black shadow-[var(--theme-shadow-sm)] pm-surface-frosted pm-border-subtle pm-text sm:px-8 sm:text-base">
+                {t('game.santa.startScreen.selectLevelPrompt')}
+              </div>
+            )}
 
-          {/* Start Button Area */}
-          <div className="mt-12 text-center h-24">
-             {selectedTier ? (
-               <Button
-                onClick={handleStart}
-                className={cn(
-                  "px-12 py-8 text-2xl font-black rounded-full animate-in zoom-in spin-in-1 duration-300",
-                  "bg-gradient-to-r from-green-500 to-green-600 shadow-[0_8px_0_0_#15803d]",
-                  "hover:scale-105 hover:-translate-y-1 hover:shadow-[0_12px_0_0_#15803d]",
-                  "active:translate-y-1 active:shadow-none transition-all"
-                )}
-               >
-                 {t('game.santa.startScreen.startGameButton')} 🚀
-               </Button>
-             ) : (
-               <div className="text-gray-400 font-bold animate-pulse">{t('game.santa.startScreen.selectLevelPrompt')}</div>
-             )}
-          </div>
-        </div>
+            {selectedTier?.ageGroup === AGE_SUPPORT_BAND && (
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+                className="mx-auto max-w-2xl rounded-[calc(var(--theme-radius-lg)+2px)] border-2 p-4 text-center shadow-[var(--theme-shadow-sm)] pm-info-card-success"
+              >
+                <p className="text-sm font-bold leading-6 sm:text-base">
+                  <span className="mr-2 text-xl" aria-hidden="true">👶</span>
+                  <span className="pm-heading">{t('game.santa.startScreen.howToPlay')}</span>
+                  <span className="pm-text-secondary">: {t('game.santa.hints.planningTip')}</span>
+                </p>
+              </motion.div>
+            )}
+          </section>
+        </main>
+      </div>
 
-        {/* Instructions for young children */}
-        {selectedTier?.ageGroup === '3-5' && (
-          <div className="mt-2 p-4 bg-white/80 backdrop-blur rounded-2xl max-w-md text-center mx-auto border-2 border-green-100 animate-in fade-in slide-in-from-bottom-2">
-            <p className="text-sm text-green-800 font-medium">
-              <span className="text-xl mr-2">👶</span>
-              <span className="font-bold">{t('game.santa.startScreen.howToPlay')}</span>: {t('game.santa.hints.planningTip')}
-            </p>
-          </div>
-        )}
-      </main>
-
-      {/* CSS for falling snow animation */}
       <style>{`
-        @keyframes fall {
+        @keyframes pm-santa-fall {
           0% {
             transform: translateY(-10vh) rotate(0deg);
+            opacity: 0;
+          }
+          12% {
             opacity: 1;
           }
           100% {
-            transform: translateY(110vh) rotate(360deg);
+            transform: translateY(110vh) translateX(12px) rotate(360deg);
             opacity: 0;
           }
         }
-        .animate-fall {
-          animation: fall linear infinite;
-        }
-        .animate-fade-in {
-          animation: fadeIn 0.3s ease-out;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
+
+        .pm-santa-snowflake {
+          animation: pm-santa-fall linear infinite;
         }
       `}</style>
 
-      {/* How to Play Modal */}
       <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
     </div>
   );

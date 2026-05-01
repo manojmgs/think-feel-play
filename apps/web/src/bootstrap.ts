@@ -37,7 +37,18 @@ import { AnalyticsSubscriber, SessionCollector, MasteryCollector, EngagementColl
 import type { IAnalyticsSink } from '@pequemente/analytics';
 import { MasteryStoreAdapter } from './infra/MasteryStoreAdapter';
 import { AnalyticsSinkAdapter } from './infra/AnalyticsSinkAdapter';
-import { loadLegacyContent } from './infra/content/loadLegacyContent';
+import { loadLegacyContent, type LegacyDataBundle } from './infra/content/loadLegacyContent';
+import { defaultQuestions } from '@/data/questions';
+
+// EQ canonical data (MODULE_BIBLE §3.2)
+import {
+  allConsequenceQuestions,
+} from '@/components/game/think-feel/data';
+
+// Logic Detectives canonical data
+import {
+  allLogicScenarios,
+} from '@/components/game/logic-detectives/data';
 import type { IMasteryStore } from '@pequemente/pedagogy';
 
 // Tenant (Phase 4)
@@ -79,7 +90,13 @@ export function bootstrap(): void {
   ServiceContainer.singleton(TOKENS.ContentRegistry, () => {
     const registry = new ContentRegistry();
     // Phase 1: seed with converted legacy content
-    loadLegacyContent(registry);
+    // Composition root supplies the data; infra (loadLegacyContent) stays decoupled.
+    const legacyData: LegacyDataBundle = {
+      basicQuestions: defaultQuestions,
+      consequenceQuestions: allConsequenceQuestions,
+      scenarioQuestions: allLogicScenarios,
+    };
+    loadLegacyContent(registry, legacyData);
     return registry;
   });
 
@@ -149,7 +166,17 @@ export function bootstrap(): void {
     const connectivity = ServiceContainer.resolve<IConnectivityPort>(TOKENS.Connectivity);
     const queue = ServiceContainer.resolve<IPendingActionsQueue>(TOKENS.PendingActionsQueue);
     const profileStore = ServiceContainer.resolve<IOfflineProfileStore>(TOKENS.OfflineProfileStore);
-    const actionHandler = new DefaultSyncActionHandler();
+    // Inject a token factory so sync requests carry proper auth headers.
+    // Dynamic import of Firebase auth avoids circular deps at bootstrap time.
+    const getToken = async (): Promise<string | null> => {
+      try {
+        const { getAuth } = await import('firebase/auth');
+        return await getAuth().currentUser?.getIdToken() ?? null;
+      } catch {
+        return null;
+      }
+    };
+    const actionHandler = new DefaultSyncActionHandler('/api/v1', getToken);
     return new SyncEngineAdapter(connectivity, queue, profileStore, actionHandler);
   });
 }
