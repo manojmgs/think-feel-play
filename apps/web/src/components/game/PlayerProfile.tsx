@@ -107,6 +107,10 @@ const PlayerProfile = ({
     setShowGuestDemoFlow(false);
   };
 
+  const handleCompleteFtue = () => {
+    navigate('/ftue?reentry=demo', { replace: true });
+  };
+
   const isTeacher = user.role === 'teacherAdmin' || user.role === 'teacher' || user.userType === 'teacher-admin';
   const isParent = user.role === 'parentAdmin' || user.role === 'parent' || user.userType === 'parent-admin';
 
@@ -209,6 +213,7 @@ const PlayerProfile = ({
           meta.role = 'parent';
           localStorage.setItem('pequemente_demo_metadata', JSON.stringify(meta));
         }
+        localStorage.setItem('pequemente_parent_portal_enabled', 'true');
       } catch { /* ignore */ }
       navigate('/parent', { replace: true });
       return;
@@ -411,6 +416,16 @@ const PlayerProfile = ({
                         ? 'Set up your Parent PIN to create child profiles.'
                         : 'A parent can add profiles. Continue to play or use Guest/Demo.'}
                   </div>
+
+                  {isInDemoMode && (
+                    <Button
+                      onClick={handleCompleteFtue}
+                      variant="outline"
+                      className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce"
+                    >
+                      ✨ Complete FTUE Setup
+                    </Button>
+                  )}
                 </>
               )}
               {/* Hide "Login as Guest" in demo mode - user is already in demo */}

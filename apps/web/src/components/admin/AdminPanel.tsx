@@ -9,12 +9,13 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { runMigrations } from '@/services/storage/migrations';
 import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/useAuth';
-import { Trophy, School } from 'lucide-react';
+import { Trophy, School, Brain } from 'lucide-react';
 import { runMigrationAndQueueTranslations } from '@/services/translation/migrationRunner';
 import { runAutoTranslateAll } from '@/services/translation/autoTranslateRunner';
 import { shouldShowUpsell } from '@/lib/accessControl';
 import { AdminUpgradeModal } from './AdminUpgradeModal';
 import { TranslationsAdmin } from './TranslationsAdmin';
+import { TeacherEQQuestionPanel } from './dashboard/TeacherEQQuestionPanel';
 
 interface AdminPanelProps {
   onLogout: () => void;
@@ -115,6 +116,14 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
             >
               🌐 Translations
            </TabsTrigger>
+           <TabsTrigger
+              value="eq-upload"
+              data-testid="tab-eq-upload"
+              className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg flex gap-2 items-center"
+            >
+              <Brain className="w-5 h-5" />
+              EQ Questions
+           </TabsTrigger>
           </TabsList>
 
           <TabsContent value="questions">
@@ -182,6 +191,10 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
 
           <TabsContent value="translations">
             <TranslationsAdmin />
+          </TabsContent>
+
+          <TabsContent value="eq-upload">
+            <TeacherEQQuestionPanel />
           </TabsContent>
         </Tabs>
       </div>

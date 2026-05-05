@@ -563,7 +563,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
     '3-5':   [
       'fairness', 'taking-turns', 'truth-telling', 'rules-matter', 'being-kind-is-right',
       'not-taking-what-is-not-mine', 'telling-the-truth', 'helping-because-it-is-right', 'fair-sharing', 'standing-up-for-a-friend',
-      'being-honest-about-a-mistake', 'not-cheating-in-games', 'saying-sorry-when-I-am-wrong', 'why-rules-help-everyone', 'caring-for-others',
+      'being-honest-about-a-mistake', 'not-cheating-in-games', 'saying-sorry-when-I-made-a-mistake', 'why-rules-help-everyone', 'caring-for-others',
       'treating-everyone-equally', 'kindness-is-always-right', 'asking-before-taking', 'following-rules-even-alone', 'giving-back-what-is-not-mine',
       'when-being-fair-is-hard', 'truth-even-when-scary', 'including-everyone-is-fair', 'respecting-differences', 'being-the-bigger-person',
     ],
@@ -802,9 +802,9 @@ function createContentRow(
 // ── Build the full pool ────────────────────────────────────────────────────
 
 const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
-const ALL_SET_INDICES = [0, 1, 2, 3, 4] as const;
+const ALL_SET_INDICES = [0, 1, 2, 3, 4, 5] as const;
 
-/** All dimensioned EQ questions — 10 sub-skills × 5 bands × 5 sets × 5 Qs = 1,250 */
+/** All dimensioned EQ questions — 10 sub-skills × 5 bands × 6 sets × 5 Qs = 1,500 */
 export const EQ_DIMENSIONED_QUESTIONS: readonly EQQuestionDimensions[] = (() => {
   const pool: EQQuestionDimensions[] = [];
   let globalIndex = 0;
@@ -843,5 +843,5 @@ export const EQ_CANONICAL_COVERAGE: Record<string, readonly AgeBand[]> = Object.
 export const COVERAGE_MIN_PER_BAND = 5;
 
 /** Number of distinct sets per sub-skill per band. */
-export const SETS_PER_BAND = 5;
+export const SETS_PER_BAND = 6;
 

@@ -58,7 +58,7 @@ export const EQ_COVERAGE_MIN_PER_BAND = 5;
 export { QUESTION_SET_DEFINITIONS as EQ_QUESTION_SET_DEFINITIONS, getCompleteSets as getEQCompleteSets, getSetCoverageAudit as getEQSetCoverageAudit, EQ_SUBSKILL_MIN_AGE } from './sets/index';
 
 // ── Dimensioned EQ questions (Phase 0-1 compliant) ───────────────────────────
-export { EQ_DIMENSIONED_QUESTIONS, getEQQuestions, EQ_CANONICAL_COVERAGE, COVERAGE_MIN_PER_BAND } from './eqDimensionedQuestions';
+export { EQ_DIMENSIONED_QUESTIONS, getEQQuestions, EQ_CANONICAL_COVERAGE, COVERAGE_MIN_PER_BAND, SETS_PER_BAND } from './eqDimensionedQuestions';
 
 // ── Age-band question banks ──────────────────────────────────────────────────
 export { consequenceQuestionsAge3to5 } from './consequenceQuestionsAge3to5';

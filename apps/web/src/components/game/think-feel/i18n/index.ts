@@ -236,9 +236,17 @@ export function getLocalizedThinkFeelConsequenceQuestions(
 }
 
 export function hasThinkFeelTranslation(questionId: string, locale: string): boolean {
-  const language = resolveSupportedLanguage(locale);
-  if (language === 'en') {
+  const normalized = locale.trim().replace(/_/g, '-').toLowerCase();
+  const [baseCandidate] = normalized.split('-');
+  // Only count as English if the locale actually starts with 'en'
+  if (baseCandidate === 'en') {
     return true;
+  }
+
+  const language = resolveSupportedLanguage(locale);
+  // If it fell back to 'en' (unsupported locale like pt-BR), translation is unavailable
+  if (language === 'en') {
+    return false;
   }
 
   const question = QUESTIONS_BY_ID.get(questionId);

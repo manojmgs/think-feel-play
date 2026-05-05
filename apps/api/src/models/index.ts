@@ -23,6 +23,7 @@ import ParentPinRecoverySession from './ParentPinRecoverySession';
 import ParentPinRecoveryProof from './ParentPinRecoveryProof';
 import ParentConsent from './ParentConsent';
 import BandProgress from './BandProgress';
+import CustomQuestionSet from './CustomQuestionSet';
 
 // ============================================
 // ASSOCIATIONS
@@ -69,6 +70,10 @@ AssignmentSubmission.belongsTo(GameSession, { foreignKey: 'session_id', as: 'ses
 // User -> CustomQuestions
 User.hasMany(CustomQuestion, { foreignKey: 'creator_user_id', as: 'customQuestions' });
 CustomQuestion.belongsTo(User, { foreignKey: 'creator_user_id', as: 'creator' });
+
+// User -> CustomQuestionSets
+User.hasMany(CustomQuestionSet, { foreignKey: 'creator_user_id', as: 'customQuestionSets' });
+CustomQuestionSet.belongsTo(User, { foreignKey: 'creator_user_id', as: 'creator' });
 
 // User -> AnalyticsEvents
 User.hasMany(AnalyticsEvent, { foreignKey: 'user_id', as: 'analyticsEvents' });
@@ -121,6 +126,7 @@ export {
   ParentPinRecoveryProof,
   ParentConsent,
   BandProgress,
+  CustomQuestionSet,
 };
 
 export { default as ParentSecurityQuestion } from './ParentSecurityQuestion';
@@ -146,4 +152,5 @@ export default {
   ParentPinRecoveryProof,
   ParentConsent,
   BandProgress,
+  CustomQuestionSet,
 };
