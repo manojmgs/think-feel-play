@@ -66,6 +66,15 @@
 
 `PARENT_DASHBOARD_SPEC.md` · `PARENT_DASHBOARD_GAME_SKILL_MAPPING.md` · `PARENT_PIN_*.md` · `TEACHER_DASHBOARD_*.md` · `TEACHER_QUESTION_CREATION_GUIDE.md` · `FTUE_ROUTING_ARCHITECTURE.md`
 
+## ✍️ EQ Question Upload
+
+| Doc | Purpose |
+|-----|---------|
+| `EQ_UPLOAD_FUNCTIONAL_SPEC.md` | Functional behaviour, persona flows, pedagogy-safe authoring rules |
+| `EQ_UPLOAD_TECHNICAL_SPEC.md` | Technical implementation contract: files, API, validation, persistence, approval flow |
+| `EQ_QUESTION_UPLOAD_ARCHITECTURE.md` | Architecture overview, component tree, moderation lifecycle, safety boundaries |
+| `EQ_UPLOAD_QA_TEST_PLAN.md` | Manual QA scenarios, regression checklist, progress-isolation checks |
+
 ## 🎨 Design & Content
 
 `DESIGN_SYSTEM.md` · `KID_THEMES.md` · `REFLECTION_GATE_SPECIFICATION_V1.1.md` · `CHILD_SAFETY_POLICY.md` · `ABOUT_GAMES_PARENT_GUIDE.md` · `ADMIN_CONTENT_GUIDE.md` · `USER_GUIDE.md`

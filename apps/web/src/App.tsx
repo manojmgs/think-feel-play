@@ -32,6 +32,7 @@ import SharedGamesHub from '@/pages/SharedGamesHub';
 import SharedGamePage from '@/pages/SharedGamePage';
 // Dev/test-only — clock accuracy harness at /hora-clock-test
 import ClockTestHarness from '@/pages/ClockTestHarness';
+import ParentEQUploadPage from '@/pages/ParentEQUploadPage';
 
 const queryClient = new QueryClient();
 
@@ -71,6 +72,8 @@ const App = () => {
                       <Route path="/play/:slug" element={<SharedGamePage />} />
                       {/* Dev/test-only: clock visual accuracy harness */}
                       <Route path="/hora-clock-test" element={<ClockTestHarness />} />
+                      {/* Parent EQ question authoring — age-locked per child */}
+                      <Route path="/parent/eq-upload" element={<ParentEQUploadPage />} />
                       {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
                       <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

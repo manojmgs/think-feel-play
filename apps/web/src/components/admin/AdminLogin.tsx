@@ -56,6 +56,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
             </Label>
             <Input
               id="username"
+              data-testid="email-input"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -70,6 +71,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
             </Label>
             <Input
               id="password"
+              data-testid="password-input"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -95,6 +97,7 @@ const AdminLogin = ({ onLogin, onBack }: AdminLoginProps) => {
             </Button>
             <Button
               type="submit"
+              data-testid="login-button"
               className="flex-1 h-14 text-kid-base rounded-2xl bg-primary hover:bg-primary/90"
             >
               {t('login')} 🚀

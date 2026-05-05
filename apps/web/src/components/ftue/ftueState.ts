@@ -1,8 +1,44 @@
-const STORAGE_KEY = 'pequemente_ftue_state';
-const COMPLETED_KEY = 'pequemente_ftue_completed';
-
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+
+const STORAGE_KEY = 'pequemente_ftue_state';
+const COMPLETED_KEY = 'pequemente_ftue_completed';
+const DEMO_METADATA_KEY = 'pequemente_demo_metadata';
+
+export type DemoSessionRole = 'kid' | 'parent' | 'teacher' | null;
+
+export interface DemoSessionMetadata {
+  isDemo?: boolean;
+  role?: DemoSessionRole;
+  localOnly?: boolean;
+  demoEmail?: string;
+}
+
+export function readDemoSessionMetadata(): DemoSessionMetadata | null {
+  try {
+    const raw = localStorage.getItem(DEMO_METADATA_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as DemoSessionMetadata;
+  } catch {
+    return null;
+  }
+}
+
+export function isDemoSessionActive(): boolean {
+  return !!readDemoSessionMetadata()?.isDemo;
+}
+
+export function getDemoSessionRole(): DemoSessionRole {
+  return readDemoSessionMetadata()?.role ?? null;
+}
+
+export function getDemoSessionRoute(): '/' | '/parent' | '/teacher' | null {
+  const role = getDemoSessionRole();
+  if (role === 'parent') return '/parent';
+  if (role === 'teacher') return '/teacher';
+  if (role === 'kid') return '/';
+  return null;
+}
 
 export function isFTUECompleted(): boolean {
   try {

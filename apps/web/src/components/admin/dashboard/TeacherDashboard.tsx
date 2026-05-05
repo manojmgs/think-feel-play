@@ -5,8 +5,10 @@ import { TeacherService, Student } from '@/services/TeacherService';
 import { StudentCard } from './StudentCard';
 import { AddStudentForm } from './AddStudentForm';
 import { toast } from 'sonner';
-import { Loader2, Users } from 'lucide-react';
+import { Loader2, Users, Brain } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TeacherEQQuestionPanel } from './TeacherEQQuestionPanel';
 
 export const TeacherDashboard = () => {
     const { user } = useAuth();
@@ -76,33 +78,48 @@ export const TeacherDashboard = () => {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-bold flex items-center gap-2">
-                    <Users className="w-6 h-6" />
-                    Classroom Management
-                </h2>
-                <p className="text-muted-foreground">
-                    Manage your students, track their progress, and assign activities.
-                </p>
-            </div>
+            <Tabs defaultValue="classroom">
+                <TabsList>
+                    <TabsTrigger value="classroom" className="gap-1"><Users className="w-4 h-4" /> Classroom</TabsTrigger>
+                    <TabsTrigger value="eq-questions" className="gap-1"><Brain className="w-4 h-4" /> EQ Questions</TabsTrigger>
+                </TabsList>
 
-            <AddStudentForm onAdd={handleAddStudent} isLoading={isAdding} />
+                <TabsContent value="classroom">
+                    <div className="space-y-6 mt-4">
+                        <div className="flex flex-col gap-2">
+                            <h2 className="text-2xl font-bold flex items-center gap-2">
+                                <Users className="w-6 h-6" />
+                                Classroom Management
+                            </h2>
+                            <p className="text-muted-foreground">
+                                Manage your students, track their progress, and assign activities.
+                            </p>
+                        </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-                {students.map(student => (
-                    <StudentCard
-                        key={student.id}
-                        student={student}
-                        onRemove={handleRemoveStudent}
-                    />
-                ))}
+                        <AddStudentForm onAdd={handleAddStudent} isLoading={isAdding} />
 
-                {students.length === 0 && (
-                    <div className="col-span-full text-center p-8 border border-dashed rounded-lg text-muted-foreground">
-                        No students yet. Add your first student above!
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+                            {students.map(student => (
+                                <StudentCard
+                                    key={student.id}
+                                    student={student}
+                                    onRemove={handleRemoveStudent}
+                                />
+                            ))}
+
+                            {students.length === 0 && (
+                                <div className="col-span-full text-center p-8 border border-dashed rounded-lg text-muted-foreground">
+                                    No students yet. Add your first student above!
+                                </div>
+                            )}
+                        </div>
                     </div>
-                )}
-            </div>
+                </TabsContent>
+
+                <TabsContent value="eq-questions" className="mt-4">
+                    <TeacherEQQuestionPanel />
+                </TabsContent>
+            </Tabs>
         </div>
     );
 };

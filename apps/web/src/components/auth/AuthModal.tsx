@@ -278,6 +278,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   <Label htmlFor="signin-email">Email</Label>
                   <Input
                     id="signin-email"
+                    data-testid="email-input"
                     type="email"
                     placeholder="your@email.com"
                     value={email}
@@ -291,6 +292,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   <div className="relative">
                     <Input
                       id="signin-password"
+                      data-testid="password-input"
                       type={showPassword ? 'text' : 'password'}
                       placeholder="••••••••"
                       value={password}
@@ -309,7 +311,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   </div>
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                <Button type="submit" data-testid="login-button" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
                   Sign In
                 </Button>

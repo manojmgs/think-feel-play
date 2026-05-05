@@ -23,7 +23,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Settings, Home, RefreshCw, Calendar, Trash2, Wand2
+  Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -108,6 +108,23 @@ export function ParentDashboard({
   // Mission Author state
   const [showMissionAuthor, setShowMissionAuthor] = useState(false);
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
+  const isParentPortalEnabled = (() => {
+    try {
+      return localStorage.getItem('pequemente_parent_portal_enabled') === 'true';
+    } catch {
+      return false;
+    }
+  })();
+  const isDemoParentSession = (() => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return false;
+      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
+      return !!meta?.isDemo && meta.role === 'parent';
+    } catch {
+      return false;
+    }
+  })();
 
 
   // ========== DATA LOADING ==========
@@ -180,7 +197,7 @@ export function ParentDashboard({
   // }
 
   // Show PIN setup overlay if parent PIN is not set
-  if (showPinSetup) {
+  if (showPinSetup && !isParentPortalEnabled && !isDemoParentSession) {
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
           <div className="max-w-md w-full">
@@ -230,6 +247,18 @@ export function ParentDashboard({
           <Wand2 className="w-4 h-4" />
           <span className="hidden sm:inline">Create Story</span>
         </Button>
+        {selectedChildId && (
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5 border-purple-300 text-purple-700 hover:bg-purple-50"
+            onClick={() => navigate(`/parent/eq-upload?childId=${selectedChildId}`)}
+            title="Create an EQ learning scenario for your child"
+          >
+            <Brain className="w-4 h-4" />
+            <span className="hidden sm:inline">Create EQ Scenario</span>
+          </Button>
+        )}
       </div>
 
       {/* <LanguageSwitcherFloat /> */}

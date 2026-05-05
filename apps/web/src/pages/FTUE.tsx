@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FTUEFlow, type FTUEState } from '@/components/ftue';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { useAuth } from '@/contexts/useAuth';
 import { useFtueCompletion } from '@/hooks/useFtueCompletion';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { getDemoSessionRoute, isDemoSessionActive } from '@/components/ftue/ftueState';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import ApiClient from '@/services/api/ApiClient';
 import { toast } from '@/hooks/use-toast';
 
 export function FTUEPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { ftueRequired, profiles, currentProfile, ensureDemoProfile } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
   const { hydrated: completionHydrated, isCompleted: isCompletedHydrated } = useFtueCompletion();
+  const isDemoReentry = searchParams.get('reentry') === 'demo';
+  const demoSessionRoute = isDemoReentry && isDemoSessionActive() ? getDemoSessionRoute() : null;
 
   const [dbUserExists, setDbUserExists] = useState<boolean | null>(null);
   const statusCheckInFlight = useRef(false);
@@ -215,6 +219,18 @@ export function FTUEPage() {
   // - DO NOT auto-navigate just because the user is authenticated.
   // - Only skip FTUE if the user already exists in MariaDB (authoritative).
   useEffect(() => {
+    if (demoSessionRoute) {
+      if (demoSessionRoute === '/parent') {
+        try {
+          localStorage.setItem('pequemente_parent_portal_enabled', 'true');
+        } catch {
+          // ignore
+        }
+      }
+      navigate(demoSessionRoute, { replace: true });
+      return;
+    }
+    if (isDemoReentry) return;
     if (!isAuthenticated) {
       setDbUserExists(null);
       return;
@@ -253,7 +269,7 @@ export function FTUEPage() {
         statusCheckInFlight.current = false;
       }
     })();
-  }, [completionHydrated, ftueRequired, isAuthenticated, isCompletedHydrated, navigate, profiles?.length]);
+  }, [completionHydrated, demoSessionRoute, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length]);
 
   // Redirect authenticated users only when FTUE is clearly NOT needed.
   // Being authenticated alone does NOT mean onboarding is complete (parents still need privacy/consent/PIN).
@@ -265,6 +281,7 @@ export function FTUEPage() {
   useEffect(() => {
     if (isAuthenticated) return;
     if (!completionHydrated) return;
+    if (isDemoReentry) return;
 
     try {
       const keys = {
@@ -289,10 +306,10 @@ export function FTUEPage() {
       console.info('[FTUE] redirecting to home because FTUE not required and completion marker true');
       navigate('/', { replace: true });
     }
-  }, [completionHydrated, currentProfile?.id, ftueRequired, isAuthenticated, isCompletedHydrated, navigate, profiles?.length]);
+  }, [completionHydrated, currentProfile?.id, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length]);
 
   // If authenticated, don't render FTUE only when we know skipping is valid.
-  if (isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === true) {
+  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === true) {
     console.info('[FTUE] authenticated user - not rendering FTUEFlow (dbUserExists=true), redirecting...');
     return null;
   }
@@ -304,8 +321,8 @@ export function FTUEPage() {
 
   // If FTUE is required by device/profile state, render the FTUEFlow.
   // If not required but not completed, also render (e.g. first visit anonymous).
-  if (ftueRequired || !isCompletedHydrated) {
-    console.info('[FTUE] rendering FTUEFlow', { ftueRequired, completedHydrated: isCompletedHydrated });
+  if (!demoSessionRoute && (isDemoReentry || ftueRequired || !isCompletedHydrated)) {
+    console.info('[FTUE] rendering FTUEFlow', { ftueRequired, completedHydrated: isCompletedHydrated, isDemoReentry });
     return <FTUEFlow onComplete={handleComplete} />;
   }
 

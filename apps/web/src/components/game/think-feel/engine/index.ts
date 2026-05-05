@@ -103,3 +103,13 @@ export {
 } from './sessionContinuity';
 export type { EQSessionProgress } from './sessionContinuity';
 
+// ── Question set priority & override engine ─────────────────────────────────
+export {
+  resolveSetPriority,
+  selectNextSet,
+  mergeSystemAndCustomSets,
+  validateCustomSet,
+  validateChoiceCount,
+  getEffectivePriority,
+} from './questionSetPriority';
+export type { SetValidationResult } from './questionSetPriority';

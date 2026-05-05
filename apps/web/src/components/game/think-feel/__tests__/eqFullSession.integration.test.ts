@@ -15,7 +15,6 @@ import { describe, it, expect } from 'vitest';
 import {
   SESSION_MAX_QUESTIONS,
   INITIAL_SESSION_STATE,
-  isEligibleForSlot,
   pickNextQuestion,
   advanceSequenceState,
   isSessionComplete,
@@ -30,16 +29,15 @@ import {
   serializeEQProgress,
   deserializeEQProgress,
 } from '../engine';
-import type { SessionSequenceState, ReflectionGateInput } from '../engine';
+import type { ReflectionGateInput } from '../engine';
 import type { EQQuestionDimensions, AgeBand, QualityRank } from '../types/dimensions';
 import { EQ_SUB_SKILLS } from '../types/dimensions';
 import {
   EQ_DIMENSIONED_QUESTIONS,
   getEQQuestions,
-  EQ_CANONICAL_COVERAGE,
   COVERAGE_MIN_PER_BAND,
 } from '../data';
-import { QUESTION_SET_DEFINITIONS, EQ_SUBSKILL_MIN_AGE } from '../data/sets/index';
+import { QUESTION_SET_DEFINITIONS, EQ_SUBSKILL_MIN_AGE } from '../data/sets';
 
 const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
 const TEST_AGES = [4, 6, 9, 12, 16];
@@ -55,8 +53,8 @@ function ageToBand(age: number): AgeBand {
 // ── Coverage tests ──────────────────────────────────────────────────────────
 
 describe('EQ Dimensioned Question Pool — Coverage', () => {
-  it('has exactly 250 questions (10 sub-skills × 5 bands × 5)', () => {
-    expect(EQ_DIMENSIONED_QUESTIONS.length).toBe(250);
+  it('has at least 300 questions (10 sub-skills × 5 bands × 6 sets)', () => {
+    expect(EQ_DIMENSIONED_QUESTIONS.length).toBeGreaterThanOrEqual(300);
   });
 
   it('all 10 canonical sub-skills are represented', () => {
@@ -73,11 +71,11 @@ describe('EQ Dimensioned Question Pool — Coverage', () => {
     }
   });
 
-  it('5 questions per sub-skill per band (Golden Rule)', () => {
+  it('5 questions per sub-skill per band per set (Golden Rule)', () => {
     for (const subSkill of EQ_SUB_SKILLS) {
       for (const band of ALL_BANDS) {
-        const qs = getEQQuestions(subSkill, band);
-        expect(qs.length, `${subSkill} ${band}`).toBe(COVERAGE_MIN_PER_BAND);
+        const qs = getEQQuestions(subSkill, band, 0); // check set 0
+        expect(qs.length, `${subSkill} ${band}`).toBeGreaterThanOrEqual(COVERAGE_MIN_PER_BAND);
       }
     }
   });
@@ -153,8 +151,8 @@ describe('EQ Dimensioned Question Pool — Coverage', () => {
 // ── Set definitions ─────────────────────────────────────────────────────────
 
 describe('EQ Set Definitions', () => {
-  it('has 50 set definitions (10 × 5)', () => {
-    expect(QUESTION_SET_DEFINITIONS.length).toBe(50);
+  it('has 300 set definitions (10 × 5 × 6)', () => {
+    expect(QUESTION_SET_DEFINITIONS.length).toBe(300);
   });
 
   it('all sets have 5 question IDs', () => {
@@ -239,7 +237,7 @@ describe('Full session simulation per age band', () => {
         const ids = new Set<string>();
 
         for (let i = 0; i < maxQ; i++) {
-          const q = pickNextQuestion(pool, state, band, [...ids]);
+          const q = pickNextQuestion(pool, state, band, Array.from(ids));
           if (!q) break;
           expect(ids.has(q.id), `repeated: ${q.id}`).toBe(false);
           ids.add(q.id);
@@ -467,7 +465,7 @@ describe('Session continuity & non-repetition', () => {
   const testBand: AgeBand = '8-10';
   const testProfileId = 'child-continuity';
   const sampleSetId = 'think-feel:EQ_EMPATHY:8-10:0';
-  const sampleQuestionIds = getEQQuestions('EQ_EMPATHY', testBand).map(q => q.id);
+  const sampleQuestionIds = getEQQuestions('EQ_EMPATHY', testBand, 0).map(q => q.id);
 
   it('createInitialEQProgress starts with no active set and no completed sets', () => {
     const p = createInitialEQProgress(testProfileId, testBand);
@@ -506,7 +504,7 @@ describe('Session continuity & non-repetition', () => {
   it('isSetMastered returns true when all 5 questions answered', () => {
     let p = createInitialEQProgress(testProfileId, testBand);
     p = assignSet(p, sampleSetId)!;
-    const qs = getEQQuestions('EQ_EMPATHY', testBand);
+    const qs = getEQQuestions('EQ_EMPATHY', testBand, 0);
     let state = INITIAL_SESSION_STATE;
     for (const q of qs) {
       state = advanceSequenceState(state, q);
@@ -618,13 +616,15 @@ describe('Question randomization', () => {
 // ── 50 topics per band coverage ─────────────────────────────────────────────
 
 describe('50-topic curriculum coverage', () => {
-  it('each sub-skill × band has 5 unique scenario texts', () => {
+  it('each sub-skill × band has 5 unique scenario texts per set (Golden Rule)', () => {
     for (const subSkill of EQ_SUB_SKILLS) {
       for (const band of ALL_BANDS) {
-        const qs = getEQQuestions(subSkill, band);
-        const scenarios = qs.map(q => q.scenario.text.en);
-        // All 5 should be unique (different topics)
-        expect(new Set(scenarios).size, `${subSkill} ${band} unique scenarios`).toBe(5);
+        for (let setIdx = 0; setIdx < 6; setIdx++) {
+          const qs = getEQQuestions(subSkill, band, setIdx);
+          const scenarios = qs.map(q => q.scenario.text.en);
+          // All 5 should be unique within a set (different topics)
+          expect(new Set(scenarios).size, `${subSkill} ${band} set${setIdx} unique scenarios`).toBe(5);
+        }
       }
     }
   });

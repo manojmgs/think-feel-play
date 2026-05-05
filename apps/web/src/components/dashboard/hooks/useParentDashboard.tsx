@@ -56,7 +56,25 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   const [showEditChild, setShowEditChild] = useState(false);
   const [showPrivacySettings, setShowPrivacySettings] = useState(false);
   const [showChildSettings, setShowChildSettings] = useState(false);
-  const [showPinSetup, setShowPinSetup] = useState(() => !isParentPinSet());
+  const isParentPortalEnabled = (() => {
+    try {
+      return localStorage.getItem('pequemente_parent_portal_enabled') === 'true';
+    } catch {
+      return false;
+    }
+  })();
+  const isDemoParentSession = (() => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return false;
+      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
+      return !!meta?.isDemo && meta.role === 'parent';
+    } catch {
+      return false;
+    }
+  })();
+
+  const [showPinSetup, setShowPinSetup] = useState(() => !isParentPinSet() && !isParentPortalEnabled && !isDemoParentSession);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [highlightsRange, setHighlightsRange] = useState<TimeRangeId>('week');
