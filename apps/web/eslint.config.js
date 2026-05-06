@@ -21,9 +21,10 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
-      // Phase 6: Complexity gates
-      "complexity": ["warn", 10],
+      // Phase 6: Complexity gates (PRODUCTION_ROADMAP.md Task 4.1)
+      "complexity": ["error", 10],
       "max-depth": ["warn", 4],
+      "max-lines-per-function": ["warn", { max: 60, skipBlankLines: true, skipComments: true }],
       // Phase 6: Enforce DI — no direct localStorage outside adapters
       "no-restricted-globals": ["warn", {
         "name": "localStorage",

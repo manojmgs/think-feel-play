@@ -1,5 +1,6 @@
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
 
 const STORAGE_KEY = 'pequemente_ftue_state';
 const COMPLETED_KEY = 'pequemente_ftue_completed';
@@ -59,4 +60,5 @@ export function resetFTUE(): void {
   // Also clear IndexedDB draft + completion (best-effort)
   void ftueDraftStore.clear();
   void ftueCompletionStore.clear();
+  void ftueSyncStore.clear();
 }

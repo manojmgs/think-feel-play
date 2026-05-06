@@ -42,8 +42,8 @@ export const sortingSets: QuestionSetDefinition[] = [
     cognitiveObjective: 'Group objects by a single visible attribute (color, size, type)',
     questionIds: [
       'ld-sort-35-001', 'ld-sort-35-002', 'ld-sort-35-003',
-      // TODO: Q4/5 — LOGIC_SORTING 3-5 (theme: sort toys by size)
-      // TODO: Q5/5 — LOGIC_SORTING 3-5 (theme: sort fruits by color)
+      "lp-sort-35-004",
+      "lp-sort-35-005",
     ],
     pedagogyTags: ['concrete-operational', 'visual-classification', 'scaffolded-discovery'],
   },
@@ -134,10 +134,10 @@ export const perspectiveShiftSets: QuestionSetDefinition[] = [
     cognitiveObjective: 'Understand how the same event looks different from different viewpoints',
     questionIds: [
       'ld-persp-812-001',
-      // TODO: Q2/5 — LOGIC_PERSPECTIVE_SHIFT 8-10
-      // TODO: Q3/5 — LOGIC_PERSPECTIVE_SHIFT 8-10
-      // TODO: Q4/5 — LOGIC_PERSPECTIVE_SHIFT 8-10
-      // TODO: Q5/5 — LOGIC_PERSPECTIVE_SHIFT 8-10
+      "ld-ps-810-002",
+      "ld-ps-810-003",
+      "ld-ps-810-004",
+      "ld-ps-810-005",
     ],
     pedagogyTags: ['theory-of-mind', 'empathy-bridge', 'multi-perspective'],
   },

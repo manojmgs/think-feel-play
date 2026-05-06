@@ -22,6 +22,7 @@
 
 import { Home, Volume2, VolumeX, Globe } from 'lucide-react';
 import { useGlobalSound } from '@/contexts/GlobalSoundContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface GameTopBarProps {
   /** Called when the kid taps "Quit / Home". */
@@ -57,6 +58,7 @@ export function GameTopBar({
   quitLabel = 'Quit to home',
 }: GameTopBarProps) {
   const { soundEnabled, toggleSound } = useGlobalSound();
+  const { t } = useLanguage();
 
   return (
     <div
@@ -80,8 +82,8 @@ export function GameTopBar({
         <button
           type="button"
           onClick={onPickLanguage}
-          aria-label="Change language"
-          title="Language"
+          aria-label={t('common.changeLanguage')}
+          title={t('common.changeLanguage')}
           className={BTN_CLASS}
         >
           <Globe className="w-5 h-5" />
@@ -101,5 +103,4 @@ export function GameTopBar({
   );
 }
 
-export default GameTopBar;
 

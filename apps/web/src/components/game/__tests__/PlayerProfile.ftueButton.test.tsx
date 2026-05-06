@@ -68,5 +68,25 @@ describe('PlayerProfile FTUE entry', () => {
 
     expect(navigateMock).toHaveBeenCalledWith('/ftue?reentry=demo', { replace: true });
   });
+
+  it('opens the language selector when the profile screen language button is tapped', () => {
+    const onPickLanguage = vi.fn();
+
+    render(
+      <PlayerProfile
+        profiles={[]}
+        avatars={['🦁', '🦊']}
+        onCreateProfile={vi.fn()}
+        onSelectProfile={vi.fn()}
+        onContinueAsGuest={vi.fn()}
+        onPickLanguage={onPickLanguage}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /common\.changeLanguage/i }));
+
+    expect(onPickLanguage).toHaveBeenCalledTimes(1);
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
 });
 

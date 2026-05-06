@@ -76,6 +76,16 @@ export const SUBSKILL_MIN_AGE: Record<string, number> = {
   LOGIC_METACOGNITION:     12,
   LOGIC_FORMAL:            13,
   LOGIC_ARGUMENTATION:     9,
+  // v1.4 additions — per user feedback May 2026
+  LOGIC_NEXT_PATTERNS:     3,
+  LOGIC_ODD_ONE_OUT:       3,
+  LOGIC_ANALOGIES:         5,
+  LOGIC_BLOOD_RELATIONS:   5,
+  LOGIC_SYLLOGISM:        11,
+  LOGIC_SPATIAL:           5,
+  LOGIC_CODING_LOGIC:      5,
+  LOGIC_DATA_READING:      8,
+  LOGIC_DECISION_TREE:     8,
 };
 
 /** MODULE_BIBLE §4.2 — required export */
@@ -135,6 +145,16 @@ export const SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
   LOGIC_METACOGNITION:      ['11-13', '14-17'],
   LOGIC_FORMAL:             ['11-13', '14-17'],
   LOGIC_ARGUMENTATION:      ['8-10', '11-13', '14-17'],
+  // v1.4 additions — per user feedback May 2026
+  LOGIC_NEXT_PATTERNS:      ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  LOGIC_ODD_ONE_OUT:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  LOGIC_ANALOGIES:          ['5-7', '8-10', '11-13', '14-17'],
+  LOGIC_BLOOD_RELATIONS:    ['5-7', '8-10', '11-13', '14-17'],
+  LOGIC_SYLLOGISM:          ['11-13', '14-17'],
+  LOGIC_SPATIAL:            ['5-7', '8-10', '11-13', '14-17'],
+  LOGIC_CODING_LOGIC:       ['5-7', '8-10', '11-13', '14-17'],
+  LOGIC_DATA_READING:       ['8-10', '11-13', '14-17'],
+  LOGIC_DECISION_TREE:      ['8-10', '11-13', '14-17'],
 };
 
 /** Minimum questions per sub-skill per age band (Golden Rule) */

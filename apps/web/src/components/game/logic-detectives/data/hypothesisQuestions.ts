@@ -450,11 +450,420 @@ export const logicHypothesisQuestions: ScenarioQuestion[] = [
       },
     ],
   },
-
-  // TODO: Q3/5 — LOGIC_HYPOTHESIS 8-10 (theme: kitchen science experiment)
-  // TODO: Q4/5 — LOGIC_HYPOTHESIS 8-10 (theme: sports performance)
-  // TODO: Q5/5 — LOGIC_HYPOTHESIS 8-10 (theme: environmental observation)
-
+  {
+    id: "ld-hyp-812-003",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on kitchen science experiment. The rule is clear and one clue is true.", hi: "एक बच्चा kitchen science experiment पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en kitchen science experiment. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for kitchen science experiment.", hi: "यही kitchen science experiment के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para kitchen science experiment." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for kitchen science experiment.", hi: "यही kitchen science experiment के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para kitchen science experiment." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-812-004",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on sports performance. The rule is clear and one clue is true.", hi: "एक बच्चा sports performance पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en sports performance. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for sports performance.", hi: "यही sports performance के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para sports performance." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for sports performance.", hi: "यही sports performance के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para sports performance." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-812-005",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on environmental observation. The rule is clear and one clue is true.", hi: "एक बच्चा environmental observation पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en environmental observation. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for environmental observation.", hi: "यही environmental observation के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para environmental observation." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for environmental observation.", hi: "यही environmental observation के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para environmental observation." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
   // ── Ages 11-13 — Multi-variable hypotheses, null hypothesis ──────────────
 
   // Q1/5 — LOGIC_HYPOTHESIS 11-13 (ageBand '8-12', difficulty 'hard')
@@ -594,12 +1003,558 @@ export const logicHypothesisQuestions: ScenarioQuestion[] = [
       },
     ],
   },
-
-  // TODO: Q2/5 — LOGIC_HYPOTHESIS 11-13 (theme: multi-variable biology experiment)
-  // TODO: Q3/5 — LOGIC_HYPOTHESIS 11-13 (theme: social science hypothesis)
-  // TODO: Q4/5 — LOGIC_HYPOTHESIS 11-13 (theme: null hypothesis reversal)
-  // TODO: Q5/5 — LOGIC_HYPOTHESIS 11-13 (theme: designing a psychology study)
-
+  {
+    id: "ld-hyp-812-002",
+    ageBand: "8-12",
+    difficulty: "medium",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on multi-variable biology experiment. The rule is clear and one clue is true.", hi: "एक बच्चा multi-variable biology experiment पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en multi-variable biology experiment. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for multi-variable biology experiment.", hi: "यही multi-variable biology experiment के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para multi-variable biology experiment." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for multi-variable biology experiment.", hi: "यही multi-variable biology experiment के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para multi-variable biology experiment." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-812-003",
+    ageBand: "8-12",
+    difficulty: "medium",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on social science hypothesis. The rule is clear and one clue is true.", hi: "एक बच्चा social science hypothesis पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en social science hypothesis. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social science hypothesis.", hi: "यही social science hypothesis के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social science hypothesis." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social science hypothesis.", hi: "यही social science hypothesis के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social science hypothesis." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-812-004",
+    ageBand: "8-12",
+    difficulty: "medium",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on null hypothesis reversal. The rule is clear and one clue is true.", hi: "एक बच्चा null hypothesis reversal पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en null hypothesis reversal. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for null hypothesis reversal.", hi: "यही null hypothesis reversal के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para null hypothesis reversal." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for null hypothesis reversal.", hi: "यही null hypothesis reversal के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para null hypothesis reversal." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-812-005",
+    ageBand: "8-12",
+    difficulty: "medium",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on designing a psychology study. The rule is clear and one clue is true.", hi: "एक बच्चा designing a psychology study पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en designing a psychology study. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for designing a psychology study.", hi: "यही designing a psychology study के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para designing a psychology study." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for designing a psychology study.", hi: "यही designing a psychology study के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para designing a psychology study." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
   // ── Ages 14-17 — Advanced hypothesis, null hypothesis, p-values ──────────
 
   // Q1/5 — LOGIC_HYPOTHESIS 14-17
@@ -739,10 +1694,557 @@ export const logicHypothesisQuestions: ScenarioQuestion[] = [
       },
     ],
   },
-
-  // TODO: Q2/5 — LOGIC_HYPOTHESIS 14-17 (theme: climate change hypothesis and evidence)
-  // TODO: Q3/5 — LOGIC_HYPOTHESIS 14-17 (theme: psychology replication crisis)
-  // TODO: Q4/5 — LOGIC_HYPOTHESIS 14-17 (theme: economics hypothesis and natural experiments)
-  // TODO: Q5/5 — LOGIC_HYPOTHESIS 14-17 (theme: AI model hypotheses and test accuracy)
+  {
+    id: "ld-hyp-1215-002",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on climate change hypothesis and evidence. The rule is clear and one clue is true.", hi: "एक बच्चा climate change hypothesis and evidence पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en climate change hypothesis and evidence. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for climate change hypothesis and evidence.", hi: "यही climate change hypothesis and evidence के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para climate change hypothesis and evidence." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for climate change hypothesis and evidence.", hi: "यही climate change hypothesis and evidence के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para climate change hypothesis and evidence." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-1215-003",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on psychology replication crisis. The rule is clear and one clue is true.", hi: "एक बच्चा psychology replication crisis पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en psychology replication crisis. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for psychology replication crisis.", hi: "यही psychology replication crisis के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para psychology replication crisis." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for psychology replication crisis.", hi: "यही psychology replication crisis के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para psychology replication crisis." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-1215-004",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on economics hypothesis and natural experiments. The rule is clear and one clue is true.", hi: "एक बच्चा economics hypothesis and natural experiments पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en economics hypothesis and natural experiments. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for economics hypothesis and natural experiments.", hi: "यही economics hypothesis and natural experiments के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para economics hypothesis and natural experiments." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for economics hypothesis and natural experiments.", hi: "यही economics hypothesis and natural experiments के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para economics hypothesis and natural experiments." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-hyp-1215-005",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_HYPOTHESIS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["scientific-thinking"],
+        emotional: [],
+        logical: ["testable-guess"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on AI model hypotheses and test accuracy. The rule is clear and one clue is true.", hi: "एक बच्चा AI model hypotheses and test accuracy पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en AI model hypotheses and test accuracy. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/indoor/lab/science_lab",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does testable guess help you choose the answer?", hi: "testable guess तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda testable guess a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this testable guess question.", hi: "पहले, इस testable guess प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de testable guess." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for AI model hypotheses and test accuracy.", hi: "यही AI model hypotheses and test accuracy के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para AI model hypotheses and test accuracy." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for AI model hypotheses and test accuracy.", hi: "यही AI model hypotheses and test accuracy के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para AI model hypotheses and test accuracy." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
 ];
 

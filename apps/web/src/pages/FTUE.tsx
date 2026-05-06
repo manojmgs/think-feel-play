@@ -5,6 +5,7 @@ import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { useAuth } from '@/contexts/useAuth';
 import { useFtueCompletion } from '@/hooks/useFtueCompletion';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { ftueSyncStore, type FtueSyncPayload } from '@/services/storage/ftueSyncStore';
 import { getDemoSessionRoute, isDemoSessionActive } from '@/components/ftue/ftueState';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import ApiClient from '@/services/api/ApiClient';
@@ -15,7 +16,7 @@ export function FTUEPage() {
   const [searchParams] = useSearchParams();
   const { ftueRequired, profiles, currentProfile, ensureDemoProfile } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
-  const { hydrated: completionHydrated, isCompleted: isCompletedHydrated } = useFtueCompletion();
+  const { hydrated: completionHydrated, isCompleted: isCompletedHydrated, role: completedRole } = useFtueCompletion();
   const isDemoReentry = searchParams.get('reentry') === 'demo';
   const demoSessionRoute = isDemoReentry && isDemoSessionActive() ? getDemoSessionRoute() : null;
 
@@ -34,6 +35,59 @@ export function FTUEPage() {
     }
   }, []);
 
+  const resolveRouteForRole = useCallback((role?: FTUEState['role'] | null): '/' | '/parent' | '/teacher' => {
+    if (role === 'parent') return '/parent';
+    if (role === 'teacher') return '/teacher';
+    return '/';
+  }, []);
+
+  const buildSyncPayload = useCallback((state: FTUEState): FtueSyncPayload => ({
+    role: state.role || 'parent',
+    parentName: state.parentName || state.avatar?.name || user?.displayName || 'Parent',
+    parentEmail: state.parentEmail || undefined,
+    teacherEmail: state.teacherEmail || undefined,
+    language: state.language || 'en',
+    consentSettings: state.consentSettings ? (state.consentSettings as unknown as Record<string, unknown>) : undefined,
+    parentSettings: state.parentSettings ? {
+      screenTimeLimit: state.parentSettings.screenTimeLimit,
+      ageAppropriateOnly: state.parentSettings.ageAppropriateOnly,
+      allowCompetitive: state.parentSettings.allowCompetitive,
+      allowSocial: state.parentSettings.allowSocial,
+    } : undefined,
+    childProfile: state.role === 'parent' || state.role === 'kid'
+      ? {
+        name: state.avatar?.name || (state.role === 'parent' ? 'My Child' : 'Child'),
+        avatar: state.avatar?.emoji || '🧒',
+        age: state.age || 6,
+        language: state.language || 'en',
+      }
+      : undefined,
+    completedAtIso: new Date().toISOString(),
+  }), [user?.displayName]);
+
+  const persistLocalCompletion = useCallback(async (state: FTUEState) => {
+    const marker = {
+      completed: true as const,
+      completedAtIso: new Date().toISOString(),
+      role: state.role || 'parent',
+    };
+
+    try {
+      localStorage.setItem('pequemente_ftue_completed', 'true');
+      localStorage.removeItem('pequemente_ftue_state');
+      localStorage.removeItem('pequemente_ftue_profile_created_v3');
+    } catch {
+      // ignore
+    }
+
+    await ftueCompletionStore.set(marker);
+    await ftueSyncStore.set(buildSyncPayload(state));
+  }, [buildSyncPayload]);
+
+  const clearPendingSync = useCallback(async () => {
+    await ftueSyncStore.clear();
+  }, []);
+
   /**
    * Complete FTUE locally (offline-first fallback).
    * Creates a demo profile, marks FTUE as completed, and navigates home.
@@ -47,33 +101,16 @@ export function FTUEPage() {
       await ensureDemoProfile(state.role);
     }
 
-    // 2. Mark FTUE as completed locally
-    try {
-      localStorage.setItem('pequemente_ftue_completed', 'true');
-      localStorage.removeItem('pequemente_ftue_state');
-      localStorage.removeItem('pequemente_ftue_profile_created_v3');
-    } catch {
-      // ignore
-    }
+    await persistLocalCompletion(state);
 
-    await ftueCompletionStore.set({
-      completed: true,
-      completedAtIso: new Date().toISOString(),
-      role: state.role || 'parent',
-    });
-
-    // 3. Navigate based on role
-    if (state.role === 'parent') {
+    // 2. Navigate based on role
+    const route = resolveRouteForRole(state.role);
+    if (route === '/parent') {
       try { localStorage.setItem('pequemente_parent_ftue_redirect', 'true'); } catch { /* ignore */ }
-      navigate('/parent', { replace: true });
-      return;
     }
-    if (state.role === 'teacher') {
-      navigate('/teacher', { replace: true });
-      return;
-    }
-    navigate('/', { replace: true });
-  }, [ensureDemoProfile, navigate]);
+
+    navigate(route, { replace: true });
+  }, [ensureDemoProfile, navigate, persistLocalCompletion, resolveRouteForRole]);
 
   const handleComplete = useCallback(async (state: FTUEState) => {
     try {
@@ -94,14 +131,12 @@ export function FTUEPage() {
     // For demo users: if API is down, fall back to local-only completion (offline-first).
 
     try {
-      // Prepare FTUE completion payload
       const payload: Parameters<typeof ApiClient.ftue.complete>[0] = {
         role: state.role || 'parent',
         parentName: state.parentName || state.avatar?.name || user?.displayName || 'Parent',
         parentEmail: state.parentEmail || undefined,
         teacherEmail: state.teacherEmail || undefined,
         language: state.language || 'en',
-        // Convert ConsentSettings to Record<string, unknown> via unknown to satisfy TypeScript
         consentSettings: state.consentSettings ? (state.consentSettings as unknown as Record<string, unknown>) : undefined,
         parentSettings: state.parentSettings ? {
           screenTimeLimit: state.parentSettings.screenTimeLimit,
@@ -110,6 +145,8 @@ export function FTUEPage() {
           allowSocial: state.parentSettings.allowSocial,
         } : undefined,
       };
+
+      await ftueSyncStore.set(buildSyncPayload(state));
 
       // PARENT FLOW: Always create first child profile (even if avatar was skipped)
       if (state.role === 'parent') {
@@ -141,79 +178,49 @@ export function FTUEPage() {
       if (response.error || !(response.data as { success?: boolean })?.success) {
         console.error('[FTUE] API call failed:', response.error);
 
-        // OFFLINE-FIRST: For demo users, don't block on API — complete locally
-        if (isDemoSession()) {
-          console.info('[FTUE] Demo session detected — completing locally despite API failure');
-          await completeLocally(state);
-          return;
-        }
-
+        // OFFLINE-FIRST: never strand the family in FTUE when the backend is unavailable.
+        console.info('[FTUE] API call failed; completing locally and retrying sync later if possible');
+        await completeLocally(state);
         toast({
-          title: 'Setup failed',
-          description: response.error || 'Failed to complete setup. Please try again.',
-          variant: 'destructive',
+          title: 'Saved on this device',
+          description: isDemoSession()
+            ? 'Your demo is ready now. We will try to sync later.'
+            : 'We saved your setup locally and will sync it when the connection returns.',
         });
         return;
       }
 
       console.info('[FTUE] ✅ FTUE completion successful', response.data);
 
-      // Mark FTUE as completed locally
-      try {
-        localStorage.setItem('pequemente_ftue_completed', 'true');
-        localStorage.removeItem('pequemente_ftue_state'); // Clear draft
-        localStorage.removeItem('pequemente_ftue_profile_created_v3'); // Clear old flag
-      } catch {
-        // ignore
-      }
-
-      await ftueCompletionStore.set({
-        completed: true,
-        completedAtIso: new Date().toISOString(),
-        role: state.role || 'parent',
-      });
+      await persistLocalCompletion(state);
+      await clearPendingSync();
 
       toast({
         title: '✅ Setup complete!',
         description: 'Your account is ready.',
       });
 
-      // Redirect based on role
-      if (state.role === 'parent') {
+      const route = resolveRouteForRole(state.role);
+      if (route === '/parent') {
         try {
           localStorage.setItem('pequemente_parent_ftue_redirect', 'true');
         } catch {
           // ignore
         }
-        navigate('/parent', { replace: true });
-        return;
       }
 
-      if (state.role === 'teacher') {
-        navigate('/teacher', { replace: true });
-        return;
-      }
-
-      // Default redirect
-      navigate('/', { replace: true });
+      navigate(route, { replace: true });
 
     } catch (error) {
       console.error('[FTUE] Completion failed:', error);
 
-      // OFFLINE-FIRST: For demo users, complete locally even if API is unreachable
-      if (isDemoSession()) {
-        console.info('[FTUE] Demo session detected — completing locally after API error');
-        await completeLocally(state);
-        return;
-      }
-
+      await completeLocally(state);
       toast({
-        title: 'Setup failed',
-        description: error instanceof Error ? error.message : 'Failed to complete setup. Please try again.',
-        variant: 'destructive',
+        title: 'Saved on this device',
+        description: error instanceof Error ? error.message : 'We saved your setup locally and will sync it later.',
       });
     }
-  }, [user, navigate, isDemoSession, completeLocally]);
+  }, [buildSyncPayload, clearPendingSync, completeLocally, navigate, persistLocalCompletion, resolveRouteForRole, user, isDemoSession]);
 
   // Authenticated redirect policy:
   // - DO NOT auto-navigate just because the user is authenticated.
@@ -279,7 +286,6 @@ export function FTUEPage() {
   // If FTUE already completed AND not explicitly required by player profile state, redirect back.
   // Uses hydrated completion so clearing localStorage doesn't force a completed user to stay on /ftue.
   useEffect(() => {
-    if (isAuthenticated) return;
     if (!completionHydrated) return;
     if (isDemoReentry) return;
 
@@ -302,16 +308,30 @@ export function FTUEPage() {
       console.warn('[FTUE] mount check - localStorage read failed', _e);
     }
 
+    if (isAuthenticated && dbUserExists === null) return;
+
     if (!ftueRequired && isCompletedHydrated) {
-      console.info('[FTUE] redirecting to home because FTUE not required and completion marker true');
-      navigate('/', { replace: true });
+      console.info('[FTUE] redirecting because FTUE is already completed');
+      const route = resolveRouteForRole(completedRole);
+      if (route === '/parent') {
+        try {
+          localStorage.setItem('pequemente_parent_ftue_redirect', 'true');
+        } catch {
+          // ignore
+        }
+      }
+      navigate(route, { replace: true });
     }
-  }, [completionHydrated, currentProfile?.id, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length]);
+  }, [completedRole, completionHydrated, dbUserExists, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, resolveRouteForRole]);
 
   // If authenticated, don't render FTUE only when we know skipping is valid.
   if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === true) {
     console.info('[FTUE] authenticated user - not rendering FTUEFlow (dbUserExists=true), redirecting...');
     return null;
+  }
+
+  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === null) {
+    return <HydrationLoadingCard title="Restoring your setup…" description="We are checking the saved account state before opening the app." />;
   }
 
   // While completion is still hydrating, don't render the flow to avoid flicker.

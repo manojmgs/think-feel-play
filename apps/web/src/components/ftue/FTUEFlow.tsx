@@ -215,10 +215,10 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     updateState({ currentStep: step });
   }, [updateState]);
 
-  // Step handlers - CORRECTED SEQUENCE
-  // Splash → Language → Age Gate → Role → ...
+  // Step handlers - corrected sequence
+  // Splash → Role → persona branch → complete
   const handleSplashComplete = () => {
-    goToStep('language');
+    goToStep('role');
   };
 
   // Handler for "Try Demo" button
@@ -432,11 +432,19 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     goToStep('tutorial');
   };
 
-  // NEW: Teacher verification handler
+  // Teacher branch completes independently from the kid/parent tutorial path.
   const handleTeacherSetupComplete = (data: { email: string; age?: number }) => {
     console.log('[FTUEFlow] handleTeacherSetupComplete called with email:', data.email);
-    updateState({ teacherEmail: data.email });
-    goToStep('language');
+    const finalState: FTUEState = {
+      ...state,
+      role: 'teacher',
+      teacherEmail: data.email,
+      currentStep: 'complete',
+      tutorialCompleted: true,
+    };
+
+    updateState({ teacherEmail: data.email, role: 'teacher', currentStep: 'complete', tutorialCompleted: true });
+    onComplete(finalState);
   };
 
   const consentSaveAttemptedRef = useRef(false);
@@ -511,21 +519,26 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     onComplete(finalState);
   };
 
-  // Navigate back handlers - CORRECTED step order (age-gate and create-profile removed)
+  // Navigate back handlers - corrected step order (age-gate and create-profile removed)
   const goBack = useCallback((fromStep: FTUEStep) => {
     const stepOrder: FTUEStep[] = [
       'splash',
-      'language',           // Step 2 - FIRST interactive
-      'role',               // Step 3 - User selects role
-      'parent-verification',// Step 4
-      'privacy-policy',     // Step 5
-      'consent',            // Step 6
-      'parent-pin',         // Step 7
-      'age',                // Step 8 - Child age selection
-      'avatar',             // Step 9
+      'role',               // Step 2 - FIRST interactive
+      'parent-verification',// Step 3
+      'privacy-policy',     // Step 4
+      'consent',            // Step 5
+      'parent-pin',         // Step 6
+      'age',                // Step 7 - Child age selection
+      'avatar',             // Step 8
       'parent-setup',
+      'teacher-setup',
       'tutorial'
     ];
+
+    if (fromStep === 'language') {
+      goToStep('splash');
+      return;
+    }
 
     // Teacher-setup is a separate branch; back from it always goes to 'role'
     if (fromStep === 'teacher-setup') {
@@ -534,7 +547,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     }
 
     const currentIndex = stepOrder.indexOf(fromStep);
-    if (currentIndex > 1) { // Don't go back to splash
+    if (currentIndex > 0) {
       goToStep(stepOrder[currentIndex - 1]);
     }
   }, [goToStep]);

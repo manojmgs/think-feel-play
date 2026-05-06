@@ -18,6 +18,7 @@ interface PlayerProfileProps {
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBack?: () => void;
+  onPickLanguage?: () => void;
 }
 
 const PlayerProfile = ({
@@ -27,6 +28,7 @@ const PlayerProfile = ({
   onSelectProfile,
   onContinueAsGuest,
   onBack,
+  onPickLanguage,
 }: PlayerProfileProps) => {
   const { t } = useLanguage();
   const { user, isAuthenticated } = useAuth();
@@ -109,6 +111,15 @@ const PlayerProfile = ({
 
   const handleCompleteFtue = () => {
     navigate('/ftue?reentry=demo', { replace: true });
+  };
+
+  const handlePickLanguage = () => {
+    if (onPickLanguage) {
+      onPickLanguage();
+      return;
+    }
+
+    toast({ title: '🌐', description: t('common.changeLanguage') + ' → Use the globe button at bottom-right' });
   };
 
   const isTeacher = user.role === 'teacherAdmin' || user.role === 'teacher' || user.userType === 'teacher-admin';
@@ -438,15 +449,13 @@ const PlayerProfile = ({
                   🎮 {t('common.guestPlayer')}
                 </Button>
               )}
-              {onBack && (
-                <Button
-                  onClick={() => toast({ title: '🌐', description: t('common.changeLanguage') + ' → Use the globe button at bottom-right' })}
-                  variant="ghost"
-                  className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  🌐 {t('common.changeLanguage')}
-                </Button>
-              )}
+              <Button
+                onClick={handlePickLanguage}
+                variant="ghost"
+                className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                🌐 {t('common.changeLanguage')}
+              </Button>
 
               {/* Parent/Teacher Login Section */}
               <div className="border-t border-border pt-3 mt-3">
@@ -551,16 +560,13 @@ const PlayerProfile = ({
                 </Button>
               </div>
 
-              {/* Ensure Change Language is available here too if this is the initial screen */}
-              {profiles.length === 0 && (
-                 <Button
-                    onClick={() => toast({ title: '🌐', description: t('common.changeLanguage') + ' → Use the globe button at bottom-right' })}
-                    variant="ghost"
-                    className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    🌐 {t('common.changeLanguage')}
-                 </Button>
-              )}
+              <Button
+                onClick={handlePickLanguage}
+                variant="ghost"
+                className="w-full py-4 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                🌐 {t('common.changeLanguage')}
+              </Button>
             </div>
           </div>
         )}

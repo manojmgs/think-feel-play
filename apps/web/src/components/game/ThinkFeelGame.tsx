@@ -272,6 +272,8 @@ const ThinkFeelGame = () => {
   const handleSwitchProfile = useCallback(() => setGamePhase('profile'), []);
   const handleShowLeaderboard = useCallback(() => setGamePhase('leaderboard'), []);
   const handleShowSkills = useCallback(() => setGamePhase('skills'), []);
+  const handleOpenLanguagePicker = useCallback(() => setShowLanguagePicker(true), []);
+  const handleCloseLanguagePicker = useCallback(() => setShowLanguagePicker(false), []);
 
   const handleStartGame = useCallback(
     (p1: string, p2: string | null, singlePlayer: boolean) => {
@@ -431,7 +433,7 @@ const ThinkFeelGame = () => {
 
   // ── Early-exit views ────────────────────────────────────────────────────────
 
-  if (showLanguagePicker) return <LanguageSelector />;
+  if (showLanguagePicker) return <LanguageSelector onClose={handleCloseLanguagePicker} />;
 
   if (gamePhase === 'leaderboard') {
     return <Leaderboard leaderboard={playerProfile.sessions} currentPlayerId={currentProfile?.id} onClose={handleGoHome} getLeaderboard={playerProfile.getLeaderboard} />;
@@ -457,6 +459,7 @@ const ThinkFeelGame = () => {
     multiplayerEnabled: gameSettings.multiplayerEnabled, currentGameMode,
     player1Name, player2Name, isSinglePlayer, unlockedLevels,
     onSelectDifficulty: handleSelectDifficulty, onBackToModeSelect: handleBackToModes,
+    onPickLanguage: handleOpenLanguagePicker,
   });
 
   const thinkFeelRoutes = ThinkFeelRoutes({
@@ -494,7 +497,7 @@ const ThinkFeelGame = () => {
 
   const showQuit = QUIT_BUTTON_PHASES.has(gamePhase);
   const topBar = showQuit
-    ? <GameTopBar onQuit={handleQuit} />
+    ? <GameTopBar onQuit={handleQuit} onPickLanguage={handleOpenLanguagePicker} />
     : null;
 
   const scoreBoard = gamePhase === 'playing'
