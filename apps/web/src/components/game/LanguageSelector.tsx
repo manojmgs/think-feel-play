@@ -3,11 +3,16 @@ import { SupportedLanguage, useLanguage } from '@/contexts/LanguageContext';
 import { supportedLanguages } from '@/contexts/i18n';
 import { Button } from '@/components/ui/button';
 
-const LanguageSelector = () => {
-  const { setLanguage } = useLanguage();
+interface LanguageSelectorProps {
+  onClose?: () => void;
+}
+
+const LanguageSelector = ({ onClose }: LanguageSelectorProps) => {
+  const { setLanguage, t } = useLanguage();
 
   const handleSelectLanguage = (lang: SupportedLanguage) => {
     setLanguage(lang);
+    onClose?.();
   };
 
   return (
@@ -27,6 +32,14 @@ const LanguageSelector = () => {
         >
           🌍
         </motion.div>
+
+        {onClose && (
+          <div className="mb-4 flex justify-end">
+            <Button variant="ghost" onClick={onClose} className="rounded-full px-4 py-2">
+              {t('common.back')}
+            </Button>
+          </div>
+        )}
 
         {/* Title - shown in all languages */}
         <h1 className="text-kid-xl font-bold text-foreground mb-2">

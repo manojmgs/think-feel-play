@@ -129,5 +129,28 @@ dev_mark_resp.json
 screenshots/
 scripts/screenshot.png
 
+# =============================================================================
+# ROOT-LEVEL BUILD ARTIFACTS (Phase 4.2 — Production Roadmap)
+# =============================================================================
+build_errors*.txt
+build_final*.txt
+build_full.txt
+build_latest.txt
+build_now.txt
+build_output.txt
+build[0-9]*.txt
+vite_err.txt
+vite_out.txt
+vitest_output.txt
+tsc_build.txt
+tsc_current.txt
+tsc_errors_now.txt
+test_output.txt
+test-output.log
+bloom-backfill-report.csv
+duplicates_by_role.csv
+translation-audit-report.json
+tmp_compose_config.yml
+
 # Generated translation files
 src/locales/**/*.generated.ts

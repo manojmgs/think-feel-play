@@ -16,6 +16,7 @@ export interface ProfileRoutesProps {
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBackFromProfile: () => void;
+  onPickLanguage?: () => void;
 
   // mode select + welcome
   currentProfileName: string;
@@ -53,6 +54,7 @@ export function ProfileRoutes(props: ProfileRoutesProps): {
     onSelectProfile,
     onContinueAsGuest,
     onBackFromProfile,
+    onPickLanguage,
 
     currentProfileName,
     currentProfileAvatar,
@@ -83,6 +85,7 @@ export function ProfileRoutes(props: ProfileRoutesProps): {
         onSelectProfile={onSelectProfile}
         onContinueAsGuest={onContinueAsGuest}
         onBack={onBackFromProfile}
+        onPickLanguage={onPickLanguage}
       />
     ),
 

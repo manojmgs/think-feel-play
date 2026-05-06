@@ -166,7 +166,7 @@ router.put('/:id', requireRole('teacher', 'parent', 'admin'), asyncHandler(async
   const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
   if (!user) throw ApiError.notFound('User');
 
-  const setId = parseInt(req.params.id, 10);
+  const setId = parseInt(String(req.params.id), 10);
   if (isNaN(setId)) throw ApiError.badRequest('Invalid set ID');
 
   const { theme, cognitive_objective, questions_data, pedagogy_tags, status } = req.body;
@@ -196,7 +196,7 @@ router.delete('/:id', requireRole('teacher', 'parent', 'admin'), asyncHandler(as
   const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
   if (!user) throw ApiError.notFound('User');
 
-  const setId = parseInt(req.params.id, 10);
+  const setId = parseInt(String(req.params.id), 10);
   if (isNaN(setId)) throw ApiError.badRequest('Invalid set ID');
 
   try {
@@ -218,7 +218,7 @@ router.post('/:id/approve', requireRole('teacher', 'admin'), asyncHandler(async 
   const user = await User.findOne({ where: { firebase_uid: req.user.uid } });
   if (!user) throw ApiError.notFound('User');
 
-  const setId = parseInt(req.params.id, 10);
+  const setId = parseInt(String(req.params.id), 10);
   if (isNaN(setId)) throw ApiError.badRequest('Invalid set ID');
 
   try {

@@ -2,7 +2,7 @@
  * Server startup — extracted from app.ts (Phase 2, Step 2.3)
  */
 
-import { sequelize, testConnection } from './config/database';
+import { sequelize, testConnection, waitForDatabase } from './config/database';
 import type { Express } from 'express';
 
 const PORT = process.env.PORT || 3001;
@@ -12,6 +12,9 @@ const PORT = process.env.PORT || 3001;
  */
 export async function startServer(app: Express): Promise<void> {
   try {
+    // Wait for DB with retries (helps when DB container is still initializing)
+    await waitForDatabase();
+    // final check
     await testConnection();
     console.log('✅ Database connection established');
 

@@ -100,11 +100,18 @@ services:
     build:
       context: ./firebase
       dockerfile: Dockerfile
+      args:
+        # Allow compose to control whether the image includes a JVM (default: false)
+        INSTALL_JAVA: ${FIREBASE_INSTALL_JAVA:-false}
     image: pequemente-firebase:local
     container_name: pequemente-firebase
     working_dir: /workspace
-    command: >
-      sh -c "firebase emulators:start --only firestore,auth,storage,pubsub --project ${FIREBASE_PROJECT_ID:-think-feel-play} --import=/workspace/.emulator-data --export-on-exit"
+    # For local docker builds, we avoid running the Pub/Sub emulator because it
+    # requires a JVM (Java) which may not be available in the build environment
+    # or may fail behind corporate intercepting proxies when downloading JDK.
+    # If you need Pub/Sub emulator, run it outside Docker or ensure the Dockerfile
+    # installs a JDK reliably (this repo previously attempted to download Temurin).
+    command: /usr/local/bin/start-emulators.sh
     environment:
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-think-feel-play}
       HOST: 0.0.0.0

@@ -19,16 +19,8 @@ import {
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/contexts/LanguageContext';
-import type { SupportedLanguage } from '@/contexts/i18n';
+import { supportedLanguages, type SupportedLanguage } from '@/contexts/i18n';
 import { AuthContext } from '@/contexts/AuthContext';
-
-const LANGUAGES = [
-  { code: 'en' as SupportedLanguage, label: 'English', flag: '🇺🇸' },
-  { code: 'es' as SupportedLanguage, label: 'Español', flag: '🇪🇸' },
-  { code: 'hi' as SupportedLanguage, label: 'हिंदी', flag: '🇮🇳' },
-  { code: 'ar' as SupportedLanguage, label: 'العربية', flag: '🇸🇦' },
-  { code: 'de' as SupportedLanguage, label: 'Deutsch', flag: '🇩🇪' },
-];
 
 interface LanguageSwitcherFloatProps {
   disabled?: boolean;
@@ -45,7 +37,7 @@ interface LanguageMenuItemsProps {
 }
 
 function resolveCurrentLanguage(language: SupportedLanguage) {
-  return LANGUAGES.find((item) => item.code === language) ?? LANGUAGES[0];
+  return supportedLanguages.find((item) => item.code === language) ?? supportedLanguages[0];
 }
 
 function buildMenuOpenSetter(
@@ -71,7 +63,7 @@ function LanguageMenuItems({
 }: LanguageMenuItemsProps) {
   return (
     <>
-      {LANGUAGES.map((lang) => (
+      {supportedLanguages.map((lang) => (
         <DropdownMenuItem
           key={lang.code}
           onClick={() => onLanguageChange(lang.code)}
@@ -83,7 +75,7 @@ function LanguageMenuItems({
         >
           <span className="text-2xl" aria-hidden="true">{lang.flag}</span>
           <div className="flex flex-1 items-center justify-between gap-3">
-            <span className="truncate text-base font-semibold">{lang.label}</span>
+            <span className="truncate text-base font-semibold">{lang.nativeName}</span>
             <DropdownMenuShortcut className="pm-text-secondary opacity-100">
               {lang.code.toUpperCase()}
             </DropdownMenuShortcut>
@@ -111,6 +103,8 @@ function LanguageMenuItems({
 }
 
 function LanguageTriggerButton({ disabled, flag }: { disabled: boolean; flag: string }) {
+  const { t } = useLanguage();
+
   return (
     <Button
       variant="outline"
@@ -122,8 +116,8 @@ function LanguageTriggerButton({ disabled, flag }: { disabled: boolean; flag: st
           ? 'cursor-not-allowed opacity-50'
           : 'border-[var(--color-border-subtle)] hover:scale-105 hover:border-primary hover:bg-primary/5 active:scale-95'
       )}
-      title={disabled ? 'Finish consequence to change language' : 'Change Language'}
-      aria-label="Change language"
+      title={disabled ? 'Finish consequence to change language' : t('common.changeLanguage')}
+      aria-label={t('common.changeLanguage')}
     >
       <div className="flex flex-col items-center">
         <Globe className={cn('h-5 w-5', disabled ? 'pm-text-secondary' : 'text-primary')} />
@@ -160,10 +154,8 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
   const currentLanguage = resolveCurrentLanguage(language);
 
   const handleLanguageChange = (newLang: SupportedLanguage) => {
-    console.log('[LanguageSwitcher] Changing language from', language, 'to', newLang);
     setLanguage(newLang);
     setMenuOpen(false);
-    console.log('[LanguageSwitcher] Language changed, menu closed');
   };
 
   const handleLogout = async () => {
@@ -202,4 +194,3 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
   );
 }
 
-export default LanguageSwitcherFloat;

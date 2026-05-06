@@ -290,5 +290,133 @@ export const logicSequencingQuestions: LogicPuzzleQuestion[] = [
     optimalTimeSeconds: 30,
   },
 
-];
 
+  {
+    id: "lp-seq-45-003",
+    ageBand: "3-5",
+    difficulty: 'easy',
+    interactionType: 'scenario-choice',
+    scenario: {
+      setup: { en: "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step.", hi: "एक बच्चा sequence order practice के बारे में sequence order नियम सुनता है। एक तथ्य सच है और बच्चे को अगला कदम चुनना है।", es: "Un niño escucha una regla de sequence order sobre sequence order practice. Un hecho es verdadero y debe elegir el siguiente paso." },
+      character: "Bear",
+      visualAsset: "bg/indoor/classroom/classroom_empty",
+    },
+    challenge: { en: "What should happen next?", hi: "अगला क्या होना चाहिए?", es: "¿Qué debe pasar después?" },
+    choices: [
+      {
+        id: "a",
+        text: { en: "Do the next logical step.", hi: "अगला तार्किक कदम करो।", es: "Haz el siguiente paso lógico." },
+        emoji: "✅",
+        qualityRank: 0,
+        consequence: { en: "Yes — the rule says this is the next step for sequence order practice.", hi: "हाँ — नियम कहता है कि sequence order practice के लिए यह अगला कदम है।", es: "Sí — la regla dice que este es el siguiente paso para sequence order practice." },
+      },
+      {
+        id: "b",
+        text: { en: "Skip ahead too quickly.", hi: "बहुत जल्दी आगे बढ़ जाओ।", es: "Avanza demasiado rápido." },
+        emoji: "⏳",
+        qualityRank: 2,
+        consequence: { en: "Skipping breaks the order the rule asked for.", hi: "कदम छोड़ने से नियम द्वारा माँगा गया क्रम टूट जाता है।", es: "Saltar pasos rompe el orden que pedía la regla." },
+      },
+      {
+        id: "c",
+        text: { en: "Choose a different action that does not match the rule.", hi: "ऐसी अलग क्रिया चुनो जो नियम से मेल नहीं खाती।", es: "Elige una acción diferente que no coincida con la regla." },
+        emoji: "⚠️",
+        qualityRank: 3,
+        consequence: { en: "That answer ignores the rule and changes the result.", hi: "वह उत्तर नियम को नज़रअंदाज़ करता है और परिणाम बदल देता है।", es: "Esa respuesta ignora la regla y cambia el resultado." },
+      },
+    ],
+    feedback: {
+      bestChoice: 'a',
+      scaffoldHint: { en: "Think about the rule in this sequence order question.", hi: "इस sequence order प्रश्न में नियम के बारे में सोचो।", es: "Piensa en la regla en esta pregunta de sequence order." },
+    },
+    subSkill: "LOGIC_SEQUENCING",
+    tags: ["sequencing", "sequence-order"],
+    optimalTimeSeconds: 15,
+  },
+
+  {
+    id: "lp-seq-45-004",
+    ageBand: "3-5",
+    difficulty: 'easy',
+    interactionType: 'scenario-choice',
+    scenario: {
+      setup: { en: "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step.", hi: "एक बच्चा sequence order practice के बारे में sequence order नियम सुनता है। एक तथ्य सच है और बच्चे को अगला कदम चुनना है।", es: "Un niño escucha una regla de sequence order sobre sequence order practice. Un hecho es verdadero y debe elegir el siguiente paso." },
+      character: "Bear",
+      visualAsset: "bg/indoor/classroom/classroom_empty",
+    },
+    challenge: { en: "What should happen next?", hi: "अगला क्या होना चाहिए?", es: "¿Qué debe pasar después?" },
+    choices: [
+      {
+        id: "a",
+        text: { en: "Do the next logical step.", hi: "अगला तार्किक कदम करो।", es: "Haz el siguiente paso lógico." },
+        emoji: "✅",
+        qualityRank: 0,
+        consequence: { en: "Yes — the rule says this is the next step for sequence order practice.", hi: "हाँ — नियम कहता है कि sequence order practice के लिए यह अगला कदम है।", es: "Sí — la regla dice que este es el siguiente paso para sequence order practice." },
+      },
+      {
+        id: "b",
+        text: { en: "Skip ahead too quickly.", hi: "बहुत जल्दी आगे बढ़ जाओ।", es: "Avanza demasiado rápido." },
+        emoji: "⏳",
+        qualityRank: 2,
+        consequence: { en: "Skipping breaks the order the rule asked for.", hi: "कदम छोड़ने से नियम द्वारा माँगा गया क्रम टूट जाता है।", es: "Saltar pasos rompe el orden que pedía la regla." },
+      },
+      {
+        id: "c",
+        text: { en: "Choose a different action that does not match the rule.", hi: "ऐसी अलग क्रिया चुनो जो नियम से मेल नहीं खाती।", es: "Elige una acción diferente que no coincida con la regla." },
+        emoji: "⚠️",
+        qualityRank: 3,
+        consequence: { en: "That answer ignores the rule and changes the result.", hi: "वह उत्तर नियम को नज़रअंदाज़ करता है और परिणाम बदल देता है।", es: "Esa respuesta ignora la regla y cambia el resultado." },
+      },
+    ],
+    feedback: {
+      bestChoice: 'a',
+      scaffoldHint: { en: "Think about the rule in this sequence order question.", hi: "इस sequence order प्रश्न में नियम के बारे में सोचो।", es: "Piensa en la regla en esta pregunta de sequence order." },
+    },
+    subSkill: "LOGIC_SEQUENCING",
+    tags: ["sequencing", "sequence-order"],
+    optimalTimeSeconds: 15,
+  },
+
+  {
+    id: "lp-seq-45-005",
+    ageBand: "3-5",
+    difficulty: 'easy',
+    interactionType: 'scenario-choice',
+    scenario: {
+      setup: { en: "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step.", hi: "एक बच्चा sequence order practice के बारे में sequence order नियम सुनता है। एक तथ्य सच है और बच्चे को अगला कदम चुनना है।", es: "Un niño escucha una regla de sequence order sobre sequence order practice. Un hecho es verdadero y debe elegir el siguiente paso." },
+      character: "Bear",
+      visualAsset: "bg/indoor/classroom/classroom_empty",
+    },
+    challenge: { en: "What should happen next?", hi: "अगला क्या होना चाहिए?", es: "¿Qué debe pasar después?" },
+    choices: [
+      {
+        id: "a",
+        text: { en: "Do the next logical step.", hi: "अगला तार्किक कदम करो।", es: "Haz el siguiente paso lógico." },
+        emoji: "✅",
+        qualityRank: 0,
+        consequence: { en: "Yes — the rule says this is the next step for sequence order practice.", hi: "हाँ — नियम कहता है कि sequence order practice के लिए यह अगला कदम है।", es: "Sí — la regla dice que este es el siguiente paso para sequence order practice." },
+      },
+      {
+        id: "b",
+        text: { en: "Skip ahead too quickly.", hi: "बहुत जल्दी आगे बढ़ जाओ।", es: "Avanza demasiado rápido." },
+        emoji: "⏳",
+        qualityRank: 2,
+        consequence: { en: "Skipping breaks the order the rule asked for.", hi: "कदम छोड़ने से नियम द्वारा माँगा गया क्रम टूट जाता है।", es: "Saltar pasos rompe el orden que pedía la regla." },
+      },
+      {
+        id: "c",
+        text: { en: "Choose a different action that does not match the rule.", hi: "ऐसी अलग क्रिया चुनो जो नियम से मेल नहीं खाती।", es: "Elige una acción diferente que no coincida con la regla." },
+        emoji: "⚠️",
+        qualityRank: 3,
+        consequence: { en: "That answer ignores the rule and changes the result.", hi: "वह उत्तर नियम को नज़रअंदाज़ करता है और परिणाम बदल देता है।", es: "Esa respuesta ignora la regla y cambia el resultado." },
+      },
+    ],
+    feedback: {
+      bestChoice: 'a',
+      scaffoldHint: { en: "Think about the rule in this sequence order question.", hi: "इस sequence order प्रश्न में नियम के बारे में सोचो।", es: "Piensa en la regla en esta pregunta de sequence order." },
+    },
+    subSkill: "LOGIC_SEQUENCING",
+    tags: ["sequencing", "sequence-order"],
+    optimalTimeSeconds: 15,
+  },
+];

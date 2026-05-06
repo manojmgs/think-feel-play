@@ -371,11 +371,420 @@ export const logicSystemsQuestions: ScenarioQuestion[] = [
       },
     ],
   },
-
-  // TODO: Q3/5 — LOGIC_SYSTEMS 8-10 (theme: school lunch queue system)
-  // TODO: Q4/5 — LOGIC_SYSTEMS 8-10 (theme: social media engagement feedback loop)
-  // TODO: Q5/5 — LOGIC_SYSTEMS 8-10 (theme: water cycle as a system)
-
+  {
+    id: "ld-sys-812-003",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on school lunch queue system. The rule is clear and one clue is true.", hi: "एक बच्चा school lunch queue system पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en school lunch queue system. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for school lunch queue system.", hi: "यही school lunch queue system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para school lunch queue system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for school lunch queue system.", hi: "यही school lunch queue system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para school lunch queue system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-sys-812-004",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on social media engagement feedback loop. The rule is clear and one clue is true.", hi: "एक बच्चा social media engagement feedback loop पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en social media engagement feedback loop. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social media engagement feedback loop.", hi: "यही social media engagement feedback loop के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social media engagement feedback loop." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social media engagement feedback loop.", hi: "यही social media engagement feedback loop के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social media engagement feedback loop." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-sys-812-005",
+    ageBand: "8-12",
+    difficulty: "easy",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on water cycle as a system. The rule is clear and one clue is true.", hi: "एक बच्चा water cycle as a system पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en water cycle as a system. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for water cycle as a system.", hi: "यही water cycle as a system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para water cycle as a system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for water cycle as a system.", hi: "यही water cycle as a system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para water cycle as a system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
   // ── Ages 12-15 — Complex multi-feedback systems, leverage points ─────────
 
   // Q1/5 — LOGIC_SYSTEMS 12-15
@@ -515,10 +924,557 @@ export const logicSystemsQuestions: ScenarioQuestion[] = [
       },
     ],
   },
-
-  // TODO: Q2/5 — LOGIC_SYSTEMS 12-15 (theme: antibiotic resistance as a co-evolutionary system)
-  // TODO: Q3/5 — LOGIC_SYSTEMS 12-15 (theme: social media algorithms and polarisation)
-  // TODO: Q4/5 — LOGIC_SYSTEMS 12-15 (theme: economic supply-demand feedback loops)
-  // TODO: Q5/5 — LOGIC_SYSTEMS 12-15 (theme: health system — patient load / hospital capacity)
+  {
+    id: "ld-sys-1215-002",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on antibiotic resistance as a co-evolutionary system. The rule is clear and one clue is true.", hi: "एक बच्चा antibiotic resistance as a co-evolutionary system पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en antibiotic resistance as a co-evolutionary system. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for antibiotic resistance as a co-evolutionary system.", hi: "यही antibiotic resistance as a co-evolutionary system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para antibiotic resistance as a co-evolutionary system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for antibiotic resistance as a co-evolutionary system.", hi: "यही antibiotic resistance as a co-evolutionary system के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para antibiotic resistance as a co-evolutionary system." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-sys-1215-003",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on social media algorithms and polarisation. The rule is clear and one clue is true.", hi: "एक बच्चा social media algorithms and polarisation पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en social media algorithms and polarisation. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social media algorithms and polarisation.", hi: "यही social media algorithms and polarisation के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social media algorithms and polarisation." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for social media algorithms and polarisation.", hi: "यही social media algorithms and polarisation के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para social media algorithms and polarisation." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-sys-1215-004",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on economic supply-demand feedback loops. The rule is clear and one clue is true.", hi: "एक बच्चा economic supply-demand feedback loops पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en economic supply-demand feedback loops. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for economic supply-demand feedback loops.", hi: "यही economic supply-demand feedback loops के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para economic supply-demand feedback loops." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for economic supply-demand feedback loops.", hi: "यही economic supply-demand feedback loops के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para economic supply-demand feedback loops." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
+  {
+    id: "ld-sys-1215-005",
+    ageBand: "12-15",
+    difficulty: "hard",
+    mainSkill: 'LOGIC',
+    subSkill: "LOGIC_SYSTEMS",
+    domain: {
+      primary: 'critical-thinking',
+      secondary: [],
+      curriculum: { casel: null, commonCore: null, ngss: null, cefr: null },
+      skills: {
+        cognitive: ["cause-effect-network"],
+        emotional: [],
+        logical: ["feedback-loops"],
+        mathematical: [],
+        scientific: [],
+        linguistic: [],
+      },
+    },
+    tokenConfig: {
+      earnPotential: { thoughtfulPlanning: 1, efficientSolution: 1, novelStrategy: 2 },
+      domainMultiplier: DOMAINS['critical-thinking'].tokenMultiplier,
+    },
+    scenario: {
+      text: { en: "A child is working on health system — patient load / hospital capacity. The rule is clear and one clue is true.", hi: "एक बच्चा health system — patient load / hospital capacity पर काम कर रहा है। नियम स्पष्ट है और एक संकेत सच है।", es: "Un niño trabaja en health system — patient load / hospital capacity. La regla es clara y una pista es verdadera." },
+      visualAssets: {
+        background: "bg/outdoor/playground",
+        characters: { main: "char/humans/emotions/child_thinking" },
+        objects: [],
+      },
+    },
+    challenge: { en: "What is the best logical choice?", hi: "सबसे अच्छा तार्किक विकल्प कौन सा है?", es: "¿Cuál es la mejor opción lógica?" },
+    rationalePrompt: { enabled: true, soft: true },
+    reflectionGate: {
+      triggersAfter: 3,
+      questions: [
+        {
+          text: { en: "How does system change help you choose the answer?", hi: "system change तुम्हें उत्तर चुनने में कैसे मदद करता है?", es: "¿Cómo te ayuda system change a elegir la respuesta?" },
+          required: true,
+          minLength: 12,
+        },
+      ],
+    },
+    choices: [
+      {
+        id: "a",
+        action: { en: "Use the rule and the true clue to reach the conclusion.", hi: "नियम और सच संकेत का उपयोग करके निष्कर्ष तक पहुँचो।", es: "Usa la regla y la pista verdadera para llegar a la conclusión." },
+        emoji: "✅",
+        outcome: "optimal",
+        attemptResult: {
+          step1: {
+            text: { en: "A good choice follows the rule and the clue together.", hi: "अच्छा विकल्प नियम और संकेत दोनों का पालन करता है।", es: "Una buena elección sigue juntos la regla y la pista." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "The rule and clue fit together, so the conclusion follows.", hi: "नियम और संकेत साथ मिलते हैं, इसलिए निष्कर्ष अनुसरण करता है।", es: "La regla y la pista encajan, así que la conclusión sigue." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "First, notice the rule in this system change question.", hi: "पहले, इस system change प्रश्न में नियम को ध्यान से देखो।", es: "Primero, observa la regla en esta pregunta de system change." },
+            visual: "vfx/think",
+            sound: "sfx/think",
+          },
+        },
+      },
+      {
+        id: "b",
+        action: { en: "Pick the answer that feels easiest.", hi: "वह उत्तर चुनो जो सबसे आसान लगे।", es: "Elige la respuesta que se sienta más fácil." },
+        emoji: "🤔",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Easy is not always logical. Check the rule first.", hi: "आसान हमेशा तार्किक नहीं होता। पहले नियम जाँचो।", es: "Lo fácil no siempre es lógico. Revisa primero la regla." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "Then match the true clue to that rule.", hi: "फिर उस नियम के साथ सच संकेत को मिलाओ।", es: "Luego, relaciona la pista verdadera con esa regla." },
+            visual: "vfx/lightbulb",
+            sound: "sfx/insight",
+          },
+        },
+      },
+      {
+        id: "c",
+        action: { en: "Guess without checking the clue.", hi: "संकेत को जाँचे बिना अनुमान लगाओ।", es: "Adivina sin revisar la pista." },
+        emoji: "🟡",
+        outcome: "suboptimal",
+        attemptResult: {
+          step1: {
+            text: { en: "Guessing skips the reasoning step.", hi: "अनुमान लगाने से तर्क का कदम छूट जाता है।", es: "Adivinar omite el paso de razonamiento." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "Check the rule before you choose; logic needs evidence.", hi: "चुनने से पहले नियम जाँचो; तर्क को सबूत चाहिए।", es: "Revisa la regla antes de elegir; la lógica necesita evidencia." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for health system — patient load / hospital capacity.", hi: "यही health system — patient load / hospital capacity के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para health system — patient load / hospital capacity." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+      {
+        id: "d",
+        action: { en: "Ignore the rule and choose a different path.", hi: "नियम को नज़रअंदाज़ करके दूसरा रास्ता चुनो।", es: "Ignora la regla y elige otro camino." },
+        emoji: "⚠️",
+        outcome: "risky",
+        attemptResult: {
+          step1: {
+            text: { en: "Ignoring the rule changes the logic of the answer.", hi: "नियम को नज़रअंदाज़ करने से उत्तर का तर्क बदल जाता है।", es: "Ignorar la regla cambia la lógica de la respuesta." },
+            visual: 'vfx/think',
+            sound: 'sfx/think',
+          },
+          step2: {
+            text: { en: "A different path can change the meaning of the answer.", hi: "अलग रास्ता उत्तर के अर्थ को बदल सकता है।", es: "Otro camino puede cambiar el significado de la respuesta." },
+            visual: 'vfx/lightbulb',
+            sound: 'sfx/insight',
+          },
+          step3: {
+            text: { en: "That gives the most reasonable answer for health system — patient load / hospital capacity.", hi: "यही health system — patient load / hospital capacity के लिए सबसे उचित उत्तर देता है।", es: "Eso da la respuesta más razonable para health system — patient load / hospital capacity." },
+            visual: "vfx/detective",
+            sound: "sfx/complete",
+          },
+        },
+      },
+    ],
+  },
 ];
 

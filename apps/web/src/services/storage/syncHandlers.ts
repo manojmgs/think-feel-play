@@ -1,0 +1,139 @@
+/**
+ * Sync Handlers — Registers flush handlers for the OfflineSyncQueue.
+ *
+ * Each handler maps a SyncItemType to a function that calls the backend
+ * via ApiClient. Called once at bootstrap (composition root).
+ *
+ * @module services/storage/syncHandlers
+ */
+
+import { registerSyncHandler } from './OfflineSyncQueue';
+import { ApiClient } from '@/services/api/ApiClient';
+
+/**
+ * Register all offline sync flush handlers.
+ * Must be called once at app startup (after bootstrap).
+ */
+export function registerAllSyncHandlers(): void {
+  // ─── profile:create ──────────────────────────────────────────────────────
+  registerSyncHandler('profile:create', async (item) => {
+    try {
+      const payload = item.payload as {
+        name?: string;
+        avatar?: string;
+        age?: number;
+        language?: string;
+      };
+      const response = await ApiClient.profiles.create(payload);
+      if (response.error) {
+        const isPermanent = response.status === 400 || response.status === 409;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
+  // ─── profile:update ──────────────────────────────────────────────────────
+  registerSyncHandler('profile:update', async (item) => {
+    try {
+      const payload = item.payload as { id: number; updates: Record<string, unknown> };
+      const response = await ApiClient.profiles.update(payload.id, payload.updates);
+      if (response.error) {
+        const isPermanent = response.status === 400 || response.status === 404;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
+  // ─── profile:delete ──────────────────────────────────────────────────────
+  registerSyncHandler('profile:delete', async (item) => {
+    try {
+      const payload = item.payload as { id: number };
+      const response = await ApiClient.profiles.delete(payload.id);
+      if (response.error) {
+        const isPermanent = response.status === 404;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
+  // ─── session:save ────────────────────────────────────────────────────────
+  registerSyncHandler('session:save', async (item) => {
+    try {
+      const payload = item.payload as {
+        sessionId?: number;
+        profileId?: number;
+        gameType?: string;
+        questions?: unknown[];
+        [key: string]: unknown;
+      };
+
+      // If we have a sessionId, update existing session
+      if (payload.sessionId) {
+        const response = await ApiClient.sessions.update(payload.sessionId, payload);
+        if (response.error) {
+          const isPermanent = response.status === 404;
+          return { success: false, permanent: isPermanent };
+        }
+
+        // Also record questions if present
+        if (payload.questions && payload.questions.length > 0) {
+          await ApiClient.sessions.recordQuestions(
+            payload.sessionId,
+            payload.questions as never[]
+          );
+        }
+        return { success: true };
+      }
+
+      // Otherwise create new session
+      const response = await ApiClient.sessions.create(payload);
+      if (response.error) {
+        const isPermanent = response.status === 400;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
+  // ─── ftue:complete ───────────────────────────────────────────────────────
+  registerSyncHandler('ftue:complete', async (item) => {
+    try {
+      const payload = item.payload as Parameters<typeof ApiClient.ftue.complete>[0];
+      const response = await ApiClient.ftue.complete(payload);
+      if (response.error) {
+        const isPermanent = response.status === 400 || response.status === 409;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+
+  // ─── question:submit ─────────────────────────────────────────────────────
+  registerSyncHandler('question:submit', async (item) => {
+    try {
+      const payload = item.payload as Record<string, unknown>;
+      const response = await ApiClient.questions.createCustom(payload);
+      if (response.error) {
+        const isPermanent = response.status === 400 || response.status === 422;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
+}
+

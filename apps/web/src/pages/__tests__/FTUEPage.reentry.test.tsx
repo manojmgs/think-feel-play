@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, waitFor } from '@testing-library/react';
+import { render, waitFor, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const navigateMock = vi.fn();
@@ -9,6 +9,8 @@ const { completeMock, getStatusMock } = vi.hoisted(() => ({
   completeMock: vi.fn(async () => ({ data: { success: true }, error: null })),
   getStatusMock: vi.fn(async () => ({ data: { userExists: false }, error: null })),
 }));
+
+let ftueCompletionState = { hydrated: true, isCompleted: true, role: null as 'kid' | 'parent' | 'teacher' | null };
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -45,7 +47,7 @@ vi.mock('@/contexts/useAuth', () => ({
 }));
 
 vi.mock('@/hooks/useFtueCompletion', () => ({
-  useFtueCompletion: () => ({ hydrated: true, isCompleted: true }),
+  useFtueCompletion: () => ftueCompletionState,
 }));
 
 vi.mock('@/components/ftue', () => ({
@@ -67,6 +69,7 @@ describe('FTUEPage replay and persona routing', () => {
     completeMock.mockClear();
     getStatusMock.mockClear();
     window.localStorage.clear();
+    ftueCompletionState = { hydrated: true, isCompleted: true, role: null };
   });
 
   it('redirects completed users home when replay is not requested', async () => {
@@ -96,6 +99,27 @@ describe('FTUEPage replay and persona routing', () => {
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith(expectedPath, { replace: true });
+    });
+  });
+
+  it('keeps a teacher moving when FTUE completion is saved locally after a backend failure', async () => {
+    ftueCompletionState = { hydrated: true, isCompleted: false, role: null };
+    completeMock.mockResolvedValueOnce({ data: null, error: 'offline' });
+
+    render(
+      <MemoryRouter initialEntries={['/ftue']}>
+        <FTUEPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'teacher' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'teacher' }));
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/teacher', { replace: true });
     });
   });
 });
