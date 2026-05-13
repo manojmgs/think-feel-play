@@ -7,7 +7,7 @@
 
 import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/config/firebase';
-import type { UserProfile } from '../AuthCore';
+import { AuthRole, AuthSubscriptionStatus, AuthUserType, type UserProfile } from '../AuthCore';
 
 /**
  * Save user to Firestore
@@ -56,9 +56,9 @@ export async function loadUserFromFirestore(firebaseUid: string): Promise<UserPr
         firebaseUid: data.firebaseUid || firebaseUid,
         emailOrPhone: data.emailOrPhone || data.email,
         displayName: data.displayName,
-        role: data.role || 'freePlayer',
-        userType: data.userType || 'player',
-        subscriptionStatus: data.subscriptionStatus || 'inactive',
+        role: data.role || AuthRole.FreePlayer,
+        userType: data.userType || AuthUserType.Player,
+        subscriptionStatus: data.subscriptionStatus || AuthSubscriptionStatus.Inactive,
         photoURL: data.photoURL || null,
       };
     }

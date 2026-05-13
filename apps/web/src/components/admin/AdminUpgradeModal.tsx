@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { AdminRole } from '@/contexts/AuthCore';
 import { useAuth } from '@/contexts/useAuth';
 import { PaymentService, PaymentMethod } from '@/services/PaymentService';
 import { toast } from '@/hooks/use-toast';
@@ -15,7 +16,7 @@ interface AdminUpgradeModalProps {
   onClose: () => void;
 }
 
-type AdminType = 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+type AdminType = AdminRole;
 
 export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, onClose }) => {
   const { t } = useLanguage();
@@ -33,7 +34,7 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
   // Role details
   const roles = [
     {
-      id: 'parentAdmin',
+      id: AdminRole.ParentAdmin,
       title: t('Parent Admin'),
       icon: Users,
       description: 'Perfect for managing your own child\'s progress.',
@@ -41,7 +42,7 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
       price: '$9.99/mo'
     },
     {
-        id: 'teacherAdmin',
+        id: AdminRole.TeacherAdmin,
         title: 'Teacher Admin',
         icon: GraduationCap,
         description: 'Manage a classroom of students.',
@@ -49,7 +50,7 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
         price: 'Institutional'
     },
     {
-        id: 'collegeAdmin',
+        id: AdminRole.CollegeAdmin,
         title: 'College Admin',
         icon: School,
         description: 'For institutions and research groups.',
@@ -61,8 +62,8 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
   const countryCode = (navigator.language?.split('-')[1] || '').toUpperCase();
 
   const skuForRole = (role: AdminType): string => {
-    if (role === 'parentAdmin') return 'parent_admin_yearly';
-    if (role === 'teacherAdmin') return 'teacher_admin_yearly';
+    if (role === AdminRole.ParentAdmin) return 'parent_admin_yearly';
+    if (role === AdminRole.TeacherAdmin) return 'teacher_admin_yearly';
     return 'college_admin_yearly';
   };
 

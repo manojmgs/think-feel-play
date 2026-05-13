@@ -3,6 +3,7 @@ import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { Button } from '@/components/ui/button';
 import { PaymentService } from '@/services/PaymentService';
+import { AdminRole, AuthRole } from '@/contexts/AuthCore';
 import { useAuth } from '@/contexts/useAuth';
 
 // Load Stripe outside of component (preferred) — but allow runtime init when missing
@@ -80,6 +81,8 @@ type VerifyResponse =
   | { ok: true; finalized?: boolean; status?: string }
   | { ok: false; error: string; detail?: string };
 
+type RoleToGrant = AdminRole | AuthRole.PremiumPlayer;
+
 interface CheckoutFormProps {
   amount: number;
   currency: string;
@@ -87,7 +90,7 @@ interface CheckoutFormProps {
   onCancel: () => void;
   returnUrl: string;
   sku: string;
-  roleToGrant?: 'premiumPlayer' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+  roleToGrant?: RoleToGrant;
 }
 
 const CheckoutForm = ({ amount, currency, onSuccess, onCancel, returnUrl, sku, roleToGrant }: CheckoutFormProps) => {
@@ -279,7 +282,7 @@ interface StripePaymentModalProps {
   onSuccess: (id: string) => void;
   onCancel: () => void;
   sku?: string;
-  roleToGrant?: 'premiumPlayer' | 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin';
+  roleToGrant?: RoleToGrant;
 }
 
 const StripePaymentModal = ({ amount, currency, onSuccess, onCancel, sku = 'premium_player_yearly', roleToGrant }: StripePaymentModalProps) => {

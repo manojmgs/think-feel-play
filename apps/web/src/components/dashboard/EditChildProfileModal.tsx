@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import type { ChildSettings } from '@/components/dashboard/ChildSettingsModal';
+import { loadChildProfileSettings, saveChildProfileSettings } from './childProfileStorageHelpers';
 
 // Mobile-friendly segmented control option
 function SegmentedOption({
@@ -78,24 +79,13 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     setAge(child?.age ?? 6);
     setAvatar(child?.avatar || avatars[0] || '🦁');
 
-    // Load settings for this child from localStorage
-    try {
-      if (child?.id) {
-        const key = `pequemente_child_settings_${child.id}`;
-        const raw = localStorage.getItem(key);
-        if (raw) {
-          const parsed = JSON.parse(raw) as Partial<Record<string, unknown>>;
-          const migrated: Partial<Record<string, unknown>> = { ...parsed };
-          if ((parsed as any).allowedCategories && !(parsed as any).allowedGames) {
-            migrated.allowedGames = (parsed as any).allowedCategories; // best-effort
-            delete (migrated as any).allowedCategories;
-          }
-          setSettings(prev => ({ ...prev, ...(migrated as Partial<EditChildProfileSettings>) }));
-          return;
-        }
+    // Load settings for this child from storage
+    if (child?.id) {
+      const loaded = loadChildProfileSettings(child.id);
+      if (loaded) {
+        setSettings(prev => ({ ...prev, ...loaded }));
+        return;
       }
-    } catch {
-      // ignore
     }
     setSettings(DEFAULT_SETTINGS);
   }, [child, avatars, open]); // Added 'open' dependency to reset when re-opened
@@ -119,12 +109,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     setSaving(true);
     try {
       // Persist ALL modal settings locally (includes allowedGames & startingDifficulty)
-      try {
-        const key = `pequemente_child_settings_${child.id}`;
-        localStorage.setItem(key, JSON.stringify({ ...settings }));
-      } catch (e) {
-        console.warn('Failed to persist child settings locally', e);
-      }
+      saveChildProfileSettings(child.id, settings);
 
       // Only pass canonical settings to the dashboard hook (safe + stable contract)
       const canonicalSettings: ChildSettings = {

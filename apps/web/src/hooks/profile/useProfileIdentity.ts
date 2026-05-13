@@ -12,7 +12,7 @@
  * @module profile/useProfileIdentity
  */
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile, fromPlayerProfile } from './utils';
@@ -161,6 +161,11 @@ export function useProfileIdentity(): ProfileIdentityActions {
     return deduped;
   }, [dedupeProfiles, getProfileIdentityKey]);
 
-  return { getProfileIdentityKey, dedupeProfiles, reconcileLocalTempWithServer, commitProfiles };
+  // Stable object reference across renders — prevents useEffect loops in consumers
+  // that include this hook's return value in their dependency arrays.
+  return useMemo(
+    () => ({ getProfileIdentityKey, dedupeProfiles, reconcileLocalTempWithServer, commitProfiles }),
+    [getProfileIdentityKey, dedupeProfiles, reconcileLocalTempWithServer, commitProfiles],
+  );
 }
 

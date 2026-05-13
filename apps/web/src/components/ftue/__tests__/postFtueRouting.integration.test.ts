@@ -14,23 +14,24 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // ─── Mock react-router navigation ─────────────────────────────────────────────
 const mockNavigate = vi.fn();
+const getStatusMock = vi.fn().mockResolvedValue({ data: { userExists: true, completed: true }, error: null, status: 200 });
+const completeMock = vi.fn().mockResolvedValue({ data: { success: true }, error: null, status: 200 });
 vi.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
-  useSearchParams: () => [new URLSearchParams(), vi.fn()],
 }));
 
 // ─── Mock ApiClient ────────────────────────────────────────────────────────────
 vi.mock('@/services/api/ApiClient', () => ({
   default: {
     ftue: {
-      complete: vi.fn().mockResolvedValue({ data: { success: true }, error: null, status: 200 }),
-      getStatus: vi.fn().mockResolvedValue({ data: { userExists: true, completed: true }, error: null, status: 200 }),
+      complete: completeMock,
+      getStatus: getStatusMock,
     },
   },
   ApiClient: {
     ftue: {
-      complete: vi.fn().mockResolvedValue({ data: { success: true }, error: null, status: 200 }),
-      getStatus: vi.fn().mockResolvedValue({ data: { userExists: true, completed: true }, error: null, status: 200 }),
+      complete: completeMock,
+      getStatus: getStatusMock,
     },
   },
 }));
@@ -71,10 +72,15 @@ vi.mock('@/services/storage/ftueSyncStore', () => ({
   },
 }));
 
-vi.mock('@/components/ftue/ftueState', () => ({
-  getDemoSessionRoute: () => null,
-  isDemoSessionActive: () => false,
-}));
+vi.mock('@/components/ftue/ftueState', async () => {
+  const actual = await vi.importActual<typeof import('../ftueState')>('../ftueState');
+
+  return {
+    ...actual,
+    getDemoSessionRoute: () => null,
+    isDemoSessionActive: () => false,
+  };
+});
 
 vi.mock('@/hooks/use-toast', () => ({
   toast: vi.fn(),
@@ -123,8 +129,7 @@ describe('Post-FTUE Routing (Phase 1.4)', () => {
       // checks ApiClient.ftue.getStatus() + ftueRequired flag.
       // When dbUserExists=true && !ftueRequired → navigate('/', replace)
       // The mock is already registered at module level — just verify it exists.
-      const mod = await import('@/services/api/ApiClient');
-      expect(mod.ApiClient.ftue.getStatus).toBeDefined();
+      expect(getStatusMock).toBeDefined();
     });
   });
 

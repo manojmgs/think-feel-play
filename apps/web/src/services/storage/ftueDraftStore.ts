@@ -3,12 +3,14 @@ import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyVal
 // IndexedDB-backed FTUE draft persistence (PWA/offline resume)
 // - stores only the draft state (multi-step form progress)
 // - completion flag remains in localStorage for quick gating
+// NOTE: Must use DB_VERSION 2 to match IndexedDbProfileStoreAdapter and IndexedDbPendingActionsQueueAdapter
 
 const DB_NAME = 'pequemente_offline';
 const STORE_NAME = 'kv';
 const KEY = 'ftue:draft:v1';
+const DB_VERSION = 2; // Must match other adapters using pequemente_offline
 
-const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: 1 });
+const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: DB_VERSION });
 
 export const ftueDraftStore = {
   isSupported: kv.isSupported,

@@ -1,0 +1,475 @@
+/**
+ * SystemAdminPanel — Sprint 8
+ *
+ * Internal platform management panel for co-founders / system admins.
+ * Features:
+ *   - User search, suspend, reactivate
+ *   - School & org management
+ *   - User impersonation (with visible banner + full audit trail)
+ *   - Audit log viewer
+ *   - Feature flag management
+ *
+ * Access: role='admin' only. MFA enforced at Firebase level.
+ * Every destructive action requires confirmation.
+ */
+
+import React, { useEffect, useState, useCallback } from 'react';
+import {
+  Shield, Search, Users, Building2, FileText,
+  ToggleLeft, ToggleRight, AlertTriangle, RefreshCw,
+  Eye, EyeOff, X, ChevronDown, ChevronUp,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { ApiClient } from '@/services/api/ApiClient';
+import { toast } from '@/hooks/use-toast';
+import { auth } from '@/config/firebase';
+import { signInWithCustomToken } from 'firebase/auth';
+
+// ── Types ──────────────────────────────────────────────────────────────────────
+
+type AdminTab = 'users' | 'schools' | 'orgs' | 'audit-log' | 'feature-flags';
+
+interface UserRow {
+  id: number;
+  firebaseUid: string;
+  email: string | null;
+  displayName: string | null;
+  role: string;
+  isActive: boolean;
+  createdAt: string;
+  subscription: { status: string; plan: string } | null;
+}
+
+interface SchoolRow {
+  id: number;
+  name: string;
+  orgId: number | null;
+  isActive: boolean;
+  teacherCount: number;
+  createdAt: string;
+}
+
+interface AuditEntry {
+  id: number;
+  actor_uid: string;
+  subject_uid: string | null;
+  action: string;
+  payload: unknown;
+  ip_address: string | null;
+  created_at: string;
+}
+
+interface ImpersonationState {
+  active: boolean;
+  banner: string;
+  subjectUid: string;
+}
+
+// ── Impersonation Banner ───────────────────────────────────────────────────────
+
+const ImpersonationBanner: React.FC<{ state: ImpersonationState; onEnd: () => void }> = ({ state, onEnd }) => (
+  <div className="fixed top-0 inset-x-0 z-50 bg-amber-500 text-white text-sm py-2 px-4 flex items-center justify-between gap-4 shadow-md">
+    <div className="flex items-center gap-2">
+      <AlertTriangle className="w-4 h-4 shrink-0" />
+      <span>{state.banner}</span>
+    </div>
+    <Button
+      size="sm"
+      variant="outline"
+      className="border-white text-white hover:bg-amber-600 hover:text-white shrink-0"
+      onClick={onEnd}
+    >
+      <X className="w-3 h-3 mr-1" /> End impersonation
+    </Button>
+  </div>
+);
+
+// ── Users Tab ──────────────────────────────────────────────────────────────────
+
+const UsersTab: React.FC<{ onImpersonate: (state: ImpersonationState) => void }> = ({ onImpersonate }) => {
+  const [query, setQuery] = useState('');
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const search = useCallback(async (q?: string) => {
+    setLoading(true);
+    const res = await ApiClient.admin.searchUsers({ q: q ?? query, limit: 50 });
+    if (res.data) {
+      setUsers(res.data.users as UserRow[]);
+      setTotal(res.data.total);
+    }
+    setLoading(false);
+  }, [query]);
+
+  useEffect(() => { search(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const suspend = async (uid: string) => {
+    if (!confirm('Suspend this user? They will lose access immediately.')) return;
+    const res = await ApiClient.admin.suspendUser(uid);
+    if (res.data?.success) {
+      toast({ title: 'User suspended' });
+      search();
+    }
+  };
+
+  const reactivate = async (uid: string) => {
+    const res = await ApiClient.admin.reactivateUser(uid);
+    if (res.data?.success) {
+      toast({ title: 'User reactivated' });
+      search();
+    }
+  };
+
+  const impersonate = async (uid: string) => {
+    if (!confirm('Start impersonation? All actions in this session will be audit-logged.')) return;
+    const res = await ApiClient.admin.startImpersonation(uid);
+    if (res.data) {
+      try {
+        await signInWithCustomToken(auth, res.data.customToken);
+        onImpersonate({
+          active: true,
+          banner: res.data.banner,
+          subjectUid: res.data.subjectUid,
+        });
+        toast({ title: 'Impersonation started', description: res.data.banner });
+      } catch {
+        toast({ title: 'Impersonation failed', description: 'Could not sign in as subject.', variant: 'destructive' });
+      }
+    }
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <Input
+          placeholder="Search by email, name, or UID…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && search()}
+          className="flex-1"
+        />
+        <Button onClick={() => search()} disabled={loading}>
+          {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+        </Button>
+      </div>
+
+      <p className="text-xs text-muted-foreground">{total} user{total !== 1 ? 's' : ''} found</p>
+
+      <div className="space-y-2">
+        {users.map((u) => (
+          <Card key={u.firebaseUid}>
+            <CardContent className="py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-medium text-sm truncate">{u.displayName ?? u.email ?? u.firebaseUid}</p>
+                    <Badge variant="outline" className="text-[10px] shrink-0">{u.role}</Badge>
+                    {!u.isActive && <Badge variant="destructive" className="text-[10px] shrink-0">Suspended</Badge>}
+                  </div>
+                  <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+                  {u.subscription && (
+                    <p className="text-xs text-muted-foreground">Plan: {u.subscription.plan} · {u.subscription.status}</p>
+                  )}
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    className="w-7 h-7"
+                    title="Toggle details"
+                    onClick={() => setExpanded(expanded === u.firebaseUid ? null : u.firebaseUid)}
+                  >
+                    {expanded === u.firebaseUid ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                  </Button>
+                </div>
+              </div>
+
+              {expanded === u.firebaseUid && (
+                <div className="mt-3 pt-3 border-t flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => impersonate(u.firebaseUid)}>
+                    <Eye className="w-3 h-3 mr-1" /> Impersonate
+                  </Button>
+                  {u.isActive ? (
+                    <Button size="sm" variant="destructive" onClick={() => suspend(u.firebaseUid)}>
+                      Suspend
+                    </Button>
+                  ) : (
+                    <Button size="sm" variant="outline" onClick={() => reactivate(u.firebaseUid)}>
+                      Reactivate
+                    </Button>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ── Schools Tab ────────────────────────────────────────────────────────────────
+
+const SchoolsTab: React.FC = () => {
+  const [schools, setSchools] = useState<SchoolRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const res = await ApiClient.admin.listSchools();
+    if (res.data) setSchools(res.data.schools as SchoolRow[]);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const suspend = async (id: number) => {
+    if (!confirm('Suspend this school? All teachers in this school will lose access immediately.')) return;
+    const res = await ApiClient.admin.suspendSchool(id);
+    if (res.data?.success) { toast({ title: 'School suspended' }); load(); }
+  };
+
+  const reactivate = async (id: number) => {
+    const res = await ApiClient.admin.reactivateSchool(id);
+    if (res.data?.success) { toast({ title: 'School reactivated' }); load(); }
+  };
+
+  if (loading) return <div className="py-8 text-center text-muted-foreground text-sm"><RefreshCw className="inline w-4 h-4 animate-spin mr-1" />Loading…</div>;
+
+  return (
+    <div className="space-y-2">
+      {schools.map((s) => (
+        <Card key={s.id}>
+          <CardContent className="py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-medium text-sm">{s.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {s.teacherCount} teacher{s.teacherCount !== 1 ? 's' : ''}
+                {s.orgId ? ` · Org ${s.orgId}` : ' · Independent'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!s.isActive && <Badge variant="destructive" className="text-[10px]">Suspended</Badge>}
+              {s.isActive ? (
+                <Button size="sm" variant="destructive" onClick={() => suspend(s.id)}>Suspend</Button>
+              ) : (
+                <Button size="sm" variant="outline" onClick={() => reactivate(s.id)}>Reactivate</Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+// ── Audit Log Tab ──────────────────────────────────────────────────────────────
+
+const AuditLogTab: React.FC = () => {
+  const [entries, setEntries] = useState<AuditEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    ApiClient.admin.getAuditLog({ limit: 100 }).then((res) => {
+      if (res.data) setEntries(res.data.entries as AuditEntry[]);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <div className="py-8 text-center text-muted-foreground text-sm"><RefreshCw className="inline w-4 h-4 animate-spin mr-1" />Loading audit log…</div>;
+
+  return (
+    <div className="space-y-2">
+      {entries.map((e) => (
+        <Card key={e.id}>
+          <CardContent className="py-2.5 text-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="font-mono font-semibold">{e.action}</span>
+                <span className="text-muted-foreground ml-2">by {e.actor_uid.slice(0, 8)}…</span>
+                {e.subject_uid && <span className="text-muted-foreground ml-1">on {e.subject_uid.slice(0, 8)}…</span>}
+              </div>
+              <span className="text-muted-foreground shrink-0">{new Date(e.created_at).toLocaleString()}</span>
+            </div>
+            {e.payload && (
+              <pre className="mt-1 bg-muted rounded p-1.5 text-[10px] overflow-auto max-h-24">
+                {JSON.stringify(e.payload, null, 2)}
+              </pre>
+            )}
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+// ── Feature Flags Tab ──────────────────────────────────────────────────────────
+
+const FeatureFlagsTab: React.FC = () => {
+  const [flags, setFlags] = useState<Record<string, boolean>>({});
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState<string | null>(null);
+
+  useEffect(() => {
+    ApiClient.admin.getFeatureFlags().then((res) => {
+      if (res.data) setFlags(res.data.flags);
+      setLoading(false);
+    });
+  }, []);
+
+  const toggle = async (flag: string) => {
+    setUpdating(flag);
+    const newVal = !flags[flag];
+    const res = await ApiClient.admin.updateFeatureFlag(flag, newVal);
+    if (res.data) {
+      setFlags((prev) => ({ ...prev, [flag]: res.data!.enabled }));
+      toast({ title: `Feature flag "${flag}" ${newVal ? 'enabled' : 'disabled'}` });
+    }
+    setUpdating(null);
+  };
+
+  if (loading) return <div className="py-8 text-center text-muted-foreground text-sm"><RefreshCw className="inline w-4 h-4 animate-spin mr-1" />Loading flags…</div>;
+
+  return (
+    <div className="space-y-2">
+      {Object.entries(flags).map(([flag, enabled]) => (
+        <Card key={flag}>
+          <CardContent className="py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-medium text-sm font-mono">{flag}</p>
+              <p className="text-xs text-muted-foreground">{enabled ? 'Enabled' : 'Disabled'}</p>
+            </div>
+            <Button
+              size="sm"
+              variant={enabled ? 'default' : 'outline'}
+              className="shrink-0"
+              disabled={updating === flag}
+              onClick={() => toggle(flag)}
+            >
+              {updating === flag ? (
+                <RefreshCw className="w-3 h-3 animate-spin" />
+              ) : enabled ? (
+                <><ToggleRight className="w-3 h-3 mr-1" /> On</>
+              ) : (
+                <><ToggleLeft className="w-3 h-3 mr-1" /> Off</>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+// ── Main Panel ─────────────────────────────────────────────────────────────────
+
+const TABS: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
+  { id: 'users',         label: 'Users',         icon: <Users className="w-4 h-4" /> },
+  { id: 'schools',       label: 'Schools',       icon: <Building2 className="w-4 h-4" /> },
+  { id: 'orgs',          label: 'Orgs',          icon: <Shield className="w-4 h-4" /> },
+  { id: 'audit-log',    label: 'Audit Log',     icon: <FileText className="w-4 h-4" /> },
+  { id: 'feature-flags', label: 'Feature Flags', icon: <ToggleRight className="w-4 h-4" /> },
+];
+
+export const SystemAdminPanel: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<AdminTab>('users');
+  const [impersonation, setImpersonation] = useState<ImpersonationState | null>(null);
+
+  const endImpersonation = useCallback(async () => {
+    await ApiClient.admin.endImpersonation();
+    setImpersonation(null);
+    toast({ title: 'Impersonation ended. You are back to your SystemAdmin account.' });
+    // Re-authenticate as the original admin (stored token in Firebase session)
+    window.location.reload();
+  }, []);
+
+  return (
+    <div className={impersonation?.active ? 'pt-12' : ''}>
+      {impersonation?.active && (
+        <ImpersonationBanner state={impersonation} onEnd={endImpersonation} />
+      )}
+
+      <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center gap-2">
+          <Shield className="w-6 h-6 text-destructive" />
+          <div>
+            <h1 className="text-xl font-bold leading-tight">SystemAdmin Panel</h1>
+            <p className="text-xs text-muted-foreground">All actions are audit-logged · MFA required</p>
+          </div>
+        </div>
+
+        {/* Tab nav */}
+        <div className="flex gap-1 border-b overflow-x-auto">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex items-center gap-1.5 px-3 py-2 text-sm whitespace-nowrap border-b-2 transition-colors ${
+                activeTab === tab.id
+                  ? 'border-primary text-primary font-medium'
+                  : 'border-transparent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {tab.icon} {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Tab content */}
+        <div>
+          {activeTab === 'users'         && <UsersTab onImpersonate={setImpersonation} />}
+          {activeTab === 'schools'       && <SchoolsTab />}
+          {activeTab === 'orgs'          && <OrgListTab />}
+          {activeTab === 'audit-log'    && <AuditLogTab />}
+          {activeTab === 'feature-flags' && <FeatureFlagsTab />}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ── Orgs Tab (inline — read-only in admin panel) ───────────────────────────────
+
+const OrgListTab: React.FC = () => {
+  const [orgs, setOrgs] = useState<Array<{ id: number; name: string; isActive: boolean; schoolCount: number; thresholdAlertSent: boolean }>>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    ApiClient.admin.listOrgs().then((res) => {
+      if (res.data) setOrgs(res.data.orgs as typeof orgs);
+      setLoading(false);
+    });
+  }, []);
+
+  if (loading) return <div className="py-8 text-center text-muted-foreground text-sm"><RefreshCw className="inline w-4 h-4 animate-spin mr-1" />Loading…</div>;
+
+  return (
+    <div className="space-y-2">
+      {orgs.map((o) => (
+        <Card key={o.id}>
+          <CardContent className="py-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="font-medium text-sm">{o.name}</p>
+              <p className="text-xs text-muted-foreground">{o.schoolCount} school{o.schoolCount !== 1 ? 's' : ''}</p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {o.thresholdAlertSent && (
+                <Badge variant="outline" className="text-[10px] border-amber-400 text-amber-700">Threshold reached</Badge>
+              )}
+              {!o.isActive && <Badge variant="destructive" className="text-[10px]">Inactive</Badge>}
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+export default SystemAdminPanel;
+

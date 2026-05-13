@@ -13,7 +13,7 @@
  * @see docs/TEACHER_DASHBOARD_PLAN.md
  */
 
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -46,6 +46,8 @@ import { TaskPusher } from './teacher/TaskPusher';
 import { DataViewsPanel } from './teacher/DataViewsPanel';
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
+import { getTeacherDashboardDemoData, type TeacherDashboardDemoData } from '@/services/demoLoader';
+import { readTeacherOnboardingProfile } from '@/services/storage/teacherOnboardingStore';
 
 // Import mock data services
 import { getMockTeacherData, StudentWithMetrics } from '@/services/mockTeacherData';
@@ -65,6 +67,26 @@ const MAX_FREE_STUDENTS = 100;
 
 type FilterType = 'all' | 'at-risk' | 'expert' | 'needs-help' | 'on-track';
 type SortType = 'name' | 'overallScore' | 'lastActivity' | 'status';
+type DashboardStudent = {
+  id: string;
+  name: string;
+  avatar: string;
+  group?: string;
+  parentEmail?: string;
+  consentStatus?: 'granted' | 'pending' | 'denied';
+  homeDataAvailable?: boolean;
+  classroomDataAvailable?: boolean;
+  lastActivity: Date;
+  metrics: {
+    cognitiveScore: number;
+    eqScore: number;
+    logicScore: number;
+    behavioralScore: number;
+    overallScore: number;
+    trend: StudentWithMetrics['metrics']['trend'];
+  };
+  status: StudentWithMetrics['status'];
+};
 
 export function TeacherDashboard({
   institutionName: propInstitutionName,
@@ -75,15 +97,67 @@ export function TeacherDashboard({
   onOpenMenu,
 }: TeacherDashboardProps) {
   const navigate = useNavigate();
+  const [demoData, setDemoData] = useState<TeacherDashboardDemoData | null>(null);
+  const teacherOnboardingProfile = useMemo(() => readTeacherOnboardingProfile(), []);
+  const isDemoTeacherSession = useMemo(() => {
+    try {
+      const raw = localStorage.getItem('pequemente_demo_metadata');
+      if (!raw) return false;
+      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string; demoProfileId?: string };
+      return meta.isDemo === true && meta.role === 'teacher';
+    } catch {
+      return false;
+    }
+  }, []);
 
   // Get mock data (consistent across re-renders)
   const mockData = useMemo(() => getMockTeacherData(), []);
 
+  useEffect(() => {
+    if (!isDemoTeacherSession) {
+      setDemoData(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadDemoData = async () => {
+      try {
+        const raw = localStorage.getItem('pequemente_demo_metadata');
+        const meta = raw ? JSON.parse(raw) as { demoProfileId?: string } : null;
+        const resolvedDemoData = await getTeacherDashboardDemoData(meta?.demoProfileId);
+        if (!cancelled) {
+          setDemoData(resolvedDemoData);
+        }
+      } catch (error) {
+        console.warn('Failed to load teacher demo dashboard data', error);
+      }
+    };
+
+    void loadDemoData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDemoTeacherSession]);
+
   // Use props or fall back to mock data
-  const institutionName = propInstitutionName || mockData.teacher.institutionName;
-  const className = propClassName || mockData.teacher.classes[0].name;
-  const teacherName = propTeacherName || mockData.teacher.name;
-  const teacherId = propTeacherId || mockData.teacher.id;
+  const institutionName = propInstitutionName
+    || demoData?.profile.institutionName
+    || teacherOnboardingProfile?.institutionName
+    || mockData.teacher.institutionName;
+  const className = propClassName
+    || demoData?.profile.className
+    || teacherOnboardingProfile?.className
+    || mockData.teacher.classes[0].name;
+  const teacherName = propTeacherName
+    || demoData?.profile.name
+    || teacherOnboardingProfile?.name
+    || mockData.teacher.name;
+  const teacherId = propTeacherId
+    || demoData?.profile.id
+    || teacherOnboardingProfile?.email
+    || mockData.teacher.id;
 
   const [activeTab, setActiveTab] = useState('students');
   const [searchQuery, setSearchQuery] = useState('');
@@ -91,7 +165,7 @@ export function TeacherDashboard({
   const [sortBy, setSortBy] = useState<SortType>('name');
 
   // const students = mockData.students;
-  const students = (() => {
+  const students: DashboardStudent[] = demoData?.students || (() => {
     // Use unified rule-engine-backed students as single source of truth
     try {
       const unified = getAllUnifiedStudents(teacherId);
@@ -111,14 +185,16 @@ export function TeacherDashboard({
           trend: u.trend,
         },
         status: u.status,
-      }));
+      })) as DashboardStudent[];
     } catch (e) {
       // Fallback to mock data in case of issues
       // eslint-disable-next-line no-console
       console.error('Unified metrics service error, falling back to mock data', e);
-      return mockData.students;
+      return mockData.students as DashboardStudent[];
     }
   })();
+
+  const classPulse = demoData?.classPulse || mockData.classPulse;
 
   const studentCount = students.length;
   const isNearLimit = studentCount >= MAX_FREE_STUDENTS * 0.8;
@@ -283,21 +359,21 @@ export function TeacherDashboard({
             <Card className="text-center border-red-200 bg-gradient-to-br from-red-50 to-white">
               <CardContent className="pt-4 pb-3">
                 <TrendingDown className="w-6 h-6 text-red-500 mx-auto mb-1" />
-                <p className="text-2xl font-black text-red-700">{mockData.classPulse.struggling}</p>
+                <p className="text-2xl font-black text-red-700">{classPulse.struggling}</p>
                 <p className="text-xs text-red-600">Struggling</p>
               </CardContent>
             </Card>
             <Card className="text-center border-green-200 bg-gradient-to-br from-green-50 to-white">
               <CardContent className="pt-4 pb-3">
                 <TrendingUp className="w-6 h-6 text-green-500 mx-auto mb-1" />
-                <p className="text-2xl font-black text-green-700">{mockData.classPulse.excelling}</p>
+                <p className="text-2xl font-black text-green-700">{classPulse.excelling}</p>
                 <p className="text-xs text-green-600">Excelling</p>
               </CardContent>
             </Card>
             <Card className="text-center border-blue-200 bg-gradient-to-br from-blue-50 to-white">
               <CardContent className="pt-4 pb-3">
                 <Clock className="w-6 h-6 text-blue-500 mx-auto mb-1" />
-                <p className="text-2xl font-black text-blue-700">{mockData.classPulse.avgTimeMinutes}m</p>
+                <p className="text-2xl font-black text-blue-700">{classPulse.avgTimeMinutes}m</p>
                 <p className="text-xs text-blue-600">Avg Time</p>
               </CardContent>
             </Card>
@@ -456,7 +532,7 @@ export function TeacherDashboard({
 
                       {/* Status */}
                       <div className="col-span-4 sm:col-span-1 flex justify-center">
-                        {getStatusBadge(student.status)}
+                        {getStatusBadge(student.status as StudentWithMetrics['status'])}
                       </div>
 
                       {/* Actions */}
@@ -528,16 +604,20 @@ export function TeacherDashboard({
           <TabsContent value="data">
             <DataViewsPanel
               teacherId={teacherId}
-              students={MOCK_STUDENTS.map(s => ({
+              students={(demoData?.students || MOCK_STUDENTS).map(s => ({
                 studentId: s.id,
                 studentName: s.name,
                 avatar: s.avatar,
-                parentEmail: s.parentEmail,
-                consentStatus: s.consentStatus,
-                homeDataAvailable: s.homeDataAvailable,
+                parentEmail: 'parentEmail' in s ? s.parentEmail : s.parentEmail,
+                consentStatus: 'consentStatus' in s ? s.consentStatus : 'granted',
+                homeDataAvailable: 'homeDataAvailable' in s ? s.homeDataAvailable : true,
                 classroomDataAvailable: true,
-                consentGrantedAt: s.consentStatus === 'granted' ? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) : undefined,
-                consentRequestedAt: s.consentStatus === 'pending' ? new Date(Date.now() - 3 * 24 * 60 * 60 * 1000) : undefined,
+                consentGrantedAt: ('consentStatus' in s ? s.consentStatus : 'granted') === 'granted'
+                  ? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+                  : undefined,
+                consentRequestedAt: ('consentStatus' in s ? s.consentStatus : 'granted') === 'pending'
+                  ? new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+                  : undefined,
               }))}
             />
           </TabsContent>

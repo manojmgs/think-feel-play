@@ -1,5 +1,5 @@
 import { storageService } from '@/services/storage/storageService';
-import { UserRole } from '@/contexts/AuthContext';
+import type { UserRole } from '@/contexts/AuthCore';
 import { SupportedLanguage } from '@/contexts/i18n';
 import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 import type { SkillLiteral } from '@pequemente/shared/types/skillType';

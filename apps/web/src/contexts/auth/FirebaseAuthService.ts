@@ -18,7 +18,12 @@ import {
   User as FirebaseUser
 } from 'firebase/auth';
 import { auth } from '@/config/firebase';
-import type { UserProfile, UserRole, UserType } from '../AuthCore';
+import {
+  AuthRole,
+  AuthSubscriptionStatus,
+  AuthUserType,
+  type UserProfile,
+} from '../AuthCore';
 
 const googleProvider = new GoogleAuthProvider();
 
@@ -118,9 +123,9 @@ export function firebaseUserToProfile(fbUser: FirebaseUser): UserProfile {
     emailOrPhone: fbUser.email || fbUser.phoneNumber || undefined,
     displayName: fbUser.displayName,
     photoURL: fbUser.photoURL,
-    role: 'freePlayer',
-    userType: 'player',
-    subscriptionStatus: 'inactive',
+    role: AuthRole.FreePlayer,
+    userType: AuthUserType.Player,
+    subscriptionStatus: AuthSubscriptionStatus.Inactive,
   };
 }
 

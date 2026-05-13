@@ -24,6 +24,15 @@ import ParentPinRecoveryProof from './ParentPinRecoveryProof';
 import ParentConsent from './ParentConsent';
 import BandProgress from './BandProgress';
 import CustomQuestionSet from './CustomQuestionSet';
+// Sprint 5
+import Subscription from './Subscription';
+// Sprint 6
+import School from './School';
+import SchoolMembership from './SchoolMembership';
+// Sprint 7
+import Organisation from './Organisation';
+// Sprint 8
+import AuditLog from './AuditLog';
 
 // ============================================
 // ASSOCIATIONS
@@ -99,6 +108,30 @@ TranslationRequest.belongsTo(User, { foreignKey: 'requested_by', as: 'requester'
 User.hasMany(QuestionPrioritySettings, { foreignKey: 'owner_id', as: 'prioritySettings' });
 QuestionPrioritySettings.belongsTo(User, { foreignKey: 'owner_id', as: 'owner' });
 
+// User → Subscription (one-to-one)
+User.hasOne(Subscription, { foreignKey: 'user_id', as: 'subscription' });
+Subscription.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// User (SchoolAdmin) → School (one-to-many — admin may own multiple schools in org scenario)
+User.hasMany(School, { foreignKey: 'admin_user_id', as: 'schools' });
+School.belongsTo(User, { foreignKey: 'admin_user_id', as: 'admin' });
+
+// School → SchoolMembership (teachers)
+School.hasMany(SchoolMembership, { foreignKey: 'school_id', as: 'memberships' });
+SchoolMembership.belongsTo(School, { foreignKey: 'school_id', as: 'school' });
+
+// User (Teacher) → SchoolMembership
+User.hasMany(SchoolMembership, { foreignKey: 'teacher_user_id', as: 'schoolMemberships' });
+SchoolMembership.belongsTo(User, { foreignKey: 'teacher_user_id', as: 'teacher' });
+
+// Sprint 7 — Organisation associations
+User.hasMany(Organisation, { foreignKey: 'admin_user_id', as: 'organisations' });
+Organisation.belongsTo(User, { foreignKey: 'admin_user_id', as: 'orgAdmin' });
+
+// School belongs to Organisation (optional — schools without org are independent)
+School.belongsTo(Organisation, { foreignKey: 'org_id', as: 'organisation', constraints: false });
+Organisation.hasMany(School, { foreignKey: 'org_id', as: 'schools', constraints: false });
+
 // Pending consents (FTUE)
 // No associations currently; used by parent routes
 // ============================================
@@ -127,6 +160,15 @@ export {
   ParentConsent,
   BandProgress,
   CustomQuestionSet,
+  // Sprint 5
+  Subscription,
+  // Sprint 6
+  School,
+  SchoolMembership,
+  // Sprint 7
+  Organisation,
+  // Sprint 8
+  AuditLog,
 };
 
 export { default as ParentSecurityQuestion } from './ParentSecurityQuestion';
@@ -153,4 +195,13 @@ export default {
   ParentConsent,
   BandProgress,
   CustomQuestionSet,
+  // Sprint 5
+  Subscription,
+  // Sprint 6
+  School,
+  SchoolMembership,
+  // Sprint 7
+  Organisation,
+  // Sprint 8
+  AuditLog,
 };

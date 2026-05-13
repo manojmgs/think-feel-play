@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  { ignores: ["dist", "coverage", "playwright-report", "test-results"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -30,6 +30,15 @@ export default tseslint.config(
         "name": "localStorage",
         "message": "Use IStoragePort via DI instead of direct localStorage access. See REFACTORING_PLAN_V2.md Phase 3."
       }],
+    },
+  },
+  {
+    files: ["vite.config.ts", "vitest.config.ts", "vitest.setup.ts"],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
     },
   },
   // Domain boundary: domain code must be pure and not import UI/framework/infrastructure directly.

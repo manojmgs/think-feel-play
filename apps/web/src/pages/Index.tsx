@@ -4,6 +4,7 @@ import ThinkFeelGame from '@/components/game/ThinkFeelGame';
 import TeacherEntryGuard from '@/components/auth/TeacherEntryGuard';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
+import { FTUE_STORAGE_KEYS, FtueRoute } from '@/components/ftue/ftue.constants';
 
 const Index = () => {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ const Index = () => {
   // Check for one-time parent FTUE redirect flag - check IMMEDIATELY on every render
   const parentFtueRedirect = (() => {
     try {
-      return localStorage.getItem('pequemente_parent_ftue_redirect');
+      return localStorage.getItem(FTUE_STORAGE_KEYS.parentRedirect);
     } catch {
       return null;
     }
@@ -22,7 +23,7 @@ const Index = () => {
     ftueRequired,
     profilesCount: profiles.length,
     currentProfileId: currentProfile?.id ?? null,
-    localStorage_ftue_completed: localStorage.getItem('pequemente_ftue_completed'),
+    localStorage_ftue_completed: localStorage.getItem(FTUE_STORAGE_KEYS.completed),
     localStorage_parent_redirect: parentFtueRedirect,
   });
 
@@ -30,11 +31,11 @@ const Index = () => {
   useEffect(() => {
     if (parentFtueRedirect === 'true') {
       try {
-        localStorage.removeItem('pequemente_parent_ftue_redirect');
+        localStorage.removeItem(FTUE_STORAGE_KEYS.parentRedirect);
       } catch {
         // ignore
       }
-      navigate('/parent', { replace: true });
+      navigate(FtueRoute.ParentDashboard, { replace: true });
     }
   }, [parentFtueRedirect, navigate]);
 
@@ -42,7 +43,7 @@ const Index = () => {
   // `ftueRequired` is already hydration-gated in `usePlayerProfile`.
   useEffect(() => {
     if (profilesHydrated && ftueRequired) {
-      navigate('/ftue', { replace: true });
+      navigate(FtueRoute.Ftue, { replace: true });
     }
   }, [profilesHydrated, ftueRequired, navigate]);
 

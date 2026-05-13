@@ -63,6 +63,8 @@ npm run dev:web
 
 Vite will print the web URL (typically http://localhost:5173).
 
+> In this repo, Vite is configured for http://localhost:8080.
+
 ### Stop
 
 ```powershell
@@ -128,6 +130,8 @@ npm run dev:api
 cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
 npm run dev:web
 ```
+
+Open the URL Vite prints in the terminal; it should be http://localhost:8080 here.
 
 ---
 

@@ -65,6 +65,13 @@ if (process.env.NODE_ENV === 'test') {
 configureCors(app);
 app.use(helmet());
 configureRateLimiter(app);
+
+// Stripe webhook requires raw body — must be registered BEFORE express.json()
+app.use(
+  '/api/v1/billing/webhook',
+  express.raw({ type: 'application/json' }),
+);
+
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 configureLogger(app);

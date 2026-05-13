@@ -1,4 +1,4 @@
-import { UserProfile } from '../contexts/AuthContext';
+import type { UserProfile } from '../contexts/AuthCore';
 import { featureFlags } from '../config/featureFlags';
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';

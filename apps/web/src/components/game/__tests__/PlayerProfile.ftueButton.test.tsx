@@ -44,16 +44,26 @@ vi.mock('@/components/parent/ParentPinPromptDialog', () => ({
   ParentPinPromptDialog: () => null,
 }));
 
+// Stub ftueState so startKidFtueFromDemo resolves without IndexedDB
+vi.mock('@/components/ftue/ftueState', async () => {
+  const actual = await vi.importActual<typeof import('@/components/ftue/ftueState')>('@/components/ftue/ftueState');
+  return {
+    ...actual,
+    startKidFtueFromDemo: vi.fn(async () => undefined),
+  };
+});
+
 import PlayerProfile from '../PlayerProfile';
 
 describe('PlayerProfile FTUE entry', () => {
   beforeEach(() => {
     navigateMock.mockClear();
     window.localStorage.clear();
-    window.localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'kid' }));
+    // Schema v2 field: originalRole is immutable
+    window.localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'kid', originalRole: 'kid' }));
   });
 
-  it('routes demo users to the explicit FTUE replay path', () => {
+  it('routes demo kid users to /ftue to start real onboarding', async () => {
     render(
       <PlayerProfile
         profiles={[{ id: '1', name: 'Demo Kid', avatar: '🦁', createdAt: new Date().toISOString(), deviceId: 'device-1' }]}
@@ -66,7 +76,10 @@ describe('PlayerProfile FTUE entry', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /complete ftue setup/i }));
 
-    expect(navigateMock).toHaveBeenCalledWith('/ftue?reentry=demo', { replace: true });
+    // Give async handler time to resolve
+    await new Promise(r => setTimeout(r, 50));
+
+    expect(navigateMock).toHaveBeenCalledWith('/ftue', { replace: true });
   });
 
   it('opens the language selector when the profile screen language button is tapped', () => {

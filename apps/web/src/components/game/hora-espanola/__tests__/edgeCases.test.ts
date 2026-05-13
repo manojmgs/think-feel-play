@@ -43,8 +43,7 @@ describe('EC-1 — 12:00 vs 0:00', () => {
       difficultyBand: 'easy',
       skillTag: 'analog-read',
       interactionType: 'DRAG_CLOCK',
-      localizedPrompt: { en: 'Set the clock to 12:00', hi: 'घड़ी को 12:00 पर सेट करो' },
-      fr: Set the clock to 12:00Set the clock to 12:00Set the clock to 12:00,
+      localizedPrompt: { en: 'Set the clock to 12:00', hi: 'घड़ी को 12:00 पर सेट करो', fr: 'Réglez l\'horloge à 12:00' },
       canonicalTime: { hours: 12, minutes: 0, seconds: 0 },
       toleranceRule: { minuteTolerance: 0, hourTolerance: 0, mode: 'kids' },
       evaluationConfig: {
@@ -230,8 +229,7 @@ describe('EC-6 — Tolerance ±2 min (kids vs challenge mode)', () => {
     difficultyBand: 'medium',
     skillTag: 'analog-read',
     interactionType: 'DRAG_CLOCK',
-    localizedPrompt: { en: 'Set to 3:15', hi: '3:15 पर सेट करो' },
-    fr: Set to 3:15Set to 3:15Set to 3:15,
+    localizedPrompt: { en: 'Set to 3:15', hi: '3:15 पर सेट करो', fr: 'Réglez à 3:15' },
     canonicalTime: { hours: 3, minutes: 15, seconds: 0 },
     toleranceRule: { minuteTolerance: 2, hourTolerance: 0, mode: 'kids' },
     evaluationConfig: {
@@ -246,8 +244,7 @@ describe('EC-6 — Tolerance ±2 min (kids vs challenge mode)', () => {
     difficultyBand: 'hard',
     skillTag: 'analog-read',
     interactionType: 'DRAG_CLOCK',
-    localizedPrompt: { en: 'Set to 3:15', hi: '3:15 पर सेट करो' },
-    fr: Set to 3:15Set to 3:15Set to 3:15,
+    localizedPrompt: { en: 'Set to 3:15', hi: '3:15 पर सेट करो', fr: 'Réglez à 3:15' },
     canonicalTime: { hours: 3, minutes: 15, seconds: 0 },
     toleranceRule: { minuteTolerance: 0, hourTolerance: 0, mode: 'challenge' },
     evaluationConfig: {

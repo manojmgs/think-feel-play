@@ -14,24 +14,94 @@
  * Part of FTUE (First-Time User Experience)
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useTTS } from '@/hooks/useTTS';
 import Sparkles from '@/components/game/Sparkles';
 
 interface SplashScreenProps {
   onComplete: () => void;
-  duration?: number; // milliseconds, default 2500
+  duration?: number; // milliseconds, default 4000
 }
 
-export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps) {
+const SPLASH_COPY = {
+  en: {
+    tagline: 'Think · Feel · Play',
+    loading: 'Waking up your Thinking OS…',
+    cta: "Let's go →",
+  },
+  es: {
+    tagline: 'Piensa · Siente · Juega',
+    loading: 'Despertando tu Thinking OS…',
+    cta: 'Vamos →',
+  },
+  hi: {
+    tagline: 'सोचो · महसूस करो · खेलो',
+    loading: 'आपका Thinking OS जाग रहा है…',
+    cta: 'चलें →',
+  },
+  ar: {
+    tagline: 'فكّر · اشعر · العب',
+    loading: 'جارٍ إيقاظ نظام التفكير لديك…',
+    cta: 'هيا بنا →',
+  },
+  de: {
+    tagline: 'Denken · Fühlen · Spielen',
+    loading: 'Dein Thinking OS wacht auf…',
+    cta: 'Los geht’s →',
+  },
+  fr: {
+    tagline: 'Pense · Ressens · Joue',
+    loading: 'Réveil de ton Thinking OS…',
+    cta: 'On y va →',
+  },
+} as const;
+
+export function SplashScreen({ onComplete, duration = 4000 }: SplashScreenProps) {
   const [progress, setProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
   const { playMagic } = useDeviceFeedback();
+  const { language } = useLanguage();
+  const { speak, ttsAvailable } = useTTS({ language, ageGroup: '3-5' });
+  const hasStartedRef = useRef(false);
+  const hasNarratedRef = useRef(false);
+
+  const copy = SPLASH_COPY[language] ?? SPLASH_COPY.en;
+
+  const finishSplash = useCallback(() => {
+    setIsVisible(false);
+    setTimeout(onComplete, 500);
+  }, [onComplete]);
+
+  const narrateTagline = useCallback(async () => {
+    if (hasNarratedRef.current || !ttsAvailable) {
+      return;
+    }
+
+    hasNarratedRef.current = true;
+
+    try {
+      await speak(copy.tagline, { lang: language });
+    } catch {
+      // Silent fallback — splash audio must never block FTUE progression.
+    }
+  }, [copy.tagline, language, speak, ttsAvailable]);
 
   useEffect(() => {
+    if (hasStartedRef.current) {
+      return undefined;
+    }
+
+    hasStartedRef.current = true;
+
     // Play magical sound on mount
     playMagic();
+
+    const narrationTimer = setTimeout(() => {
+      void narrateTagline();
+    }, 250);
 
     // Animate progress bar
     const progressInterval = setInterval(() => {
@@ -46,15 +116,15 @@ export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps)
 
     // Auto-advance after duration
     const timer = setTimeout(() => {
-      setIsVisible(false);
-      setTimeout(onComplete, 500); // Wait for exit animation
+      finishSplash();
     }, duration);
 
     return () => {
+      clearTimeout(narrationTimer);
       clearInterval(progressInterval);
       clearTimeout(timer);
     };
-  }, [duration, onComplete, playMagic]);
+  }, [duration, narrateTagline, finishSplash, playMagic]);
 
   return (
     <AnimatePresence>
@@ -66,7 +136,7 @@ export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps)
           transition={{ duration: 0.5 }}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden"
           style={{
-            background: 'linear-gradient(180deg, hsl(200, 80%, 70%) 0%, hsl(270, 60%, 50%) 100%)',
+            background: 'linear-gradient(180deg, #FFF8EE 0%, #F6D6A8 100%)',
           }}
         >
           {/* Sparkle Particles */}
@@ -116,8 +186,8 @@ export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps)
 
             {/* Brand Name */}
             <h1 className="text-5xl sm:text-6xl md:text-7xl font-black text-white drop-shadow-lg">
-              <span className="text-4xl sm:text-5xl md:text-6xl">peque</span>
-              <span className="text-yellow-300">Mente</span>
+              <span className="text-4xl sm:text-5xl md:text-6xl text-amber-900">peque</span>
+              <span className="text-orange-500">Mente</span>
             </h1>
 
             {/* Tagline */}
@@ -125,9 +195,9 @@ export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps)
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="mt-3 text-lg sm:text-xl text-white/90 font-medium"
+              className="mt-3 text-lg sm:text-xl text-amber-950/90 font-medium"
             >
-              Little Mind, Big Potential
+              {copy.tagline}
             </motion.p>
           </motion.div>
 
@@ -138,19 +208,27 @@ export function SplashScreen({ onComplete, duration = 2500 }: SplashScreenProps)
             transition={{ delay: 0.8 }}
             className="absolute bottom-20 left-0 right-0 px-12 text-center"
           >
-            <p className="text-white/80 text-sm mb-3">Loading...</p>
+            <button
+              type="button"
+              onClick={finishSplash}
+              className="mb-4 rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-600"
+            >
+              {copy.cta}
+            </button>
+
+            <p className="text-amber-950/80 text-sm mb-3">{copy.loading}</p>
 
             {/* Progress Bar */}
-            <div className="w-full max-w-xs mx-auto h-2 bg-white/30 rounded-full overflow-hidden">
+            <div className="w-full max-w-xs mx-auto h-2 bg-white/40 rounded-full overflow-hidden">
               <motion.div
-                className="h-full bg-white rounded-full"
+                className="h-full bg-amber-500 rounded-full"
                 initial={{ width: '0%' }}
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.1 }}
               />
             </div>
 
-            <p className="text-white/60 text-xs mt-2">{progress}%</p>
+            <p className="text-amber-950/60 text-xs mt-2">{progress}%</p>
           </motion.div>
 
           {/* Floating decorative elements */}

@@ -51,10 +51,14 @@ export interface SkillAnalysis {
   avgScore: number;
 }
 
+import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
+
 /** Demo metadata shape stored in localStorage */
 export interface DemoMetadata {
-  role: 'kid' | 'parent' | 'teacher';
+  role: FtueRoleValue;
+  demoProfileId?: string;
   demoEmail?: string;
+  demoDisplayName?: string;
   age?: number;
   localOnly?: boolean;
   isDemo?: boolean;

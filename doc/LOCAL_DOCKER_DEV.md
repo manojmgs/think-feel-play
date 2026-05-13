@@ -42,7 +42,8 @@ cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
 npm run dev:web
 ```
 
-> Web is typically http://localhost:5173 (Vite prints the exact URL).
+> Web is served by Vite on http://localhost:8080 in this repo.
+> If HMR websocket fails, double-check that you are not proxying the dev server through Docker.
 
 ## Safety rules
 
@@ -88,6 +89,25 @@ Backend uses these env vars from `.env.local-docker`:
 - `PUBSUB_EMULATOR_HOST=firebase:8085`
 
 These resolve correctly **inside compose** because `firebase` is the service name.
+
+### Web shows “Preparing your first-time setup…” forever
+
+That screen comes from the host-run web app, not from Docker Compose itself. Usually it means one of these:
+
+- the API container is down or restarting
+- `http://localhost:3001/api/v1` is not reachable from the browser
+- Firebase emulators are not running on `localhost:8181` / `localhost:9099`
+- stale local profile / FTUE state is blocking the gate
+
+Quick checks:
+
+```powershell
+docker compose ps
+docker compose logs -f backend
+docker compose logs -f firebase
+```
+
+Then hard-refresh the browser after the containers are healthy.
 
 ### MariaDB port conflict
 

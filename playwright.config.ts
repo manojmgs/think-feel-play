@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const playwrightPort = Number(process.env.PLAYWRIGHT_WEB_PORT || '8081');
+const playwrightBaseUrl = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${playwrightPort}`;
+
 export default defineConfig({
   testDir: 'e2e',
   globalSetup: './e2e/global-setup.ts',
@@ -14,7 +17,7 @@ export default defineConfig({
   reporter: 'list',
 
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173',
+    baseURL: playwrightBaseUrl,
     headless: true,
     viewport: { width: 1280, height: 800 },
     actionTimeout: 10000,
@@ -37,8 +40,8 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'npm --prefix apps/web run dev -- --port 8081',
-    port: 8081,
+    command: `npm --prefix apps/web run dev -- --port ${playwrightPort}`,
+    port: playwrightPort,
     reuseExistingServer: true,
     timeout: 120000,
   },

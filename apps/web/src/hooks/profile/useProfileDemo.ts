@@ -8,12 +8,13 @@
  * @module profile/useProfileDemo
  */
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { auth } from '@/config/firebase';
 import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile, DemoMetadata } from './types';
 import { toPlayerProfile, getDeviceId } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
+import { FTUE_STORAGE_KEYS, FtueRole, isFtueRole, type FtueRoleValue } from '@/components/ftue/ftue.constants';
 
 export interface UseProfileDemoOptions {
   identity: ProfileIdentityActions;
@@ -25,18 +26,18 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
   /** Read and validate active demo metadata from localStorage */
   const getActiveDemoMetadata = useCallback((): DemoMetadata | null => {
     try {
-      const raw = localStorage.getItem('pequemente_demo_metadata');
+      const raw = localStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
       if (!raw) return null;
       const meta = JSON.parse(raw) as Record<string, unknown>;
       const role = meta?.role;
-      if (!(role === 'kid' || role === 'parent' || role === 'teacher')) return null;
+      if (!isFtueRole(role)) return null;
       if (!meta?.isDemo) return null;
 
       const currentEmail = auth.currentUser?.email || null;
-      const ftueDone = (() => { try { return localStorage.getItem('pequemente_ftue_completed') === 'true'; } catch { return false; } })();
+      const ftueDone = (() => { try { return localStorage.getItem(FTUE_STORAGE_KEYS.completed) === 'true'; } catch { return false; } })();
       const localOnlyActive = meta?.localOnly === true && (() => {
         try {
-          if (sessionStorage.getItem('pequemente_demo_session_active') === 'true') return true;
+          if (sessionStorage.getItem(FTUE_STORAGE_KEYS.demoSessionActive) === 'true') return true;
           return ftueDone;
         } catch { return false; }
       })();
@@ -51,11 +52,11 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
     } catch { return null; }
   }, []);
 
-  const getActiveDemoRole = useCallback((): 'kid' | 'parent' | 'teacher' | null => getActiveDemoMetadata()?.role ?? null, [getActiveDemoMetadata]);
+  const getActiveDemoRole = useCallback((): FtueRoleValue | null => getActiveDemoMetadata()?.role ?? null, [getActiveDemoMetadata]);
 
   /** Ensure a playable demo profile exists for kid/teacher demos */
-  const ensureDemoProfile = useCallback(async (role: 'kid' | 'parent' | 'teacher') => {
-    if (role === 'parent') return null;
+  const ensureDemoProfile = useCallback(async (role: FtueRoleValue) => {
+    if (role === FtueRole.Parent) return null;
 
     const demoMeta = getActiveDemoMetadata();
     const demoAge = typeof demoMeta?.age === 'number' ? demoMeta.age : undefined;
@@ -81,8 +82,8 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
     const demoId = `demo_${role}_${Date.now()}`;
     const newProfile: PlayerProfile = {
       id: demoId,
-      name: role === 'teacher' ? 'Demo Teacher' : 'Demo Kid',
-      avatar: role === 'teacher' ? '👩‍🏫' : '🧒',
+      name: role === FtueRole.Teacher ? 'Demo Teacher' : 'Demo Kid',
+      avatar: role === FtueRole.Teacher ? '👩‍🏫' : '🧒',
       createdAt: new Date().toISOString(),
       deviceId: id,
       synced: false,
@@ -94,6 +95,10 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
     return newProfile;
   }, [identity, getActiveDemoMetadata, setProfiles, setCurrentProfile]);
 
-  return { getActiveDemoMetadata, getActiveDemoRole, ensureDemoProfile };
+  // Stable object reference across renders — prevents useEffect loops in consumers.
+  return useMemo(
+    () => ({ getActiveDemoMetadata, getActiveDemoRole, ensureDemoProfile }),
+    [getActiveDemoMetadata, getActiveDemoRole, ensureDemoProfile],
+  );
 }
 

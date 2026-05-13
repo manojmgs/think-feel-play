@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { auth } from '@/config/firebase';
 import { ApiClient } from '@/services/api/ApiClient';
+import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
 
 export interface UsePlayerProfileSyncOptions {
@@ -54,6 +55,26 @@ export function usePlayerProfileSync({
     let cancelled = false;
 
     const syncPendingFtue = async () => {
+      const pendingQueueItems = await offlineSyncQueue.getPendingItems();
+      if (cancelled) return;
+
+      const hasQueuedFtueCompletion = pendingQueueItems.some((item) => item.type === 'ftue:complete');
+      if (hasQueuedFtueCompletion) {
+        try {
+          await offlineSyncQueue.flush();
+
+          const remaining = await offlineSyncQueue.getPendingItems();
+          if (!remaining.some((item) => item.type === 'ftue:complete')) {
+            await ftueSyncStore.clear();
+            console.info('[usePlayerProfileSync] replayed queued FTUE sync successfully');
+          }
+        } catch (err) {
+          console.warn('[usePlayerProfileSync] queued FTUE sync replay failed', err);
+        }
+
+        return;
+      }
+
       const pending = await ftueSyncStore.load();
       if (cancelled || !pending) return;
 

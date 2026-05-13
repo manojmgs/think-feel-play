@@ -1,16 +1,17 @@
 import { useEffect, useState } from 'react';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import {
+  FTUE_STORAGE_KEYS,
+  isFtueRole,
+  type FtueRoleValue,
+} from '@/components/ftue/ftue.constants';
 
-const COMPLETED_KEY = 'pequemente_ftue_completed';
-
-function isFtueRole(value: unknown): value is 'kid' | 'parent' | 'teacher' {
-  return value === 'kid' || value === 'parent' || value === 'teacher';
-}
+const COMPLETED_KEY = FTUE_STORAGE_KEYS.completed;
 
 export function useFtueCompletion() {
   const [hydrated, setHydrated] = useState(false);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
-  const [role, setRole] = useState<'kid' | 'parent' | 'teacher' | null>(null);
+  const [role, setRole] = useState<FtueRoleValue | null>(null);
 
   useEffect(() => {
     let cancelled = false;

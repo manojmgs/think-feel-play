@@ -97,7 +97,11 @@ export const usePlayerProfile = () => {
       return !!demoRole;
     });
 
-    identity.commitProfiles(filtered, commitSetProfiles, commitSetCurrentProfile, { keepCurrent: false });
+    // Guard: skip setProfiles([]) when there are no profiles — calling setProfiles
+    // with a new [] reference triggers a re-render even with stable deps.
+    if (filtered.length > 0) {
+      identity.commitProfiles(filtered, commitSetProfiles, commitSetCurrentProfile, { keepCurrent: false });
+    }
 
     // Auto-select profile
     const forcedId = localStorage.getItem('pequemente_current_profile_id');
