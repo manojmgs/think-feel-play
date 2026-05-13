@@ -33,6 +33,15 @@ import SharedGamePage from '@/pages/SharedGamePage';
 // Dev/test-only — clock accuracy harness at /hora-clock-test
 import ClockTestHarness from '@/pages/ClockTestHarness';
 import ParentEQUploadPage from '@/pages/ParentEQUploadPage';
+// Sprint 5 — Billing
+import BillingPage from '@/pages/BillingPage';
+import BillingSuccessPage from '@/pages/BillingSuccessPage';
+// Sprint 6 — School admin dashboard
+import { SchoolAdminDashboard } from '@/components/admin/SchoolAdminDashboard';
+// Sprint 7 — Org admin dashboard
+import OrgAdminPage from '@/pages/OrgAdminPage';
+// Sprint 8 — SystemAdmin panel
+import SystemAdminPage from '@/pages/SystemAdminPage';
 
 const queryClient = new QueryClient();
 
@@ -74,6 +83,15 @@ const App = () => {
                       <Route path="/hora-clock-test" element={<ClockTestHarness />} />
                       {/* Parent EQ question authoring — age-locked per child */}
                       <Route path="/parent/eq-upload" element={<ParentEQUploadPage />} />
+                      {/* Sprint 5 — Billing */}
+                      <Route path="/billing" element={<BillingPage />} />
+                      <Route path="/billing/success" element={<BillingSuccessPage />} />
+                      {/* Sprint 6 — School admin dashboard */}
+                      <Route path="/school" element={<SchoolAdminDashboard />} />
+                      {/* Sprint 7 — Org admin */}
+                      <Route path="/org-admin" element={<OrgAdminPage />} />
+                      {/* Sprint 8 — SystemAdmin panel */}
+                      <Route path="/system-admin" element={<SystemAdminPage />} />
                       {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
                       <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

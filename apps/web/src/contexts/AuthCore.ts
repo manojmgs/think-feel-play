@@ -1,26 +1,191 @@
 import { createContext } from 'react';
 import { User as FirebaseUser } from 'firebase/auth';
 
-export type UserRole = 'anonymous' | 'freePlayer' | 'premiumPlayer' | 'admin' | 'parentAdmin' | 'parent' | 'teacherAdmin' | 'teacher' | 'collegeAdmin';
-export type SubscriptionStatus = 'active' | 'trial' | 'inactive' | 'expired';
-export type UserType = 'player' | 'parent-admin' | 'teacher-admin' | 'college-admin';
-export type BillingInterval = 'month' | 'year';
+/**
+ * AuthRole — Single source of truth for all role values.
+ *
+ * Sprint 1 (Role & Auth Foundation): new canonical roles added.
+ * Deprecated roles are kept as aliases for backward compatibility
+ * but should not be used in new code (see JSDoc on each).
+ *
+ * Plan gating → use `subscriptionStatus`, NEVER role.
+ */
+export enum AuthRole {
+  // ── Demo layer — localStorage only, no Firebase ──────────────────────────
+  /** Local kid demo. 3 real questions. No Firebase. 7-day TTL. */
+  DemoKid     = 'demoKid',
+  /** Synthetic parent dashboard + real DemoKid data if run. No Firebase. */
+  DemoParent  = 'demoParent',
+  /** Synthetic class heatmap. No Firebase. */
+  DemoTeacher = 'demoTeacher',
+
+  // ── Learner layer ─────────────────────────────────���───────────────────────
+  /** Always a sub-profile. Never has its own Firebase Auth account. */
+  Child       = 'child',
+
+  // ── Consumer layer ────────────────────────────────────────────────────────
+  /** Manages own family. Billing owner. Can hold Teacher role simultaneously. */
+  Parent      = 'parent',
+
+  // ── Education layer ───────────────────────────────────────────────────────
+  /** Manages classes. No billing. Can hold Parent role simultaneously. */
+  Teacher     = 'teacher',
+  /** Manages teachers + classes in one school. */
+  SchoolAdmin = 'schoolAdmin',
+
+  // ── Organisation layer ────────────────────────────────────────────────────
+  /** Manages multiple schools. Org-level billing. */
+  OrgAdmin    = 'orgAdmin',
+
+  // ── Platform layer — INTERNAL ONLY ────────────────────────────────────────
+  /** Co-founders + trusted team. MFA required. Every action audit-logged. */
+  SystemAdmin = 'systemAdmin',
+
+  // ── Unauthenticated ───────────────────────────────────────────────────────
+  /** Unauthenticated / pre-demo session. */
+  Anonymous   = 'anonymous',
+
+  // ── Deprecated aliases — DO NOT USE IN NEW CODE ─────────────────────────
+  /**
+   * @deprecated Use `AuthRole.Parent` instead.
+   * Kept for backward compat with stored user profiles.
+   */
+  ParentAdmin  = 'parentAdmin',
+  /**
+   * @deprecated Use `AuthRole.Teacher` + `AuthRole.SchoolAdmin` instead.
+   */
+  TeacherAdmin = 'teacherAdmin',
+  /**
+   * @deprecated Use `AuthRole.OrgAdmin` instead.
+   */
+  CollegeAdmin = 'collegeAdmin',
+  /**
+   * @deprecated Use `subscriptionStatus: 'free'` instead.
+   */
+  FreePlayer   = 'freePlayer',
+  /**
+   * @deprecated Use `subscriptionStatus: 'active'` instead.
+   */
+  PremiumPlayer = 'premiumPlayer',
+  /**
+   * @deprecated Use `AuthRole.SystemAdmin` instead.
+   */
+  Admin        = 'admin',
+}
+
+/**
+ * AdminRole — subset of AuthRole values used in upgrade flows.
+ * @deprecated Prefer checking `AuthRole` values directly.
+ */
+export enum AdminRole {
+  ParentAdmin  = AuthRole.ParentAdmin,
+  TeacherAdmin = AuthRole.TeacherAdmin,
+  CollegeAdmin = AuthRole.CollegeAdmin,
+}
+
+export enum AuthSubscriptionStatus {
+  Active   = 'active',
+  Trial    = 'trial',
+  /** @deprecated Use `AuthSubscriptionStatus.Free` for free tier. */
+  Inactive = 'inactive',
+  Free     = 'free',
+  Expired  = 'expired',
+}
+
+/**
+ * @deprecated Use `AuthRole` for role identification, not user type.
+ * AuthUserType duplicates role data. Will be removed in Sprint 2.
+ */
+export enum AuthUserType {
+  Player      = 'player',
+  ParentAdmin = 'parent-admin',
+  TeacherAdmin = 'teacher-admin',
+  CollegeAdmin = 'college-admin',
+}
+
+export enum AuthSubscriptionPlan {
+  Free        = 'free',
+  Parent      = 'parent',        // €25/year
+  FamilyPlus  = 'familyPlus',   // €40/year
+  Teacher     = 'teacher',       // €60/year
+  EducatorPlus = 'educatorPlus', // €70/year (teacher + parent bundle)
+  School      = 'school',        // €5/student/year
+  Org         = 'org',           // custom
+}
+
+export enum BillingIntervalOption {
+  Month = 'month',
+  Year  = 'year',
+}
+
+export type UserRole           = `${AuthRole}`;
+export type SubscriptionStatus = `${AuthSubscriptionStatus}`;
+export type SubscriptionPlan   = `${AuthSubscriptionPlan}`;
+/** @deprecated Use `UserRole` directly. */
+export type UserType           = `${AuthUserType}`;
+export type BillingInterval    = `${BillingIntervalOption}`;
 
 export interface UserProfile {
   id: string;
-  email?: string; // optional email for compatibility across components
+  /** Firebase UID for authenticated users. */
+  firebaseUid?: string;
+
+  // Identity
+  email?: string; // optional email for compatibility
   emailOrPhone?: string;
-  role: UserRole;
-  userType: UserType;
-  subscriptionStatus?: SubscriptionStatus;
   displayName?: string | null;
   photoURL?: string | null;
-  firebaseUid?: string;
+
+  // Role — single role for backward compat; new code should use `roles[]`
+  /** @deprecated Prefer `roles` array for multi-role support (teacher+parent). */
+  role: UserRole;
+  /**
+   * Role array — supports Teacher+Parent on one account.
+   * Active mode is governed by `activeRole`.
+   */
+  roles?: UserRole[];
+  /**
+   * Active mode when `roles` has more than one entry.
+   * UI switches dashboard based on this value.
+   */
+  activeRole?: UserRole;
+
+  /** @deprecated Use `roles[]` for role identification. */
+  userType?: UserType;
+
+  // Subscription — separate from role; NEVER use role for plan gating
+  subscriptionStatus?: SubscriptionStatus;
+  subscriptionPlan?: SubscriptionPlan;
+  billingInterval?: BillingInterval;
   trialStartedAt?: string | null;
   trialEndsAt?: string | null;
-  billingInterval?: BillingInterval;
   subscriptionExpiresAt?: string | null;
+
+  // Relationships
+  /** Set if role includes 'child'. Points to owning Parent or Teacher workspace. */
+  ownedByProfileId?: string;
+  /** Set if role includes 'teacher' or 'schoolAdmin'. */
+  workspaceId?: string;
+  /** Set if role includes 'schoolAdmin' or 'orgAdmin'. */
+  orgId?: string;
+
+  // Locale / Region
   countryCode?: string;
+  preferredLanguage?: 'en' | 'es' | 'hi' | 'ar' | 'de' | 'fr';
+
+  // GDPR / COPPA flags
+  /**
+   * True if user is under 18 or applicable minor definition.
+   * Governs COPPA consent rules. False by default.
+   */
+  isMinor?: boolean;
+  /**
+   * Parent must explicitly opt in. False by default for all child-related accounts.
+   */
+  aiInsightsEnabled?: boolean;
+
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuthContextType {
@@ -39,7 +204,7 @@ export interface AuthContextType {
   resendClientVerification: () => Promise<boolean>;
   requestServerVerification: (email?: string) => Promise<{ link?: string } | null>;
   upgradeToPremium: (paymentDetails?: Record<string, unknown>) => Promise<void>;
-  upgradeAdminRole: (newRole: 'parentAdmin' | 'teacherAdmin' | 'collegeAdmin') => Promise<void>;
+  upgradeAdminRole: (newRole: AdminRole) => Promise<void>;
   markUserAsParent: (email?: string) => Promise<void>;
   refreshSubscriptionStatus: (opts?: { force?: boolean }) => Promise<SubscriptionStatus>;
   startTrial: (trialDays: number) => Promise<void>;

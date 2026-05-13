@@ -1,5 +1,5 @@
 // src/lib/usageLimits.ts
-import { UserProfile } from '@/contexts/AuthContext';
+import type { UserProfile } from '@/contexts/AuthCore';
 import { DifficultyLevel } from '@/data/contentTemplates';
 import { storageService } from '@/services/storage/storageService';
 

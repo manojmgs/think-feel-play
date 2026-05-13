@@ -135,5 +135,30 @@ export function registerAllSyncHandlers(): void {
       return { success: false };
     }
   });
+
+  // ─── consent:save (Sprint 3 — GDPR sync, only when analytics consent given) ──
+  registerSyncHandler('consent:save', async (item) => {
+    try {
+      const payload = item.payload as {
+        email: string;
+        consent: Record<string, unknown>;
+        acceptedAt: string;
+        consentVersion?: string;
+        locale?: string;
+      };
+      const response = await ApiClient.parent.saveConsent({
+        email: payload.email,
+        consent: payload.consent,
+        acceptedAt: payload.acceptedAt,
+      });
+      if (response.error) {
+        const isPermanent = response.status === 400 || response.status === 422;
+        return { success: false, permanent: isPermanent };
+      }
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  });
 }
 

@@ -8,7 +8,7 @@
 
 | Task | Go to |
 |------|-------|
-| New dev onboarding | `doc/PLATFORM_OVERVIEW.md` → `doc/ARCHITECT.md` |
+| New dev onboarding | `doc/PLATFORM_OVERVIEW.md` → `doc/ARCHITECT.md` → `doc/architecture/README.md` |
 | Building a module | `.github/MODULE_BIBLE.md` |
 | Writing tests | `.github/TEST_BIBLE.md` |
 | Adding content | Module doc in `doc/modules/` + `doc/QUESTION_SET_ARCHITECTURE.md` |
@@ -21,7 +21,8 @@
 
 | Doc | Governs |
 |-----|---------|
-| `ARCHITECT.md` | Engineering bible — stack, models, 8 pillars, architecture |
+| `ARCHITECT.md` | Binding architecture gateway — points to modular Architecture Operating System |
+| `architecture/README.md` | Enterprise architecture index — bounded contexts, governance, domain ownership |
 | `PLATFORM_OVERVIEW.md` | Product vision |
 | `PEDAGOGY_REFERENCE.md` | Pedagogy law |
 | `AGE_COGNITIVE_PROFILES.md` | Cognitive limits, TTS |
@@ -60,7 +61,9 @@
 
 ## ⚙️ Architecture
 
-`ADAPTIVE_LOGIC_ELITE.md` · `DATA_ARCHITECTURE_AND_MISSION_ENGINE_GUIDE.md` · `UNIFIED_SESSION_ARCHITECTURE.md` · `QUESTION_SET_ARCHITECTURE.md` · `STORAGE_SYNC_ARCHITECTURE.md` · `DATA_MODELS_V2.md` · `PEQUEMENTE_ARCHITECTURE_DIAGRAMS.md` · `FIREBASE_READ_WRITE_AUDIT.md`
+`architecture/README.md` · `QUESTION_SET_ARCHITECTURE.md` · `PEQUEMENTE_ARCHITECTURE_DIAGRAMS.md`
+
+(Legacy docs archived: `archive/ADAPTIVE_LOGIC_ELITE.md` · `archive/DATA_ARCHITECTURE_AND_MISSION_ENGINE_GUIDE.md` · `archive/UNIFIED_SESSION_ARCHITECTURE.md` · `archive/STORAGE_SYNC_ARCHITECTURE.md` · `archive/DATA_MODELS_V2.md` · `archive/FIREBASE_READ_WRITE_AUDIT.md`)
 
 ## 👪 Dashboards
 
@@ -89,4 +92,4 @@
 
 ## 📁 Subdirectories
 
-`doc/modules/` (per-module specs) · `doc/languagebee/` (LanguageBee rules) · `doc/activity/` · `doc/archive/` (historical only)
+`doc/architecture/` (Architecture Operating System) · `doc/modules/` (per-module specs) · `doc/languagebee/` (LanguageBee rules) · `doc/activity/` · `doc/archive/` (historical only)

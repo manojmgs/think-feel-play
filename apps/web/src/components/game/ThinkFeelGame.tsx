@@ -21,7 +21,7 @@
  *   LanguageBeeRoute, LogicDetectivesRoute
  */
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/useAuth';
 import { usePlayerProfile, type PlayerProfile } from '@/hooks/usePlayerProfile';
@@ -74,6 +74,8 @@ import {
 import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 import type { ReflectionResponse } from './ReflectionGate';
+
+const DEMO_CONTINUE_TO_MODES_KEY = 'pequemente_demo_continue_to_modes';
 
 // ── Profile ID resolver (pure) ────────────────────────────────────────────────
 
@@ -147,6 +149,28 @@ const ThinkFeelGame = () => {
   const [sudokuTotal, setSudokuTotal] = useState(0);
 
   const unlockedLevels = useMemo(() => defaultUnlockedLevels, []);
+
+  const shouldAutoContinueDemoToModes = (() => {
+    try {
+      return localStorage.getItem(DEMO_CONTINUE_TO_MODES_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  })();
+
+  useEffect(() => {
+    if (!shouldAutoContinueDemoToModes) return;
+    if (!currentProfile?.id) return;
+    if (gamePhase !== 'profile') return;
+
+    try {
+      localStorage.removeItem(DEMO_CONTINUE_TO_MODES_KEY);
+    } catch {
+      // ignore
+    }
+
+    setGamePhase('mode-select');
+  }, [currentProfile?.id, gamePhase, shouldAutoContinueDemoToModes]);
 
   // ── Derived values ──────────────────────────────────────────────────────────
 

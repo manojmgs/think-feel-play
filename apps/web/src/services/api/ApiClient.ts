@@ -10,6 +10,7 @@
 
 import { auth } from '@/config/firebase';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
+import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
 
@@ -186,7 +187,16 @@ export const ApiClient = {
   users: {
     getMe: () => apiRequest<User>('/users/me'),
     updateMe: (data: Partial<User>) => apiRequest<User>('/users/me', { method: 'PUT', body: data }),
-    registerFcm: (fcmToken: string) => apiRequest('/users/register-fcm', { method: 'POST', body: { fcm_token: fcmToken } })
+    registerFcm: (fcmToken: string) => apiRequest('/users/register-fcm', { method: 'POST', body: { fcm_token: fcmToken } }),
+
+    /**
+     * Sprint 10 — GDPR right-to-deletion.
+     * Soft-deletes account. Full purge within 72 hours.
+     */
+    deleteAccount: () =>
+      apiRequest<{ success: boolean; message: string; scheduledAt: string; gracePeriodHours: number }>(
+        '/ftue/account', { method: 'DELETE' }
+      ),
   },
 
   // --- Profiles ---
@@ -349,7 +359,7 @@ export const ApiClient = {
   // --- FTUE ---
   ftue: {
     complete: (data: {
-      role: 'parent' | 'teacher' | 'kid';
+      role: FtueRoleValue;
       parentEmail?: string;
       parentName: string;
       teacherEmail?: string;
@@ -376,6 +386,80 @@ export const ApiClient = {
       profileCount?: number;
       displayName?: string;
     }>('/ftue/status', { method: 'GET' }),
+
+    /**
+     * Sprint 9 — migrate demo sessions to a real child profile.
+     * Called once after /ftue/complete succeeds.
+     */
+    migrateDemo: (data: {
+      childProfileId: number;
+      childName: string;
+      ageGroup: string;
+      demoSessions: unknown[];
+      demoCreatedAt: string;
+      insightGenerated?: string;
+    }) => apiRequest<{ success: boolean; migratedSessions: number; profileId: number }>(
+      '/ftue/migrate-demo', { method: 'POST', body: data }
+    ),
+
+    /**
+     * Sprint 9 — get re-engagement status for the current demo session.
+     */
+    getReengagementStatus: () => apiRequest<{
+      promptType: 'day3' | 'day6' | null;
+      daysRemaining: number;
+      sessionsCompleted: number;
+    }>('/ftue/reengagement-status', { method: 'GET' }),
+  },
+
+  // --- Billing / Stripe (Sprint 5) ---
+  billing: {
+    /** Create a Stripe Checkout session for the given plan. Returns { checkoutUrl }. */
+    createCheckoutSession: (data: { plan: string; billingInterval: 'month' | 'year' }) =>
+      apiRequest<{ checkoutUrl: string }>('/billing/checkout', { method: 'POST', body: data }),
+
+    /** Get current subscription status and plan from backend. */
+    getSubscription: () =>
+      apiRequest<{ status: string; plan: string; expiresAt: string | null }>('/billing/subscription', { method: 'GET' }),
+
+    /** Cancel active subscription at period end. */
+    cancelSubscription: () =>
+      apiRequest<{ success: boolean }>('/billing/cancel', { method: 'POST' }),
+
+    /** Purchase parent add-on (+€10/yr, 3 child slots for Teacher plan). */
+    addParentAddon: () =>
+      apiRequest<{ success: boolean; childSlots: number }>('/billing/addon/parent', { method: 'POST' }),
+  },
+
+  // --- Schools (Sprint 6) ---
+  schools: {
+    /** Create a new school workspace (SchoolAdmin only). */
+    createSchool: (data: { name: string; countryCode?: string }) =>
+      apiRequest<{ id: number; name: string; inviteCode: string }>('/schools', { method: 'POST', body: data }),
+
+    /** Get school details for current SchoolAdmin. */
+    getMySchool: () =>
+      apiRequest<{ id: number; name: string; inviteCode: string; staffParentBenefitEnabled: boolean; teacherCount: number; studentCount: number }>('/schools/me', { method: 'GET' }),
+
+    /** Validate a 6-char school invite code (used in SchoolCodeJoin). */
+    validateInviteCode: (code: string) =>
+      apiRequest<{ valid: boolean; schoolName?: string; schoolId?: number }>(`/schools/validate-code/${encodeURIComponent(code)}`, { method: 'GET' }),
+
+    /** Teacher joins school with 6-char invite code. */
+    joinSchool: (data: { inviteCode: string }) =>
+      apiRequest<{ success: boolean; schoolId: number; schoolName: string }>('/schools/join', { method: 'POST', body: data }),
+
+    /** Toggle staff parent benefit (SchoolAdmin only). */
+    toggleParentBenefit: (data: { enabled: boolean }) =>
+      apiRequest<{ success: boolean; staffParentBenefitEnabled: boolean }>('/schools/parent-benefit', { method: 'PATCH', body: data }),
+
+    /** Regenerate invite code (SchoolAdmin only). */
+    regenerateInviteCode: () =>
+      apiRequest<{ inviteCode: string }>('/schools/invite-code/regenerate', { method: 'POST' }),
+
+    /** Get all classes + heatmap summaries for SchoolAdmin dashboard. */
+    getCrossClassDashboard: () =>
+      apiRequest<{ classes: Array<{ teacherId: number; teacherName: string; studentCount: number; avgQualityRank: number; skills: string[] }> }>('/schools/dashboard', { method: 'GET' }),
   },
 
   // --- Parent PIN (DB authoritative, verified email required) ---
@@ -416,6 +500,107 @@ export const ApiClient = {
       apiRequest<{ ok: boolean; proofToken?: string; proofExpiresAtIso?: string; requiredCorrect: number; correctCount: number }>(
         `/parent/pin/recovery/${params.sessionId}/security-questions/verify`,
         { method: 'POST', body: { answers: params.answers } }
+      ),
+  },
+  // ── Sprint 7 — Org Admin ────────────────────────────────────────────────────
+  orgs: {
+    createOrg: (data: { name: string; countryCode?: string }) =>
+      apiRequest<{ id: number; name: string }>('/orgs', { method: 'POST', body: data }),
+
+    getMyOrg: () =>
+      apiRequest<{
+        id: number; name: string; schoolCount: number;
+        totalTeachers: number; totalStudents: number;
+        thresholdAlertSent: boolean;
+        schools: Array<{ id: number; name: string }>;
+      }>('/orgs/me', { method: 'GET' }),
+
+    getMyOrgSchools: () =>
+      apiRequest<{
+        orgId: number; orgName: string;
+        schools: Array<{
+          id: number; name: string; teacherCount: number; studentCount: number;
+          avgQualityRank: number; activeSkills: string[];
+          staffParentBenefitEnabled: boolean;
+        }>;
+      }>('/orgs/me/schools', { method: 'GET' }),
+
+    getSchoolDetail: (schoolId: number) =>
+      apiRequest<{
+        id: number; name: string; inviteCode: string;
+        staffParentBenefitEnabled: boolean;
+        classes: Array<{ teacherId: number; teacherName: string; teacherEmail: string | null; studentCount: number; parentBenefitGranted: boolean }>;
+      }>(`/orgs/me/schools/${schoolId}`, { method: 'GET' }),
+
+    assignSchoolToOrg: (schoolId: number) =>
+      apiRequest<{ success: boolean }>(`/orgs/me/schools/${schoolId}/assign`, { method: 'POST' }),
+
+    getOrgBilling: () =>
+      apiRequest<{
+        orgId: number; orgName: string; schoolCount: number; totalTeachers: number;
+        subscription: { status: string; plan: string; expiresAt: string | null };
+      }>('/orgs/me/billing', { method: 'GET' }),
+  },
+
+  // ── Sprint 8 — SystemAdmin Panel ────────────────────────────────────────────
+  admin: {
+    searchUsers: (params?: { q?: string; limit?: number; offset?: number }) => {
+      const qs = new URLSearchParams();
+      if (params?.q)      qs.set('q',      params.q);
+      if (params?.limit)  qs.set('limit',  String(params.limit));
+      if (params?.offset) qs.set('offset', String(params.offset));
+      return apiRequest<{ total: number; users: unknown[] }>(`/admin/users?${qs}`, { method: 'GET' });
+    },
+
+    getUserDetail: (uid: string) =>
+      apiRequest<{
+        id: number; firebaseUid: string; email: string | null; displayName: string | null;
+        role: string; isActive: boolean; createdAt: string;
+        subscription: { status: string; plan: string } | null;
+      }>(`/admin/users/${uid}`, { method: 'GET' }),
+
+    suspendUser: (uid: string, reason?: string) =>
+      apiRequest<{ success: boolean }>(`/admin/users/${uid}/suspend`, { method: 'PATCH', body: { reason } }),
+
+    reactivateUser: (uid: string) =>
+      apiRequest<{ success: boolean }>(`/admin/users/${uid}/reactivate`, { method: 'PATCH' }),
+
+    listSchools: () =>
+      apiRequest<{ total: number; schools: unknown[] }>('/admin/schools', { method: 'GET' }),
+
+    suspendSchool: (id: number) =>
+      apiRequest<{ success: boolean }>(`/admin/schools/${id}/suspend`, { method: 'PATCH' }),
+
+    reactivateSchool: (id: number) =>
+      apiRequest<{ success: boolean }>(`/admin/schools/${id}/reactivate`, { method: 'PATCH' }),
+
+    listOrgs: () =>
+      apiRequest<{ total: number; orgs: unknown[] }>('/admin/orgs', { method: 'GET' }),
+
+    startImpersonation: (uid: string) =>
+      apiRequest<{
+        customToken: string; subjectUid: string; subjectEmail: string | null;
+        subjectDisplayName: string | null; subjectRole: string;
+        impersonationActive: boolean; banner: string;
+      }>(`/admin/impersonate/${uid}`, { method: 'POST' }),
+
+    endImpersonation: () =>
+      apiRequest<{ success: boolean; impersonationActive: boolean }>('/admin/impersonate', { method: 'DELETE' }),
+
+    getAuditLog: (params?: { actorUid?: string; action?: string; limit?: number }) => {
+      const qs = new URLSearchParams();
+      if (params?.actorUid) qs.set('actorUid', params.actorUid);
+      if (params?.action)   qs.set('action',   params.action);
+      if (params?.limit)    qs.set('limit',     String(params.limit));
+      return apiRequest<{ total: number; entries: unknown[] }>(`/admin/audit-log?${qs}`, { method: 'GET' });
+    },
+
+    getFeatureFlags: () =>
+      apiRequest<{ flags: Record<string, boolean> }>('/admin/feature-flags', { method: 'GET' }),
+
+    updateFeatureFlag: (flag: string, enabled: boolean) =>
+      apiRequest<{ flag: string; enabled: boolean; previous: boolean }>(
+        '/admin/feature-flags', { method: 'PATCH', body: { flag, enabled } },
       ),
   },
 };

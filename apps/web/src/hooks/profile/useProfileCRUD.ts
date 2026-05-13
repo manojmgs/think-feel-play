@@ -13,9 +13,11 @@ import { ApiClient } from '@/services/api/ApiClient';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { isParentPinSet } from '@/services/parent/parentPinService';
 import { toast } from '@/hooks/use-toast';
+import { AuthRole, AuthUserType } from '@/contexts/AuthCore';
+import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
 import { useAuth } from '@/contexts/useAuth';
 import type { PlayerProfile } from './types';
-import { toPlayerProfile, fromPlayerProfile, getDeviceId } from './utils';
+import { toPlayerProfile, getDeviceId } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
 
 /** Max profiles per device/parent */
@@ -42,33 +44,33 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     // Permission check
     const userWithType = user as { role?: string; userType?: string; firebaseUid?: string } | null;
 
-    const isParent = !!user && (user.role === 'parentAdmin' || user.role === 'parent' || userWithType?.userType === 'parent-admin');
-    const isTeacher = !!user && (user.role === 'teacherAdmin' || user.role === 'teacher' || userWithType?.userType === 'teacher-admin');
-    const isAuthenticatedWithPin = !!user && !!userWithType?.firebaseUid && user.role !== 'anonymous' && isParentPinSet();
+    const isParent = !!user && (user.role === AuthRole.ParentAdmin || user.role === AuthRole.Parent || userWithType?.userType === AuthUserType.ParentAdmin);
+    const isTeacher = !!user && (user.role === AuthRole.TeacherAdmin || user.role === AuthRole.Teacher || userWithType?.userType === AuthUserType.TeacherAdmin);
+    const isAuthenticatedWithPin = !!user && !!userWithType?.firebaseUid && user.role !== AuthRole.Anonymous && isParentPinSet();
     const isFtueParentWithPin = (() => {
       if (!isParentPinSet()) return false;
       try {
-        const ftueState = localStorage.getItem('pequemente_ftue_state');
+        const ftueState = localStorage.getItem(FTUE_STORAGE_KEYS.state);
         if (!ftueState) return false;
         const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean; parentEmail?: string };
-        return (parsed.role === 'parent' || parsed.parentPinSet === true || !!parsed.parentEmail);
+        return (parsed.role === FtueRole.Parent || parsed.parentPinSet === true || !!parsed.parentEmail);
       } catch { return false; }
     })();
     const isDemoParentOrTeacher = (() => {
       try {
-        const raw = localStorage.getItem('pequemente_demo_metadata');
+        const raw = localStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
         if (!raw) return false;
         const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
-        return !!meta?.isDemo && (meta.role === 'parent' || meta.role === 'teacher');
+        return !!meta?.isDemo && (meta.role === FtueRole.Parent || meta.role === FtueRole.Teacher);
       } catch { return false; }
     })();
-    const isAuthenticatedWithProfiles = !!user && !!userWithType?.firebaseUid && user.role !== 'anonymous' && playerRepository.getProfiles().length > 0;
+    const isAuthenticatedWithProfiles = !!user && !!userWithType?.firebaseUid && user.role !== AuthRole.Anonymous && playerRepository.getProfiles().length > 0;
 
     const canCreate = isParent || isTeacher || isAuthenticatedWithProfiles || isAuthenticatedWithPin || isFtueParentWithPin || isDemoParentOrTeacher;
 
     if (!canCreate) {
       const hasFirebaseAuth = !!userWithType?.firebaseUid;
-      const isAnonymous = !user || user.role === 'anonymous';
+      const isAnonymous = !user || user.role === AuthRole.Anonymous;
       if (isAnonymous || !hasFirebaseAuth) {
         toast({ title: 'Sign in required', description: 'Please sign in as a parent to create child profiles.', variant: 'destructive' });
         throw new Error('Please sign in as a parent to create child profiles');

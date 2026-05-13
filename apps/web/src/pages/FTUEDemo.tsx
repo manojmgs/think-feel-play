@@ -31,7 +31,7 @@ export default function FTUEDemo() {
   const handleFTUEComplete = (state: FTUEState) => {
     setCompletedState(state);
     setShowFTUE(false);
-    setIsCompleted(true);
+    setIsCompleted(!state.isDemoFlow);
   };
 
   if (showFTUE) {

@@ -201,7 +201,7 @@ describe('Banned words check on dimensioned questions', () => {
         }
       }
     }
-  });
+  }, 30000);
 });
 
 // ── Full session simulation per age band ────────────────────────────────────

@@ -1,5 +1,5 @@
 // ...new file...
-import { UserProfile } from '@/contexts/AuthContext';
+import type { UserProfile } from '@/contexts/AuthCore';
 
 export interface RoomSettings {
   presenterEnabled?: boolean; // session/room level toggle

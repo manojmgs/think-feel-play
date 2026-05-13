@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import React from 'react';
+import * as React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
@@ -59,6 +59,15 @@ vi.mock('@/services/api/ApiClient', () => ({
   default: { parent: { linkPending: vi.fn(), saveConsent: vi.fn() } },
 }));
 
+vi.mock('@/services/storage/consentStore', () => ({
+  consentStore: { save: vi.fn(async () => undefined), load: vi.fn(async () => null), clear: vi.fn(async () => undefined) },
+  CURRENT_CONSENT_VERSION: '2026-05-10-v1',
+}));
+
+vi.mock('@/services/storage/OfflineSyncQueue', () => ({
+  offlineSyncQueue: { enqueue: vi.fn(async () => ({})), flush: vi.fn(), getPendingItems: vi.fn(async () => []) },
+}));
+
 vi.mock('@/hooks/use-toast', () => ({
   toast: vi.fn(),
 }));
@@ -79,6 +88,12 @@ vi.mock('../RoleSelection', () => ({
   ),
 }));
 
+vi.mock('../LanguageSelection', () => ({
+  LanguageSelection: ({ onComplete }: { onComplete: (language: string) => void }) => (
+    <button type="button" onClick={() => onComplete('en')}>finish language</button>
+  ),
+}));
+
 vi.mock('@/components/privacy/ParentVerification', () => ({
   ParentVerification: ({ onVerified }: { onVerified: (email: string, fullName?: string) => void }) => (
     <button type="button" onClick={() => onVerified('parent@example.com', 'Parent')}>verified parent</button>
@@ -93,14 +108,51 @@ vi.mock('@/components/privacy/ConsentCheckboxes', () => ({
   ConsentCheckboxes: ({ onComplete }: { onComplete: (settings: unknown) => void }) => <button type="button" onClick={() => onComplete({ isParentGuardian: true })}>accept consent</button>,
 }));
 
+// Sprint 3: GDPRConsentScreen replaces ConsentCheckboxes in the consent step
+vi.mock('../GDPRConsentScreen', () => ({
+  GDPRConsentScreen: ({ onComplete }: { onComplete: (result: unknown) => void }) => (
+    <button
+      type="button"
+      onClick={() => onComplete({ essential: true, analyticsEnabled: false, aiInsightsEnabled: false, isParentGuardian: true, weeklyReports: false, schoolSharing: false, consentVersion: '2026-05-10-v1', locale: 'en', acceptedAt: new Date().toISOString() })}
+    >
+      accept consent
+    </button>
+  ),
+}));
+
 vi.mock('../TeacherSetup', () => ({
-  TeacherSetup: ({ onComplete }: { onComplete: (data: { email: string; age?: number }) => void }) => (
-    <button type="button" onClick={() => onComplete({ email: 'teacher@school.edu', age: 35 })}>finish teacher setup</button>
+  TeacherSetup: ({ onComplete }: { onComplete: (data: { name: string; email: string; institutionName?: string; className?: string; age?: number }) => void }) => (
+    <button type="button" onClick={() => onComplete({ name: 'Ms. Rivera', email: 'teacher@school.edu', institutionName: 'Sunrise Academy', className: 'Grade 5 Blue', age: 35 })}>finish teacher setup</button>
+  ),
+}));
+
+// Sprint 4 mocks
+vi.mock('../TeacherPathSelect', () => ({
+  TeacherPathSelect: ({ onSelect }: { onSelect: (path: 'independent' | 'school') => void }) => (
+    <button type="button" onClick={() => onSelect('independent')}>select independent path</button>
+  ),
+}));
+
+vi.mock('../SchoolCodeJoin', () => ({
+  SchoolCodeJoin: ({ onJoin }: { onJoin: (code: string) => void }) => (
+    <button type="button" onClick={() => onJoin('ABC123')}>join school code</button>
+  ),
+}));
+
+vi.mock('../TeacherHeatmapWow', () => ({
+  TeacherHeatmapWow: ({ onContinue }: { onContinue: () => void }) => (
+    <button type="button" onClick={onContinue}>finish teacher heatmap</button>
   ),
 }));
 
 vi.mock('../AgeSelection', () => ({
-  AgeSelection: () => <div>age selection</div>,
+  AgeSelection: ({ role }: { role: 'parent' | 'user' }) => <div>{`age selection role:${role}`}</div>,
+}));
+
+vi.mock('../ParentPinSetup', () => ({
+  ParentPinSetup: ({ onComplete }: { onComplete: (pin: string) => void }) => (
+    <button type="button" onClick={() => onComplete('1234')}>finish parent pin</button>
+  ),
 }));
 
 vi.mock('../AvatarCreation', () => ({
@@ -131,10 +183,18 @@ describe('FTUEFlow branching', () => {
     window.localStorage.clear();
   });
 
-  it('advances from splash to role selection', async () => {
+  it('advances from splash to language selection and then role selection', async () => {
     render(<FTUEFlow onComplete={onCompleteMock} />);
 
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
     fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'finish language' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'kid' })).toBeTruthy();
@@ -145,16 +205,38 @@ describe('FTUEFlow branching', () => {
   it('completes the teacher branch without looping back through language', async () => {
     render(<FTUEFlow onComplete={onCompleteMock} />);
 
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Sprint 4: teacher now goes through path-select → teacher-setup → heatmap-wow
     fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+    fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
     fireEvent.click(screen.getByRole('button', { name: 'teacher' }));
+
+    // Sprint 4: path-select step (independent path)
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'select independent path' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'select independent path' }));
+
+    // teacher-setup step
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'finish teacher setup' })).toBeTruthy();
+    });
     fireEvent.click(screen.getByRole('button', { name: 'finish teacher setup' }));
+
+    // Sprint 4: heatmap WOW step (independent skips school-code)
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'finish teacher heatmap' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'finish teacher heatmap' }));
 
     await waitFor(() => {
       expect(onCompleteMock).toHaveBeenCalledWith(expect.objectContaining({
         role: 'teacher',
-        teacherEmail: 'teacher@school.edu',
+        teacherPath: 'independent',
         currentStep: 'complete',
         tutorialCompleted: true,
+        isDemoFlow: false,
       }));
     });
   });
@@ -162,11 +244,45 @@ describe('FTUEFlow branching', () => {
   it('routes the kid branch into parent verification before completion', async () => {
     render(<FTUEFlow onComplete={onCompleteMock} />);
 
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
     fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+    fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
     fireEvent.click(screen.getByRole('button', { name: 'kid' }));
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'verified parent' })).toBeTruthy();
+    });
+
+    expect(onCompleteMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the real parent branch on parent onboarding after consent and PIN setup', async () => {
+    render(<FTUEFlow onComplete={onCompleteMock} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+    fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
+    fireEvent.click(screen.getByRole('button', { name: 'parent' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'verified parent' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'verified parent' }));
+    fireEvent.click(screen.getByRole('button', { name: 'accept privacy' }));
+    fireEvent.click(screen.getByRole('button', { name: 'accept consent' }));
+
+    // handleConsentComplete is now async (writes consent to IndexedDB first) — wait for state advance
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'finish parent pin' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'finish parent pin' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('age selection role:parent')).toBeTruthy();
     });
 
     expect(onCompleteMock).not.toHaveBeenCalled();

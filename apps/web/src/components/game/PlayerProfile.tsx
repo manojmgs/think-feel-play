@@ -9,6 +9,7 @@ import { toast } from '@/hooks/use-toast';
 import { GuestDemoFlow, type UserRole as DemoUserRole } from '@/components/ftue/GuestDemoFlow';
 import { ParentPinPromptDialog } from '@/components/parent/ParentPinPromptDialog';
 import { isParentPinSet } from '@/services/parent/parentPinService';
+import { startKidFtueFromDemo } from '@/components/ftue/ftueState';
 
 interface PlayerProfileProps {
   profiles: PlayerProfileType[];
@@ -109,8 +110,32 @@ const PlayerProfile = ({
     setShowGuestDemoFlow(false);
   };
 
-  const handleCompleteFtue = () => {
-    navigate('/ftue?reentry=demo', { replace: true });
+  const handleCompleteFtue = async () => {
+    try {
+      // Get current demo role to determine which FTUE flow to start.
+      // Always read originalRole (immutable identity) — never the mutable role field.
+      const demoMetaRaw = localStorage.getItem('pequemente_demo_metadata');
+      const demoMeta = demoMetaRaw ? JSON.parse(demoMetaRaw) as { role?: string; originalRole?: string; age?: number } : null;
+      // originalRole captures starting identity even if UI mutated role for view switching
+      const demoRole = demoMeta?.originalRole ?? demoMeta?.role;
+      const demoAge = demoMeta?.age ?? 6;
+
+      if (demoRole === 'kid') {
+        // Reset demo kid session and start real FTUE for kids
+        await startKidFtueFromDemo({ age: demoAge });
+        navigate('/ftue', { replace: true });
+      } else {
+        // Fallback: navigate to FTUE
+        navigate('/ftue', { replace: true });
+      }
+    } catch (err) {
+      console.error('[PlayerProfile] handleCompleteFtue failed:', err);
+      toast({
+        title: 'Error',
+        description: 'Failed to start setup. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handlePickLanguage = () => {
@@ -216,16 +241,14 @@ const PlayerProfile = ({
     // Demo users can access demo parent view
     if (isInDemoMode) {
       console.info('[PlayerProfile] Demo mode detected, navigating to parent');
-      // Update demo metadata to parent role for demo parent view
+      // FIX P0: Do NOT mutate demo metadata role. Use sessionStorage for transient portal mode.
       try {
-        const raw = localStorage.getItem('pequemente_demo_metadata');
-        if (raw) {
-          const meta = JSON.parse(raw);
-          meta.role = 'parent';
-          localStorage.setItem('pequemente_demo_metadata', JSON.stringify(meta));
-        }
         localStorage.setItem('pequemente_parent_portal_enabled', 'true');
-      } catch { /* ignore */ }
+        // Transient session flag - does not corrupt original role
+        sessionStorage.setItem('pequemente_demo_portal_mode', 'parent');
+      } catch (err) {
+        console.warn('[PlayerProfile] Failed to set demo portal mode:', err);
+      }
       navigate('/parent', { replace: true });
       return;
     }
@@ -261,15 +284,12 @@ const PlayerProfile = ({
   const handleTeacherAccess = () => {
     // Demo users can access demo teacher view
     if (isInDemoMode) {
-      // Update demo metadata to teacher role for demo teacher view
+      // FIX P0: Do NOT mutate demo metadata role. Use sessionStorage for transient portal mode.
       try {
-        const raw = localStorage.getItem('pequemente_demo_metadata');
-        if (raw) {
-          const meta = JSON.parse(raw);
-          meta.role = 'teacher';
-          localStorage.setItem('pequemente_demo_metadata', JSON.stringify(meta));
-        }
-      } catch { /* ignore */ }
+        sessionStorage.setItem('pequemente_demo_portal_mode', 'teacher');
+      } catch (err) {
+        console.warn('[PlayerProfile] Failed to set demo portal mode:', err);
+      }
       navigate('/teacher', { replace: true });
       return;
     }

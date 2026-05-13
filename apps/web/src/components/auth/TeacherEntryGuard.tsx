@@ -1,5 +1,6 @@
-import { AuthContext } from '@/contexts/AuthContext';
-import { useContext, useEffect } from 'react';
+import { AdminRole, AuthUserType } from '@/contexts/AuthCore';
+import { useEffect } from 'react';
+import { useAuth } from '@/contexts/useAuth';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 /**
@@ -16,9 +17,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
  * - `collegeAdmin` role → redirects to `/teacher`
  */
 export default function TeacherEntryGuard() {
-  const authCtx = useContext(AuthContext);
-  const user = authCtx?.user ?? { role: 'anonymous', userType: 'player' };
-  const isLoading = authCtx?.isLoading ?? false;
+  const { user, isLoading } = useAuth();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,8 +27,8 @@ export default function TeacherEntryGuard() {
     if (isLoading) return;
 
     // Only redirect true teacher/college admins
-    const isTeacherAdmin = user.role === 'teacherAdmin' || user.userType === 'teacher-admin';
-    const isCollegeAdmin = user.role === 'collegeAdmin' || user.userType === 'college-admin';
+    const isTeacherAdmin = user.role === AdminRole.TeacherAdmin || user.userType === AuthUserType.TeacherAdmin;
+    const isCollegeAdmin = user.role === AdminRole.CollegeAdmin || user.userType === AuthUserType.CollegeAdmin;
 
     if (isTeacherAdmin || isCollegeAdmin) {
       // Avoid redirect loops if already on teacher routes

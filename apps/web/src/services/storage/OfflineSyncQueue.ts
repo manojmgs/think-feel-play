@@ -25,7 +25,9 @@ export type SyncItemType =
   | 'profile:delete'
   | 'session:save'
   | 'ftue:complete'
-  | 'question:submit';
+  | 'question:submit'
+  /** Sprint 3: GDPR consent sync — only when analytics consent is given */
+  | 'consent:save';
 
 export interface SyncQueueItem {
   /** Unique ID for this queue entry */

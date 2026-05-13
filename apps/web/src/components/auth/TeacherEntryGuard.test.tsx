@@ -23,17 +23,10 @@ type MockAuthState = {
 
 let authState: MockAuthState;
 
-// TeacherEntryGuard reads AuthContext via React.useContext(AuthContext).
-// For these unit tests, we mock useContext to return our desired authState.
-vi.mock('react', async () => {
-  const actual = await vi.importActual<typeof import('react')>('react');
-  return {
-    ...actual,
-    useContext: () => authState,
-  };
-});
+vi.mock('@/contexts/useAuth', () => ({
+  useAuth: () => authState,
+}));
 
-import * as React from 'react';
 import TeacherEntryGuard from './TeacherEntryGuard';
 
 describe('TeacherEntryGuard', () => {

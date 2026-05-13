@@ -54,5 +54,6 @@ fi
 echo "Starting firebase emulators with flags: $EMUS"
 exec firebase emulators:start $EMUS --project "${FIREBASE_PROJECT_ID:-think-feel-play}" --import=/workspace/.emulator-data --export-on-exit
 SH
+RUN sed -i 's/\r$//' /usr/local/bin/start-emulators.sh
 RUN chmod +x /usr/local/bin/start-emulators.sh
 

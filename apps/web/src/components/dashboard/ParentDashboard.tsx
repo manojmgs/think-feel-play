@@ -49,6 +49,12 @@ import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
 import type { MissionSpec } from '@pequemente/pedagogy';
+import {
+  isParentPortalEnabled,
+  isDemoParentSession,
+  getParentEmailFromFtueState,
+  saveChildSettings,
+} from './parentDashboardStorage';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -108,23 +114,8 @@ export function ParentDashboard({
   // Mission Author state
   const [showMissionAuthor, setShowMissionAuthor] = useState(false);
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
-  const isParentPortalEnabled = (() => {
-    try {
-      return localStorage.getItem('pequemente_parent_portal_enabled') === 'true';
-    } catch {
-      return false;
-    }
-  })();
-  const isDemoParentSession = (() => {
-    try {
-      const raw = localStorage.getItem('pequemente_demo_metadata');
-      if (!raw) return false;
-      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
-      return !!meta?.isDemo && meta.role === 'parent';
-    } catch {
-      return false;
-    }
-  })();
+  const isPortalEnabled = isParentPortalEnabled();
+  const isDemoSession = isDemoParentSession();
 
 
   // ========== DATA LOADING ==========
@@ -197,7 +188,7 @@ export function ParentDashboard({
   // }
 
   // Show PIN setup overlay if parent PIN is not set
-  if (showPinSetup && !isParentPortalEnabled && !isDemoParentSession) {
+  if (showPinSetup && !isPortalEnabled && !isDemoSession) {
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
           <div className="max-w-md w-full">
@@ -301,22 +292,9 @@ export function ParentDashboard({
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-white text-sm shadow-sm group-hover:shadow-md transition-shadow">
                 {user.displayName?.charAt(0).toUpperCase() || 'P'}
               </div>
-              {(() => {
-                let email = user.emailOrPhone ? user.emailOrPhone : user.email ? user.email : null;
-                if (!email) {
-                  try {
-                    const ftueRaw = localStorage.getItem('pequemente_ftue_state');
-                    if (ftueRaw) {
-                      const ftue = JSON.parse(ftueRaw);
-                      if (ftue && ftue.parentEmail) email = ftue.parentEmail;
-                    }
-                  } catch { /* ignore */ }
-                }
-                console.log('[ParentDashboard] user:', user, 'email shown:', email);
-                return (
-                  <span className="text-sm font-bold text-slate-700 hidden lg:block">{email || 'Parent'}</span>
-                );
-              })()}
+              <span className="text-sm font-bold text-slate-700 hidden lg:block">
+                {user.emailOrPhone || user.email || getParentEmailFromFtueState() || 'Parent'}
+              </span>
             </button>
           </div>
         </div>
@@ -454,39 +432,24 @@ export function ParentDashboard({
           </div>
       )}
 
-      {/* Child Settings Modal - Screen Time, Content Filters */}
-      {showChildSettings && (
-          <ChildSettingsModal
-              childName={selectedChild?.name || 'Your Child'}
-              childAge={selectedChild?.age || 6}
-              childId={selectedChild?.id}
-              onClose={() => setShowChildSettings(false)}
-              onSave={(settings) => {
-                try {
-                  const childId = selectedChild?.id || 'default';
-                  const key = `pequemente_child_settings_${childId}`;
-                  const existingRaw = localStorage.getItem(key);
-                  const existing = existingRaw ? JSON.parse(existingRaw) : {};
-
-                  localStorage.setItem(
-                      key,
-                      JSON.stringify({
-                        ...existing,
-                        ...settings,
-                        updatedAt: new Date().toISOString(),
-                      })
-                  );
-                  toast({
-                    title: 'Settings Saved',
-                    description: `${selectedChild?.name || 'Child'}'s settings have been updated.`,
-                  });
-                } catch (e) {
-                  console.error('Failed to save child settings:', e);
-                }
-                setShowChildSettings(false);
-              }}
-          />
-      )}
+       {/* Child Settings Modal - Screen Time, Content Filters */}
+       {showChildSettings && (
+           <ChildSettingsModal
+               childName={selectedChild?.name || 'Your Child'}
+               childAge={selectedChild?.age || 6}
+               childId={selectedChild?.id}
+               onClose={() => setShowChildSettings(false)}
+               onSave={(settings) => {
+                 const childId = selectedChild?.id || 'default';
+                 saveChildSettings(childId, settings);
+                 toast({
+                   title: 'Settings Saved',
+                   description: `${selectedChild?.name || 'Child'}'s settings have been updated.`,
+                 });
+                 setShowChildSettings(false);
+               }}
+           />
+       )}
 
       {/* Edit Child Profile Modal */}
       <EditChildProfileModal

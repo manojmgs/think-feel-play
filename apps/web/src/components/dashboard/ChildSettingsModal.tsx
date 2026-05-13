@@ -15,6 +15,11 @@ import { X, Clock, Shield, Save, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { browserStorageAdapter } from '@pequemente/shared/infra/BrowserStorageAdapter';
+import { loadChildSettings, getRecommendedLimit, type ChildSettings } from './childSettingsStorageHelpers';
+
+// Re-export for backward compatibility
+export type { ChildSettings } from './childSettingsStorageHelpers';
 
 interface ChildSettingsModalProps {
   childName: string;
@@ -24,13 +29,6 @@ interface ChildSettingsModalProps {
   onSave: (settings: ChildSettings) => void;
 }
 
-export interface ChildSettings {
-  screenTimeLimit: number; // minutes per day, 0 = unlimited
-  ageAppropriateOnly: boolean;
-  allowCompetitive: boolean;
-  allowSocial: boolean;
-}
-
 const screenTimeLimits = [
   { value: 30, label: '30 min/day', description: 'Recommended for ages 3-5', color: 'from-green-50 to-emerald-50 border-green-300' },
   { value: 60, label: '1 hour/day', description: 'Recommended for ages 6-9', color: 'from-blue-50 to-sky-50 border-blue-300' },
@@ -38,11 +36,6 @@ const screenTimeLimits = [
   { value: 0, label: 'Unlimited', description: 'No daily limit', color: 'from-gray-50 to-slate-50 border-gray-300' },
 ];
 
-function getRecommendedLimit(age: number): number {
-  if (age <= 5) return 30;
-  if (age <= 9) return 60;
-  return 120;
-}
 
 export function ChildSettingsModal({ childName, childAge, childId, onClose, onSave }: ChildSettingsModalProps) {
   const [settings, setSettings] = useState<ChildSettings>({
@@ -52,45 +45,10 @@ export function ChildSettingsModal({ childName, childAge, childId, onClose, onSa
     allowSocial: false,
   });
 
-  // Load existing settings from localStorage
+  // Load existing settings from storage
   useEffect(() => {
-    try {
-      // Prefer stable per-child key by id, fallback to name key for legacy
-      const keys = [
-        childId !== undefined ? `pequemente_child_settings_${childId}` : null,
-        `pequemente_child_settings_${childName}`,
-        'pequemente_ftue_state',
-      ].filter(Boolean) as string[];
-
-      for (const key of keys) {
-        const stored = localStorage.getItem(key);
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          // From FTUE state
-          if (parsed.parentSettings) {
-            setSettings({
-              screenTimeLimit: parsed.parentSettings.screenTimeLimit ?? getRecommendedLimit(childAge),
-              ageAppropriateOnly: parsed.parentSettings.ageAppropriateOnly ?? true,
-              allowCompetitive: parsed.parentSettings.allowCompetitive ?? false,
-              allowSocial: parsed.parentSettings.allowSocial ?? false,
-            });
-            break;
-          }
-          // Direct child settings
-          if (parsed.screenTimeLimit !== undefined) {
-            setSettings({
-              screenTimeLimit: parsed.screenTimeLimit,
-              ageAppropriateOnly: parsed.ageAppropriateOnly ?? true,
-              allowCompetitive: parsed.allowCompetitive ?? false,
-              allowSocial: parsed.allowSocial ?? false,
-            });
-            break;
-          }
-        }
-      }
-    } catch (e) {
-      console.error('Failed to load child settings:', e);
-    }
+    const loaded = loadChildSettings(childId, childName, childAge);
+    setSettings(loaded);
   }, [childName, childAge, childId]);
 
   const updateSetting = <K extends keyof ChildSettings>(key: K, value: ChildSettings[K]) => {

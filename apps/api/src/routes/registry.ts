@@ -21,6 +21,14 @@ import parentRouter from './parent';
 import pendingRouter from './pending';
 import ftueRouter from './ftue';
 import parentPinRouter from './parent-pin';
+// Sprint 5 — Stripe billing
+import billingRouter from './billing';
+// Sprint 6 — School admin
+import schoolsRouter from './schools';
+// Sprint 7 — Org admin
+import orgsRouter from './orgs';
+// Sprint 8 — SystemAdmin panel
+import adminRouter from './admin';
 
 // Middleware
 import { authMiddleware, requireVerifiedEmail } from '../middleware/authMiddleware';
@@ -64,6 +72,22 @@ export function registerRoutes(app: Express): void {
   app.use('/api/v1/analytics', authMiddleware, requireVerifiedEmail(), analyticsRouter);
   app.use('/api/v1/notifications', authMiddleware, requireVerifiedEmail(), notificationsRouter);
   app.use('/api/v1/languagebee', authMiddleware, languageBeeRouter);
+
+  // Sprint 5 — Billing (checkout + subscription mgmt)
+  // Webhook uses raw body (must be registered in app.ts before express.json)
+  app.use('/api/v1/billing', authMiddleware, billingRouter);
+
+  // Sprint 6 — Schools
+  app.use('/api/v1/schools', authMiddleware, schoolsRouter);
+  // Validate invite code is public (no auth needed — teachers may not yet be logged in)
+  // Override: re-mount the validate-code sub-route without auth
+  app.use('/api/v1/schools/validate-code', schoolsRouter);
+
+  // Sprint 7 — Org admin (OrgAdmin only; cross-org → 403 + AuditLog)
+  app.use('/api/v1/orgs', authMiddleware, orgsRouter);
+
+  // Sprint 8 — SystemAdmin panel (role=admin + MFA required)
+  app.use('/api/v1/admin', authMiddleware, adminRouter);
 
   // Dev-only utilities
   if (

@@ -6,7 +6,7 @@
  * @param disabled - If true, button is grayed out and shows tooltip (used during consequence playback)
  */
 
-import { useState, useContext } from 'react';
+ import { useState } from 'react';
 import { Globe, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supportedLanguages, type SupportedLanguage } from '@/contexts/i18n';
-import { AuthContext } from '@/contexts/AuthContext';
+ import { useAuth } from '@/contexts/useAuth';
 
 interface LanguageSwitcherFloatProps {
   disabled?: boolean;
@@ -102,38 +102,19 @@ function LanguageMenuItems({
   );
 }
 
-function LanguageTriggerButton({ disabled, flag }: { disabled: boolean; flag: string }) {
-  const { t } = useLanguage();
-
-  return (
-    <Button
-      variant="outline"
-      size="icon"
-      disabled={disabled}
-      className={cn(
-        'h-14 w-14 rounded-full border-2 shadow-xl transition-all backdrop-blur-xl pm-surface',
-        disabled
-          ? 'cursor-not-allowed opacity-50'
-          : 'border-[var(--color-border-subtle)] hover:scale-105 hover:border-primary hover:bg-primary/5 active:scale-95'
-      )}
-      title={disabled ? 'Finish consequence to change language' : t('common.changeLanguage')}
-      aria-label={t('common.changeLanguage')}
-    >
-      <div className="flex flex-col items-center">
-        <Globe className={cn('h-5 w-5', disabled ? 'pm-text-secondary' : 'text-primary')} />
-        <span className="mt-0.5 text-xs leading-none pm-text">{flag}</span>
-      </div>
-    </Button>
-  );
-}
-
 function useOptionalAuthState() {
-  const authCtx = useContext(AuthContext);
-
-  return {
-    logout: authCtx?.logout,
-    isAuthenticated: authCtx?.isAuthenticated ?? false,
-  };
+  try {
+    const authCtx = useAuth();
+    return {
+      logout: authCtx.logout,
+      isAuthenticated: authCtx.isAuthenticated,
+    };
+  } catch {
+    return {
+      logout: undefined,
+      isAuthenticated: false,
+    };
+  }
 }
 
 function useControllableMenu(open: boolean | undefined, onOpenChange?: (open: boolean) => void) {
@@ -146,25 +127,38 @@ function useControllableMenu(open: boolean | undefined, onOpenChange?: (open: bo
   };
 }
 
-export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: LanguageSwitcherFloatProps) {
-  const { language, setLanguage } = useLanguage();
-  const { logout, isAuthenticated } = useOptionalAuthState();
-  const { menuOpen, setMenuOpen } = useControllableMenu(open, onOpenChange);
-
-  const currentLanguage = resolveCurrentLanguage(language);
-
-  const handleLanguageChange = (newLang: SupportedLanguage) => {
+function buildHandleLanguageChange(
+  setLanguage: (language: SupportedLanguage) => void,
+  setMenuOpen: (open: boolean) => void,
+) {
+  return (newLang: SupportedLanguage) => {
     setLanguage(newLang);
     setMenuOpen(false);
   };
+}
 
-  const handleLogout = async () => {
+function buildHandleLogout(
+  logout: (() => Promise<void>) | undefined,
+  setMenuOpen: (open: boolean) => void,
+) {
+  return async () => {
     try {
       await logout?.();
     } finally {
       setMenuOpen(false);
     }
   };
+}
+
+export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: LanguageSwitcherFloatProps) {
+  const { language, setLanguage } = useLanguage();
+  const { logout, isAuthenticated } = useOptionalAuthState();
+  const { menuOpen, setMenuOpen } = useControllableMenu(open, onOpenChange);
+
+  const currentLanguage = resolveCurrentLanguage(language);
+  const triggerLabel = disabled ? 'Finish consequence to change language' : 'Change language';
+  const handleLanguageChange = buildHandleLanguageChange(setLanguage, setMenuOpen);
+  const handleLogout = buildHandleLogout(logout, setMenuOpen);
 
   return (
     <div
@@ -173,7 +167,24 @@ export function LanguageSwitcherFloat({ disabled = false, open, onOpenChange }: 
     >
       <DropdownMenu open={!disabled && menuOpen} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <LanguageTriggerButton disabled={disabled} flag={currentLanguage.flag} />
+          <Button
+            variant="outline"
+            size="icon"
+            disabled={disabled}
+            className={cn(
+              'h-14 w-14 rounded-full border-2 shadow-xl transition-all backdrop-blur-xl pm-surface',
+              disabled
+                ? 'cursor-not-allowed opacity-50'
+                : 'border-[var(--color-border-subtle)] hover:scale-105 hover:border-primary hover:bg-primary/5 active:scale-95'
+            )}
+            title={triggerLabel}
+            aria-label={triggerLabel}
+          >
+            <div className="flex flex-col items-center">
+              <Globe className={cn('h-5 w-5', disabled ? 'pm-text-secondary' : 'text-primary')} />
+              <span className="mt-0.5 text-xs leading-none pm-text">{currentLanguage.flag}</span>
+            </div>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="end"

@@ -12,6 +12,7 @@ import { UnifiedSessionService } from '@/services/game/UnifiedSessionService';
 import { GameSkillRegistry } from '@/services/skills/GameSkillRegistry';
 import { computeRangeHighlights, type TimeRangeId } from '@/services/dashboard/timeRangeAnalytics';
 import { SkillMappingService, type PillarProgress } from '@/services/dashboard/SkillMappingService';
+import { getParentDashboardDemoData } from '@/services/demoLoader';
 import type {
   ChildData,
   GameProgress,
@@ -251,6 +252,44 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     const loadData = async () => {
       setLoading(true);
       try {
+        if (isDemoParentSession) {
+          const rawMeta = safeJsonParse<{ demoProfileId?: string }>(localStorage.getItem('pequemente_demo_metadata'));
+          const demoData = await getParentDashboardDemoData(rawMeta?.demoProfileId);
+          const demoChildren: ChildData[] = demoData.children.map((child) => ({
+            id: child.id,
+            name: child.name,
+            avatar: child.avatar,
+            age: child.age,
+            ageBand: getAgeBandLabel(getAgeBandFromAge(child.age)),
+            synced: true,
+          }));
+          const nextSelectedChildId = selectedChildId && demoChildren.some((child) => String(child.id) === String(selectedChildId))
+            ? selectedChildId
+            : demoData.selectedChildId;
+
+          setAllChildren(demoChildren);
+          setSelectedChildId(nextSelectedChildId ?? null);
+          setPillarProgress({});
+
+          if (nextSelectedChildId) {
+            const selectedDemoChild = demoData.children.find((child) => String(child.id) === String(nextSelectedChildId));
+            setEqProgress(selectedDemoChild?.eqProgress || 0);
+            setLogicProgress(selectedDemoChild?.logicProgress || 0);
+            setRecentSessions(demoData.recentSessionsByChild[String(nextSelectedChildId)] || []);
+            setGameProgress(demoData.gameProgressByChild[String(nextSelectedChildId)] || []);
+            setConversationStarters(demoData.conversationStartersByChild[String(nextSelectedChildId)] || []);
+          } else {
+            setEqProgress(0);
+            setLogicProgress(0);
+            setRecentSessions([]);
+            setGameProgress([]);
+            setConversationStarters([]);
+          }
+
+          setLoading(false);
+          return;
+        }
+
         const childrenMap = new Map<string, ChildData>();
         const localRepoProfiles = playerRepository.getProfiles();
         localRepoProfiles.forEach(lp => {
@@ -351,8 +390,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                      const migrationMap = Object.keys(idMap).map(k => ({ id: k, serverId: idMap[k] }));
                      if (migrationMap.length > 0) {
                        const mapping = playerRepository.getProfiles().map(p => ({ id: String((p as RepoProfile).id), serverId: (p as RepoProfile).serverId }));
--                      UnifiedSessionService.migrateProfileIdsToServerIds(mapping as any);
-+                      UnifiedSessionService.migrateProfileIdsToServerIds(mapping as unknown as Array<{ id: string; serverId?: string }>);
+                       UnifiedSessionService.migrateProfileIdsToServerIds(mapping as Array<{ id: string; serverId?: string }>);
                        console.log('[ParentDashboard QA] Migrated session profile IDs for:', migrationMap);
                      }
                    } catch (migErr) {
@@ -586,7 +624,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     };
 
     loadData();
-  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user.role, getSkillAnalysis, childName, childAge, gameProgress.length]);
+  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user.role, getSkillAnalysis, childName, childAge, gameProgress.length, isDemoParentSession]);
 
   const handleRefresh = async () => {
     setLoading(true);
@@ -645,9 +683,18 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                 const existing = playerRepository.getProfiles();
                 const restored = { id: String(deleted.id), name: deleted.name, avatar: deleted.avatar, createdAt: new Date().toISOString(), deviceId: 'restored', synced: false, age: deleted.age };
                 const merged = [...existing, restored];
--                playerRepository.saveProfiles(merged as any);
-+                playerRepository.saveProfiles(merged as unknown as RepoProfile[]);
-                const all = merged.map(p => ({ id: p.id, name: p.name as string, avatar: p.avatar as string, age: Number((p as any).age) || 6, ageBand: getAgeBandFromAge(Number((p as any).age) || 6) } as ChildData));
+                playerRepository.saveProfiles(merged as RepoProfile[]);
+                const all = merged.map((profile) => {
+                  const repoProfile = profile as RepoProfile;
+                  const age = Number(repoProfile.age) || 6;
+                  return {
+                    id: repoProfile.id,
+                    name: typeof repoProfile.name === 'string' ? repoProfile.name : 'Unknown',
+                    avatar: typeof repoProfile.avatar === 'string' ? repoProfile.avatar : '🧒',
+                    age,
+                    ageBand: getAgeBandFromAge(age),
+                  } as ChildData;
+                });
                 setAllChildren(all);
                 toast({ title: 'Restored', description: `${deleted.name} has been restored.` });
               } catch (err) {

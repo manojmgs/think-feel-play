@@ -24,6 +24,8 @@ Session rules: resume from last set; never repeat questions; breadth over depth;
 **SOLID + DRY + KISS + YAGNI + SoC.** Cyclomatic ≤10. Functions ≤30 lines. Named constants only. Early returns.
 Engine files = pure functions (no React, no I/O). Every export has TSDoc.
 
+**Domain constants rule:** whenever a domain value repeats (roles, statuses, FTUE personas, routes, storage keys, workflow states), define and import a central `enum` or enum-backed constant module. Keep persisted/API values unchanged, but do not scatter raw string comparisons across components/services.
+
 **Stack:** React/Vite + Node/Express + MariaDB. pnpm monorepo (7 packages, 3 apps).
 
 **Layers:** `Routes → Controllers → Services → Repositories → DB` (backend). Small components ≤150 lines (frontend).
@@ -78,6 +80,7 @@ Module docs: `doc/modules/<MODULE_NAME>_MODULE.md`
 - NEVER store module-owned translations in `apps/web/src/locales/` → keep them in `<module>/i18n/`
 - NEVER add country/region locales by duplicating full trees first → add base language to the registry, then add regional overrides only if needed
 - NEVER invent ad-hoc locale lists in components/services → import the central language registry
+- NEVER scatter repeated domain strings like auth roles / FTUE personas / storage keys across files → define shared enum-backed constants first
 - NEVER import concrete infra in domain code → use ports via DI
 - NEVER hard-code skill IDs → import from `@pequemente/config/skills`
 - NEVER invent skills outside `doc/skill-taxonomy.master.json`

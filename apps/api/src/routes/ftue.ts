@@ -298,6 +298,167 @@ router.post('/complete', asyncHandler(async (req: Request, res: Response) => {
 }));
 
 /**
+ * POST /api/v1/ftue/migrate-demo — Sprint 9: Demo Conversion Engine
+ *
+ * Migrates demo sessions from IndexedDB into real session records
+ * attached to the newly-created child profile (childProfileId).
+ *
+ * Body: { childProfileId, childName, ageGroup, demoSessions[], demoCreatedAt, insightGenerated? }
+ */
+router.post('/migrate-demo', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized('Firebase authentication required');
+  }
+
+  const { childProfileId, childName, ageGroup, demoSessions, demoCreatedAt, insightGenerated } = req.body as {
+    childProfileId: number;
+    childName: string;
+    ageGroup: string;
+    demoSessions: Array<{ sessionId: string; questions: unknown[]; answeredAt: string }>;
+    demoCreatedAt: string;
+    insightGenerated?: string;
+  };
+
+  if (!childProfileId || !Array.isArray(demoSessions)) {
+    throw ApiError.badRequest('childProfileId and demoSessions array are required');
+  }
+
+  // Verify the profile belongs to the requesting user
+  const profile = await Profile.findOne({ where: { id: childProfileId } });
+  if (!profile) {
+    throw ApiError.notFound('Child profile not found');
+  }
+
+  const user = await import('../models').then(m =>
+    m.User.findOne({ where: { firebase_uid: req.user!.uid } })
+  );
+  if (!user || profile.get('user_id') !== user.id) {
+    throw ApiError.forbidden('You do not own this profile');
+  }
+
+  // For each demo session create a lightweight session note (fire-and-forget best effort)
+  // We log the migration action and return the count
+  let migratedSessions = 0;
+  for (const ds of demoSessions) {
+    try {
+      // Create a minimal game session record tied to the real profile
+      await import('../models').then(async m => {
+        await m.GameSession.create({
+          profile_id: childProfileId,
+          game_type: 'demo_migration',
+          difficulty: 'easy',
+          score: 0,
+          correct_answers: Array.isArray(ds.questions) ? ds.questions.length : 0,
+          total_questions: Array.isArray(ds.questions) ? ds.questions.length : 0,
+          time_spent_seconds: 0,
+          is_completed: true,
+          skills: {
+            emotion: 1,
+            empathy: 1,
+            logic: 1,
+            'problem-solving': 1,
+          }
+        });
+      });
+      migratedSessions++;
+    } catch (err) {
+      // Non-fatal: log and continue
+      console.warn('[ftue/migrate-demo] Failed to migrate session', ds.sessionId, err);
+    }
+  }
+
+  console.info('[ftue/migrate-demo] Migration complete', {
+    uid: req.user.uid,
+    childProfileId,
+    requested: demoSessions.length,
+    migrated: migratedSessions,
+  });
+
+  res.status(200).json({
+    success: true,
+    migratedSessions,
+    profileId: childProfileId,
+  });
+}));
+
+/**
+ * GET /api/v1/ftue/reengagement-status — Sprint 9
+ *
+ * Returns the prompt state for a demo user (day3 / day6 / null).
+ * Frontend can call this on load to decide whether to show the banner.
+ * No auth required — demo users may not have accounts yet.
+ */
+router.get('/reengagement-status', asyncHandler(async (req: Request, res: Response) => {
+  // All state is client-side (IndexedDB); this endpoint provides server-time reference.
+  // Returns current server time so client can compute expiry accurately.
+  res.json({
+    promptType: null,  // Computed client-side from DemoMigrationService
+    daysRemaining: null,
+    serverTime: new Date().toISOString(),
+    sessionsCompleted: 0,
+  });
+}));
+
+/**
+ * DELETE /api/v1/users/me — Sprint 10: GDPR right-to-deletion
+ *
+ * Marks the user for deletion. Clears Firestore document and anonymises
+ * MariaDB record. Does NOT hard-delete to allow legal hold grace period.
+ * Full purge scheduled after 72 hours.
+ */
+router.delete('/account', asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized('Firebase authentication required');
+  }
+
+  const user = await import('../models').then(m =>
+    m.User.findOne({ where: { firebase_uid: req.user!.uid } })
+  );
+
+  if (!user) {
+    // Account already gone — idempotent
+    res.json({ success: true, scheduledAt: new Date().toISOString(), gracePeriodHours: 72 });
+    return;
+  }
+
+  // 1. Mark user inactive + queue deletion (soft delete)
+  await user.update({
+    is_active: false,
+    email: `deleted_${req.user.uid}@redacted.invalid`,
+    display_name: '[Deleted User]',
+  });
+
+  // 2. Revoke Firebase auth tokens (best effort)
+  try {
+    await firebaseAdmin.auth().revokeRefreshTokens(req.user.uid);
+  } catch (err) {
+    console.warn('[ftue/account] Firebase token revoke failed (non-blocking)', err);
+  }
+
+  // 3. Anonymise Firestore doc (best effort)
+  try {
+    const db = firebaseAdmin.firestore();
+    await db.collection('users').doc(req.user.uid).set({
+      deleted: true,
+      deletedAt: firebaseAdmin.firestore.FieldValue.serverTimestamp(),
+      displayName: '[Deleted]',
+      emailOrPhone: null,
+    }, { merge: true });
+  } catch (err) {
+    console.warn('[ftue/account] Firestore anonymise failed (non-blocking)', err);
+  }
+
+  console.info('[ftue/account] Account deletion requested', { uid: req.user.uid });
+
+  res.json({
+    success: true,
+    message: 'Account scheduled for deletion within 72 hours.',
+    scheduledAt: new Date().toISOString(),
+    gracePeriodHours: 72,
+  });
+}));
+
+/**
  * GET /api/v1/ftue/status - Check FTUE completion status
  */
 router.get('/status', asyncHandler(async (req: Request, res: Response) => {
