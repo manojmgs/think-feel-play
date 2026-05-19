@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import {
   FTUE_STORAGE_KEYS,
   isFtueRole,
@@ -18,7 +19,7 @@ export function useFtueCompletion() {
 
     const fromLocalStorage = (): boolean => {
       try {
-        return localStorage.getItem(COMPLETED_KEY) === 'true';
+        return browserStorage.getItem(COMPLETED_KEY) === 'true';
       } catch {
         return false;
       }

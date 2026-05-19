@@ -3,17 +3,24 @@ import { useNavigate } from 'react-router-dom';
 import ThinkFeelGame from '@/components/game/ThinkFeelGame';
 import TeacherEntryGuard from '@/components/auth/TeacherEntryGuard';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
+import { useAuth } from '@/contexts/useAuth';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import { FTUE_STORAGE_KEYS, FtueRoute } from '@/components/ftue/ftue.constants';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import {
+  hasExistingAuthenticatedSession,
+  resolveAuthenticatedLandingRoute,
+} from '@/services/auth/authNavigation';
 
 const Index = () => {
   const navigate = useNavigate();
   const { ftueRequired, profiles, currentProfile, profilesHydrated } = usePlayerProfile();
+  const { isAuthenticated, user } = useAuth();
 
   // Check for one-time parent FTUE redirect flag - check IMMEDIATELY on every render
   const parentFtueRedirect = (() => {
     try {
-      return localStorage.getItem(FTUE_STORAGE_KEYS.parentRedirect);
+      return browserStorage.getItem(FTUE_STORAGE_KEYS.parentRedirect);
     } catch {
       return null;
     }
@@ -23,7 +30,7 @@ const Index = () => {
     ftueRequired,
     profilesCount: profiles.length,
     currentProfileId: currentProfile?.id ?? null,
-    localStorage_ftue_completed: localStorage.getItem(FTUE_STORAGE_KEYS.completed),
+    localStorage_ftue_completed: browserStorage.getItem(FTUE_STORAGE_KEYS.completed),
     localStorage_parent_redirect: parentFtueRedirect,
   });
 
@@ -31,7 +38,7 @@ const Index = () => {
   useEffect(() => {
     if (parentFtueRedirect === 'true') {
       try {
-        localStorage.removeItem(FTUE_STORAGE_KEYS.parentRedirect);
+        browserStorage.removeItem(FTUE_STORAGE_KEYS.parentRedirect);
       } catch {
         // ignore
       }
@@ -43,18 +50,28 @@ const Index = () => {
   // `ftueRequired` is already hydration-gated in `usePlayerProfile`.
   useEffect(() => {
     if (profilesHydrated && ftueRequired) {
+      if (isAuthenticated && hasExistingAuthenticatedSession()) {
+        navigate(resolveAuthenticatedLandingRoute(user), { replace: true });
+        return;
+      }
       navigate(FtueRoute.Ftue, { replace: true });
     }
-  }, [profilesHydrated, ftueRequired, navigate]);
+  }, [ftueRequired, isAuthenticated, navigate, profilesHydrated, user]);
 
   // Never mount the game shell when we know we'll navigate away.
   if (parentFtueRedirect === 'true' || (profilesHydrated && ftueRequired)) {
     return (
       <HydrationLoadingCard
-        title={parentFtueRedirect === 'true' ? 'Opening parent dashboard…' : 'Preparing your first-time setup…'}
+        title={parentFtueRedirect === 'true'
+          ? 'Opening parent dashboard…'
+          : isAuthenticated && hasExistingAuthenticatedSession()
+            ? 'Opening your saved workspace…'
+            : 'Preparing your first-time setup…'}
         description={parentFtueRedirect === 'true'
           ? 'Taking you to the parent area.'
-          : 'Just a moment while we get things ready.'}
+          : isAuthenticated && hasExistingAuthenticatedSession()
+            ? 'Restoring the right area for your account.'
+            : 'Just a moment while we get things ready.'}
         tip=""
       />
     );

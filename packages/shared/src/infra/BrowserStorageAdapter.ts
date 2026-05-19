@@ -23,30 +23,57 @@ import type { IStoragePort } from '../ports/IStoragePort';
  * ```
  */
 export class BrowserStorageAdapter implements IStoragePort {
-  getItem(key: string): string | null {
+  private readonly memoryStore = new Map<string, string>();
+  private readonly hasLocalStorage = this.detectLocalStorageAvailability();
+
+  private detectLocalStorageAvailability(): boolean {
+    if (typeof window === 'undefined') return false;
     try {
-      return window.localStorage.getItem(key);
+      const probeKey = '__pequemente_storage_probe__';
+      window.localStorage.setItem(probeKey, '1');
+      window.localStorage.removeItem(probeKey);
+      return true;
     } catch {
-      // Handle quota exceeded, private browsing, etc.
-      return null;
+      return false;
     }
+  }
+
+  getItem(key: string): string | null {
+    if (this.hasLocalStorage) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    return this.memoryStore.get(key) ?? null;
   }
 
   setItem(key: string, value: string): void {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch {
-      // Silently fail on quota exceeded or private browsing
-      // TODO: Could emit warning or fallback to memory storage
+    if (this.hasLocalStorage) {
+      try {
+        window.localStorage.setItem(key, value);
+        return;
+      } catch {
+        // fall through to memory
+      }
     }
+
+    this.memoryStore.set(key, value);
   }
 
   removeItem(key: string): void {
-    try {
-      window.localStorage.removeItem(key);
-    } catch {
-      // Silently fail
+    if (this.hasLocalStorage) {
+      try {
+        window.localStorage.removeItem(key);
+        return;
+      } catch {
+        // fall through to memory
+      }
     }
+
+    this.memoryStore.delete(key);
   }
 }
 

@@ -9,6 +9,7 @@ import { ftueSyncStore, type FtueSyncPayload } from '@/services/storage/ftueSync
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { saveTeacherOnboardingProfile } from '@/services/storage/teacherOnboardingStore';
+import { persistFtueConsentRecord } from '@/services/ftueOfflineService';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import { DevFtuePanel } from '@/components/ftue/DevFtuePanel';
 import {
@@ -23,13 +24,21 @@ import {
   getDemoSessionRoute,
 } from '@/components/ftue/ftueState';
 import ApiClient from '@/services/api/ApiClient';
+import { enqueue as enqueueSyncOperation } from '@/services/syncQueue';
 import { toast } from '@/hooks/use-toast';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import {
+  hasExistingAuthenticatedSession,
+  markExistingAuthenticatedSession,
+  resolveAuthenticatedLandingRoute,
+} from '@/services/auth/authNavigation';
+import { isExistingProfileReentry, clearExistingProfileMarkers } from '@/services/storage/cloudProfileService';
 
 
 export function FTUEPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { ftueRequired, profiles, currentProfile, ensureDemoProfile } = usePlayerProfile();
+  const { ftueRequired, profiles, currentProfile, ensureDemoProfile, createProfile } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
   const { hydrated: completionHydrated, isCompleted: isCompletedHydrated, role: completedRole } = useFtueCompletion();
   const isDemoReentry = searchParams.get('reentry') === FtueReentryMode.Demo;
@@ -37,6 +46,9 @@ export function FTUEPage() {
 
   const [dbUserExists, setDbUserExists] = useState<boolean | null>(null);
   const statusCheckInFlight = useRef(false);
+  // Guard: once we've done the DB status check for the current auth session,
+  // don't re-run it even if ftueRequired or other deps change mid-flight.
+  const statusCheckDoneForUid = useRef<string | null>(null);
 
   /** Check if the current session is a demo (GuestDemoFlow). */
   const isDemoSession = isDemoSessionActive;
@@ -45,6 +57,37 @@ export function FTUEPage() {
     (role?: FTUEState['role'] | null) => resolveFtueRoute(role),
     [],
   );
+
+  const buildChildProfilePayload = useCallback((state: FTUEState) => {
+    const hasExplicitChildDetails = Boolean(state.avatar?.name || state.avatar?.emoji || state.age > 0);
+
+    if (state.role === FtueRole.Parent && !hasExplicitChildDetails) {
+      return undefined;
+    }
+
+    if (state.role !== FtueRole.Parent && state.role !== FtueRole.Kid) {
+      return undefined;
+    }
+
+    return {
+      name: state.avatar?.name || 'Child',
+      avatar: state.avatar?.emoji || '🧒',
+      age: state.age || 6,
+      language: state.language || 'en',
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!completionHydrated || !isAuthenticated || isDemoReentry || demoSessionRoute) {
+      return;
+    }
+
+    if (!hasExistingAuthenticatedSession()) {
+      return;
+    }
+
+    navigate(resolveAuthenticatedLandingRoute(user), { replace: true });
+  }, [completionHydrated, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, user]);
 
   const buildSyncPayload = useCallback((state: FTUEState): FtueSyncPayload => ({
     role: state.role || FtueRole.Parent,
@@ -59,16 +102,36 @@ export function FTUEPage() {
       allowCompetitive: state.parentSettings.allowCompetitive,
       allowSocial: state.parentSettings.allowSocial,
     } : undefined,
-    childProfile: state.role === FtueRole.Parent || state.role === FtueRole.Kid
-      ? {
-        name: state.avatar?.name || (state.role === FtueRole.Parent ? 'My Child' : 'Child'),
-        avatar: state.avatar?.emoji || '🧒',
-        age: state.age || 6,
-        language: state.language || 'en',
-      }
-      : undefined,
+    childProfile: buildChildProfilePayload(state),
     completedAtIso: new Date().toISOString(),
-  }), [user?.displayName]);
+  }), [buildChildProfilePayload, user?.displayName]);
+
+  const ensureLocalFtueChildProfile = useCallback(async (state: FTUEState) => {
+    if (state.role !== FtueRole.Parent) {
+      return;
+    }
+
+    const childProfile = buildChildProfilePayload(state);
+    if (!childProfile) {
+      return;
+    }
+
+    try {
+      if (browserStorage.getItem(FTUE_STORAGE_KEYS.ftueProfileCreated) === 'true') {
+        return;
+      }
+    } catch {
+      // ignore
+    }
+
+    await createProfile(childProfile.name, childProfile.avatar, childProfile.age);
+
+    try {
+      browserStorage.setItem(FTUE_STORAGE_KEYS.ftueProfileCreated, 'true');
+    } catch {
+      // ignore
+    }
+  }, [buildChildProfilePayload, createProfile]);
 
   const persistLocalCompletion = useCallback(async (state: FTUEState) => {
     const marker = {
@@ -78,9 +141,9 @@ export function FTUEPage() {
     };
 
     try {
-      localStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
-      localStorage.removeItem(FTUE_STORAGE_KEYS.state);
-      localStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
+      browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
+      browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
+      browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
     } catch {
       // ignore
     }
@@ -92,7 +155,31 @@ export function FTUEPage() {
     const payload = buildSyncPayload(state);
     await ftueSyncStore.set(payload);
     await offlineSyncQueue.enqueue('ftue:complete', payload as unknown as Record<string, unknown>);
+    await enqueueSyncOperation({
+      id: `ftue_complete_${Date.now()}`,
+      type: 'FTUE_COMPLETE',
+      payload: payload as unknown as Record<string, unknown>,
+      priority: 'critical',
+      retryCount: 0,
+      maxRetries: 5,
+      createdAt: new Date().toISOString(),
+    });
   }, [buildSyncPayload]);
+
+  const persistDurableConsent = useCallback(async (state: FTUEState) => {
+    if (!state.consentSettings) {
+      return true;
+    }
+
+    try {
+      await persistFtueConsentRecord(state);
+      return true;
+    } catch (err) {
+      console.error('[FTUE] Consent write failed:', err);
+      toast({ title: 'Storage unavailable', variant: 'destructive' });
+      return false;
+    }
+  }, []);
 
   const clearPendingSync = useCallback(async () => {
     await ftueSyncStore.clear();
@@ -100,8 +187,8 @@ export function FTUEPage() {
 
   const clearFtueDraft = useCallback(async () => {
     try {
-      localStorage.removeItem(FTUE_STORAGE_KEYS.state);
-      localStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
+      browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
+      browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
     } catch {
       // ignore
     }
@@ -132,16 +219,22 @@ export function FTUEPage() {
     if (state.role === FtueRole.Kid || state.role === FtueRole.Teacher) {
       await ensureDemoProfile(state.role);
     }
+    if (state.role === FtueRole.Parent) {
+      await ensureLocalFtueChildProfile(state);
+    }
 
     persistLocalRoleDetails(state);
     await queuePendingFtueCompletion(state);
     await persistLocalCompletion(state);
+    if (isAuthenticated) {
+      markExistingAuthenticatedSession();
+    }
     await clearFtueDraft();
 
     // 2. Navigate based on role
     const route = resolveRouteForRole(state.role);
     if (route === FtueRoute.ParentDashboard) {
-      try { localStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true'); } catch { /* ignore */ }
+        try { browserStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true'); } catch { /* ignore */ }
     }
 
     navigate(route, { replace: true });
@@ -180,10 +273,15 @@ export function FTUEPage() {
       const route = resolveRouteForRole(state.role);
 
       if (route === FtueRoute.ParentDashboard) {
-        try { localStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true'); } catch { /* ignore */ }
+        try { browserStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true'); } catch { /* ignore */ }
       }
 
       navigate(route, { replace: true });
+      return;
+    }
+
+    const consentSaved = await persistDurableConsent(state);
+    if (!consentSaved) {
       return;
     }
 
@@ -206,27 +304,11 @@ export function FTUEPage() {
           allowSocial: state.parentSettings.allowSocial,
         } : undefined,
       };
+      const childProfile = buildChildProfilePayload(state);
 
-      // PARENT FLOW: Always create first child profile (even if avatar was skipped)
-      if (state.role === FtueRole.Parent) {
-        payload.childProfile = {
-          name: state.avatar?.name || 'My Child',
-          avatar: state.avatar?.emoji || '🧒',
-          age: state.age || 6,
-          language: state.language || 'en',
-        };
-        console.info('[FTUE] Parent flow - creating child profile:', payload.childProfile);
-      }
-
-      // KID FLOW: Create kid profile with parent as guardian
-      if (state.role === FtueRole.Kid) {
-        payload.childProfile = {
-          name: state.avatar?.name || 'Child',
-          avatar: state.avatar?.emoji || '🧒',
-          age: state.age || 6,
-          language: state.language || 'en',
-        };
-        console.info('[FTUE] Kid flow - creating profile:', payload.childProfile);
+      if (childProfile) {
+        payload.childProfile = childProfile;
+        console.info('[FTUE] FTUE child profile payload:', payload.childProfile);
       }
 
       console.info('[FTUE] Calling FTUE completion API', { role: state.role, hasChildProfile: !!payload.childProfile });
@@ -252,6 +334,9 @@ export function FTUEPage() {
       console.info('[FTUE] ✅ FTUE completion successful', response.data);
 
       await persistLocalCompletion(state);
+      if (isAuthenticated) {
+        markExistingAuthenticatedSession();
+      }
       persistLocalRoleDetails(state);
       await clearPendingSync();
       await clearFtueDraft();
@@ -264,7 +349,7 @@ export function FTUEPage() {
       const route = resolveRouteForRole(state.role);
       if (route === FtueRoute.ParentDashboard) {
         try {
-          localStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true');
+          browserStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true');
         } catch {
           // ignore
         }
@@ -281,63 +366,76 @@ export function FTUEPage() {
         description: error instanceof Error ? error.message : 'We saved your setup locally and will sync it later.',
       });
     }
-  }, [clearFtueDraft, clearPendingSync, completeLocally, ensureDemoProfile, navigate, persistLocalCompletion, persistLocalRoleDetails, resolveRouteForRole, user]);
+  }, [buildChildProfilePayload, clearFtueDraft, clearPendingSync, completeLocally, ensureDemoProfile, isAuthenticated, navigate, persistLocalCompletion, persistLocalRoleDetails, resolveRouteForRole, user]);
 
-  // Authenticated redirect policy:
-  // - DO NOT auto-navigate just because the user is authenticated.
-  // - Only skip FTUE if the user already exists in MariaDB (authoritative).
-  useEffect(() => {
-    if (demoSessionRoute) {
-      if (demoSessionRoute === FtueRoute.ParentDashboard) {
+   // Authenticated redirect policy:
+   // - DO NOT auto-navigate just because the user is authenticated.
+   // - Only skip FTUE if the user already exists in MariaDB (authoritative).
+    useEffect(() => {
+      if (demoSessionRoute) {
+        if (demoSessionRoute === FtueRoute.ParentDashboard) {
+          try {
+            browserStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true');
+          } catch {
+            // ignore
+          }
+        }
+        navigate(demoSessionRoute, { replace: true });
+        return;
+      }
+      if (isDemoReentry) return;
+      
+      // Check for existing profile re-entry flow
+      if (isAuthenticated && isExistingProfileReentry()) {
+        console.info('[FTUE] Detected existing profile re-entry flow, redirecting to dashboard');
+        clearExistingProfileMarkers();
+        navigate(FtueRoute.KidHome, { replace: true });
+        return;
+      }
+      
+      if (!isAuthenticated) {
+        setDbUserExists(null);
+        statusCheckDoneForUid.current = null;
+        return;
+      }
+      if (!completionHydrated) return;
+
+      // Guard: only run once per authenticated user session.
+      // Prevents re-firing when ftueRequired or profiles change mid-check.
+      const currentUid = user?.id ?? null;
+      if (statusCheckInFlight.current) return;
+      if (statusCheckDoneForUid.current === currentUid && currentUid !== null) return;
+
+      statusCheckInFlight.current = true;
+      const checkUid = user?.id ?? null;
+
+      (async () => {
         try {
-          localStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true');
-        } catch {
-          // ignore
+          const res = await ApiClient.ftue.getStatus();
+          const exists = !!res?.data?.userExists;
+          setDbUserExists(exists);
+          statusCheckDoneForUid.current = checkUid;
+
+          if (!ftueRequired && exists) {
+            console.info('[FTUE] ✅ Authenticated + user exists in DB + no FTUE requirement; redirecting to home');
+            navigate(FtueRoute.KidHome, { replace: true });
+          } else {
+            console.info('[FTUE] Authenticated but FTUE continues', {
+              ftueRequired,
+              dbUserExists: exists,
+              hasAnyProfile: (profiles?.length ?? 0) > 0,
+              isCompletedHydrated,
+            });
+          }
+        } catch (e) {
+          console.warn('[FTUE] ftue/status check failed; defaulting to showing FTUE for safety', e);
+          setDbUserExists(false);
+          statusCheckDoneForUid.current = checkUid;
+        } finally {
+          statusCheckInFlight.current = false;
         }
-      }
-      navigate(demoSessionRoute, { replace: true });
-      return;
-    }
-    if (isDemoReentry) return;
-    if (!isAuthenticated) {
-      setDbUserExists(null);
-      return;
-    }
-    if (!completionHydrated) return;
-    if (statusCheckInFlight.current) return;
-
-    statusCheckInFlight.current = true;
-
-    (async () => {
-      try {
-        const res = await ApiClient.ftue.getStatus();
-        const exists = !!res?.data?.userExists;
-        setDbUserExists(exists);
-
-        if (!ftueRequired && exists) {
-          console.info('[FTUE] ✅ Authenticated + user exists in DB + no FTUE requirement; redirecting to home');
-
-          // IMPORTANT: Do NOT set pequemente_ftue_completed here.
-          // FTUE completion marker must only be written after a successful /ftue/complete.
-          // Otherwise we can end up in a corrupted state: ftueCompleted=true while FTUE draft is mid-flow.
-
-          navigate(FtueRoute.KidHome, { replace: true });
-        } else {
-          console.info('[FTUE] Authenticated but FTUE continues', {
-            ftueRequired,
-            dbUserExists: exists,
-            hasAnyProfile: (profiles?.length ?? 0) > 0,
-            isCompletedHydrated,
-          });
-        }
-      } catch (e) {
-        console.warn('[FTUE] ftue/status check failed; defaulting to showing FTUE for safety', e);
-        setDbUserExists(false);
-      } finally {
-        statusCheckInFlight.current = false;
-      }
-    })();
-  }, [completionHydrated, demoSessionRoute, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length]);
+      })();
+    }, [completionHydrated, demoSessionRoute, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length, user]);
 
   // Redirect authenticated users only when FTUE is clearly NOT needed.
   // Being authenticated alone does NOT mean onboarding is complete (parents still need privacy/consent/PIN).
@@ -352,10 +450,10 @@ export function FTUEPage() {
 
     try {
       const keys = {
-        ftue_required_marker: localStorage.getItem(FTUE_STORAGE_KEYS.ftueRequired),
-        ftue_state: localStorage.getItem(FTUE_STORAGE_KEYS.state),
-        ftue_completed: localStorage.getItem(FTUE_STORAGE_KEYS.completed),
-        current_profile: localStorage.getItem(FTUE_STORAGE_KEYS.currentProfileId),
+        ftue_required_marker: browserStorage.getItem(FTUE_STORAGE_KEYS.ftueRequired),
+        ftue_state: browserStorage.getItem(FTUE_STORAGE_KEYS.state),
+        ftue_completed: browserStorage.getItem(FTUE_STORAGE_KEYS.completed),
+        current_profile: browserStorage.getItem(FTUE_STORAGE_KEYS.currentProfileId),
       };
       console.info('[FTUE] mount check', {
         ftueRequired,
@@ -376,7 +474,7 @@ export function FTUEPage() {
       const route = resolveRouteForRole(completedRole);
       if (route === FtueRoute.ParentDashboard) {
         try {
-          localStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true');
+          browserStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true');
         } catch {
           // ignore
         }

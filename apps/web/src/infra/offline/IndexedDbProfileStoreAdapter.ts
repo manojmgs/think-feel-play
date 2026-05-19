@@ -8,9 +8,9 @@
 
 import type { IOfflineProfileStore, OfflineProfile } from '@pequemente/shared/ports/IOfflineProfileStore';
 
-const DB_NAME = 'pequemente_offline';
-const STORE_NAME = 'profiles';
-const DB_VERSION = 2; // bumped to add `profiles` store alongside existing `kv`
+const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
+const OFFLINE_STORAGE_STORE_NAME = 'profiles';
+const OFFLINE_STORAGE_DB_VERSION = 2; // bumped to add `profiles` store alongside existing `kv`
 
 function hasIndexedDb(): boolean {
   return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
@@ -22,7 +22,7 @@ function openDb(): Promise<IDBDatabase> {
       reject(new Error('indexeddb_unavailable'));
       return;
     }
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(OFFLINE_STORAGE_DB_NAME, OFFLINE_STORAGE_DB_VERSION);
     req.onerror = () => reject(req.error ?? new Error('indexeddb_open_failed'));
     req.onupgradeneeded = () => {
       const db = req.result;
@@ -30,8 +30,8 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('kv')) {
         db.createObjectStore('kv');
       }
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME, { keyPath: 'uid' });
+      if (!db.objectStoreNames.contains(OFFLINE_STORAGE_STORE_NAME)) {
+        db.createObjectStore(OFFLINE_STORAGE_STORE_NAME, { keyPath: 'uid' });
       }
       // Also create pending_actions store while we're upgrading
       if (!db.objectStoreNames.contains('pending_actions')) {
@@ -69,8 +69,8 @@ export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
     try {
       const db = await this.getDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(OFFLINE_STORAGE_STORE_NAME, 'readonly');
+        const store = tx.objectStore(OFFLINE_STORAGE_STORE_NAME);
         const req = store.getAll();
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve((req.result as OfflineProfile[]) ?? []);
@@ -84,8 +84,8 @@ export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
     try {
       const db = await this.getDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(OFFLINE_STORAGE_STORE_NAME, 'readonly');
+        const store = tx.objectStore(OFFLINE_STORAGE_STORE_NAME);
         const req = store.get(uid);
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve((req.result as OfflineProfile) ?? null);
@@ -99,8 +99,8 @@ export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
     try {
       const db = await this.getDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(OFFLINE_STORAGE_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(OFFLINE_STORAGE_STORE_NAME);
         const req = store.put(profile);
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve();
@@ -114,8 +114,8 @@ export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
     try {
       const db = await this.getDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(OFFLINE_STORAGE_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(OFFLINE_STORAGE_STORE_NAME);
         const req = store.delete(uid);
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve();
@@ -129,8 +129,8 @@ export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
     try {
       const db = await this.getDb();
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
+        const tx = db.transaction(OFFLINE_STORAGE_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(OFFLINE_STORAGE_STORE_NAME);
         const req = store.clear();
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve();

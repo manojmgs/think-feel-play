@@ -1,12 +1,15 @@
 /**
- * SystemAdminPage — Sprint 8
- * Route: /system-admin
- * Access: role='admin' only. MFA must be enrolled in Firebase.
+ * SystemAdminPage — Route: /system-admin
+ * Access: role='systemAdmin' only. MFA is required (enforced server-side).
+ * 8-hour hard session timeout enforced via useSystemAdminSessionGuard.
  */
 import React from 'react';
 import SystemAdminPanel from '@/components/admin/SystemAdminPanel';
+import { useSystemAdminSessionGuard } from '@/hooks/useSystemAdminSessionGuard';
 
-const SystemAdminPage: React.FC = () => <SystemAdminPanel />;
+function SystemAdminPage(): React.ReactElement {
+  useSystemAdminSessionGuard();
+  return <SystemAdminPanel />;
+}
 
 export default SystemAdminPage;
-

@@ -11,9 +11,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { auth } from '@/config/firebase';
+import { useAuth } from '@/contexts/useAuth';
 import { ApiClient } from '@/services/api/ApiClient';
-import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
@@ -43,13 +42,14 @@ export function useProfileHydration({
   setCurrentProfile,
   localProfiles,
 }: UseProfileHydrationOptions): HydrationState {
+  const { isAuthenticated } = useAuth();
   const [profilesHydrated, setProfilesHydrated] = useState(false);
   const [profilesHydrationStatus, setProfilesHydrationStatus] = useState<'ok' | 'error'>('ok');
   const inFlightRef = useRef(false);
   const lastFetchAtRef = useRef(0);
 
   const fetchBackendProfiles = useCallback(async () => {
-    if (!auth.currentUser) {
+    if (!isAuthenticated) {
       setProfilesHydrated(true);
       setProfilesHydrationStatus('ok');
       return;
@@ -101,7 +101,7 @@ export function useProfileHydration({
       inFlightRef.current = false;
       setProfilesHydrated(true);
     }
-  }, [identity, localProfiles, setProfiles, setCurrentProfile]);
+  }, [identity, isAuthenticated, localProfiles, setProfiles, setCurrentProfile]);
 
   useEffect(() => {
     void fetchBackendProfiles();

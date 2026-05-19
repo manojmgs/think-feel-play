@@ -5,6 +5,7 @@
  */
 
 import type { UserProfile } from '../AuthCore';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 const STORAGE_KEY = 'userProfile';
 
@@ -13,7 +14,7 @@ const STORAGE_KEY = 'userProfile';
  */
 export function saveUserToStorage(profile: UserProfile): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+    browserStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
   } catch (error) {
     console.warn('[StorageService] Failed to save user to localStorage:', error);
   }
@@ -24,7 +25,7 @@ export function saveUserToStorage(profile: UserProfile): void {
  */
 export function loadUserFromStorage(): UserProfile | null {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = browserStorage.getItem(STORAGE_KEY);
     if (stored) {
       return JSON.parse(stored);
     }
@@ -40,7 +41,7 @@ export function loadUserFromStorage(): UserProfile | null {
  */
 export function clearUserFromStorage(): void {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    browserStorage.removeItem(STORAGE_KEY);
   } catch (error) {
     console.warn('[StorageService] Failed to clear user from localStorage:', error);
   }

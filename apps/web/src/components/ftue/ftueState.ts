@@ -1,6 +1,7 @@
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
 import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
+import { checkAndClearExpiredDemo } from '@/services/storage/demoKidStore';
 import { browserStorageAdapter } from '@pequemente/shared/infra/BrowserStorageAdapter';
 import {
   FtueRole,
@@ -46,6 +47,7 @@ export interface DemoSessionMetadata {
 
 export function readDemoSessionMetadata(): DemoSessionMetadata | null {
   try {
+    checkAndClearExpiredDemo();
     const raw = browserStorageAdapter.getItem(DEMO_METADATA_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as DemoSessionMetadata;

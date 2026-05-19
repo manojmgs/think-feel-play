@@ -187,9 +187,9 @@ export const sessionService = {
   /**
    * Save session results
    */
-  async saveSession(results: LanguageGameResults): Promise<number> {
+  async saveSession(results: LanguageGameResults): Promise<string> {
     const resp = await ApiClient.languagebee.saveSession(results);
-    const data = assertOk(resp as { data: { sessionDbId: number } | null; error: string | null; status: number }, 'languagebee.saveSession');
+    const data = assertOk(resp as unknown as { data: { sessionDbId: string } | null; error: string | null; status: number }, 'languagebee.saveSession');
     return data.sessionDbId;
   },
 
@@ -258,10 +258,10 @@ export const parentWordService = {
     }));
   },
 
-  async addCustomWord(word: Omit<ParentCustomWord, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+  async addCustomWord(word: Omit<ParentCustomWord, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
     const resp = await ApiClient.languagebee.addParentCustomWord(word);
     const data = assertOk(resp, 'languagebee.addParentCustomWord');
-    return data.id;
+    return String(data.id);
   },
 
   async updateCustomWord(id: number, updates: Partial<ParentCustomWord>): Promise<void> {
@@ -305,7 +305,7 @@ export const teacherService = {
     }));
   },
 
-  async createAssignment(assignment: Omit<TeacherAssignment, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
+  async createAssignment(assignment: Omit<TeacherAssignment, 'id' | 'createdAt' | 'updatedAt'>): Promise<string> {
     const payload = {
       ...assignment,
       assignedDate: toIso(assignment.assignedDate),
@@ -315,7 +315,7 @@ export const teacherService = {
 
     const resp = await ApiClient.languagebee.createTeacherAssignment(payload);
     const data = assertOk(resp, 'languagebee.createTeacherAssignment');
-    return data.id;
+    return String(data.id);
   },
 
   async updateAssignmentProgress(assignmentId: number, completionPercent: number, isCompleted: boolean): Promise<void> {
@@ -333,7 +333,7 @@ export const teacherService = {
 
 export async function testConnection(): Promise<boolean> {
   try {
-    const resp = await ApiClient.languagebee.ping();
+    const resp = await ApiClient.health();
     return !resp.error;
   } catch {
     return false;

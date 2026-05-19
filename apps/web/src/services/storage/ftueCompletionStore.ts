@@ -4,12 +4,16 @@ import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyVal
 // Needed for PWA/offline resilience when localStorage is cleared.
 // NOTE: Must use DB_VERSION 2 to match IndexedDbProfileStoreAdapter and IndexedDbPendingActionsQueueAdapter
 
-const DB_NAME = 'pequemente_offline';
-const STORE_NAME = 'kv';
+const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
+const OFFLINE_STORAGE_STORE_NAME = 'kv';
 const KEY = 'ftue:completed:v1';
-const DB_VERSION = 2; // Must match other adapters using pequemente_offline
+const OFFLINE_STORAGE_DB_VERSION = 2; // Must match other adapters using pequemente_offline
 
-const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: DB_VERSION });
+const kv = createIndexedDbKeyValueStore({
+  dbName: OFFLINE_STORAGE_DB_NAME,
+  storeName: OFFLINE_STORAGE_STORE_NAME,
+  version: OFFLINE_STORAGE_DB_VERSION,
+});
 
 export type FtueCompletionMarker = {
   completed: true;

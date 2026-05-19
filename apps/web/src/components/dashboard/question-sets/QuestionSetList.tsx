@@ -10,7 +10,7 @@ import React, { useState, useCallback } from 'react';
 // ── Types ────────────────────────────────────────────────────────────────────
 
 interface CustomSetSummary {
-  id: number;
+  id: string | number;
   set_id: string;
   sub_skill_id: string;
   age_band: string;
@@ -26,8 +26,8 @@ interface CustomSetSummary {
 
 interface QuestionSetListProps {
   readonly sets: CustomSetSummary[];
-  readonly onEdit: (setId: number) => void;
-  readonly onArchive: (setId: number) => Promise<void>;
+  readonly onEdit: (setId: string | number) => void;
+  readonly onArchive: (setId: string | number) => Promise<void>;
   readonly onRefresh: () => void;
   readonly loading?: boolean;
 }
@@ -69,9 +69,9 @@ export const QuestionSetList: React.FC<QuestionSetListProps> = ({
   onRefresh,
   loading = false,
 }) => {
-  const [archivingId, setArchivingId] = useState<number | null>(null);
+  const [archivingId, setArchivingId] = useState<string | number | null>(null);
 
-  const handleArchive = useCallback(async (id: number) => {
+  const handleArchive = useCallback(async (id: string | number) => {
     if (!window.confirm('Archive this set? The system set will be used instead.')) return;
     setArchivingId(id);
     try {

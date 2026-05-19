@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/useAuth';
-import { db } from '@/config/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -47,15 +46,18 @@ const CompetitionModule = () => {
         }
 
         try {
-            // Write to Firestore
-            await addDoc(collection(db, 'competitions'), {
+            const { error } = await supabase.from('competitions').insert({
                 ...competition,
-                organizerId: user.id,
-                organizationType: user.role === 'collegeAdmin' ? 'college' : 'school',
-                createdAt: serverTimestamp(),
+                organizer_id: user.id,
+                organization_type: user.role === 'collegeAdmin' ? 'college' : 'school',
+                created_at: new Date().toISOString(),
                 participants: [], // Empty initially
                 status: 'scheduled'
             });
+
+            if (error) {
+                throw error;
+            }
 
             AnalyticsService.trackEvent('COMPETITION_CREATED', {
                 userId: user.id,

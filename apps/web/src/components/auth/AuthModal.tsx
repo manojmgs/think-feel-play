@@ -7,36 +7,51 @@
  * 3. Phone + OTP (Tertiary)
  * 4. WhatsApp (Future - placeholder)
  *
- * Note: Parent PIN is separate from Firebase auth - it's for parental controls only.
+ * Note: Parent PIN is separate from Supabase auth - it's for parental controls only.
  */
 
 import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/useAuth';
-import { Mail, Phone, User, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Mail, Phone, User, Eye, EyeOff, Loader2, KeyRound, Link } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/lib/supabase';
+import { AUTH_ROUTES } from '@/constants/authRoutes';
+import {
+  markExistingAuthenticatedSession,
+  resolvePostAuthDestination,
+} from '@/services/auth/authNavigation';
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: 'signin' | 'signup';
+  /** Pre-fill the email field (e.g., when redirected from FTUE with an existing email). */
+  initialEmail?: string;
 }
 
-export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTab = 'signin' }) => {
-  const { signInWithEmail, signUpWithEmail, signInWithGoogle, signInWithPhone } = useAuth();
+export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTab = 'signin', initialEmail = '' }) => {
+  const { signInWithEmail, signInWithEmailAndPin, signUpWithEmail, signInWithGoogle, signInWithPhone } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const [tab, setTab] = useState<'signin' | 'signup'>(initialTab);
-  const [authMethod, setAuthMethod] = useState<'google' | 'email' | 'phone'>('google');
+  const [authMethod, setAuthMethod] = useState<'google' | 'email' | 'phone' | 'pin' | 'magic'>(
+    initialEmail ? 'email' : 'google',
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   // Form fields
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
+  const [pin, setPin] = useState('');          // 4-digit PIN for email+PIN login
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [phone, setPhone] = useState('');
@@ -48,26 +63,70 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
     setDuplicateEmailError(false);
     setEmail('');
     setPassword('');
+    setPin('');
     setConfirmPassword('');
     setDisplayName('');
     setPhone('');
     setVerificationCode('');
     setVerificationId(null);
+    setMagicLinkSent(false);
   };
+
+  const switchToSignInForExistingAccount = () => {
+    setDuplicateEmailError(true);
+    setTab('signin');
+    setAuthMethod('email');
+    setPassword('');
+    setPin('');
+    setConfirmPassword('');
+  };
+
+  const currentPath = `${location.pathname}${location.search}${location.hash}`;
 
   const handleGoogleSignIn = async () => {
     setIsSubmitting(true);
     try {
       await signInWithGoogle();
-      toast.success('Welcome!');
-      resetForm();
-      onClose();
+      toast.success(tab === 'signup' ? 'Opening Google sign-up…' : 'Opening Google sign-in…');
     } catch (error: unknown) {
       console.error('Google sign in error:', error);
-      const firebaseError = error as { code?: string };
-      if (firebaseError.code !== 'auth/popup-closed-by-user') {
+      const authError = error as { code?: string };
+      if (authError.code !== 'auth/popup-closed-by-user') {
         toast.error('Google sign-in failed. Please try again.');
       }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  /** METHOD 3 — Magic Link (passwordless email sign-in). */
+  const handleSendMagicLink = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) {
+      toast.error('Please enter your email address');
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}${AUTH_ROUTES.CALLBACK}`,
+        },
+      });
+      if (error) {
+        if (error.message?.toLowerCase().includes('rate') || error.status === 429) {
+          toast.error('Too many requests. Please wait a moment and try again.');
+        } else {
+          toast.error(error.message || 'Failed to send magic link. Please try again.');
+        }
+        return;
+      }
+      setMagicLinkSent(true);
+      toast.success('Magic link sent! Check your email inbox.');
+    } catch (err) {
+      console.error('[AuthModal] sendMagicLink error', err);
+      toast.error('Failed to send magic link. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -83,14 +142,44 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
     setIsSubmitting(true);
     try {
       await signInWithEmail(email, password);
+      markExistingAuthenticatedSession();
       toast.success('Welcome back!');
       resetForm();
       onClose();
+      navigate(resolvePostAuthDestination({ currentPath, isNewUser: false }), { replace: true });
     } catch (error: unknown) {
       console.error('Sign in error:', error);
-      const firebaseError = error as { code?: string };
-      const errorMessage = getFirebaseErrorMessage(firebaseError.code || '');
+      const authError = error as { code?: string };
+      const errorMessage = getAuthErrorMessage(authError.code || '');
       toast.error(errorMessage);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  /** Sign in with email + 4-digit PIN (same PIN set during FTUE — no separate password needed). */
+  const handleEmailPinSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !pin) {
+      toast.error('Please enter your email and PIN');
+      return;
+    }
+    if (!/^\d{4}$/.test(pin)) {
+      toast.error('PIN must be exactly 4 digits');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await signInWithEmailAndPin(email, pin);
+      markExistingAuthenticatedSession();
+      toast.success('Welcome back!');
+      resetForm();
+      onClose();
+      navigate(resolvePostAuthDestination({ currentPath, isNewUser: false }), { replace: true });
+    } catch (error: unknown) {
+      console.error('Email+PIN sign in error:', error);
+      toast.error('Incorrect email or PIN. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -121,15 +210,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
       onClose();
     } catch (error: unknown) {
       console.error('Sign up error:', error);
-      const firebaseError = error as { code?: string };
-      const errorCode = firebaseError.code || '';
+      const authError = error as { code?: string };
+      const errorCode = authError.code || '';
 
       if (errorCode === 'auth/email-already-in-use') {
-        setDuplicateEmailError(true);
-        toast.error('This email is already registered.');
+        switchToSignInForExistingAccount();
+        toast.error('This email is already registered. Please sign in below.');
       } else {
         setDuplicateEmailError(false);
-        const errorMessage = getFirebaseErrorMessage(errorCode);
+        const errorMessage = getAuthErrorMessage(errorCode);
         toast.error(errorMessage);
       }
     } finally {
@@ -250,21 +339,39 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
             </div>
 
             {/* Auth Method Toggle */}
-            <div className="flex gap-2 justify-center">
+            <div className="flex gap-2 justify-center flex-wrap">
               <Button
                 type="button"
                 variant={authMethod === 'email' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setAuthMethod('email')}
+                onClick={() => { setAuthMethod('email'); setMagicLinkSent(false); }}
               >
                 <Mail className="w-4 h-4 mr-2" />
                 Email
               </Button>
               <Button
                 type="button"
+                variant={authMethod === 'magic' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => { setAuthMethod('magic'); setMagicLinkSent(false); }}
+              >
+                <Link className="w-4 h-4 mr-2" />
+                Magic Link
+              </Button>
+              <Button
+                type="button"
+                variant={authMethod === 'pin' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => { setAuthMethod('pin'); setMagicLinkSent(false); }}
+              >
+                <KeyRound className="w-4 h-4 mr-2" />
+                Email + PIN
+              </Button>
+              <Button
+                type="button"
                 variant={authMethod === 'phone' ? 'default' : 'outline'}
                 size="sm"
-                onClick={() => setAuthMethod('phone')}
+                onClick={() => { setAuthMethod('phone'); setMagicLinkSent(false); }}
               >
                 <Phone className="w-4 h-4 mr-2" />
                 Phone
@@ -316,6 +423,93 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                   Sign In
                 </Button>
               </form>
+            )}
+
+            {/* Email + PIN Sign In Form — same PIN set during app setup (FTUE) */}
+            {authMethod === 'pin' && (
+              <form onSubmit={handleEmailPinSignIn} className="space-y-4">
+                <p className="text-xs text-muted-foreground text-center">
+                  Use the email and 4-digit PIN you set when you first joined.
+                </p>
+                <div className="space-y-2">
+                  <Label htmlFor="signin-pin-email">Email</Label>
+                  <Input
+                    id="signin-pin-email"
+                    data-testid="pin-email-input"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="signin-pin">4-Digit PIN</Label>
+                  <Input
+                    id="signin-pin"
+                    data-testid="pin-input"
+                    type="password"
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="••••"
+                    value={pin}
+                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
+                    disabled={isSubmitting}
+                  />
+                </div>
+
+                <Button type="submit" data-testid="pin-login-button" className="w-full bg-orange-600 hover:bg-orange-700" disabled={isSubmitting}>
+                  {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <KeyRound className="w-4 h-4 mr-2" />}
+                  Sign In with PIN
+                </Button>
+              </form>
+            )}
+
+            {/* Magic Link Sign In Form */}
+            {authMethod === 'magic' && (
+              <div className="space-y-4">
+                {magicLinkSent ? (
+                  <div className="rounded-lg bg-green-50 border border-green-200 p-4 text-center dark:bg-green-900/20 dark:border-green-700">
+                    <p className="text-sm font-medium text-green-800 dark:text-green-200">📬 Check your inbox!</p>
+                    <p className="text-xs text-green-700 dark:text-green-300 mt-1">
+                      We sent a sign-in link to <strong>{email}</strong>. Click it to sign in instantly — no password needed.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="mt-2 text-green-700 dark:text-green-300"
+                      onClick={() => { setMagicLinkSent(false); setEmail(''); }}
+                    >
+                      Use a different email
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSendMagicLink} className="space-y-4">
+                    <p className="text-xs text-muted-foreground text-center">
+                      Enter your email and we'll send you a one-click sign-in link. No password needed.
+                    </p>
+                    <div className="space-y-2">
+                      <Label htmlFor="magic-email">Email</Label>
+                      <Input
+                        id="magic-email"
+                        data-testid="magic-email-input"
+                        type="email"
+                        placeholder="your@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isSubmitting}
+                        autoFocus
+                      />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isSubmitting || !email}>
+                      {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Link className="w-4 h-4 mr-2" />}
+                      Send Magic Link
+                    </Button>
+                  </form>
+                )}
+              </div>
             )}
 
             {/* Phone Sign In Form */}
@@ -461,7 +655,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
               </div>
 
               {/* Duplicate Email Error */}
-              {duplicateEmailError && (
+              {duplicateEmailError && tab === 'signup' && (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 dark:bg-amber-900/20 dark:border-amber-700">
                   <p className="text-sm text-amber-800 dark:text-amber-200 mb-2">
                     This email is already registered.
@@ -472,8 +666,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
                     size="sm"
                     className="w-full"
                     onClick={() => {
-                      setDuplicateEmailError(false);
-                      setTab('signin');
+                      switchToSignInForExistingAccount();
                     }}
                   >
                     Sign In Instead
@@ -498,7 +691,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialTa
 };
 
 // Helper function to get user-friendly error messages
-function getFirebaseErrorMessage(errorCode: string): string {
+function getAuthErrorMessage(errorCode: string): string {
   switch (errorCode) {
     case 'auth/email-already-in-use':
       return 'This email is already registered. Try signing in instead.';

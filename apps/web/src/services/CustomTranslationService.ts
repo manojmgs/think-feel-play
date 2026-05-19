@@ -429,7 +429,7 @@ export class CustomTranslationService {
     );
 
     // In production, this would trigger:
-    // 1. Firebase notification to admin
+    // 1. Platform notification to admin
     // 2. Email notification
     // 3. In-app notification badge
   }

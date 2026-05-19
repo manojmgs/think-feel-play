@@ -18,16 +18,30 @@ const PROBE_CACHE_TTL_MS = 30_000;
 const PROBE_TIMEOUT_MS = 5_000;
 
 export interface ConnectivityAdapterConfig {
-  /** URL to probe for API availability (HEAD request). */
-  apiProbeUrl: string;
-  /** URL to probe for Firestore availability (HEAD request). */
-  firestoreProbeUrl: string;
+  /** URL to probe Supabase Auth health. */
+  authHealthUrl: string;
+  /** URL to probe Supabase PostgREST reachability. */
+  restProbeUrl: string;
+  /** Public anon key used for unauthenticated reachability checks. */
+  anonKey: string;
+  /** Whether to probe the REST endpoint directly in the browser. Disabled by default to avoid 401 noise. */
+  probeRestEndpoint: boolean;
 }
 
 const DEFAULT_CONFIG: ConnectivityAdapterConfig = {
-  apiProbeUrl: '/api/v1/health',
-  firestoreProbeUrl: 'https://firestore.googleapis.com',
+  authHealthUrl: (() => {
+    const url = import.meta.env.VITE_SUPABASE_URL || 'https://supabase.com';
+    return `${url.replace(/\/$/, '')}/auth/v1/health`;
+  })(),
+  restProbeUrl: (() => {
+    const url = import.meta.env.VITE_SUPABASE_URL || 'https://supabase.com';
+    return `${url.replace(/\/$/, '')}/rest/v1/`;
+  })(),
+  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || '',
+  probeRestEndpoint: import.meta.env.VITE_SUPABASE_REST_HEALTH_PROBE === 'true',
 };
+
+const REACHABLE_STATUSES = new Set([200, 204, 401, 403]);
 
 export class ConnectivityAdapter implements IConnectivityPort {
   private readonly config: ConnectivityAdapterConfig;
@@ -40,6 +54,7 @@ export class ConnectivityAdapter implements IConnectivityPort {
   private lastProbeAt = 0;
   private boundOnline: (() => void) | null = null;
   private boundOffline: (() => void) | null = null;
+  private nextAllowedProbeAt = 0;
 
   constructor(config?: Partial<ConnectivityAdapterConfig>) {
     this.config = { ...DEFAULT_CONFIG, ...config };
@@ -80,19 +95,30 @@ export class ConnectivityAdapter implements IConnectivityPort {
     }
   }
 
+  private buildHeaders(): HeadersInit {
+    if (!this.config.anonKey) {
+      return { Accept: 'application/json' };
+    }
+
+    return {
+      apikey: this.config.anonKey,
+      Authorization: `Bearer ${this.config.anonKey}`,
+      Accept: 'application/json',
+    };
+  }
+
   private async probe(url: string): Promise<boolean> {
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
       const response = await fetch(url, {
-        method: 'HEAD',
-        mode: 'no-cors',
+        method: 'GET',
+        headers: this.buildHeaders(),
         cache: 'no-store',
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
-      // In no-cors mode, response.type is 'opaque' and status is 0, which is still a success
-      return response.ok || response.type === 'opaque';
+      return REACHABLE_STATUSES.has(response.status) || response.ok;
     } catch {
       return false;
     }
@@ -104,14 +130,16 @@ export class ConnectivityAdapter implements IConnectivityPort {
 
   async isFirestoreAvailable(): Promise<boolean> {
     if (!this.isOnline()) return false;
-    const available = await this.probe(this.config.firestoreProbeUrl);
+    const available = this.config.probeRestEndpoint
+      ? await this.probe(this.config.restProbeUrl)
+      : await this.probe(this.config.authHealthUrl);
     this.cachedStatus = { ...this.cachedStatus, firestoreAvailable: available };
     return available;
   }
 
   async isApiAvailable(): Promise<boolean> {
     if (!this.isOnline()) return false;
-    const available = await this.probe(this.config.apiProbeUrl);
+    const available = await this.probe(this.config.authHealthUrl);
     this.cachedStatus = { ...this.cachedStatus, apiAvailable: available };
     return available;
   }
@@ -130,10 +158,11 @@ export class ConnectivityAdapter implements IConnectivityPort {
   async refresh(): Promise<ConnectivityStatus> {
     const now = Date.now();
     // Respect TTL to avoid probe storms
-    if (now - this.lastProbeAt < PROBE_CACHE_TTL_MS) {
+    if (now < this.nextAllowedProbeAt || now - this.lastProbeAt < PROBE_CACHE_TTL_MS) {
       return this.getStatus();
     }
     this.lastProbeAt = now;
+    this.nextAllowedProbeAt = now + PROBE_CACHE_TTL_MS;
 
     const online = this.isOnline();
     if (!online) {
@@ -143,10 +172,10 @@ export class ConnectivityAdapter implements IConnectivityPort {
     }
 
     // Probe both in parallel
-    const [firestoreAvailable, apiAvailable] = await Promise.all([
-      this.probe(this.config.firestoreProbeUrl),
-      this.probe(this.config.apiProbeUrl),
-    ]);
+    const apiAvailable = await this.probe(this.config.authHealthUrl);
+    const firestoreAvailable = this.config.probeRestEndpoint
+      ? await this.probe(this.config.restProbeUrl)
+      : apiAvailable;
 
     const prev = this.cachedStatus;
     this.cachedStatus = { online, firestoreAvailable, apiAvailable };

@@ -16,7 +16,7 @@ import { ServiceContainer } from '@pequemente/shared/di/ServiceContainer';
 import { TOKENS } from './tokens';
 
 // Adapters
-import { FirebaseAuthAdapter } from './infra/FirebaseAuthAdapter';
+import { SupabaseAuthAdapter } from './infra/SupabaseAuthAdapter';
 import { WebSpeechTTSAdapter } from './infra/WebSpeechTTSAdapter';
 import { TTSFallbackChainAdapter } from './infra/TTSFallbackChainAdapter';
 import {
@@ -64,14 +64,27 @@ import { IndexedDbProfileStoreAdapter } from './infra/offline/IndexedDbProfileSt
 import { IndexedDbPendingActionsQueueAdapter } from './infra/offline/IndexedDbPendingActionsQueueAdapter';
 import { ConnectivityAdapter } from './infra/offline/ConnectivityAdapter';
 import { SyncEngineAdapter, DefaultSyncActionHandler } from './infra/offline/SyncEngineAdapter';
+import { getIdToken } from './contexts/auth/SupabaseAuthService';
+import { syncQueue } from './services/syncQueue';
 
 /**
  * Bootstrap the frontend DI container.
  * Call this once before rendering <App />.
  */
 export function bootstrap(): void {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('online', () => {
+      console.log('[sync] Back online — flushing queue');
+      void syncQueue.attemptFlush();
+    });
+
+    window.addEventListener('offline', () => {
+      console.log('[sync] Offline — writes will queue locally');
+    });
+  }
+
   // ── Auth ──
-  ServiceContainer.singleton(TOKENS.Auth, (): IAuthPort => new FirebaseAuthAdapter());
+  ServiceContainer.singleton(TOKENS.Auth, (): IAuthPort => new SupabaseAuthAdapter());
 
   // ── Storage ──
   ServiceContainer.singleton(TOKENS.Storage, (): IStoragePort => new BrowserLocalStorageAdapter());
@@ -166,17 +179,8 @@ export function bootstrap(): void {
     const connectivity = ServiceContainer.resolve<IConnectivityPort>(TOKENS.Connectivity);
     const queue = ServiceContainer.resolve<IPendingActionsQueue>(TOKENS.PendingActionsQueue);
     const profileStore = ServiceContainer.resolve<IOfflineProfileStore>(TOKENS.OfflineProfileStore);
-    // Inject a token factory so sync requests carry proper auth headers.
-    // Dynamic import of Firebase auth avoids circular deps at bootstrap time.
-    const getToken = async (): Promise<string | null> => {
-      try {
-        const { getAuth } = await import('firebase/auth');
-        return await getAuth().currentUser?.getIdToken() ?? null;
-      } catch {
-        return null;
-      }
-    };
-    const actionHandler = new DefaultSyncActionHandler('/api/v1', getToken);
+    const getToken = async (): Promise<string | null> => getIdToken();
+    const actionHandler = new DefaultSyncActionHandler('/api', getToken);
     return new SyncEngineAdapter(connectivity, queue, profileStore, actionHandler);
   });
 }

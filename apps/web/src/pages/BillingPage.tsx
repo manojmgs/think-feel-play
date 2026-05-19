@@ -9,12 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/useAuth';
+import { SubscriptionPlan } from '@/config/subscriptionPlans';
 import { billingService } from '@/services/billing/billingService';
 import { toast } from '@/hooks/use-toast';
-import { SubscriptionPlan } from '@/config/subscriptionPlans';
 
 interface PlanCard {
-  plan: `${typeof SubscriptionPlan[keyof typeof SubscriptionPlan]}`;
+  plan: SubscriptionPlan;
   label: string; priceEur: number; tagline: string; highlights: string[];
   popular?: boolean; salesOnly?: boolean;
 }
@@ -124,14 +124,14 @@ function PlanCardUI({ planCard, isCurrent, isLoading, onSelect }: PlanCardUIProp
 
 export default function BillingPage() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState<`${typeof SubscriptionPlan[keyof typeof SubscriptionPlan]}` | null>(null);
-  const currentPlan = user.subscriptionPlan ?? SubscriptionPlan.Free;
+  const [loading, setLoading] = useState<SubscriptionPlan | null>(null);
+  const currentPlan = (user.subscriptionPlan as SubscriptionPlan) ?? SubscriptionPlan.Free;
 
-  async function selectPlan(plan: `${typeof SubscriptionPlan[keyof typeof SubscriptionPlan]}`) {
+  async function selectPlan(plan: SubscriptionPlan) {
     if (plan === SubscriptionPlan.Free || plan === currentPlan) return;
     try {
       setLoading(plan);
-      const { checkoutUrl } = await billingService.createCheckoutSession(plan, 'year');
+      const { checkoutUrl } = await billingService.createCheckoutSession(plan as string, 'year');
       if (checkoutUrl) window.location.href = checkoutUrl;
     } catch {
       toast({ title: 'Could not start checkout', description: 'Please try again or contact support.', variant: 'destructive' });
@@ -147,7 +147,13 @@ export default function BillingPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {PLANS.map((p) => (
             <PlanCardUI key={p.plan} planCard={p} isCurrent={p.plan === currentPlan} isLoading={loading === p.plan}
-              onSelect={() => p.salesOnly ? openSales() : void selectPlan(p.plan)} />
+              onSelect={() => {
+                if (p.salesOnly) {
+                  openSales();
+                  return;
+                }
+                void selectPlan(p.plan);
+              }} />
           ))}
         </div>
         <SchoolCTA />

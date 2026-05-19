@@ -59,10 +59,14 @@ const FLUSH_INTERVAL_MS = 30_000;
 
 // ─── Queue Store (IndexedDB-backed) ─────────────────────────────────────────
 
-const DB_NAME = 'pequemente_offline';
-const STORE_NAME = 'kv';
+const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
+const OFFLINE_STORAGE_STORE_NAME = 'kv';
 
-const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: 1 });
+const kv = createIndexedDbKeyValueStore({
+  dbName: OFFLINE_STORAGE_DB_NAME,
+  storeName: OFFLINE_STORAGE_STORE_NAME,
+  version: 1,
+});
 
 const store = {
   async load(): Promise<SyncQueueItem[] | null> {

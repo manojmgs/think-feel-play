@@ -443,9 +443,11 @@ const PlayerProfile = ({
                   <div className="rounded-xl border border-border bg-background/50 px-4 py-3 text-sm text-muted-foreground">
                     {isInDemoMode
                       ? 'You are in demo mode. Select your profile above to continue playing!'
-                      : isAuthenticated
-                        ? 'Set up your Parent PIN to create child profiles.'
-                        : 'A parent can add profiles. Continue to play or use Guest/Demo.'}
+                      : isParentPinSet()
+                        ? 'Parent tip: creating a profile is protected by your PIN.'
+                        : isAuthenticated
+                          ? 'Set up your Parent PIN to create child profiles.'
+                          : 'A parent can add profiles. Continue to play or use Guest/Demo.'}
                   </div>
 
                   {isInDemoMode && (

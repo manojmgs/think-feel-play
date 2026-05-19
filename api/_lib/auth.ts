@@ -1,0 +1,46 @@
+import { createSupabaseAdminClient } from './supabaseAdmin';
+
+export type VerifiedRequestContext = {
+  user: { id: string; email?: string | null };
+  profile: { id: string; roles: string[] | null; active_role: string | null } | null;
+  supabase: any;
+};
+
+export async function verifyRequest(req: Request): Promise<VerifiedRequestContext> {
+  const token = req.headers.get('Authorization')?.replace('Bearer ', '');
+  if (!token) throw Object.assign(new Error('Unauthorized'), { status: 401 });
+
+  const supabase: any = createSupabaseAdminClient();
+
+  const { data: { user }, error } = await supabase.auth.getUser(token);
+  if (error || !user) throw Object.assign(new Error('Unauthorized'), { status: 401 });
+
+  const { data: profile } = await supabase
+    .from('user_profiles')
+    .select('id, roles, active_role')
+    .eq('auth_user_id', user.id)
+    .single();
+
+  return { user, profile: profile ?? null, supabase };
+}
+
+export function hasRole(profile: VerifiedRequestContext['profile'], ...roles: string[]): boolean {
+  if (!profile) return false;
+  const active = profile.active_role ? [profile.active_role] : [];
+  const stored = Array.isArray(profile.roles) ? profile.roles : [];
+  return roles.some((role) => active.includes(role) || stored.includes(role));
+}
+
+export function requireRole(profile: VerifiedRequestContext['profile'], ...roles: string[]): void {
+  if (!hasRole(profile, ...roles)) {
+    throw Object.assign(new Error('Forbidden'), { status: 403 });
+  }
+}
+
+export function jsonError(error: unknown): { message: string; status: number } {
+  if (error instanceof Error) {
+    return { message: error.message, status: typeof (error as { status?: number }).status === 'number' ? (error as { status?: number }).status! : 500 };
+  }
+  return { message: 'Internal Server Error', status: 500 };
+}
+

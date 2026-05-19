@@ -1,31 +1,26 @@
-# Local Run Guide (Monorepo: web + api)
+# Local Run Guide (Supabase + Vite)
 
-This guide explains how to run **frontend (web)** and **backend (api)** locally.
-
-Repo structure (current):
+This guide reflects the active local-development baseline for PequeMente:
 
 - `apps/web` — Vite + React SPA
-- `apps/api` — Express + TypeScript + Sequelize + MariaDB
-- `packages/shared` — shared types/schemas
+- `supabase/` — database migrations + edge functions
+- `packages/*` — shared logic, pedagogy, config, analytics
 
-> Production target is VPS **without Docker**, but Docker Compose is supported for local dev.
+The legacy Docker, Firebase-emulator, and Express/MariaDB local stack has been removed from the active workflow.
 
 ---
 
 ## 0) Prerequisites
 
 - Node.js **>= 20**
-- npm (bundled)
-
-Optional (recommended):
-
-- Docker Desktop (for local DB + Firebase emulators)
+- npm
+- A Supabase project (local or hosted) with:
+  - `VITE_SUPABASE_URL`
+  - `VITE_SUPABASE_ANON_KEY`
 
 ---
 
 ## 1) Install dependencies
-
-From repo root:
 
 ```powershell
 cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
@@ -34,155 +29,92 @@ npm install
 
 ---
 
-## 2) Option A (recommended): Run everything with Docker (DB + Firebase emulators + API)
+## 2) Configure environment
 
-This is the most reliable local setup.
-
-### Start
+Create a local env file:
 
 ```powershell
-cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
-
-docker compose up --build
+Copy-Item ".env.example" ".env.local"
 ```
 
-This starts:
+Set the Supabase browser values in `.env.local`:
 
-- MariaDB (host: `127.0.0.1:3306`) seeded from `infra/sql/init`
-- Firebase Emulator UI: http://localhost:4000 (config/rules from `infra/firebase`)
-- API: http://localhost:3001
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY`
 
-### Run the Web app
+Optional local helpers:
 
-In a second terminal:
+- `VITE_LOCAL_AUTH_TEST_MODE`
+- `VITE_ANALYTICS_SAMPLE_RATE`
+
+---
+
+## 3) Start the web app
 
 ```powershell
 cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
 npm run dev:web
 ```
 
-Vite will print the web URL (typically http://localhost:5173).
-
-> In this repo, Vite is configured for http://localhost:8080.
-
-### Stop
-
-```powershell
-docker compose down
-```
-
-More details: see `doc/LOCAL_DOCKER_DEV.md`.
+Open the URL printed by Vite.
 
 ---
 
-## 3) Option B (no Docker): Run services directly on your machine
+## 4) Apply Supabase schema updates
 
-This matches how VPS runs (system services), but takes more setup.
+PequeMente now uses Supabase migrations as the source of truth for data shape.
 
-### 3.1 Start MariaDB locally
+Relevant directories:
 
-Install MariaDB (Windows) and ensure it’s running.
+- `supabase/migrations/`
+- `supabase/functions/`
+- `db/migrations/supabase/`
 
-Create DB + user:
-
-- DB: `pequemente`
-- User: `pequemente_user`
-- Password: `pequemente_pass_dev` (example)
-
-### 3.2 Start Firebase emulators locally
-
-If you want emulators without Docker, use the root script:
-
-```powershell
-cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
-npm run firebase:emulators
-```
-
-> This requires `firebase-tools` (the script uses the dependency already present in the repo).
-
-### 3.3 Configure and start API
-
-Create `apps/api/.env` (local only) with:
-
-- `NODE_ENV=development`
-- `PORT=3001`
-- `DB_HOST=127.0.0.1`
-- `DB_PORT=3306`
-- `DB_NAME=pequemente`
-- `DB_USER=pequemente_user`
-- `DB_PASSWORD=pequemente_pass_dev`
-- `FIREBASE_USE_EMULATOR=true`
-- `FIRESTORE_EMULATOR_HOST=127.0.0.1:8181`
-- `FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099`
-- `STORAGE_EMULATOR_HOST=http://127.0.0.1:9199`
-- `PUBSUB_EMULATOR_HOST=127.0.0.1:8085`
-
-Then run:
-
-```powershell
-cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
-npm run dev:api
-```
-
-### 3.4 Start Web
-
-```powershell
-cd C:\Users\Manoj.Singh\IdeaProjects\pequeMente
-npm run dev:web
-```
-
-Open the URL Vite prints in the terminal; it should be http://localhost:8080 here.
+Run your preferred Supabase migration workflow before validating any data-dependent feature.
 
 ---
 
-## 4) “Clean architecture” map (how to reason about the code)
+## 5) Architecture map
 
 ### Deployable units
 
-- **Web (SPA)**: `apps/web`
-- **API (server)**: `apps/api`
-- **Shared types**: `packages/shared`
+- **Web SPA:** `apps/web`
+- **Supabase project:** auth, tables, RLS, edge functions
+- **Shared packages:** `packages/*`
 
-### Rule of thumb boundaries
+### Rule-of-thumb boundaries
 
-- `apps/web` should not contain server secrets and should only talk to `apps/api` via HTTP.
-- `apps/api` is the only place that talks to MariaDB and Firebase Admin.
-- `packages/shared` holds shared DTOs/types/schemas.
-
-### Suggested (gradual) internal structure
-
-`apps/api/src`:
-
-- `routes/` — request handlers (HTTP)
-- `services/` — business logic (no Express)
-- `models/` — Sequelize models
-- `middleware/` — auth + error handling
-- `config/` — env parsing + DB + Firebase admin initialization
-
-`apps/web/src`:
-
-- `services/api/` — typed API client
-- `components/` — UI components
-- `contexts/` — app state
-- `rules/` — pure client-side rule evaluation (no secrets)
+- `apps/web` contains no server secrets.
+- Browser auth/profile/session flows use Supabase.
+- Shared packages stay infra-agnostic.
 
 ---
 
-## 5) Common problems
+## 6) Common problems
 
-### DB port already in use
-If you have local MySQL/MariaDB installed and you also use Docker DB, port `3306` will conflict.
+### Missing Supabase env values
 
-Fix: stop local DB or change docker mapping to `127.0.0.1:3307:3306`.
+Symptoms:
 
-### API complains about Firebase emulator hosts
-- Docker mode uses `firebase:8181` etc (service name)
-- No-docker mode uses `127.0.0.1:8181` etc
+- blank auth state
+- failed profile loads
+- request errors during FTUE or dashboard flows
+
+Fix:
+
+- confirm `VITE_SUPABASE_URL`
+- confirm `VITE_SUPABASE_ANON_KEY`
+- restart Vite after changing env values
+
+### Local auth link flow not finishing
+
+If you are testing email verification locally, ensure the redirect URL configured in Supabase Auth matches your local Vite origin.
 
 ---
 
-## 6) References
+## 7) References
 
-- Docker-only local dev: `doc/LOCAL_DOCKER_DEV.md`
-- VPS no-docker overview: `doc/VPS_MODULAR_ARCHITECTURE_AND_DEPLOYMENT.md`
-- VPS no-docker equivalence notes: `doc/DEPLOYMENT_NO_DOCKER_EQUIVALENT.md`
+- `README.md`
+- `doc/ARCHITECT.md`
+- `doc/INDEX.md`
+- `doc/DEPLOYMENT_CHECKLIST.md`

@@ -25,7 +25,6 @@ import { RegulationAnchor } from './RegulationAnchor';
 import {
   demoKidStore,
   type AgeGroup,
-  type DemoSessionRecord,
   type DemoQuestionAnswer,
 } from '@/services/storage/demoKidStore';
 import { getDemoKidQuestions,
@@ -515,14 +514,8 @@ export function DemoKidFlow({ onConvert, onContinueLocal }: DemoKidFlowProps) {
       const updatedAnswers = [...collectedAnswers, answer];
       setCollectedAnswers(updatedAnswers);
 
-      // Write answer to IndexedDB immediately on selection
-      const sessionRecord: DemoSessionRecord = {
-        sessionId: `demo_session_${Date.now()}`,
-        answeredAt: new Date().toISOString(),
-        questions: updatedAnswers,
-        regulationAnchorCompleted: true,
-      };
-      await demoKidStore.append(sessionRecord);
+      // Write answer to IndexedDB + localStorage immediately on selection
+      await demoKidStore.recordAnswer(answer);
 
       const nextIndex = currentQuestionIndex + 1;
       if (nextIndex < questions.length) {

@@ -159,7 +159,7 @@ test.describe('Sprint 9 — Demo Conversion E2E: ONLINE mode', () => {
         contentType: 'application/json',
         body: JSON.stringify({
           success: true,
-          user: { id: 1, firebaseUid: 'uid_test', role: 'parent' },
+          user: { id: 1, authUid: 'uid_test', role: 'parent' },
           profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '5-7' },
           message: 'FTUE completed',
         }),

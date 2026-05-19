@@ -162,7 +162,7 @@ test.describe('Demo → Real Migration E2E', () => {
         const store = tx.objectStore('profiles');
         store.delete('demo_migrate');
         store.put({
-          uid: 'real_firebase_uid',
+          uid: 'real_user_uid',
           profile: { name: 'Migrate Kid', avatar: '🐻', age: 7, language: 'hi', role: 'kid' },
           parentEmail: null,
           consent: false,
@@ -177,7 +177,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     const profiles = await getIndexedDbProfiles(page);
     const demoProfile = (profiles as Array<{ uid: string }>).find((p) => p.uid === 'demo_migrate');
-    const realProfile = (profiles as Array<{ uid: string }>).find((p) => p.uid === 'real_firebase_uid');
+    const realProfile = (profiles as Array<{ uid: string }>).find((p) => p.uid === 'real_user_uid');
 
     expect(demoProfile).toBeUndefined(); // Old demo gone
     expect(realProfile).toBeDefined(); // New real exists

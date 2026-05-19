@@ -1,8 +1,8 @@
 # ARCHITECT.md — Binding Architecture Gateway
 
 **Platform:** PequeMente — The Thinking Operating System  
-**Version:** 5.0  
-**Last Updated:** May 8, 2026  
+**Version:** 5.2  
+**Last Updated:** May 17, 2026  
 **Status:** Active — Binding for all development  
 **Owner:** Architecture Council: Engineering + Pedagogy + Child Safety + Product + Compliance
 
@@ -52,7 +52,7 @@ Start here: [`doc/architecture/README.md`](architecture/README.md)
 | [`01_PRODUCT_PRINCIPLES`](architecture/01_PRODUCT_PRINCIPLES/README.md) | Mission, Thinking OS philosophy, child identity, product ethics |
 | [`02_SYSTEM_ARCHITECTURE`](architecture/02_SYSTEM_ARCHITECTURE/README.md) | Bounded contexts, hexagonal architecture, events, offline-first strategy |
 | [`03_FRONTEND_ENGINEERING`](architecture/03_FRONTEND_ENGINEERING/README.md) | Thin UI, React standards, age-adaptive rendering, localization boundaries |
-| [`04_BACKEND_ENGINEERING`](architecture/04_BACKEND_ENGINEERING/README.md) | API layers, services, repositories, workers, resilience |
+| [`04_BACKEND_ENGINEERING`](architecture/04_BACKEND_ENGINEERING/README.md) | Supabase edge/server handlers, service boundaries, resilience |
 | [`05_PEDAGOGY_ENGINE`](architecture/05_PEDAGOGY_ENGINE/README.md) | Age gates, Bloom gates, ZPD, session engine, question sets |
 | [`06_AI_AND_ADAPTIVE_SYSTEMS`](architecture/06_AI_AND_ADAPTIVE_SYSTEMS/README.md) | AI governance, safety boundaries, confidence, fallbacks |
 | [`07_SECURITY_PRIVACY_COMPLIANCE`](architecture/07_SECURITY_PRIVACY_COMPLIANCE/README.md) | COPPA/GDPR/FERPA, consent, audit, retention, minimization |
@@ -99,6 +99,24 @@ Every PR must prove:
 - no AI output displayed without child-safety filtering and deterministic fallback,
 - no identity/role mutation to simulate parent, teacher, child, admin, or demo views,
 - no compliance, accessibility, localization, or age-gating bypass.
+
+---
+
+## Platform Migration Status (May 2026)
+
+| Layer | Provider | Status |
+|-------|----------|--------|
+| Auth (frontend) | **Supabase** — `onAuthStateChange`, `Session`, `supabaseUser` | ✅ Completed |
+| Auth (platform handlers) | **Supabase JWT** — browser tokens + server verification | ✅ Completed |
+| Cloud sync / progress | **Supabase** — `user_profiles`, `session_answers` | ✅ Completed |
+| Teacher/class data | **Supabase** — `class_memberships`, `classes` | ✅ Completed |
+| Analytics | **Supabase** — `audit_logs` | ✅ Completed |
+| `AuthContextType` shape | `supabaseUser: User | null`, `session: Session | null` | ✅ Completed |
+| Firebase runtime dependencies | Removed from active architecture | ✅ Completed |
+| MariaDB / Sequelize | Removed from active architecture | ✅ Completed |
+| Docker-based local stack | Removed from active workflow | ✅ Completed |
+
+For full migration work breakdown see `doc/supbasemig/MIGRATION_WORK_TRACKER.md`.
 
 ---
 

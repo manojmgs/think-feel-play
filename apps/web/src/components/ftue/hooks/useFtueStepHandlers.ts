@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { setParentPin } from '@/services/parent/parentPinService';
+import { setPinDerivedPassword } from '@/contexts/auth/SupabaseAuthService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
@@ -19,7 +20,7 @@ function scheduleConsentCloudSync(state: FTUEState, attemptedRef: { current: boo
   if (attemptedRef.current || !state.parentEmail || !state.consentSettings) return;
   attemptedRef.current = true;
 
-  const analyticsEnabled = (state.consentSettings as ConsentSettings)?.learningAnalytics === true;
+  const analyticsEnabled = state.consentSettings?.learningAnalytics === true;
   if (!analyticsEnabled) {
     console.info('[scheduleConsentCloudSync] Cloud sync SKIPPED — analytics consent not given');
     return;
@@ -27,7 +28,7 @@ function scheduleConsentCloudSync(state: FTUEState, attemptedRef: { current: boo
 
   void offlineSyncQueue.enqueue('consent:save', {
     email: state.parentEmail,
-    consent: state.consentSettings as unknown as Record<string, unknown>,
+      consent: state.consentSettings as unknown as Record<string, unknown>,
     acceptedAt: new Date().toISOString(),
     consentVersion: CURRENT_CONSENT_VERSION,
     locale: state.language || 'en',
@@ -55,6 +56,26 @@ interface UseStepHandlersProps {
   state: FTUEState;
   updateState: (updates: Partial<FTUEState>) => void;
   goToStep: (step: FTUEState['currentStep']) => void;
+}
+
+/** Best-effort registration of PIN-derived Supabase password — does NOT block FTUE on failure. */
+function registerPinDerivedPassword(email: string, pin: string): void {
+  if (!email) return;
+  void setPinDerivedPassword(email, pin).catch((err) => {
+    console.warn('[useFtueStepHandlers] setPinDerivedPassword best-effort failed', err);
+  });
+}
+
+/** Read the storedConsentIsParentGuardian flag safely. */
+function readStoredConsentIsParentGuardian(key: string): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { consent?: { isParentGuardian?: boolean } };
+    return parsed?.consent?.isParentGuardian === true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -128,32 +149,21 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
       setParentPin(pin);
       updateState({ parentPinSet: true });
 
-      try {
-        const consent = state.consentSettings as (ConsentSettings & { isParentGuardian?: boolean }) | null;
-        const consentIsParentGuardian = !!consent && consent.isParentGuardian === true;
-        const storedConsentIsParentGuardian = (() => {
-          try {
-            const raw = localStorage.getItem(FTUE_STORAGE_KEYS.parentConsent);
-            if (!raw) return false;
-            const parsed = JSON.parse(raw) as { consent?: { isParentGuardian?: boolean } };
-            return parsed?.consent?.isParentGuardian === true;
-          } catch {
-            return false;
-          }
-        })();
+      // Register a PIN-derived Supabase password so parent can log in with email+PIN.
+      registerPinDerivedPassword(state.parentEmail ?? user?.email ?? '', pin);
 
-        if (state.role === FtueRole.Parent || consentIsParentGuardian || storedConsentIsParentGuardian) {
-          localStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true');
-        }
-      } catch {
-        // ignore
+      const consentIsParentGuardian = state.consentSettings?.isParentGuardian === true;
+      const storedConsentIsParentGuardian = readStoredConsentIsParentGuardian(FTUE_STORAGE_KEYS.parentConsent);
+
+      if (state.role === FtueRole.Parent || consentIsParentGuardian || storedConsentIsParentGuardian) {
+        try { localStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true'); } catch { /* ignore */ }
       }
 
       goToStep('age');
     } catch (err) {
       console.warn('[useFtueStepHandlers] Error in handleParentPinComplete:', err);
     }
-  }, [state, updateState, goToStep]);
+  }, [state, user, updateState, goToStep]);
 
   const handleAgeComplete = useCallback((age: number, ageGroup: AgeGroup) => {
     updateState({ age, ageGroup });

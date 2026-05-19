@@ -24,7 +24,7 @@ import { ParentDashboard } from "./components/dashboard/ParentDashboard";
 import DemoVerification from "@/components/demo/DemoVerification";
 import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ParentPinSyncBootstrap } from '@/components/parent/ParentPinSyncBootstrap';
 import { OfflineSyncBootstrap } from '@/components/offline/OfflineSyncBootstrap';
 import { OfflineBanner } from '@/components/offline/OfflineBanner';
@@ -42,17 +42,64 @@ import { SchoolAdminDashboard } from '@/components/admin/SchoolAdminDashboard';
 import OrgAdminPage from '@/pages/OrgAdminPage';
 // Sprint 8 — SystemAdmin panel
 import SystemAdminPage from '@/pages/SystemAdminPage';
+// Email verification callback for parent auth
+import VerifyParentPage from '@/pages/VerifyParentPage';
+import AuthCallbackPage from '@/pages/AuthCallbackPage';
+import LoginPage from '@/pages/LoginPage';
+// localStorage cleanup
+import { cleanupStaleDemoData } from '@/services/storage/localStorageCleanup';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 const queryClient = new QueryClient();
 
+function handleAdminLogout(): void {
+  browserStorage.removeItem('userProfile');
+  location.reload();
+}
+
+function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<Index />} />
+      <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
+      <Route path="/ftue-demo" element={<FTUEDemo />} />
+      <Route path="/app-demo" element={<AppDemo />} />
+      <Route path="/privacy-demo" element={<PrivacyDemo />} />
+      <Route path="/demo/verify" element={<DemoVerification />} />
+      <Route path="/teacher" element={<TeacherDashboard />} />
+      <Route path="/parent" element={<ParentDashboard />} />
+      <Route path="/ftue" element={<FTUEPage />} />
+      <Route path="/play" element={<SharedGamesHub />} />
+      <Route path="/play/:slug" element={<SharedGamePage />} />
+      <Route path="/hora-clock-test" element={<ClockTestHarness />} />
+      <Route path="/parent/eq-upload" element={<ParentEQUploadPage />} />
+      <Route path="/billing" element={<BillingPage />} />
+      <Route path="/billing/success" element={<BillingSuccessPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path="/school" element={<SchoolAdminDashboard />} />
+      <Route path="/org-admin" element={<OrgAdminPage />} />
+      <Route path="/system-admin" element={<SystemAdminPage />} />
+      <Route path="/verify-parent" element={<VerifyParentPage />} />
+      <Route path="/admin" element={<AdminPanel onLogout={handleAdminLogout} />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
 const App = () => {
+  // Clean up stale demo localStorage on app startup
+  useEffect(() => {
+    cleanupStaleDemoData();
+  }, []);
+
   // Use the existing flow and contexts. Language selection and FTUE flow are handled
   // by the existing FTUE components/routes and contexts. No LanguageGate short-circuit.
   return (
     <ServiceProvider>
     <HelmetProvider>
-      <LanguageProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <LanguageProvider>
           <CloudSyncProvider>
             <ThemeProvider initialAgeGroup={AGE_BANDS.EARLY_EXPLORERS}>
               <GlobalSoundProvider>
@@ -67,44 +114,15 @@ const App = () => {
                   {/* Floating Theme Switcher - available on all pages */}
                   <ThemeSwitcherFloat position="bottom-left" />
                   <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-                    <Routes>
-                      <Route path="/" element={<Index />} />
-                      <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
-                      <Route path="/ftue-demo" element={<FTUEDemo />} />
-                      <Route path="/app-demo" element={<AppDemo />} />
-                      <Route path="/privacy-demo" element={<PrivacyDemo />} />
-                      <Route path="/demo/verify" element={<DemoVerification />} />
-                      <Route path="/teacher" element={<TeacherDashboard />} />
-                      <Route path="/parent" element={<ParentDashboard />} />
-                      <Route path="/ftue" element={<FTUEPage />} />
-                      <Route path="/play" element={<SharedGamesHub />} />
-                      <Route path="/play/:slug" element={<SharedGamePage />} />
-                      {/* Dev/test-only: clock visual accuracy harness */}
-                      <Route path="/hora-clock-test" element={<ClockTestHarness />} />
-                      {/* Parent EQ question authoring — age-locked per child */}
-                      <Route path="/parent/eq-upload" element={<ParentEQUploadPage />} />
-                      {/* Sprint 5 — Billing */}
-                      <Route path="/billing" element={<BillingPage />} />
-                      <Route path="/billing/success" element={<BillingSuccessPage />} />
-                      {/* Sprint 6 — School admin dashboard */}
-                      <Route path="/school" element={<SchoolAdminDashboard />} />
-                      {/* Sprint 7 — Org admin */}
-                      <Route path="/org-admin" element={<OrgAdminPage />} />
-                      {/* Sprint 8 — SystemAdmin panel */}
-                      <Route path="/system-admin" element={<SystemAdminPage />} />
-                      {/* Dev-only admin route: simulate admin via localStorage (see README steps) */}
-                      <Route path="/admin" element={<AdminPanel onLogout={() => { localStorage.removeItem('userProfile'); location.reload(); }} />} />
-                      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-                      <Route path="*" element={<NotFound />} />
-                    </Routes>
+                    <AppRoutes />
                   </BrowserRouter>
                 </TooltipProvider>
               </QueryClientProvider>
               </GlobalSoundProvider>
             </ThemeProvider>
           </CloudSyncProvider>
-        </AuthProvider>
-      </LanguageProvider>
+        </LanguageProvider>
+      </AuthProvider>
     </HelmetProvider>
     </ServiceProvider>
   );

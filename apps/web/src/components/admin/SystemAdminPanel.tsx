@@ -17,24 +17,22 @@ import React, { useEffect, useState, useCallback } from 'react';
 import {
   Shield, Search, Users, Building2, FileText,
   ToggleLeft, ToggleRight, AlertTriangle, RefreshCw,
-  Eye, EyeOff, X, ChevronDown, ChevronUp,
+  Eye, X, ChevronDown, ChevronUp,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ApiClient } from '@/services/api/ApiClient';
 import { toast } from '@/hooks/use-toast';
-import { auth } from '@/config/firebase';
-import { signInWithCustomToken } from 'firebase/auth';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
 type AdminTab = 'users' | 'schools' | 'orgs' | 'audit-log' | 'feature-flags';
 
 interface UserRow {
-  id: number;
-  firebaseUid: string;
+  id: string;
+  authUserId: string;
   email: string | null;
   displayName: string | null;
   role: string;
@@ -53,9 +51,9 @@ interface SchoolRow {
 }
 
 interface AuditEntry {
-  id: number;
-  actor_uid: string;
-  subject_uid: string | null;
+  id: number | string;
+  actor_id: string;
+  target_id: string | null;
   action: string;
   payload: unknown;
   ip_address: string | null;
@@ -66,6 +64,32 @@ interface ImpersonationState {
   active: boolean;
   banner: string;
   subjectUid: string;
+}
+
+function readString(value: unknown): string | null {
+  return typeof value === 'string' ? value : null;
+}
+
+function normalizeAdminUserRow(row: Record<string, unknown>): UserRow {
+  const displayName = readString(row.display_name) ?? readString(row.displayName);
+  const subscriptionStatus = readString(row.subscription_status);
+  const subscriptionPlan = readString(row.subscription_plan);
+
+  return {
+    id: String(row.id ?? ''),
+    authUserId: String(row.auth_user_id ?? row.id ?? ''),
+    email: readString(row.email),
+    displayName,
+    role: String(row.active_role ?? row.role ?? 'parent'),
+    isActive: row.deleted_at == null && row.isActive !== false,
+    createdAt: String(row.created_at ?? row.createdAt ?? new Date().toISOString()),
+    subscription: subscriptionStatus || subscriptionPlan
+      ? {
+          status: subscriptionStatus ?? 'free',
+          plan: subscriptionPlan ?? 'free',
+        }
+      : null,
+  };
 }
 
 // ── Impersonation Banner ───────────────────────────────────────────────────────
@@ -100,7 +124,7 @@ const UsersTab: React.FC<{ onImpersonate: (state: ImpersonationState) => void }>
     setLoading(true);
     const res = await ApiClient.admin.searchUsers({ q: q ?? query, limit: 50 });
     if (res.data) {
-      setUsers(res.data.users as UserRow[]);
+      setUsers(((res.data.users as unknown[]) ?? []).map((row) => normalizeAdminUserRow(row as Record<string, unknown>)));
       setTotal(res.data.total);
     }
     setLoading(false);
@@ -129,17 +153,15 @@ const UsersTab: React.FC<{ onImpersonate: (state: ImpersonationState) => void }>
     if (!confirm('Start impersonation? All actions in this session will be audit-logged.')) return;
     const res = await ApiClient.admin.startImpersonation(uid);
     if (res.data) {
-      try {
-        await signInWithCustomToken(auth, res.data.customToken);
-        onImpersonate({
-          active: true,
-          banner: res.data.banner,
-          subjectUid: res.data.subjectUid,
-        });
-        toast({ title: 'Impersonation started', description: res.data.banner });
-      } catch {
-        toast({ title: 'Impersonation failed', description: 'Could not sign in as subject.', variant: 'destructive' });
-      }
+      onImpersonate({
+        active: true,
+        banner: res.data.banner,
+        subjectUid: res.data.subjectUid,
+      });
+      toast({
+        title: 'Impersonation session prepared',
+        description: 'Audit logging is active. Complete the Supabase impersonation handoff endpoint to switch auth context.',
+      });
     }
   };
 
@@ -162,12 +184,12 @@ const UsersTab: React.FC<{ onImpersonate: (state: ImpersonationState) => void }>
 
       <div className="space-y-2">
         {users.map((u) => (
-          <Card key={u.firebaseUid}>
+          <Card key={u.id}>
             <CardContent className="py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-medium text-sm truncate">{u.displayName ?? u.email ?? u.firebaseUid}</p>
+                    <p className="font-medium text-sm truncate">{u.displayName ?? u.email ?? u.authUserId}</p>
                     <Badge variant="outline" className="text-[10px] shrink-0">{u.role}</Badge>
                     {!u.isActive && <Badge variant="destructive" className="text-[10px] shrink-0">Suspended</Badge>}
                   </div>
@@ -182,24 +204,24 @@ const UsersTab: React.FC<{ onImpersonate: (state: ImpersonationState) => void }>
                     variant="ghost"
                     className="w-7 h-7"
                     title="Toggle details"
-                    onClick={() => setExpanded(expanded === u.firebaseUid ? null : u.firebaseUid)}
+                    onClick={() => setExpanded(expanded === u.id ? null : u.id)}
                   >
-                    {expanded === u.firebaseUid ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                    {expanded === u.id ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                   </Button>
                 </div>
               </div>
 
-              {expanded === u.firebaseUid && (
+              {expanded === u.id && (
                 <div className="mt-3 pt-3 border-t flex flex-wrap gap-2">
-                  <Button size="sm" variant="outline" onClick={() => impersonate(u.firebaseUid)}>
+                  <Button size="sm" variant="outline" onClick={() => impersonate(u.id)}>
                     <Eye className="w-3 h-3 mr-1" /> Impersonate
                   </Button>
                   {u.isActive ? (
-                    <Button size="sm" variant="destructive" onClick={() => suspend(u.firebaseUid)}>
+                    <Button size="sm" variant="destructive" onClick={() => suspend(u.id)}>
                       Suspend
                     </Button>
                   ) : (
-                    <Button size="sm" variant="outline" onClick={() => reactivate(u.firebaseUid)}>
+                    <Button size="sm" variant="outline" onClick={() => reactivate(u.id)}>
                       Reactivate
                     </Button>
                   )}
@@ -222,7 +244,19 @@ const SchoolsTab: React.FC = () => {
   const load = useCallback(async () => {
     setLoading(true);
     const res = await ApiClient.admin.listSchools();
-    if (res.data) setSchools(res.data.schools as SchoolRow[]);
+    if (res.data) {
+      setSchools(((res.data.schools as unknown[]) ?? []).map((row) => {
+        const school = row as Record<string, unknown>;
+        return {
+          id: Number(school.id),
+          name: String(school.name ?? ''),
+          orgId: school.org_id == null ? null : Number(school.org_id),
+          isActive: school.is_active !== false,
+          teacherCount: Number(school.teacher_count ?? school.teacherCount ?? 0),
+          createdAt: String(school.created_at ?? school.createdAt ?? new Date().toISOString()),
+        };
+      }));
+    }
     setLoading(false);
   }, []);
 
@@ -276,7 +310,7 @@ const AuditLogTab: React.FC = () => {
 
   useEffect(() => {
     ApiClient.admin.getAuditLog({ limit: 100 }).then((res) => {
-      if (res.data) setEntries(res.data.entries as AuditEntry[]);
+      if (res.data) setEntries(((res.data.logs ?? res.data.entries ?? []) as AuditEntry[]));
       setLoading(false);
     });
   }, []);
@@ -291,8 +325,8 @@ const AuditLogTab: React.FC = () => {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <span className="font-mono font-semibold">{e.action}</span>
-                <span className="text-muted-foreground ml-2">by {e.actor_uid.slice(0, 8)}…</span>
-                {e.subject_uid && <span className="text-muted-foreground ml-1">on {e.subject_uid.slice(0, 8)}…</span>}
+                <span className="text-muted-foreground ml-2">by {e.actor_id.slice(0, 8)}…</span>
+                {e.target_id && <span className="text-muted-foreground ml-1">on {e.target_id.slice(0, 8)}…</span>}
               </div>
               <span className="text-muted-foreground shrink-0">{new Date(e.created_at).toLocaleString()}</span>
             </div>
@@ -442,7 +476,18 @@ const OrgListTab: React.FC = () => {
 
   useEffect(() => {
     ApiClient.admin.listOrgs().then((res) => {
-      if (res.data) setOrgs(res.data.orgs as typeof orgs);
+      if (res.data) {
+        setOrgs(((res.data.orgs as unknown[]) ?? []).map((row) => {
+          const org = row as Record<string, unknown>;
+          return {
+            id: Number(org.id),
+            name: String(org.name ?? ''),
+            isActive: org.is_active !== false,
+            schoolCount: Number(org.school_count ?? org.schoolCount ?? 0),
+            thresholdAlertSent: Boolean(org.threshold_alert_sent ?? org.thresholdAlertSent ?? false),
+          };
+        }));
+      }
       setLoading(false);
     });
   }, []);

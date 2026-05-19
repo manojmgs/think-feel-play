@@ -81,9 +81,9 @@ export const TranslationUploader: React.FC = () => {
 
   const mapRoleToRequesterType = (role?: string) => {
     if (!role) return 'system' as const;
-    if (role === 'admin') return 'admin' as const;
-    if (role === 'parentAdmin') return 'parent' as const;
-    if (role === 'teacherAdmin' || role === 'collegeAdmin') return 'teacher' as const;
+    if (role === 'systemAdmin') return 'admin' as const;
+    if (role === 'parent' || role === 'parentAdmin') return 'parent' as const;
+    if (role === 'teacher' || role === 'teacherAdmin' || role === 'schoolAdmin' || role === 'orgAdmin' || role === 'collegeAdmin') return 'teacher' as const;
     return 'system' as const;
   };
 
@@ -189,7 +189,7 @@ export const TranslationUploader: React.FC = () => {
       }
 
       const uploaderType = mapRoleToRequesterType(user?.role) as RequesterType;
-      const uploaderId = user?.firebaseUid ?? null;
+      const uploaderId = user?.id ?? null;
 
       const importPayload: ImportItem[] = entries.map(e => {
         const storyTyped = e.story ? ({ ...(e.story as Record<string,string>), en: (e.story as Record<string,string>).en ?? '' }) as Partial<Record<SupportedLanguage,string>> & Record<'en',string> : undefined;

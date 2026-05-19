@@ -51,7 +51,7 @@ export function ForgotPinDialog({ open, onOpenChange, onRecovered }: ForgotPinDi
   const { language } = useLanguage();
 
   const [serverQuestions, setServerQuestions] = useState<Array<{ id: number; question: string }> | null>(null);
-  const [recoverySessionId, setRecoverySessionId] = useState<number | null>(null);
+  const [recoverySessionId, setRecoverySessionId] = useState<string | null>(null);
   const [recoveryProofToken, setRecoveryProofToken] = useState<string | null>(null);
 
   useEffect(() => {

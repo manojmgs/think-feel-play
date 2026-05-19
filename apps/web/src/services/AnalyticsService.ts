@@ -1,6 +1,5 @@
-// filepath: c:\Users\Manoj.Singh\IdeaProjects\think-feel-play\src\services\AnalyticsService.ts
-import { db } from '@/config/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+// filepath: apps/web/src/services/AnalyticsService.ts
+import { supabase } from '@/lib/supabase';
 import { featureFlags } from '@/config/featureFlags';
 
 interface LogData {
@@ -21,7 +20,7 @@ interface GameDetails {
 
 const ANALYTICS_ENDPOINT = 'http://localhost:4000/api/log';
 
-// Essential events that are always logged when firebaseLogging is enabled
+// Essential events that are always logged when activity logging is enabled
 const ESSENTIAL_EVENTS = new Set([
   'GAME_START',
   'GAME_COMPLETE',
@@ -38,23 +37,15 @@ const ESSENTIAL_EVENTS = new Set([
 ]);
 
 /**
- * Check if an event should be logged to Firestore
- * - If firebaseLogging is disabled, nothing is logged
- * - Essential events are always logged when firebaseLogging is enabled
- * - Other events require analyticsVerbose to be true
+ * Check if an event should be logged to Supabase audit_logs
  */
-function shouldLogToFirestore(eventName: string): boolean {
-  // Master switch - if disabled, no Firestore logging
-  if (!featureFlags.firebaseLogging) {
+function shouldLogToSupabase(eventName: string): boolean {
+  if (!featureFlags.activityLogging) {
     return false;
   }
-
-  // Essential events are always logged when master switch is on
   if (ESSENTIAL_EVENTS.has(eventName)) {
     return true;
   }
-
-  // Non-essential events require verbose mode
   return featureFlags.analyticsVerbose;
 }
 
@@ -90,17 +81,20 @@ export const AnalyticsService = {
       // Keep console log for local debugging
       console.log(`[Analytics] Sending ${eventName} for ${data.displayName || data.emailOrPhone || 'anon'}`);
 
-      // Also log to Firestore if db is available AND logging is enabled for this event
+      // Log to Supabase audit_logs if enabled
       try {
-         // Only log to Firestore if the feature flag allows it
-         if (db && shouldLogToFirestore(eventName)) {
-             addDoc(collection(db, 'analytics'), {
-                 ...payload,
-                 serverTimestamp: serverTimestamp()
-             }).catch(e => console.warn("Firestore analytics write failed", e));
-         }
+        if (shouldLogToSupabase(eventName)) {
+          supabase.from('audit_logs').insert({
+            actor_id: payload.userId !== 'anonymous' ? payload.userId : null,
+            action: eventName,
+            target_type: 'analytics_event',
+            payload: { ...payload, serverTimestamp: new Date().toISOString() },
+          }).then(({ error }) => {
+            if (error) console.warn('[Analytics] Supabase write failed', error.message);
+          });
+        }
       } catch (err) {
-         // ignore firestore init errors if any
+        // ignore supabase init errors
       }
 
       // Check if we are in a browser environment to avoid "network error" spam in non-server contexts

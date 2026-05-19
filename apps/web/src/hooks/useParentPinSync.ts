@@ -14,9 +14,8 @@
 
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/useAuth';
+import { ApiClient } from '@/services/api/ApiClient';
 import { clearLocalPinIfServerNewer, isParentPinSet } from '@/services/parent/parentPinService';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
 
 const PIN_SERVER_STATUS_KEY = 'pequemente_parent_pin_server_status_v1';
 
@@ -56,10 +55,10 @@ export function setCachedServerPinStatus(next: Omit<ServerPinStatusCache, 'versi
 }
 
 export function useParentPinSync(opts?: { ttlMs?: number }): void {
-  const { firebaseUser } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
-    if (!firebaseUser) return;
+    if (!isAuthenticated || !user.id || user.role === 'anonymous') return;
 
     const ttlMs = opts?.ttlMs ?? 1000 * 60 * 60; // 1 hour
 
@@ -71,28 +70,17 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
         return;
       }
 
-      let token: string;
       try {
-        token = await firebaseUser.getIdToken();
-      } catch {
-        return;
-      }
-
-      try {
-        const res = await fetch(`${API_BASE_URL}/parent/pin/status`, {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-            'X-API-Version': '1.0.0',
-          },
-        });
-
-        if (!res.ok) return;
-        const data = (await res.json()) as { isPinSet?: boolean; pinSetAt?: string | null };
+        const res = await ApiClient.parentPin.getStatus();
+        if (!res.data) return;
+        const data = res.data as { isPinSet?: boolean; pinSetAt?: string | null; pinSetAtIso?: string | null };
 
         const isPinSetServer = data.isPinSet === true;
-        const pinSetAtIso = typeof data.pinSetAt === 'string' ? data.pinSetAt : null;
+        const pinSetAtIso = typeof data.pinSetAt === 'string'
+          ? data.pinSetAt
+          : typeof data.pinSetAtIso === 'string'
+            ? data.pinSetAtIso
+            : null;
 
         setCachedServerPinStatus({
           isPinSet: isPinSetServer,
@@ -100,11 +88,7 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
           cachedAt: Date.now(),
         });
 
-        // Test 3: if PIN changed on another device, clear stale local PIN.
-        // This ensures localStorage doesn't keep a wrong PIN forever.
         void clearLocalPinIfServerNewer({ serverPinSetAtIso: pinSetAtIso });
-
-        // If server says PIN is set but local isn't, UI should prompt.
         void isParentPinSet;
       } catch {
         // Fail gracefully (offline / backend unreachable)
@@ -112,5 +96,5 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
     };
 
     void sync();
-  }, [firebaseUser, opts?.ttlMs]);
+  }, [isAuthenticated, user.id, opts?.ttlMs]);
 }

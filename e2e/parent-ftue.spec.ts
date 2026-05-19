@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 // Smoke E2E test skeleton for Parent FTUE
-// Requires: app running locally and firebase emulator configured for Google sign-in flow
+// Requires: app running locally with the current auth provider configured
 
 test('Parent FTUE smoke', async ({ page }) => {
   // Navigate to FTUE
@@ -15,6 +15,6 @@ test('Parent FTUE smoke', async ({ page }) => {
   await expect(page.locator('text=How old are you?')).toBeVisible({ timeout: 5000 });
   await page.click('button:has-text("Continue")');
 
-  // Parent verification path will require integration with Firebase emulator for sign-in.
+  // Parent verification path uses the current auth provider.
   // This skeleton ensures basic navigation works.
 });

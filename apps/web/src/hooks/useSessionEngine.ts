@@ -30,6 +30,8 @@ import type {
   AnswerEvaluation,
   SessionSummary,
 } from '@pequemente/pedagogy';
+import { submitAnswer as persistSessionAnswer } from '@/services/sessionAnswerService';
+import { enqueue as enqueueSyncOperation } from '@/services/syncQueue';
 
 // ── Public API ──
 
@@ -111,14 +113,60 @@ export function useSessionEngine(): UseSessionEngineReturn {
   }, [syncState]);
 
   const submitAnswer = useCallback(async (submission: AnswerSubmission): Promise<AnswerEvaluation> => {
+    const sessionState = engineRef.current.getState();
+    const question = sessionState?.currentQuestion;
     const evaluation = await engineRef.current.submitAnswer(submission);
+
+    if (sessionState && question) {
+      const metadata = (question.content.metadata ?? {}) as Record<string, unknown>;
+      void persistSessionAnswer({
+        childProfileId: sessionState.config.profileId,
+        sessionId: sessionState.id,
+        questionId: submission.questionId,
+        choiceId: submission.choiceId,
+        skill: String(metadata.skill ?? sessionState.config.moduleId),
+        subSkill: String(metadata.subSkill ?? question.subSkillId),
+        competencyId: metadata.competencyId == null ? null : String(metadata.competencyId),
+        bloomLevel: String(metadata.bloomLevel ?? 'UNDERSTAND'),
+        emotionalProximity: normalizeEmotionalProximity(metadata.emotionalProximity),
+        perspective: normalizePerspective(metadata.perspective),
+        regulationRequired: typeof metadata.regulationRequired === 'number' ? metadata.regulationRequired : null,
+        helpfulnessScore: evaluation.correct ? 3 : 1,
+        timeSpentMs: submission.responseTimeMs,
+        reflectionGateFired: Boolean(evaluation.reflectionPrompt),
+        reflectionExit: null,
+        context: normalizeContext(metadata.context),
+        source: normalizeSource(metadata.source),
+        classId: metadata.classId == null ? null : String(metadata.classId),
+        ageBandAtTime: sessionState.config.ageGroup,
+      });
+    }
+
     setCurrentQuestion(null);
     syncState();
     return evaluation;
   }, [syncState]);
 
   const endSession = useCallback(async (): Promise<SessionSummary> => {
+    const sessionState = engineRef.current.getState();
     const s = await engineRef.current.endSession();
+
+    if (sessionState) {
+      void enqueueSyncOperation({
+        id: `session_end_${sessionState.id}`,
+        type: 'SESSION_END',
+        payload: {
+          sessionId: sessionState.id,
+          childProfileId: sessionState.config.profileId,
+          answeredAt: new Date().toISOString(),
+        },
+        priority: 'critical',
+        retryCount: 0,
+        maxRetries: 5,
+        createdAt: new Date().toISOString(),
+      });
+    }
+
     setSummary(s);
     setCurrentQuestion(null);
     syncState();
@@ -149,5 +197,37 @@ export function useSessionEngine(): UseSessionEngineReturn {
     isActive: state?.phase === 'active',
     questionsAnswered: state?.questionsAnswered ?? 0,
   };
+}
+
+function normalizeContext(value: unknown): 'free_play' | 'class' | 'assigned_homework' {
+  if (value === 'class' || value === 'assigned_homework') {
+    return value;
+  }
+
+  return 'free_play';
+}
+
+function normalizeSource(value: unknown): 'platform' | 'teacher_assigned' | 'teacher_custom' {
+  if (value === 'teacher_assigned' || value === 'teacher_custom') {
+    return value;
+  }
+
+  return 'platform';
+}
+
+function normalizePerspective(value: unknown): 'actor' | 'observer' | 'recipient' | 'bystander' {
+  if (value === 'observer' || value === 'recipient' || value === 'bystander') {
+    return value;
+  }
+
+  return 'actor';
+}
+
+function normalizeEmotionalProximity(value: unknown): 'stranger' | 'friend' | 'family' | 'self' {
+  if (value === 'friend' || value === 'family' || value === 'self') {
+    return value;
+  }
+
+  return 'stranger';
 }
 

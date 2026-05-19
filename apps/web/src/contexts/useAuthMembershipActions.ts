@@ -24,7 +24,7 @@ export function useAuthMembershipActions(
   | 'getTrialDaysRemaining'
   | 'getUserCountryCode'
 > {
-  const { user, setUser, setFirebaseUser, setIsOfflineSession, refreshSubscriptionStatus } = params;
+  const { user, setUser, setSupabaseUser, setIsOfflineSession, refreshSubscriptionStatus } = params;
 
   const upgradeToPremium = useCallback(
     (paymentDetails?: Record<string, unknown>) =>
@@ -32,13 +32,13 @@ export function useAuthMembershipActions(
         {
           user,
           setUser,
-          setFirebaseUser,
+          setSupabaseUser,
           setIsOfflineSession,
           refreshSubscriptionStatus,
         },
         paymentDetails,
       ),
-    [refreshSubscriptionStatus, setFirebaseUser, setIsOfflineSession, setUser, user],
+    [refreshSubscriptionStatus, setSupabaseUser, setIsOfflineSession, setUser, user],
   );
   const upgradeAdminRole = useCallback(
     (newRole: AdminRole) =>

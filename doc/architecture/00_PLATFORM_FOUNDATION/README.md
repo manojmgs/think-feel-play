@@ -28,10 +28,10 @@ PequeMente is a platform operating system, not a single web app. The architectur
 | Layer | Standard |
 |-------|----------|
 | Web | React + TypeScript + Vite |
-| API | Node + Express + TypeScript |
-| Primary DB | MariaDB through backend repositories |
-| Auth | Firebase Auth as identity provider, not domain identity owner |
-| Real-time Signals | Firestore only for auth/signal workflows |
+| Platform services | Supabase Auth + Postgres + Edge Functions |
+| Primary DB | Supabase Postgres |
+| Auth | Supabase Auth as identity provider, not domain identity owner |
+| Real-time Signals | Supabase-native services only |
 | Monorepo | pnpm workspaces |
 | DI | `@pequemente/shared/di/ServiceContainer` |
 | Domain Engines | Pure functions in packages; no React, no I/O |
@@ -50,7 +50,6 @@ PequeMente is a platform operating system, not a single web app. The architectur
 
 ```text
 apps/web       -> packages/* + web infra only
-apps/api       -> packages/* + server infra only
 apps/worker    -> packages/* + worker infra only
 packages/shared -> no app imports
 packages/config -> no app imports
@@ -71,7 +70,7 @@ packages/analytics -> event contracts + analytics ports only
 - Importing an app component from a package.
 - Creating a global utility folder that silently owns domain behavior.
 - Direct browser APIs in domain or engine code.
-- Firebase becoming the de facto application database.
+- Reintroducing parallel legacy infrastructure stacks after the Supabase consolidation.
 - Raw role, route, storage-key, or workflow strings scattered through components.
 
 ## Governance Rules

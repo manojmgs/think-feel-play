@@ -1,15 +1,10 @@
 import type { MutableRefObject } from 'react';
-import type { User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc, increment, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { auth, db } from '@/config/firebase';
+import type { Session } from '@supabase/supabase-js';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { AuthRole, AuthSubscriptionStatus, type SubscriptionStatus, type UserProfile } from '../AuthCore';
-import { getIdToken } from './FirebaseAuthService';
-import { syncUserWithBackend as backendSyncUser } from './BackendSyncService';
 import {
   cacheSubscriptionStatus,
   clearDemoSessionStorageIfNeeded,
-  enqueueOfflineAction,
   generateFallbackId,
   isDemoSessionActive,
   isFtueCompleted,
@@ -22,12 +17,10 @@ import {
   shouldClearDemoMetadataForCurrentUser,
   shouldPreserveLocalDemoSession,
 } from './authSessionPolicy';
-import { loadFirestoreSubscriptionStatus } from './subscriptionPaymentService';
-import { resolveFirebaseProfile } from './firebaseProfileService';
+import { loadSubscriptionStatus } from './subscriptionPaymentService';
+import { resolveSupabaseProfile } from './SupabaseProfileService';
+import { trackLoginCount } from './SupabaseProfileService';
 import { clearUserFromStorage, saveUserToStorage } from './StorageService';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
-const MAX_SYNC_ATTEMPTS = 1;
 
 export type SubscriptionRefreshFn = (
   opts?: { force?: boolean },
@@ -35,7 +28,7 @@ export type SubscriptionRefreshFn = (
 
 export interface SessionStateSetters {
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
-  setFirebaseUser: React.Dispatch<React.SetStateAction<FirebaseUser | null>>;
+  setSupabaseSession: React.Dispatch<React.SetStateAction<Session | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
@@ -43,7 +36,7 @@ export interface SessionTrackingRefs {
   syncAttemptsRef: MutableRefObject<Map<string, number>>;
   syncingRef: MutableRefObject<Set<string>>;
   loginTrackedRef: MutableRefObject<Set<string>>;
-  lastFbUidRef: MutableRefObject<string | null>;
+  lastUidRef: MutableRefObject<string | null>;
   refreshSubscriptionStatusRef: MutableRefObject<SubscriptionRefreshFn | null>;
 }
 
@@ -56,7 +49,7 @@ export async function refreshSubscriptionStatusForUser(
   opts?: { force?: boolean },
 ): Promise<SubscriptionStatus> {
   if (user.role === AuthRole.Anonymous) {
-    return AuthSubscriptionStatus.Inactive;
+    return AuthSubscriptionStatus.Free;
   }
 
   const cached = loadCachedSubscriptionStatus(user.id);
@@ -64,7 +57,7 @@ export async function refreshSubscriptionStatusForUser(
     return cached;
   }
 
-  const status = await loadFirestoreSubscriptionStatus(
+  const status = await loadSubscriptionStatus(
     user.id,
     loadCachedSubscriptionStatus,
   );
@@ -74,30 +67,31 @@ export async function refreshSubscriptionStatusForUser(
 }
 
 /**
- * Process a Firebase-authenticated user and hydrate the app profile/session state.
+ * Process a Supabase-authenticated session and hydrate app profile/session state.
+ * Replaces processAuthenticatedSession (Firebase version).
  */
 export async function processAuthenticatedSession(
-  fbUser: FirebaseUser,
+  session: Session,
   state: SessionStateSetters,
   refs: SessionTrackingRefs,
 ): Promise<void> {
-  clearDemoStateForCurrentSession(fbUser);
+  const supabaseUser = session.user;
+  clearDemoStateForCurrentSession(supabaseUser.email ?? null);
 
-  if (refs.lastFbUidRef.current === fbUser.uid) {
-    state.setFirebaseUser(fbUser);
+  if (refs.lastUidRef.current === supabaseUser.id) {
+    state.setSupabaseSession(session);
     return;
   }
 
-  refs.lastFbUidRef.current = fbUser.uid;
-  state.setFirebaseUser(fbUser);
+  refs.lastUidRef.current = supabaseUser.id;
+  state.setSupabaseSession(session);
 
   try {
-    const profile = await resolveFirebaseProfile(fbUser);
+    const profile = await resolveSupabaseProfile(supabaseUser);
     state.setUser(profile);
     saveUserToStorage(profile);
 
-    void trackLogin(profile, refs.loginTrackedRef);
-    void syncResolvedUserWithBackend(profile, refs);
+    void trackLoginGuarded(profile, refs.loginTrackedRef);
     applyCachedSubscriptionStatus(profile, state.setUser);
     void refs.refreshSubscriptionStatusRef.current?.({ force: true });
     trackSessionRestore(profile);
@@ -107,18 +101,15 @@ export async function processAuthenticatedSession(
 }
 
 /**
- * Process a signed-out auth event, including offline restore and demo preservation.
+ * Process a signed-out auth event including offline restore and demo preservation.
  */
 export function processSignedOutSession(
   state: SessionStateSetters,
-  refs: Pick<
-    SessionTrackingRefs,
-    'syncAttemptsRef' | 'syncingRef' | 'loginTrackedRef' | 'lastFbUidRef'
-  >,
+  refs: Pick<SessionTrackingRefs, 'syncAttemptsRef' | 'syncingRef' | 'loginTrackedRef' | 'lastUidRef'>,
 ): void {
   const cachedProfile = loadStoredUserProfile();
   if (shouldRestoreOfflineSession(cachedProfile)) {
-    state.setFirebaseUser(null);
+    state.setSupabaseSession(null);
     state.setUser(cachedProfile as UserProfile);
     state.setIsOfflineSession(true);
     return;
@@ -131,7 +122,7 @@ export function processSignedOutSession(
     clearDemoSessionStorageIfNeeded();
   }
 
-  state.setFirebaseUser(null);
+  state.setSupabaseSession(null);
   clearUserFromStorage();
   state.setUser(createAnonymousProfile(generateFallbackId()));
 }
@@ -140,19 +131,15 @@ export function processSignedOutSession(
  * Reset session-scoped tracking refs after sign-out or reconnect.
  */
 export function resetTrackingRefs(
-  refs: Pick<
-    SessionTrackingRefs,
-    'syncAttemptsRef' | 'syncingRef' | 'loginTrackedRef' | 'lastFbUidRef'
-  >,
+  refs: Pick<SessionTrackingRefs, 'syncAttemptsRef' | 'syncingRef' | 'loginTrackedRef' | 'lastUidRef'>,
 ): void {
-  refs.lastFbUidRef.current = null;
+  refs.lastUidRef.current = null;
   refs.loginTrackedRef.current.clear();
   refs.syncAttemptsRef.current.clear();
   refs.syncingRef.current.clear();
 }
 
-function clearDemoStateForCurrentSession(fbUser: FirebaseUser | null): void {
-  const currentEmail = fbUser?.email || null;
+function clearDemoStateForCurrentSession(currentEmail: string | null): void {
   if (!shouldClearDemoMetadataForCurrentUser({
     metadata: readDemoMetadata(),
     currentEmail,
@@ -167,7 +154,7 @@ function shouldRestoreOfflineSession(
   cachedProfile: UserProfile | null,
 ): boolean {
   const deviceOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-  return !deviceOnline && Boolean(cachedProfile?.firebaseUid);
+  return !deviceOnline && Boolean(cachedProfile?.id);
 }
 
 function shouldPreserveLocalDemoOnSignOut(): boolean {
@@ -195,154 +182,17 @@ function trackSessionRestore(profile: UserProfile): void {
   AnalyticsService.trackEvent('SESSION_RESTORE', {
     userId: profile.id,
     emailOrPhone: profile.emailOrPhone,
-    details: { role: profile.role, method: 'firebase' },
+    details: { role: profile.role, method: 'supabase' },
   });
 }
 
-async function trackLogin(
+async function trackLoginGuarded(
   profile: UserProfile,
   loginGuard: MutableRefObject<Set<string>>,
 ): Promise<void> {
-  const uid = guardTrackedLogin(profile, loginGuard);
-  if (!uid) {
-    return;
-  }
-
-  await updateFirestoreLoginCount(uid);
-  await notifyBackendLogin(uid);
-}
-
-function guardTrackedLogin(
-  profile: UserProfile,
-  loginGuard: MutableRefObject<Set<string>>,
-): string | null {
-  if (!profile.firebaseUid) {
-    return null;
-  }
-
-  const uid = profile.firebaseUid;
-  if (loginGuard.current.has(uid)) {
-    return null;
-  }
-
+  const uid = profile.id;
+  if (!uid || loginGuard.current.has(uid)) return;
   loginGuard.current.add(uid);
-  return uid;
-}
-
-async function updateFirestoreLoginCount(uid: string): Promise<void> {
-  try {
-    const userRef = doc(db, 'users', uid);
-    const snap = await getDoc(userRef);
-    if (snap.exists()) {
-      await updateDoc(userRef, {
-        loginCount: increment(1),
-        lastLoginAt: serverTimestamp(),
-      });
-      return;
-    }
-
-    await setDoc(
-      userRef,
-      {
-        id: uid,
-        firebaseUid: uid,
-        loginCount: 1,
-        lastLoginAt: serverTimestamp(),
-        createdAt: serverTimestamp(),
-      },
-      { merge: true },
-    );
-  } catch (error) {
-    console.warn('[AuthContext] Failed to increment login count in Firestore', error);
-  }
-}
-
-async function notifyBackendLogin(uid: string): Promise<void> {
-  try {
-    const token = auth.currentUser ? await auth.currentUser.getIdToken() : null;
-    if (!token) {
-      return;
-    }
-
-    void fetch(`${API_BASE_URL}/users/me/login`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        'X-API-Version': '1.0.0',
-      },
-      body: JSON.stringify({ timestamp: new Date().toISOString() }),
-    })
-      .then((res) => handleBackendLoginResponse(res, uid))
-      .catch((error) => enqueueBackendLoginRetry(uid, error));
-  } catch (error) {
-    console.warn('[AuthContext] Failed to call backend login increment', error);
-  }
-}
-
-function handleBackendLoginResponse(res: Response, uid: string): void {
-  if (res.ok) {
-    return;
-  }
-
-  console.warn('[AuthContext] Backend login increment returned non-ok', res.status);
-  if (res.status >= 500) {
-    enqueueOfflineAction('LOGIN_TRACK', buildTimestampPayload(uid), uid);
-  }
-}
-
-function enqueueBackendLoginRetry(uid: string, error: unknown): void {
-  console.warn('[AuthContext] Backend login increment failed — enqueuing', error);
-  enqueueOfflineAction('LOGIN_TRACK', buildTimestampPayload(uid), uid);
-}
-
-function buildTimestampPayload(uid: string): Record<string, unknown> {
-  return { uid, timestamp: new Date().toISOString() };
-}
-
-async function syncResolvedUserWithBackend(
-  profile: UserProfile,
-  refs: Pick<SessionTrackingRefs, 'syncAttemptsRef' | 'syncingRef'>,
-): Promise<boolean> {
-  const userId = profile.firebaseUid || profile.id;
-  if (refs.syncingRef.current.has(userId)) {
-    return false;
-  }
-
-  const attempts = refs.syncAttemptsRef.current.get(userId) || 0;
-  if (attempts >= MAX_SYNC_ATTEMPTS) {
-    return false;
-  }
-
-  refs.syncingRef.current.add(userId);
-  try {
-    const token = await getIdToken();
-    if (!token) {
-      return false;
-    }
-
-    const ok = await backendSyncUser(profile, token);
-    if (ok) {
-      refs.syncAttemptsRef.current.set(userId, 0);
-      return true;
-    }
-
-    markProfileSyncFailure(userId, refs.syncAttemptsRef);
-    return false;
-  } catch (error) {
-    console.warn('[AuthContext] Failed to sync user with backend:', error);
-    markProfileSyncFailure(userId, refs.syncAttemptsRef);
-    return false;
-  } finally {
-    refs.syncingRef.current.delete(userId);
-  }
-}
-
-function markProfileSyncFailure(
-  userId: string,
-  syncAttemptsRef: MutableRefObject<Map<string, number>>,
-): void {
-  syncAttemptsRef.current.set(userId, MAX_SYNC_ATTEMPTS);
-  enqueueOfflineAction('UPDATE_PROFILE', { uid: userId }, userId);
+  await trackLoginCount(uid);
 }
 

@@ -146,13 +146,22 @@ export function registerAllSyncHandlers(): void {
         consentVersion?: string;
         locale?: string;
       };
-      const response = await ApiClient.parent.saveConsent({
-        email: payload.email,
-        consent: payload.consent,
-        acceptedAt: payload.acceptedAt,
-      });
-      if (response.error) {
-        const isPermanent = response.status === 400 || response.status === 422;
+
+      // Direct Supabase call (migrated from ApiClient.parent.saveConsent which called /api endpoint)
+      const { supabase } = await import('@/lib/supabase');
+      const { error } = await supabase
+        .from('parent_consents')
+        .upsert({
+          email: payload.email,
+          consent_data: payload.consent,
+          accepted_at: payload.acceptedAt,
+          policy_version: payload.consentVersion,
+          preferred_language: payload.locale || 'en',
+        }, { onConflict: 'email' });
+
+      if (error) {
+        // Permanent failures (validation errors)
+        const isPermanent = error.code?.startsWith('PGRST') || false;
         return { success: false, permanent: isPermanent };
       }
       return { success: true };

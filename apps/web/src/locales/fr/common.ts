@@ -69,5 +69,21 @@ export const common = {
       continue: 'Continuer vers la démo',
     }
   },
+  ftue: {
+    chooseYourLanguage: 'Choisissez votre langue',
+    continue: 'Continuer',
+    whoAreYou: 'Qui êtes-vous?',
+    kid: 'Je suis un enfant',
+    parent: 'Je suis un parent',
+    teacher: 'Je suis un enseignant',
+    howOldAreYou: 'Quel âge avez-vous?',
+    chooseYourAvatar: 'Choisissez votre avatar',
+    enterYourName: 'Entrez votre nom',
+    createYourProfile: 'Créez votre profil',
+    setYourPin: 'Définissez votre code PIN parent',
+    acceptPrivacy: 'Accepter la politique de confidentialité',
+    acceptConsent: 'Accepter le consentement',
+    readyToPlay: 'Prêt à jouer!',
+    setupComplete: 'Configuration terminée!',
+  },
 };
-

@@ -23,7 +23,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain
+  Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain, UserPlus
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -48,6 +48,7 @@ import { HighlightsWidget } from '@/components/dashboard/widgets/highlights/High
 import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
+import { ModeSwitch } from '@/components/auth/ModeSwitch';
 import type { MissionSpec } from '@pequemente/pedagogy';
 import {
   isParentPortalEnabled,
@@ -80,6 +81,7 @@ export function ParentDashboard({
     showChildSettings,
     setShowChildSettings,
     showPinSetup,
+    hasChildren,
     confirmOpen,
     setConfirmOpen,
     childName,
@@ -95,6 +97,7 @@ export function ParentDashboard({
     emailVerificationRequiredForSync,
     handleRefresh,
     handleDeleteProfile,
+    handleCreateChildProfile,
     handleSaveChildProfile,
     handlePinSetupComplete,
   } = useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId });
@@ -114,8 +117,41 @@ export function ParentDashboard({
   // Mission Author state
   const [showMissionAuthor, setShowMissionAuthor] = useState(false);
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
+  const [isCreatingChild, setIsCreatingChild] = useState(false);
   const isPortalEnabled = isParentPortalEnabled();
   const isDemoSession = isDemoParentSession();
+
+  const openCreateChildModal = () => {
+    setIsCreatingChild(true);
+    setShowEditChild(true);
+  };
+
+  const closeChildModal = () => {
+    setIsCreatingChild(false);
+    setShowEditChild(false);
+  };
+
+  const handleCreateChildFromModal = async (
+    updates: { name: string; avatar: string; age: number },
+    settings: { screenTimeLimit: number; ageAppropriateOnly: boolean; allowCompetitive: boolean; allowSocial: boolean; allowedGames?: string[]; startingDifficulty?: 'easy' | 'medium' | 'hard' | 'expert' },
+  ) => {
+    await handleCreateChildProfile(updates, settings);
+    setIsCreatingChild(false);
+  };
+
+  const handleSaveExistingChild = async (
+    id: string | number,
+    updates: { name: string; avatar: string; age: number },
+    settings: { screenTimeLimit: number; ageAppropriateOnly: boolean; allowCompetitive: boolean; allowSocial: boolean },
+  ) => {
+    await handleSaveChildProfile(id, updates, settings);
+    setIsCreatingChild(false);
+  };
+
+  const handlePinSetupThenCreateChild = (pin: string) => {
+    handlePinSetupComplete(pin);
+    openCreateChildModal();
+  };
 
 
   // ========== DATA LOADING ==========
@@ -193,7 +229,7 @@ export function ParentDashboard({
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center p-4">
           <div className="max-w-md w-full">
             <ParentPinSetup
-                onComplete={handlePinSetupComplete}
+                onComplete={handlePinSetupThenCreateChild}
                 onBack={() => navigate('/')}
             />
           </div>
@@ -206,6 +242,7 @@ export function ParentDashboard({
     <div className="min-h-screen bg-slate-50 pb-20">
       {/* Sync Status & Controls */}
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-4">
+        <ModeSwitch />
         <SyncIndicator status={cloudSyncStatus} lastSyncedAt={lastSyncedAt} showLabel />
         <span className="text-xs text-slate-500">
           Last synced: {lastSyncedAt ? lastSyncedAt.toLocaleString() : 'Never'}
@@ -260,7 +297,7 @@ export function ParentDashboard({
           {/* Left: Branding & Back */}
           <div className="flex items-center gap-3">
             <button
-                onClick={() => navigate('/')}
+                onClick={() => navigate(hasChildren ? '/' : '/parent')}
                 className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-600 hover:text-primary"
             >
               <Home className="w-5 h-5" />
@@ -302,6 +339,24 @@ export function ParentDashboard({
 
       <main className="max-w-6xl mx-auto px-4 py-6 space-y-6 pb-24">
 
+        {!hasChildren ? (
+          <section className="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <UserPlus className="h-8 w-8" />
+            </div>
+            <h2 className="text-2xl font-black text-slate-900">Add your first child</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600">
+              Your parent account is ready. Add a child profile next so learning can begin with the right age, avatar, and settings.
+            </p>
+            <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button onClick={openCreateChildModal} className="gap-2">
+                <UserPlus className="h-4 w-4" />
+                Add Child Profile
+              </Button>
+            </div>
+          </section>
+        ) : (
+        <>
         {/* V4 CHILD STORY BUBBLES */}
         <section className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div className="flex justify-between items-center mb-3">
@@ -321,7 +376,7 @@ export function ParentDashboard({
                 hasNewInsight: false
               }))}
               onSelect={setSelectedChildId}
-              onAddChild={() => navigate('/')}
+              onAddChild={openCreateChildModal}
               onDeleteChild={(id) => {
                 setSelectedChildId(id);
                 setConfirmOpen(true);
@@ -409,6 +464,8 @@ export function ParentDashboard({
             </section>
           </div>
         </div>
+        </>
+        )}
       </main>
 
       {/* V4 BOTTOM NAV (Mobile Only) */}
@@ -454,10 +511,11 @@ export function ParentDashboard({
       {/* Edit Child Profile Modal */}
       <EditChildProfileModal
           open={showEditChild}
-          child={selectedChild}
+          child={isCreatingChild ? null : selectedChild}
           avatars={Array.from(AVAILABLE_AVATARS)}
-          onClose={() => setShowEditChild(false)}
-          onSave={handleSaveChildProfile}
+          onClose={closeChildModal}
+          onSave={handleSaveExistingChild}
+          onCreate={handleCreateChildFromModal}
       />
 
       {/* Delete Child Confirmation Dialog */}

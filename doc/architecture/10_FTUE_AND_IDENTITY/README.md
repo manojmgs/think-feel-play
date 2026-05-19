@@ -4,6 +4,20 @@
 
 This domain defines onboarding and identity boundaries. Its highest priority is preventing privilege confusion, role mutation, and demo-state leakage into real accounts.
 
+## Auth Provider (May 2026 — Supabase)
+
+Authentication is now fully driven by **Supabase Auth** (`@supabase/supabase-js`).
+
+| Contracts | Location | Binding since |
+|-----------|----------|--------------|
+| `AuthContextType` | `apps/web/src/contexts/AuthCore.ts` | May 2026 |
+| `supabaseUser: User \| null` | Supabase `User` type (replaces `firebaseUser`) | May 2026 |
+| `session: Session \| null` | Supabase `Session` type (contains `access_token`) | May 2026 |
+| Auth lifecycle | `useAuthSessionLifecycle.ts` → `supabase.auth.onAuthStateChange` | May 2026 |
+| Logout | `authActionService.ts` → `supabase.auth.signOut()` | May 2026 |
+
+**`firebaseUser` is deprecated and removed from `AuthContextType`.** Use `supabaseUser` for the Supabase User object or `user` for the app-level `UserProfile`.
+
 ## Immutable Identity Architecture
 
 Identity must be separated into four contexts:

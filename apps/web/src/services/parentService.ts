@@ -1,30 +1,24 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
+import { ApiClient } from '@/services/api/ApiClient';
 
 export interface ParentCheckResult {
   exists: boolean;
-  source?: 'user' | 'pending' | 'firebase' | 'firestore' | 'none';
+  source?: 'user' | 'pending' | 'legacyAuth' | 'legacyConsentStore' | 'none' | string;
   userId?: number | null;
   hasPendingConsent?: boolean;
 }
 
 export async function checkParentExists(params: { email?: string; phone?: string }): Promise<ParentCheckResult> {
-  const qp = new URLSearchParams();
-  if (params.email) qp.set('email', params.email);
-  if (params.phone) qp.set('phone', params.phone);
-  const url = `${API_BASE}/parent/check?${qp.toString()}`;
-
   try {
-    const res = await fetch(url, { method: 'GET' });
-    if (!res.ok) {
+    const res = await ApiClient.parent.check(params);
+    if (!res.data) {
       console.warn('[parentService] checkParentExists response not ok', res.status);
       return { exists: false, source: 'none', hasPendingConsent: false };
     }
-    const json = await res.json();
     return {
-      exists: !!json.exists,
-      source: json.source,
-      userId: json.userId ?? null,
-      hasPendingConsent: !!json.hasPendingConsent,
+      exists: !!res.data.exists,
+      source: (res.data as ParentCheckResult).source,
+      userId: (res.data as ParentCheckResult).userId ?? null,
+      hasPendingConsent: !!(res.data as ParentCheckResult).hasPendingConsent,
     };
   } catch (err) {
     console.warn('[parentService] checkParentExists failed', err);

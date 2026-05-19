@@ -10,6 +10,7 @@ import { Check, School, GraduationCap, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import StripePaymentModal from '@/components/ui/StripePaymentModal';
 import { ManualPaymentForm } from '@/components/ui/ManualPaymentForm'; // New Import
+import { saveUserProfileRow } from '@/contexts/auth/SupabaseProfileService';
 
 interface AdminUpgradeModalProps {
   isOpen: boolean;
@@ -159,17 +160,15 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
   const onStripeSuccess = async (transactionId: string) => {
       if (!selectedRole) return;
 
-      // Best-effort: also persist contact into user profile to link subscription to a reachable contact.
-      // CRITICAL: Use firebaseUid as document key, not user.id
-      const docId = user.firebaseUid || user.id;
-      if (user.firebaseUid) {
-        try {
-          const { db } = await import('@/config/firebase');
-          const { doc, setDoc, serverTimestamp } = await import('firebase/firestore');
-          await setDoc(doc(db, 'users', docId), { emailOrPhone: contact.trim(), updatedAt: serverTimestamp() }, { merge: true });
-        } catch {
-          // non-blocking
-        }
+      // Best-effort: also persist contact into the Supabase profile row.
+      try {
+        await saveUserProfileRow({
+          ...user,
+          emailOrPhone: contact.trim(),
+          updatedAt: new Date().toISOString(),
+        }, false);
+      } catch {
+        // non-blocking
       }
 
       await upgradeAdminRole(selectedRole);

@@ -41,6 +41,8 @@ export interface DemoSessionRecord {
   answeredAt: string;
   /** Questions answered in this session */
   questions: DemoQuestionAnswer[];
+  /** LocalStorage-friendly alias used by the demo refresh restore path. */
+  answers?: DemoQuestionAnswer[];
   /** Whether the Regulation Anchor was completed before this session */
   regulationAnchorCompleted: boolean;
   /** Rule-based insight generated from answers */
@@ -76,13 +78,18 @@ export interface DemoKidSession {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DB_NAME = 'pequemente_offline';
-const STORE_NAME = 'kv';
-const DB_VERSION = 2;
+const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
+const OFFLINE_STORAGE_STORE_NAME = 'kv';
+const OFFLINE_STORAGE_DB_VERSION = 2;
 const STORE_KEY = 'demo:kid:v1';
+const LOCAL_STORAGE_KEY = 'demo:kid';
 const DEMO_TTL_DAYS = 7;
 
-const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: DB_VERSION });
+const kv = createIndexedDbKeyValueStore({
+  dbName: OFFLINE_STORAGE_DB_NAME,
+  storeName: OFFLINE_STORAGE_STORE_NAME,
+  version: OFFLINE_STORAGE_DB_VERSION,
+});
 
 // ─── TTL helpers ──────────────────────────────────────────────────────────────
 
@@ -94,6 +101,23 @@ function buildExpiresAt(createdAt: string): string {
 
 function isExpired(session: DemoKidSession): boolean {
   return new Date(session.expiresAt).getTime() < Date.now();
+}
+
+function writeLocalMirror(session: DemoKidSession): void {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(session));
+  } catch (error) {
+    console.warn('[demoKidStore] localStorage mirror write failed', error);
+  }
+}
+
+function readLocalMirror(): DemoKidSession | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as DemoKidSession) : null;
+  } catch {
+    return null;
+  }
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
@@ -118,6 +142,7 @@ export async function createDemoKidSession(
     createdAt,
   };
   await kv.setItem(STORE_KEY, session);
+  writeLocalMirror(session);
   return session;
 }
 
@@ -127,7 +152,7 @@ export async function createDemoKidSession(
  */
 export async function loadDemoKidSession(): Promise<DemoKidSession | null> {
   try {
-    const session = await kv.getItem<DemoKidSession>(STORE_KEY);
+    const session = await kv.getItem<DemoKidSession>(STORE_KEY) ?? readLocalMirror();
     if (!session) return null;
 
     if (isExpired(session)) {
@@ -146,6 +171,7 @@ export async function loadDemoKidSession(): Promise<DemoKidSession | null> {
 export async function saveDemoKidSession(session: DemoKidSession): Promise<void> {
   try {
     await kv.setItem(STORE_KEY, session);
+    writeLocalMirror(session);
   } catch (err) {
     console.warn('[demoKidStore] save failed', err);
   }
@@ -155,7 +181,35 @@ export async function saveDemoKidSession(session: DemoKidSession): Promise<void>
 export async function appendDemoSessionRecord(record: DemoSessionRecord): Promise<void> {
   const session = await loadDemoKidSession();
   if (!session) return;
-  session.sessions.push(record);
+  session.sessions.push({
+    ...record,
+    answers: record.answers ?? record.questions,
+  });
+  await saveDemoKidSession(session);
+}
+
+/** Record a single answer into the current demo session immediately. */
+export async function recordDemoAnswer(answer: DemoQuestionAnswer): Promise<void> {
+  const session = await loadDemoKidSession();
+  if (!session) return;
+
+  const activeSession = session.sessions[0] ?? {
+    sessionId: `demo_session_${Date.now()}`,
+    answeredAt: new Date().toISOString(),
+    questions: [],
+    answers: [],
+    regulationAnchorCompleted: true,
+  };
+
+  const nextAnswers = [...(activeSession.answers ?? activeSession.questions), answer];
+  const nextSession: DemoSessionRecord = {
+    ...activeSession,
+    answeredAt: new Date().toISOString(),
+    questions: nextAnswers,
+    answers: nextAnswers,
+  };
+
+  session.sessions = [nextSession, ...session.sessions.slice(1)];
   await saveDemoKidSession(session);
 }
 
@@ -187,6 +241,7 @@ export async function incrementConversionAttempts(): Promise<void> {
 export async function clearDemoKidSession(): Promise<void> {
   try {
     await kv.removeItem(STORE_KEY);
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
   } catch (err) {
     console.warn('[demoKidStore] clear failed', err);
   }
@@ -206,16 +261,33 @@ export async function getDemoExpiryDaysRemaining(): Promise<number> {
   return Math.max(0, Math.ceil(msRemaining / (1000 * 60 * 60 * 24)));
 }
 
+export function checkAndClearExpiredDemo(): void {
+  const session = readLocalMirror();
+  if (!session || !isExpired(session)) {
+    return;
+  }
+
+  try {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+  } catch {
+    // ignore sync cleanup failures
+  }
+
+  void clearDemoKidSession();
+}
+
 export const demoKidStore = {
   create: createDemoKidSession,
   load: loadDemoKidSession,
   save: saveDemoKidSession,
   append: appendDemoSessionRecord,
+  recordAnswer: recordDemoAnswer,
   advanceStep: advanceDemoFtueStep,
   setInsight: setDemoInsight,
   incrementConversionAttempts,
   clear: clearDemoKidSession,
   has: hasDemoKidSession,
   getExpiryDaysRemaining: getDemoExpiryDaysRemaining,
+  checkAndClearExpiredDemo,
 } as const;
 
