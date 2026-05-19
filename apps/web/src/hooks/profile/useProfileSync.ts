@@ -11,7 +11,7 @@
  */
 
 import { useCallback, useRef } from 'react';
-import { auth } from '@/config/firebase';
+import { useAuth } from '@/contexts/useAuth';
 import { ApiClient } from '@/services/api/ApiClient';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { UnifiedSessionService } from '@/services/game/UnifiedSessionService';
@@ -33,11 +33,12 @@ export interface UseProfileSyncOptions {
  * the pending queue and reconciles with the server.
  */
 export function useProfileSync({ identity, setProfiles, setCurrentProfile }: UseProfileSyncOptions) {
+  const { isAuthenticated } = useAuth();
   const inFlightRef = useRef(false);
   const lastSyncAtRef = useRef(0);
 
   const syncProfilesWithServer = useCallback(async (opts?: { force?: boolean }) => {
-    if (!auth.currentUser) return { skipped: true } as const;
+    if (!isAuthenticated) return { skipped: true } as const;
 
     const now = Date.now();
     if (inFlightRef.current) return { skipped: true } as const;
@@ -155,7 +156,7 @@ export function useProfileSync({ identity, setProfiles, setCurrentProfile }: Use
     } finally {
       inFlightRef.current = false;
     }
-  }, [identity, setProfiles, setCurrentProfile]);
+  }, [identity, isAuthenticated, setProfiles, setCurrentProfile]);
 
   /** Sync + migrate legacy profile IDs in session records */
   const syncAndMigrate = useCallback(async (opts?: { force?: boolean }) => {

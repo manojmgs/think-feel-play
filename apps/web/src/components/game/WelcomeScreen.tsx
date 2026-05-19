@@ -25,13 +25,13 @@ const WelcomeScreen = ({
   onSwitchProfile,
 }: WelcomeScreenProps) => {
   const { t } = useLanguage();
-  const { user, logout, firebaseUser } = useAuth();
+  const { user, logout, supabaseUser } = useAuth();
   const [player1Input, setPlayer1Input] = useState('');
   const [player2Name, setPlayer2Name] = useState('');
   const [playerMode, setPlayerMode] = useState<'select' | '1p' | '2p' | null>(null);
 
-  // Strict auth: user is considered logged in only when Firebase user exists.
-  const isLoggedIn = !!firebaseUser;
+  // Strict auth: user is considered logged in only when Supabase user exists.
+  const isLoggedIn = !!supabaseUser;
 
   const handleStart = () => {
     if (playerMode === '1p') {
@@ -115,7 +115,7 @@ const WelcomeScreen = ({
                Logged in as
              </div>
              <div className="font-bold text-primary mb-2">
-               {firebaseUser?.email || user.displayName || 'Signed in'}
+               {supabaseUser?.email || user.displayName || 'Signed in'}
              </div>
              <Button
                 variant="outline"

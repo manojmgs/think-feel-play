@@ -8,17 +8,18 @@
  */
 
 import { useCallback } from 'react';
-import { auth } from '@/config/firebase';
 import { ApiClient } from '@/services/api/ApiClient';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { isParentPinSet } from '@/services/parent/parentPinService';
 import { toast } from '@/hooks/use-toast';
 import { AuthRole, AuthUserType } from '@/contexts/AuthCore';
 import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { useAuth } from '@/contexts/useAuth';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile, getDeviceId } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
+import { canManageChildProfiles } from './parentProfileAccess';
 
 /** Max profiles per device/parent */
 const MAX_PROFILES = 10;
@@ -32,25 +33,26 @@ export interface UseProfileCRUDOptions {
 
 export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProfile }: UseProfileCRUDOptions) {
   const { user } = useAuth();
+  const hasSupabaseIdentity = Boolean(user?.id);
 
   // ─── Select ──────────────────────────────────────────────────────────────────
   const selectProfile = useCallback((p: PlayerProfile) => {
     setCurrentProfile(p);
-    try { localStorage.setItem('pequemente_current_profile_id', String(p.id)); } catch { /* ignore */ }
+    try { browserStorage.setItem('pequemente_current_profile_id', String(p.id)); } catch { /* ignore */ }
   }, [setCurrentProfile]);
 
   // ─── Create ──────────────────────────────────────────────────────────────────
   const createProfile = useCallback(async (name: string, avatar: string, age = 6) => {
     // Permission check
-    const userWithType = user as { role?: string; userType?: string; firebaseUid?: string } | null;
+    const userWithType = user as { role?: string; userType?: string; id?: string } | null;
 
     const isParent = !!user && (user.role === AuthRole.ParentAdmin || user.role === AuthRole.Parent || userWithType?.userType === AuthUserType.ParentAdmin);
     const isTeacher = !!user && (user.role === AuthRole.TeacherAdmin || user.role === AuthRole.Teacher || userWithType?.userType === AuthUserType.TeacherAdmin);
-    const isAuthenticatedWithPin = !!user && !!userWithType?.firebaseUid && user.role !== AuthRole.Anonymous && isParentPinSet();
+    const isAuthenticatedWithPin = !!user && !!userWithType?.id && user.role !== AuthRole.Anonymous && isParentPinSet();
     const isFtueParentWithPin = (() => {
       if (!isParentPinSet()) return false;
       try {
-        const ftueState = localStorage.getItem(FTUE_STORAGE_KEYS.state);
+        const ftueState = browserStorage.getItem(FTUE_STORAGE_KEYS.state);
         if (!ftueState) return false;
         const parsed = JSON.parse(ftueState) as { role?: string; parentPinSet?: boolean; parentEmail?: string };
         return (parsed.role === FtueRole.Parent || parsed.parentPinSet === true || !!parsed.parentEmail);
@@ -58,20 +60,37 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     })();
     const isDemoParentOrTeacher = (() => {
       try {
-        const raw = localStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
+        const raw = browserStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
         if (!raw) return false;
         const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
         return !!meta?.isDemo && (meta.role === FtueRole.Parent || meta.role === FtueRole.Teacher);
       } catch { return false; }
     })();
-    const isAuthenticatedWithProfiles = !!user && !!userWithType?.firebaseUid && user.role !== AuthRole.Anonymous && playerRepository.getProfiles().length > 0;
+    const isAuthenticatedWithProfiles = !!user && !!userWithType?.id && user.role !== AuthRole.Anonymous && playerRepository.getProfiles().length > 0;
+    const hasDurableLocalParentAccess = (() => {
+      if (!isParentPinSet()) return false;
+      try {
+        return browserStorage.getItem(FTUE_STORAGE_KEYS.parentPortalEnabled) === 'true';
+      } catch {
+        return false;
+      }
+    })();
 
-    const canCreate = isParent || isTeacher || isAuthenticatedWithProfiles || isAuthenticatedWithPin || isFtueParentWithPin || isDemoParentOrTeacher;
+    const canCreate = canManageChildProfiles({
+      isParentRole: isParent,
+      isTeacherRole: isTeacher,
+      isAuthenticated: Boolean(userWithType?.id) && user.role !== AuthRole.Anonymous,
+      hasExistingProfiles: isAuthenticatedWithProfiles,
+      hasParentPin: isAuthenticatedWithPin,
+      hasFtueParentWithPin: isFtueParentWithPin,
+      hasDemoParentOrTeacherAccess: isDemoParentOrTeacher,
+      hasDurableLocalParentAccess,
+    });
 
     if (!canCreate) {
-      const hasFirebaseAuth = !!userWithType?.firebaseUid;
+      const hasSupabaseAuth = !!userWithType?.id;
       const isAnonymous = !user || user.role === AuthRole.Anonymous;
-      if (isAnonymous || !hasFirebaseAuth) {
+      if (isAnonymous || !hasSupabaseAuth) {
         toast({ title: 'Sign in required', description: 'Please sign in as a parent to create child profiles.', variant: 'destructive' });
         throw new Error('Please sign in as a parent to create child profiles');
       } else if (!isParentPinSet()) {
@@ -106,6 +125,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
 
     // Background server sync
     void syncNewProfileToServer(localId, name, avatar, age);
+    return newProfile;
   }, [identity, profiles, setProfiles, setCurrentProfile, user]);
 
   // ─── Background sync for new profiles ────────────────────────────────────────
@@ -113,26 +133,31 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      if (!auth.currentUser) {
+      if (!hasSupabaseIdentity) {
+        console.info('[useProfileCRUD] No Supabase identity - queueing for offline sync', { name, age });
         playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
         return;
       }
 
-      let idToken: string | null = null;
-      try { idToken = await auth.currentUser.getIdToken(true); } catch { /* fallback */ }
-      if (!idToken) {
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
-        return;
-      }
-
+      console.log('[useProfileCRUD] Syncing new profile to Supabase:', { localId, name, age });
       const resp = await ApiClient.profiles.create({ name, avatar, age });
 
+      console.log('[useProfileCRUD] Supabase response:', { status: resp.status, hasError: !!resp.error });
+
       if (resp.status === 401) {
+        console.warn('[useProfileCRUD] 401 - Not authenticated. Queueing for sync.');
         playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
         return;
       }
       if (resp.status === 403) {
+        console.warn('[useProfileCRUD] 403 - Permission denied. Likely email verification needed.');
         toast({ title: 'Verify your email to sync', description: 'Your child profile is saved on this device. Please verify your email to sync it to the cloud.', duration: 8000 });
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
+        return;
+      }
+      if (resp.status === 400) {
+        console.error('[useProfileCRUD] 400 - Bad request:', resp.error);
+        toast({ title: 'Profile creation issue', description: resp.error || 'Profile could not be synced. It is saved locally.', duration: 6000 });
         playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
         return;
       }
@@ -148,7 +173,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     } catch (e) {
       console.warn('[useProfileCRUD] syncNewProfileToServer failed:', e);
     }
-  }, [identity, setProfiles, setCurrentProfile]);
+  }, [hasSupabaseIdentity, identity, setProfiles, setCurrentProfile]);
 
   // ─── Update ──────────────────────────────────────────────────────────────────
   const updateProfile = useCallback(async (arg1: PlayerProfile | string, arg2?: { name?: string; avatar?: string; age?: number }) => {
@@ -205,4 +230,3 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
 
   return { selectProfile, createProfile, updateProfile, deleteProfile };
 }
-

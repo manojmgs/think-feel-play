@@ -18,7 +18,7 @@ interface UserMenuProps {
 }
 
 export const UserMenu: React.FC<UserMenuProps> = ({ className }) => {
-  const { user, isAuthenticated, logout, firebaseUser } = useAuth();
+  const { user, isAuthenticated, logout, supabaseUser } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   const getInitials = (name: string | null | undefined) => {
@@ -74,7 +74,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ className }) => {
           <Button variant="ghost" className={`relative h-10 w-10 rounded-full ${className}`}>
             <Avatar className="h-10 w-10">
               <AvatarImage
-                src={user.photoURL || firebaseUser?.photoURL || undefined}
+                src={user.photoURL || supabaseUser?.user_metadata?.['avatar_url'] || undefined}
                 alt={user.displayName || 'User'}
               />
               <AvatarFallback className="bg-primary text-primary-foreground">

@@ -5,7 +5,7 @@
  * Wired in bootstrap.ts (composition root).
  */
 
-export { FirebaseAuthAdapter } from './FirebaseAuthAdapter';
+export { SupabaseAuthAdapter } from './SupabaseAuthAdapter';
 export { WebSpeechTTSAdapter } from './WebSpeechTTSAdapter';
 export { TTSFallbackChainAdapter } from './TTSFallbackChainAdapter';
 export { MasteryStoreAdapter } from './MasteryStoreAdapter';

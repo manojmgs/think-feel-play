@@ -1,0 +1,80 @@
+/**
+ * session-heartbeat — free-tier daily session window enforcement.
+ *
+ * Called every 60 seconds by useSessionWindow hook while a child is playing.
+ * Uses SECURITY DEFINER RPC to atomically increment the daily minute counter.
+ *
+ * Response shapes:
+ *   { unlimited: true }                          — premium user, no limit
+ *   { minutesUsed, limitMinutes, limitReached, minutesRemaining }  — free user
+ */
+
+import { verifyRequest, jsonError } from './_lib/auth';
+
+const FREE_TIER_LIMIT_MINUTES = 30;
+
+export default async function handler(req: Request): Promise<Response> {
+  if (req.method !== 'POST') {
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+  }
+
+  let ctx;
+  try {
+    ctx = await verifyRequest(req);
+  } catch (err) {
+    const { message, status } = jsonError(err);
+    return Response.json({ error: message }, { status });
+  }
+
+  const { profile, supabase } = ctx;
+  if (!profile) {
+    return Response.json({ error: 'Profile not found' }, { status: 404 });
+  }
+
+  // Read subscription_status from user_profiles
+  const { data: fullProfile } = await supabase
+    .from('user_profiles')
+    .select('subscription_status')
+    .eq('id', profile.id)
+    .single();
+
+  const isPremium = fullProfile?.subscription_status === 'active';
+  const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+
+  if (isPremium) {
+    // Premium: just touch last_active_at, return unlimited
+    await supabase
+      .from('session_windows')
+      .upsert(
+        { user_profile_id: profile.id, date: today, last_active_at: new Date().toISOString() },
+        { onConflict: 'user_profile_id,date' },
+      );
+    return Response.json({ unlimited: true });
+  }
+
+  // Free tier: atomic increment via RPC
+  const { data: rpcResult, error: rpcError } = await supabase.rpc('increment_session_minutes', {
+    p_user_profile_id: profile.id,
+    p_date: today,
+  });
+
+  if (rpcError) {
+    console.error('[session-heartbeat] rpc error', rpcError);
+    // Fail open — don't block the user due to a transient DB error
+    return Response.json({ unlimited: false, minutesUsed: 0, limitMinutes: FREE_TIER_LIMIT_MINUTES, limitReached: false, minutesRemaining: FREE_TIER_LIMIT_MINUTES });
+  }
+
+  // rpcResult is an array of rows from RETURNS TABLE
+  const minutesUsed: number = (Array.isArray(rpcResult) ? rpcResult[0]?.minutes_used : rpcResult?.minutes_used) ?? 0;
+  const limitReached = minutesUsed >= FREE_TIER_LIMIT_MINUTES;
+
+  return Response.json({
+    minutesUsed,
+    limitMinutes: FREE_TIER_LIMIT_MINUTES,
+    limitReached,
+    minutesRemaining: Math.max(0, FREE_TIER_LIMIT_MINUTES - minutesUsed),
+  });
+}
+
+export const config = { runtime: 'nodejs20.x' };
+

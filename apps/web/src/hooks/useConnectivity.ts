@@ -13,7 +13,7 @@ import type { IConnectivityPort, ConnectivityStatus } from '@pequemente/shared/p
 export interface ConnectivityState {
   /** Browser navigator.onLine */
   isOnline: boolean;
-  /** Firestore reachable (cached probe result) */
+  /** Cloud data service reachable (cached probe result) */
   isFirestoreAvailable: boolean;
   /** API server reachable (cached probe result) */
   isApiAvailable: boolean;

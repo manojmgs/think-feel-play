@@ -6,7 +6,7 @@ Backend architecture provides durable authority for identity-linked data, consen
 
 ## Ownership Boundaries
 
-**Owns:** Express API, application services, repositories, MariaDB persistence, server-side AI/TTS proxies, worker jobs, audit logs, tenant middleware, rate limits.
+**Owns:** Supabase edge/server handlers, application services, repositories, Supabase persistence, server-side AI/TTS proxies, worker jobs, audit logs, tenant middleware, rate limits.
 
 **Does not own:** frontend rendering, pedagogy algorithm internals, module-local content files, product copy.
 
@@ -37,7 +37,7 @@ Application services must:
 
 - Every tenant-owned table must include tenant scoping before institutional deployment.
 - Repositories never trust caller-provided tenant filters alone.
-- Direct Sequelize usage outside repository/adapters is forbidden.
+- Direct provider-specific data access outside repository/adapters is forbidden.
 - Child data queries must default to minimum fields.
 
 ## Worker Architecture
@@ -81,7 +81,7 @@ No logs may contain raw child free-text, secrets, full prompts, or unnecessary P
 
 - Fat route handlers with business logic.
 - AI keys in browser-exposed variables.
-- MariaDB bypass through client Firestore writes.
+- Reintroducing ad-hoc browser writes that bypass RLS, repository rules, or service boundaries.
 - Permission checks implemented only in frontend.
 - Non-idempotent workers.
 

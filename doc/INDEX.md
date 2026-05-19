@@ -1,6 +1,6 @@
 # PequeMente Documentation Index
 **Single navigation map for all active docs.**  
-**Updated:** April 24, 2026 | **Rule:** `doc/` only. `doc/archive/` = historical.
+**Updated:** May 17, 2026 | **Rule:** `doc/` only. `doc/archive/` = historical.
 
 ---
 
@@ -84,7 +84,15 @@
 
 ## 🚀 Deployment
 
-`DEPLOYMENT_CHECKLIST.md` · `DEPLOYMENT_GUIDE_NETLIFY_HOSTINGER.md` · `DEPLOYMENT_NO_DOCKER_EQUIVALENT.md` · `VPS_MODULAR_ARCHITECTURE_AND_DEPLOYMENT.md` · `HOSTINGER_*.md` · `LOCAL_*.md` · `DOCKER-EMULATOR-README.md`
+| Doc | Purpose |
+|-----|---------|
+| `MODERN_DEPLOYMENT_GUIDE.md` | **CANONICAL — Supabase + Vercel production deployment** |
+| `SUPABASE_CLIENT_AND_MIGRATIONS.md` | Canonical Supabase client entry points, FTUE migration verification, remote apply steps |
+| `DEPLOYMENT_CHECKLIST.md` | Pre-flight & post-deployment verification |
+| `LOCAL_RUN_GUIDE.md` | Local development setup |
+| `doc/architecture/15_DEVOPS_INFRASTRUCTURE/README.md` | Infrastructure architecture & outage strategy |
+
+> **Legacy docs archived** (Docker, MariaDB, Express): `doc/archive/HOSTINGER_*.md` · `DEPLOYMENT_GUIDE_NETLIFY_HOSTINGER.md` · `VPS_MODULAR_ARCHITECTURE_AND_DEPLOYMENT.md`
 
 ## 🧪 Testing
 

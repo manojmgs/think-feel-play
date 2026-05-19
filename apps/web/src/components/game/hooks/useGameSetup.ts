@@ -260,10 +260,14 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
       let gameQuestions: Question[];
       try {
         if (studentId && studentId !== 'guest') {
-          const res = await ApiClient.questions.forProfile(Number(studentId), { difficulty: questionDifficulty, limit: questionCount });
+          const loadQuestionsForProfile = ApiClient.questions.forProfile as unknown as (
+            profileId: string,
+            params?: { difficulty?: string; limit?: number }
+          ) => Promise<{ data: { questions: unknown[] } | null; error: string | null; status: number }>;
+          const res = await loadQuestionsForProfile(studentId, { difficulty: questionDifficulty, limit: questionCount });
           if (res && res.data && Array.isArray(res.data.questions)) {
             const qlist = res.data.questions as Array<{
-              id: number;
+              id: string;
               question_data: Record<string, unknown>;
               translations?: Record<string, Record<string, unknown>>;
               skill_focus?: string;

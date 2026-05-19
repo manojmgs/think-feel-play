@@ -9,16 +9,54 @@ import type { IStoragePort } from '../ports/IStoragePort';
  * LSP — substitutable with IndexedDbAdapter, InMemoryAdapter (tests), etc.
  */
 export class BrowserLocalStorageAdapter implements IStoragePort {
+  private readonly memoryStore = new Map<string, string>();
+  private readonly hasLocalStorage = this.detectLocalStorageAvailability();
+
+  private detectLocalStorageAvailability(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      const probeKey = '__pequemente_storage_probe__';
+      window.localStorage.setItem(probeKey, '1');
+      window.localStorage.removeItem(probeKey);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   getItem(key: string): string | null {
-    return window.localStorage.getItem(key);
+    if (this.hasLocalStorage) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+    return this.memoryStore.get(key) ?? null;
   }
 
   setItem(key: string, value: string): void {
-    window.localStorage.setItem(key, value);
+    if (this.hasLocalStorage) {
+      try {
+        window.localStorage.setItem(key, value);
+        return;
+      } catch {
+        // fall through to memory
+      }
+    }
+    this.memoryStore.set(key, value);
   }
 
   removeItem(key: string): void {
-    window.localStorage.removeItem(key);
+    if (this.hasLocalStorage) {
+      try {
+        window.localStorage.removeItem(key);
+        return;
+      } catch {
+        // fall through to memory
+      }
+    }
+    this.memoryStore.delete(key);
   }
 }
 

@@ -48,7 +48,8 @@ const PUSH_DEBOUNCE_MS = 3000;
 const LAST_SYNC_KEY = 'cloud_sync_last_synced';
 
 export const useCloudSync = (): UseCloudSyncReturn => {
-  const { firebaseUser } = useAuth();
+  const { user } = useAuth();
+  const uid = user.role !== 'anonymous' ? user.id : null;
 
   const [state, setState] = useState<SyncState>({
     status: 'idle',
@@ -73,7 +74,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
    * Sync on login: Pull cloud data and merge with local
    */
   const syncOnLogin = useCallback(async () => {
-    if (!firebaseUser?.uid) {
+    if (!uid) {
       console.warn('[useCloudSync] syncOnLogin: No Firebase user');
       return;
     }
@@ -82,7 +83,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
 
     try {
       // 1. Pull cloud progress
-      const cloudData = await cloudSyncService.pullProgress(firebaseUser.uid);
+      const cloudData = await cloudSyncService.pullProgress(uid);
 
       // 2. Aggregate local data
       const historyRecords = historyRepository.getHistory();
@@ -103,7 +104,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
       }
 
       // 4. Push merged/local progress to cloud
-      await cloudSyncService.pushProgress(firebaseUser.uid, finalProgress);
+      await cloudSyncService.pushProgress(uid, finalProgress);
 
       // 5. Update state
       const now = new Date();
@@ -125,13 +126,13 @@ export const useCloudSync = (): UseCloudSyncReturn => {
         error: error instanceof Error ? error.message : 'Sync failed',
       }));
     }
-  }, [firebaseUser?.uid]);
+  }, [uid]);
 
   /**
    * Push after game completion (debounced to avoid excessive writes)
    */
   const pushAfterGame = useCallback(async () => {
-    if (!firebaseUser?.uid) {
+    if (!uid) {
       console.warn('[useCloudSync] pushAfterGame: No Firebase user');
       return;
     }
@@ -154,10 +155,10 @@ export const useCloudSync = (): UseCloudSyncReturn => {
         // If we have cloud progress, merge with it
         if (cloudProgress) {
           const mergedProgress = cloudSyncService.mergeProgress(localProgress, cloudProgress);
-          await cloudSyncService.pushProgress(firebaseUser.uid, mergedProgress);
+          await cloudSyncService.pushProgress(uid, mergedProgress);
           setCloudProgress(mergedProgress);
         } else {
-          await cloudSyncService.pushProgress(firebaseUser.uid, localProgress);
+          await cloudSyncService.pushProgress(uid, localProgress);
           setCloudProgress(localProgress);
         }
 
@@ -180,13 +181,13 @@ export const useCloudSync = (): UseCloudSyncReturn => {
         }));
       }
     }, PUSH_DEBOUNCE_MS);
-  }, [firebaseUser?.uid, cloudProgress]);
+  }, [uid, cloudProgress]);
 
   /**
    * Force immediate sync (bypass debounce)
    */
   const forceSync = useCallback(async () => {
-    if (!firebaseUser?.uid) {
+    if (!uid) {
       console.warn('[useCloudSync] forceSync: No Firebase user');
       return;
     }
@@ -201,7 +202,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
 
     try {
       // Pull latest from cloud
-      const cloudData = await cloudSyncService.pullProgress(firebaseUser.uid);
+      const cloudData = await cloudSyncService.pullProgress(uid);
 
       // Aggregate local
       const historyRecords = historyRepository.getHistory();
@@ -213,7 +214,7 @@ export const useCloudSync = (): UseCloudSyncReturn => {
         ? cloudSyncService.mergeProgress(localProgress, cloudData)
         : localProgress;
 
-      await cloudSyncService.pushProgress(firebaseUser.uid, finalProgress);
+      await cloudSyncService.pushProgress(uid, finalProgress);
 
       const now = new Date();
       localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
@@ -234,25 +235,25 @@ export const useCloudSync = (): UseCloudSyncReturn => {
         error: error instanceof Error ? error.message : 'Sync failed',
       }));
     }
-  }, [firebaseUser?.uid]);
+  }, [uid]);
 
   /**
    * Push player profile update
    */
   const pushPlayerProfile = useCallback(async (name: string, avatar: string) => {
-    if (!firebaseUser?.uid) {
+    if (!uid) {
       console.warn('[useCloudSync] pushPlayerProfile: No Firebase user');
       return;
     }
 
     try {
       const profile: CloudPlayerProfile = { name, avatar };
-      await cloudSyncService.pushPlayerProfile(firebaseUser.uid, profile);
+      await cloudSyncService.pushPlayerProfile(uid, profile);
       console.log('[useCloudSync] Player profile pushed');
     } catch (error) {
       console.error('[useCloudSync] pushPlayerProfile failed:', error);
     }
-  }, [firebaseUser?.uid]);
+  }, [uid]);
 
   // Cleanup timer on unmount
   useEffect(() => {

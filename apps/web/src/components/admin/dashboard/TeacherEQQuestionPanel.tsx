@@ -22,7 +22,7 @@ import { toast } from 'sonner';
 type View = 'list' | 'create';
 
 interface MyQuestion {
-  id: number;
+  id: string;
   skill_focus: string;
   age_group: string;
   difficulty: string;
@@ -42,7 +42,7 @@ function MyQuestionsList({ token }: { token: string }) {
   const load = useCallback(async (status: QuestionStatusFilter) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/v1/eq-questions?status=${status}`, {
+      const res = await fetch(`/api/eq-questions?route=list&status=${status}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error('Failed to load');
@@ -147,8 +147,8 @@ export function TeacherEQQuestionPanel() {
 
   // Resolve Firebase token once on mount
   useEffect(() => {
-    const firebaseAuth = (window as Window & { __firebaseAuth?: { currentUser?: { getIdToken: () => Promise<string> } } }).__firebaseAuth;
-    firebaseAuth?.currentUser?.getIdToken().then(t => setToken(t)).catch(() => {/* ignore */});
+    const authClient = (window as Window & { __authClient?: { currentUser?: { getIdToken: () => Promise<string> } } }).__authClient;
+    authClient?.currentUser?.getIdToken().then(t => setToken(t)).catch(() => {/* ignore */});
   }, []);
 
   const isTeacher = user.role === 'teacherAdmin' || user.role === 'collegeAdmin';

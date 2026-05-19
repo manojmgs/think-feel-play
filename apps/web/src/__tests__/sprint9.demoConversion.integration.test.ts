@@ -195,7 +195,7 @@ describe('[ONLINE] Sprint 9 — Demo Conversion Engine integration', () => {
       vi.spyOn(ApiClient.ftue, 'complete').mockResolvedValueOnce({
         data: {
           success: true,
-          user: { id: 1, firebaseUid: 'uid_test', email: 'parent@example.com', displayName: 'Alice', role: 'parent' },
+          user: { id: 1, authUid: 'uid_test', email: 'parent@example.com', displayName: 'Alice', role: 'parent' },
           profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '5-7' },
           message: 'FTUE completed successfully',
         },

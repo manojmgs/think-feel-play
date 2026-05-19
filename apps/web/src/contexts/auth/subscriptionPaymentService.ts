@@ -2,8 +2,7 @@
  * Subscription persistence helpers for auth premium flows.
  */
 
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { db } from '@/config/firebase';
+import { supabase } from '@/lib/supabase';
 import { toast } from '@/hooks/use-toast';
 import {
   AuthSubscriptionStatus,
@@ -22,19 +21,27 @@ export type OfflineActionEnqueuer = (
 ) => void;
 
 /**
- * Load the user's subscription status from Firestore with an optional cache fallback.
+ * Load the user's subscription status from Supabase with an optional cache fallback.
  */
 export async function loadFirestoreSubscriptionStatus(
   userId: string,
   loadCachedStatus?: (userId: string) => SubscriptionStatus | null,
 ): Promise<SubscriptionStatus> {
   try {
-    const snap = await getDoc(doc(db, 'subscriptions', userId));
-    if (!snap.exists()) {
+    const { data, error } = await supabase
+      .from('subscriptions')
+      .select('status')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data) {
       return AuthSubscriptionStatus.Inactive;
     }
 
-    const data = snap.data() as { status?: string };
     return data?.status === AuthSubscriptionStatus.Active
       ? AuthSubscriptionStatus.Active
       : AuthSubscriptionStatus.Inactive;
@@ -45,7 +52,7 @@ export async function loadFirestoreSubscriptionStatus(
 }
 
 /**
- * Persist a Stripe premium activation and enqueue retry metadata when Firestore is unavailable.
+ * Persist a Stripe premium activation and enqueue retry metadata when Supabase is unavailable.
  */
 export async function activateStripePremium(
   user: UserProfile,
@@ -61,13 +68,17 @@ export async function activateStripePremium(
   const subPayload = buildActiveSubscriptionPayload(user, payment);
 
   try {
-    await setDoc(doc(db, 'subscriptions', user.id), {
+    const { error } = await supabase.from('subscriptions').upsert({
       ...subPayload,
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'user_id' });
+
+    if (error) {
+      throw error;
+    }
   } catch (error) {
-    console.warn('[AuthContext] Firestore write failed — enqueuing for sync', error);
-    enqueueOfflineAction('SUBSCRIPTION_UPDATE', subPayload, user.firebaseUid);
+    console.warn('[AuthContext] Subscription write failed — enqueuing for sync', error);
+    enqueueOfflineAction('SUBSCRIPTION_UPDATE', subPayload, user.id);
   }
 }
 
@@ -83,17 +94,27 @@ export async function markManualPremiumPaymentPending(
     description: 'We will verify your transfer and activate your account within 24 hours.',
   });
 
-  await setDoc(doc(db, 'subscriptions', user.id), {
+  const { error } = await supabase.from('subscriptions').upsert({
     userId: user.id,
+    user_id: user.id,
     status: 'pending_verification',
     tier: 'premium_player',
     billingInterval: payment.billingInterval,
-    pendingSince: serverTimestamp(),
+    pendingSince: new Date().toISOString(),
+    pending_since: new Date().toISOString(),
     lastPaymentMethod: payment.method,
+    last_payment_method: payment.method,
     lastPaymentAmount: payment.amount,
+    last_payment_amount: payment.amount,
     lastPaymentCurrency: payment.currency,
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
+    last_payment_currency: payment.currency,
+    updatedAt: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: 'user_id' });
+
+  if (error) {
+    console.warn('[AuthContext] Failed to save pending subscription state', error);
+  }
 }
 
 function buildActiveSubscriptionPayload(
@@ -119,3 +140,8 @@ function buildActiveSubscriptionPayload(
   };
 }
 
+/**
+ * Alias kept for Supabase-migrated callers.
+ * TODO: replace body with Supabase subscription table lookup.
+ */
+export const loadSubscriptionStatus = loadFirestoreSubscriptionStatus;

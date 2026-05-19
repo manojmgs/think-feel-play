@@ -1,5 +1,5 @@
 import { storageService } from './storageService';
-import API_BASE_URL from '@/services/api/ApiClient';
+import { ApiClient } from '@/services/api/ApiClient';
 // avoid circular import by not importing PlayerProfile from hooks
 // lightweight profile shape used by the repository
 type PlayerProfile = { id: string; synced?: boolean; [key: string]: unknown };
@@ -370,19 +370,29 @@ interface ApiResponseItem {
 const realNetworkSyncHandler: NetworkSyncHandler = {
   syncBatch: async (profiles: PlayerProfile[]): Promise<BatchSyncResult> => {
     try {
-      const response = await fetch(`${API_BASE_URL}/syncProfiles`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ profiles }),
-      });
+      const result: ApiResponseItem[] = [];
 
-      if (!response.ok) {
-        throw new Error(`Network error: ${response.statusText}`);
+      for (const profile of profiles) {
+        const payload = {
+          name: typeof profile.name === 'string' ? profile.name : 'Child',
+          avatar: typeof profile.avatar === 'string' ? profile.avatar : '🦁',
+          age: typeof profile.age === 'number' ? profile.age : 6,
+        };
+
+        const response = profile.serverId
+          ? await ApiClient.profiles.update(Number(profile.serverId), payload)
+          : await ApiClient.profiles.create(payload);
+
+        result.push({
+          profileId: String(profile.id),
+          success: !response.error,
+          permanent: response.status >= 400 && response.status < 500,
+          errorMessage: response.error ?? undefined,
+          serverProfile: response.data
+            ? { synced: true, serverId: String((response.data as Record<string, unknown>).id ?? profile.serverId ?? '') }
+            : undefined,
+        });
       }
-
-      const result: ApiResponseItem[] = await response.json();
 
       return {
         results: result.map((item: ApiResponseItem) => ({

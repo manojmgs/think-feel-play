@@ -9,7 +9,7 @@
  * Pedagogy lens: neutral language — no "error" framing for the child.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useOptionalService } from '@/hooks/useService';
 import { TOKENS } from '@/tokens';
 import type { IConnectivityPort } from '@pequemente/shared/ports/IConnectivityPort';
@@ -29,6 +29,7 @@ export function OfflineBanner(): React.JSX.Element | null {
   const [syncState, setSyncState] = useState<SyncEngineState | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   const [showSyncingToast, setShowSyncingToast] = useState(false);
+  const syncingTimerRef = useRef<number | null>(null);
 
   // Track online status
   useEffect(() => {
@@ -55,10 +56,15 @@ export function OfflineBanner(): React.JSX.Element | null {
       setSyncState(state);
       if (state.status === 'syncing') {
         setShowSyncingToast(true);
-        setTimeout(() => setShowSyncingToast(false), SYNCING_TOAST_MS);
+        if (syncingTimerRef.current) window.clearTimeout(syncingTimerRef.current);
+        syncingTimerRef.current = window.setTimeout(() => setShowSyncingToast(false), SYNCING_TOAST_MS);
       }
     });
   }, [syncEngine]);
+
+  useEffect(() => () => {
+    if (syncingTimerRef.current) window.clearTimeout(syncingTimerRef.current);
+  }, []);
 
   // Poll pending count when offline (low-frequency so no perf impact)
   useEffect(() => {

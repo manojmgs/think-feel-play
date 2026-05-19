@@ -78,40 +78,45 @@ vi.mock('react-router-dom', async () => {
 
 import { ParentDashboard } from '../ParentDashboard';
 
+const buildDashboardState = (overrides: Record<string, unknown> = {}) => ({
+  loading: false,
+  allChildren: [],
+  selectedChildId: null,
+  setSelectedChildId: vi.fn(),
+  recentSessions: [],
+  showEditChild: false,
+  setShowEditChild: vi.fn(),
+  showPrivacySettings: false,
+  setShowPrivacySettings: vi.fn(),
+  showChildSettings: false,
+  setShowChildSettings: vi.fn(),
+  showPinSetup: true,
+  hasChildren: false,
+  confirmOpen: false,
+  setConfirmOpen: vi.fn(),
+  childName: 'Demo Child',
+  childAvatar: '🧒',
+  childAge: 6,
+  childAgeBand: '5-7',
+  focusCards: [],
+  pillarsData: [],
+  weekHighlights: [],
+  highlightsRange: 'week',
+  setHighlightsRange: vi.fn(),
+  syncStatus: { state: 'synced', text: 'synced' },
+  emailVerificationRequiredForSync: false,
+  handleRefresh: vi.fn(),
+  handleDeleteProfile: vi.fn(),
+  handleCreateChildProfile: vi.fn(),
+  handleSaveChildProfile: vi.fn(),
+  handlePinSetupComplete: vi.fn(),
+  ...overrides,
+});
+
 describe('ParentDashboard demo parent access', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    useParentDashboardMock.mockReturnValue({
-      loading: false,
-      allChildren: [],
-      selectedChildId: null,
-      setSelectedChildId: vi.fn(),
-      recentSessions: [],
-      showEditChild: false,
-      setShowEditChild: vi.fn(),
-      showPrivacySettings: false,
-      setShowPrivacySettings: vi.fn(),
-      showChildSettings: false,
-      setShowChildSettings: vi.fn(),
-      showPinSetup: true,
-      confirmOpen: false,
-      setConfirmOpen: vi.fn(),
-      childName: 'Demo Child',
-      childAvatar: '🧒',
-      childAge: 6,
-      childAgeBand: '5-7',
-      focusCards: [],
-      pillarsData: [],
-      weekHighlights: [],
-      highlightsRange: 'week',
-      setHighlightsRange: vi.fn(),
-      syncStatus: { state: 'synced', text: 'synced' },
-      emailVerificationRequiredForSync: false,
-      handleRefresh: vi.fn(),
-      handleDeleteProfile: vi.fn(),
-      handleSaveChildProfile: vi.fn(),
-      handlePinSetupComplete: vi.fn(),
-    });
+    useParentDashboardMock.mockReturnValue(buildDashboardState());
   });
 
   it('skips the PIN setup overlay for an active demo parent session', () => {
@@ -120,7 +125,17 @@ describe('ParentDashboard demo parent access', () => {
     render(<ParentDashboard />);
 
     expect(screen.queryByTestId('parent-pin-setup')).toBeNull();
-    expect(screen.getByText(/Your Children/i)).toBeTruthy();
+    expect(screen.getByText(/Add your first child/i)).toBeTruthy();
+  });
+
+  it('shows an add-child empty state instead of a fake default child when no children exist', () => {
+    useParentDashboardMock.mockReturnValueOnce(buildDashboardState({ showPinSetup: false }));
+
+    render(<ParentDashboard />);
+
+    expect(screen.getByText(/Add your first child/i)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Add Child Profile/i })).toBeTruthy();
+    expect(screen.queryByText(/Age 6/i)).toBeNull();
   });
 });
 

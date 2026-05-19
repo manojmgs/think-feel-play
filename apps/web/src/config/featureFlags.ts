@@ -1,7 +1,7 @@
 export const featureFlags = {
   competitions: true, // Enable competitions for testing
   payments: true, // Enable payments
-  firebaseAuth: false,
+  authProvider: false,
   adminIsolation: false,
   dailyLimit: false,
   betaTesting: false,
@@ -9,9 +9,9 @@ export const featureFlags = {
   classroomMode: true, // Enable classroom mode for teachers
   consequenceBasedQuestions: true, // Phase 3: Enable consequence-based questions instead of MCQ
 
-  // ========== Firebase Logging Control (Cost Management) ==========
-  // Master switch for Firestore logging - set to false in production to minimize costs
-  firebaseLogging: false,
-  // Verbose analytics logging (UI clicks, page views) - only when firebaseLogging is also true
+  // ========== Analytics Logging Control (Cost Management) ==========
+  // Master switch for audit logging - set to false in production to minimize costs
+  activityLogging: false,
+  // Verbose analytics logging (UI clicks, page views) - only when activityLogging is also true
   analyticsVerbose: false,
 };

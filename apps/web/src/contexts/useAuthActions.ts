@@ -1,13 +1,13 @@
 import { useAuthIdentityActions } from './useAuthIdentityActions';
 import { useAuthMembershipActions } from './useAuthMembershipActions';
 import { useAuthProfileActions } from './useAuthProfileActions';
-import type { User as FirebaseUser } from 'firebase/auth';
+import type { User } from '@supabase/supabase-js';
 import type { AuthContextType, SubscriptionStatus, UserProfile } from './AuthCore';
 
 export interface UseAuthActionsParams {
   user: UserProfile;
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
-  setFirebaseUser: React.Dispatch<React.SetStateAction<FirebaseUser | null>>;
+  setSupabaseUser: React.Dispatch<React.SetStateAction<User | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
   refreshSubscriptionStatus: (
     opts?: { force?: boolean },
@@ -24,6 +24,7 @@ export function useAuthActions(
   | 'loginAdmin'
   | 'logout'
   | 'signInWithEmail'
+  | 'signInWithEmailAndPin'
   | 'signUpWithEmail'
   | 'signInWithGoogle'
   | 'signInWithPhone'

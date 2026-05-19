@@ -211,7 +211,7 @@ test.describe('Phase 4 — Code Quality', () => {
     page.on('response', (response) => {
       if (response.status() >= 400 && response.status() !== 404) {
         const url = response.url();
-        if (!url.includes('/api/') && !url.includes('firebase')) {
+        if (!url.includes('/api/')) {
           failedRequests.push(`${response.status()} ${url}`);
         }
       }

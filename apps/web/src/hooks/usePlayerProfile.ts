@@ -14,8 +14,8 @@
 
 import { useEffect, useMemo, useState, useCallback } from 'react';
 import { playerRepository } from '@/services/storage/playerRepository';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { useAuth } from '@/contexts/useAuth';
-import { auth } from '@/config/firebase';
 import { useFtueCompletion } from '@/hooks/useFtueCompletion';
 import { usePlayerProfileSync } from '@/hooks/usePlayerProfileSync';
 
@@ -30,13 +30,14 @@ import {
   fromPlayerProfile,
   getDeviceId,
 } from './profile';
+import { resolveInitialCurrentProfile } from './profile/resolveInitialCurrentProfile';
 
 // Re-export types for backward compatibility
 export type { PlayerProfile, GameSession } from './profile/types';
 export { toPlayerProfile, toGameSession, fromPlayerProfile } from './profile/utils';
 
 export const usePlayerProfile = () => {
-  const { user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [profiles, setProfiles] = useState<import('./profile/types').PlayerProfile[]>([]);
   const [currentProfile, setCurrentProfile] = useState<import('./profile/types').PlayerProfile | null>(null);
   const [deviceId, setDeviceId] = useState('');
@@ -104,23 +105,22 @@ export const usePlayerProfile = () => {
     }
 
     // Auto-select profile
-    const forcedId = localStorage.getItem('pequemente_current_profile_id');
-    let forcedProfile = null;
-    if (forcedId) {
-      forcedProfile = filtered.find(p => String(p.id) === String(forcedId));
-      if (!forcedProfile) localStorage.removeItem('pequemente_current_profile_id');
+    const forcedId = browserStorage.getItem('pequemente_current_profile_id');
+    const { selectedProfile, shouldClearForcedId } = resolveInitialCurrentProfile({
+      profiles: filtered,
+      deviceId: id,
+      forcedId,
+    });
+
+    if (shouldClearForcedId) {
+      browserStorage.removeItem('pequemente_current_profile_id');
     }
 
-    if (forcedProfile) {
-      setCurrentProfile(forcedProfile);
+    if (selectedProfile) {
+      setCurrentProfile(selectedProfile);
+      browserStorage.setItem('pequemente_current_profile_id', selectedProfile.id);
     } else {
-      const deviceProfile = filtered.find(p => p.deviceId === id);
-      if (deviceProfile) {
-        setCurrentProfile(deviceProfile);
-        localStorage.setItem('pequemente_current_profile_id', deviceProfile.id);
-      } else {
-        setCurrentProfile(null);
-      }
+      setCurrentProfile(null);
     }
 
     // Demo profile setup
@@ -149,7 +149,6 @@ export const usePlayerProfile = () => {
   });
 
   // ─── FTUE Gate ───────────────────────────────────────────────────────────────
-  const isAuthenticated = !!auth.currentUser && user?.role !== 'anonymous';
   const gateReady = profilesHydrated && ftueCompletionHydrated;
   const hydrationOk = profilesHydrationStatus !== 'error';
 

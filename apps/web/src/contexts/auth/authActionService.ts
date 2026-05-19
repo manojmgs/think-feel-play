@@ -1,7 +1,7 @@
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import type { User as FirebaseUser } from 'firebase/auth';
-import { db } from '@/config/firebase';
+import type { User } from '@supabase/supabase-js';
 import { toast } from '@/hooks/use-toast';
+import { buildAuthCallbackUrl } from '@/constants/authRoutes';
+import { clearExistingAuthenticatedSession } from '@/services/auth/authNavigation';
 import { AnalyticsService } from '@/services/AnalyticsService';
 import { userMetadataService } from '@/services/UserMetadataService';
 import {
@@ -19,15 +19,18 @@ import {
   type UserProfile,
 } from '../AuthCore';
 import {
-  signInWithEmail as firebaseSignInWithEmail,
-  signInWithGoogle as firebaseSignInWithGoogle,
-  signInWithPhone as firebaseSignInWithPhone,
-  signOut as firebaseSignOut,
-  signUpWithEmail as firebaseSignUpWithEmail,
-  getIdToken,
-} from './FirebaseAuthService';
-import { loadUserFromFirestore, saveUserToFirestore } from './FirestoreSyncService';
-import { updateUserOnBackend } from './BackendSyncService';
+  signInWithEmail as supabaseSignInWithEmail,
+  signInWithEmailAndPin as supabaseSignInWithEmailAndPin,
+  signInWithGoogle as supabaseSignInWithGoogle,
+  signInWithPhone as supabaseSignInWithPhone,
+  signOut as supabaseSignOut,
+  signUpWithEmail as supabaseSignUpWithEmail,
+} from './SupabaseAuthService';
+import {
+  saveUserProfileRow,
+  resolveSupabaseProfile,
+} from './SupabaseProfileService';
+import { supabase } from '@/lib/supabase';
 import { normalizePaymentDetails } from './paymentDetailsService';
 import {
   activateStripePremium,
@@ -46,10 +49,7 @@ import {
   SUBSCRIPTION_STATUS_KEY,
 } from './authRuntimeService';
 import { createAnonymousProfile } from './authSessionPolicy';
-import { resolveFirebaseProfile } from './firebaseProfileService';
 import { clearUserFromStorage, saveUserToStorage } from './StorageService';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api/v1';
 
 type TrialStartDetails = {
   updatedUser: UserProfile;
@@ -60,7 +60,7 @@ type TrialStartDetails = {
 
 export interface AuthActionStateSetters {
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
-  setFirebaseUser: React.Dispatch<React.SetStateAction<FirebaseUser | null>>;
+  setSupabaseUser: React.Dispatch<React.SetStateAction<User | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
@@ -98,16 +98,17 @@ export async function loginAdminUser(
  */
 export async function logoutUser(state: AuthActionStateSetters): Promise<void> {
   try {
-    await firebaseSignOut();
+    await supabaseSignOut();
   } catch (error) {
-    console.warn('[AuthContext] Firebase sign out failed', error);
+    console.warn('[AuthContext] Supabase sign out failed', error);
   }
 
   state.setIsOfflineSession(false);
+  clearExistingAuthenticatedSession();
   clearUserFromStorage();
   getStoragePort().removeItem(SUBSCRIPTION_STATUS_KEY);
   clearDemoSessionStorageIfNeeded();
-  state.setFirebaseUser(null);
+  state.setSupabaseUser(null);
   state.setUser(createAnonymousProfile(generateFallbackId()));
 }
 
@@ -119,14 +120,34 @@ export async function signInWithEmailUser(
   password: string,
   setUser: AuthActionStateSetters['setUser'],
 ): Promise<void> {
-  const fbUser = await firebaseSignInWithEmail(email, password);
-  const profile = await resolveFirebaseProfile(fbUser);
+  const supaUser = await supabaseSignInWithEmail(email, password);
+  const profile = await resolveSupabaseProfile(supaUser);
   setUser(profile);
   saveUserToStorage(profile);
   AnalyticsService.trackEvent('LOGIN', {
     userId: profile.id,
     emailOrPhone: email,
     details: { method: 'email' },
+  });
+}
+
+/**
+ * Sign in with email + 4-digit PIN (parent-friendly login).
+ * Derives the Supabase password from PIN — see `derivePasswordFromPin` in SupabaseAuthService.
+ */
+export async function signInWithEmailAndPinUser(
+  email: string,
+  pin: string,
+  setUser: AuthActionStateSetters['setUser'],
+): Promise<void> {
+  const supaUser = await supabaseSignInWithEmailAndPin(email, pin);
+  const profile = await resolveSupabaseProfile(supaUser);
+  setUser(profile);
+  saveUserToStorage(profile);
+  AnalyticsService.trackEvent('LOGIN', {
+    userId: profile.id,
+    emailOrPhone: email,
+    details: { method: 'email_pin' },
   });
 }
 
@@ -140,23 +161,23 @@ export async function signUpWithEmailUser(
   setUser: AuthActionStateSetters['setUser'],
   skipEmailVerification?: boolean,
 ): Promise<void> {
-  const fbUser = await firebaseSignUpWithEmail(
+  const supaUser = await supabaseSignUpWithEmail(
     email,
     password,
     displayName,
     skipEmailVerification,
   );
   const profile: UserProfile = {
-    id: fbUser.uid,
-    firebaseUid: fbUser.uid,
+    id: supaUser.id,
     emailOrPhone: email,
     displayName,
-    role: AuthRole.FreePlayer,
-    userType: AuthUserType.Player,
-    subscriptionStatus: AuthSubscriptionStatus.Inactive,
+    role: AuthRole.Parent,
+    roles: [AuthRole.Parent],
+    activeRole: AuthRole.Parent,
+    subscriptionStatus: AuthSubscriptionStatus.Free,
   };
 
-  await saveUserToFirestore(profile, true);
+  await saveUserProfileRow(profile, true);
   setUser(profile);
   saveUserToStorage(profile);
   AnalyticsService.trackEvent('SIGNUP', {
@@ -171,20 +192,14 @@ export async function signUpWithEmailUser(
  * Sign in with Google and track whether the user is new.
  */
 export async function signInWithGoogleUser(
-  setUser: AuthActionStateSetters['setUser'],
+  _setUser: AuthActionStateSetters['setUser'],
 ): Promise<void> {
-  const fbUser = await firebaseSignInWithGoogle();
-  const isNewUser = !(await loadUserFromFirestore(fbUser.uid));
-  const profile = await resolveFirebaseProfile(fbUser);
-
-  await saveUserToFirestore(profile, isNewUser);
-  setUser(profile);
-  saveUserToStorage(profile);
-  AnalyticsService.trackEvent(isNewUser ? 'SIGNUP' : 'LOGIN', {
-    userId: profile.id,
-    emailOrPhone: profile.emailOrPhone,
-    displayName: profile.displayName,
-    details: { method: 'google', isNewUser },
+  // Google OAuth is a redirect flow — Supabase handles the callback.
+  // Call signInWithGoogle and the onAuthStateChange listener will pick up the session.
+  await supabaseSignInWithGoogle();
+  // Profile resolution happens in processAuthenticatedSession via onAuthStateChange.
+  AnalyticsService.trackEvent('LOGIN', {
+    details: { method: 'google' },
   });
 }
 
@@ -194,7 +209,7 @@ export async function signInWithGoogleUser(
 export async function signInWithPhoneUser(
   phoneNumber: string,
 ): Promise<string | null> {
-  return firebaseSignInWithPhone(phoneNumber);
+  return supabaseSignInWithPhone(phoneNumber);
 }
 
 /**
@@ -204,24 +219,25 @@ export async function requestServerVerificationLink(
   email?: string,
 ): Promise<{ link?: string } | null> {
   try {
-    const token = await getIdToken();
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-
-    const res = await fetch(`${API_BASE_URL}/users/send-verification`, {
-      method: 'POST',
-      headers,
-      body: email ? JSON.stringify({ email }) : JSON.stringify({}),
-    });
-
-    if (!res.ok) {
-      console.warn('[AuthContext] requestServerVerification non-ok', await res.text());
+    const targetEmail = email?.trim();
+    if (!targetEmail) {
       return null;
     }
 
-    return (await res.json()) as { link?: string };
+    const { error } = await supabase.auth.signInWithOtp({
+      email: targetEmail,
+      options: {
+        emailRedirectTo: buildAuthCallbackUrl(),
+        shouldCreateUser: false,
+      },
+    });
+
+    if (error) {
+      console.warn('[AuthContext] requestServerVerification failed', error.message);
+      return null;
+    }
+
+    return { link: buildAuthCallbackUrl() };
   } catch (error) {
     console.warn('[AuthContext] requestServerVerification failed', error);
     return null;
@@ -270,8 +286,8 @@ export async function upgradeAdminRoleForUser(
     subscriptionStatus: AuthSubscriptionStatus.Active,
   };
   setUser(updatedUser);
-  if (updatedUser.firebaseUid) {
-    await saveUserToFirestore(updatedUser);
+  if (updatedUser.id) {
+    await saveUserProfileRow(updatedUser);
   }
 }
 
@@ -355,12 +371,9 @@ export async function markUserAsParentProfile(
   setUser(updatedUser);
   saveUserToStorage(updatedUser);
 
-  if (!updatedUser.firebaseUid) {
-    return;
-  }
-
-  await saveUserToFirestore(updatedUser, false);
-  await syncParentEmailToBackend(email);
+  if (!updatedUser.id) return;
+  await saveUserProfileRow(updatedUser, false);
+  await syncParentEmailToBackend(updatedUser, email);
 }
 
 function resolveAdminUserType(newRole: AdminRole): UserProfile['userType'] {
@@ -417,7 +430,7 @@ function buildTrialStartDetails(
 ): TrialStartDetails {
   const now = new Date();
   const trialEndsAt = getTrialEndDate(trialDays);
-  const userId = user.firebaseUid || user.id;
+  const userId = user.id;
 
   return {
     updatedUser: {
@@ -446,23 +459,8 @@ async function completeTrialStart(
   emailOrPhone?: string,
 ): Promise<void> {
   setUserState(details.updatedUser);
-  if (details.updatedUser.firebaseUid) {
-    await saveUserToFirestore(details.updatedUser);
-  }
-
-  try {
-    await setDoc(
-      doc(db, 'subscriptions', details.subDocId),
-      { ...details.trialSubPayload, createdAt: serverTimestamp() },
-      { merge: true },
-    );
-  } catch (error) {
-    console.warn('[AuthContext] Firestore write failed — enqueuing for sync', error);
-    enqueueOfflineAction(
-      'SUBSCRIPTION_UPDATE',
-      details.trialSubPayload,
-      details.updatedUser.firebaseUid,
-    );
+  if (details.updatedUser.id) {
+    await saveUserProfileRow(details.updatedUser);
   }
 
   cacheSubscriptionStatus(userId, 'trial');
@@ -477,15 +475,17 @@ async function completeTrialStart(
   });
 }
 
-async function syncParentEmailToBackend(email?: string): Promise<void> {
+async function syncParentEmailToBackend(user: UserProfile, email?: string): Promise<void> {
   try {
-    const token = await getIdToken();
-    if (token && email) {
-      await updateUserOnBackend({ email }, token);
+    if (email && user.id) {
+      await saveUserProfileRow({
+        ...user,
+        emailOrPhone: email,
+      });
     }
   } catch (error) {
     console.warn(
-      '[AuthContext] Failed to refresh backend user after marking as parent',
+      '[AuthContext] Failed to refresh Supabase profile after marking as parent',
       error,
     );
   }

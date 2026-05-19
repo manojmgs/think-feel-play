@@ -2,8 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const playwrightPort = Number(process.env.PLAYWRIGHT_WEB_PORT || '8081');
 const playwrightBaseUrl = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${playwrightPort}`;
+const hasExternalBaseUrl = Boolean(process.env.PLAYWRIGHT_BASE_URL);
+const playwrightApiBaseUrl = process.env.PLAYWRIGHT_API_BASE_URL || process.env.VITE_API_BASE_URL || '';
 
-export default defineConfig({
+const config = defineConfig({
   testDir: 'e2e',
   globalSetup: './e2e/global-setup.ts',
   timeout: 120000,
@@ -39,10 +41,21 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: `npm --prefix apps/web run dev -- --port ${playwrightPort}`,
-    port: playwrightPort,
-    reuseExistingServer: true,
-    timeout: 120000,
-  },
+  ...(hasExternalBaseUrl
+    ? {}
+    : {
+        webServer: {
+          command: `npm --prefix apps/web run dev -- --port ${playwrightPort}`,
+          port: playwrightPort,
+          reuseExistingServer: true,
+          timeout: 120000,
+          env: {
+            ...process.env,
+            ...(playwrightApiBaseUrl ? { VITE_API_BASE_URL: playwrightApiBaseUrl } : {}),
+          },
+        },
+      }),
 });
+
+export default config;
+

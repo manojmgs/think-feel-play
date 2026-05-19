@@ -55,7 +55,7 @@ const ContactWall = () => {
       }
     }
 
-    // Production/strict mode: require real Firebase auth via modal/Google.
+    // Production/strict mode: require real Supabase auth via modal/Google.
     toast({
       title: 'Sign-in required',
       description: 'Please sign in (email/phone or Google) to continue.',
@@ -74,8 +74,8 @@ const ContactWall = () => {
       });
     } catch (error: unknown) {
       console.error('Google sign-in error:', error);
-      const firebaseError = error as { code?: string };
-      if (firebaseError.code !== 'auth/popup-closed-by-user') {
+      const authError = error as { code?: string };
+      if (authError.code !== 'auth/popup-closed-by-user') {
         toast({
           title: "Error",
           description: "Google sign-in failed. Please try again.",

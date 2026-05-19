@@ -528,10 +528,10 @@ export function EQQuestionUploadWizard({
     setSubmitting(true);
     try {
       /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-      const firebaseAuth = (window as Window & { __firebaseAuth?: { currentUser?: { getIdToken: () => Promise<string> } } }).__firebaseAuth;
-      const token = await firebaseAuth?.currentUser?.getIdToken();
+      const authClient = (window as Window & { __authClient?: { currentUser?: { getIdToken: () => Promise<string> } } }).__authClient;
+      const token = await authClient?.currentUser?.getIdToken();
       /* eslint-enable @typescript-eslint/no-unsafe-member-access */
-      const res = await fetch('/api/v1/eq-questions', {
+      const res = await fetch('/api/eq-questions?route=create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

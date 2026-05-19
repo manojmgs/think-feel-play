@@ -1,0 +1,256 @@
+/**
+ * SyncQueue — Offline write queue for Supabase
+ *
+ * Offline-first contract:
+ *   1. localStorage (sync, immediate)
+ *   2. IndexedDB (async, durable)
+ *   3. SyncQueue → Supabase (when online, consent checked)
+ *
+ * GDPR rule: EU analytics writes are held until `analytics` consent is granted.
+ * Demo sessions: NEVER sync to Supabase (demo:* keys stay local).
+ */
+
+import ApiClient from '@/services/api/ApiClient';
+import { supabase } from '@/lib/supabase';
+import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyValueStore';
+import { sessionAnswerStore } from '@/services/stores/sessionAnswerStore';
+
+export interface SyncOperation {
+  id: string;
+  type:
+    | 'SESSION_ANSWER'
+    | 'SESSION_END'
+    | 'FTUE_COMPLETE'
+    | 'DEMO_MIGRATE'
+    | 'CONSENT_SAVE'
+    | 'PROFILE_UPDATE';
+  payload: Record<string, unknown>;
+  priority: 'critical' | 'high' | 'normal';
+  retryCount: number;
+  maxRetries: number;
+  createdAt: string;
+  lastAttemptAt?: string;
+}
+
+const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
+const OFFLINE_STORAGE_STORE_NAME = 'kv';
+const OFFLINE_STORAGE_DB_VERSION = 2;
+const QUEUE_KEY = 'pequemente_sync_queue:v2';
+const DEAD_LETTER_KEY = 'pequemente_sync_dead_letter:v2';
+const PRIORITY_ORDER: Record<SyncOperation['priority'], number> = {
+  critical: 0,
+  high: 1,
+  normal: 2,
+};
+
+const kv = createIndexedDbKeyValueStore({
+  dbName: OFFLINE_STORAGE_DB_NAME,
+  storeName: OFFLINE_STORAGE_STORE_NAME,
+  version: OFFLINE_STORAGE_DB_VERSION,
+});
+
+let flushInFlight = false;
+
+function readLocalQueue(): SyncOperation[] {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    return raw ? (JSON.parse(raw) as SyncOperation[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalQueue(queue: SyncOperation[]): void {
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  } catch (error) {
+    console.warn('[syncQueue] Failed to write queue to localStorage:', error);
+  }
+}
+
+async function saveQueue(queue: SyncOperation[]): Promise<void> {
+  writeLocalQueue(queue);
+  try {
+    await kv.setItem(QUEUE_KEY, queue);
+  } catch (error) {
+    console.warn('[syncQueue] Failed to persist queue to IndexedDB:', error);
+  }
+}
+
+async function loadQueue(): Promise<SyncOperation[]> {
+  const localQueue = readLocalQueue();
+  if (localQueue.length > 0) {
+    return localQueue;
+  }
+
+  try {
+    return await kv.getItem<SyncOperation[]>(QUEUE_KEY) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+async function appendDeadLetter(operation: SyncOperation): Promise<void> {
+  let deadLetters: SyncOperation[] = [];
+  try {
+    deadLetters = await kv.getItem<SyncOperation[]>(DEAD_LETTER_KEY) ?? [];
+  } catch {
+    deadLetters = [];
+  }
+
+  deadLetters.push(operation);
+  try {
+    await kv.setItem(DEAD_LETTER_KEY, deadLetters);
+  } catch (error) {
+    console.error('[syncQueue] Failed to persist dead-letter item:', error);
+  }
+}
+
+function sortQueue(queue: SyncOperation[]): SyncOperation[] {
+  return [...queue].sort((left, right) => {
+    const priorityDelta = PRIORITY_ORDER[left.priority] - PRIORITY_ORDER[right.priority];
+    if (priorityDelta !== 0) {
+      return priorityDelta;
+    }
+
+    return new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime();
+  });
+}
+
+async function performOperation(operation: SyncOperation): Promise<boolean> {
+  switch (operation.type) {
+    case 'SESSION_ANSWER': {
+      const response = await ApiClient.sessions.answer(operation.payload);
+      return !response.error;
+    }
+    case 'SESSION_END': {
+      const response = await ApiClient.sessions.end({
+        sessionId: String(operation.payload.sessionId ?? ''),
+        childProfileId: String(operation.payload.childProfileId ?? ''),
+      });
+      return !response.error;
+    }
+    case 'FTUE_COMPLETE': {
+      const response = await ApiClient.ftue.complete(operation.payload as Parameters<typeof ApiClient.ftue.complete>[0]);
+      return !response.error;
+    }
+    case 'CONSENT_SAVE': {
+      const { error } = await supabase.from('parent_consents').upsert(operation.payload);
+      return !error;
+    }
+    case 'PROFILE_UPDATE': {
+      const { error } = await supabase.from('user_profiles').upsert(operation.payload, { onConflict: 'auth_user_id' });
+      return !error;
+    }
+    case 'DEMO_MIGRATE':
+      return true;
+    default:
+      return false;
+  }
+}
+
+async function onOperationSynced(operation: SyncOperation): Promise<void> {
+  if (operation.type !== 'SESSION_ANSWER') {
+    return;
+  }
+
+  try {
+    localStorage.removeItem(`pending_answer_${operation.payload.id}`);
+  } catch {
+    // ignore local cleanup failures
+  }
+
+  await sessionAnswerStore.markSynced(String(operation.payload.id));
+  await sessionAnswerStore.clearSynced();
+}
+
+async function onDeadLetter(operation: SyncOperation): Promise<void> {
+  console.error('[syncQueue] Operation moved to dead-letter queue:', operation);
+  await appendDeadLetter(operation);
+}
+
+export async function enqueue(operation: SyncOperation): Promise<void> {
+  const queue = await loadQueue();
+  const nextQueue = sortQueue([...queue, operation]);
+  writeLocalQueue(nextQueue);
+
+  try {
+    await kv.setItem(QUEUE_KEY, nextQueue);
+  } catch (error) {
+    console.warn('[syncQueue] Failed to persist queued operation:', error);
+  }
+
+  void attemptFlush();
+}
+
+export async function flush(): Promise<void> {
+  if (flushInFlight || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    return;
+  }
+
+  flushInFlight = true;
+
+  try {
+    const queue = sortQueue(await loadQueue());
+    const remaining: SyncOperation[] = [];
+
+    for (const operation of queue) {
+      const attemptedOperation: SyncOperation = {
+        ...operation,
+        lastAttemptAt: new Date().toISOString(),
+      };
+
+      const success = await performOperation(attemptedOperation);
+      if (success) {
+        await onOperationSynced(attemptedOperation);
+        continue;
+      }
+
+      const retryCount = operation.retryCount + 1;
+      const failedOperation: SyncOperation = {
+        ...attemptedOperation,
+        retryCount,
+      };
+
+      if (retryCount >= operation.maxRetries) {
+        await onDeadLetter(failedOperation);
+        continue;
+      }
+
+      remaining.push(failedOperation);
+    }
+
+    await saveQueue(sortQueue(remaining));
+  } finally {
+    flushInFlight = false;
+  }
+}
+
+export async function attemptFlush(): Promise<void> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return;
+  }
+
+  await flush();
+}
+
+export function peek(): SyncOperation | null {
+  const queue = sortQueue(readLocalQueue());
+  return queue[0] ?? null;
+}
+
+export async function getDeadLetters(): Promise<SyncOperation[]> {
+  try {
+    return await kv.getItem<SyncOperation[]>(DEAD_LETTER_KEY) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export const syncQueue = {
+  enqueue,
+  flush,
+  attemptFlush,
+  peek,
+  getDeadLetters,
+} as const;

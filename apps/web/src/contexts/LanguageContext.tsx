@@ -2,6 +2,8 @@ import { createContext, useContext, useState, useEffect, ReactNode } from 'react
 import { supportedLanguages, uiStrings, SupportedLanguage } from './i18n';
 import { resolveSupportedLanguage } from '@/i18n/languageRegistry';
 import { storageService } from '@/services/storage/storageService';
+import { CloudLanguageService } from '@/services/language/cloudLanguageService';
+import { useLanguageSyncOnAuth } from '@/hooks/useLanguageSyncOnAuth';
 
 // Compatibility re-export only. New non-context imports should use '@/contexts/i18n'.
 export type { SupportedLanguage };
@@ -21,15 +23,19 @@ export interface LanguageContextType {
   t: (key: string, params?: Record<string, string | number>) => string;
   isLanguageSelected: boolean;
   direction: 'ltr' | 'rtl';
+  isAuthenticated?: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<SupportedLanguage>('en');
-  const [isLanguageSelected, setIsLanguageSelected] = useState(false);
+   const [language, setLanguageState] = useState<SupportedLanguage>('en');
+   const [isLanguageSelected, setIsLanguageSelected] = useState(false);
 
-  console.log('[LanguageProvider] Current language state:', language);
+   // Sync pending language changes when user authenticates
+   useLanguageSyncOnAuth();
+
+   console.log('[LanguageProvider] Current language state:', language);
 
   // Get current language config
   const currentLangConfig = supportedLanguages.find(l => l.code === language) || supportedLanguages[0];
@@ -59,21 +65,33 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   }, [language, direction]);
 
-  const setLanguage = (lang: SupportedLanguage | null) => {
-    console.log('[LanguageContext] setLanguage called with:', lang);
-    if (lang) {
-      const resolvedLanguage = resolveSupportedLanguage(lang);
-      console.log('[LanguageContext] Setting language to:', lang);
-      setLanguageState(resolvedLanguage);
-      setIsLanguageSelected(true);
-      storageService.setItem(LANGUAGE_STORAGE_KEY, resolvedLanguage);
-      console.log('[LanguageContext] Language saved to storage:', resolvedLanguage);
-    } else {
-      console.log('[LanguageContext] Clearing language selection');
-      setIsLanguageSelected(false);
-      storageService.removeItem(LANGUAGE_STORAGE_KEY);
-    }
-  };
+   const setLanguage = (lang: SupportedLanguage | null) => {
+     console.log('[LanguageContext] setLanguage called with:', lang);
+     if (lang) {
+       const resolvedLanguage = resolveSupportedLanguage(lang);
+       console.log('[LanguageContext] Setting language to:', lang);
+       setLanguageState(resolvedLanguage);
+       setIsLanguageSelected(true);
+       storageService.setItem(LANGUAGE_STORAGE_KEY, resolvedLanguage);
+       console.log('[LanguageContext] Language saved to storage:', resolvedLanguage);
+
+       // Async: Try to sync to cloud (DB first, fallback to localStorage)
+       // Don't await - let this happen in the background
+       CloudLanguageService.setLanguagePreference(resolvedLanguage, false).then(synced => {
+         if (synced) {
+           console.log('[LanguageContext] Language synced to database');
+         } else {
+           console.log('[LanguageContext] Language saved locally (will sync when authenticated)');
+         }
+       }).catch(err => {
+         console.warn('[LanguageContext] Error syncing language to cloud:', err);
+       });
+     } else {
+       console.log('[LanguageContext] Clearing language selection');
+       setIsLanguageSelected(false);
+       storageService.removeItem(LANGUAGE_STORAGE_KEY);
+     }
+   };
 
   // Enhanced translation function with nested key support (e.g., 'game.score')
   const t = (key: string, params?: Record<string, string | number>): string => {

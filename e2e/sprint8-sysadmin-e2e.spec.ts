@@ -45,9 +45,9 @@ async function mockAdminApiOnline(page: Page) {
       body: JSON.stringify({
         total: 3,
         users: [
-          { id: 1, firebaseUid: 'uid_001', email: 'parent@example.com', displayName: 'Alice Parent', role: 'parent', isActive: true, createdAt: '2026-01-01T00:00:00.000Z', subscription: null },
-          { id: 2, firebaseUid: 'uid_002', email: 'teacher@example.com', displayName: 'Bob Teacher', role: 'teacher', isActive: true, createdAt: '2026-01-02T00:00:00.000Z', subscription: null },
-          { id: 3, firebaseUid: 'uid_003', email: 'admin@example.com', displayName: 'Charlie Admin', role: 'admin', isActive: true, createdAt: '2026-01-03T00:00:00.000Z', subscription: null },
+          { id: 1, authUid: 'uid_001', email: 'parent@example.com', displayName: 'Alice Parent', role: 'parent', isActive: true, createdAt: '2026-01-01T00:00:00.000Z', subscription: null },
+          { id: 2, authUid: 'uid_002', email: 'teacher@example.com', displayName: 'Bob Teacher', role: 'teacher', isActive: true, createdAt: '2026-01-02T00:00:00.000Z', subscription: null },
+          { id: 3, authUid: 'uid_003', email: 'admin@example.com', displayName: 'Charlie Admin', role: 'admin', isActive: true, createdAt: '2026-01-03T00:00:00.000Z', subscription: null },
         ],
       }),
     });

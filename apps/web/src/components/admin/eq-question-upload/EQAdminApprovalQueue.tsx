@@ -25,7 +25,7 @@ import type { WizardState } from './EQQuestionUploadWizard';
 import type { AgeBand } from '@pequemente/shared/schemas/eqUploadSchema';
 
 interface PendingQuestion {
-  id: number;
+  id: string;
   creator_type: 'teacher' | 'parent' | 'admin';
   age_group: string;
   difficulty: string;
@@ -35,23 +35,23 @@ interface PendingQuestion {
 }
 
 async function fetchPending(token: string): Promise<PendingQuestion[]> {
-  const res = await fetch('/api/v1/eq-questions/pending-approval', {
+  const res = await fetch('/api/eq-questions?route=pending-approval', {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error('Failed to load pending questions');
   return res.json();
 }
 
-async function approveQuestion(id: number, token: string): Promise<void> {
-  const res = await fetch(`/api/v1/eq-questions/${id}/approve`, {
+async function approveQuestion(id: string, token: string): Promise<void> {
+  const res = await fetch(`/api/eq-questions?route=approve&id=${encodeURIComponent(id)}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw new Error('Failed to approve');
 }
 
-async function rejectQuestion(id: number, reason: string, token: string): Promise<void> {
-  const res = await fetch(`/api/v1/eq-questions/${id}/reject`, {
+async function rejectQuestion(id: string, reason: string, token: string): Promise<void> {
+  const res = await fetch(`/api/eq-questions?route=reject&id=${encodeURIComponent(id)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
     body: JSON.stringify({ reason }),
@@ -179,16 +179,16 @@ function questionToWizardState(q: PendingQuestion): WizardState {
 export function EQAdminApprovalQueue() {
   const [questions, setQuestions] = useState<PendingQuestion[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   const [previewQuestion, setPreviewQuestion] = useState<PendingQuestion | null>(null);
   const [previewLang, setPreviewLang] = useState<'en' | 'hi' | 'es'>('en');
   const [rejectTarget, setRejectTarget] = useState<PendingQuestion | null>(null);
   const [rejectReason, setRejectReason] = useState('');
-  const [processingIds, setProcessingIds] = useState<Set<number>>(new Set());
+  const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
 
   const getToken = useCallback(async () => {
-    const firebaseAuth = (window as Window & { __firebaseAuth?: { currentUser?: { getIdToken: () => Promise<string> } } }).__firebaseAuth;
-    return firebaseAuth?.currentUser?.getIdToken() ?? '';
+    const authClient = (window as Window & { __authClient?: { currentUser?: { getIdToken: () => Promise<string> } } }).__authClient;
+    return authClient?.currentUser?.getIdToken() ?? '';
   }, []);
 
   const load = useCallback(async () => {
@@ -206,7 +206,7 @@ export function EQAdminApprovalQueue() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const handleApprove = async (id: number) => {
+  const handleApprove = async (id: string) => {
     setProcessingIds(prev => new Set([...prev, id]));
     try {
       const token = await getToken();

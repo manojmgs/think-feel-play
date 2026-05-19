@@ -21,6 +21,7 @@ import type {
 } from '@/components/dashboard/widgets/ParentDashboardWidgets';
 import type { ParentDashboardProps } from '@/components/dashboard/parent/parentDashboardTypes';
 import { AVAILABLE_AVATARS, getAgeBandLabel, safeJsonParse } from '@/components/dashboard/parent/parentDashboardUtils';
+import { saveChildProfileSettings } from '@/components/dashboard/childProfileStorageHelpers';
 import { isParentPinSet, setParentPin } from '@/services/parent/parentPinService';
 
 export interface FocusModeCard {
@@ -43,7 +44,7 @@ type RepoProfile = { id: string; name?: string; avatar?: string; createdAt?: str
 export function useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId }: ParentDashboardProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { profiles, sessions, getSkillAnalysis, deleteProfile, updateProfile, syncProfilesWithServer } = usePlayerProfile();
+  const { profiles, sessions, createProfile, getSkillAnalysis, deleteProfile, updateProfile, syncProfilesWithServer } = usePlayerProfile();
 
   const [loading, setLoading] = useState(true);
   const [allChildren, setAllChildren] = useState<ChildData[]>([]);
@@ -113,6 +114,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
 
   const childAge = selectedChild?.age || 6;
   const childAgeBand = getAgeBandFromAge(childAge);
+  const hasChildren = allChildren.length > 0;
 
   const focusCards: FocusModeCard[] = useMemo(() => {
     const cards: FocusModeCard[] = [];
@@ -733,6 +735,30 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     }
   };
 
+  const handleCreateChildProfile = async (
+    updates: { name: string; avatar: string; age: number },
+    settings: ChildSettings & { allowedGames?: string[]; startingDifficulty?: 'easy' | 'medium' | 'hard' | 'expert' },
+  ) => {
+    try {
+      const createdProfile = await createProfile(updates.name, updates.avatar, updates.age);
+      saveChildProfileSettings(createdProfile.id, settings);
+      setSelectedChildId(createdProfile.id);
+      toast({
+        title: 'Child profile created',
+        description: `${updates.name} is ready to begin.`,
+      });
+      await handleRefresh();
+    } catch (error) {
+      console.error('Failed to create child profile:', error);
+      toast({
+        title: 'Could not create child profile',
+        description: 'Please try again.',
+        variant: 'destructive',
+      });
+      throw error;
+    }
+  };
+
   const handleResetAllSettings = () => {
     const keysToRemove = Object.keys(localStorage).filter(k => k.startsWith('pequemente_'));
     keysToRemove.forEach(k => localStorage.removeItem(k));
@@ -765,6 +791,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     setShowChildSettings,
     showPinSetup,
     setShowPinSetup,
+    hasChildren,
     showResetConfirm,
     setShowResetConfirm,
     confirmOpen,
@@ -783,6 +810,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     emailVerificationRequiredForSync,
     handleRefresh,
     handleDeleteProfile,
+    handleCreateChildProfile,
     handleSaveChildProfile,
     handleResetAllSettings,
     handlePinSetupComplete,

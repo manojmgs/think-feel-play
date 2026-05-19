@@ -1,5 +1,5 @@
 import { featureFlags } from '@/config/featureFlags';
-import { getPricingForCountry, type BillingInterval } from '@/config/pricing';
+import { getCountryFromLocale, getPricingForCountry, type BillingInterval } from '@/config/pricing';
 
 export type PaymentMethod = 'upi' | 'bank_transfer' | 'bizum' | 'wise' | 'revolut' | 'iban' | 'paypal' | 'stripe';
 
@@ -232,32 +232,13 @@ export const PaymentService = {
     });
   },
 
-  /**
-   * Fetch pricing for a SKU from Firestore.
-   * Firestore doc suggested path:
-   *   pricing/{sku}
-   * Shape:
-   *   { active, default: {amount, currency}, byCountry: { IN: {amount, currency}, ES: ... } }
-   */
+  /** Resolve pricing for a SKU from the local regional pricing configuration. */
   getPricingForSku: async (sku: string, countryCode?: string): Promise<{ amount: number; currency: string } | null> => {
     try {
-      const { db } = await import('@/config/firebase');
-      const { doc, getDoc } = await import('firebase/firestore');
-
-      const snap = await getDoc(doc(db, 'pricing', sku));
-      if (!snap.exists()) return null;
-
-      const plan = snap.data() as PricingPlan;
-      if (!plan?.active) return null;
-
-      const cc = (countryCode || '').toUpperCase();
-      const override = cc && plan.byCountry ? plan.byCountry[cc] : undefined;
-      const chosen = override || plan.default;
-
-      const amount = Number(chosen?.amount);
-      const currency = String(chosen?.currency || 'usd').toLowerCase();
-      if (!Number.isFinite(amount) || amount <= 0) return null;
-
+      const billingInterval: BillingInterval = sku.includes('monthly') ? 'month' : 'year';
+      const pricing = getPricingForCountry(countryCode || getCountryFromLocale());
+      const amount = billingInterval === 'year' ? pricing.yearly : pricing.monthly;
+      const currency = pricing.currency.toLowerCase();
       return { amount, currency };
     } catch (e) {
       console.warn('[PaymentService] getPricingForSku failed', e);

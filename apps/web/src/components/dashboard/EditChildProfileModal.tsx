@@ -51,6 +51,7 @@ interface EditChildProfileModalProps {
   avatars: string[];
   onClose: () => void;
   onSave: (id: string | number, updates: { name: string; avatar: string; age: number }, settings: ChildSettings) => Promise<void> | void;
+  onCreate?: (updates: { name: string; avatar: string; age: number }, settings: EditChildProfileSettings) => Promise<void> | void;
 }
 
 const DEFAULT_SETTINGS: EditChildProfileSettings = {
@@ -66,7 +67,7 @@ const DEFAULT_SETTINGS: EditChildProfileSettings = {
 const groupedGamesStatic = getGamesGroupedByCategory();
 
 
-export default function EditChildProfileModal({ open, child, avatars, onClose, onSave }: EditChildProfileModalProps) {
+export default function EditChildProfileModal({ open, child, avatars, onClose, onSave, onCreate }: EditChildProfileModalProps) {
   const [name, setName] = useState(child?.name || '');
   const [age, setAge] = useState<number>(child?.age ?? 6);
   const [avatar, setAvatar] = useState<string>(child?.avatar || avatars[0] || '🦁');
@@ -90,7 +91,9 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     setSettings(DEFAULT_SETTINGS);
   }, [child, avatars, open]); // Added 'open' dependency to reset when re-opened
 
-  if (!open || !child) return null;
+  if (!open) return null;
+
+  const isCreateMode = child === null;
 
   const ageOptions = [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
 
@@ -108,9 +111,6 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     const finalName = name.trim() || child?.name || 'Child';
     setSaving(true);
     try {
-      // Persist ALL modal settings locally (includes allowedGames & startingDifficulty)
-      saveChildProfileSettings(child.id, settings);
-
       // Only pass canonical settings to the dashboard hook (safe + stable contract)
       const canonicalSettings: ChildSettings = {
         screenTimeLimit: settings.screenTimeLimit,
@@ -119,7 +119,16 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
         allowSocial: settings.allowSocial,
       };
 
-      await Promise.resolve(onSave(child.id, { name: finalName, avatar, age }, canonicalSettings));
+      if (isCreateMode) {
+        if (!onCreate) {
+          console.warn('Create handler is required when opening child profile modal without a child');
+          return;
+        }
+        await Promise.resolve(onCreate?.({ name: finalName, avatar, age }, settings));
+      } else {
+        saveChildProfileSettings(child.id, settings);
+        await Promise.resolve(onSave(child.id, { name: finalName, avatar, age }, canonicalSettings));
+      }
       onClose();
     } catch (e) {
       console.error('Failed to save child profile', e);
@@ -149,8 +158,8 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b bg-gradient-to-r from-purple-50 to-indigo-50">
               <div>
-                <h3 className="text-xl font-black text-foreground">Edit {child.name}</h3>
-                <p className="text-sm text-muted-foreground">Update profile & parental controls</p>
+                <h3 className="text-xl font-black text-foreground">{isCreateMode ? 'Add Child' : `Edit ${child.name}`}</h3>
+                <p className="text-sm text-muted-foreground">{isCreateMode ? 'Create a child profile to begin playing' : 'Update profile & parental controls'}</p>
               </div>
               <button onClick={onClose} className="p-2 -mr-2 text-muted-foreground hover:bg-black/5 rounded-full">
                 <X className="w-5 h-5" />
@@ -187,7 +196,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                       onChange={(e) => setName(e.target.value)}
                       maxLength={20}
                       className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-lg"
-                      placeholder="Enter child's name"
+                        placeholder="Enter child's name"
                     />
                   </div>
 
@@ -308,10 +317,12 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                       </TooltipProvider>
                     </div>
                     <div className="grid grid-cols-1 gap-3 max-h-[400px] overflow-y-auto">
-                      {Object.entries(groupedGamesStatic).map(([category, games]) => (
+                      {Object.entries(groupedGamesStatic).map(([category, games]) => {
+                        const categoryMeta = GAME_CATEGORY_LABELS[category as keyof typeof GAME_CATEGORY_LABELS];
+                        return (
                         <div key={category} className="space-y-2">
                           <h4 className="text-xs font-semibold text-muted-foreground">
-                            {GAME_CATEGORY_LABELS[category as any].emoji} {GAME_CATEGORY_LABELS[category as any].name}
+                            {categoryMeta.emoji} {categoryMeta.name}
                           </h4>
                           {games.map(game => {
                             const isSelected = settings.allowedGames?.includes(game.id);
@@ -337,7 +348,8 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                             );
                           })}
                         </div>
-                      ))}
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -354,7 +366,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                  onClick={handleSave}
                  disabled={saving}
                >
-                 {saving ? 'Saving...' : 'Save Changes'}
+                 {saving ? (isCreateMode ? 'Creating...' : 'Saving...') : (isCreateMode ? 'Create Child' : 'Save Changes')}
                </Button>
             </div>
           </motion.div>

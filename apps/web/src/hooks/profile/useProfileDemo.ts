@@ -9,7 +9,7 @@
  */
 
 import { useCallback, useMemo } from 'react';
-import { auth } from '@/config/firebase';
+import { useAuth } from '@/contexts/useAuth';
 import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile, DemoMetadata } from './types';
 import { toPlayerProfile, getDeviceId } from './utils';
@@ -23,6 +23,7 @@ export interface UseProfileDemoOptions {
 }
 
 export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: UseProfileDemoOptions) {
+  const { session } = useAuth();
   /** Read and validate active demo metadata from localStorage */
   const getActiveDemoMetadata = useCallback((): DemoMetadata | null => {
     try {
@@ -33,7 +34,7 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
       if (!isFtueRole(role)) return null;
       if (!meta?.isDemo) return null;
 
-      const currentEmail = auth.currentUser?.email || null;
+      const currentEmail = session?.user?.email || null;
       const ftueDone = (() => { try { return localStorage.getItem(FTUE_STORAGE_KEYS.completed) === 'true'; } catch { return false; } })();
       const localOnlyActive = meta?.localOnly === true && (() => {
         try {
@@ -50,7 +51,7 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
 
       return { role: role as DemoMetadata['role'], demoEmail: meta.demoEmail as string, age: typeof meta.age === 'number' ? meta.age : undefined, localOnly: false };
     } catch { return null; }
-  }, []);
+  }, [session?.user?.email]);
 
   const getActiveDemoRole = useCallback((): FtueRoleValue | null => getActiveDemoMetadata()?.role ?? null, [getActiveDemoMetadata]);
 

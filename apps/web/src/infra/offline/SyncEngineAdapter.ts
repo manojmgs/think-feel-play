@@ -225,7 +225,7 @@ export class DefaultSyncActionHandler implements SyncActionHandler {
   private readonly getToken: () => Promise<string | null>;
 
   constructor(
-    apiBaseUrl = '/api/v1',
+    apiBaseUrl = '/api',
     getToken: () => Promise<string | null> = async () => null,
   ) {
     this.apiBaseUrl = apiBaseUrl;
@@ -279,28 +279,7 @@ export class DefaultSyncActionHandler implements SyncActionHandler {
         // 5xx = server error, retry
         return false;
       } catch {
-        // Network error — fall through to Firestore
-      }
-    }
-
-    // Try Firestore fallback
-    if (context.firestoreAvailable) {
-      try {
-        // Dynamic import to avoid loading Firebase when not needed
-        const { getFirestore, doc, setDoc } = await import('firebase/firestore');
-        const db = getFirestore();
-        const docRef = doc(db, 'pending_actions', action.id);
-        await setDoc(docRef, {
-          clientActionId: action.id,
-          type: action.type,
-          payload: action.payload,
-          createdAt: action.createdAt,
-          syncedAt: Date.now(),
-        });
-        return true;
-      } catch (e) {
-        console.warn('[DefaultSyncActionHandler] Firestore write failed', e);
-        return false;
+        // Network error — retry later.
       }
     }
 

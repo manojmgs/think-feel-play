@@ -16,6 +16,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { ModeSwitch } from '@/components/auth/ModeSwitch';
 import {
   Menu, Download, Search, Filter, Users, Clock,
   TrendingUp, TrendingDown, AlertTriangle, CheckCircle,
@@ -309,6 +310,7 @@ export function TeacherDashboard({
             </div>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
+            <ModeSwitch />
             {/* Teacher name */}
             <span className="hidden md:block text-sm text-muted-foreground mr-2">
               👋 {teacherName}

@@ -6,7 +6,7 @@ Infrastructure architecture ensures PequeMente can deploy safely, recover predic
 
 ## Ownership Boundaries
 
-**Owns:** environments, CI/CD, Docker, hosting topology, secrets management, observability, backups, rollback, reliability objectives.
+**Owns:** environments, CI/CD, hosting topology, secrets management, observability, backups, rollback, reliability objectives.
 
 **Does not own:** application domain policy, pedagogy decisions, content authoring rules.
 
@@ -14,7 +14,7 @@ Infrastructure architecture ensures PequeMente can deploy safely, recover predic
 
 | Environment | Purpose |
 |-------------|---------|
-| Local | developer iteration, Docker-supported services |
+| Local | developer iteration with Vite + Supabase |
 | Preview | PR validation and stakeholder review |
 | Staging | production-like validation, migrations, integrations |
 | Production | live child/parent/teacher/institution use |
@@ -46,8 +46,8 @@ Install
 
 ## Outage Strategy
 
-- MariaDB outage: queue safe writes, disable freshness claims.
-- Firebase outage: preserve sessions; block token-dependent privileged transitions.
+- Supabase data outage: queue safe writes, disable freshness claims.
+- Supabase auth outage: preserve safe local state; block token-dependent privileged transitions.
 - AI outage: deterministic fallback.
 - TTS outage: age-specific blocked/visual fallback.
 - Netlify/static outage: serve fallback only if safe and current enough.
@@ -58,7 +58,7 @@ Install
 - Secrets in `.env` files committed or exposed through `VITE_*`.
 - Deploying migrations without backup/rollback plan.
 - Monitoring only server uptime, not safety-filter failures.
-- Treating Docker dev success as production readiness.
+- Treating legacy infrastructure parity as more important than the active Supabase production path.
 
 ## Governance Rules
 

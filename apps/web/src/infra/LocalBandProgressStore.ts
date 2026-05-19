@@ -2,11 +2,10 @@
  * LocalBandProgressStore — localStorage adapter for IBandProgressStore
  *
  * Offline-first implementation used in apps/web.
- * The SequelizeBandProgressStore (apps/api) is the server-side source of truth.
+ * The server-side source of truth is persisted via Supabase by the SyncEngine.
  * Sync is handled by ISyncEngine.
  *
  * @see packages/shared/src/ports/IBandProgressStore.ts
- * @see apps/api/src/infra/repositories/SequelizeBandProgressStore.ts  (TODO: create)
  */
 
 import type {

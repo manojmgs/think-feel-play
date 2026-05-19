@@ -25,11 +25,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
-import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
-import { checkParentExists } from '@/services/parentService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/components/ui/use-toast';
+import { supabase } from '@/lib/supabase';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { LOGIN_ROUTE, rememberPostAuthRedirect } from '@/constants/authRoutes';
+import { checkExistingCloudProfile, markExistingProfileFlow } from '@/services/storage/cloudProfileService';
+import { checkAccountExistsByEmail, normalizeAccountLookupEmail } from '@/services/auth/accountExistenceService';
 
 interface ParentVerificationProps {
   onVerified: (contact: string, fullName?: string) => void;
@@ -37,6 +40,10 @@ interface ParentVerificationProps {
 }
 
 type VerificationStep = 'email-input' | 'verification-sent' | 'verified';
+
+const PARENT_EMAIL_VERIFICATION_KEY = 'pequemente_parent_email_for_verification';
+const PARENT_PHONE_VERIFICATION_KEY = 'pequemente_parent_phone_for_verification';
+const PARENT_CONSENT_KEY = 'pequemente_parent_consent';
 
 export function ParentVerification({ onVerified, onBack }: ParentVerificationProps) {
   const { feedbackClick, feedbackSuccess, feedbackError } = useDeviceFeedback();
@@ -47,11 +54,15 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
   const [emailError, setEmailError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [fullNameError, setFullNameError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [existsModalOpen, setExistsModalOpen] = useState(false);
-  const [existingContact, setExistingContact] = useState('');
-  const [existingSource, setExistingSource] = useState<string | null>(null);
+   const [isLoading, setIsLoading] = useState(false);
+   const [resendCooldown, setResendCooldown] = useState(0);
+   const [otpRetryWait, setOtpRetryWait] = useState(0);
+   const [otpRetryCount, setOtpRetryCount] = useState(0);
+   const [existsModalOpen, setExistsModalOpen] = useState(false);
+   // setExistingContact / setExistingSource kept for the legacy modal JSX; new flow redirects instead of showing modal.
+   const [existingContact, _setExistingContact] = useState('');
+   const [existingSource, _setExistingSource] = useState<string | null>(null);
+   void _setExistingContact; void _setExistingSource; void setExistsModalOpen;
 
   // Access profile sync from hook (reserved for future)
   void usePlayerProfile;
@@ -81,14 +92,79 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     }
   }, [resendCooldown]);
 
+    // AUTO-DETECT: Check if verification was already completed (e.g., user clicked email link)
+    // This way if user comes back to this component after email verification, it auto-detects success
+    // ALSO: If user exists in cloud, redirect to login instead of continuing FTUE
+    useEffect(() => {
+      const autoDetectVerification = async () => {
+        try {
+          const { data } = await supabase.auth.getUser();
+          const currentUser = data.user;
+
+          // If user is authenticated with confirmed email, check if they have existing profile in cloud
+          if (currentUser?.email_confirmed_at && currentUser?.email) {
+            console.info('[ParentVerification] Auto-detected verified user, checking for existing profile', {
+              email: currentUser.email,
+              userId: currentUser.id,
+            });
+
+            // Check if this user already has a profile in cloud
+            try {
+              const cloudProfile = await checkExistingCloudProfile(currentUser.id, currentUser.email);
+              if (cloudProfile.found) {
+                console.info('[ParentVerification] Auto-detected: User has existing profile in cloud - redirecting to login', {
+                  profileId: cloudProfile.profileId,
+                });
+
+                // Mark this as a re-entry flow
+                markExistingProfileFlow(currentUser.email, cloudProfile.profileId);
+
+                // Redirect to login to sync profile
+                toast({
+                  title: 'Welcome back!',
+                  description: 'Loading your profile from the cloud...',
+                  duration: 3000,
+                });
+
+                const loginUrl = new URL(LOGIN_ROUTE, window.location.origin);
+                loginUrl.searchParams.set('email', currentUser.email);
+                loginUrl.searchParams.set('from', 'ftue-verified-reentry');
+                setTimeout(() => {
+                  navigate(loginUrl.toString(), { replace: true });
+                }, 500);
+                return;
+              }
+            } catch (cloudErr) {
+              console.warn('[ParentVerification] Cloud check failed, proceeding normally', cloudErr);
+            }
+
+            // No existing profile found, proceed normally
+            console.info('[ParentVerification] Auto-detected verified user, no existing profile found, calling onVerified');
+            setStep('verified');
+            feedbackSuccess();
+            // Call onVerified callback with email
+            onVerified(currentUser.email, currentUser.user_metadata?.display_name as string | undefined);
+          }
+        } catch (err) {
+          console.debug('[ParentVerification] Auto-detection check failed (expected if not authenticated)', err);
+        }
+      };
+
+      // Only auto-detect if we're still in email-input step
+      if (step === 'email-input') {
+        autoDetectVerification();
+      }
+    }, [step, onVerified, feedbackSuccess, navigate]);
+
+   // Remove the duplicate effect below (lines 111-136 were duplicates)
+
   // Attempt to complete sign-in with email link (if present). Returns true if sign-in completed or user already signed in.
   const attemptCompleteEmailSignIn = async (emailToUse: string) => {
     try {
-      const { getAuth, isSignInWithEmailLink, signInWithEmailLink } = await import('firebase/auth');
-      const auth = getAuth();
-      const link = window.location.href;
+      const { data } = await supabase.auth.getUser();
+      const currentUser = data.user;
 
-      console.debug('[ParentVerification] attemptCompleteEmailSignIn checking link', { link, emailToUse });
+      console.debug('[ParentVerification] attemptCompleteEmailSignIn checking session', { emailToUse, currentUserEmail: currentUser?.email ?? null });
 
       if (!emailToUse) {
         console.debug('[ParentVerification] no email available to complete sign-in');
@@ -96,149 +172,180 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       }
 
       // If current user is already present and email matches, consider signed in
-      if (auth.currentUser && auth.currentUser.email === emailToUse) {
-        console.debug('[ParentVerification] user already signed in with matching email');
+      if (currentUser && currentUser.email === emailToUse && currentUser.email_confirmed_at) {
+        console.debug('[ParentVerification] user already signed in with confirmed matching email');
         return true;
       }
 
-      // Check if the current URL is an email sign-in link
-      if (typeof isSignInWithEmailLink === 'function' && isSignInWithEmailLink(auth, link)) {
-        try {
-          console.debug('[ParentVerification] Detected email sign-in link - attempting signInWithEmailLink');
-          await signInWithEmailLink(auth, emailToUse, link);
-          console.info('[ParentVerification] signInWithEmailLink succeeded');
-          return true;
-        } catch (err) {
-          console.error('[ParentVerification] signInWithEmailLink failed', err);
-          return false;
-        }
-      }
-
-      // As a fallback, check verification flag
-      if (auth.currentUser && auth.currentUser.emailVerified) {
-        console.debug('[ParentVerification] auth.currentUser.emailVerified is true');
-        return true;
-      }
-
-      console.debug('[ParentVerification] No sign-in link present and user not signed in');
+      console.debug('[ParentVerification] No confirmed Supabase session present yet');
       return false;
     } catch (err) {
       console.error('[ParentVerification] Error while attempting complete sign-in', err);
       return false;
     }
   };
-  const handleSendVerification = async () => {
-    // Full Name is required
-    if (!fullName.trim()) {
-      setFullNameError('Full Name is required for parent verification');
-      feedbackError();
-      return;
-    }
+   const handleSendVerification = async () => {
+     // ── Input validation ────────────────────────────────────────────────────────
+     if (!fullName.trim()) {
+       setFullNameError('Full Name is required for parent verification');
+       feedbackError();
+       return;
+     }
 
-    // At least one contact method is required
-    if (!email.trim() && !phone.trim()) {
-      setEmailError('Email or Phone is required for parent verification');
-      setPhoneError('Email or Phone is required for parent verification');
-      feedbackError();
-      return;
-    }
+     if (!email.trim() && !phone.trim()) {
+       setEmailError('Email or Phone is required for parent verification');
+       setPhoneError('Email or Phone is required for parent verification');
+       feedbackError();
+       return;
+     }
 
-    // Validate email format if provided
-    if (email.trim() && !validateEmail(email)) {
-      setEmailError('Please enter a valid email address');
-      feedbackError();
-      return;
-    }
+     if (email.trim() && !validateEmail(email)) {
+       setEmailError('Please enter a valid email address');
+       feedbackError();
+       return;
+     }
 
-    // Validate phone format if provided
-    if (phone.trim() && !validatePhone(phone)) {
-      setPhoneError('Please enter a valid phone number');
-      feedbackError();
-      return;
-    }
+     if (phone.trim() && !validatePhone(phone)) {
+       setPhoneError('Please enter a valid phone number');
+       feedbackError();
+       return;
+     }
 
-    // Preliminary existence check via backend
-    setIsLoading(true);
-    try {
-      const checkResult = await checkParentExists({ email: email.trim() || undefined, phone: phone.trim() || undefined });
-      console.info('[ParentVerification] parent.check result', checkResult);
+     if (otpRetryWait > 0) {
+       setEmailError(`Too many verification attempts. Please wait ${otpRetryWait}s before retrying.`);
+       feedbackError();
+       return;
+     }
 
-      if (checkResult.exists) {
-        // Open inline modal instead of window.confirm
-        const contact = email.trim() || phone.trim();
-        setExistingContact(contact);
-        setExistingSource(checkResult.source || null);
-        setExistsModalOpen(true);
-        // leave isLoading true until user chooses
-        return;
-      }
+     setEmailError('');
+     setPhoneError('');
+     setFullNameError('');
+     setIsLoading(true);
 
-      // If not existing, proceed with verification flow (email or phone)
-    } catch (err) {
-      console.warn('[ParentVerification] parent existence check failed, proceeding with verification', err);
-      // Fall through to normal verification path
-    } finally {
-      // Keep loading true until verification sends
-    }
+     // Check whether this email already belongs to an existing account.
+     // Prefer the Supabase RPC so local Vite dev and deployed environments behave identically.
+     let lookupSource: 'invalid' | 'rpc' | 'serverless' | 'consent-fallback' | 'unavailable' | null = null;
 
-    // Continue with previous verification logic
-    setEmailError('');
-    setPhoneError('');
-    setFullNameError('');
-    feedbackClick();
+     if (email.trim()) {
+       try {
+         const normalizedEmail = normalizeAccountLookupEmail(email);
+         const existsResult = await checkAccountExistsByEmail(normalizedEmail);
+         lookupSource = existsResult.source;
+         console.info('[ParentVerification] Existing-account lookup result', existsResult);
+         if (existsResult.exists) {
+           console.info('[ParentVerification] Email already registered → redirecting to login', {
+             email: normalizedEmail,
+             source: existsResult.source,
+           });
+           setIsLoading(false);
+           feedbackSuccess();
+           rememberPostAuthRedirect('/ftue');
+           toast({
+             title: 'Welcome back! 👋',
+             description: 'This email is already registered. Please sign in to continue.',
+             duration: 4000,
+           });
+           // Redirect to login with email prefilled so user just enters password / uses Google
+           const loginUrl = `${LOGIN_ROUTE}?email=${encodeURIComponent(normalizedEmail)}&from=ftue-existing-user`;
+           navigate(loginUrl, { replace: true });
+           return;
+         }
+       } catch (existsErr) {
+          console.warn('[ParentVerification] Existing-account lookup failed, proceeding with OTP flow', existsErr);
+       }
+     }
 
-    try {
+     // ── New user path: send OTP / magic-link ─────────────────────────────────────
+     feedbackClick();
 
-      if (email.trim()) {
-        // Firebase email verification
-        const { getAuth, sendSignInLinkToEmail } = await import('firebase/auth');
-        const auth = getAuth();
+     try {
 
-        const actionCodeSettings = {
-          url: `${window.location.origin}/verify-parent?email=${encodeURIComponent(email)}`,
-          handleCodeInApp: true,
-        };
+       if (email.trim()) {
+         const { error } = await supabase.auth.signInWithOtp({
+           email,
+           options: {
+             emailRedirectTo: `${window.location.origin}/verify-parent?email=${encodeURIComponent(email)}`,
+             shouldCreateUser: true,
+             data: { display_name: fullName.trim() || undefined, role: 'parent' },
+           },
+         });
 
-        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
+         if (error) {
+           // Handle OTP rate limit errors
+           const errorMsg = error.message?.toLowerCase() || '';
+           if (errorMsg.includes('rate') || errorMsg.includes('limit') || errorMsg.includes('too many')) {
+             console.warn('[ParentVerification] OTP rate limit hit', error);
+              if (lookupSource === 'unavailable') {
+                const normalizedEmail = normalizeAccountLookupEmail(email);
+                setIsLoading(false);
+                feedbackSuccess();
+                rememberPostAuthRedirect('/ftue');
+                toast({
+                  title: 'Let’s sign in instead',
+                  description: 'We could not verify this email automatically and email sending is temporarily limited. Please sign in to continue.',
+                  duration: 5000,
+                });
+                navigate(`${LOGIN_ROUTE}?email=${encodeURIComponent(normalizedEmail)}&from=ftue-rate-limit-fallback`, { replace: true });
+                return;
+              }
+             const newRetryCount = otpRetryCount + 1;
+             const waitSeconds = Math.min(300, Math.pow(2, newRetryCount) * 5); // Exponential backoff: 10s, 20s, 40s, ... max 5min
+             setOtpRetryCount(newRetryCount);
+             setOtpRetryWait(waitSeconds);
+             setEmailError(`Too many verification attempts. Please wait ${waitSeconds} seconds, then try again.`);
+             feedbackError();
+           } else {
+             // Other error
+             console.error('[ParentVerification] OTP send error:', error);
+             setEmailError(error.message || 'Failed to send verification email. Please try again.');
+             feedbackError();
+           }
+           return;
+         }
 
-        // Store contact for verification completion
-        localStorage.setItem('pequemente_parent_email_for_verification', email);
-      }
+         // Reset retry count on success
+         setOtpRetryCount(0);
+         setOtpRetryWait(0);
 
-      // Note: We do NOT create a Firestore user doc here.
-      // The user doc will be created by AuthContext after Firebase Auth sign-up/sign-in
-      // using firebaseUid as the canonical document key.
-      if (phone.trim()) {
-        // Store phone in localStorage for later use during Firebase Auth flow
-        localStorage.setItem('pequemente_parent_phone_for_verification', phone);
-        localStorage.setItem('pequemente_parent_consent', JSON.stringify({
-          fullName,
-          phone,
-          createdAt: new Date().toISOString(),
-        }));
-      }
+         // Store contact for verification completion
+          browserStorage.setItem(PARENT_EMAIL_VERIFICATION_KEY, email);
+       }
 
-      setStep('verification-sent');
-    } catch (err) {
-      console.error('[ParentVerification] Error sending verification', err);
-      feedbackError();
-    } finally {
-      setIsLoading(false);
-    }
+       if (phone.trim()) {
+         // Store phone in localStorage for later use during auth flow
+          browserStorage.setItem(PARENT_PHONE_VERIFICATION_KEY, phone);
+          browserStorage.setItem(PARENT_CONSENT_KEY, JSON.stringify({
+           fullName,
+           phone,
+           createdAt: new Date().toISOString(),
+         }));
+       }
+
+       // Set resend cooldown (60 seconds) after successful send
+       setResendCooldown(60);
+       setStep('verification-sent');
+     } catch (err) {
+       console.error('[ParentVerification] Error sending verification', err);
+       feedbackError();
+     } finally {
+       setIsLoading(false);
+     }
   };
 
-  // Handle modal action: user chose to sign in
-  const handleModalSignIn = async () => {
-    // Try to sign in with Google via popup. If popup is blocked or fails, fall back to redirect to login page.
-    setExistsModalOpen(false);
-    setSignInLoading(true);
-    try {
-      // Detect mobile user agent to prefer redirect (popups are unreliable on mobile)
-      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+   // Handle modal action: user chose to sign in
+   const handleModalSignIn = async () => {
+     // Try to sign in with Google via popup. If popup is blocked or fails, fall back to redirect to login page.
+     setExistsModalOpen(false);
+     setSignInLoading(true);
+     // Remember to return to FTUE after auth completes (whether popup or redirect)
+     rememberPostAuthRedirect('/ftue');
+     try {
+       // Detect mobile user agent to prefer redirect (popups are unreliable on mobile)
+       const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-      if (!isMobile && auth && typeof auth.signInWithGoogle === 'function') {
-        try {
-          await auth.signInWithGoogle();
+       if (!isMobile && auth && typeof auth.signInWithGoogle === 'function') {
+         try {
+           await auth.signInWithGoogle();
 
           // Successful sign-in — trigger verification flow completion
           setSignInLoading(false);
@@ -256,14 +363,14 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
       }
     } catch (err) {
       console.warn('[ParentVerification] auth.signInWithGoogle not available or failed', err);
-    }
+     }
 
-    // Fallback: navigate to /login with prefilled query params
+     // Fallback: Remember to return to FTUE after login, then navigate to /login with prefilled query params
     const qp = new URLSearchParams();
     if (email.trim()) qp.set('email', email.trim());
     if (phone.trim()) qp.set('phone', phone.trim());
     setSignInLoading(false);
-    navigate(`/login?${qp.toString()}`);
+    navigate(`${LOGIN_ROUTE}?${qp.toString()}`);
   };
 
   const handleModalUseDifferent = () => {
@@ -276,24 +383,23 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
     setIsLoading(true);
 
     try {
-      const { getAuth } = await import('firebase/auth');
-      const auth = getAuth();
-
       // Try to complete sign-in if this is an email flow and link is present
-      const storedContact = localStorage.getItem('pequemente_parent_email_for_verification') || email || phone;
+      const storedContact = browserStorage.getItem(PARENT_EMAIL_VERIFICATION_KEY) || email || phone;
       const signedInOk = await attemptCompleteEmailSignIn(storedContact as string);
+      const { data } = await supabase.auth.getUser();
+      const currentUser = data.user;
 
       // If sign-in completed or auth indicates verified, treat as verified
-      if (signedInOk || (auth.currentUser && auth.currentUser.emailVerified)) {
+      if (signedInOk || Boolean(currentUser?.email_confirmed_at)) {
         setStep('verified');
         feedbackSuccess();
         console.info('[ParentVerification] Verification completed, calling onVerified with', storedContact);
       } else {
         // In emulator/dev mode, show helpful message about using Skip button
-        const isEmulator = import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true';
+        const isEmulator = import.meta.env.VITE_LOCAL_AUTH_TEST_MODE === 'true';
         if (isEmulator) {
-          console.info('[ParentVerification] In emulator mode - use Skip button or open the sign-in link from Firebase Emulator UI');
-          setEmailError('Using emulator? Open the sign-in link from Firebase Emulator UI (http://127.0.0.1:4000/auth) or use the Skip button below.');
+          console.info('[ParentVerification] In local auth mode - use Skip or complete the Supabase magic link flow');
+          setEmailError('Using local auth mode? Complete the Supabase magic link from your inbox or use the Skip button below.');
         } else {
           setEmailError('Please click the verification link in your email first, then try again.');
         }
@@ -511,27 +617,55 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
               </ol>
             </div>
 
-            {/* Actions */}
-            <div className="space-y-3">
-              <Button
-                onClick={handleCheckVerification}
-                disabled={isLoading}
-                size="lg"
-                className="w-full h-14 text-lg font-bold rounded-xl"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                ) : (
-                  <CheckCircle className="w-5 h-5 mr-2" />
-                )}
-                I've Verified My Email
-              </Button>
+             {/* Actions */}
+             <div className="space-y-3">
+               {/* Show error if OTP send failed */}
+               {emailError && (
+                 <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+                   <AlertCircle className="w-4 h-4 inline mr-2" />
+                   {emailError}
+                 </div>
+               )}
+
+               <Button
+                 onClick={handleCheckVerification}
+                 disabled={isLoading || otpRetryWait > 0}
+                 size="lg"
+                 className="w-full h-14 text-lg font-bold rounded-xl"
+               >
+                 {isLoading ? (
+                   <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                 ) : (
+                   <CheckCircle className="w-5 h-5 mr-2" />
+                 )}
+                 I've Verified My Email
+               </Button>
+
+               {/* Resend button - disabled during rate limit backoff */}
+               <Button
+                 onClick={handleSendVerification}
+                 disabled={isLoading || resendCooldown > 0 || otpRetryWait > 0}
+                 variant="outline"
+                 size="lg"
+                 className="w-full h-12 text-sm font-bold rounded-xl"
+               >
+                 {isLoading ? (
+                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                 ) : (
+                   <Mail className="w-4 h-4 mr-2" />
+                 )}
+                 {otpRetryWait > 0 
+                   ? `Try again in ${otpRetryWait}s` 
+                   : resendCooldown > 0 
+                     ? `Resend in ${resendCooldown}s`
+                     : 'Resend Email'}
+               </Button>
 
               {/* Skip verification for LOCAL emulator testing only (never in prod/demo). */}
-              {import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true' && (
+              {import.meta.env.VITE_LOCAL_AUTH_TEST_MODE === 'true' && (
                 <>
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-800">
-                    <p className="font-semibold mb-1">🔧 Using Firebase Emulator?</p>
+                    <p className="font-semibold mb-1">🔧 Using the local auth emulator?</p>
                     <p>
                       Open{' '}
                       <a
@@ -540,7 +674,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                         rel="noopener noreferrer"
                         className="underline"
                       >
-                        Firebase Emulator UI
+                        Local Auth Emulator UI
                       </a>{' '}
                       to find the sign-in link, or use Skip below.
                     </p>
@@ -559,7 +693,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                             role: 'parent',
                             userType: 'parent-admin',
                             acceptedAt: new Date().toISOString(),
-                            firebase_uid: '',
+                            supabase_uid: '',
                             consent: {
                               learningAnalytics: true,
                               weeklyReports: false,
@@ -568,37 +702,19 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                               isParentGuardian: true,
                             },
                           };
-                          localStorage.setItem('pequemente_parent_consent', JSON.stringify(consentData));
+                          browserStorage.setItem(PARENT_CONSENT_KEY, JSON.stringify(consentData));
                         }
 
-                        const { getAuth, signInAnonymously } = await import('firebase/auth');
-                        const authInstance = getAuth();
-                        const result = await signInAnonymously(authInstance);
-                        const firebaseUid = result.user.uid;
+                        const { data, error } = await supabase.auth.signInAnonymously();
+                        if (error) {
+                          throw error;
+                        }
 
                         // Directly call onVerified with the email/phone used and fullName
                         const contact = email.trim() || phone.trim();
                         const nameToPass = fullName.trim() || undefined;
                         onVerified(contact, nameToPass);
-
-                        // For emulator, we can create a dummy user profile in Firestore if needed (consent saved at FTUE completion)
-                        if (import.meta.env.VITE_FIREBASE_USE_EMULATOR === 'true') {
-                           try {
-                             // Create a dummy user profile in the emulator
-                             // CRITICAL: Use firebase_uid as document key, NOT email
-                             await setDoc(doc(getFirestore(), 'users', firebaseUid), {
-                               id: firebaseUid,
-                               firebaseUid: firebaseUid,
-                               emailOrPhone: contact,
-                               displayName: fullName,
-                               role: 'parent',
-                               userType: 'parent-admin',
-                               createdAt: new Date().toISOString(),
-                             });
-                           } catch (err) {
-                             console.warn('[ParentVerification] Emulator: Failed to create dummy user profile', err);
-                           }
-                         }
+                        void data;
                       } catch (err) {
                         console.error('[ParentVerification] Error during emulator skip', err);
                         feedbackError();

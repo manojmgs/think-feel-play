@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { User as FirebaseUser } from 'firebase/auth';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from '@/config/firebase';
+import type { Session, User } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import { AuthRole, type UserProfile } from './AuthCore';
 import { generateFallbackId } from './auth/authRuntimeService';
 import { createAnonymousProfile } from './auth/authSessionPolicy';
@@ -17,12 +16,14 @@ import {
 
 export interface UseAuthSessionLifecycleResult {
   user: UserProfile;
-  firebaseUser: FirebaseUser | null;
+  supabaseUser: User | null;
+  session: Session | null;
   isLoading: boolean;
   isOfflineSession: boolean;
   isAuthenticated: boolean;
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
-  setFirebaseUser: React.Dispatch<React.SetStateAction<FirebaseUser | null>>;
+  /** Setter wired to AuthActionStateSetters.setSupabaseUser (clears session on null). */
+  setSupabaseUser: React.Dispatch<React.SetStateAction<User | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
   refreshSubscriptionStatus: SubscriptionRefreshFn;
 }
@@ -34,26 +35,26 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
   const [user, setUser] = useState<UserProfile>(
     createAnonymousProfile(generateFallbackId()),
   );
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [supabaseSession, setSupabaseSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOfflineSession, setIsOfflineSession] = useState(false);
 
   const syncAttemptsRef = useRef<Map<string, number>>(new Map());
   const syncingRef = useRef<Set<string>>(new Set());
   const loginTrackedRef = useRef<Set<string>>(new Set());
-  const lastFbUidRef = useRef<string | null>(null);
+  const lastUidRef = useRef<string | null>(null);
   const refreshSubscriptionStatusRef = useRef<SubscriptionRefreshFn | null>(null);
 
   const stateSetters = useMemo(
-    () => buildSessionStateSetters(setUser, setFirebaseUser, setIsOfflineSession),
-    [setFirebaseUser, setIsOfflineSession, setUser],
+    () => buildSessionStateSetters(setUser, setSupabaseSession, setIsOfflineSession),
+    [setSupabaseSession, setIsOfflineSession, setUser],
   );
   const trackingRefs = useMemo(
     () => buildSessionTrackingRefs(
       syncAttemptsRef,
       syncingRef,
       loginTrackedRef,
-      lastFbUidRef,
+      lastUidRef,
       refreshSubscriptionStatusRef,
     ),
     [],
@@ -64,8 +65,20 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
     [user],
   );
 
+  /** Adapter: logoutUser calls setSupabaseUser(null) to clear session. */
+  const setSupabaseUser = useCallback(
+    (userOrUpdater: React.SetStateAction<User | null>) => {
+      const next =
+        typeof userOrUpdater === 'function'
+          ? userOrUpdater(supabaseSession?.user ?? null)
+          : userOrUpdater;
+      if (next === null) setSupabaseSession(null);
+    },
+    [supabaseSession],
+  );
+
   const processAuthenticatedUser = useCallback(
-    (fbUser: FirebaseUser) => processAuthenticatedSession(fbUser, stateSetters, trackingRefs),
+    (session: Session) => processAuthenticatedSession(session, stateSetters, trackingRefs),
     [stateSetters, trackingRefs],
   );
 
@@ -76,17 +89,18 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
 
   useRefreshSubscriptionStatusRef(refreshSubscriptionStatusRef, refreshSubscriptionStatus);
   useAuthStateListener(processAuthenticatedUser, processSignedOutUser, setIsLoading);
-  useOfflineRecovery(isOfflineSession, setIsOfflineSession, lastFbUidRef);
+  useOfflineRecovery(isOfflineSession, setIsOfflineSession, lastUidRef);
   usePersistedAuthenticatedUser(user);
 
   return {
     user,
-    firebaseUser,
+    supabaseUser: supabaseSession?.user ?? null,
+    session: supabaseSession,
     isLoading,
     isOfflineSession,
-    isAuthenticated: user.role !== AuthRole.Anonymous && (!!firebaseUser || isOfflineSession),
+    isAuthenticated: user.role !== AuthRole.Anonymous && (!!supabaseSession || isOfflineSession),
     setUser,
-    setFirebaseUser,
+    setSupabaseUser,
     setIsOfflineSession,
     refreshSubscriptionStatus,
   };
@@ -94,12 +108,12 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
 
 function buildSessionStateSetters(
   setUser: React.Dispatch<React.SetStateAction<UserProfile>>,
-  setFirebaseUser: React.Dispatch<React.SetStateAction<FirebaseUser | null>>,
+  setSupabaseSession: React.Dispatch<React.SetStateAction<Session | null>>,
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>,
 ): SessionStateSetters {
   return {
     setUser,
-    setFirebaseUser,
+    setSupabaseSession,
     setIsOfflineSession,
   };
 }
@@ -108,14 +122,14 @@ function buildSessionTrackingRefs(
   syncAttemptsRef: React.MutableRefObject<Map<string, number>>,
   syncingRef: React.MutableRefObject<Set<string>>,
   loginTrackedRef: React.MutableRefObject<Set<string>>,
-  lastFbUidRef: React.MutableRefObject<string | null>,
+  lastUidRef: React.MutableRefObject<string | null>,
   refreshSubscriptionStatusRef: React.MutableRefObject<SubscriptionRefreshFn | null>,
 ): SessionTrackingRefs {
   return {
     syncAttemptsRef,
     syncingRef,
     loginTrackedRef,
-    lastFbUidRef,
+    lastUidRef,
     refreshSubscriptionStatusRef,
   };
 }
@@ -130,29 +144,42 @@ function useRefreshSubscriptionStatusRef(
 }
 
 function useAuthStateListener(
-  processAuthenticatedUser: (fbUser: FirebaseUser) => Promise<void>,
+  processAuthenticatedUser: (session: Session) => Promise<void>,
   processSignedOutUser: () => void,
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>,
 ): void {
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+    // Get initial session
+    void supabase.auth.getSession().then(({ data: { session } }) => {
       setIsLoading(true);
-      if (fbUser) {
-        await processAuthenticatedUser(fbUser);
+      if (session) {
+        void processAuthenticatedUser(session).finally(() => setIsLoading(false));
       } else {
         processSignedOutUser();
+        setIsLoading(false);
       }
-      setIsLoading(false);
     });
 
-    return () => unsubscribe();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (_event, session) => {
+        setIsLoading(true);
+        if (session) {
+          await processAuthenticatedUser(session);
+        } else {
+          processSignedOutUser();
+        }
+        setIsLoading(false);
+      },
+    );
+
+    return () => subscription.unsubscribe();
   }, [processAuthenticatedUser, processSignedOutUser, setIsLoading]);
 }
 
 function useOfflineRecovery(
   isOfflineSession: boolean,
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>,
-  lastFbUidRef: React.MutableRefObject<string | null>,
+  lastUidRef: React.MutableRefObject<string | null>,
 ): void {
   useEffect(() => {
     if (!isOfflineSession) {
@@ -161,12 +188,12 @@ function useOfflineRecovery(
 
     const handleOnline = () => {
       setIsOfflineSession(false);
-      lastFbUidRef.current = null;
+      lastUidRef.current = null;
     };
 
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);
-  }, [isOfflineSession, lastFbUidRef, setIsOfflineSession]);
+  }, [isOfflineSession, lastUidRef, setIsOfflineSession]);
 }
 
 function usePersistedAuthenticatedUser(user: UserProfile): void {

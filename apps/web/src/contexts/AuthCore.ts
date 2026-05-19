@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { User as FirebaseUser } from 'firebase/auth';
+import type { User, Session } from '@supabase/supabase-js';
 
 /**
  * AuthRole — Single source of truth for all role values.
@@ -11,16 +11,16 @@ import { User as FirebaseUser } from 'firebase/auth';
  * Plan gating → use `subscriptionStatus`, NEVER role.
  */
 export enum AuthRole {
-  // ── Demo layer — localStorage only, no Firebase ──────────────────────────
-  /** Local kid demo. 3 real questions. No Firebase. 7-day TTL. */
+  // ── Demo layer — localStorage only ────────────────────────────────────────
+  /** Local kid demo. 3 real questions. 7-day TTL. */
   DemoKid     = 'demoKid',
-  /** Synthetic parent dashboard + real DemoKid data if run. No Firebase. */
+  /** Synthetic parent dashboard + real DemoKid data if run. */
   DemoParent  = 'demoParent',
-  /** Synthetic class heatmap. No Firebase. */
+  /** Synthetic class heatmap. */
   DemoTeacher = 'demoTeacher',
 
   // ── Learner layer ─────────────────────────────────���───────────────────────
-  /** Always a sub-profile. Never has its own Firebase Auth account. */
+  /** Always a sub-profile. Never has its own direct auth account. */
   Child       = 'child',
 
   // ── Consumer layer ────────────────────────────────────────────────────────
@@ -127,7 +127,9 @@ export type BillingInterval    = `${BillingIntervalOption}`;
 
 export interface UserProfile {
   id: string;
-  /** Firebase UID for authenticated users. */
+  /** Supabase auth user UUID. */
+  supabaseUid?: string;
+  /** @deprecated Pre-Supabase persisted alias kept only for backward compatibility. New code must use `supabaseUid`. */
   firebaseUid?: string;
 
   // Identity
@@ -190,14 +192,19 @@ export interface UserProfile {
 
 export interface AuthContextType {
   user: UserProfile;
-  firebaseUser: FirebaseUser | null;
+  /** Current Supabase User object. */
+  supabaseUser: User | null;
+  /** Current Supabase session (contains access_token). */
+  session: Session | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  /** True when operating from localStorage cache because Firebase/network is down. */
+  /** True when operating from localStorage cache because Supabase/network is down. */
   isOfflineSession: boolean;
   loginAdmin: (username: string) => Promise<void>;
   logout: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
+  /** Parent-friendly login: email + 4-digit PIN (no separate password needed). */
+  signInWithEmailAndPin: (email: string, pin: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string, displayName: string, skipEmailVerification?: boolean) => Promise<void>;
   signInWithGoogle: () => Promise<void>;
   signInWithPhone: (phoneNumber: string) => Promise<string | null>;

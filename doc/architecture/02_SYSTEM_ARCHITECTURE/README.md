@@ -76,8 +76,8 @@ Offline is a product state, not an exception:
 
 | Dependency Failure | Degraded Behavior |
 |-------------------|-------------------|
-| MariaDB unavailable | Queue writes locally; serve cached progress/content; disable cross-device freshness claims |
-| Firebase unavailable | Preserve local session; block new authenticated transitions requiring token refresh |
+| Supabase data unavailable | Queue writes locally; serve cached progress/content; disable cross-device freshness claims |
+| Supabase auth unavailable | Preserve local session; block new authenticated transitions requiring token refresh |
 | TTS unavailable ages 3-7 | Block gameplay and notify parent because audio is required |
 | TTS unavailable ages 8+ | Continue visual-only with tap-to-hear disabled |
 | AI unavailable | Use deterministic rule-engine output silently |

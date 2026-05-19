@@ -10,6 +10,11 @@ let profileState: {
   currentProfile: { id: string } | null;
   profilesHydrated: boolean;
 };
+let authState: {
+  isAuthenticated: boolean;
+  user: { role: string; activeRole?: string; roles?: string[] };
+};
+let existingAuthSession = false;
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -22,6 +27,18 @@ vi.mock('react-router-dom', async () => {
 vi.mock('@/hooks/usePlayerProfile', () => ({
   usePlayerProfile: () => profileState,
 }));
+
+vi.mock('@/contexts/useAuth', () => ({
+  useAuth: () => authState,
+}));
+
+vi.mock('@/services/auth/authNavigation', async () => {
+  const actual = await vi.importActual('../../services/auth/authNavigation');
+  return {
+    ...actual,
+    hasExistingAuthenticatedSession: () => existingAuthSession,
+  };
+});
 
 vi.mock('@/components/auth/TeacherEntryGuard', () => ({
   default: () => <div data-testid="teacher-entry-guard" />,
@@ -47,6 +64,11 @@ describe('Index FTUE routing', () => {
       currentProfile: { id: '1' },
       profilesHydrated: true,
     };
+    authState = {
+      isAuthenticated: false,
+      user: { role: 'anonymous' },
+    };
+    existingAuthSession = false;
   });
 
   it('redirects FTUE-required users to /ftue', async () => {
@@ -61,6 +83,26 @@ describe('Index FTUE routing', () => {
 
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/ftue', { replace: true });
+    });
+  });
+
+  it('redirects returning authenticated parents to their landing route instead of /ftue', async () => {
+    profileState = {
+      ftueRequired: true,
+      profiles: [],
+      currentProfile: null,
+      profilesHydrated: true,
+    };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent', activeRole: 'parent', roles: ['parent'] },
+    };
+    existingAuthSession = true;
+
+    render(<Index />);
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
     });
   });
 

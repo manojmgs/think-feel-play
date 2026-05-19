@@ -34,7 +34,7 @@ interface EQSetDashboardProps {
 }
 
 interface CustomSetSummary {
-  id: number;
+  id: string | number;
   set_id: string;
   sub_skill_id: string;
   age_band: string;
@@ -52,7 +52,7 @@ interface CustomSetSummary {
 
 // ── API Service ──────────────────────────────────────────────────────────────
 
-const API_BASE = '/api/v1/question-sets';
+const API_BASE = '/api/question-sets';
 
 async function fetchWithAuth(url: string, token?: string, options?: RequestInit) {
   const headers: Record<string, string> = {
@@ -71,7 +71,7 @@ async function fetchWithAuth(url: string, token?: string, options?: RequestInit)
 
 export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
   userRole,
-  userId,
+  userId: _userId,
   authToken,
 }) => {
   const [tab, setTab] = useState<DashboardTab>('my-sets');
@@ -85,7 +85,7 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
   const loadSets = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await fetchWithAuth(`${API_BASE}?status=active`, authToken);
+      const data = await fetchWithAuth(`${API_BASE}?route=list&status=active`, authToken);
       setSets(data.sets || []);
     } catch {
       setSets([]);
@@ -98,7 +98,7 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
     if (userRole !== 'admin' && userRole !== 'teacher') return;
     try {
       const data = await fetchWithAuth(
-        `${API_BASE}?status=active&pending_approval=true`,
+          `${API_BASE}?route=list&status=active&pending_approval=true`,
         authToken,
       );
       setPendingApproval((data.sets || []).filter(
@@ -119,7 +119,7 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
     subSkillId: string; ageBand: string; difficulty: string; setIndex: number;
     theme: string; cognitiveObjective: string; questions: unknown[];
   }) => {
-    await fetchWithAuth(API_BASE, authToken, {
+    await fetchWithAuth(`${API_BASE}?route=create`, authToken, {
       method: 'POST',
       body: JSON.stringify(formData),
     });
@@ -127,18 +127,18 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
     await loadSets();
   }, [authToken, loadSets]);
 
-  const handleArchive = useCallback(async (setId: number) => {
-    await fetchWithAuth(`${API_BASE}/${setId}`, authToken, { method: 'DELETE' });
+  const handleArchive = useCallback(async (setId: string | number) => {
+    await fetchWithAuth(`${API_BASE}?route=archive&id=${encodeURIComponent(String(setId))}`, authToken, { method: 'DELETE' });
     await loadSets();
   }, [authToken, loadSets]);
 
-  const handleApprove = useCallback(async (setId: number) => {
-    await fetchWithAuth(`${API_BASE}/${setId}/approve`, authToken, { method: 'POST' });
+  const handleApprove = useCallback(async (setId: string | number) => {
+    await fetchWithAuth(`${API_BASE}?route=approve&id=${encodeURIComponent(String(setId))}`, authToken, { method: 'POST' });
     await loadPendingApproval();
     await loadSets();
   }, [authToken, loadPendingApproval, loadSets]);
 
-  const handleEdit = useCallback((setId: number) => {
+  const handleEdit = useCallback((setId: string | number) => {
     const found = sets.find(s => s.id === setId);
     if (found) {
       setEditingSet(found);
@@ -146,7 +146,7 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
     }
   }, [sets]);
 
-  const handlePreview = useCallback((setId: number) => {
+  const handlePreview = useCallback((setId: string | number) => {
     const found = sets.find(s => s.id === setId);
     if (found) setPreviewSet(found);
   }, [sets]);
@@ -222,9 +222,9 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
       {/* Tab Content */}
       {tab === 'my-sets' && (
         <QuestionSetList
-          sets={sets}
-          onEdit={handleEdit}
-          onArchive={handleArchive}
+          sets={sets as never}
+          onEdit={handleEdit as never}
+          onArchive={handleArchive as never}
           onRefresh={loadSets}
           loading={loading}
         />
@@ -248,7 +248,7 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
       {tab === 'ai-assist' && (
         <AIPromptAssistant
           userRole={userRole}
-          onImport={(data) => {
+          onImport={(_data) => {
             setTab('create');
             // Pre-fill with AI data would happen here
           }}
@@ -257,9 +257,9 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
 
       {tab === 'approval' && (
         <ApprovalQueue
-          sets={pendingApproval}
-          onApprove={handleApprove}
-          onPreview={handlePreview}
+          sets={pendingApproval as never}
+          onApprove={handleApprove as never}
+          onPreview={handlePreview as never}
         />
       )}
 
@@ -293,12 +293,12 @@ export const EQSetDashboard: React.FC<EQSetDashboardProps> = ({
 
 interface ApprovalQueueProps {
   readonly sets: CustomSetSummary[];
-  readonly onApprove: (id: number) => Promise<void>;
-  readonly onPreview: (id: number) => void;
+  readonly onApprove: (id: string | number) => Promise<void>;
+  readonly onPreview: (id: string | number) => void;
 }
 
 const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ sets, onApprove, onPreview }) => {
-  const [approvingId, setApprovingId] = useState<number | null>(null);
+  const [approvingId, setApprovingId] = useState<string | number | null>(null);
 
   if (sets.length === 0) {
     return (
@@ -321,7 +321,7 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ sets, onApprove, onPrevie
       </p>
 
       {sets.map(set => (
-        <div key={set.id} style={approvalCardStyle}>
+        <div key={String(set.id)} style={approvalCardStyle}>
           <div style={{ flex: 1 }}>
             <h3 style={{ margin: 0, color: '#2d6a4f' }}>{set.theme}</h3>
             <p style={{ margin: '4px 0', color: '#666', fontSize: 13 }}>
@@ -334,21 +334,22 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ sets, onApprove, onPrevie
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
-              onClick={() => onPreview(set.id)}
+              onClick={() => onPreview(String(set.id) as never)}
               style={previewBtnStyle}
             >
               👁️ Preview
             </button>
             <button
               onClick={async () => {
-                setApprovingId(set.id);
-                await onApprove(set.id);
+                const setId = String(set.id);
+                setApprovingId(setId);
+                await onApprove(setId as never);
                 setApprovingId(null);
               }}
-              disabled={approvingId === set.id}
+              disabled={approvingId === String(set.id)}
               style={approveBtnStyle}
             >
-              {approvingId === set.id ? '...' : '✅ Approve'}
+              {approvingId === String(set.id) ? '...' : '✅ Approve'}
             </button>
           </div>
         </div>

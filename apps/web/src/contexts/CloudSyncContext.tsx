@@ -20,6 +20,7 @@ import { useOptionalService } from '@/hooks/useService';
 import { TOKENS } from '@/tokens';
 import type { ISyncEngine } from '@pequemente/shared/ports/ISyncEngine';
 import type { IConnectivityPort } from '@pequemente/shared/ports/IConnectivityPort';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 // --- Types ---
 
@@ -53,7 +54,8 @@ const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 // --- Provider Component ---
 
 export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { firebaseUser, isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const uid = user.id && user.role !== 'anonymous' ? user.id : null;
   const subscriptionStatus = user?.subscriptionStatus || 'inactive';
 
   // Resolve DI services (optional — graceful fallback if provider not mounted yet)
@@ -80,7 +82,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
   // Load last sync timestamp on mount
   useEffect(() => {
     try {
-      const stored = localStorage.getItem(LAST_SYNC_KEY);
+      const stored = browserStorage.getItem(LAST_SYNC_KEY);
       if (stored) {
         setLastSyncedAt(new Date(stored));
       }
@@ -126,7 +128,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
       // 5. Update state
       const now = new Date();
       try {
-        localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+        browserStorage.setItem(LAST_SYNC_KEY, now.toISOString());
       } catch { /* ignore */ }
 
       setCloudProgress(finalProgress);
@@ -144,32 +146,29 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
     }
   }, []);
 
-  // Auto-sync when Firebase user changes
+  // Auto-sync when user changes
   useEffect(() => {
-    if (firebaseUser?.uid && isAuthenticated) {
+    if (uid && isAuthenticated) {
       // Only sync once per user session
-      if (hasSyncedRef.current !== firebaseUser.uid) {
-        hasSyncedRef.current = firebaseUser.uid;
-        void syncOnLogin(firebaseUser.uid);
+      if (hasSyncedRef.current !== uid) {
+        hasSyncedRef.current = uid;
+        void syncOnLogin(uid);
       }
     } else {
       // Reset when logged out
       hasSyncedRef.current = null;
       setCloudProgress(null);
     }
-  }, [firebaseUser?.uid, isAuthenticated, syncOnLogin]);
+  }, [uid, isAuthenticated, syncOnLogin]);
 
   /**
    * Push after game completion (debounced to avoid excessive writes)
    */
   const pushAfterGame = useCallback(() => {
-    if (!firebaseUser?.uid) {
-      console.warn('[CloudSyncContext] pushAfterGame: No Firebase user');
+    if (!uid) {
+      console.warn('[CloudSyncContext] pushAfterGame: No authenticated user');
       return;
     }
-
-    const uid = firebaseUser.uid;
-
     // Clear existing timer
     if (pushTimerRef.current) {
       clearTimeout(pushTimerRef.current);
@@ -198,7 +197,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
         const now = new Date();
         try {
-          localStorage.setItem(LAST_SYNC_KEY, now.toISOString());
+          browserStorage.setItem(LAST_SYNC_KEY, now.toISOString());
         } catch { /* ignore */ }
 
         setCloudProgress(finalProgress);
@@ -215,7 +214,7 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
         setSyncStatus('error');
       }
     }, PUSH_DEBOUNCE_MS);
-  }, [firebaseUser?.uid, cloudProgress]);
+  }, [uid, cloudProgress]);
 
   /**
    * Force immediate sync (bypass debounce).
@@ -228,15 +227,15 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
     try {
       if (syncEngine) {
         await syncEngine.syncNow();
-      } else if (firebaseUser?.uid) {
+      } else if (uid) {
         // Legacy fallback for when DI not wired
         const historyRecords = historyRepository.getHistory();
         const sessions = playerRepository.getSessions().map(toGameSession);
         const localProgress = progressAggregator.createCloudProgressFromLocal(historyRecords, sessions);
-        await cloudSyncService.pushProgress(firebaseUser.uid, localProgress);
+        await cloudSyncService.pushProgress(uid, localProgress);
       }
       const now = new Date();
-      try { localStorage.setItem(LAST_SYNC_KEY, now.toISOString()); } catch { /* ignore */ }
+      try { browserStorage.setItem(LAST_SYNC_KEY, now.toISOString()); } catch { /* ignore */ }
       setLastSyncedAt(now);
       setSyncStatus('success');
       setTimeout(() => setSyncStatus('idle'), 3000);
@@ -248,25 +247,25 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
         syncQueueRef.current.push(forceSync);
       }
     }
-  }, [syncEngine, firebaseUser?.uid, isOffline]);
+  }, [syncEngine, uid, isOffline]);
 
   /**
    * Push player profile update
    */
   const pushPlayerProfile = useCallback(async (name: string, avatar: string) => {
-    if (!firebaseUser?.uid) {
-      console.warn('[CloudSyncContext] pushPlayerProfile: No Firebase user');
+    if (!uid) {
+      console.warn('[CloudSyncContext] pushPlayerProfile: No authenticated user');
       return;
     }
 
     try {
       const profile: CloudPlayerProfile = { name, avatar };
-      await cloudSyncService.pushPlayerProfile(firebaseUser.uid, profile);
+      await cloudSyncService.pushPlayerProfile(uid, profile);
       console.log('[CloudSyncContext] Player profile pushed');
     } catch (err) {
       console.error('[CloudSyncContext] pushPlayerProfile failed:', err);
     }
-  }, [firebaseUser?.uid]);
+  }, [uid]);
 
   // Cleanup timer on unmount
   useEffect(() => {
@@ -279,13 +278,13 @@ export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   // Auto-sync timer for premium users
   useEffect(() => {
-    if (subscriptionStatus === 'active' && firebaseUser?.uid && isAuthenticated) {
+    if (subscriptionStatus === 'active' && uid && isAuthenticated) {
       const interval = setInterval(() => {
         forceSync();
       }, AUTO_SYNC_INTERVAL_MS);
       return () => clearInterval(interval);
     }
-  }, [subscriptionStatus, firebaseUser?.uid, isAuthenticated, forceSync]);
+  }, [subscriptionStatus, uid, isAuthenticated, forceSync]);
 
   // Sync queue processing
   useEffect(() => {

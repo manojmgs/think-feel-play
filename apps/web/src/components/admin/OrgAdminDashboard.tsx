@@ -12,10 +12,9 @@ import {
   ChevronRight, AlertCircle, RefreshCw,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ApiClient } from '@/services/api/ApiClient';
-import { toast } from '@/hooks/use-toast';
 
 interface OrgSummary {
   id: number;
@@ -131,7 +130,16 @@ const SchoolDetailView: React.FC<{ schoolId: number; onBack: () => void }> = ({ 
 
   useEffect(() => {
     ApiClient.orgs.getSchoolDetail(schoolId).then((res) => {
-      if (res.data) setDetail(res.data);
+      if (res.data) {
+        const data = res.data as Partial<SchoolDetail>;
+        setDetail({
+          id: Number(data.id ?? schoolId),
+          name: data.name ?? 'School',
+          inviteCode: data.inviteCode ?? 'Pending',
+          staffParentBenefitEnabled: Boolean(data.staffParentBenefitEnabled),
+          classes: Array.isArray(data.classes) ? data.classes : [],
+        });
+      }
       setLoading(false);
     });
   }, [schoolId]);
@@ -199,7 +207,19 @@ export const OrgAdminDashboard: React.FC = () => {
       }
 
       setOrgSummary(summaryRes.data!);
-      setSchools(schoolsRes.data!.schools);
+      const schoolRows = ((schoolsRes.data?.schools as unknown[]) ?? []).map((row) => {
+        const school = row as Record<string, unknown>;
+        return {
+          id: Number(school.id),
+          name: String(school.name ?? ''),
+          teacherCount: Number(school.teacher_count ?? school.teacherCount ?? 0),
+          studentCount: Number(school.student_count ?? school.studentCount ?? 0),
+          avgQualityRank: Number(school.avgQualityRank ?? 0),
+          activeSkills: Array.isArray(school.activeSkills) ? school.activeSkills as string[] : [],
+          staffParentBenefitEnabled: Boolean(school.staff_parent_benefit_enabled ?? school.staffParentBenefitEnabled ?? false),
+        } satisfies SchoolRow;
+      });
+      setSchools(schoolRows);
     } catch {
       setError('Failed to load organisation data. Check your connection.');
     } finally {
