@@ -3,14 +3,14 @@ import { createSupabaseAdminClient } from './supabaseAdmin';
 export type VerifiedRequestContext = {
   user: { id: string; email?: string | null };
   profile: { id: string; roles: string[] | null; active_role: string | null } | null;
-  supabase: any;
+  supabase: ReturnType<typeof createSupabaseAdminClient>;
 };
 
 export async function verifyRequest(req: Request): Promise<VerifiedRequestContext> {
   const token = req.headers.get('Authorization')?.replace('Bearer ', '');
   if (!token) throw Object.assign(new Error('Unauthorized'), { status: 401 });
 
-  const supabase: any = createSupabaseAdminClient();
+  const supabase = createSupabaseAdminClient();
 
   const { data: { user }, error } = await supabase.auth.getUser(token);
   if (error || !user) throw Object.assign(new Error('Unauthorized'), { status: 401 });

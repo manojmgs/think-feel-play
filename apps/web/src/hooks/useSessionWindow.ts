@@ -1,5 +1,5 @@
 /**
- * useSessionWindow — free-tier 30-minute session enforcement.
+ * Session window hook — free-tier 30-minute session enforcement.
  *
  * Sends a heartbeat to /api/session-heartbeat every 60 seconds.
  * The server atomically increments the daily minute counter in `session_windows`.

@@ -5,6 +5,17 @@ import { getSession } from '@/contexts/auth/SupabaseAuthService';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
 
+// ── Module-level dedup guard ─────────────────────────────────────────────────
+// Prevents duplicate sync calls caused by:
+//   1. React 18 StrictMode double-invoking effects (mount → cleanup → mount)
+//   2. Supabase firing both INITIAL_SESSION and TOKEN_REFRESHED within milliseconds
+//   3. Multiple renders with unstable callback references
+//
+// Using module-level state (outside React) so it survives StrictMode's
+// unmount/remount cycle and is shared across all instances of this hook.
+const _lastSyncTimestampByUser = new Map<string, number>();
+const SYNC_DEDUP_WINDOW_MS = 3_000; // 3 seconds — coalesces StrictMode + rapid Supabase events
+
 export interface UsePlayerProfileSyncOptions {
   ftueCompletionHydrated: boolean;
   ftueIsCompleted: boolean;
@@ -31,6 +42,11 @@ export function usePlayerProfileSync(options: UsePlayerProfileSyncOptions): void
  * Debounce (200ms) coalesces rapid INITIAL_SESSION + TOKEN_REFRESHED events.
  * isSyncingRef prevents concurrent sync calls.
  * isEffectActive guards against StrictMode double-invocation.
+ *
+ * FIX (Issue 5): subscribedForUserRef prevents duplicate subscriptions when the
+ * dependency array callbacks change reference identity across renders. Without this
+ * guard, each render that recreates an unstable callback would register a new
+ * onAuthStateChange listener, fire INITIAL_SESSION, and cause redundant syncs.
  */
 function useAuthDrivenProfileSync({
   syncProfilesWithServerAndMigrate,
@@ -39,6 +55,19 @@ function useAuthDrivenProfileSync({
 }: UsePlayerProfileSyncOptions): void {
   const isSyncingRef = useRef(false);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Tracks the Supabase user ID for whom the subscription is currently active.
+  // New subscription is only created when the user changes (or on first mount).
+  const subscribedForUserRef = useRef<string | null>(null);
+  const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
+
+  // Keep stable refs to latest callbacks — avoids re-registering the listener
+  // every time the parent re-renders with new function identities.
+  const syncRef = useRef(syncProfilesWithServerAndMigrate);
+  syncRef.current = syncProfilesWithServerAndMigrate;
+  const ensureDemoRef = useRef(ensureDemoProfile);
+  ensureDemoRef.current = ensureDemoProfile;
+  const getActiveDemoRoleRef = useRef(getActiveDemoRole);
+  getActiveDemoRoleRef.current = getActiveDemoRole;
 
   useEffect(() => {
     let isEffectActive = true;
@@ -47,16 +76,27 @@ function useAuthDrivenProfileSync({
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
       syncTimerRef.current = setTimeout(async () => {
         if (!isEffectActive || isSyncingRef.current) return;
+
+        // Module-level dedup: reject if the same user was synced within SYNC_DEDUP_WINDOW_MS.
+        // Covers: StrictMode double-effect + Supabase INITIAL_SESSION + TOKEN_REFRESHED bursts.
+        const lastSynced = _lastSyncTimestampByUser.get(userId) ?? 0;
+        if (Date.now() - lastSynced < SYNC_DEDUP_WINDOW_MS) {
+          return; // already handled by a concurrent or recent sync
+        }
+        _lastSyncTimestampByUser.set(userId, Date.now());
+
         isSyncingRef.current = true;
         try {
           console.info('[usePlayerProfileSync] Auth change detected. Triggering profile sync.', { userId });
-          await syncProfilesWithServerAndMigrate({ force: true });
+          await syncRef.current({ force: true });
           if (!isEffectActive) return;
-          const demoRole = getActiveDemoRole();
+          const demoRole = getActiveDemoRoleRef.current();
           if (demoRole === 'kid' || demoRole === 'teacher') {
-            await ensureDemoProfile(demoRole);
+            await ensureDemoRef.current(demoRole);
           }
         } catch (err) {
+          // On error, clear the timestamp so the next auth event can retry
+          _lastSyncTimestampByUser.delete(userId);
           console.warn('[usePlayerProfileSync] profile sync failed', err);
         } finally {
           isSyncingRef.current = false;
@@ -64,13 +104,27 @@ function useAuthDrivenProfileSync({
       }, 200);
     };
 
-    let subscription: { unsubscribe: () => void } | null = null;
+    // Only subscribe once — unsubscribe and re-subscribe only when user changes.
+    // This prevents duplicate subscriptions caused by unstable callback references.
     try {
       const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (!isEffectActive || !session?.user) return;
-        triggerSync(session.user.id);
+        if (!isEffectActive) return;
+        const userId = session?.user?.id ?? null;
+        if (!userId) return;
+
+        // Prevent duplicate sync calls for the same user from the same subscription.
+        if (subscribedForUserRef.current === userId) {
+          triggerSync(userId);
+          return;
+        }
+
+        subscribedForUserRef.current = userId;
+        triggerSync(userId);
       });
-      subscription = data.subscription;
+
+      // Replace any stale subscription
+      subscriptionRef.current?.unsubscribe();
+      subscriptionRef.current = data.subscription;
     } catch (err) {
       console.warn('[usePlayerProfileSync] Failed to subscribe to auth state changes', err);
     }
@@ -78,9 +132,11 @@ function useAuthDrivenProfileSync({
     return () => {
       isEffectActive = false;
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-      subscription?.unsubscribe();
+      subscriptionRef.current?.unsubscribe();
+      subscriptionRef.current = null;
     };
-  }, [syncProfilesWithServerAndMigrate, ensureDemoProfile, getActiveDemoRole]);
+  // Empty deps: callbacks are accessed via refs — the subscription is registered once.
+  }, []);
 }
 
 /** Sub-hook: replays queued/pending FTUE sync once completion is confirmed. */

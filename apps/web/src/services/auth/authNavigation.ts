@@ -100,7 +100,10 @@ function sanitizePreferredPath(path: string | null): string | null {
     return null;
   }
 
-  if (GENERIC_AUTH_ENTRY_ROUTES.has(path)) {
+  // Strip query strings before checking against the blocked-routes set.
+  // e.g. /login?email=foo&from=ftue → /login → blocked ✓
+  const pathWithoutQuery = path.split('?')[0].split('#')[0];
+  if (GENERIC_AUTH_ENTRY_ROUTES.has(path) || GENERIC_AUTH_ENTRY_ROUTES.has(pathWithoutQuery)) {
     return null;
   }
 

@@ -1,0 +1,3 @@
+/* Module-level CSS entry — forward to legacy styles so we have a single import point */
+@import "../../styles/kidThemes.css";
+

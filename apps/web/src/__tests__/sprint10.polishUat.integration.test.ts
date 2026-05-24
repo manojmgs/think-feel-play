@@ -112,7 +112,7 @@ describe('[ONLINE] Sprint 10 — Polish & UAT integration', () => {
     it('getMe returns user data after account creation', async () => {
       vi.spyOn(ApiClient.users, 'getMe').mockResolvedValueOnce({
         data: {
-          id: 1, firebaseUid: 'uid_alice', email: 'alice@example.com',
+          id: 1, supabaseUid: 'uid_alice', email: 'alice@example.com',
           displayName: 'Alice', role: 'parent', isActive: true,
         },
         error: null,

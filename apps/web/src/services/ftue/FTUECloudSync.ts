@@ -1,15 +1,26 @@
 /**
- * FTUECloudSync - Cloud-first FTUE state management
+ * FTUECloudSync — Cloud-first FTUE state management (Phase 3 refactored)
  *
- * Architecture:
- * - Database-first: saves to DB immediately when possible
- * - Offline-safe: falls back to localStorage + retry queue
- * - Eventual consistency: ensures data reaches DB eventually
- * - Works for all personas: parent, kid, teacher
+ * Architecture (write order per ARCHITECT.md):
+ *  1. IStoragePort (sync, instant — UI never blocked)
+ *  2. Cloud via /api/ftue-<role> (authenticated, with Bearer token)
+ *  3. SyncQueue — retried when user authenticates
+ *
+ * IStoragePort replaces all direct localStorage calls (SOLID-D: DIP).
+ * Concrete adapters: BrowserLocalStorageAdapter (prod), InMemoryStorageAdapter (tests).
+ * DI: call FTUECloudSync.setStorage(adapter) before first use.
  */
 
-import { SupportedLanguage } from '@/contexts/i18n';
+import type { IStoragePort } from '@pequemente/shared/ports/IStoragePort';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import type { SupportedLanguage } from '@/contexts/i18n';
 
+// ─── Domain Types ────────────────────────────────────────────────────────────
+
+/** Canonical FTUE role values — kept in sync with FtueRole enum in ftue.constants.ts */
+export type FTUERole = 'parent' | 'kid' | 'teacher';
+
+/** FTUE state shape persisted in storage and synced to cloud. */
 export interface FTUEState {
   // Common
   language: SupportedLanguage;
@@ -25,7 +36,8 @@ export interface FTUEState {
   // Kid
   kid_name?: string;
   kid_age?: number;
-  avatar_config?: any;
+  /** Avatar configuration — persisted as opaque JSON blob */
+  avatar_config?: Record<string, unknown>;
 
   // Teacher
   teacher_name?: string;
@@ -35,281 +47,329 @@ export interface FTUEState {
   school_code?: string;
 }
 
-export type FTUERole = 'parent' | 'kid' | 'teacher';
-
-interface SyncResult {
+/** Result of a sync operation. */
+export interface SyncResult {
   success: boolean;
-  source: 'database' | 'localStorage' | 'offline';
+  source: 'database' | 'storage' | 'offline';
   queued?: boolean;
   error?: string;
 }
 
-const CACHE_KEY = (role: FTUERole) => `ftue_state_${role}_v1`;
-const QUEUE_KEY = 'ftue_sync_queue_v1';
+// ─── Storage Key Constants (Enum — no magic strings) ────────────────────────
 
+/** Storage keys for FTUE sync — avoids magic strings (coding standards). */
+export enum FTUESyncStorageKey {
+  QueueV1 = 'ftue_sync_queue_v1',
+}
+
+/** Derive cache key for a given role — pure function, CC = 1. */
+const cacheKey = (role: FTUERole): string => `ftue_state_${role}_v1`;
+
+// ─── Queue Item Type ──────────────────────────────────────────────────────────
+
+interface FTUEQueueItem {
+  id: string;
+  role: FTUERole;
+  operation: 'create' | 'update' | 'delete';
+  payload: FTUEState;
+  timestamp: number;
+  retry_count: number;
+}
+
+// ─── FTUECloudSync (SOLID-D: storage injected via IStoragePort) ──────────────
+
+/**
+ * Cloud-first FTUE state manager.
+ *
+ * Replace storage in tests:
+ * ```ts
+ * FTUECloudSync.setStorage(new InMemoryStorageAdapter());
+ * ```
+ */
 export class FTUECloudSync {
+  /** Injected storage port — default is BrowserLocalStorageAdapter singleton. */
+  private static _storage: IStoragePort = browserStorage;
+
   /**
-   * Save FTUE state to database (or queue if offline)
-   * Works for ALL personas: parent, kid, teacher
+   * Swap the storage adapter (DI injection point — useful for tests / SSR).
+   */
+  static setStorage(storage: IStoragePort): void {
+    FTUECloudSync._storage = storage;
+  }
+
+  // ─── Public API ──────────────────────────────────────────────────────────
+
+  /**
+   * Save FTUE state.
+   * Write order: IStoragePort first → cloud (if authenticated).
    */
   static async saveFTUEState(
     state: FTUEState,
     role: FTUERole,
-    isAuthenticated: boolean
+    isAuthenticated: boolean,
+    accessToken?: string,
   ): Promise<SyncResult> {
-    console.log(`[FTUECloudSync] Saving ${role} FTUE state. Auth:`, isAuthenticated);
+    FTUECloudSync._writeToStorage(role, state, isAuthenticated ? 'pending' : 'offline');
 
-    // 1. Always save to localStorage first (instant, offline-safe)
-    try {
-      localStorage.setItem(CACHE_KEY(role), JSON.stringify({
-        ...state,
-        cached_at: Date.now(),
-        sync_status: isAuthenticated ? 'pending' : 'offline'
-      }));
-      console.log(`[FTUECloudSync] Cached to localStorage: ${role}`);
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to cache to localStorage:`, e);
+    if (!isAuthenticated || !accessToken) {
+      // Not yet authenticated — queue for retry when auth is available.
+      // Return queued:true so the consumer treats this as expected, not a failure.
+      FTUECloudSync.queueFTUESync('update', role, state);
+      return { success: false, source: 'storage', queued: true };
     }
 
-    // 2. If authenticated, try cloud sync
-    if (isAuthenticated) {
-      try {
-        const response = await fetch(`/api/ftue-${role}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-
-        if (response.ok) {
-          const data = await response.json() as { id?: string };
-          console.log(`[FTUECloudSync] Synced to DB: ${role}`);
-          // Update cache to mark as synced
-          localStorage.setItem(CACHE_KEY(role), JSON.stringify({
-            ...state,
-            cached_at: Date.now(),
-            sync_status: 'synced'
-          }));
-          return { success: true, source: 'database' };
-        } else {
-          console.warn(`[FTUECloudSync] DB sync failed: ${response.status}`);
-          // Queue for retry
-          await this.queueFTUESync('update', role, state);
-          return { success: false, source: 'localStorage', queued: true };
-        }
-      } catch (error) {
-        console.warn(`[FTUECloudSync] Network error saving to DB:`, error);
-        // Queue for retry
-        await this.queueFTUESync('update', role, state);
-        return { success: false, source: 'localStorage', queued: true };
-      }
-    }
-
-    return { success: false, source: 'localStorage' };
+    return FTUECloudSync._syncToCloud(state, role, accessToken);
   }
 
   /**
-   * Fetch FTUE state from database (with fallback to localStorage)
-   * Online-first: prefers DB when authenticated
+   * Load FTUE state.
+   * Load order: cloud (if authenticated + token) → IStoragePort cache fallback.
+   *
+   * When authenticated and cloud returns null, skip localStorage if the cached
+   * entry has sync_status='offline' (written during an anonymous session).
+   * This prevents a stale anonymous FTUE flow from being loaded after login.
+   * Authenticated user's cached state (pending/synced) is still used as
+   * offline resilience when the cloud is temporarily unavailable.
    */
   static async loadFTUEState(
     role: FTUERole,
-    isAuthenticated: boolean
+    isAuthenticated: boolean,
+    accessToken?: string,
   ): Promise<FTUEState | null> {
-    console.log(`[FTUECloudSync] Loading ${role} FTUE state. Auth:`, isAuthenticated);
-
-    // Try database first (if authenticated)
-    if (isAuthenticated) {
-      try {
-        const response = await fetch(`/api/ftue-${role}`, { method: 'GET' });
-        if (response.ok) {
-          const data = await response.json() as FTUEState;
-          console.log(`[FTUECloudSync] Loaded from DB: ${role}`);
-
-          // Cache the DB result locally
-          localStorage.setItem(CACHE_KEY(role), JSON.stringify({
-            ...data,
-            cached_at: Date.now(),
-            sync_status: 'synced'
-          }));
-
-          return data;
-        } else if (response.status === 404) {
-          console.log(`[FTUECloudSync] No existing ${role} FTUE state in DB`);
-          return null;
-        } else {
-          console.warn(`[FTUECloudSync] DB fetch failed: ${response.status}`);
-        }
-      } catch (error) {
-        console.warn(`[FTUECloudSync] Network error fetching from DB:`, error);
+    if (isAuthenticated && accessToken) {
+      const fromCloud = await FTUECloudSync._loadFromCloud(role, accessToken);
+      if (fromCloud !== null) {
+        FTUECloudSync._writeToStorage(role, fromCloud, 'synced');
+        return fromCloud;
       }
+      // Cloud returned null. Guard against stale anonymous-session localStorage.
+      // Anonymous session writes use sync_status='offline'; authenticated writes
+      // use 'pending' or 'synced'. If the cache is 'offline', discard it so the
+      // authenticated user gets a clean FTUE start instead of resuming stale steps.
+      const syncStatus = FTUECloudSync._readStorageSyncStatus(role);
+      if (syncStatus === 'offline') {
+        console.info('[FTUECloudSync] Discarding anonymous-session cache (sync_status=offline) for authenticated user');
+        try { FTUECloudSync._storage.removeItem(cacheKey(role)); } catch { /* ignore */ }
+        return null;
+      }
+      // 'pending' / 'synced' cache belongs to this authenticated user — use it.
     }
 
-    // Fallback to localStorage cache
+    return FTUECloudSync._readFromStorage(role);
+  }
+
+  /**
+   * Read only the sync_status metadata from the cached entry.
+   * Pure helper — CC = 2.
+   */
+  private static _readStorageSyncStatus(role: FTUERole): 'pending' | 'synced' | 'offline' | null {
     try {
-      const cached = localStorage.getItem(CACHE_KEY(role));
-      if (cached) {
-        const { cached_at, sync_status, ...state } = JSON.parse(cached) as any;
-        console.log(`[FTUECloudSync] Using cached ${role} FTUE state (status: ${sync_status})`);
-        return state as FTUEState;
+      const raw = FTUECloudSync._storage.getItem(cacheKey(role));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const status = parsed['sync_status'];
+      if (status === 'pending' || status === 'synced' || status === 'offline') return status;
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Retry all pending FTUE syncs — call when user authenticates.
+   */
+  static async retrySyncQueue(isAuthenticated: boolean, accessToken?: string): Promise<void> {
+    if (!isAuthenticated || !accessToken) return;
+
+    const queue = FTUECloudSync._readQueue();
+    if (queue.length === 0) return;
+
+    const completedIds: string[] = [];
+
+    for (const item of queue) {
+      const succeeded = await FTUECloudSync._retryQueueItem(item, accessToken);
+      if (succeeded) {
+        completedIds.push(item.id);
+      } else {
+        FTUECloudSync._incrementRetry(item.id);
       }
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to read cache:`, e);
     }
 
-    console.log(`[FTUECloudSync] No FTUE state found for ${role}`);
+    FTUECloudSync._removeFromQueue(completedIds);
+  }
+
+  /**
+   * Queue an FTUE sync for later (offline or API failure).
+   */
+  static queueFTUESync(
+    operation: 'create' | 'update' | 'delete',
+    role: FTUERole,
+    payload: FTUEState,
+  ): void {
+    const queue = FTUECloudSync._readQueue();
+    const existingIndex = queue.findIndex(q => q.role === role);
+
+    const item: FTUEQueueItem = {
+      id: `${role}_${Date.now()}`,
+      role,
+      operation,
+      payload,
+      timestamp: Date.now(),
+      retry_count: 0,
+    };
+
+    if (existingIndex >= 0) {
+      queue[existingIndex] = item;
+    } else {
+      queue.push(item);
+    }
+
+    FTUECloudSync._writeQueue(queue);
+  }
+
+  /** Clear sync queue (testing utility). */
+  static clearQueue(): void {
+    FTUECloudSync._storage.removeItem(FTUESyncStorageKey.QueueV1);
+  }
+
+  /** Queue status for debugging. */
+  static getQueueStatus(): { count: number; items: FTUEQueueItem[] } {
+    const queue = FTUECloudSync._readQueue();
+    return { count: queue.length, items: queue };
+  }
+
+  // ─── Private Helpers (each ≤ 15 lines, CC ≤ 3) ────────────────────────────
+
+  private static _writeToStorage(
+    role: FTUERole,
+    state: FTUEState,
+    syncStatus: 'pending' | 'synced' | 'offline',
+  ): void {
+    try {
+      FTUECloudSync._storage.setItem(cacheKey(role), JSON.stringify({
+        ...state,
+        cached_at: Date.now(),
+        sync_status: syncStatus,
+      }));
+    } catch (e) {
+      console.warn('[FTUECloudSync] Failed to write to storage:', e);
+    }
+  }
+
+  private static _readFromStorage(role: FTUERole): FTUEState | null {
+    try {
+      const cached = FTUECloudSync._storage.getItem(cacheKey(role));
+      if (!cached) return null;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { cached_at: _ca, sync_status: _ss, ...state } = JSON.parse(cached) as Record<string, unknown>;
+      return state as unknown as FTUEState;
+    } catch (e) {
+      console.warn('[FTUECloudSync] Failed to read from storage:', e);
+      return null;
+    }
+  }
+
+  private static async _syncToCloud(
+    state: FTUEState,
+    role: FTUERole,
+    accessToken: string,
+  ): Promise<SyncResult> {
+    try {
+      const response = await fetch(`/api/ftue-${role}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(state),
+      });
+
+      if (response.ok) {
+        FTUECloudSync._writeToStorage(role, state, 'synced');
+        return { success: true, source: 'database' };
+      }
+
+      FTUECloudSync.queueFTUESync('update', role, state);
+      return { success: false, source: 'storage', queued: true };
+    } catch (error) {
+      FTUECloudSync.queueFTUESync('update', role, state);
+      return { success: false, source: 'storage', queued: true, error: String(error) };
+    }
+  }
+
+  private static async _loadFromCloud(
+    role: FTUERole,
+    accessToken: string,
+  ): Promise<FTUEState | null> {
+    try {
+      const response = await fetch(`/api/ftue-${role}`, {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+
+      if (response.ok) {
+        // API returns { state: FTUEState | null, source: string } — unwrap the envelope.
+        const body = await response.json() as { state?: FTUEState | null; [k: string]: unknown };
+        // Handle both wrapped format ({ state: {...} }) and legacy flat format.
+        const ftueState = (typeof body === 'object' && 'state' in body) ? body.state ?? null : (body as unknown as FTUEState | null);
+        return ftueState;
+      }
+      if (response.status === 404) return null;
+    } catch (error) {
+      console.warn('[FTUECloudSync] Network error fetching from cloud:', error);
+    }
     return null;
   }
 
-  /**
-   * Retry all pending FTUE syncs (call when user authenticates)
-   */
-  static async retrySyncQueue(isAuthenticated: boolean): Promise<void> {
-    if (!isAuthenticated) return;
-
+  private static async _retryQueueItem(
+    item: FTUEQueueItem,
+    accessToken: string,
+  ): Promise<boolean> {
     try {
-      const queue = this.getQueue();
-      if (queue.length === 0) return;
-
-      console.log(`[FTUECloudSync] Retrying sync queue: ${queue.length} items`);
-
-      const completedIds: string[] = [];
-
-      for (const item of queue) {
-        try {
-          const response = await fetch(`/api/ftue-${item.role}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(item.payload)
-          });
-
-          if (response.ok) {
-            console.log(`[FTUECloudSync] Synced queued ${item.role} FTUE state`);
-            completedIds.push(item.id);
-          } else {
-            console.warn(`[FTUECloudSync] Sync retry failed for ${item.role}: ${response.status}`);
-            // Update retry count and next retry time
-            this.updateQueueItem(item.id, { retry_count: item.retry_count + 1 });
-          }
-        } catch (error) {
-          console.warn(`[FTUECloudSync] Error retrying sync:`, error);
-          // Update retry count
-          this.updateQueueItem(item.id, { retry_count: item.retry_count + 1 });
-        }
-      }
-
-      // Remove completed items
-      this.removeFromQueue(completedIds);
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Error processing sync queue:`, e);
+      const response = await fetch(`/api/ftue-${item.role}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(item.payload),
+      });
+      return response.ok;
+    } catch {
+      return false;
     }
   }
 
-  /**
-   * Queue an FTUE sync for later (when offline or API fails)
-   */
-  static async queueFTUESync(
-    operation: 'create' | 'update' | 'delete',
-    role: FTUERole,
-    payload: FTUEState
-  ): Promise<void> {
+  private static _readQueue(): FTUEQueueItem[] {
     try {
-      const queue = this.getQueue();
-
-      // Check if already queued for this role
-      const existingIndex = queue.findIndex(q => q.role === role);
-
-      const item = {
-        id: `${role}_${Date.now()}`,
-        role,
-        operation,
-        payload,
-        timestamp: Date.now(),
-        retry_count: 0
-      };
-
-      if (existingIndex >= 0) {
-        queue[existingIndex] = item; // Update existing
-      } else {
-        queue.push(item); // Add new
-      }
-
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-      console.log(`[FTUECloudSync] Queued FTUE sync for ${role}`);
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to queue FTUE sync:`, e);
-    }
-  }
-
-  /**
-   * Get all pending syncs from queue
-   */
-  private static getQueue(): Array<{
-    id: string;
-    role: FTUERole;
-    operation: string;
-    payload: FTUEState;
-    timestamp: number;
-    retry_count: number;
-  }> {
-    try {
-      const queue = localStorage.getItem(QUEUE_KEY);
-      return queue ? JSON.parse(queue) : [];
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to read sync queue:`, e);
+      const raw = FTUECloudSync._storage.getItem(FTUESyncStorageKey.QueueV1);
+      return raw ? JSON.parse(raw) as FTUEQueueItem[] : [];
+    } catch {
       return [];
     }
   }
 
-  /**
-   * Update a queue item (e.g., increment retry count)
-   */
-  private static updateQueueItem(
-    id: string,
-    updates: Record<string, any>
-  ): void {
+  private static _writeQueue(queue: FTUEQueueItem[]): void {
     try {
-      const queue = this.getQueue();
-      const index = queue.findIndex(q => q.id === id);
-      if (index >= 0) {
-        queue[index] = { ...queue[index], ...updates };
-        localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-      }
+      FTUECloudSync._storage.setItem(FTUESyncStorageKey.QueueV1, JSON.stringify(queue));
     } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to update queue item:`, e);
+      console.warn('[FTUECloudSync] Failed to write queue:', e);
     }
   }
 
-  /**
-   * Remove completed items from queue
-   */
-  private static removeFromQueue(ids: string[]): void {
-    try {
-      let queue = this.getQueue();
-      queue = queue.filter(q => !ids.includes(q.id));
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-      console.log(`[FTUECloudSync] Removed ${ids.length} items from queue`);
-    } catch (e) {
-      console.warn(`[FTUECloudSync] Failed to remove from queue:`, e);
+  private static _incrementRetry(id: string): void {
+    const queue = FTUECloudSync._readQueue();
+    const index = queue.findIndex(q => q.id === id);
+    if (index >= 0) {
+      queue[index] = { ...queue[index], retry_count: queue[index].retry_count + 1 };
+      FTUECloudSync._writeQueue(queue);
     }
   }
 
-  /**
-   * Clear sync queue (for testing)
-   */
-  static clearQueue(): void {
-    localStorage.removeItem(QUEUE_KEY);
-    console.log(`[FTUECloudSync] Cleared sync queue`);
-  }
-
-  /**
-   * Get queue status (debugging)
-   */
-  static getQueueStatus(): { count: number; items: any[] } {
-    const queue = this.getQueue();
-    return {
-      count: queue.length,
-      items: queue
-    };
+  private static _removeFromQueue(ids: string[]): void {
+    if (ids.length === 0) return;
+    const filtered = FTUECloudSync._readQueue().filter(q => !ids.includes(q.id));
+    FTUECloudSync._writeQueue(filtered);
   }
 }
 

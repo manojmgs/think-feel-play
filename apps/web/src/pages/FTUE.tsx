@@ -30,9 +30,12 @@ import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalSt
 import {
   hasExistingAuthenticatedSession,
   markExistingAuthenticatedSession,
-  resolveAuthenticatedLandingRoute,
 } from '@/services/auth/authNavigation';
-import { isExistingProfileReentry, clearExistingProfileMarkers } from '@/services/storage/cloudProfileService';
+import {
+  isExistingProfileReentry,
+  clearExistingProfileMarkers,
+  hydrateChildProfilesFromDb,
+} from '@/services/storage/cloudProfileService';
 
 
 export function FTUEPage() {
@@ -86,7 +89,9 @@ export function FTUEPage() {
       return;
     }
 
-    navigate(resolveAuthenticatedLandingRoute(user), { replace: true });
+    // Returning user with existing session marker → always land at / (kid home);
+    // parent dashboard is PIN-gated, so / is correct for all roles here.
+    navigate(FtueRoute.KidHome, { replace: true });
   }, [completionHydrated, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, user]);
 
   const buildSyncPayload = useCallback((state: FTUEState): FtueSyncPayload => ({
@@ -416,11 +421,22 @@ export function FTUEPage() {
           setDbUserExists(exists);
           statusCheckDoneForUid.current = checkUid;
 
-          if (!ftueRequired && exists) {
-            console.info('[FTUE] ✅ Authenticated + user exists in DB + no FTUE requirement; redirecting to home');
+          if (exists) {
+            // User EXISTS in DB → always redirect to KidHome (/), regardless of role.
+            // Parent dashboard is PIN-gated — the kid home screen is the authoritative
+            // landing for all returning users.  DB is the source of truth for profiles.
+            console.info('[FTUE] ✅ Authenticated + user exists in DB; loading DB profiles → redirecting to /', {
+              ftueRequired,
+              dbUserExists: exists,
+            });
+            // DB-authoritative: hydrate child profiles into local storage (non-blocking)
+            hydrateChildProfilesFromDb().catch((e) =>
+              console.warn('[FTUE] hydrateChildProfilesFromDb failed (non-critical)', e),
+            );
+            markExistingAuthenticatedSession();
             navigate(FtueRoute.KidHome, { replace: true });
           } else {
-            console.info('[FTUE] Authenticated but FTUE continues', {
+            console.info('[FTUE] Authenticated but user not in DB yet; FTUE continues', {
               ftueRequired,
               dbUserExists: exists,
               hasAnyProfile: (profiles?.length ?? 0) > 0,
@@ -437,10 +453,17 @@ export function FTUEPage() {
       })();
     }, [completionHydrated, demoSessionRoute, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, profiles?.length, user]);
 
-  // Redirect authenticated users only when FTUE is clearly NOT needed.
+  // If authenticated, don't render FTUE only when we know skipping is valid.
   // Being authenticated alone does NOT mean onboarding is complete (parents still need privacy/consent/PIN).
   // NOTE: Redirect is handled by the DB-authoritative /ftue/status check above.
   // (Removed unconditional redirect-on-auth to preserve FTUE for new users.)
+
+  // Mark existing session when DB confirms user exists + navigation has fired
+  useEffect(() => {
+    if (isAuthenticated && dbUserExists === true && !hasExistingAuthenticatedSession()) {
+      markExistingAuthenticatedSession();
+    }
+  }, [isAuthenticated, dbUserExists]);
 
   // If FTUE already completed AND not explicitly required by player profile state, redirect back.
   // Uses hydrated completion so clearing localStorage doesn't force a completed user to stay on /ftue.
@@ -484,12 +507,14 @@ export function FTUEPage() {
   }, [completedRole, completionHydrated, dbUserExists, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, resolveRouteForRole]);
 
   // If authenticated, don't render FTUE only when we know skipping is valid.
-  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === true) {
-    console.info('[FTUE] authenticated user - not rendering FTUEFlow (dbUserExists=true), redirecting...');
+  // DB existence (`dbUserExists=true`) is the authoritative signal — ignore local `ftueRequired`
+  // which can be `true` in private mode (no local profiles/completion marker).
+  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && dbUserExists === true) {
+    console.info('[FTUE] authenticated user with DB record — not rendering FTUEFlow, redirecting...');
     return null;
   }
 
-  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && !ftueRequired && dbUserExists === null) {
+  if (!demoSessionRoute && !isDemoReentry && isAuthenticated && completionHydrated && dbUserExists === null) {
     return <HydrationLoadingCard title="Restoring your setup…" description="We are checking the saved account state before opening the app." />;
   }
 

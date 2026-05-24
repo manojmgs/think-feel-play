@@ -5,7 +5,7 @@
  * onAuthStateChanged is a genuine sign-out or a network-down situation.
  *
  * We test the PURE LOGIC (offline detection helpers) separately from the full React
- * context so tests remain fast and deterministic without Firebase mocks.
+ * context so tests remain fast and deterministic without any auth provider mocks.
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -30,7 +30,7 @@ function decideOfflineSessionRestore(
     ? (() => { try { return JSON.parse(cachedProfileRaw) as UserProfile; } catch { return null; } })()
     : null;
 
-  if (!deviceOnline && cachedProfile?.firebaseUid) {
+  if (!deviceOnline && (cachedProfile?.supabaseUid ?? cachedProfile?.firebaseUid)) {
     return { shouldRestoreOfflineSession: true, cachedProfile };
   }
 
@@ -39,6 +39,8 @@ function decideOfflineSessionRestore(
 
 const SAMPLE_PROFILE: UserProfile = {
   id: 'uid-001',
+  supabaseUid: 'uid-001',
+  /** @deprecated kept for backward-compat test — new code uses supabaseUid */
   firebaseUid: 'uid-001',
   displayName: 'Sofia',
   emailOrPhone: 'sofia@example.com',
@@ -53,7 +55,7 @@ describe('Auth offline session restore — pure logic', () => {
   it('restores offline session when device is offline and profile is cached', () => {
     const result = decideOfflineSessionRestore(false, JSON.stringify(SAMPLE_PROFILE));
     expect(result.shouldRestoreOfflineSession).toBe(true);
-    expect(result.cachedProfile?.firebaseUid).toBe('uid-001');
+    expect(result.cachedProfile?.supabaseUid).toBe('uid-001');
   });
 
   it('does NOT restore when device is online (treat as genuine sign-out)', () => {
@@ -66,12 +68,12 @@ describe('Auth offline session restore — pure logic', () => {
     expect(result.shouldRestoreOfflineSession).toBe(false);
   });
 
-  it('does NOT restore when cached profile has no firebaseUid (anonymous / demo)', () => {
+  it('does NOT restore when cached profile has no supabaseUid (anonymous / demo)', () => {
     const anonymousProfile: UserProfile = {
       id: 'anon-001',
       role: 'anonymous',
       userType: 'player',
-      // No firebaseUid
+      // No supabaseUid — anonymous/demo profiles never have auth UIDs
     };
     const result = decideOfflineSessionRestore(false, JSON.stringify(anonymousProfile));
     expect(result.shouldRestoreOfflineSession).toBe(false);

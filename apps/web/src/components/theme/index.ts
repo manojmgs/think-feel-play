@@ -2,6 +2,6 @@
  * Theme Components Index
  */
 
-export { ThemeSwitcherFloat } from './ThemeSwitcherFloat';
-export { default as ThemeSwitcherFloatDefault } from './ThemeSwitcherFloat';
+export { ThemeSwitcherFloat } from '@/modules/kid-theme';
+export { default as ThemeSwitcherFloatDefault } from '@/modules/kid-theme/ThemeSwitcherFloat';
 

@@ -12,7 +12,14 @@ export interface SupabaseServerConfig {
 function requireServerEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) {
-    throw Object.assign(new Error(`Missing required server environment variable: ${name}`), { status: 500 });
+    throw Object.assign(
+      new Error(
+        `Missing required server environment variable: ${name}. ` +
+        `Add it to .env.local (for local dev) or the Vercel dashboard (for production). ` +
+        `See .env file for instructions.`,
+      ),
+      { status: 503 },
+    );
   }
   return value;
 }

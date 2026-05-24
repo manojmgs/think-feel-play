@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// Mock useAuth to control firebaseUser
+// Mock useAuth — supabaseUser is the current auth object (firebaseUser removed May 2026)
 vi.mock('@/contexts/useAuth', () => {
   return {
-    useAuth: () => ({ firebaseUser: null }),
+    useAuth: () => ({ supabaseUser: null }),
   };
 });
 

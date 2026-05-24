@@ -47,12 +47,20 @@ vi.mock('../teacher/DataViewsPanel', () => ({
   DataViewsPanel: () => <div>data-views-panel</div>,
 }));
 
-vi.mock('@/components/ui/ThemeSwitcher', () => ({
+vi.mock('@/modules/kid-theme', () => ({
   ThemeSwitcher: () => <div>theme-switcher</div>,
 }));
 
 vi.mock('@/components/game/LanguageSwitcherFloat', () => ({
   LanguageSwitcherFloat: () => <div>language-switcher</div>,
+}));
+
+vi.mock('@/components/auth/ModeSwitch', () => ({
+  ModeSwitch: () => <div>mode-switch</div>,
+}));
+
+vi.mock('@/hooks/useClassRealtime', () => ({
+  useClassRealtime: () => undefined,
 }));
 
 import { TeacherDashboard } from '../TeacherDashboard';

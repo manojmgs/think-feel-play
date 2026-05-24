@@ -21,7 +21,7 @@
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import { useTheme, type AgeGroup } from '@/modules/kid-theme';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { Star, Lock, Zap, ChevronRight } from 'lucide-react';
 

@@ -88,6 +88,9 @@ function recoveryExpiry(): string {
 
 export default async function handler(req: Request) {
   try {
+    // createSupabaseAdminClient is called here to confirm env is ready.
+    // If SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY are missing, this throws 503.
+    // Add those vars to .env.local (local dev) or Vercel dashboard (production).
     const supabase = createSupabaseAdminClient();
     const route = parseRoute(req);
     const url = new URL(req.url);
@@ -132,7 +135,24 @@ export default async function handler(req: Request) {
     const userProfileId = context?.profile?.id ?? null;
 
     if (req.method === 'GET' && route === 'status') {
-      const row = userProfileId ? await getPinRow(supabase, userProfileId) : null;
+      // Graceful degradation: if auth verification fails (e.g. missing env vars in local dev),
+      // return isPinSet: false rather than crashing with 500/503.
+      // This prevents the parent PIN UI from blocking the user in dev environments
+      // that haven't yet set SUPABASE_SERVICE_ROLE_KEY in .env.local.
+      let resolvedProfileId: string | null = null;
+      try {
+        const ctx = await getAuthedContext(req);
+        resolvedProfileId = ctx.profile?.id ?? null;
+      } catch (authErr) {
+        const status = (authErr as { status?: number }).status ?? 500;
+        if (status === 401 || status === 404) {
+          return Response.json({ isPinSet: false, pinSetAt: null, message: 'Unauthorized' }, { status });
+        }
+        // 503 (missing env) or other server error — return safe default
+        console.error('[parent-pin] status: env/auth error, returning isPinSet: false', authErr);
+        return Response.json({ isPinSet: false, pinSetAt: null, message: 'Service unavailable — check server env vars' }, { status });
+      }
+      const row = resolvedProfileId ? await getPinRow(supabase, resolvedProfileId) : null;
       return Response.json({
         isPinSet: Boolean(row?.pin_kdf),
         pinSetAt: row?.updated_at ?? row?.created_at ?? null,

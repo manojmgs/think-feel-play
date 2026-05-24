@@ -20,7 +20,7 @@ import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { SupportedLanguage } from '@/contexts/i18n';
 import { LANGUAGE_REGISTRY } from '@/i18n/languageRegistry';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/modules/kid-theme';
 import { isYoungerAgeBand } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
 import Confetti from '@/components/game/Confetti';

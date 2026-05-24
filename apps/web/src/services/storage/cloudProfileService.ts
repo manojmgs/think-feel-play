@@ -14,6 +14,7 @@
 import { ApiClient } from '@/services/api/ApiClient';
 import { supabase } from '@/lib/supabase';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { playerRepository } from '@/services/storage/playerRepository';
 
 export interface ExistingProfile {
   found: boolean;
@@ -187,6 +188,59 @@ export function cacheProfileLocally(profile: Record<string, unknown>): void {
     console.info('[CloudProfileService] Cached profile locally');
   } catch {
     console.warn('[CloudProfileService] Could not cache profile');
+  }
+}
+
+/**
+ * DB-authoritative child profile hydration.
+ *
+ * Fetches ALL child profiles from the DB for the authenticated user and writes
+ * them into playerRepository (local storage).  Called before redirecting a
+ * returning user to `/` so that `usePlayerProfile` sees the profiles
+ * immediately on mount without waiting for a background fetch.
+ *
+ * Write order: localStorage (via playerRepository) — never blocks navigation.
+ */
+export async function hydrateChildProfilesFromDb(): Promise<{ count: number }> {
+  try {
+    const response = await ApiClient.profiles.list();
+
+    if (response.error || !Array.isArray(response.data)) {
+      console.warn('[CloudProfileService] hydrateChildProfilesFromDb: could not load profiles', response.error);
+      return { count: 0 };
+    }
+
+    const dbProfiles = response.data as Array<Record<string, unknown>>;
+    const deviceId = playerRepository.getDeviceId() ?? `device_${Date.now()}`;
+
+    const mapped = dbProfiles.map((p) => ({
+      id: String(p.id ?? ''),
+      name: String(p.nickname ?? p.name ?? 'Child'),
+      avatar: String(p.avatar_url ?? p.avatar ?? '🧒'),
+      createdAt: p.created_at ? new Date(String(p.created_at)).toISOString() : new Date().toISOString(),
+      deviceId,
+      serverId: String(p.id ?? ''),
+      synced: true,
+      age: p.age != null ? Number(p.age) : undefined,
+    }));
+
+    if (mapped.length > 0) {
+      // Merge with any existing local profiles so we don't clobber demo profiles
+      const existing = playerRepository.getProfiles() as Array<Record<string, unknown>>;
+      const existingIds = new Set(existing.map((e) => String(e.id)));
+      const toAdd = mapped.filter((m) => !existingIds.has(m.id));
+      playerRepository.saveProfiles([
+        ...existing,
+        ...toAdd,
+      ] as Parameters<typeof playerRepository.saveProfiles>[0]);
+
+      console.info('[CloudProfileService] hydrateChildProfilesFromDb: saved', mapped.length, 'profiles to local');
+    }
+
+    return { count: mapped.length };
+  } catch (err) {
+    console.warn('[CloudProfileService] hydrateChildProfilesFromDb failed (non-blocking):', err);
+    return { count: 0 };
   }
 }
 

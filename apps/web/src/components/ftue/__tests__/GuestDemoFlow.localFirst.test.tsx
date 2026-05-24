@@ -6,7 +6,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const onDemoCompleteMock = vi.fn();
 const onCancelMock = vi.fn();
-const { toastMock } = vi.hoisted(() => ({
+const { createDemoKidSessionMock, startDemoSessionMock, toastMock } = vi.hoisted(() => ({
+  createDemoKidSessionMock: vi.fn(async () => undefined),
+  startDemoSessionMock: vi.fn(async () => ({ data: { analyticsId: 'analytics-001', sessionId: 'session-001' }, error: null })),
   toastMock: vi.fn(),
 }));
 
@@ -24,6 +26,10 @@ vi.mock('framer-motion', () => ({
 
 vi.mock('@/hooks/use-toast', () => ({
   toast: toastMock,
+}));
+
+vi.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ language: 'en' }),
 }));
 
 vi.mock('@/services/demoLoader', () => ({
@@ -50,6 +56,20 @@ vi.mock('@/services/demoLoader', () => ({
   }),
 }));
 
+vi.mock('@/services/storage/demoKidStore', () => ({
+  createDemoKidSession: createDemoKidSessionMock,
+}));
+
+vi.mock('@/services/demo/demoSessionApi', async () => {
+  const actual = await vi.importActual('@/services/demo/demoSessionApi');
+  return {
+    ...actual,
+    startDemoSession: startDemoSessionMock,
+    detectCountryCode: () => 'IN',
+    detectDemoDeviceType: () => 'tablet',
+  };
+});
+
 vi.mock('../RoleSelection', () => ({
   RoleSelection: ({ onRoleSelect }: { onRoleSelect: (role: 'kid' | 'parent' | 'teacher') => void }) => (
     <div>
@@ -60,10 +80,10 @@ vi.mock('../RoleSelection', () => ({
   ),
 }));
 
-vi.mock('../AgeSelection', () => ({
-  AgeSelection: ({ onComplete, onBack }: { onComplete: (age: number, ageGroup: '3-5' | '5-7' | '8-10' | '11-13' | '14-17') => void; onBack: () => void }) => (
+vi.mock('../demo/DemoStartScreen', () => ({
+  DemoStartScreen: ({ onStart, onBack }: { onStart: (payload: { childNickname: string; ageBand: '3-5' | '5-7' | '8-10' | '11-13' | '14-17'; email?: string; crossDeviceConsent: boolean; marketingConsent: boolean }) => void; onBack: () => void }) => (
     <div>
-      <button type="button" onClick={() => onComplete(5, '3-5')}>finish age</button>
+      <button type="button" onClick={() => onStart({ childNickname: 'Emma', ageBand: '3-5', email: 'sarah.johnson@test.com', crossDeviceConsent: true, marketingConsent: false })}>start kid demo</button>
       <button type="button" onClick={onBack}>back</button>
     </div>
   ),
@@ -76,6 +96,8 @@ describe('GuestDemoFlow local-first demo routing', () => {
     onDemoCompleteMock.mockClear();
     onCancelMock.mockClear();
     toastMock.mockClear();
+    createDemoKidSessionMock.mockClear();
+    startDemoSessionMock.mockClear();
     window.localStorage.clear();
     window.sessionStorage.clear();
   });
@@ -113,20 +135,29 @@ describe('GuestDemoFlow local-first demo routing', () => {
     expect(metadata.demoEmail).toBe('teacher.anderson@school.com');
   });
 
-  it('collects age for the kid demo before completing locally', async () => {
+  it('starts the kid demo through the new demo start screen before completing locally', async () => {
     render(<GuestDemoFlow onDemoComplete={onDemoCompleteMock} onCancel={onCancelMock} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'kid' }));
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'finish age' })).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'start kid demo' })).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'finish age' }));
+    fireEvent.click(screen.getByRole('button', { name: 'start kid demo' }));
 
     await waitFor(() => {
       expect(onDemoCompleteMock).toHaveBeenCalledWith('kid');
     });
+
+    expect(createDemoKidSessionMock).toHaveBeenCalledWith('Emma', '3-5');
+    expect(startDemoSessionMock).toHaveBeenCalledWith(expect.objectContaining({
+      childNickname: 'Emma',
+      ageBand: '3-5',
+      email: 'sarah.johnson@test.com',
+      crossDeviceConsent: true,
+      deviceType: 'tablet',
+    }));
 
     const metadata = JSON.parse(window.localStorage.getItem('pequemente_demo_metadata') || '{}') as { role?: string; localOnly?: boolean; age?: number; ageGroup?: string; demoProfileId?: string };
     expect(metadata.role).toBe('kid');

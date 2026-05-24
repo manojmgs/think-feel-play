@@ -17,7 +17,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/modules/kid-theme';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';

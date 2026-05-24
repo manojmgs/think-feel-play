@@ -17,7 +17,7 @@
 import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import { useTheme, type AgeGroup } from '@/modules/kid-theme';
 import { getAgeBandFromAge } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';

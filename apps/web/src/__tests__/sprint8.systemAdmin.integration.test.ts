@@ -52,12 +52,12 @@ function buildAuditEntry(overrides: Partial<AuditEntry> = {}): AuditEntry {
 }
 
 function buildUserRow(overrides: Partial<{
-  id: number; firebaseUid: string; email: string;
+  id: number; supabaseUid: string; email: string;
   displayName: string; role: string; isActive: boolean;
   createdAt: string; subscription: null | { status: string; plan: string };
 }> = {}) {
   return {
-    id: 1, firebaseUid: 'uid_test_001', email: 'user@example.com',
+    id: 1, supabaseUid: 'uid_test_001', email: 'user@example.com',
     displayName: 'Test User', role: 'parent', isActive: true,
     createdAt: new Date().toISOString(), subscription: null,
     ...overrides,
@@ -106,7 +106,7 @@ describe('[ONLINE] Sprint 8 — SystemAdmin integration', () => {
     it('startImpersonation returns banner text containing "impersonating"', async () => {
       vi.spyOn(ApiClient.admin, 'startImpersonation').mockResolvedValueOnce({
         data: {
-          customToken: 'custom-firebase-token',
+          customToken: 'custom-supabase-token',
           subjectUid: 'target_uid_001',
           subjectEmail: 'target@example.com',
           subjectDisplayName: 'Target User',
@@ -368,7 +368,7 @@ describe('[ONLINE] Sprint 8 — SystemAdmin integration', () => {
   describe('[ONLINE] User search and management', () => {
     it('searchUsers returns paginated user list', async () => {
       vi.spyOn(ApiClient.admin, 'searchUsers').mockResolvedValueOnce({
-        data: { total: 2, users: [buildUserRow(), buildUserRow({ id: 2, email: 'b@b.com', firebaseUid: 'uid_002' })] },
+        data: { total: 2, users: [buildUserRow(), buildUserRow({ id: 2, email: 'b@b.com', supabaseUid: 'uid_002' })] },
         error: null,
         status: 200,
       });

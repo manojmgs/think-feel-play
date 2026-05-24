@@ -7,12 +7,12 @@ import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { CloudSyncProvider } from "@/contexts/CloudSyncContext";
-import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ThemeProvider, ThemeSwitcherFloat } from "./modules/kid-theme";
 import { ServiceProvider } from "@/contexts/ServiceProvider";
 import { GlobalSoundProvider } from "@/contexts/GlobalSoundContext";
 import { AGE_BANDS } from "@/config/ageBands";
-import { ThemeSwitcherFloat } from "@/components/theme/ThemeSwitcherFloat";
-import "@/styles/kidThemes.css";
+// Theme module (includes styles via side-effect)
+import "@/modules/kid-theme";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SkillTreeDemo from "./pages/SkillTreeDemo";
@@ -20,6 +20,7 @@ import FTUEDemo from "./pages/FTUEDemo";
 import AppDemo from "./pages/AppDemo";
 import PrivacyDemo from "./pages/PrivacyDemo";
 import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
+import { ClassDetailView } from "./components/dashboard/ClassDetailView";
 import { ParentDashboard } from "./components/dashboard/ParentDashboard";
 import DemoVerification from "@/components/demo/DemoVerification";
 import AdminPanel from '@/components/admin/AdminPanel';
@@ -67,6 +68,7 @@ function AppRoutes() {
       <Route path="/privacy-demo" element={<PrivacyDemo />} />
       <Route path="/demo/verify" element={<DemoVerification />} />
       <Route path="/teacher" element={<TeacherDashboard />} />
+      <Route path="/teacher/class/:classId" element={<ClassDetailView />} />
       <Route path="/parent" element={<ParentDashboard />} />
       <Route path="/ftue" element={<FTUEPage />} />
       <Route path="/play" element={<SharedGamesHub />} />
@@ -101,7 +103,7 @@ const App = () => {
       <AuthProvider>
         <LanguageProvider>
           <CloudSyncProvider>
-            <ThemeProvider initialAgeGroup={AGE_BANDS.EARLY_EXPLORERS}>
+              <ThemeProvider initialAgeGroup={AGE_BANDS.EARLY_EXPLORERS}>
               <GlobalSoundProvider>
               <QueryClientProvider client={queryClient}>
                 <TooltipProvider>

@@ -22,6 +22,7 @@
  */
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAuth } from '@/contexts/useAuth';
 import { usePlayerProfile, type PlayerProfile } from '@/hooks/usePlayerProfile';
@@ -32,8 +33,12 @@ import { useSessionSyncLifecycle } from './hooks/useSessionSyncLifecycle';
 import { useGameSessionSaver } from './hooks/useGameSessionSaver';
 import { useSessionEngineSync } from '@/hooks/useSessionEngineSync';
 import { useFreeSessionTimeout } from '@/hooks/useFreeSessionTimeout';
+import { useSessionWindow } from '@/hooks/useSessionWindow';
 import { resolveAgeGroup } from '@/components/game/_platform/types/ageBands';
 import { APP_CONFIG } from '@/config/appConfig';
+
+import { ChildFirstSessionFlow, type SessionSummary } from './ChildFirstSessionFlow';
+import { SessionPauseScreen } from './SessionPauseScreen';
 
 import ThinkFeelGameShell, { type GamePhaseShell } from './ThinkFeelGameShell';
 import { GameTopBar } from './_platform/chrome/GameTopBar';
@@ -77,7 +82,7 @@ import type { ReflectionResponse } from './ReflectionGate';
 
 const DEMO_CONTINUE_TO_MODES_KEY = 'pequemente_demo_continue_to_modes';
 
-// ── Profile ID resolver (pure) ────────────────────────────────────────────────
+// ── Profile ID resolver (pure) ───────────────────────────��────────────────────
 
 function resolveProfileId(profileId?: string, userId?: string): string {
   if (profileId) return profileId;
@@ -95,6 +100,7 @@ function resolveProfileId(profileId?: string, userId?: string): string {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 const ThinkFeelGame = () => {
+  const navigate = useNavigate();
   const { language } = useLanguage();
   const { user } = useAuth();
   const playerProfile = usePlayerProfile();
@@ -142,6 +148,7 @@ const ThinkFeelGame = () => {
   const [showLanguagePicker, setShowLanguagePicker] = useState(false);
   const [showReflectionGate, _setShowReflectionGate] = useState(false);
   const [feedback] = useState<unknown>(null);
+  const [sessionPaused, setSessionPaused] = useState(false);
 
   // Sudoku state
   const [sudokuScore, setSudokuScore] = useState(0);
@@ -183,6 +190,7 @@ const ThinkFeelGame = () => {
 
   const handleSessionTimeout = useCallback(() => setGamePhase('profile'), []);
   const handleLimitReached = useCallback(() => setGamePhase('mode-select'), []);
+  const handleSessionWindowLimitReached = useCallback(() => setSessionPaused(true), []);
 
   usePlaytimeTracker({
     profileId,
@@ -206,6 +214,8 @@ const ThinkFeelGame = () => {
     onTimeout: handleSessionTimeout,
     isActive: isInPlayingPhase,
   });
+
+  useSessionWindow(handleSessionWindowLimitReached);
 
   const sessionSaver = useGameSessionSaver(
     currentProfile?.id,
@@ -469,6 +479,47 @@ const ThinkFeelGame = () => {
   }
 
   if (gamePhase === 'lego-coming-soon') return <ComingSoonCard title="LEGO Builder" onBack={handleBackToModes} />;
+
+  // ── First-session clinical flow (Sprint K1) ──────────────────────────────────
+  // REGULATE BEFORE YOU RELATE: route first-time children through the
+  // RegulationAnchor → Q2 (stranger+REMEMBER) → Reflection arc.
+  // KEY: we NEVER skip this for a profile with no prior sessions.
+
+  const FIRST_SESSION_DONE_KEY = `pequemente_first_session_done:${String(currentProfile?.id ?? '')}`;
+  const isFirstSessionDone = (() => {
+    try { return localStorage.getItem(FIRST_SESSION_DONE_KEY) === 'true'; } catch { return true; }
+  })();
+
+  if (currentProfile && !isFirstSessionDone) {
+    const handleFirstSessionComplete = (summary: SessionSummary) => {
+      void summary;
+      try { localStorage.setItem(FIRST_SESSION_DONE_KEY, 'true'); } catch { /* ignore */ }
+      setGamePhase('mode-select');
+    };
+    return (
+      <ChildFirstSessionFlow
+        childProfile={{
+          id: currentProfile.id,
+          name: currentProfile.name,
+          nickname: currentProfile.name,
+          age: currentProfile.age,
+          ageGroup: resolveAgeGroup(currentProfile.age ?? 8),
+          preferredLanguage: language,
+          sessionCount: 0,
+        }}
+        onSessionComplete={handleFirstSessionComplete}
+      />
+    );
+  }
+
+  if (sessionPaused) {
+    return (
+      <SessionPauseScreen
+        childName={currentProfile?.name || player1Name}
+        onUpgrade={() => navigate('/billing')}
+      />
+    );
+  }
 
   // ── Build route nodes ───────────────────────────────────────────────────────
 

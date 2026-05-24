@@ -1,5 +1,5 @@
-import { verifyRequest, jsonError } from './_lib/auth';
-import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
+import { verifyRequest } from './_lib/auth';
+// createSupabaseAdminClient not needed — verifyRequest provides supabase client
 
 export const config = { runtime: 'nodejs20.x' };
 
@@ -56,13 +56,12 @@ async function saveFTUEState(supabase: any, userProfileId: string, state: Record
 
 export default async function handler(req: Request) {
   try {
-    const { user, profile, supabase } = await verifyRequest(req);
+    // FIX: Use user.id (auth UUID) directly — profile may not exist yet during FTUE.
+    // ftue_state.auth_user_id references auth.users(id), NOT user_profiles.id.
+    const { user, supabase } = await verifyRequest(req);
 
-    if (!profile?.id) {
-      return jsonError('Profile not found', 404);
-    }
-
-    const userProfileId = profile.id;
+    // auth user is always present after verifyRequest — no profile guard needed here.
+    const userProfileId = user.id;
 
     // GET: Load parent FTUE state
     if (req.method === 'GET') {
@@ -71,41 +70,41 @@ export default async function handler(req: Request) {
       const state = await getFTUEState(supabase, userProfileId);
 
       if (!state) {
-        return Response.json({
-          state: null,
-          message: 'No existing parent FTUE state',
-          source: 'database'
-        });
+        // Return 404 so FTUECloudSync._loadFromCloud correctly returns null
+        // (triggering localStorage fallback or fresh-start logic).
+        return new Response(
+          JSON.stringify({ state: null, message: 'No existing parent FTUE state', source: 'database' }),
+          { status: 404, headers: { 'Content-Type': 'application/json' } },
+        );
       }
 
-      return Response.json({
-        state,
-        message: 'Loaded parent FTUE state',
-        source: 'database'
-      });
+      return Response.json({ state, message: 'Loaded parent FTUE state', source: 'database' });
     }
 
     // POST: Save parent FTUE state
     if (req.method === 'POST') {
       const bodyText = await req.text();
-      const body = JSON.parse(bodyText) as Record<string, any>;
+      const body = JSON.parse(bodyText) as Record<string, unknown>;
 
       console.log('[ftue-parent] Saving FTUE state for parent:', userProfileId, {
-        has_email: !!body.parent_email,
-        has_name: !!body.parent_name,
-        language: body.language,
-        pin_set: body.parent_pin_set
+        has_email: !!(body as Record<string, unknown>).parent_email,
+        has_name: !!(body as Record<string, unknown>).parent_name,
+        language: (body as Record<string, unknown>).language,
+        pin_set: (body as Record<string, unknown>).parent_pin_set,
       });
 
-      // Validate required fields
-      if (!body.parent_email && !body.parent_name && !body.language) {
-        return jsonError('At least one field (parent_email, parent_name, or language) is required', 400);
+      // Relax validation: accept any state with at least one recognised field.
+      const b = body as Record<string, unknown>;
+      const hasAnyField = b.language || b.parent_email || b.parent_name ||
+        b.currentStep || b.role || b.consentSettings;
+      if (!hasAnyField) {
+        return Response.json({ error: 'Empty FTUE state payload' }, { status: 400 });
       }
 
-      const savedState = await saveFTUEState(supabase, userProfileId, body);
+      const savedState = await saveFTUEState(supabase, userProfileId, body as Record<string, unknown>);
 
       return Response.json({
-        id: savedState.id,
+        id: (savedState as Record<string, unknown>).id,
         state: savedState,
         message: 'Parent FTUE state saved',
         source: 'database',
@@ -113,12 +112,13 @@ export default async function handler(req: Request) {
       });
     }
 
-    return jsonError('Method not allowed', 405);
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = (error as any)?.status || 500;
+    const status = typeof (error as { status?: number }).status === 'number'
+      ? (error as { status: number }).status
+      : 500;
     console.error('[ftue-parent] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
-

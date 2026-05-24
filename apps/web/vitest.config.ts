@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@server-api': path.resolve(__dirname, '../../api'),
       '@pequemente/shared': path.resolve(__dirname, '../../packages/shared/src'),
       '@pequemente/pedagogy': path.resolve(__dirname, '../../packages/pedagogy/src'),
       '@pequemente/config': path.resolve(__dirname, '../../packages/config/src'),

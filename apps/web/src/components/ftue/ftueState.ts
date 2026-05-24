@@ -38,6 +38,9 @@ export interface DemoSessionMetadata {
   demoProfileId?: string;
   demoEmail?: string;
   demoDisplayName?: string;
+  childNickname?: string;
+  analyticsId?: string;
+  cloudSessionId?: string;
   age?: number;
   ageGroup?: string;
   language?: string;

@@ -6,14 +6,17 @@ const { trackEventMock, toastMock } = vi.hoisted(() => ({
   toastMock: vi.fn(),
 }));
 
-vi.mock('@/config/firebase', () => ({
-  db: {},
-}));
-
-vi.mock('firebase/firestore', () => ({
-  doc: vi.fn(),
-  serverTimestamp: vi.fn(() => 'server-timestamp'),
-  setDoc: vi.fn(),
+// Supabase client mock — premiumUpgradeService uses Supabase, not Firebase
+vi.mock('@/lib/supabase', () => ({
+  supabase: {
+    from: vi.fn(() => ({
+      insert: vi.fn().mockResolvedValue({ error: null }),
+      upsert: vi.fn().mockResolvedValue({ error: null }),
+      update: vi.fn().mockResolvedValue({ error: null }),
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+    })),
+  },
 }));
 
 vi.mock('@/services/AnalyticsService', () => ({
