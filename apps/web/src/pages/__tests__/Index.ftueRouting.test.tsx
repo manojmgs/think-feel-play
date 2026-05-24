@@ -86,7 +86,7 @@ describe('Index FTUE routing', () => {
     });
   });
 
-  it('redirects returning authenticated parents to their landing route instead of /ftue', async () => {
+  it('does NOT redirect returning authenticated parents — they stay at / while profiles hydrate', async () => {
     profileState = {
       ftueRequired: true,
       profiles: [],
@@ -101,8 +101,10 @@ describe('Index FTUE routing', () => {
 
     render(<Index />);
 
+    // Returning parent should NOT be redirected away from / (parent dashboard is PIN-gated)
     await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+      expect(navigateMock).not.toHaveBeenCalledWith('/parent', expect.anything());
+      expect(navigateMock).not.toHaveBeenCalledWith('/ftue', expect.anything());
     });
   });
 

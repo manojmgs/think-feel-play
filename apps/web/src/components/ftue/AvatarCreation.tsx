@@ -21,7 +21,7 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/modules/kid-theme';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ChevronLeft, ChevronRight, Shuffle, Sparkles } from 'lucide-react';

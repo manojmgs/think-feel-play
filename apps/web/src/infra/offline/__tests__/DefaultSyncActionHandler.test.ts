@@ -1,15 +1,14 @@
 /**
- * Unit tests for DefaultSyncActionHandler (Phase 5 — offline sync).
+ * Unit tests for DefaultSyncActionHandler (offline sync).
  *
  * Validates:
  * - Auth token injection (Authorization header is sent)
- * - API-first, Firestore fallback routing
+ * - API-first routing — Vercel Functions are the only sync target
  * - Idempotency: HTTP 409 treated as success
  * - 4xx client errors remove action from queue (return true)
  * - 5xx server errors trigger retry (return false)
- * - Network errors fall through to Firestore
- * - Firestore failure returns false (retry later)
- * - When neither service is available, returns false
+ * - Network errors return false (retry later)
+ * - When API is unavailable, returns false
  * - New action types route correctly
  */
 
@@ -30,10 +29,10 @@ function makeAction(type: PendingAction['type'] = 'CREATE_PROFILE', overrides?: 
   };
 }
 
-const BOTH_UP = { apiAvailable: true, firestoreAvailable: true };
-const API_ONLY = { apiAvailable: true, firestoreAvailable: false };
-const FIRESTORE_ONLY = { apiAvailable: false, firestoreAvailable: true };
-const BOTH_DOWN = { apiAvailable: false, firestoreAvailable: false };
+// Connectivity contexts — firestoreAvailable retained for port compat but unused
+const BOTH_UP      = { apiAvailable: true,  firestoreAvailable: false };
+const API_ONLY     = { apiAvailable: true,  firestoreAvailable: false };
+const BOTH_DOWN    = { apiAvailable: false, firestoreAvailable: false };
 
 describe('DefaultSyncActionHandler', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
@@ -139,24 +138,16 @@ describe('DefaultSyncActionHandler', () => {
     expect(result).toBe(false);
   });
 
-  // ── Network error fallthrough ──
+  // ── Network error handling ──
 
-  it('falls through to Firestore when fetch throws (network error)', async () => {
+  it('returns false when fetch throws (network error) — will retry later', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
-    // Mock Firestore dynamic import
-    vi.doMock('firebase/firestore', () => ({
-      getFirestore: vi.fn(() => ({})),
-      doc: vi.fn(() => ({})),
-      setDoc: vi.fn().mockResolvedValue(undefined),
-    }));
-
     const handler = new DefaultSyncActionHandler('/api/v1');
-    // API unavailable in context so it doesn't even try fetch:
-    const result = await handler.handle(makeAction(), FIRESTORE_ONLY);
+    const result = await handler.handle(makeAction(), API_ONLY);
 
-    // Firestore path should succeed
-    expect(result).toBe(true);
+    // Network error → retry later
+    expect(result).toBe(false);
   });
 
   // ── Both services down ──

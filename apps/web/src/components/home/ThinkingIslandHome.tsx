@@ -15,7 +15,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useTheme } from '@/contexts/ThemeContext';
+import { useTheme } from '@/modules/kid-theme';
 import { Settings, X, Zap, Trophy, Home, Target, BarChart3, Users, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { startGameSafe } from '@/services/gameStarter';

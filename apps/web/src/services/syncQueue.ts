@@ -117,9 +117,25 @@ function sortQueue(queue: SyncOperation[]): SyncOperation[] {
   });
 }
 
+/**
+ * Returns true if a profile ID is a temporary local ID (not yet synced to Supabase).
+ * Prevents querying UUID columns with non-UUID strings → Supabase 400.
+ */
+function isLocalProfileId(id: unknown): boolean {
+  return typeof id === 'string' && id.startsWith('local_');
+}
+
 async function performOperation(operation: SyncOperation): Promise<boolean> {
   switch (operation.type) {
     case 'SESSION_ANSWER': {
+      // Guard: skip sync if child_profile_id is still a temporary local ID.
+      // The queue item will be retried next flush, by which time the profile
+      // should have been synced and had its local ID replaced with a Supabase UUID.
+      const childId = operation.payload.child_profile_id ?? operation.payload.childProfileId;
+      if (isLocalProfileId(childId)) {
+        console.warn('[syncQueue] SESSION_ANSWER deferred — child_profile_id is still local:', childId);
+        return false; // keep in queue for retry
+      }
       const response = await ApiClient.sessions.answer(operation.payload);
       return !response.error;
     }

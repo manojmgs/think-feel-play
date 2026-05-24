@@ -26,8 +26,16 @@ export default defineConfig(({ mode }) => {
         Pragma: 'no-cache',
         Expires: '0',
       },
-      // NOTE: /api proxy removed — frontend now calls Supabase directly
-      // All backend endpoints have been migrated to Supabase client calls
+      // Proxy /api/* to the Vercel local dev server (default port 3000).
+      // Run `vercel dev` alongside `vite` for full local function support,
+      // or set VITE_API_PROXY_TARGET to override the target.
+      proxy: {
+        '/api': {
+          target: env.VITE_API_PROXY_TARGET || 'http://localhost:3000',
+          changeOrigin: true,
+          secure: false,
+        },
+      },
       hmr: {
         host: hmrHost,
         port: hmrPort,

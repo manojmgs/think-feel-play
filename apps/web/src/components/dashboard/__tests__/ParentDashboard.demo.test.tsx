@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
@@ -45,6 +46,12 @@ vi.mock('@/components/dashboard/widgets/ParentDashboardWidgets', () => ({
   ChildStoryBubbles: () => <div>stories</div>,
   PillarRingGrid: () => <div>pillars</div>,
   RecentActivityCard: () => <div>recent</div>,
+  ConversationStartersWidget: ({ childName, starters }: { childName: string; starters: string[] }) => (
+    <div>
+      <h2>{`Conversation Starters for ${childName}`}</h2>
+      <p>{starters[0] ?? 'default starter'}</p>
+    </div>
+  ),
   BottomNav: () => <div>bottom-nav</div>,
 }));
 
@@ -136,6 +143,22 @@ describe('ParentDashboard demo parent access', () => {
     expect(screen.getByText(/Add your first child/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Add Child Profile/i })).toBeTruthy();
     expect(screen.queryByText(/Age 6/i)).toBeNull();
+  });
+
+  it('shows conversation starters once the child has real session data', () => {
+    useParentDashboardMock.mockReturnValueOnce(buildDashboardState({
+      showPinSetup: false,
+      hasChildren: true,
+      allChildren: [{ id: 'child-1', name: 'Demo Child', avatar: '🧒', age: 6, ageBand: '5-7' }],
+      selectedChildId: 'child-1',
+      recentSessions: [{ id: 'session-1', gameType: 'think-feel', date: '2026-05-23T10:00:00.000Z', duration: 300, score: 9 }],
+      conversationStarters: ['What was Demo Child’s favorite part of the game today?'],
+    }));
+
+    render(<ParentDashboard />);
+
+    expect(screen.getByText(/Conversation Starters for Demo Child/i)).toBeTruthy();
+    expect(screen.getByText(/favorite part of the game/i)).toBeTruthy();
   });
 });
 

@@ -55,3 +55,49 @@ export const safeStorage = {
   },
 } as const;
 
+/* ─── Typed JSON helpers ─────────────────────────────────────────────────────
+ * DRY replacement for scattered try/catch JSON.parse blocks.
+ * All domain services import these instead of touching localStorage directly.
+ * Cyclomatic complexity: 2 per function | Cognitive complexity: 1
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * Safely read and parse a JSON value from localStorage.
+ * Returns `fallback` on missing key, invalid JSON, or any runtime error.
+ */
+export function safeReadJson<T>(key: string, fallback: T): T {
+  const raw = safeStorage.get(key);
+  if (raw === null) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Safely serialise and write a value to localStorage.
+ * Silently swallows quota / security errors.
+ */
+export function safeWriteJson<T>(key: string, value: T): void {
+  try {
+    safeStorage.set(key, JSON.stringify(value));
+  } catch {
+    // storage full or blocked — intentional no-op
+  }
+}
+
+/**
+ * Safely read a plain string from localStorage.
+ * Returns `fallback` (default '') on any error.
+ */
+export function safeReadString(key: string, fallback = ''): string {
+  return safeStorage.get(key) ?? fallback;
+}
+
+/**
+ * Safely write a plain string to localStorage.
+ */
+export function safeWriteString(key: string, value: string): void {
+  safeStorage.set(key, value);
+}

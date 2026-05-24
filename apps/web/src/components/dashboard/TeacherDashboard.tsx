@@ -13,7 +13,7 @@
  * @see docs/TEACHER_DASHBOARD_PLAN.md
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ModeSwitch } from '@/components/auth/ModeSwitch';
@@ -45,10 +45,12 @@ import { ReportsPanel } from './teacher/ReportsPanel';
 import { CompetitionBuilder } from './teacher/CompetitionBuilder';
 import { TaskPusher } from './teacher/TaskPusher';
 import { DataViewsPanel } from './teacher/DataViewsPanel';
-import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher';
+import { ThemeSwitcher } from '@/modules/kid-theme';
 import { LanguageSwitcherFloat } from '@/components/game/LanguageSwitcherFloat';
+import { useClassRealtime } from '@/hooks/useClassRealtime';
 import { getTeacherDashboardDemoData, type TeacherDashboardDemoData } from '@/services/demoLoader';
 import { readTeacherOnboardingProfile } from '@/services/storage/teacherOnboardingStore';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 // Import mock data services
 import { getMockTeacherData, StudentWithMetrics } from '@/services/mockTeacherData';
@@ -58,6 +60,7 @@ import { getAllUnifiedStudents } from '@/services/unifiedMetricsService';
 interface TeacherDashboardProps {
   institutionName?: string;
   className?: string;
+  classId?: string;
   teacherName?: string;
   teacherId?: string;
   onExport?: () => void;
@@ -89,9 +92,17 @@ type DashboardStudent = {
   status: StudentWithMetrics['status'];
 };
 
+function readClassIdFromLocation(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  return new URLSearchParams(window.location.search).get('classId');
+}
+
 export function TeacherDashboard({
   institutionName: propInstitutionName,
   className: propClassName,
+  classId: propClassId,
   teacherName: propTeacherName,
   teacherId: propTeacherId,
   onExport,
@@ -99,10 +110,11 @@ export function TeacherDashboard({
 }: TeacherDashboardProps) {
   const navigate = useNavigate();
   const [demoData, setDemoData] = useState<TeacherDashboardDemoData | null>(null);
+  const [latestRealtimeAt, setLatestRealtimeAt] = useState<string | null>(null);
   const teacherOnboardingProfile = useMemo(() => readTeacherOnboardingProfile(), []);
   const isDemoTeacherSession = useMemo(() => {
     try {
-      const raw = localStorage.getItem('pequemente_demo_metadata');
+      const raw = browserStorage.getItem('pequemente_demo_metadata');
       if (!raw) return false;
       const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string; demoProfileId?: string };
       return meta.isDemo === true && meta.role === 'teacher';
@@ -124,7 +136,7 @@ export function TeacherDashboard({
 
     const loadDemoData = async () => {
       try {
-        const raw = localStorage.getItem('pequemente_demo_metadata');
+        const raw = browserStorage.getItem('pequemente_demo_metadata');
         const meta = raw ? JSON.parse(raw) as { demoProfileId?: string } : null;
         const resolvedDemoData = await getTeacherDashboardDemoData(meta?.demoProfileId);
         if (!cancelled) {
@@ -151,6 +163,10 @@ export function TeacherDashboard({
     || demoData?.profile.className
     || teacherOnboardingProfile?.className
     || mockData.teacher.classes[0].name;
+  const classId = propClassId
+    || readClassIdFromLocation()
+    || mockData.teacher.classes[0]?.id
+    || null;
   const teacherName = propTeacherName
     || demoData?.profile.name
     || teacherOnboardingProfile?.name
@@ -164,6 +180,12 @@ export function TeacherDashboard({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<FilterType>('all');
   const [sortBy, setSortBy] = useState<SortType>('name');
+
+  const handleClassRealtimeUpdate = useCallback(() => {
+    setLatestRealtimeAt(new Date().toLocaleTimeString());
+  }, []);
+
+  useClassRealtime(classId, handleClassRealtimeUpdate);
 
   // const students = mockData.students;
   const students: DashboardStudent[] = demoData?.students || (() => {
@@ -311,6 +333,11 @@ export function TeacherDashboard({
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
             <ModeSwitch />
+            {latestRealtimeAt ? (
+              <Badge variant="outline" className="hidden md:inline-flex text-xs px-2 py-1 bg-emerald-50 text-emerald-700 border-emerald-200">
+                Live • {latestRealtimeAt}
+              </Badge>
+            ) : null}
             {/* Teacher name */}
             <span className="hidden md:block text-sm text-muted-foreground mr-2">
               👋 {teacherName}
@@ -328,6 +355,23 @@ export function TeacherDashboard({
       </header>
 
       <main className="p-4 max-w-6xl mx-auto pb-20">
+        {classId ? (
+          <button
+            type="button"
+            onClick={() => navigate(`/teacher/class/${classId}`)}
+            className="mb-4 w-full rounded-2xl border border-border bg-card p-4 text-left shadow-sm transition-colors hover:border-primary/60"
+          >
+            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Class card</p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-lg font-bold text-foreground">{className}</p>
+                <p className="text-sm text-muted-foreground">Open the live class view and heatmap</p>
+              </div>
+              <span className="text-sm font-semibold text-primary">Open →</span>
+            </div>
+          </button>
+        ) : null}
+
         {/* Student Limit Warning */}
         {isNearLimit && (
           <motion.div

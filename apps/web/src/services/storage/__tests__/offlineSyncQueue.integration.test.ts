@@ -40,9 +40,10 @@ vi.mock('@/services/api/ApiClient', () => ({
   },
 }));
 
+// Stub any legacy @/config/firebase import (module may still exist for backward compat)
 vi.mock('@/config/firebase', () => ({
-  auth: { currentUser: null },
-  db: {},
+  auth: null,
+  db: null,
   hasFirebaseApiKey: false,
 }));
 

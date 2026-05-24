@@ -656,6 +656,13 @@ export const ApiClient = {
       const childProfileId = String(data.child_profile_id ?? data.childProfileId ?? '');
       if (!childProfileId) return failure('child_profile_id is required', 400);
 
+      // Guard: local_* IDs are temporary and not valid Supabase UUIDs.
+      // Returning a deferred status prevents a 400/500 from Supabase.
+      if (childProfileId.startsWith('local_')) {
+        console.warn('[ApiClient.sessions.answer] Deferred — child_profile_id is a local temp ID:', childProfileId);
+        return failure('child_profile_id is a temporary local ID — sync deferred', 202);
+      }
+
       const { data: child, error: childError } = await supabase
         .from('child_profiles')
         .select('id')
@@ -701,7 +708,10 @@ export const ApiClient = {
     },
 
     end: (data: { sessionId: string; childProfileId: string }) =>
-      edgeFunctionRequest<{ status: string; masteryUpdated?: number }>('session-end', { method: 'POST', body: data }),
+      // Routes to api/session-end.ts (Vercel serverless) — NOT a Supabase Edge Function.
+      // In dev: proxied via vite.config proxy → localhost:3000 (vercel dev).
+      // In prod: served directly by Vercel at /api/session-end.
+      serverlessRequest<{ updated: boolean }>('/api/session-end', { method: 'POST', body: data }),
 
     getChild: async (childId: number, params?: { context?: string; limit?: number }): Promise<ApiResponse<Record<string, unknown>[]>> => {
       const ownerProfileId = await getCurrentUserProfileId(true);

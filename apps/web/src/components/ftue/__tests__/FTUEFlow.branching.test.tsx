@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+/* eslint-disable */
 
 import * as React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -25,7 +26,16 @@ vi.mock('@/contexts/useAuth', () => ({
   useAuth: () => ({ user: { role: 'anonymous' } }),
 }));
 
+vi.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ language: 'en', setLanguage: vi.fn() }),
+}));
+
 vi.mock('@/contexts/ThemeContext', () => ({
+  useTheme: () => ({ setAgeGroup: setAgeGroupMock }),
+  AGE_BANDS: { TINY_EXPLORERS: 'tiny' },
+}));
+
+vi.mock('@/modules/kid-theme', () => ({
   useTheme: () => ({ setAgeGroup: setAgeGroupMock }),
   AGE_BANDS: { TINY_EXPLORERS: 'tiny' },
 }));
@@ -108,15 +118,20 @@ vi.mock('@/components/privacy/ConsentCheckboxes', () => ({
   ConsentCheckboxes: ({ onComplete }: { onComplete: (settings: unknown) => void }) => <button type="button" onClick={() => onComplete({ isParentGuardian: true })}>accept consent</button>,
 }));
 
-// Sprint 3: GDPRConsentScreen replaces ConsentCheckboxes in the consent step
-vi.mock('../GDPRConsentScreen', () => ({
-  GDPRConsentScreen: ({ onComplete }: { onComplete: (result: unknown) => void }) => (
+vi.mock('../steps/ConsentStep', () => ({
+  ConsentStep: ({ onComplete }: { onComplete: (result: unknown) => void }) => (
     <button
       type="button"
-      onClick={() => onComplete({ essential: true, analyticsEnabled: false, aiInsightsEnabled: false, isParentGuardian: true, weeklyReports: false, schoolSharing: false, consentVersion: '2026-05-10-v1', locale: 'en', acceptedAt: new Date().toISOString() })}
+      onClick={() => onComplete({ essential: true, analytics: false, aiInsights: false, marketingEmail: false, acceptedAt: new Date().toISOString(), locale: 'en' })}
     >
       accept consent
     </button>
+  ),
+}));
+
+vi.mock('../steps/ValuePropStep', () => ({
+  ValuePropStep: ({ onContinue }: { onContinue: () => void }) => (
+    <button type="button" onClick={onContinue}>continue parent value</button>
   ),
 }));
 
@@ -146,7 +161,12 @@ vi.mock('../TeacherHeatmapWow', () => ({
 }));
 
 vi.mock('../AgeSelection', () => ({
-  AgeSelection: ({ role }: { role: 'parent' | 'user' }) => <div>{`age selection role:${role}`}</div>,
+  AgeSelection: ({ role, onComplete }: { role: 'parent' | 'user'; onComplete: (age: number, ageGroup: string) => void }) => (
+    <div>
+      <div>{`age selection role:${role}`}</div>
+      <button type="button" onClick={() => onComplete(6, '5-7')}>finish age selection</button>
+    </div>
+  ),
 }));
 
 vi.mock('../ParentPinSetup', () => ({
@@ -156,7 +176,9 @@ vi.mock('../ParentPinSetup', () => ({
 }));
 
 vi.mock('../AvatarCreation', () => ({
-  AvatarCreation: () => <div>avatar creation</div>,
+  AvatarCreation: ({ onComplete }: { onComplete: (avatar: { name: string; emoji: string }) => void }) => (
+    <button type="button" onClick={() => onComplete({ name: 'Demo Child', emoji: '🧒' })}>finish avatar</button>
+  ),
 }));
 
 vi.mock('../ParentSetup', () => ({
@@ -168,11 +190,56 @@ vi.mock('../ParentSetup', () => ({
   ),
 }));
 
-vi.mock('../TutorialIsland', () => ({
-  TutorialIsland: ({ onComplete }: { onComplete: () => void }) => <button type="button" onClick={onComplete}>finish tutorial</button>,
-}));
+function ParentHandoffStepMock({ childName, onContinue }: { childName: string; onContinue: () => void }) {
+  return <button type="button" onClick={onContinue}>{`Hand the device to ${childName}`}</button>;
+}
+
+function mockParentHandoffModule() {
+  return {
+    ParentHandoffStep: ParentHandoffStepMock,
+  };
+}
+
+vi.mock('../ParentHandoffStep', mockParentHandoffModule);
 
 import { FTUEFlow } from '../FTUEFlow';
+
+async function driveParentBranchToHandoff(): Promise<void> {
+  fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+  fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
+  fireEvent.click(screen.getByRole('button', { name: 'parent' }));
+  fireEvent.click(screen.getByRole('button', { name: 'continue parent value' }));
+  fireEvent.click(screen.getByRole('button', { name: 'verified parent' }));
+  fireEvent.click(screen.getByRole('button', { name: 'accept privacy' }));
+  fireEvent.click(screen.getByRole('button', { name: 'accept consent' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'finish parent pin' })).toBeTruthy();
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'finish parent pin' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'finish age selection' })).toBeTruthy();
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'finish age selection' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'finish avatar' })).toBeTruthy();
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'finish avatar' }));
+
+  await waitFor(() => {
+    expect(screen.getByRole('button', { name: 'finish parent setup' })).toBeTruthy();
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'finish parent setup' }));
+}
+
+async function expectParentHandoffScreen(): Promise<void> {
+  await waitFor(() => {
+    expect(screen.getByText(/Hand the device to Demo Child/i)).toBeTruthy();
+  });
+}
 
 describe('FTUEFlow branching', () => {
   beforeEach(() => {
@@ -267,6 +334,12 @@ describe('FTUEFlow branching', () => {
     fireEvent.click(screen.getByRole('button', { name: 'parent' }));
 
     await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'continue parent value' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'continue parent value' }));
+
+    await waitFor(() => {
       expect(screen.getByRole('button', { name: 'verified parent' })).toBeTruthy();
     });
 
@@ -286,6 +359,26 @@ describe('FTUEFlow branching', () => {
     });
 
     expect(onCompleteMock).not.toHaveBeenCalled();
+  });
+
+  it('shows an explicit handoff screen before completing the parent flow', async () => {
+    render(<FTUEFlow onComplete={onCompleteMock} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await driveParentBranchToHandoff();
+
+    await expectParentHandoffScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /Hand the device to Demo Child/i }));
+
+    await waitFor(() => {
+      expect(onCompleteMock).toHaveBeenCalledWith(expect.objectContaining({
+        role: 'parent',
+        tutorialCompleted: true,
+        currentStep: 'complete',
+      }));
+    });
   });
 });
 

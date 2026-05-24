@@ -4,205 +4,129 @@ import { RoleSelection } from './RoleSelection';
 import { GuestDemoFlow } from './GuestDemoFlow';
 import { ParentVerification } from '@/components/privacy/ParentVerification';
 import { PrivacyPolicy } from '@/components/privacy/PrivacyPolicy';
-import { GDPRConsentScreen } from './GDPRConsentScreen';
+import { ConsentStep } from './steps/ConsentStep';
 import { LanguageSelection } from './LanguageSelection';
 import { ParentPinSetup } from './ParentPinSetup';
 import { AgeSelection } from './AgeSelection';
 import { AvatarCreation } from './AvatarCreation';
 import { ParentSetup } from './ParentSetup';
 import { TeacherSetup } from './TeacherSetup';
-// Sprint 4: teacher FTUE multi-step
 import { TeacherPathSelect } from './TeacherPathSelect';
 import { SchoolCodeJoin } from './SchoolCodeJoin';
 import { TeacherHeatmapWow } from './TeacherHeatmapWow';
-import { TutorialIsland } from './TutorialIsland';
-import { type FTUEState } from './FTUEFlow';
+import { ParentHandoffStep } from './ParentHandoffStep';
+import { ValuePropStep } from './steps/ValuePropStep';
+import { type FTUEState, type TeacherPath } from './FTUEFlow';
+import type { UserRole } from './RoleSelection';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
+import type { AvatarConfig } from './AvatarCreation';
+import type { ParentSettings } from './ParentSetup';
+import type { AgeGroup } from '@/modules/kid-theme';
+import type { ReactElement } from 'react';
+
+/** Typed handler bag — no `any` allowed. Each handler maps to its consuming component. */
+export interface FTUEStepHandlers {
+  handleSplashComplete: () => void;
+  handleLanguageComplete: (language: string) => void;
+  handleRoleSelect: (role: UserRole) => void;
+  handleValuePropContinue: () => void;
+  handleParentVerified: (email: string, fullName?: string) => void;
+  handlePrivacyPolicyAccept: () => void;
+  handleConsentComplete: (settings: ConsentSettings) => void | Promise<void>;
+  handleParentPinComplete: (pin: string) => void;
+  handleAgeComplete: (age: number, ageGroup: AgeGroup) => void;
+  handleAvatarComplete: (avatar: AvatarConfig) => void;
+  handleParentSetupComplete: (settings: ParentSettings) => void;
+  handleParentSetupSkip: () => void;
+  // Teacher FTUE multi-step
+  handleTeacherPathSelect: (path: TeacherPath) => void;
+  handleTeacherSetupComplete: (data: { name: string; email: string; institutionName?: string; className?: string; age?: number }) => void;
+  handleSchoolCodeJoin: (code: string) => void;
+  handleTeacherHeatmapDone: () => void;
+  handleDemoComplete: (role: UserRole) => void;
+  handleTutorialComplete: () => Promise<void>;
+}
 
 interface FTUEStepRendererProps {
   state: FTUEState;
   showDemoFlow: boolean;
   isParentGuardian: boolean;
-  onStepHandlers: {
-    handleSplashComplete: () => void;
-    handleLanguageComplete: (language: string) => void;
-    handleRoleSelect: (role: any) => void;
-    handleParentVerified: (email: string, fullName?: string) => void;
-    handlePrivacyPolicyAccept: () => void;
-    handleConsentComplete: (settings: any) => void | Promise<void>;
-    handleParentPinComplete: (pin: string) => void;
-    handleAgeComplete: (age: number, ageGroup: any) => void;
-    handleAvatarComplete: (avatar: any) => void;
-    handleParentSetupComplete: (settings: any) => void;
-    handleParentSetupSkip: () => void;
-    // Sprint 4 teacher handlers
-    handleTeacherPathSelect: (path: any) => void;
-    handleTeacherSetupComplete: (data: any) => void;
-    handleSchoolCodeJoin: (code: string) => void;
-    handleTeacherHeatmapDone: () => void;
-    handleDemoComplete: (role: any) => void;
-    handleTutorialComplete: () => Promise<void>;
-  };
+  onStepHandlers: FTUEStepHandlers;
   onGoBack: (step: FTUEState['currentStep']) => void;
   onTryDemo: () => void;
   onSignIn: () => void;
   onDemoCancel: () => void;
 }
 
+const SLIDE = { initial: { opacity: 0, x: 50 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -50 } } as const;
+const FADE  = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } as const;
+
+function wrapStep(key: string, variant: typeof SLIDE | typeof FADE, child: ReactElement): ReactElement {
+  return <motion.div key={key} {...variant}>{child}</motion.div>;
+}
+
+const STEP_RENDERERS: Partial<Record<FTUEState['currentStep'], (props: FTUEStepRendererProps) => ReactElement>> = {
+  splash: ({ onStepHandlers: h }) => wrapStep('splash', FADE, <SplashScreen onComplete={h.handleSplashComplete} />),
+  language: ({ onStepHandlers: h, onGoBack }) => wrapStep('language', SLIDE, <LanguageSelection onComplete={h.handleLanguageComplete} onBack={() => onGoBack('language')} />),
+  role: ({ onStepHandlers: h, onTryDemo, onSignIn }) => wrapStep('role', SLIDE, <RoleSelection onRoleSelect={h.handleRoleSelect} onTryDemo={onTryDemo} onSignIn={onSignIn} />),
+  'parent-verification': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-verification', SLIDE, <ParentVerification onVerified={h.handleParentVerified} onBack={() => onGoBack('parent-verification')} />),
+  'value-prop': ({ onStepHandlers: h, onTryDemo }) => wrapStep('value-prop', SLIDE, <ValuePropStep onContinue={h.handleValuePropContinue} onTryDemo={onTryDemo} />),
+  'privacy-policy': ({ onStepHandlers: h, onGoBack }) => wrapStep('privacy-policy', SLIDE, <PrivacyPolicy onAccept={h.handlePrivacyPolicyAccept} onBack={() => onGoBack('privacy-policy')} />),
+  consent: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('consent', SLIDE, (
+    <ConsentStep
+      language={state.language || 'en'}
+      onComplete={(result) => {
+        void h.handleConsentComplete({
+          learningAnalytics: result.analytics,
+          weeklyReports: false,
+          schoolSharing: false,
+          futureAIFeatures: result.aiInsights,
+          marketingEmail: result.marketingEmail,
+          isParentGuardian: true,
+          timestamp: result.acceptedAt,
+        });
+      }}
+      onBack={() => onGoBack('consent')}
+    />
+  )),
+  'parent-pin': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-pin', SLIDE, <ParentPinSetup onComplete={h.handleParentPinComplete} onBack={() => onGoBack('parent-pin')} />),
+  age: ({ isParentGuardian, onStepHandlers: h, onGoBack }) => wrapStep('age', SLIDE, <AgeSelection role={isParentGuardian ? 'parent' : 'user'} onComplete={h.handleAgeComplete} onBack={() => onGoBack('age')} />),
+  avatar: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('avatar', SLIDE, <AvatarCreation ageGroup={state.ageGroup} onComplete={h.handleAvatarComplete} onBack={() => onGoBack('avatar')} />),
+  'parent-setup': ({ state, onStepHandlers: h, onGoBack }) => wrapStep('parent-setup', SLIDE, <ParentSetup childName={state.avatar?.name ?? 'Your child'} onComplete={h.handleParentSetupComplete} onSkip={h.handleParentSetupSkip} onBack={() => onGoBack('parent-setup')} initialEmail={state.parentEmail ?? ''} />),
+  tutorial: ({ state, onStepHandlers: h }) => wrapStep('tutorial', SLIDE, <ParentHandoffStep childName={state.avatar?.name ?? 'Explorer'} childAvatar={state.avatar?.emoji ?? '🧒'} childAge={state.age || 6} onContinue={h.handleTutorialComplete} />),
+  'teacher-path-select': ({ onStepHandlers: h, onGoBack }) => wrapStep('teacher-path-select', SLIDE, <TeacherPathSelect onSelect={h.handleTeacherPathSelect} onBack={() => onGoBack('teacher-path-select')} />),
+  'teacher-setup': ({ onStepHandlers: h, onGoBack }) => wrapStep('teacher-setup', SLIDE, <TeacherSetup onComplete={h.handleTeacherSetupComplete} onBack={() => onGoBack('teacher-setup')} />),
+  'school-code': ({ state, onStepHandlers: h, onGoBack }) => wrapStep('school-code', SLIDE, <SchoolCodeJoin teacherEmail={state.teacherEmail ?? ''} onJoin={h.handleSchoolCodeJoin} onSkip={h.handleTeacherHeatmapDone} onBack={() => onGoBack('school-code')} />),
+  'teacher-heatmap-wow': ({ state, onStepHandlers: h }) => wrapStep('teacher-heatmap-wow', FADE, <TeacherHeatmapWow teacherName={state.teacherName ?? null} onContinue={h.handleTeacherHeatmapDone} />),
+};
+
 /**
- * FTUEStepRenderer: Renders all FTUE steps (splash, role, language, etc.)
- * Extracted from FTUEFlow to isolate UI rendering logic from state management.
- * This component is <150 lines focused on rendering; orchestration stays in FTUEFlow.
+ * Resolve the single active step element (with a stable unique key).
+ * AnimatePresence mode="wait" requires exactly ONE direct child at a time.
+ * Returning `null` from this function means no step is active (loading state).
  */
-export function FTUEStepRenderer({
-  state,
-  showDemoFlow,
-  isParentGuardian,
-  onStepHandlers,
-  onGoBack,
-  onTryDemo,
-  onSignIn,
-  onDemoCancel,
-}: FTUEStepRendererProps) {
+function resolveActiveStep(props: FTUEStepRendererProps): ReactElement | null {
+  const { state, showDemoFlow, onStepHandlers: h, onDemoCancel } = props;
+
+  if (showDemoFlow) {
+    return wrapStep('demo-flow', SLIDE, <GuestDemoFlow onDemoComplete={h.handleDemoComplete} onCancel={onDemoCancel} />);
+  }
+
+  return STEP_RENDERERS[state.currentStep]?.(props) ?? null;
+}
+
+/**
+ * FTUEStepRenderer — renders exactly ONE keyed step inside AnimatePresence.
+ *
+ * FIX: was using multiple sub-renderer fragments → AnimatePresence saw multiple
+ * children with duplicate empty keys `""`. Replaced with a single `resolveActiveStep`
+ * switch that returns exactly one keyed `motion.div` at a time.
+ */
+export function FTUEStepRenderer(props: FTUEStepRendererProps) {
+  const activeStep = resolveActiveStep(props);
   return (
     <AnimatePresence mode="wait" initial={false}>
-      {state.currentStep === 'splash' && (
-        <motion.div key="splash" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <SplashScreen onComplete={onStepHandlers.handleSplashComplete} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'language' && (
-        <motion.div key="language" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <LanguageSelection onComplete={onStepHandlers.handleLanguageComplete} onBack={() => onGoBack('language')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'role' && !showDemoFlow && (
-        <motion.div key="role" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <RoleSelection onRoleSelect={onStepHandlers.handleRoleSelect} onTryDemo={onTryDemo} onSignIn={onSignIn} />
-        </motion.div>
-      )}
-
-      {showDemoFlow && (
-        <motion.div key="demo-flow" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <GuestDemoFlow onDemoComplete={onStepHandlers.handleDemoComplete} onCancel={onDemoCancel} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'parent-verification' && (
-        <motion.div key="parent-verification" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <ParentVerification onVerified={onStepHandlers.handleParentVerified} onBack={() => onGoBack('parent-verification')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'privacy-policy' && (
-        <motion.div key="privacy-policy" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <PrivacyPolicy onAccept={onStepHandlers.handlePrivacyPolicyAccept} onBack={() => onGoBack('privacy-policy')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'consent' && (
-        <motion.div key="consent" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          {/* Sprint 3: GDPRConsentScreen — writes to IndexedDB before advancing */}
-          <GDPRConsentScreen
-            language={state.language || 'en'}
-            onComplete={(result) => {
-              void onStepHandlers.handleConsentComplete({
-                learningAnalytics: result.analyticsEnabled,
-                weeklyReports: result.weeklyReports,
-                schoolSharing: result.schoolSharing,
-                futureAIFeatures: result.aiInsightsEnabled,
-                isParentGuardian: result.isParentGuardian,
-                timestamp: result.acceptedAt,
-              });
-            }}
-            onBack={() => onGoBack('consent')}
-          />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'parent-pin' && (
-        <motion.div key="parent-pin" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <ParentPinSetup onComplete={onStepHandlers.handleParentPinComplete} onBack={() => onGoBack('parent-pin')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'age' && (
-        <motion.div key="age" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <AgeSelection role={isParentGuardian ? 'parent' : 'user'} onComplete={onStepHandlers.handleAgeComplete} onBack={() => onGoBack('age')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'avatar' && (
-        <motion.div key="avatar" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <AvatarCreation ageGroup={state.ageGroup} onComplete={onStepHandlers.handleAvatarComplete} onBack={() => onGoBack('avatar')} />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'parent-setup' && (
-        <motion.div key="parent-setup" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <ParentSetup
-            childName={state.avatar?.name || 'Your child'}
-            onComplete={onStepHandlers.handleParentSetupComplete}
-            onSkip={onStepHandlers.handleParentSetupSkip}
-            onBack={() => onGoBack('parent-setup')}
-            initialEmail={state.parentEmail || ''}
-          />
-        </motion.div>
-      )}
-
-      {/* ── Sprint 4: Teacher FTUE multi-step ─────────────────────────────────── */}
-
-      {state.currentStep === 'teacher-path-select' && (
-        <motion.div key="teacher-path-select" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <TeacherPathSelect
-            onSelect={onStepHandlers.handleTeacherPathSelect}
-            onBack={() => onGoBack('teacher-path-select')}
-          />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'teacher-setup' && (
-        <motion.div key="teacher-setup" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <TeacherSetup
-            onComplete={onStepHandlers.handleTeacherSetupComplete}
-            onBack={() => onGoBack('teacher-setup')}
-          />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'school-code' && (
-        <motion.div key="school-code" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <SchoolCodeJoin
-            teacherEmail={state.teacherEmail || ''}
-            onJoin={onStepHandlers.handleSchoolCodeJoin}
-            onSkip={onStepHandlers.handleTeacherHeatmapDone}
-            onBack={() => onGoBack('school-code')}
-          />
-        </motion.div>
-      )}
-
-      {state.currentStep === 'teacher-heatmap-wow' && (
-        <motion.div key="teacher-heatmap-wow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <TeacherHeatmapWow
-            teacherName={state.teacherName || null}
-            onContinue={onStepHandlers.handleTeacherHeatmapDone}
-          />
-        </motion.div>
-      )}
-
-      {/* ── Tutorial (parent/kid path end) ────────────────────────────────────── */}
-
-      {state.currentStep === 'tutorial' && (
-        <motion.div key="tutorial" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }}>
-          <TutorialIsland
-            playerName={state.avatar?.name || 'Explorer'}
-            playerAvatar={state.avatar?.emoji || '🧒'}
-            onComplete={onStepHandlers.handleTutorialComplete}
-          />
-        </motion.div>
-      )}
+      {activeStep}
     </AnimatePresence>
   );
 }
-

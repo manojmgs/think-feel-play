@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { SkillTree, type SkillNode } from '@/components/game/SkillTree';
-import { useTheme, type AgeGroup } from '@/contexts/ThemeContext';
+import { useTheme, type AgeGroup } from '@/modules/kid-theme';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Sparkles } from 'lucide-react';

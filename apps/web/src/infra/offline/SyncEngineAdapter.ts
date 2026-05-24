@@ -4,13 +4,15 @@
  * Strategy:
  * 1. On start(), poll connectivity every POLL_INTERVAL_MS
  * 2. When online, drain the PendingActionsQueue in FIFO order
- * 3. For each action: attempt API → attempt Firestore → fallback skip
+ * 3. For each action: attempt Vercel API → on failure, retry later
  * 4. On failure: bump retryCount, apply exponential backoff
  * 5. After MAX_RETRIES (5): leave action in queue, wait for next cycle
  * 6. On connectivity change: trigger immediate sync
  *
  * All actions carry a `clientActionId` (the action's UUID `id`) for
  * server-side idempotency. The server must ignore duplicate actions.
+ *
+ * @see doc/FRONTEND_BACKEND_COMMUNICATION.md — offline-first write protocol
  */
 
 import type { ISyncEngine, SyncEngineState } from '@pequemente/shared/ports/ISyncEngine';
@@ -216,8 +218,8 @@ export class SyncEngineAdapter implements ISyncEngine {
 }
 
 /**
- * Default action handler — sends actions to API with clientActionId header.
- * Falls back to Firestore if API is unavailable.
+ * Default action handler — sends actions to Vercel API with clientActionId header.
+ * Returns false (retry later) if API is unavailable.
  */
 export class DefaultSyncActionHandler implements SyncActionHandler {
   private readonly apiBaseUrl: string;

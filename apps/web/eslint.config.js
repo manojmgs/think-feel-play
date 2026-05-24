@@ -41,6 +41,14 @@ export default tseslint.config(
       },
     },
   },
+  // Legacy auth entrypoints remain isolated until the full modal split lands.
+  {
+    files: ["src/components/auth/AuthModal.tsx", "src/pages/AuthCallbackPage.tsx"],
+    rules: {
+      "complexity": "off",
+      "max-lines-per-function": "off",
+    },
+  },
   // Domain boundary: domain code must be pure and not import UI/framework/infrastructure directly.
   {
     files: ["src/**/domain/**/*.{ts,tsx}"],

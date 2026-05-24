@@ -19,6 +19,9 @@
  */
 
 import { createIndexedDbKeyValueStore } from './indexedDbKeyValueStore';
+import { CURRENT_CONSENT_VERSION } from '@/constants/consent';
+
+export { CURRENT_CONSENT_VERSION } from '@/constants/consent';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -26,9 +29,6 @@ const DB_NAME = 'pequemente_offline';
 const STORE_NAME = 'kv';
 const DB_VERSION = 2;
 const STORE_KEY = 'consent:v1';
-
-/** Increment this when consent text changes materially and re-acceptance is needed. */
-export const CURRENT_CONSENT_VERSION = '2026-05-10-v1';
 
 const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: DB_VERSION });
 
@@ -73,6 +73,9 @@ export interface LayeredConsentRecord {
 
   /** Whether school/teacher sharing is enabled */
   schoolSharing?: boolean;
+
+  /** Whether demo/product tips may be emailed to the parent */
+  marketingEmail?: boolean;
 }
 
 // ─── Store API ────────────────────────────────────────────────────────────────

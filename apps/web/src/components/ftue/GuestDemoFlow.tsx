@@ -10,19 +10,31 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { RoleSelection, type UserRole } from './RoleSelection';
-import { AgeSelection } from './AgeSelection';
 import { toast } from '@/hooks/use-toast';
-import type { AgeGroup } from '@/contexts/ThemeContext';
+import type { AgeGroup } from '@/modules/kid-theme';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { getDemoProfileIdentity } from '@/services/demoLoader';
 import { FTUE_STORAGE_KEYS, FtueRole } from './ftue.constants';
 import { DEMO_SESSION_SCHEMA_VERSION, type DemoSessionMetadata } from './ftueState';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { createDemoKidSession } from '@/services/storage/demoKidStore';
+import {
+  DemoStartScreen,
+  type DemoStartScreenSubmitPayload,
+} from './demo/DemoStartScreen';
+import {
+  detectCountryCode,
+  detectDemoDeviceType,
+  getRepresentativeAge,
+  startDemoSession,
+} from '@/services/demo/demoSessionApi';
 
 interface GuestDemoFlowProps {
   onDemoComplete: (role: UserRole) => void;
   onCancel: () => void;
 }
 
-type Step = 'role-select' | 'age-select';
+type Step = 'role-select' | 'kid-start';
 
 const DEFAULT_DEMO_AGE = 6;
 const DEFAULT_DEMO_AGE_GROUP: AgeGroup = '5-7';
@@ -31,9 +43,21 @@ const DEMO_SESSION_ACTIVE_KEY = FTUE_STORAGE_KEYS.demoSessionActive;
 const DEMO_LOCAL_ONLY_KEY = FTUE_STORAGE_KEYS.demoLocalOnly;
 const DEMO_INVITE_DISMISSED_KEY = FTUE_STORAGE_KEYS.demoInviteDismissed;
 
-export async function persistDemoSessionMetadata(role: UserRole, age: number, ageGroup: AgeGroup): Promise<DemoSessionMetadata> {
+interface DemoSessionMetadataOptions {
+  analyticsId?: string | null;
+  cloudSessionId?: string | null;
+  childNickname?: string;
+  language?: string;
+}
+
+export async function persistDemoSessionMetadata(
+  role: UserRole,
+  age: number,
+  ageGroup: AgeGroup,
+  options?: DemoSessionMetadataOptions,
+): Promise<DemoSessionMetadata> {
   const identity = await getDemoProfileIdentity(role);
-  const demoMetadata: DemoSessionMetadata = {
+  const demoMetadata = {
     schemaVersion: DEMO_SESSION_SCHEMA_VERSION,
     role,
     originalRole: role,
@@ -46,9 +70,13 @@ export async function persistDemoSessionMetadata(role: UserRole, age: number, ag
     demoProfileId: identity.demoProfileId,
     demoEmail: identity.demoEmail,
     demoDisplayName: identity.demoDisplayName,
-  };
+    childNickname: options?.childNickname,
+    analyticsId: options?.analyticsId ?? undefined,
+    cloudSessionId: options?.cloudSessionId ?? undefined,
+    language: options?.language,
+  } satisfies DemoSessionMetadata;
 
-  localStorage.setItem(DEMO_METADATA_KEY, JSON.stringify(demoMetadata));
+  browserStorage.setItem(DEMO_METADATA_KEY, JSON.stringify(demoMetadata));
 
   try {
     sessionStorage.setItem(DEMO_SESSION_ACTIVE_KEY, 'true');
@@ -58,8 +86,8 @@ export async function persistDemoSessionMetadata(role: UserRole, age: number, ag
     // ignore
   }
 
-  localStorage.setItem(FTUE_STORAGE_KEYS.demoVerified, 'true');
-  localStorage.setItem(FTUE_STORAGE_KEYS.demoPolicyAccepted, 'true');
+  browserStorage.setItem(FTUE_STORAGE_KEYS.demoVerified, 'true');
+  browserStorage.setItem(FTUE_STORAGE_KEYS.demoPolicyAccepted, 'true');
 
   return demoMetadata;
 }
@@ -67,13 +95,24 @@ export async function persistDemoSessionMetadata(role: UserRole, age: number, ag
 export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) {
   const [step, setStep] = useState<Step>('role-select');
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
+  const { language } = useLanguage();
 
-  const persistDemoSession = async (role: UserRole, age: number, ageGroup: AgeGroup) => {
-    await persistDemoSessionMetadata(role, age, ageGroup);
+  const persistDemoSession = async (
+    role: UserRole,
+    age: number,
+    ageGroup: AgeGroup,
+    options?: DemoSessionMetadataOptions,
+  ) => {
+    await persistDemoSessionMetadata(role, age, ageGroup, options);
   };
 
-  const startLocalDemo = async (role: UserRole, age = DEFAULT_DEMO_AGE, ageGroup = DEFAULT_DEMO_AGE_GROUP) => {
-    await persistDemoSession(role, age, ageGroup);
+  const startLocalDemo = async (
+    role: UserRole,
+    age = DEFAULT_DEMO_AGE,
+    ageGroup = DEFAULT_DEMO_AGE_GROUP,
+    options?: DemoSessionMetadataOptions,
+  ) => {
+    await persistDemoSession(role, age, ageGroup, options);
     toast({
       title: 'Demo ready',
       description: role === FtueRole.Kid
@@ -86,19 +125,42 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
     if (role === FtueRole.Kid) {
-      setStep('age-select');
+      setStep('kid-start');
       return;
     }
 
     void startLocalDemo(role);
   };
 
-  const handleAgeComplete = (age: number, ageGroup: AgeGroup) => {
-    void startLocalDemo(FtueRole.Kid, age, ageGroup);
+  const handleBackToRoleSelect = () => {
+    setStep('role-select');
   };
 
-  const handleAgeBack = () => {
-    setStep('role-select');
+  const handleKidDemoStart = async (payload: DemoStartScreenSubmitPayload) => {
+    const representativeAge = getRepresentativeAge(payload.ageBand);
+    const sessionToken = crypto.randomUUID();
+
+    await createDemoKidSession(payload.childNickname, payload.ageBand);
+
+    const sessionResult = await startDemoSession({
+      sessionToken,
+      childNickname: payload.childNickname,
+      ageBand: payload.ageBand,
+      email: payload.email,
+      crossDeviceConsent: payload.crossDeviceConsent,
+      marketingConsent: payload.marketingConsent,
+      countryCode: detectCountryCode(),
+      deviceType: detectDemoDeviceType(),
+      language,
+      demoType: 'kid',
+    });
+
+    await startLocalDemo(FtueRole.Kid, representativeAge, payload.ageBand, {
+      analyticsId: sessionResult.data?.analyticsId ?? null,
+      cloudSessionId: sessionResult.data?.sessionId ?? null,
+      childNickname: payload.childNickname,
+      language,
+    });
   };
 
   return (
@@ -120,18 +182,14 @@ export function GuestDemoFlow({ onDemoComplete, onCancel }: GuestDemoFlowProps) 
         </motion.div>
       )}
 
-      {step === 'age-select' && selectedRole && (
+      {step === 'kid-start' && selectedRole === FtueRole.Kid && (
         <motion.div
-          key="age-select"
+          key="kid-start"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
         >
-          <AgeSelection
-            role={selectedRole === FtueRole.Parent ? 'parent' : 'user'}
-            onComplete={handleAgeComplete}
-            onBack={handleAgeBack}
-          />
+          <DemoStartScreen onStart={handleKidDemoStart} onBack={handleBackToRoleSelect} />
         </motion.div>
       )}
     </AnimatePresence>

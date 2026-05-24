@@ -75,7 +75,7 @@ Every interactive child-facing element must define:
 - New animation patterns require reduced-motion behavior.
 - Localization changes must pass module and app-level ownership boundaries.
 
-## Auth Context Reference (May 2026 — Supabase)
+## Auth Context Reference (May 2026 â€” Supabase only)
 | What you need | Get it from |
 |---------------|-------------|
 | App user profile | `useAuth().user` (`UserProfile`) |
@@ -83,4 +83,5 @@ Every interactive child-facing element must define:
 | JWT / access token | `useAuth().session?.access_token` |
 | Is logged in | `useAuth().isAuthenticated` |
 | Sign out | `useAuth().logout()` |
-> **NEVER** access `firebaseUser` — removed May 2026. All Firebase auth references in the UI layer have been replaced with Supabase equivalents.
+> **`firebaseUser` is removed (May 2026).** All auth is now via Supabase. Use `supabaseUser` for the Supabase User object or `user` for the app-level `UserProfile`.
+> See `doc/FRONTEND_BACKEND_COMMUNICATION.md` for the complete auth flow.

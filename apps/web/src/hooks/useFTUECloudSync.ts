@@ -13,12 +13,12 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/contexts/useAuth';
-import { FTUECloudSync, FTUEState, FTUERole } from '@/services/ftue/FTUECloudSync';
+import { FTUECloudSync, type FTUEState, type FTUERole } from '@/services/ftue/FTUECloudSync';
 
 interface UseFTUECloudSyncReturn {
   state: FTUEState | null;
   setState: (state: FTUEState | ((prev: FTUEState | null) => FTUEState)) => void;
-  updateField: (key: keyof FTUEState, value: any) => void;
+  updateField: (key: keyof FTUEState, value: FTUEState[keyof FTUEState]) => void;
   isLoading: boolean;
   isSaving: boolean;
   error: string | null;
@@ -27,7 +27,7 @@ interface UseFTUECloudSyncReturn {
 const DEBOUNCE_DELAY_MS = 1000; // Wait 1s after last change before saving
 
 export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, session } = useAuth();
 
   const [state, setStateInternal] = useState<FTUEState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -35,35 +35,66 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
   const [error, setError] = useState<string | null>(null);
 
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const hasLoadedRef = useRef(false);
+  /**
+   * Tracks which auth context the state was last loaded under.
+   * 'none' = not yet loaded, 'anonymous' = loaded without auth token,
+   * 'authenticated' = loaded with a valid auth token.
+   */
+  const loadedContextRef = useRef<'none' | 'anonymous' | 'authenticated'>('none');
+  const isLoadingRef = useRef(false);
 
-  // Load FTUE state on mount (once per role)
+  /**
+   * Load (or reload) FTUE state.
+   *
+   * Reloads when the auth context upgrades from anonymous → authenticated
+   * (e.g. session restore on page load) so we pick up any cloud-persisted
+   * draft for the signed-in user.
+   *
+   * Does NOT reload if we already have in-memory state and the context
+   * is already 'authenticated', to avoid clobbering an in-progress FTUE
+   * for a brand-new account created mid-flow.
+   */
   useEffect(() => {
-    if (hasLoadedRef.current) return;
-    hasLoadedRef.current = true;
+    const targetContext: 'anonymous' | 'authenticated' = isAuthenticated ? 'authenticated' : 'anonymous';
+
+    // Already loaded in this auth context — skip.
+    if (loadedContextRef.current === targetContext) return;
+
+    // Wait for the access token to be available before doing an authenticated load.
+    // This prevents a race where isAuthenticated becomes true before the session is fully hydrated.
+    if (isAuthenticated && !session?.access_token) return;
+
+    // Prevent concurrent loads.
+    if (isLoadingRef.current) return;
+
+    isLoadingRef.current = true;
 
     const loadState = async () => {
       try {
         setIsLoading(true);
-        console.log(`[useFTUECloudSync] Loading ${role} FTUE state. Auth:`, isAuthenticated);
-
-        const loaded = await FTUECloudSync.loadFTUEState(role, isAuthenticated);
-        setStateInternal(loaded);
+        const accessToken = session?.access_token;
+        const loaded = await FTUECloudSync.loadFTUEState(role, isAuthenticated, accessToken);
+        loadedContextRef.current = targetContext;
+        // Only overwrite if what we got from cloud is richer than what we have (or we have nothing).
+        // This guards against clobbering an in-progress new-user FTUE with a null cloud response.
+        setStateInternal(prev => (loaded !== null || prev === null) ? loaded : prev);
         setError(null);
-
-        console.log(`[useFTUECloudSync] Loaded ${role} FTUE state:`, loaded ? 'exists' : 'none');
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Error loading FTUE state';
         console.warn(`[useFTUECloudSync] Error loading state:`, message);
         setError(message);
-        setStateInternal(null); // Start fresh, no partial data
+        // Do NOT reset existing state on a reload failure.
+        if (loadedContextRef.current === 'none') {
+          setStateInternal(null);
+        }
       } finally {
         setIsLoading(false);
+        isLoadingRef.current = false;
       }
     };
 
-    loadState();
-  }, [role, isAuthenticated]);
+    void loadState();
+  }, [role, isAuthenticated, session?.access_token]);
 
   // Auto-save FTUE state when it changes (debounced)
   useEffect(() => {
@@ -78,9 +109,8 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
     saveTimeoutRef.current = setTimeout(async () => {
       try {
         setIsSaving(true);
-        console.log(`[useFTUECloudSync] Auto-saving ${role} FTUE state. Auth:`, isAuthenticated);
-
-        const result = await FTUECloudSync.saveFTUEState(state, role, isAuthenticated);
+        const accessToken = session?.access_token;
+        const result = await FTUECloudSync.saveFTUEState(state, role, isAuthenticated, accessToken);
 
         if (result.success) {
           console.log(`[useFTUECloudSync] Saved ${role} FTUE state (source: ${result.source})`);
@@ -107,7 +137,7 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
         clearTimeout(saveTimeoutRef.current);
       }
     };
-  }, [state, role, isAuthenticated]);
+  }, [state, role, isAuthenticated, session?.access_token]);
 
   // Retry sync queue when user authenticates
   useEffect(() => {
@@ -115,16 +145,15 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
 
     const retrySyncQueue = async () => {
       try {
-        console.log(`[useFTUECloudSync] User authenticated, retrying ${role} sync queue`);
-        await FTUECloudSync.retrySyncQueue(true);
-        console.log(`[useFTUECloudSync] Sync queue retry completed for ${role}`);
+        const accessToken = session?.access_token;
+        await FTUECloudSync.retrySyncQueue(true, accessToken);
       } catch (err) {
         console.warn(`[useFTUECloudSync] Error retrying sync queue:`, err);
       }
     };
 
     retrySyncQueue();
-  }, [isAuthenticated, role]);
+  }, [isAuthenticated, role, session?.access_token]);
 
   // Public state setter
   const setState = useCallback((newState: FTUEState | ((prev: FTUEState | null) => FTUEState)) => {
@@ -138,14 +167,14 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
     });
   }, [role]);
 
-  // Update single field
-  const updateField = useCallback((key: keyof FTUEState, value: any) => {
+  // Update single field — typed via keyof FTUEState so value must match the field type
+  const updateField = useCallback((key: keyof FTUEState, value: FTUEState[keyof FTUEState]) => {
     setStateInternal(prevState => {
       if (!prevState) return prevState;
-      console.log(`[useFTUECloudSync] Field updated for ${role}:`, key, '=', value);
       return { ...prevState, [key]: value };
     });
-  }, [role]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return {
     state,

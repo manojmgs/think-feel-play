@@ -20,7 +20,7 @@
  * ✅ Recommendations
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain, UserPlus
@@ -37,6 +37,7 @@ import { ParentPinSetup } from '@/components/ftue/ParentPinSetup';
 import { AVAILABLE_AVATARS, getAgeBandLabel } from '@/components/dashboard/parent/parentDashboardUtils';
 import {
   FocusModeCarouselWidget,
+  ConversationStartersWidget,
 } from './widgets/ParentDashboardWidgets';
 import { ChildStoryBubbles } from './widgets/ChildStoryBubbles';
 import { PillarRingGrid } from './widgets/PillarRingGrid';
@@ -49,6 +50,7 @@ import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
 import { ModeSwitch } from '@/components/auth/ModeSwitch';
+import { useChildRealtime } from '@/hooks/useChildRealtime';
 import type { MissionSpec } from '@pequemente/pedagogy';
 import {
   isParentPortalEnabled,
@@ -91,6 +93,7 @@ export function ParentDashboard({
     focusCards,
     pillarsData,
     weekHighlights,
+    conversationStarters,
     highlightsRange,
     setHighlightsRange,
     syncStatus,
@@ -118,8 +121,15 @@ export function ParentDashboard({
   const [showMissionAuthor, setShowMissionAuthor] = useState(false);
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
   const [isCreatingChild, setIsCreatingChild] = useState(false);
+  const [latestRealtimeAt, setLatestRealtimeAt] = useState<string | null>(null);
   const isPortalEnabled = isParentPortalEnabled();
   const isDemoSession = isDemoParentSession();
+
+  const handleLiveChildUpdate = useCallback(() => {
+    setLatestRealtimeAt(new Date().toLocaleTimeString());
+  }, []);
+
+  useChildRealtime(selectedChildId ? String(selectedChildId) : null, handleLiveChildUpdate);
 
   const openCreateChildModal = () => {
     setIsCreatingChild(true);
@@ -243,6 +253,11 @@ export function ParentDashboard({
       {/* Sync Status & Controls */}
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-4">
         <ModeSwitch />
+        {latestRealtimeAt ? (
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+            Live child updates • {latestRealtimeAt}
+          </span>
+        ) : null}
         <SyncIndicator status={cloudSyncStatus} lastSyncedAt={lastSyncedAt} showLabel />
         <span className="text-xs text-slate-500">
           Last synced: {lastSyncedAt ? lastSyncedAt.toLocaleString() : 'Never'}
@@ -462,6 +477,14 @@ export function ParentDashboard({
                  )}
               </div>
             </section>
+
+            {recentSessions.length > 0 ? (
+              <ConversationStartersWidget
+                childName={childName}
+                starters={conversationStarters}
+                animationDelay={0.1}
+              />
+            ) : null}
           </div>
         </div>
         </>
