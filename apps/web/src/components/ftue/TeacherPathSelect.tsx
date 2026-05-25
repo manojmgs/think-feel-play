@@ -9,7 +9,7 @@
  */
 
 import { motion } from 'framer-motion';
-import { type TeacherPath } from './FTUEFlow';
+import { type TeacherPath } from './ftueFlow.types';
 
 interface TeacherPathSelectProps {
   onSelect: (path: TeacherPath) => void;

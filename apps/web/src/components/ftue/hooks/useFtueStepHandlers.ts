@@ -16,7 +16,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import type { SupportedLanguage } from '@/contexts/i18n';
 import { useTheme, type AgeGroup } from '@/modules/kid-theme';
 import { FtueRole } from '../ftue.constants';
-import type { FTUEState } from '../FTUEFlow';
+import type { FTUEState } from '../ftueFlow.types';
 import type { AvatarConfig } from '../AvatarCreation';
 import type { UserRole } from '../RoleSelection';
 import { useParentFtueHandlers } from './useParentFtueHandlers';

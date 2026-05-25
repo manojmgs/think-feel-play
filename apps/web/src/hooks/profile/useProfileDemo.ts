@@ -11,6 +11,7 @@
 import { useCallback, useMemo } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { playerRepository } from '@/services/storage/playerRepository';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import type { PlayerProfile, DemoMetadata } from './types';
 import { toPlayerProfile, getDeviceId } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
@@ -27,7 +28,7 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
   /** Read and validate active demo metadata from localStorage */
   const getActiveDemoMetadata = useCallback((): DemoMetadata | null => {
     try {
-      const raw = localStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
+      const raw = browserStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
       if (!raw) return null;
       const meta = JSON.parse(raw) as Record<string, unknown>;
       const role = meta?.role;
@@ -35,7 +36,7 @@ export function useProfileDemo({ identity, setProfiles, setCurrentProfile }: Use
       if (!meta?.isDemo) return null;
 
       const currentEmail = session?.user?.email || null;
-      const ftueDone = (() => { try { return localStorage.getItem(FTUE_STORAGE_KEYS.completed) === 'true'; } catch { return false; } })();
+      const ftueDone = browserStorage.getItem(FTUE_STORAGE_KEYS.completed) === 'true';
       const localOnlyActive = meta?.localOnly === true && (() => {
         try {
           if (sessionStorage.getItem(FTUE_STORAGE_KEYS.demoSessionActive) === 'true') return true;

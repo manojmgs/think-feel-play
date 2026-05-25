@@ -6,9 +6,9 @@
  */
 
 import { useCallback } from 'react';
-import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
-import { FTUE_STORAGE_KEYS, FtueRole } from '../ftue.constants';
-import type { FTUEState, TeacherPath } from '../FTUEFlow';
+import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
+import { FtueRole } from '../ftue.constants';
+import type { FTUEState, TeacherPath } from '../ftueFlow.types';
 
 // ─── Hook Interface ────────────────────────────────────────────────────────────
 
@@ -23,7 +23,7 @@ export interface TeacherFtueHandlers {
   handleTeacherPathSelect: (path: TeacherPath) => void;
   handleTeacherSetupComplete: (data: TeacherSetupData) => void;
   handleSchoolCodeJoin: (code: string) => void;
-  handleTeacherHeatmapDone: () => void;
+  handleTeacherHeatmapDone: () => Promise<void>;
 }
 
 /** Teacher setup form data shape. */
@@ -75,7 +75,7 @@ export function useTeacherFtueHandlers({
     goToStep('teacher-heatmap-wow');
   }, [updateState, goToStep]);
 
-  const handleTeacherHeatmapDone = useCallback(() => {
+  const handleTeacherHeatmapDone = useCallback(async () => {
     const finalState: FTUEState = {
       ...state,
       role: FtueRole.Teacher,
@@ -86,8 +86,7 @@ export function useTeacherFtueHandlers({
 
     updateState({ currentStep: 'complete', tutorialCompleted: true });
 
-    try { browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true'); } catch { /* ignore */ }
-
+    await markFtueCompleted({ role: finalState.role });
     onComplete(finalState);
   }, [state, updateState, onComplete]);
 

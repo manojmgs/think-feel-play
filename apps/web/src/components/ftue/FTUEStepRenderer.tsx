@@ -16,7 +16,7 @@ import { SchoolCodeJoin } from './SchoolCodeJoin';
 import { TeacherHeatmapWow } from './TeacherHeatmapWow';
 import { ParentHandoffStep } from './ParentHandoffStep';
 import { ValuePropStep } from './steps/ValuePropStep';
-import { type FTUEState, type TeacherPath } from './FTUEFlow';
+import { type FTUEState, type TeacherPath } from './ftueFlow.types';
 import type { UserRole } from './RoleSelection';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { AvatarConfig } from './AvatarCreation';

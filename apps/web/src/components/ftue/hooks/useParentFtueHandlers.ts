@@ -11,14 +11,14 @@ import { setParentPin } from '@/services/parent/parentPinService';
 import { setPinDerivedPassword } from '@/contexts/auth/SupabaseAuthService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
-import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { consentStore } from '@/services/storage/consentStore';
 import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS, FtueRole } from '../ftue.constants';
 import { AuthRole } from '@/contexts/AuthCore';
-import type { FTUEState } from '../FTUEFlow';
+import type { FTUEState } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { ParentSettings } from '../ParentSetup';
 
@@ -177,15 +177,7 @@ export function useParentFtueHandlers({
 
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
 
-    try {
-      browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
-    } catch { /* ignore */ }
-
-    void ftueCompletionStore.set({
-      completed: true,
-      completedAtIso: new Date().toISOString(),
-      role: finalState.role,
-    });
+    await markFtueCompleted({ role: finalState.role });
 
     scheduleConsentCloudSync(finalState, consentSaveAttemptedRef);
 

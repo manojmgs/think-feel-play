@@ -15,7 +15,7 @@ import { ApiClient } from '@/services/api/ApiClient';
 import { supabase } from '@/lib/supabase';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
-import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { playerRepository } from '@/services/storage/playerRepository';
 
 export interface ExistingProfile {
@@ -29,22 +29,7 @@ export interface ExistingProfile {
 
 async function syncLocalFtueCompletionFromDb(profileCount: number, role: string | null = null): Promise<void> {
   if (profileCount <= 0) return;
-
-  const marker = {
-    completed: true as const,
-    completedAtIso: new Date().toISOString(),
-    role,
-  };
-
-  try {
-    browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
-    browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
-    browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
-  } catch {
-    // ignore storage errors
-  }
-
-  await ftueCompletionStore.set(marker);
+  await markFtueCompleted({ role, storage: browserStorage });
 }
 
 /**
