@@ -4,7 +4,7 @@ import { FTUEFlow, type FTUEState } from '@/components/ftue';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { useAuth } from '@/contexts/useAuth';
 import { useFtueCompletion } from '@/hooks/useFtueCompletion';
-import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { ftueSyncStore, type FtueSyncPayload } from '@/services/storage/ftueSyncStore';
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
@@ -147,21 +147,10 @@ export function FTUEPage() {
   }, [buildChildProfilePayload, createProfile]);
 
   const persistLocalCompletion = useCallback(async (state: FTUEState) => {
-    const marker = {
-      completed: true as const,
-      completedAtIso: new Date().toISOString(),
+    await markFtueCompleted({
       role: state.role || FtueRole.Parent,
-    };
-
-    try {
-      browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
-      browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
-      browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
-    } catch {
-      // ignore
-    }
-
-    await ftueCompletionStore.set(marker);
+      storage: browserStorage,
+    });
   }, []);
 
   const queuePendingFtueCompletion = useCallback(async (state: FTUEState) => {

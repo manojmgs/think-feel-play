@@ -195,7 +195,7 @@ async function runProfileSyncCycle(
   const lastSync = playerRepository.getLastProfilesSync();
   if (!opts?.force && lastSync) {
     const diffDays = Math.floor((Date.now() - new Date(lastSync).getTime()) / (1000 * 60 * 60 * 24));
-    if (diffDays < 7) return { skipped: true };
+    if (diffDays < 7) return { success: true, skipped: true };
   }
 
   const pendingQueue = getPendingSyncQueue();

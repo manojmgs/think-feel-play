@@ -17,6 +17,11 @@ import { toast } from '@/hooks/use-toast';
 
 import { ROLE_ROUTES, type DemoUserRole } from '@/services/identity/roleService';
 import {
+  ProfileEntryAction,
+  resolveProfileEntry,
+  type ProfileEntryResolution,
+} from '@/services/profile/profileEntryAccessService';
+import {
   setDemoPortalMode,
   enableParentPortal,
 } from '@/services/demo/demoModeService';
@@ -25,6 +30,7 @@ import { startKidFtueFromDemo } from '@/components/ftue/ftueState';
 import type { ProfileMode } from '@/hooks/useProfileMode';
 import type { PinGatedActionAPI } from '@/hooks/usePinGatedAction';
 import type { ParentAccessState } from '@/hooks/useParentAccess';
+import type { NavigateFunction } from 'react-router-dom';
 
 /* ─── Input context ──────────────────────────────────────────────────────────*/
 
@@ -37,6 +43,35 @@ interface HandlerContext {
   readonly setMode:         (mode: ProfileMode) => void;
   readonly setShowGuestDemo: (show: boolean) => void;
   readonly onContinueAsGuest: () => void;
+}
+
+function applyProfileEntryResolution(
+  resolution: ProfileEntryResolution,
+  navigate: NavigateFunction,
+  pinGate: PinGatedActionAPI,
+): void {
+  if (resolution.kind === 'deny') {
+    toast(resolution.toast);
+    return;
+  }
+
+  if (resolution.kind === 'navigate') {
+    if (resolution.toast) {
+      toast(resolution.toast);
+    }
+    navigate(resolution.route, resolution.replace ? { replace: true } : undefined);
+    return;
+  }
+
+  pinGate.requestPin(resolution.pinAction);
+}
+
+function openDemoPortal(mode: 'parent' | 'teacher', navigate: NavigateFunction): void {
+  if (mode === 'parent') {
+    enableParentPortal();
+  }
+  setDemoPortalMode(mode);
+  navigate(mode === 'parent' ? '/parent' : '/teacher', { replace: true });
 }
 
 /* ─── Hook ───────────────────────────────────────────────────────────────────*/
@@ -77,59 +112,35 @@ export function usePlayerProfileHandlers({
 
   const handleParentAccess = useCallback(() => {
     if (isInDemoMode) {
-      enableParentPortal();
-      setDemoPortalMode('parent');
-      navigate('/parent', { replace: true });
+      openDemoPortal('parent', navigate);
       return;
     }
-    if (isAuthenticated && !access.hasParentAccess) {
-      toast({
-        title: 'Parent access required',
-        description: 'Please upgrade to Parent Admin to use the parent portal.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    if (!access.pinSet) {
-      toast({
-        title: 'Set Parent PIN first',
-        description: 'Complete onboarding to set a Parent PIN, then try again.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    pinGate.requestPin('parent-portal');
-  }, [isInDemoMode, isAuthenticated, access, pinGate, navigate]);
+    applyProfileEntryResolution(resolveProfileEntry({
+      action: ProfileEntryAction.OpenParentPortal,
+      isAuthenticated,
+      access,
+    }), navigate, pinGate);
+  }, [access, isAuthenticated, isInDemoMode, navigate, pinGate]);
 
   const handleTeacherAccess = useCallback(() => {
     if (isInDemoMode) {
-      setDemoPortalMode('teacher');
-      navigate('/teacher', { replace: true });
+      openDemoPortal('teacher', navigate);
       return;
     }
-    if (isAuthenticated && !access.isTeacher) {
-      toast({
-        title: 'Teacher access required',
-        description: 'Please subscribe as Teacher Admin to use the teacher portal.',
-        variant: 'destructive',
-      });
-      return;
-    }
-    navigate('/teacher');
-  }, [isInDemoMode, isAuthenticated, access.isTeacher, navigate]);
+    applyProfileEntryResolution(resolveProfileEntry({
+      action: ProfileEntryAction.OpenTeacherPortal,
+      isAuthenticated,
+      access,
+    }), navigate, pinGate);
+  }, [access, isAuthenticated, isInDemoMode, navigate, pinGate]);
 
   const handleRequestCreate = useCallback(() => {
-    if (!access.pinSet) {
-      toast({
-        title: 'Set Parent PIN first',
-        description: 'Go to Parent portal to set up your PIN, then create profiles.',
-        variant: 'destructive',
-      });
-      navigate('/parent');
-      return;
-    }
-    pinGate.requestPin('create-profile');
-  }, [access.pinSet, pinGate, navigate]);
+    applyProfileEntryResolution(resolveProfileEntry({
+      action: ProfileEntryAction.CreateProfile,
+      isAuthenticated,
+      access,
+    }), navigate, pinGate);
+  }, [access, isAuthenticated, navigate, pinGate]);
 
   return {
     handlePinVerified,

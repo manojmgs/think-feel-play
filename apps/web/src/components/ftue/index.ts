@@ -29,7 +29,8 @@ export { TeacherSetup } from './TeacherSetup';
 export { TutorialIsland } from './TutorialIsland';
 
 // Main orchestrator
-export { FTUEFlow, type FTUEState } from './FTUEFlow';
+export { FTUEFlow } from './FTUEFlow';
+export type { FTUEState, FTUEStep, TeacherPath } from './ftueFlow.types';
 export { isFTUECompleted, resetFTUE } from './ftueState';
 
 // Re-export privacy components for convenience

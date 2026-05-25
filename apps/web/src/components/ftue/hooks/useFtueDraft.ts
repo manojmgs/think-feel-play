@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { FTUE_STORAGE_KEYS } from '../ftue.constants';
-import { type FTUEState } from '../FTUEFlow';
+import { type FTUEState } from '../ftueFlow.types';
 
 const STORAGE_KEY = FTUE_STORAGE_KEYS.state;
 

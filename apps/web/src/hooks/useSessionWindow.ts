@@ -24,18 +24,23 @@ interface SessionWindowState {
   unlimited: boolean;
 }
 
-/**
- * Starts the session heartbeat for the current authenticated user.
- * @param onLimitReached - Called once when the free-tier daily limit is reached.
- */
-export function useSessionWindow(onLimitReached: () => void): void {
+/** Optional runtime guards for when the heartbeat should run. */
+export interface UseSessionWindowOptions {
+  /** Enable heartbeats only while a child session is actively running. */
+  readonly isActive?: boolean;
+}
+
+export function useSessionWindow(
+  onLimitReached: () => void,
+  options?: UseSessionWindowOptions,
+): void {
   const { session } = useAuth();
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Prevent calling onLimitReached more than once per mount
   const limitCalledRef = useRef(false);
 
   useEffect(() => {
-    if (!session?.access_token) return;
+    if (!session?.access_token || options?.isActive === false) return;
 
     limitCalledRef.current = false;
 
@@ -79,6 +84,6 @@ export function useSessionWindow(onLimitReached: () => void): void {
       }
     };
   // Re-register if the access token changes (token refresh)
-  }, [session?.access_token, onLimitReached]);
+  }, [options?.isActive, session?.access_token, onLimitReached]);
 }
 
