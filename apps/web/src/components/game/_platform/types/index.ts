@@ -1,5 +1,6 @@
 export type { AgeGroup } from './ageBands';
 export { resolveAgeGroup, ALL_AGE_GROUPS } from './ageBands';
+export { getAgeBandFromAge } from '@pequemente/config/ageBands';
 
 export type { SkillPillar } from './skillPillar';
 export { ALL_SKILL_PILLARS } from './skillPillar';

@@ -15,10 +15,10 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { ApiClient } from '@/services/api/ApiClient';
-import { clearLocalPinIfServerNewer, isParentPinSet } from '@/services/parent/parentPinService';
+import { clearLocalPinIfServerNewer, PARENT_PIN_STATUS_CHANGED_EVENT, PARENT_PIN_STATUS_STORAGE_KEY } from '@/services/parent/parentPinService';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
-const PARENT_STATUS_CACHE_KEY = 'pequemente_parent_status_cache_v1';
+const PARENT_PIN_SERVER_STATUS_CACHE_KEY = 'pequemente_parent_server_status_cache_v1';
 
 type ServerPinStatusCache = {
   version: 1;
@@ -29,7 +29,7 @@ type ServerPinStatusCache = {
 
 export function getCachedServerPinStatus(): ServerPinStatusCache | null {
   try {
-    const raw = browserStorage.getItem(PARENT_STATUS_CACHE_KEY);
+    const raw = browserStorage.getItem(PARENT_PIN_SERVER_STATUS_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ServerPinStatusCache> | null;
     if (!parsed || parsed.version !== 1) return null;
@@ -49,7 +49,25 @@ export function getCachedServerPinStatus(): ServerPinStatusCache | null {
 export function setCachedServerPinStatus(next: Omit<ServerPinStatusCache, 'version'>): void {
   try {
     const record: ServerPinStatusCache = { version: 1, ...next };
-    browserStorage.setItem(PARENT_STATUS_CACHE_KEY, JSON.stringify(record));
+    browserStorage.setItem(PARENT_PIN_SERVER_STATUS_CACHE_KEY, JSON.stringify(record));
+  } catch {
+    // ignore
+  }
+}
+
+function syncLocalPinGateFromServer(isPinSet: boolean, serverPinSetAtIso: string | null): void {
+  if (!isPinSet) return;
+
+  try {
+    browserStorage.setItem(PARENT_PIN_STATUS_STORAGE_KEY, JSON.stringify({
+      version: 1,
+      isPinSet: true,
+      updatedAtIso: serverPinSetAtIso ?? new Date().toISOString(),
+      cachedAtIso: new Date().toISOString(),
+    }));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(PARENT_PIN_STATUS_CHANGED_EVENT));
+    }
   } catch {
     // ignore
   }
@@ -67,6 +85,7 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
       const cached = getCachedServerPinStatus();
       if (cached && Date.now() - cached.cachedAt < ttlMs) {
         // Even if cache is fresh, we can still enforce invalidation if it indicates server is newer.
+        syncLocalPinGateFromServer(cached.isPinSet, cached.pinSetAtIso);
         void clearLocalPinIfServerNewer({ serverPinSetAtIso: cached.pinSetAtIso });
         return;
       }
@@ -89,8 +108,8 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
           cachedAt: Date.now(),
         });
 
+        syncLocalPinGateFromServer(isPinSetServer, pinSetAtIso);
         void clearLocalPinIfServerNewer({ serverPinSetAtIso: pinSetAtIso });
-        void isParentPinSet;
       } catch {
         // Fail gracefully (offline / backend unreachable)
       }

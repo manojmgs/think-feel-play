@@ -28,6 +28,194 @@ export interface UseProfileSyncOptions {
   setCurrentProfile: (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void;
 }
 
+type PendingSyncItem = {
+  id: string;
+  type: 'create' | 'update' | 'delete';
+  localId?: string;
+  payload?: Record<string, unknown>;
+  serverId?: string;
+};
+
+type SyncCounts = {
+  createdCount: number;
+  updatedCount: number;
+  deletedCount: number;
+};
+
+function getPendingSyncQueue(): PendingSyncItem[] {
+  try {
+    return playerRepository.getPendingSyncs() as PendingSyncItem[];
+  } catch {
+    return [];
+  }
+}
+
+function getPendingCreateIds(queue: PendingSyncItem[]): Set<string> {
+  return new Set(queue.filter((item) => item.type === 'create' && item.localId).map((item) => String(item.localId)));
+}
+
+function getServerIdForLocalProfile(localId?: string, fallbackProfiles?: PlayerProfile[]): string | null {
+  if (!localId) return null;
+  const directMatch = playerRepository.getProfiles().find((profile) => String((profile as { id?: unknown }).id) === String(localId));
+  if (directMatch) return (directMatch as { serverId?: string }).serverId ?? null;
+
+  const fallbackMatch = fallbackProfiles?.find((profile) => String(profile.id) === String(localId));
+  return fallbackMatch?.serverId ?? null;
+}
+
+function buildServerProfiles(data: unknown[]): PlayerProfile[] {
+  return data.map((sp) => {
+    const s = (sp ?? {}) as Record<string, unknown>;
+    return {
+      id: String(s.id),
+      name: (s.name as string) || 'Child',
+      avatar: (s.avatar as string) || '🦁',
+      createdAt: (s.created_at as string) || new Date().toISOString(),
+      deviceId: getDeviceId(),
+      serverId: String(s.id),
+      synced: true,
+      age: typeof s.age === 'number' ? s.age : undefined,
+    } as PlayerProfile;
+  });
+}
+
+function enqueueUnsyncedProfiles(localProfiles: PlayerProfile[], pendingCreateIds: Set<string>): void {
+  for (const profile of localProfiles) {
+    if (profile.synced) continue;
+    const profileId = String(profile.id);
+    if (pendingCreateIds.has(profileId)) continue;
+    playerRepository.addPendingSync({ type: 'create', localId: profileId, payload: { name: profile.name, avatar: profile.avatar, age: profile.age ?? 6 } });
+    pendingCreateIds.add(profileId);
+  }
+}
+
+async function flushPendingSyncQueue(queue: PendingSyncItem[]): Promise<SyncCounts> {
+  const counts: SyncCounts = { createdCount: 0, updatedCount: 0, deletedCount: 0 };
+
+  for (const item of queue) {
+    const payload = (item.payload ?? {}) as { name?: string; avatar?: string; age?: number };
+
+    try {
+      if (item.type === 'create') {
+        const processed = await syncCreatePendingItem(item, payload);
+        if (processed === 'break') break;
+        if (processed === 'counted') counts.createdCount += 1;
+        continue;
+      }
+
+      if (item.type === 'update') {
+        const processed = await syncUpdatePendingItem(item, payload);
+        if (processed === 'break') break;
+        if (processed === 'counted') counts.updatedCount += 1;
+        continue;
+      }
+
+      if (item.type === 'delete') {
+        const processed = await syncDeletePendingItem(item);
+        if (processed === 'break') break;
+        if (processed === 'counted') counts.deletedCount += 1;
+      }
+    } catch (err) {
+      console.warn('[useProfileSync] Pending item failed', item.id, err);
+    }
+  }
+
+  return counts;
+}
+
+async function syncCreatePendingItem(
+  item: PendingSyncItem,
+  payload: { name?: string; avatar?: string; age?: number },
+): Promise<'counted' | 'break' | 'skip'> {
+  if (!payload.name || !payload.avatar || typeof payload.age !== 'number') {
+    playerRepository.removePendingSync(item.id);
+    return 'skip';
+  }
+
+  const resp = await ApiClient.profiles.create(payload as { name: string; avatar: string; age: number });
+  if (resp.status === 201 && resp.data) {
+    const serverId = (resp.data as Record<string, unknown>)?.id;
+    if (serverId && item.localId) {
+      const merged = playerRepository.getProfiles().map((profile) => {
+        const converted = toPlayerProfile(profile);
+        return String(converted.id) === String(item.localId)
+          ? { ...converted, synced: true, serverId: String(serverId) }
+          : converted;
+      });
+      playerRepository.saveProfiles(merged.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[]);
+    }
+    playerRepository.removePendingSync(item.id);
+    return 'counted';
+  }
+
+  if (resp.status === 401 || resp.status === 403) return 'break';
+  return 'skip';
+}
+
+async function syncUpdatePendingItem(
+  item: PendingSyncItem,
+  payload: { name?: string; avatar?: string; age?: number },
+): Promise<'counted' | 'break' | 'skip'> {
+  const serverId = item.serverId || getServerIdForLocalProfile(item.localId);
+  if (!serverId) return 'skip';
+
+  const resp = await ApiClient.profiles.update(Number(serverId), payload as { name?: string; avatar?: string; age?: number });
+  if (resp.status === 200) {
+    playerRepository.removePendingSync(item.id);
+    return 'counted';
+  }
+
+  if (resp.status === 401 || resp.status === 403) return 'break';
+  return 'skip';
+}
+
+async function syncDeletePendingItem(item: PendingSyncItem): Promise<'counted' | 'break' | 'skip'> {
+  const serverId = item.serverId || getServerIdForLocalProfile(item.localId);
+  if (!serverId) {
+    playerRepository.removePendingSync(item.id);
+    return 'skip';
+  }
+
+  const resp = await ApiClient.profiles.delete(Number(serverId));
+  if (resp.status === 200) {
+    playerRepository.removePendingSync(item.id);
+    return 'counted';
+  }
+
+  if (resp.status === 401 || resp.status === 403) return 'break';
+  return 'skip';
+}
+
+async function runProfileSyncCycle(
+  identity: ProfileIdentityActions,
+  setProfiles: (p: PlayerProfile[]) => void,
+  setCurrentProfile: (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void,
+  opts?: { force?: boolean },
+): Promise<{ success: boolean; mergedCount?: number; skipped?: boolean; error?: string }> {
+  const lastSync = playerRepository.getLastProfilesSync();
+  if (!opts?.force && lastSync) {
+    const diffDays = Math.floor((Date.now() - new Date(lastSync).getTime()) / (1000 * 60 * 60 * 24));
+    if (diffDays < 7) return { skipped: true };
+  }
+
+  const pendingQueue = getPendingSyncQueue();
+  const pendingCreateLocalIds = getPendingCreateIds(pendingQueue);
+  const counts = await flushPendingSyncQueue(pendingQueue);
+  enqueueUnsyncedProfiles(playerRepository.getProfiles().map(toPlayerProfile), pendingCreateLocalIds);
+
+  const resp = await ApiClient.profiles.list();
+  if (!resp || resp.status >= 400 || !resp.data) {
+    return { success: false, error: resp?.error || 'No data' };
+  }
+
+  const localProfiles = playerRepository.getProfiles().map(toPlayerProfile);
+  const reconciled = identity.reconcileLocalTempWithServer(localProfiles, buildServerProfiles(resp.data as unknown[]));
+  identity.commitProfiles(reconciled, setProfiles, setCurrentProfile);
+  playerRepository.setLastProfilesSync(new Date().toISOString());
+
+  return { success: true, mergedCount: counts.createdCount + counts.updatedCount + counts.deletedCount };
+}
+
 /**
  * Returns a stable `syncProfilesWithServer` function that flushes
  * the pending queue and reconciles with the server.
@@ -41,115 +229,14 @@ export function useProfileSync({ identity, setProfiles, setCurrentProfile }: Use
     if (!isAuthenticated) return { skipped: true } as const;
 
     const now = Date.now();
-    if (inFlightRef.current) return { skipped: true } as const;
-    if (!opts?.force && now - lastSyncAtRef.current < SYNC_COOLDOWN_MS) return { skipped: true } as const;
+    if (inFlightRef.current || (!opts?.force && now - lastSyncAtRef.current < SYNC_COOLDOWN_MS)) {
+      return { skipped: true } as const;
+    }
     inFlightRef.current = true;
     lastSyncAtRef.current = now;
 
     try {
-      // Skip if last sync was recent (7 days) unless forced
-      const lastSync = playerRepository.getLastProfilesSync();
-      if (!opts?.force && lastSync) {
-        const diffDays = Math.floor((Date.now() - new Date(lastSync).getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays < 7) return { skipped: true } as const;
-      }
-
-      // 1) Flush pending queue
-      const pendingQueue = (() => { try { return playerRepository.getPendingSyncs(); } catch { return []; } })();
-      let createdCount = 0;
-      let updatedCount = 0;
-      let deletedCount = 0;
-
-      for (const item of pendingQueue) {
-        try {
-          if (item.type === 'create') {
-            const payload = (item.payload ?? {}) as { name?: string; avatar?: string; age?: number };
-            if (!payload.name || !payload.avatar || typeof payload.age !== 'number') {
-              playerRepository.removePendingSync(item.id);
-              continue;
-            }
-            const resp = await ApiClient.profiles.create(payload as { name: string; avatar: string; age: number });
-            if (resp.status === 201 && resp.data) {
-              const serverId = (resp.data as Record<string, unknown>)?.id;
-              if (serverId && item.localId) {
-                const merged = playerRepository.getProfiles().map(p => {
-                  const pp = toPlayerProfile(p);
-                  if (String(pp.id) !== String(item.localId)) return pp;
-                  return { ...pp, synced: true, serverId: String(serverId) };
-                });
-                playerRepository.saveProfiles(merged.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[]);
-              }
-              createdCount += 1;
-              playerRepository.removePendingSync(item.id);
-            } else if (resp.status === 401 || resp.status === 403) {
-              break;
-            }
-          }
-
-          if (item.type === 'update') {
-            const payload = (item.payload ?? {}) as { name?: string; avatar?: string; age?: number };
-            const serverId = item.serverId || (() => {
-              if (!item.localId) return null;
-              const p = playerRepository.getProfiles().find(pp => String((pp as { id?: unknown }).id) === String(item.localId));
-              return p ? (p as { serverId?: string }).serverId : null;
-            })();
-            if (!serverId) continue;
-            const resp = await ApiClient.profiles.update(Number(serverId), payload as { name?: string; avatar?: string; age?: number });
-            if (resp.status === 200) { updatedCount += 1; playerRepository.removePendingSync(item.id); }
-            else if (resp.status === 401 || resp.status === 403) break;
-          }
-
-          if (item.type === 'delete') {
-            const serverId = item.serverId || (() => {
-              if (!item.localId) return null;
-              const p = playerRepository.getProfiles().find(pp => String((pp as { id?: unknown }).id) === String(item.localId));
-              return p ? (p as { serverId?: string }).serverId : null;
-            })();
-            if (!serverId) { playerRepository.removePendingSync(item.id); continue; }
-            const resp = await ApiClient.profiles.delete(Number(serverId));
-            if (resp.status === 200) { deletedCount += 1; playerRepository.removePendingSync(item.id); }
-            else if (resp.status === 401 || resp.status === 403) break;
-          }
-        } catch (err) {
-          console.warn('[useProfileSync] Pending item failed', item.id, err);
-        }
-      }
-
-      // Enqueue unsynced local profiles not already queued
-      const localProfiles = playerRepository.getProfiles().map(toPlayerProfile);
-      for (const p of localProfiles) {
-        if (p.synced) continue;
-        const alreadyQueued = pendingQueue.some(q => q.type === 'create' && String(q.localId) === String(p.id));
-        if (alreadyQueued) continue;
-        playerRepository.addPendingSync({ type: 'create', localId: p.id, payload: { name: p.name, avatar: p.avatar, age: p.age ?? 6 } });
-      }
-
-      // 2) Fetch authoritative server profiles
-      const resp = await ApiClient.profiles.list();
-      if (!resp || resp.status >= 400 || !resp.data) {
-        return { success: false, error: resp?.error || 'No data' } as const;
-      }
-
-      const converted = (resp.data as unknown[]).map((sp) => {
-        const s = (sp ?? {}) as Record<string, unknown>;
-        return {
-          id: String(s.id),
-          name: (s.name as string) || 'Child',
-          avatar: (s.avatar as string) || '🦁',
-          createdAt: (s.created_at as string) || new Date().toISOString(),
-          deviceId: getDeviceId(),
-          serverId: String(s.id),
-          synced: true,
-          age: typeof s.age === 'number' ? s.age : undefined,
-        } as PlayerProfile;
-      });
-
-      const local = playerRepository.getProfiles().map(toPlayerProfile);
-      const reconciled = identity.reconcileLocalTempWithServer(local, converted);
-      identity.commitProfiles(reconciled.map(toPlayerProfile), setProfiles, setCurrentProfile);
-      playerRepository.setLastProfilesSync(new Date().toISOString());
-
-      return { success: true, mergedCount: createdCount + updatedCount + deletedCount } as const;
+      return await runProfileSyncCycle(identity, setProfiles, setCurrentProfile, opts);
     } catch (err) {
       console.warn('[useProfileSync] sync failed', err);
       return { success: false, error: (err as Error)?.message || 'Unknown' } as const;

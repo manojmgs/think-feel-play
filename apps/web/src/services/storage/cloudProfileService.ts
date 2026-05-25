@@ -14,6 +14,8 @@
 import { ApiClient } from '@/services/api/ApiClient';
 import { supabase } from '@/lib/supabase';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
+import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
 import { playerRepository } from '@/services/storage/playerRepository';
 
 export interface ExistingProfile {
@@ -23,6 +25,26 @@ export interface ExistingProfile {
   displayName?: string;
   hasCloudData?: boolean;
   lastSyncedAt?: string;
+}
+
+async function syncLocalFtueCompletionFromDb(profileCount: number, role: string | null = null): Promise<void> {
+  if (profileCount <= 0) return;
+
+  const marker = {
+    completed: true as const,
+    completedAtIso: new Date().toISOString(),
+    role,
+  };
+
+  try {
+    browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true');
+    browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
+    browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
+  } catch {
+    // ignore storage errors
+  }
+
+  await ftueCompletionStore.set(marker);
 }
 
 /**
@@ -78,57 +100,6 @@ export async function checkExistingCloudProfile(
 }
 
 /**
- * Load profile data from cloud or local storage
- * Handle gracefully if cloud sync is disabled due to RLS issues
- */
-export async function loadExistingProfileData(authUserId: string): Promise<{ success: boolean; profile?: Record<string, unknown>; source?: string }> {
-  try {
-    // Try to load from Supabase (may fail due to RLS)
-    try {
-      const { data: profile } = await supabase
-        .from('user_profiles')
-        .select('*')
-        .eq('auth_user_id', authUserId)
-        .maybeSingle();
-
-      if (profile) {
-        const typedProfile = profile as Record<string, unknown> & { id: string };
-        console.info('[CloudProfileService] Loaded profile from Supabase', { id: typedProfile.id });
-        return {
-          success: true,
-          profile: typedProfile,
-          source: 'cloud',
-        };
-      }
-    } catch (dbErr) {
-      console.warn('[CloudProfileService] Cloud load failed (expected if RLS disabled)', dbErr);
-    }
-
-    // Fallback: Try to load from localStorage cache
-    const cachedProfile = browserStorage.getItem('pequemente_cached_profile');
-    if (cachedProfile) {
-      try {
-        const profile = JSON.parse(cachedProfile) as Record<string, unknown>;
-        const typedProfile = profile as { id?: string };
-        console.info('[CloudProfileService] Loaded profile from localStorage cache', { id: typedProfile.id });
-        return {
-          success: true,
-          profile,
-          source: 'cache',
-        };
-      } catch (parseErr) {
-        console.warn('[CloudProfileService] Could not parse cached profile', parseErr);
-      }
-    }
-
-    return { success: false };
-  } catch (err) {
-    console.error('[CloudProfileService] Unexpected error loading profile', err);
-    return { success: false };
-  }
-}
-
-/**
  * Mark that user has existing account + profile
  * This signals to FTUE to skip interactive steps and just sync
  */
@@ -179,16 +150,248 @@ export function getReentryEmail(): string | null {
   }
 }
 
-/**
- * Cache the profile locally for offline access
- */
-export function cacheProfileLocally(profile: Record<string, unknown>): void {
-  try {
-    browserStorage.setItem('pequemente_cached_profile', JSON.stringify(profile));
-    console.info('[CloudProfileService] Cached profile locally');
-  } catch {
-    console.warn('[CloudProfileService] Could not cache profile');
+interface HydratableProfile {
+  id: string;
+  name: string;
+  avatar: string;
+  createdAt: string;
+  deviceId: string;
+  serverId?: string;
+  synced?: boolean;
+  age?: number;
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function normalizeProfileFingerprint(profile: HydratableProfile): string {
+  return [
+    profile.name.trim().toLowerCase(),
+    profile.avatar.trim(),
+    String(profile.age ?? ''),
+  ].join('|');
+}
+
+function canonicalProfileKey(profile: HydratableProfile): string {
+  const serverId = isNonEmptyString(profile.serverId) ? profile.serverId : '';
+  if (serverId.length > 0) return `server:${serverId}`;
+  if (/^\d+$/.test(profile.id)) return `server:${profile.id}`;
+  return `local:${profile.id}`;
+}
+
+function resolveHydratableServerId(base: HydratableProfile, incoming: HydratableProfile): string | undefined {
+  if (isNonEmptyString(incoming.serverId)) return incoming.serverId;
+  if (isNonEmptyString(base.serverId)) return base.serverId;
+  if (/^\d+$/.test(incoming.id)) return incoming.id;
+  if (/^\d+$/.test(base.id)) return base.id;
+  return undefined;
+}
+
+function resolveHydratableName(base: HydratableProfile, incoming: HydratableProfile): string {
+  return isNonEmptyString(incoming.name) ? incoming.name : base.name;
+}
+
+function resolveHydratableAvatar(base: HydratableProfile, incoming: HydratableProfile): string {
+  return isNonEmptyString(incoming.avatar) ? incoming.avatar : base.avatar;
+}
+
+function resolveHydratableAge(base: HydratableProfile, incoming: HydratableProfile): number | undefined {
+  return typeof incoming.age === 'number' ? incoming.age : base.age;
+}
+
+function mergeHydratableProfiles(base: HydratableProfile, incoming: HydratableProfile): HydratableProfile {
+  const mergedServerId = resolveHydratableServerId(base, incoming);
+  return {
+    ...base,
+    ...incoming,
+    id: mergedServerId ?? base.id ?? incoming.id,
+    serverId: mergedServerId,
+    synced: true,
+    createdAt: base.createdAt || incoming.createdAt,
+    deviceId: base.deviceId || incoming.deviceId,
+    name: resolveHydratableName(base, incoming),
+    avatar: resolveHydratableAvatar(base, incoming),
+    age: resolveHydratableAge(base, incoming),
+  };
+}
+
+function buildHydratableLocalProfile(profile: Record<string, unknown>, deviceId: string): HydratableProfile {
+  return {
+    id: String(profile.id ?? ''),
+    name: resolveHydratableLabel(profile.name, 'Child'),
+    avatar: resolveHydratableLabel(profile.avatar ?? profile.avatar_url, '🧒'),
+    createdAt: resolveHydratableCreatedAt(profile),
+    deviceId: String(profile.deviceId ?? deviceId),
+    serverId: isNonEmptyString(profile.serverId) ? profile.serverId : undefined,
+    synced: profile.synced === true,
+    age: resolveHydratableAgeValue(profile.age),
+  };
+}
+
+function buildHydratableServerProfile(profile: Record<string, unknown>, deviceId: string): HydratableProfile {
+  return {
+    id: String(profile.id ?? ''),
+    name: resolveHydratableLabel(profile.nickname ?? profile.name, 'Child'),
+    avatar: resolveHydratableLabel(profile.avatar_url ?? profile.avatar, '🧒'),
+    createdAt: resolveHydratableCreatedAt(profile),
+    deviceId: String(profile.deviceId ?? deviceId),
+    serverId: String(profile.id ?? ''),
+    synced: true,
+    age: resolveHydratableAgeValue(profile.age),
+  };
+}
+
+function resolveHydratableLabel(value: unknown, fallback: string): string {
+  return isNonEmptyString(value) ? value : fallback;
+}
+
+function resolveHydratableCreatedAt(profile: Record<string, unknown>): string {
+  if (isNonEmptyString(profile.createdAt)) return profile.createdAt;
+  if (isNonEmptyString(profile.created_at)) return profile.created_at;
+  return new Date().toISOString();
+}
+
+function resolveHydratableAgeValue(value: unknown): number | undefined {
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string' && value.trim().length > 0) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
   }
+  return undefined;
+}
+
+function buildHydratableProfileList(
+  profiles: Array<Record<string, unknown>>,
+  builder: (profile: Record<string, unknown>, deviceId: string) => HydratableProfile,
+  deviceId: string,
+): HydratableProfile[] {
+  return profiles.map((profile) => builder(profile, deviceId));
+}
+
+function buildLocalFingerprintMap(localProfiles: HydratableProfile[]): Map<string, HydratableProfile> {
+  const fingerprints = new Map<string, HydratableProfile>();
+  for (const profile of localProfiles) {
+    if (profile.serverId) continue;
+    const fingerprint = normalizeProfileFingerprint(profile);
+    if (!fingerprints.has(fingerprint)) {
+      fingerprints.set(fingerprint, profile);
+    }
+  }
+  return fingerprints;
+}
+
+function findMatchingLocalProfile(
+  serverProfile: HydratableProfile,
+  localProfiles: HydratableProfile[],
+  localByFingerprint: Map<string, HydratableProfile>,
+): HydratableProfile | undefined {
+  const byId = localProfiles.find((local) => local.serverId === serverProfile.serverId || local.id === serverProfile.id);
+  if (byId) return byId;
+  return localByFingerprint.get(normalizeProfileFingerprint(serverProfile));
+}
+
+function dedupeHydratableProfiles(profiles: HydratableProfile[]): HydratableProfile[] {
+  const deduped = new Map<string, HydratableProfile>();
+
+  for (const profile of profiles) {
+    const key = canonicalProfileKey(profile);
+    const existing = deduped.get(key);
+    if (!existing) {
+      deduped.set(key, profile);
+      continue;
+    }
+
+    console.error('[CRITICAL] Duplicate profiles detected after hydration', {
+      canonicalKey: key,
+      existingId: existing.id,
+      incomingId: profile.id,
+    });
+
+    deduped.set(key, mergeHydratableProfiles(existing, profile));
+  }
+
+  return Array.from(deduped.values());
+}
+
+function resolveCurrentProfileId(existingProfiles: HydratableProfile[], nextProfiles: HydratableProfile[]): void {
+  try {
+    const currentId = browserStorage.getItem(FTUE_STORAGE_KEYS.currentProfileId);
+    if (!currentId) return;
+
+    const currentProfile = existingProfiles.find((profile) => profile.id === currentId || profile.serverId === currentId);
+    const currentFingerprint = currentProfile ? normalizeProfileFingerprint(currentProfile) : null;
+
+    const match = nextProfiles.find((profile) => {
+      if (profile.id === currentId || profile.serverId === currentId) return true;
+      if (!currentFingerprint) return false;
+      return normalizeProfileFingerprint(profile) === currentFingerprint;
+    });
+    if (!match) return;
+
+    const canonicalId = match.serverId || match.id;
+    if (canonicalId !== currentId) {
+      browserStorage.setItem(FTUE_STORAGE_KEYS.currentProfileId, canonicalId);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function assertNoDuplicateProfiles(profiles: HydratableProfile[]): void {
+  const duplicateKeys = new Set<string>();
+  const seen = new Set<string>();
+
+  for (const profile of profiles) {
+    const key = canonicalProfileKey(profile);
+    if (seen.has(key)) {
+      duplicateKeys.add(key);
+      continue;
+    }
+    seen.add(key);
+  }
+
+  if (duplicateKeys.size > 0) {
+    console.error('[CRITICAL] Duplicate profiles detected after hydration', {
+      duplicateKeys: Array.from(duplicateKeys),
+      count: profiles.length,
+    });
+  }
+}
+
+/**
+ * Canonically reconcile local and server profiles.
+ *
+ * Server identity is canonical. Local temp profiles are merged into matching
+ * server records where possible, and the result is deduped by canonical key.
+ */
+export function reconcileProfiles(
+  localProfiles: Array<Record<string, unknown>>,
+  serverProfiles: Array<Record<string, unknown>>,
+): HydratableProfile[] {
+  const deviceId = playerRepository.getDeviceId() ?? `device_${Date.now()}`;
+  const normalizedLocal = buildHydratableProfileList(localProfiles, buildHydratableLocalProfile, deviceId);
+  const normalizedServer = buildHydratableProfileList(serverProfiles, buildHydratableServerProfile, deviceId);
+  const localByFingerprint = buildLocalFingerprintMap(normalizedLocal);
+  const usedLocalIds = new Set<string>();
+
+  const reconciled = normalizedServer.map((serverProfile) => {
+    const matchedLocal = findMatchingLocalProfile(serverProfile, normalizedLocal, localByFingerprint);
+    if (!matchedLocal) return serverProfile;
+
+    usedLocalIds.add(String(matchedLocal.id));
+    return mergeHydratableProfiles(matchedLocal, serverProfile);
+  });
+
+  for (const local of normalizedLocal) {
+    if (usedLocalIds.has(String(local.id))) continue;
+    if (canonicalProfileKey(local).startsWith('server:')) continue;
+    reconciled.push(local);
+  }
+
+  const finalProfiles = dedupeHydratableProfiles(reconciled);
+  assertNoDuplicateProfiles(finalProfiles);
+  return finalProfiles;
 }
 
 /**
@@ -211,38 +414,31 @@ export async function hydrateChildProfilesFromDb(): Promise<{ count: number }> {
     }
 
     const dbProfiles = response.data as Array<Record<string, unknown>>;
-    const deviceId = playerRepository.getDeviceId() ?? `device_${Date.now()}`;
+    const existing = playerRepository.getProfiles() as Array<Record<string, unknown>>;
+    const reconciled = reconcileProfiles(existing, dbProfiles);
 
-    const mapped = dbProfiles.map((p) => ({
-      id: String(p.id ?? ''),
-      name: String(p.nickname ?? p.name ?? 'Child'),
-      avatar: String(p.avatar_url ?? p.avatar ?? '🧒'),
-      createdAt: p.created_at ? new Date(String(p.created_at)).toISOString() : new Date().toISOString(),
-      deviceId,
-      serverId: String(p.id ?? ''),
-      synced: true,
-      age: p.age != null ? Number(p.age) : undefined,
-    }));
+    assertNoDuplicateProfiles(reconciled);
+    resolveCurrentProfileId(existing as unknown as HydratableProfile[], reconciled);
 
-    if (mapped.length > 0) {
-      // Merge with any existing local profiles so we don't clobber demo profiles
-      const existing = playerRepository.getProfiles() as Array<Record<string, unknown>>;
-      const existingIds = new Set(existing.map((e) => String(e.id)));
-      const toAdd = mapped.filter((m) => !existingIds.has(m.id));
-      playerRepository.saveProfiles([
-        ...existing,
-        ...toAdd,
-      ] as Parameters<typeof playerRepository.saveProfiles>[0]);
-
-      console.info('[CloudProfileService] hydrateChildProfilesFromDb: saved', mapped.length, 'profiles to local');
+    if (reconciled.length > 0) {
+      await syncLocalFtueCompletionFromDb(reconciled.length);
     }
 
-    return { count: mapped.length };
+    const currentSnapshot = JSON.stringify(existing);
+    const nextSnapshot = JSON.stringify(reconciled);
+    if (currentSnapshot !== nextSnapshot) {
+      playerRepository.saveProfiles(reconciled as unknown as Parameters<typeof playerRepository.saveProfiles>[0]);
+    }
+
+    console.info('[CloudProfileService] hydrateChildProfilesFromDb: saved', reconciled.length, 'profiles to local');
+
+    return { count: reconciled.length };
   } catch (err) {
     console.warn('[CloudProfileService] hydrateChildProfilesFromDb failed (non-blocking):', err);
     return { count: 0 };
   }
 }
+
 
 
 

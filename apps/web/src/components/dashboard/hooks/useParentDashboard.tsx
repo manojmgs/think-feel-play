@@ -22,7 +22,7 @@ import type {
 import type { ParentDashboardProps } from '@/components/dashboard/parent/parentDashboardTypes';
 import { AVAILABLE_AVATARS, getAgeBandLabel, safeJsonParse } from '@/components/dashboard/parent/parentDashboardUtils';
 import { saveChildProfileSettings } from '@/components/dashboard/childProfileStorageHelpers';
-import { isParentPinSet, setParentPin } from '@/services/parent/parentPinService';
+import { PARENT_PIN_STATUS_CHANGED_EVENT, isParentPinSet, setParentPin } from '@/services/parent/parentPinService';
 
 export interface FocusModeCard {
   type: 'resume' | 'win' | 'talk';
@@ -83,6 +83,17 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   const undoTimerRef = useRef<number | null>(null);
   const [emailVerificationRequiredForSync, setEmailVerificationRequiredForSync] = useState(false);
   const hasShownVerifyEmailToastRef = useRef(false);
+
+  useEffect(() => {
+    const refreshPinSetupVisibility = () => {
+      const shouldShow = !isParentPinSet() && !isParentPortalEnabled && !isDemoParentSession;
+      setShowPinSetup((prev) => (prev === shouldShow ? prev : shouldShow));
+    };
+
+    refreshPinSetupVisibility();
+    window.addEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshPinSetupVisibility);
+    return () => window.removeEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshPinSetupVisibility);
+  }, [isParentPortalEnabled, isDemoParentSession, user.id]);
 
   const selectedChild = useMemo(() => {
     if (!selectedChildId && allChildren.length > 0) return allChildren[0];

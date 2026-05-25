@@ -2,7 +2,7 @@
  * Kid Themes Configuration - moved into kid-theme module
  */
 
-import { AGE_BANDS, type AgeBand } from '@/config/ageBands';
+import { AGE_BANDS, AGE_BAND_ORDER, type AgeBand } from '@/config/ageBands';
 
 export const THEME_NAMES = {
   CANDY_LAND: 'candy-land',
@@ -211,6 +211,10 @@ export function getTheme(name: ThemeName): ThemeConfig {
   return THEMES[name];
 }
 
+export function isValidThemeName(themeId: string): themeId is ThemeName {
+  return Object.prototype.hasOwnProperty.call(THEMES, themeId);
+}
+
 export function getAllThemes(): ThemeConfig[] {
   return Object.values(THEMES);
 }
@@ -220,6 +224,35 @@ const ISLAND_THEME_IDS = new Set<ThemeName>([THEME_NAMES.CANDY_LAND, THEME_NAMES
 export function getThemeFamily(themeId: ThemeName): ThemeFamily {
   if (ISLAND_THEME_IDS.has(themeId)) return 'island';
   return 'cyber';
+}
+
+function getThemeDistance(themeAgeBand: AgeBand, ageBand: AgeBand): number {
+  const themeAgeBandIndex = AGE_BAND_ORDER.indexOf(themeAgeBand);
+  const targetAgeBandIndex = AGE_BAND_ORDER.indexOf(ageBand);
+  return Math.abs(themeAgeBandIndex - targetAgeBandIndex);
+}
+
+export function getNearestThemeForFamily(themeFamily: ThemeFamily, ageBand: AgeBand): ThemeConfig | null {
+  const candidateThemes = getAllThemes().filter((theme) => getThemeFamily(theme.id) === themeFamily);
+
+  if (candidateThemes.length === 0) {
+    return null;
+  }
+
+  return candidateThemes
+    .slice()
+    .sort((leftTheme, rightTheme) => {
+      const leftAgeBandIndex = AGE_BAND_ORDER.indexOf(leftTheme.ageBand);
+      const rightAgeBandIndex = AGE_BAND_ORDER.indexOf(rightTheme.ageBand);
+      const distanceDelta = getThemeDistance(leftTheme.ageBand, ageBand) - getThemeDistance(rightTheme.ageBand, ageBand);
+
+      if (distanceDelta !== 0) return distanceDelta;
+      return leftAgeBandIndex - rightAgeBandIndex;
+    })[0] ?? null;
+}
+
+export function getThemeForFamilyAndAgeBand(themeFamily: ThemeFamily, ageBand: AgeBand): ThemeConfig | null {
+  return getNearestThemeForFamily(themeFamily, ageBand);
 }
 
 export function isThemeAppropriateForAge(theme: ThemeName, ageBand: AgeBand): boolean {
@@ -261,15 +294,4 @@ export function generateThemeCSSVariables(theme: ThemeConfig): Record<string, st
   };
 }
 
-export default {
-  THEME_NAMES,
-  THEMES,
-  getThemeForAgeBand,
-  getTheme,
-  getAllThemes,
-  isThemeAppropriateForAge,
-  getAppropriateThemesForAge,
-  generateThemeCSSVariables,
-  getThemeFamily,
-};
 

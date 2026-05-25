@@ -14,9 +14,9 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 
-/** Canonical age bands used across all modules */
-export const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
-export type AgeBand = (typeof AGE_BANDS)[number];
+/** Canonical age bands used across all modules (single source of truth) */
+import { AGE_BAND_ORDER as AGE_BANDS, type AgeBand } from '@pequemente/config/ageBands';
+export type { AgeBand } from '@pequemente/config/ageBands';
 
 const AGE_BAND_LABELS: Record<AgeBand, { label: string; hint: string }> = {
   '3-5': { label: '🧒 Tiny Explorers (3–5)', hint: 'Concrete, 2-3 choices max, TTS required' },

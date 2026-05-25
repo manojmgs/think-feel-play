@@ -89,10 +89,18 @@ export function FTUEPage() {
       return;
     }
 
-    // Returning user with existing session marker → always land at / (kid home);
-    // parent dashboard is PIN-gated, so / is correct for all roles here.
-    navigate(FtueRoute.KidHome, { replace: true });
-  }, [completionHydrated, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, user]);
+    // Returning user with existing session marker → land on the role-specific destination.
+    // Kid remains the safe default; parent/teacher keep their authenticated landing routes.
+    const route = resolveRouteForRole((user?.role as FTUEState['role'] | undefined) ?? completedRole);
+    if (route === FtueRoute.ParentDashboard) {
+      try {
+        browserStorage.setItem(FTUE_STORAGE_KEYS.parentRedirect, 'true');
+      } catch {
+        // ignore
+      }
+    }
+    navigate(route, { replace: true });
+  }, [completionHydrated, completedRole, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, resolveRouteForRole, user?.role]);
 
   const buildSyncPayload = useCallback((state: FTUEState): FtueSyncPayload => ({
     role: state.role || FtueRole.Parent,
@@ -430,7 +438,7 @@ export function FTUEPage() {
               dbUserExists: exists,
             });
             // DB-authoritative: hydrate child profiles into local storage (non-blocking)
-            hydrateChildProfilesFromDb().catch((e) =>
+            void hydrateChildProfilesFromDb().catch((e) =>
               console.warn('[FTUE] hydrateChildProfilesFromDb failed (non-critical)', e),
             );
             markExistingAuthenticatedSession();

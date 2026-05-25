@@ -21,6 +21,7 @@
 
 import type { QuestionSetDefinition, SetProgress } from './types';
 import { QUESTIONS_PER_SET } from './types';
+import { AGE_BAND_ORDER, getAgeBandFromAge } from '@pequemente/config/ageBands';
 
 // ── Age-Band Helpers ──────────────────────────────────────────────────────────
 
@@ -33,8 +34,7 @@ const AGE_BAND_RANGES: Record<string, { min: number; max: number }> = {
   '14-17': { min: 14, max: 17 },
 };
 
-/** Ordered age bands for progression navigation */
-const AGE_BAND_ORDER = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+// Ordered age bands for progression navigation are imported from the canonical package
 
 /**
  * Resolve a player's age to the matching age band string.
@@ -42,13 +42,7 @@ const AGE_BAND_ORDER = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
  * @returns The age band string (e.g., '3-5', '8-10')
  */
 export function resolveAgeBand(playerAge: number): string {
-  const age = Math.floor(playerAge);
-  for (const band of AGE_BAND_ORDER) {
-    const range = AGE_BAND_RANGES[band];
-    if (age >= range.min && age <= range.max) return band;
-  }
-  if (age < 3) return AGE_BAND_ORDER[0];
-  return AGE_BAND_ORDER[AGE_BAND_ORDER.length - 1];
+  return getAgeBandFromAge(Math.floor(playerAge));
 }
 
 /**

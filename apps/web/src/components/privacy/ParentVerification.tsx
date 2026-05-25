@@ -31,7 +31,7 @@ import { toast } from '@/components/ui/use-toast';
 import { supabase } from '@/lib/supabase';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { LOGIN_ROUTE, rememberPostAuthRedirect } from '@/constants/authRoutes';
-import { checkExistingCloudProfile, markExistingProfileFlow } from '@/services/storage/cloudProfileService';
+import { checkExistingCloudProfile, hydrateChildProfilesFromDb, markExistingProfileFlow } from '@/services/storage/cloudProfileService';
 import { checkAccountExistsByEmail, normalizeAccountLookupEmail } from '@/services/auth/accountExistenceService';
 
 interface ParentVerificationProps {
@@ -116,6 +116,7 @@ export function ParentVerification({ onVerified, onBack }: ParentVerificationPro
                   profileId: cloudProfile.profileId,
                 });
 
+                void hydrateChildProfilesFromDb();
                 // Mark this as a re-entry flow
                 markExistingProfileFlow(currentUser.email, cloudProfile.profileId);
 
