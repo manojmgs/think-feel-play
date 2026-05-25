@@ -1,4 +1,4 @@
-import { verifyRequest, jsonError } from './_lib/auth';
+import { verifyRequest } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 
 export const config = { runtime: 'nodejs20.x' };
@@ -12,7 +12,11 @@ export const config = { runtime: 'nodejs20.x' };
  * Database: consent_records table
  */
 
-async function recordConsent(supabase: any, userProfileId: string, consent: Record<string, any>) {
+async function recordConsent(
+  supabase: ReturnType<typeof createSupabaseAdminClient>,
+  userProfileId: string,
+  consent: Record<string, unknown>,
+) {
   // Validate consent type
   const validTypes = [
     'privacy_policy',
@@ -23,25 +27,27 @@ async function recordConsent(supabase: any, userProfileId: string, consent: Reco
     'terms_of_service'
   ];
 
-  if (consent.consent_type && !validTypes.includes(consent.consent_type)) {
-    console.warn('[consent-accept] Unknown consent type:', consent.consent_type);
+  const consentType = typeof consent.consent_type === 'string' ? consent.consent_type : null;
+  if (consentType && !validTypes.includes(consentType)) {
+    console.warn('[consent-accept] Unknown consent type:', consentType);
     // Don't fail - allow custom types
   }
+
+  const accepted = consent.accepted === true;
 
   const { data, error } = await supabase
     .from('consent_records')
     .upsert({
       auth_user_id: userProfileId,
-      consent_type: consent.consent_type,
-      persona_role: consent.persona_role || null,
-      accepted: consent.accepted,
-      [consent.accepted ? 'accepted_at' : 'rejected_at']: new Date().toISOString(),
-      given_in_ftue: consent.given_in_ftue || true,
-      user_agent: consent.user_agent,
-      ip_address: consent.ip_address,
-      consent_document_url: consent.consent_document_url,
-      consent_hash: consent.consent_hash,
-      consent_version: consent.consent_version
+      consent_type: consentType,
+      persona_role: typeof consent.persona_role === 'string' ? consent.persona_role : null,
+      accepted,
+      [accepted ? 'accepted_at' : 'rejected_at']: new Date().toISOString(),
+      given_in_ftue: consent.given_in_ftue !== false,
+      user_agent: typeof consent.user_agent === 'string' ? consent.user_agent : null,
+      consent_document_url: typeof consent.consent_document_url === 'string' ? consent.consent_document_url : null,
+      consent_hash: typeof consent.consent_hash === 'string' ? consent.consent_hash : null,
+      consent_version: typeof consent.consent_version === 'string' ? consent.consent_version : null,
     }, {
       onConflict: 'auth_user_id,consent_type,persona_role'
     })
@@ -65,10 +71,10 @@ async function recordConsent(supabase: any, userProfileId: string, consent: Reco
 
 export default async function handler(req: Request) {
   try {
-    const { user, profile, supabase } = await verifyRequest(req);
+    const { profile, supabase } = await verifyRequest(req);
 
     if (!profile?.id) {
-      return jsonError('Profile not found', 404);
+      return Response.json({ error: 'Profile not found' }, { status: 404 });
     }
 
     const userProfileId = profile.id;
@@ -76,14 +82,14 @@ export default async function handler(req: Request) {
     // POST: Record consent
     if (req.method === 'POST') {
       const bodyText = await req.text();
-      const body = JSON.parse(bodyText) as Record<string, any>;
+      const body = JSON.parse(bodyText) as Record<string, unknown>;
 
       if (!body.consent_type) {
-        return jsonError('consent_type is required', 400);
+        return Response.json({ error: 'consent_type is required' }, { status: 400 });
       }
 
       if (typeof body.accepted !== 'boolean') {
-        return jsonError('accepted must be boolean', 400);
+        return Response.json({ error: 'accepted must be boolean' }, { status: 400 });
       }
 
       const recorded = await recordConsent(supabase, userProfileId, body);
@@ -98,12 +104,14 @@ export default async function handler(req: Request) {
       });
     }
 
-    return jsonError('Method not allowed', 405);
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = (error as any)?.status || 500;
+    const status = typeof error === 'object' && error !== null && typeof (error as { status?: unknown }).status === 'number'
+      ? (error as { status: number }).status
+      : 500;
     console.error('[consent-accept] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
 

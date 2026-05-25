@@ -49,11 +49,36 @@ interface PinGateFormProps {
   accessToken: string;
 }
 
-function PinGateForm({ reason, onSuccess, onCancel, accessToken }: PinGateFormProps) {
+interface PinGateActionsProps {
+  isLoading: boolean;
+  isOffline: boolean;
+  accessToken: string;
+  pinLength: number;
+  onCancel?: () => void;
+}
+
+function PinGateActions({ isLoading, isOffline, accessToken, pinLength, onCancel }: PinGateActionsProps) {
+  return (
+    <div className="flex gap-2">
+      {onCancel ? (
+        <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={isLoading}>
+          Cancel
+        </Button>
+      ) : null}
+      <Button type="submit" className="flex-1" disabled={isLoading || pinLength !== 4 || isOffline || !accessToken}>
+        {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
+        Confirm
+      </Button>
+    </div>
+  );
+}
+
+function PinGateForm({ reason: _reason, onSuccess, onCancel, accessToken }: PinGateFormProps) {
   const [pin, setPin] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
   useEffect(() => {
     setTimeout(() => inputRef.current?.focus(), 100);
@@ -61,6 +86,10 @@ function PinGateForm({ reason, onSuccess, onCancel, accessToken }: PinGateFormPr
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isOffline || !accessToken) {
+      setErrorMessage('PIN verification requires a connection. Please reconnect and try again.');
+      return;
+    }
     if (pin.length !== 4) { setErrorMessage('PIN must be 4 digits.'); return; }
     setIsLoading(true);
     setErrorMessage('');
@@ -98,17 +127,10 @@ function PinGateForm({ reason, onSuccess, onCancel, accessToken }: PinGateFormPr
         aria-label="4-digit PIN"
       />
       {errorMessage && <p role="alert" className="text-sm text-destructive text-center">{errorMessage}</p>}
-      <div className="flex gap-2">
-        {onCancel && (
-          <Button type="button" variant="outline" className="flex-1" onClick={onCancel} disabled={isLoading}>
-            Cancel
-          </Button>
-        )}
-        <Button type="submit" className="flex-1" disabled={isLoading || pin.length !== 4}>
-          {isLoading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : null}
-          Confirm
-        </Button>
-      </div>
+      {isOffline ? (
+        <p className="text-xs text-center text-muted-foreground">PIN verification requires a connection.</p>
+      ) : null}
+      <PinGateActions isLoading={isLoading} isOffline={isOffline} accessToken={accessToken} pinLength={pin.length} onCancel={onCancel} />
     </form>
   );
 }

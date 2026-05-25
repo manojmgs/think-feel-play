@@ -16,8 +16,9 @@ import { useEffect } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { ApiClient } from '@/services/api/ApiClient';
 import { clearLocalPinIfServerNewer, isParentPinSet } from '@/services/parent/parentPinService';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
-const PIN_SERVER_STATUS_KEY = 'pequemente_parent_pin_server_status_v1';
+const PARENT_STATUS_CACHE_KEY = 'pequemente_parent_status_cache_v1';
 
 type ServerPinStatusCache = {
   version: 1;
@@ -28,7 +29,7 @@ type ServerPinStatusCache = {
 
 export function getCachedServerPinStatus(): ServerPinStatusCache | null {
   try {
-    const raw = localStorage.getItem(PIN_SERVER_STATUS_KEY);
+    const raw = browserStorage.getItem(PARENT_STATUS_CACHE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<ServerPinStatusCache> | null;
     if (!parsed || parsed.version !== 1) return null;
@@ -48,7 +49,7 @@ export function getCachedServerPinStatus(): ServerPinStatusCache | null {
 export function setCachedServerPinStatus(next: Omit<ServerPinStatusCache, 'version'>): void {
   try {
     const record: ServerPinStatusCache = { version: 1, ...next };
-    localStorage.setItem(PIN_SERVER_STATUS_KEY, JSON.stringify(record));
+    browserStorage.setItem(PARENT_STATUS_CACHE_KEY, JSON.stringify(record));
   } catch {
     // ignore
   }
@@ -96,5 +97,5 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
     };
 
     void sync();
-  }, [isAuthenticated, user.id, opts?.ttlMs]);
+  }, [isAuthenticated, user.id, user.role, opts?.ttlMs]);
 }

@@ -39,6 +39,7 @@ export const AUTH_ROUTES = {
   DEMO_KID:     '/ftue/demo/kid',
   DEMO_PARENT:  '/ftue/demo/parent',
   DEMO_TEACHER: '/ftue/demo/teacher',
+  DEMO_COMPLETE:'/ftue/demo/complete',
 } as const;
 
 export type AuthRoute = (typeof AUTH_ROUTES)[keyof typeof AUTH_ROUTES];
