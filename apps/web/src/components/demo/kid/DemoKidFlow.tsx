@@ -19,7 +19,7 @@
  * @module components/demo/kid/DemoKidFlow
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RegulationAnchor } from './RegulationAnchor';
 import {
@@ -27,16 +27,11 @@ import {
   type AgeGroup,
   type DemoQuestionAnswer,
 } from '@/services/storage/demoKidStore';
-import { getDemoKidQuestions,
-  getMaxChoicesForAge,
-  type SimpleDemoQuestion,
-} from '@/services/demo/demoKidQuestions';
-import {
-  generateDemoInsight,
-  formatInsightForCard,
-} from '@/services/demo/demoInsightEngine';
 import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
 import { browserStorageAdapter } from '@pequemente/shared/infra/BrowserStorageAdapter';
+import type { QuestionDelivery } from '@pequemente/pedagogy';
+import { buildDemoQuestionAnswer, createDemoKidSessionEngine, getDemoSessionQuestions, readDemoQuestionMetadata } from '@/services/demo/demoSessionEngine';
+import { generateDemoInsight, formatInsightForCard } from '@/services/demo/demoInsightEngine';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -211,33 +206,35 @@ function QuestionCard({
   totalQuestions,
   onAnswer,
 }: {
-  question: SimpleDemoQuestion;
+  question: QuestionDelivery;
   ageGroup: AgeGroup;
   questionNumber: number;
   totalQuestions: number;
   onAnswer: (answer: DemoQuestionAnswer) => void;
 }) {
+  const questionMetadata = readDemoQuestionMetadata(question.content);
   const [selected, setSelected] = useState<string | null>(null);
   const [showReflection, setShowReflection] = useState(false);
   const startTime = useState(() => Date.now())[0];
 
-  const maxChoices = getMaxChoicesForAge(ageGroup);
-  const choices = question.choices.slice(0, maxChoices);
+  const choices = questionMetadata?.choices ?? [];
+  const maxChoices = questionMetadata?.maxChoices ?? choices.length;
+  const scenario = question.content.scenario as Record<string, unknown>;
 
   const handleSelect = (choiceId: string) => {
     if (selected) return; // prevent double-tap
     setSelected(choiceId);
 
-    const choice = choices.find((c) => c.id === choiceId)!;
-    const answer: DemoQuestionAnswer = {
-      questionId: question.id,
-      choiceId,
-      helpfulness: choice.helpfulness,
-      timeSpentMs: Date.now() - startTime,
-      bloomLevel: question.bloomLevel,
-      emotionalProximity: question.emotionalProximity,
-      thinkingPattern: choice.thinkingPattern,
-    };
+    const choice = choices.find((c) => c.id === choiceId);
+    if (!choice || !questionMetadata) return;
+
+    const answer = buildDemoQuestionAnswer(
+      question.questionId,
+      choice,
+      questionMetadata.bloomLevel,
+      questionMetadata.emotionalProximity,
+      Date.now() - startTime,
+    );
 
     // Reflection gate for low-helpfulness choices (child sees consequence)
     if (choice.helpfulness <= 2) {
@@ -278,24 +275,24 @@ function QuestionCard({
       {/* Scenario */}
       <div className="bg-muted/50 rounded-2xl p-4">
         <p className="text-sm text-muted-foreground mb-2 font-medium">
-          {question.purpose === 'regulation' ? '🧘 Getting ready' :
-           question.purpose === 'eq-stranger' ? '💭 Thinking moment' : '🪞 Reflection'}
+          {questionMetadata?.purpose === 'regulation' ? '🧘 Getting ready' :
+           questionMetadata?.purpose === 'eq-stranger' ? '💭 Thinking moment' : '🪞 Reflection'}
         </p>
         <p className="text-base text-foreground leading-relaxed">
-          {question.scenario}
+          {String(scenario.description ?? '')}
         </p>
       </div>
 
       {/* Prompt */}
       <p className="text-lg font-black text-foreground text-center">
-        {question.prompt}
+        {questionMetadata?.prompt}
       </p>
 
       {/* Choices */}
       <AnimatePresence mode="wait">
         {!showReflection ? (
           <motion.div key="choices" className="flex flex-col gap-3">
-            {choices.map((choice) => (
+            {choices.slice(0, maxChoices).map((choice) => (
               <motion.button
                 key={choice.id}
                 whileTap={{ scale: 0.97 }}
@@ -327,7 +324,7 @@ function QuestionCard({
               </p>
             )}
             <p className="text-sm text-muted-foreground italic">
-              "{question.reflection}"
+              "{questionMetadata?.reflection}"
             </p>
           </motion.div>
         )}
@@ -464,25 +461,52 @@ function ConversionStep({
 export function DemoKidFlow({ onConvert, onContinueLocal }: DemoKidFlowProps) {
   const [step, setStep] = useState<FlowStep>('personalise');
   const [childName, setChildName] = useState('');
+  const [age, setAge] = useState(7);
   const [ageGroup, setAgeGroup] = useState<AgeGroup>('5-7');
-  const [questions, setQuestions] = useState<SimpleDemoQuestion[]>([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [collectedAnswers, setCollectedAnswers] = useState<DemoQuestionAnswer[]>([]);
+  const [currentQuestion, setCurrentQuestion] = useState<QuestionDelivery | null>(null);
+  const [demoProfileId, setDemoProfileId] = useState('');
+  const engineRef = useRef<ReturnType<typeof createDemoKidSessionEngine> | null>(null);
 
-  // Kick off questions when we reach the questions step
+  // Kick off the demo SessionEngine when we reach the questions step.
   useEffect(() => {
-    if (step === 'questions' && questions.length === 0) {
-      setQuestions(getDemoKidQuestions(ageGroup));
-    }
-  }, [step, ageGroup, questions.length]);
+    if (step !== 'questions' || !demoProfileId || engineRef.current) return;
+
+    const engine = createDemoKidSessionEngine(demoProfileId, ageGroup);
+    engineRef.current = engine;
+
+    let cancelled = false;
+
+    void (async () => {
+      await engine.startSession({
+        moduleId: 'demo-kid',
+        profileId: demoProfileId,
+        age,
+        ageGroup,
+        language: 'en',
+        maxQuestions: getDemoSessionQuestions(ageGroup).length,
+      });
+
+      const nextQuestion = await engine.nextQuestion();
+      if (!cancelled) {
+        setCurrentQuestion(nextQuestion);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [age, ageGroup, demoProfileId, step]);
 
   const handlePersonalise = useCallback(
     async (name: string, age: number, group: AgeGroup) => {
       setChildName(name);
+      setAge(age);
       setAgeGroup(group);
 
       // Create IndexedDB session immediately — survives browser close
-      await demoKidStore.create(name, group);
+      const session = await demoKidStore.create(name, group);
+      setDemoProfileId(session.id);
       await demoKidStore.advanceStep(1);
 
       // Write name to localStorage as fast-path (Tier 1) — uses port, not direct localStorage
@@ -511,22 +535,40 @@ export function DemoKidFlow({ onConvert, onContinueLocal }: DemoKidFlowProps) {
 
   const handleAnswer = useCallback(
     async (answer: DemoQuestionAnswer) => {
+      const engine = engineRef.current;
+      const question = currentQuestion;
+      if (!engine || !question) return;
+
+      const metadata = readDemoQuestionMetadata(question.content);
+      if (!metadata) return;
+
+      await engine.submitAnswer({
+        questionId: answer.questionId,
+        choiceId: answer.choiceId,
+        responseTimeMs: answer.timeSpentMs,
+        hintsUsed: 0,
+        optionsExamined: metadata.choices.length,
+        interactionEvents: [],
+        answerChanges: 0,
+      });
+
       const updatedAnswers = [...collectedAnswers, answer];
       setCollectedAnswers(updatedAnswers);
 
       // Write answer to IndexedDB + localStorage immediately on selection
       await demoKidStore.recordAnswer(answer);
 
-      const nextIndex = currentQuestionIndex + 1;
-      if (nextIndex < questions.length) {
-        setCurrentQuestionIndex(nextIndex);
-      } else {
-        // All questions answered
-        await demoKidStore.advanceStep(4);
-        setStep('insight');
+      const nextQuestion = await engine.nextQuestion();
+      if (nextQuestion) {
+        setCurrentQuestion(nextQuestion);
+        return;
       }
+
+      // All questions answered
+      await demoKidStore.advanceStep(4);
+      setStep('insight');
     },
-    [collectedAnswers, currentQuestionIndex, questions.length],
+    [collectedAnswers, currentQuestion],
   );
 
   const handleInsightNext = useCallback(async () => {
@@ -575,13 +617,13 @@ export function DemoKidFlow({ onConvert, onContinueLocal }: DemoKidFlowProps) {
           </motion.div>
         )}
 
-        {step === 'questions' && questions.length > 0 && (
-          <motion.div key={`question-${currentQuestionIndex}`}>
+        {step === 'questions' && currentQuestion && (
+          <motion.div key={currentQuestion?.questionId ?? 'question'}>
             <QuestionCard
-              question={questions[currentQuestionIndex]}
+              question={currentQuestion!}
               ageGroup={ageGroup}
-              questionNumber={currentQuestionIndex + 1}
-              totalQuestions={questions.length}
+              questionNumber={collectedAnswers.length + 1}
+              totalQuestions={getDemoSessionQuestions(ageGroup).length}
               onAnswer={handleAnswer}
             />
           </motion.div>

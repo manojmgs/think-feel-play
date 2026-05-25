@@ -70,12 +70,13 @@ export async function signUpWithEmail(
   displayName: string,
   skipEmailVerification?: boolean,
 ): Promise<User> {
+  void skipEmailVerification;
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { display_name: displayName },
-      emailRedirectTo: skipEmailVerification ? undefined : buildAuthCallbackUrl(),
+      emailRedirectTo: buildAuthCallbackUrl(),
     },
   });
   if (error) throw error;

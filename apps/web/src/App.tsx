@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -22,7 +22,6 @@ import PrivacyDemo from "./pages/PrivacyDemo";
 import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
 import { ClassDetailView } from "./components/dashboard/ClassDetailView";
 import { ParentDashboard } from "./components/dashboard/ParentDashboard";
-import DemoVerification from "@/components/demo/DemoVerification";
 import AdminPanel from '@/components/admin/AdminPanel';
 import FTUEPage from "@/pages/FTUE";
 import React, { useEffect } from 'react';
@@ -47,11 +46,69 @@ import SystemAdminPage from '@/pages/SystemAdminPage';
 import VerifyParentPage from '@/pages/VerifyParentPage';
 import AuthCallbackPage from '@/pages/AuthCallbackPage';
 import LoginPage from '@/pages/LoginPage';
+import { AUTH_ROUTES } from '@/constants/authRoutes';
+import { DemoKidFlow } from '@/components/demo/kid/DemoKidFlow';
+import { DemoParentDashboard } from '@/components/demo/parent/DemoParentDashboard';
+import { DemoTeacherHeatmap } from '@/components/demo/teacher/DemoTeacherHeatmap';
+import { DemoConversionScreen, generateInsight } from '@/components/ftue/demo/DemoConversionScreen';
+import { demoKidStore, type DemoKidSession } from '@/services/storage/demoKidStore';
 // localStorage cleanup
 import { cleanupStaleDemoData } from '@/services/storage/localStorageCleanup';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { useState } from 'react';
 
 const queryClient = new QueryClient();
+
+function DemoKidRoute() {
+  const navigate = useNavigate();
+
+  return (
+    <DemoKidFlow
+      onConvert={() => navigate(AUTH_ROUTES.DEMO_COMPLETE)}
+      onContinueLocal={() => navigate(AUTH_ROUTES.DEMO_PARENT)}
+    />
+  );
+}
+
+function DemoParentRoute() {
+  const navigate = useNavigate();
+
+  return <DemoParentDashboard onConvert={() => navigate(AUTH_ROUTES.DEMO_COMPLETE)} />;
+}
+
+function DemoTeacherRoute() {
+  const navigate = useNavigate();
+
+  return <DemoTeacherHeatmap onConvert={() => navigate(AUTH_ROUTES.DEMO_COMPLETE)} />;
+}
+
+function DemoCompleteRoute() {
+  const navigate = useNavigate();
+  const [demoSession, setDemoSession] = useState<DemoKidSession | null>(null);
+
+  useEffect(() => {
+    void demoKidStore.load().then((session) => {
+      setDemoSession(session);
+    });
+  }, []);
+
+  const childName = demoSession?.childName ?? 'your child';
+  const answers = demoSession?.sessions[0]?.answers ?? demoSession?.sessions[0]?.questions ?? [];
+  const insight = generateInsight(childName, answers.map((answer) => ({
+    helpfulness: answer.helpfulness,
+    thinkingPattern: answer.thinkingPattern,
+    emotionalProximity: answer.emotionalProximity,
+  })));
+
+  return (
+    <DemoConversionScreen
+      childNickname={childName}
+      insight={insight}
+      onCreateAccount={() => navigate('/ftue?from=demo')}
+      onMaybeLater={() => navigate(AUTH_ROUTES.DEMO_KID)}
+    />
+  );
+}
 
 function handleAdminLogout(): void {
   browserStorage.removeItem('userProfile');
@@ -66,7 +123,10 @@ function AppRoutes() {
       <Route path="/ftue-demo" element={<FTUEDemo />} />
       <Route path="/app-demo" element={<AppDemo />} />
       <Route path="/privacy-demo" element={<PrivacyDemo />} />
-      <Route path="/demo/verify" element={<DemoVerification />} />
+      <Route path={AUTH_ROUTES.DEMO_KID} element={<DemoKidRoute />} />
+      <Route path={AUTH_ROUTES.DEMO_PARENT} element={<DemoParentRoute />} />
+      <Route path={AUTH_ROUTES.DEMO_TEACHER} element={<DemoTeacherRoute />} />
+      <Route path="/ftue/demo/complete" element={<DemoCompleteRoute />} />
       <Route path="/teacher" element={<TeacherDashboard />} />
       <Route path="/teacher/class/:classId" element={<ClassDetailView />} />
       <Route path="/parent" element={<ParentDashboard />} />

@@ -38,6 +38,7 @@ export interface DemoSessionMetadata {
   demoProfileId?: string;
   demoEmail?: string;
   demoDisplayName?: string;
+  demo_session_id?: string;
   childNickname?: string;
   analyticsId?: string;
   cloudSessionId?: string;
@@ -63,9 +64,6 @@ export function isDemoSessionActive(): boolean {
   return !!readDemoSessionMetadata()?.isDemo;
 }
 
-export function getDemoSessionRole(): DemoSessionRole {
-  return readDemoSessionMetadata()?.role ?? null;
-}
 
 export function getDemoSessionRoute(): FtueRoute.KidHome | FtueRoute.ParentDashboard | FtueRoute.TeacherDashboard | null {
   const metadata = readDemoSessionMetadata();

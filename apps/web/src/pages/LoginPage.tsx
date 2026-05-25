@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { useAuth } from '@/contexts/useAuth';
 import {
@@ -18,9 +18,11 @@ import { rememberPreAuthRoute } from '@/constants/authRoutes';
  */
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, isLoading, user } = useAuth();
   const [searchParams] = useSearchParams();
   const prefillEmail = searchParams.get('email') ?? '';
+  const isMfaError = new URLSearchParams(location.search).get('error') === 'mfa_required';
   // Consume once on mount — sessionStorage is cleared after first read.
   const rememberedPathRef = useRef<string | null>(consumePostAuthRedirect('') || null);
 
@@ -41,6 +43,13 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-muted">
+      {isMfaError ? (
+        <div className="mx-auto max-w-xl px-4 pt-6">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Admin accounts require two-factor authentication. Please set up an authenticator app and try again.
+          </div>
+        </div>
+      ) : null}
       <AuthModal
         isOpen
         initialTab="signin"
