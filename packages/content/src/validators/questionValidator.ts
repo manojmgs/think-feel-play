@@ -6,9 +6,10 @@
  */
 
 import { z } from 'zod';
+import { AGE_BAND_ORDER } from '@pequemente/config/ageBands';
 
 export const DifficultySchema = z.enum(['easy', 'medium', 'hard', 'expert']);
-export const AgeBandSchema = z.enum(['3-5', '5-7', '8-10', '11-13', '14-17']);
+export const AgeBandSchema = z.enum(AGE_BAND_ORDER as unknown as [string, ...string[]]);
 export const PillarSchema = z.enum(['EQ', 'LOGIC', 'FIN', 'LIFE', 'TECH', 'CIVIC']);
 export const QuestionTypeSchema = z.enum(['consequence', 'scenario', 'sorting', 'matching', 'open-ended']);
 export const ContentSourceSchema = z.enum(['static', 'teacher', 'ai-generated']);

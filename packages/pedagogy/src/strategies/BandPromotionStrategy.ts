@@ -22,11 +22,7 @@ import type {
   BandProgressState,
   SetQualityRecord,
 } from '@pequemente/shared/ports/IBandProgressStore';
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
-type AgeBand = typeof AGE_BANDS[number];
+import { AGE_BAND_ORDER as AGE_BANDS, type AgeBand } from '@pequemente/config/ageBands';
 
 /** A set whose avgQualityRank is above this threshold counts as a "failed" set. */
 const SET_FAIL_THRESHOLD = 1.5;

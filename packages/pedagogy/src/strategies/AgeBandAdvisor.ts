@@ -9,6 +9,7 @@
  */
 
 import { AdaptiveDifficultyStrategy } from './AdaptiveDifficultyStrategy';
+import { AGE_BAND_ORDER as AGE_BANDS, getAgeBandFromAge } from '@pequemente/config/ageBands';
 import type {
   DifficultyLevel,
   PerformanceData,
@@ -16,7 +17,7 @@ import type {
   AdaptiveRecommendation,
 } from '../types/ruleEngine';
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+// AGE_BANDS comes from the canonical config package
 const MIN_DATA_POINTS = 5;
 
 export class AgeBandAdvisor {
@@ -173,11 +174,7 @@ export class AgeBandAdvisor {
   // ── Pure helpers ──
 
   ageBandForAge(age: number): string {
-    if (age <= 5) return '3-5';
-    if (age <= 7) return '5-7';
-    if (age <= 10) return '8-10';
-    if (age <= 13) return '11-13';
-    return '14-17';
+    return getAgeBandFromAge(age);
   }
 
   private previousAgeBand(current: string): string | null {

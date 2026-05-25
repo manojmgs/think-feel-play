@@ -46,10 +46,11 @@ export {
   getAgeBandFromAge,
 } from '@pequemente/config/ageBands';
 
-import { type AgeBand, getAgeBandFromAge as _getAgeBand } from '@pequemente/config/ageBands';
+import { type AgeBand, getAgeBandFromAge as _getAgeBand, AGE_BAND_ORDER } from '@pequemente/config/ageBands';
 
 /** Ordered AgeBand array (UI display order). */
-export const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+/** Use canonical order exported by @pequemente/config */
+export const AGE_BANDS: AgeBand[] = AGE_BAND_ORDER;
 
 /** Human-readable labels for each age band. */
 export const AGE_BAND_LABELS: Record<AgeBand, string> = {

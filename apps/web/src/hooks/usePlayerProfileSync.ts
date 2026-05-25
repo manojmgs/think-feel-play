@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ApiClient } from '@/services/api/ApiClient';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/useAuth';
 import { getSession } from '@/contexts/auth/SupabaseAuthService';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
@@ -29,8 +29,8 @@ export interface UsePlayerProfileSyncOptions {
  *
  * Guard design:
  * - isSyncingRef: prevents concurrent syncProfilesWithServerAndMigrate calls
- * - isSubscribedRef: prevents StrictMode double-subscription on same mount
- * - Debounce: 200ms coalesces rapid INITIAL_SESSION + SIGNED_IN back-to-back events
+ * - Module-level dedupe: coalesces StrictMode and token-refresh repeats per user
+ * - Session-driven effect: avoids registering a second onAuthStateChange listener
  */
 export function usePlayerProfileSync(options: UsePlayerProfileSyncOptions): void {
   useAuthDrivenProfileSync(options);
@@ -53,12 +53,9 @@ function useAuthDrivenProfileSync({
   ensureDemoProfile,
   getActiveDemoRole,
 }: UsePlayerProfileSyncOptions): void {
+  const { isAuthenticated, session } = useAuth();
   const isSyncingRef = useRef(false);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Tracks the Supabase user ID for whom the subscription is currently active.
-  // New subscription is only created when the user changes (or on first mount).
-  const subscribedForUserRef = useRef<string | null>(null);
-  const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
 
   // Keep stable refs to latest callbacks — avoids re-registering the listener
   // every time the parent re-renders with new function identities.
@@ -70,73 +67,42 @@ function useAuthDrivenProfileSync({
   getActiveDemoRoleRef.current = getActiveDemoRole;
 
   useEffect(() => {
-    let isEffectActive = true;
+    const userId = session?.user?.id ?? null;
+    if (!isAuthenticated || !userId) return;
 
-    const triggerSync = (userId: string) => {
-      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = setTimeout(async () => {
-        if (!isEffectActive || isSyncingRef.current) return;
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(async () => {
+      if (isSyncingRef.current) return;
 
-        // Module-level dedup: reject if the same user was synced within SYNC_DEDUP_WINDOW_MS.
-        // Covers: StrictMode double-effect + Supabase INITIAL_SESSION + TOKEN_REFRESHED bursts.
-        const lastSynced = _lastSyncTimestampByUser.get(userId) ?? 0;
-        if (Date.now() - lastSynced < SYNC_DEDUP_WINDOW_MS) {
-          return; // already handled by a concurrent or recent sync
+      // Module-level dedup: reject if the same user was synced within SYNC_DEDUP_WINDOW_MS.
+      // Covers StrictMode double-invocation, auth refresh storms, and rerenders.
+      const lastSynced = _lastSyncTimestampByUser.get(userId) ?? 0;
+      if (Date.now() - lastSynced < SYNC_DEDUP_WINDOW_MS) {
+        return;
+      }
+      _lastSyncTimestampByUser.set(userId, Date.now());
+
+      isSyncingRef.current = true;
+      try {
+        console.info('[usePlayerProfileSync] Resolved auth session changed. Triggering profile sync.', { userId });
+        await syncRef.current({ force: true });
+        const demoRole = getActiveDemoRoleRef.current();
+        if (demoRole === 'kid' || demoRole === 'teacher') {
+          await ensureDemoRef.current(demoRole);
         }
-        _lastSyncTimestampByUser.set(userId, Date.now());
-
-        isSyncingRef.current = true;
-        try {
-          console.info('[usePlayerProfileSync] Auth change detected. Triggering profile sync.', { userId });
-          await syncRef.current({ force: true });
-          if (!isEffectActive) return;
-          const demoRole = getActiveDemoRoleRef.current();
-          if (demoRole === 'kid' || demoRole === 'teacher') {
-            await ensureDemoRef.current(demoRole);
-          }
-        } catch (err) {
-          // On error, clear the timestamp so the next auth event can retry
-          _lastSyncTimestampByUser.delete(userId);
-          console.warn('[usePlayerProfileSync] profile sync failed', err);
-        } finally {
-          isSyncingRef.current = false;
-        }
-      }, 200);
-    };
-
-    // Only subscribe once — unsubscribe and re-subscribe only when user changes.
-    // This prevents duplicate subscriptions caused by unstable callback references.
-    try {
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-        if (!isEffectActive) return;
-        const userId = session?.user?.id ?? null;
-        if (!userId) return;
-
-        // Prevent duplicate sync calls for the same user from the same subscription.
-        if (subscribedForUserRef.current === userId) {
-          triggerSync(userId);
-          return;
-        }
-
-        subscribedForUserRef.current = userId;
-        triggerSync(userId);
-      });
-
-      // Replace any stale subscription
-      subscriptionRef.current?.unsubscribe();
-      subscriptionRef.current = data.subscription;
-    } catch (err) {
-      console.warn('[usePlayerProfileSync] Failed to subscribe to auth state changes', err);
-    }
+      } catch (err) {
+        // On error, clear the timestamp so the next auth event can retry.
+        _lastSyncTimestampByUser.delete(userId);
+        console.warn('[usePlayerProfileSync] profile sync failed', err);
+      } finally {
+        isSyncingRef.current = false;
+      }
+    }, 200);
 
     return () => {
-      isEffectActive = false;
       if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
-      subscriptionRef.current?.unsubscribe();
-      subscriptionRef.current = null;
     };
-  // Empty deps: callbacks are accessed via refs — the subscription is registered once.
-  }, []);
+  }, [ensureDemoRef, getActiveDemoRoleRef, isAuthenticated, session?.access_token, session?.user?.id, syncRef]);
 }
 
 /** Sub-hook: replays queued/pending FTUE sync once completion is confirmed. */

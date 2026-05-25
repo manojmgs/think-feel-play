@@ -13,7 +13,7 @@
 import { useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { isParentPinSet } from '@/services/parent/parentPinService';
-import { checkExistingCloudProfile, getReentryEmail } from '@/services/storage/cloudProfileService';
+import { checkExistingCloudProfile, getReentryEmail, hydrateChildProfilesFromDb } from '@/services/storage/cloudProfileService';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
 import type { FTUEState } from '@/components/ftue/FTUEFlow';
@@ -101,6 +101,7 @@ export function useFtueAutoSkip({
 
       // Fast path: local storage cache (CC +1)
       if (isParentPinSet()) {
+        void hydrateChildProfilesFromDb();
         completeFtueForParent(state, userEmail, userName, onComplete);
         return;
       }
@@ -113,6 +114,7 @@ export function useFtueAutoSkip({
         const isPinSet = await fetchServerPinStatus(accessToken);
         if (isPinSet) {
           cachePinLocally();
+          void hydrateChildProfilesFromDb();
           completeFtueForParent(state, userEmail, userName, onComplete);
         }
       } catch (err) {
@@ -138,6 +140,7 @@ export function useFtueAutoSkip({
         const cloudProfile = await checkExistingCloudProfile(user.id, reentryEmail);
         if (!cloudProfile.found) return;
 
+        void hydrateChildProfilesFromDb();
         try { browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true'); } catch { /* ignore */ }
         onComplete({
           ...state,
@@ -165,6 +168,7 @@ export function useFtueAutoSkip({
       browserStorage.getItem('pequemente_parent_email_verified');
 
     if (verifiedEmail) {
+      void hydrateChildProfilesFromDb();
       updateState({ parentEmail: verifiedEmail, currentStep: 'privacy-policy' });
       return;
     }
@@ -173,6 +177,7 @@ export function useFtueAutoSkip({
       // Authenticated user hit parent-verification (stale state or new session).
       // Advance past it — their email is already confirmed via auth.
       // Preserve language + role from stale state; ensure role is set to parent.
+      void hydrateChildProfilesFromDb();
       updateState({
         role: FtueRole.Parent,
         parentEmail: user.email,

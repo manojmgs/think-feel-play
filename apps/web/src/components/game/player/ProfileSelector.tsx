@@ -44,6 +44,14 @@ function resolveInfoMessage(
   return 'A parent can add profiles. Continue to play or use Guest / Demo.';
 }
 
+function getProfileRenderKey(profile: PlayerProfileType): string {
+  const serverId = profile.serverId ? String(profile.serverId) : null;
+  if (serverId && serverId.length > 0) return `server:${serverId}`;
+
+  const id = String(profile.id);
+  return /^\d+$/.test(id) ? `server:${id}` : `local:${id}`;
+}
+
 /* ─── Component ──────────────────────────────────────────────────────────────*/
 
 const ProfileSelector = ({
@@ -56,6 +64,7 @@ const ProfileSelector = ({
   onCompleteFtue,
 }: ProfileSelectorProps) => {
   const { t } = useLanguage();
+  const seenKeys = new Map<string, number>();
 
   return (
     <div className="space-y-4">
@@ -63,7 +72,12 @@ const ProfileSelector = ({
       <div className="space-y-3 max-h-60 overflow-y-auto" role="list" aria-label="Child profiles">
         {profiles.map((profile, index) => (
           <button
-            key={profile.id}
+            key={(() => {
+              const baseKey = getProfileRenderKey(profile);
+              const occurrence = seenKeys.get(baseKey) ?? 0;
+              seenKeys.set(baseKey, occurrence + 1);
+              return occurrence === 0 ? baseKey : `${baseKey}:${occurrence}`;
+            })()}
             role="listitem"
             aria-label={`Play as ${profile.name}`}
             onClick={() => onSelect(profile)}

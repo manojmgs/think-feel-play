@@ -13,6 +13,12 @@ export * from './ThemeContext';
 export { THEME_NAMES, THEMES, getThemeForAgeBand, getTheme, getAllThemes, getAppropriateThemesForAge, generateThemeCSSVariables, getThemeFamily, type ThemeConfig, type ThemeName as ThemeId } from './kidThemes';
 export { ThemeSwitcherFloat } from './ThemeSwitcherFloat';
 export { ThemeSwitcher } from './ThemeSwitcher';
+/**
+ * Expose ageExperience helpers and types only. The raw AGE_EXPERIENCE map is
+ * intentionally kept internal — consumers should call `getAgeExperience(ageBand)`
+ * and rely on the exported types to avoid coupling to or mutating shared config.
+ */
+export { getAgeExperience, type AgeExperienceConfig, type UIDensity, type MotionLevel, type RewardStyle, type LanguageTone } from './ageExperience';
 
 // Side-effect import for CSS
 import './kidThemes.css';

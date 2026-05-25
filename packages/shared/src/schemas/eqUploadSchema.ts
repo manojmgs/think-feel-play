@@ -18,11 +18,13 @@
 
 import { z } from 'zod';
 import { BLOOM_GATING_BY_AGE, isBloomAllowedForAge } from '../types/bloom';
-import { isLocalizationComplete } from '../types/localizedString';
+import { AGE_BAND_ORDER as AGE_BANDS, type AgeBand } from '@pequemente/config/ageBands';
+export type { AgeBand } from '@pequemente/config/ageBands';
 
-// ─── Age bands ────────────────────────────────────────────────────────────────
-export const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
-export type AgeBand = typeof AGE_BANDS[number];
+const AGE_BAND_VALUES = AGE_BANDS as [AgeBand, ...AgeBand[]];
+
+// ─── Age bands (canonical source) ─────────────────────────────────────────────
+// AGE_BANDS imported from @pequemente/config/ageBands
 
 /** Per MODULE_BIBLE §4.1: max choices per age band */
 export const MAX_CHOICES_BY_AGE: Record<AgeBand, number> = {
@@ -138,7 +140,7 @@ export type DifficultyLevel = typeof DIFFICULTY_LEVELS[number];
 
 export const EQUploadPayloadSchema = z.object({
   /** Mapped from ConsequenceQuestion.ageGroup */
-  ageBand: z.enum(AGE_BANDS),
+  ageBand: z.enum(AGE_BAND_VALUES),
   subSkill: z.enum(EQ_SUB_SKILLS),
   bloomLevel: z.enum(BLOOM_LEVELS_CONST),
   /**
@@ -155,7 +157,7 @@ export const EQUploadPayloadSchema = z.object({
     choices: z.array(ConsequenceChoiceSchema).min(2),
     reflection: ReflectionSchema.optional(),
     skill: z.string(),
-    ageGroup: z.enum(AGE_BANDS),
+    ageGroup: z.enum(AGE_BAND_VALUES),
     tags: z.array(z.string()).optional(),
     mainSkill: z.enum(['EQ', 'LOGIC']).optional(),
     subSkill: z.string().optional(),

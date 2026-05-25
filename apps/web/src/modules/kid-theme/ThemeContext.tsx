@@ -1,17 +1,26 @@
+/* eslint-disable react-refresh/only-export-components */
+
 import React, { createContext, useContext, useState, useCallback, useEffect, useMemo } from 'react';
 import {
   AGE_BANDS,
   AGE_BAND_ORDER,
   type AgeBand,
-  getAgeBandFromAge,
   isValidAgeBand,
 } from '@/config/ageBands';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 import {
+  THEMES,
   getThemeForAgeBand,
+  getThemeForFamilyAndAgeBand,
   getThemeFamily,
+  generateThemeCSSVariables,
+  isValidThemeName,
+  type ThemeConfig,
+  type ThemeName as KidThemeId,
   type ThemeFamily,
 } from './kidThemes';
+import { getAgeExperience } from './ageExperience';
 
 // Re-export AgeBand as AgeGroup for backward compatibility
 export type AgeGroup = AgeBand;
@@ -21,11 +30,17 @@ export interface ThemeContextValue {
   ageGroup: AgeGroup;
   theme: ThemeName;
   themeClass: string;
+  themeId: KidThemeId;
+  activeTheme: ThemeConfig;
+  themeFamily: ThemeFamily;
   setAgeGroup: (age: AgeGroup) => void;
   overrideTheme: (theme: ThemeName | null) => void;
+  setThemeId: (themeId: KidThemeId) => void;
+  resetThemeToAgeDefault: () => void;
   isOverridden: boolean;
   getThemeValue: <T>(islandValue: T, cyberValue: T, academicValue?: T) => T;
   availableThemes: { name: ThemeName; label: string; description: string }[];
+  ageExperience: import('./ageExperience').AgeExperienceConfig;
 }
 
 interface ThemeProviderProps {
@@ -35,7 +50,10 @@ interface ThemeProviderProps {
 }
 
 const STORAGE_KEY_AGE = 'pequemente_age_group';
+const STORAGE_KEY_THEME_ID = 'pequemente_kid_theme';
 const STORAGE_KEY_THEME_OVERRIDE = 'pequemente_theme_override';
+
+const THEME_CLASS_NAMES: ThemeFamily[] = ['island', 'cyber', 'academic'];
 
 export const AVAILABLE_THEMES: { name: ThemeName; label: string; description: string }[] = [
   { name: 'island', label: 'Thinking Island', description: 'Playful, colorful theme for younger children (Ages 3-7)' },
@@ -43,9 +61,13 @@ export const AVAILABLE_THEMES: { name: ThemeName; label: string; description: st
   { name: 'academic', label: 'Academic', description: 'Professional, clean theme for institutions' },
 ];
 
+function isValidThemeFamily(value: string | null): value is ThemeFamily {
+  return value === 'island' || value === 'cyber' || value === 'academic';
+}
+
 function getStoredAgeGroup(): AgeGroup | null {
   try {
-	const stored = localStorage.getItem(STORAGE_KEY_AGE);
+	const stored = browserStorage.getItem(STORAGE_KEY_AGE);
 	if (stored && isValidAgeBand(stored)) {
 	  return stored as AgeGroup;
 	}
@@ -57,78 +79,222 @@ function getStoredAgeGroup(): AgeGroup | null {
 
 function setStoredAgeGroup(ageGroup: AgeGroup): void {
   try {
-	localStorage.setItem(STORAGE_KEY_AGE, ageGroup);
-  } catch {}
-}
-
-function getStoredThemeOverride(): ThemeName | null {
-  try {
-	const stored = localStorage.getItem(STORAGE_KEY_THEME_OVERRIDE);
-	if (stored && ['island', 'cyber', 'academic'].includes(stored)) {
-	  return stored as ThemeName;
-	}
-	return null;
+	browserStorage.setItem(STORAGE_KEY_AGE, ageGroup);
   } catch {
-	return null;
+	// best effort only
   }
 }
 
-function setStoredThemeOverride(theme: ThemeName | null): void {
+function getStoredThemeId(): KidThemeId | null {
   try {
-	if (theme === null) {
-	  localStorage.removeItem(STORAGE_KEY_THEME_OVERRIDE);
-	} else {
-	  localStorage.setItem(STORAGE_KEY_THEME_OVERRIDE, theme);
-	}
-  } catch {}
+    const stored = browserStorage.getItem(STORAGE_KEY_THEME_ID);
+    return stored && isValidThemeName(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function getStoredThemeOverride(): ThemeFamily | null {
+  try {
+    const stored = browserStorage.getItem(STORAGE_KEY_THEME_OVERRIDE);
+    return isValidThemeFamily(stored) ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function setStoredThemeId(themeId: KidThemeId): void {
+  try {
+    browserStorage.setItem(STORAGE_KEY_THEME_ID, themeId);
+  } catch {
+    // best effort only
+  }
+}
+
+function setStoredThemeOverride(themeFamily: ThemeFamily | null): void {
+  try {
+    if (themeFamily === null) {
+      browserStorage.removeItem(STORAGE_KEY_THEME_OVERRIDE);
+      return;
+    }
+
+    browserStorage.setItem(STORAGE_KEY_THEME_OVERRIDE, themeFamily);
+  } catch {
+    // best effort only
+  }
+}
+
+
+function resolveThemeIdForAgeOrFamily(ageGroup: AgeGroup, themeFamily: ThemeFamily | null): KidThemeId {
+  const ageDefaultThemeId = getThemeForAgeBand(ageGroup).id;
+
+  if (!themeFamily || themeFamily === 'academic') {
+    return ageDefaultThemeId;
+  }
+
+  const familyTheme = getThemeForFamilyAndAgeBand(themeFamily, ageGroup);
+  return familyTheme?.id ?? ageDefaultThemeId;
+}
+
+function resolveInitialThemeState(ageGroup: AgeGroup, forceTheme?: ThemeFamily): {
+  themeId: KidThemeId;
+  themeFamilyOverride: ThemeFamily | null;
+  isManuallySelected: boolean;
+} {
+  if (forceTheme) {
+    return {
+      themeId: resolveThemeIdForAgeOrFamily(ageGroup, forceTheme),
+      themeFamilyOverride: forceTheme,
+      isManuallySelected: false,
+    };
+  }
+
+  const storedThemeId = getStoredThemeId();
+  const storedThemeFamily = getStoredThemeOverride();
+
+  if (storedThemeId && storedThemeFamily) {
+    return {
+      themeId: storedThemeId,
+      themeFamilyOverride: storedThemeFamily,
+      isManuallySelected: false,
+    };
+  }
+
+  if (storedThemeId) {
+    return {
+      themeId: storedThemeId,
+      themeFamilyOverride: null,
+      isManuallySelected: true,
+    };
+  }
+
+  if (storedThemeFamily) {
+    return {
+      themeId: resolveThemeIdForAgeOrFamily(ageGroup, storedThemeFamily),
+      themeFamilyOverride: storedThemeFamily,
+      isManuallySelected: false,
+    };
+  }
+
+  return {
+    themeId: getThemeForAgeBand(ageGroup).id,
+    themeFamilyOverride: null,
+    isManuallySelected: false,
+  };
+}
+
+function applyThemeToRoot(themeFamily: ThemeFamily, themeId: KidThemeId, activeTheme: ThemeConfig): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const root = document.documentElement;
+  THEME_CLASS_NAMES.forEach((className) => root.classList.remove(`theme-${className}`));
+  root.classList.add(`theme-${themeFamily}`);
+  root.setAttribute('data-kid-theme', themeId);
+
+  const cssVariables = generateThemeCSSVariables(activeTheme);
+  Object.entries(cssVariables).forEach(([key, value]) => {
+    root.style.setProperty(key, value);
+  });
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
+// eslint-disable-next-line max-lines-per-function
 export function ThemeProvider({ children, initialAgeGroup = AGE_BANDS.EARLY_EXPLORERS, forceTheme }: ThemeProviderProps) {
-  const [ageGroup, setAgeGroupState] = useState<AgeGroup>(() => getStoredAgeGroup() ?? initialAgeGroup);
-  const [themeOverride, setThemeOverride] = useState<ThemeName | null>(() => forceTheme ?? getStoredThemeOverride());
+  const initialAgeGroupValue = getStoredAgeGroup() ?? initialAgeGroup;
+  const initialThemeState = resolveInitialThemeState(initialAgeGroupValue, forceTheme);
 
-  const derivedTheme = useMemo(() => {
-	const themeConfig = getThemeForAgeBand(ageGroup);
-	return getThemeFamily(themeConfig.id);
-  }, [ageGroup]);
+  const [ageGroup, setAgeGroupState] = useState<AgeGroup>(initialAgeGroupValue);
+  const [themeId, setThemeIdState] = useState<KidThemeId>(initialThemeState.themeId);
+  const [themeFamilyOverride, setThemeFamilyOverride] = useState<ThemeFamily | null>(initialThemeState.themeFamilyOverride);
+  const [isManuallySelected, setIsManuallySelected] = useState<boolean>(initialThemeState.isManuallySelected);
 
-  const theme = themeOverride ?? derivedTheme;
-  const themeClass = `theme-${theme}`;
-  const isOverridden = themeOverride !== null;
+  const ageDefaultTheme = useMemo(() => getThemeForAgeBand(ageGroup), [ageGroup]);
+  const activeTheme = useMemo(() => THEMES[themeId] ?? ageDefaultTheme, [ageDefaultTheme, themeId]);
+  const themeFamily = useMemo<ThemeFamily>(() => themeFamilyOverride ?? getThemeFamily(activeTheme.id), [activeTheme.id, themeFamilyOverride]);
+  const theme = themeFamily;
+  const themeClass = `theme-${themeFamily}`;
+  const isOverridden = themeFamilyOverride !== null || isManuallySelected || themeId !== ageDefaultTheme.id;
 
   const setAgeGroup = useCallback((newAgeGroup: AgeGroup) => {
 	setAgeGroupState(newAgeGroup);
 	setStoredAgeGroup(newAgeGroup);
   }, []);
 
-  const overrideTheme = useCallback((newTheme: ThemeName | null) => {
-	setThemeOverride(newTheme);
-	setStoredThemeOverride(newTheme);
+  const setThemeId = useCallback((newThemeId: KidThemeId) => {
+    setThemeIdState(newThemeId);
+    setThemeFamilyOverride(null);
+    setIsManuallySelected(true);
+    setStoredThemeId(newThemeId);
+    setStoredThemeOverride(null);
   }, []);
 
+  const resetThemeToAgeDefault = useCallback(() => {
+    const ageDefaultThemeId = getThemeForAgeBand(ageGroup).id;
+    setThemeIdState(ageDefaultThemeId);
+    setThemeFamilyOverride(null);
+    setIsManuallySelected(false);
+    setStoredThemeId(ageDefaultThemeId);
+    setStoredThemeOverride(null);
+  }, [ageGroup]);
+
+  const overrideTheme = useCallback((newTheme: ThemeName | null) => {
+    if (newTheme === null) {
+      resetThemeToAgeDefault();
+      return;
+    }
+
+    setThemeFamilyOverride(newTheme);
+    setIsManuallySelected(false);
+    const nextThemeId = resolveThemeIdForAgeOrFamily(ageGroup, newTheme);
+    setThemeIdState(nextThemeId);
+    setStoredThemeId(nextThemeId);
+    setStoredThemeOverride(newTheme);
+  }, [ageGroup, resetThemeToAgeDefault]);
+
   const getThemeValue = useCallback(<T,>(islandValue: T, cyberValue: T, academicValue?: T): T => {
-	if (theme === 'academic' && academicValue !== undefined) return academicValue;
-	return theme === 'island' ? islandValue : cyberValue;
-  }, [theme]);
+    if (themeFamily === 'academic' && academicValue !== undefined) return academicValue;
+    return themeFamily === 'island' ? islandValue : cyberValue;
+  }, [themeFamily]);
 
   useEffect(() => {
-	const root = document.documentElement;
-	root.classList.remove('theme-island', 'theme-cyber', 'theme-academic');
-	root.classList.add(themeClass);
-  }, [themeClass]);
+    if (isManuallySelected) {
+      return;
+    }
+
+    const nextThemeId = resolveThemeIdForAgeOrFamily(ageGroup, themeFamilyOverride);
+    if (nextThemeId !== themeId) {
+      setThemeIdState(nextThemeId);
+      setStoredThemeId(nextThemeId);
+    }
+  }, [ageGroup, isManuallySelected, themeFamilyOverride, themeId]);
+
+  useEffect(() => {
+    setStoredThemeId(themeId);
+    if (themeFamilyOverride !== null) {
+      setStoredThemeOverride(themeFamilyOverride);
+    }
+    applyThemeToRoot(themeFamily, themeId, activeTheme);
+  }, [activeTheme, themeFamily, themeFamilyOverride, themeId]);
 
   const value: ThemeContextValue = useMemo(() => ({
-	ageGroup,
-	theme,
-	themeClass,
-	setAgeGroup,
-	overrideTheme,
-	isOverridden,
-	getThemeValue,
-	availableThemes: AVAILABLE_THEMES,
-  }), [ageGroup, theme, themeClass, setAgeGroup, overrideTheme, isOverridden, getThemeValue]);
+    ageGroup,
+    theme,
+    themeClass,
+  themeId,
+  activeTheme,
+  themeFamily,
+    setAgeGroup,
+    overrideTheme,
+  setThemeId,
+  resetThemeToAgeDefault,
+    isOverridden,
+    getThemeValue,
+    availableThemes: AVAILABLE_THEMES,
+    ageExperience: getAgeExperience(ageGroup),
+  }), [ageGroup, theme, themeClass, themeId, activeTheme, themeFamily, setAgeGroup, overrideTheme, setThemeId, resetThemeToAgeDefault, isOverridden, getThemeValue]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -139,11 +305,5 @@ export function useTheme(): ThemeContextValue {
   return context;
 }
 
-export function getAdjacentAgeGroup(current: AgeGroup, direction: 'next' | 'prev'): AgeGroup {
-  const currentIndex = AGE_BAND_ORDER.indexOf(current);
-  if (currentIndex === -1) return current;
-  if (direction === 'next') return AGE_BAND_ORDER[(currentIndex + 1) % AGE_BAND_ORDER.length];
-  return AGE_BAND_ORDER[(currentIndex - 1 + AGE_BAND_ORDER.length) % AGE_BAND_ORDER.length];
-}
 
 export { AGE_BANDS, AGE_BAND_ORDER };

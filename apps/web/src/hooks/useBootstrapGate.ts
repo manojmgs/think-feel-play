@@ -26,6 +26,7 @@ import { useAuth } from '@/contexts/useAuth';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
 import { ApiClient } from '@/services/api/ApiClient';
+import { toPlayerProfile } from '@/hooks/profile/utils';
 
 /** ms to wait before declaring hydration complete even if cloud check hasn't resolved */
 const CLOUD_CHECK_TIMEOUT_MS = 4000;
@@ -50,10 +51,44 @@ function readLocalBootstrapState(): { ftueRequired: boolean; profileCount: numbe
   try {
     const raw = browserStorage.getItem('pequemente_profiles') ?? '[]';
     const profiles = JSON.parse(raw) as unknown[];
-    return { ftueRequired: !ftueCompleted, profileCount: profiles.length };
+    return { ftueRequired: !ftueCompleted, profileCount: countCanonicalProfiles(profiles) };
   } catch {
     return { ftueRequired: !ftueCompleted, profileCount: 0 };
   }
+}
+
+function countCanonicalProfiles(rawProfiles: unknown[]): number {
+  const normalized = rawProfiles.map(toPlayerProfile);
+  const serverKeysByFingerprint = new Map<string, string>();
+  const keys = new Set<string>();
+
+  for (const profile of normalized) {
+    const serverKey = getBootstrapServerKey(profile);
+    if (serverKey) serverKeysByFingerprint.set(profileFingerprint(profile), serverKey);
+  }
+
+  for (const profile of normalized) {
+    keys.add(getBootstrapCanonicalKey(profile, serverKeysByFingerprint));
+  }
+
+  return keys.size;
+}
+
+function getBootstrapServerKey(profile: ReturnType<typeof toPlayerProfile>): string | null {
+  if (typeof profile.serverId === 'string' && profile.serverId.trim().length > 0) return `server:${profile.serverId}`;
+  if (/^\d+$/.test(String(profile.id))) return `server:${profile.id}`;
+  return null;
+}
+
+function getBootstrapCanonicalKey(
+  profile: ReturnType<typeof toPlayerProfile>,
+  serverKeysByFingerprint: Map<string, string>,
+): string {
+  return getBootstrapServerKey(profile) ?? serverKeysByFingerprint.get(profileFingerprint(profile)) ?? `local:${profile.id}`;
+}
+
+function profileFingerprint(profile: ReturnType<typeof toPlayerProfile>): string {
+  return `${(profile.name || '').trim().toLowerCase()}|${(profile.avatar || '').trim()}|${String(profile.age ?? '')}`;
 }
 
 /** Cloud-authoritative check — determines FTUE status from Supabase. */
@@ -125,4 +160,6 @@ export function useBootstrapGate(): BootstrapGateState {
 
   return state;
 }
+
+void useBootstrapGate;
 

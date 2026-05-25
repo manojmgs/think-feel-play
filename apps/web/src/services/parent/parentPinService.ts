@@ -12,9 +12,11 @@
 import { ApiClient } from '@/services/api/ApiClient';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
-const STORAGE_KEY = 'pequemente_parent_status_cache_v1';
+export const PARENT_PIN_STATUS_STORAGE_KEY = 'pequemente_parent_status_cache_v1';
+export const PARENT_PIN_SERVER_STATUS_CACHE_KEY = 'pequemente_parent_server_status_cache_v1';
 const SECURITY_QUESTIONS_KEY = 'pequemente_parent_security_qa_v1';
 const RECOVERY_ATTEMPTS_KEY = 'pequemente_pin_recovery_attempts_v1';
+export const PARENT_PIN_STATUS_CHANGED_EVENT = 'pequemente:parent-pin-status-changed';
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -23,6 +25,13 @@ type ParentPinStatusRecordV1 = {
   isPinSet: boolean;
   updatedAtIso: string;
   cachedAtIso: string;
+};
+
+type LegacyParentPinServerStatusCacheV1 = {
+  version: 1;
+  isPinSet: boolean;
+  pinSetAtIso: string | null;
+  cachedAt: number;
 };
 
 interface SecurityQA {
@@ -51,18 +60,39 @@ type RecoveryAttempt = {
   success: boolean;
 };
 
+function isLegacyServerStatusCache(value: unknown): value is LegacyParentPinServerStatusCacheV1 {
+  if (!value || typeof value !== 'object') return false;
+  const record = value as Partial<LegacyParentPinServerStatusCacheV1>;
+  return record.version === 1 && typeof record.isPinSet === 'boolean' && typeof record.cachedAt === 'number';
+}
+
+function resolveLegacyUpdatedAtIso(record: LegacyParentPinServerStatusCacheV1): string {
+  if (typeof record.pinSetAtIso === 'string') return record.pinSetAtIso;
+  return new Date(record.cachedAt).toISOString();
+}
+
 function safeParse(raw: string | null): ParentPinStatusRecordV1 | null {
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as Partial<ParentPinStatusRecordV1> | null;
-    if (!parsed || parsed.version !== 1) return null;
-    if (typeof parsed.isPinSet !== 'boolean') return null;
-    if (typeof parsed.updatedAtIso !== 'string') return null;
+    const parsed = JSON.parse(raw) as unknown;
+    if (isLegacyServerStatusCache(parsed)) {
+      return {
+        version: 1,
+        isPinSet: parsed.isPinSet,
+        updatedAtIso: resolveLegacyUpdatedAtIso(parsed),
+        cachedAtIso: new Date(parsed.cachedAt).toISOString(),
+      };
+    }
+
+    const record = parsed as Partial<ParentPinStatusRecordV1> | null;
+    if (!record || record.version !== 1) return null;
+    if (typeof record.isPinSet !== 'boolean') return null;
+    if (typeof record.updatedAtIso !== 'string') return null;
     return {
       version: 1,
-      isPinSet: parsed.isPinSet,
-      updatedAtIso: parsed.updatedAtIso,
-      cachedAtIso: typeof parsed.cachedAtIso === 'string' ? parsed.cachedAtIso : new Date().toISOString(),
+      isPinSet: record.isPinSet,
+      updatedAtIso: record.updatedAtIso,
+      cachedAtIso: typeof record.cachedAtIso === 'string' ? record.cachedAtIso : new Date().toISOString(),
     };
   } catch {
     return null;
@@ -76,7 +106,12 @@ function writePinStatus(storage: StorageLike, isPinSet: boolean, updatedAtIso = 
     updatedAtIso,
     cachedAtIso: new Date().toISOString(),
   };
-  storage.setItem(STORAGE_KEY, JSON.stringify(record));
+  storage.setItem(PARENT_PIN_STATUS_STORAGE_KEY, JSON.stringify(record));
+}
+
+function notifyParentPinStatusChanged(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event(PARENT_PIN_STATUS_CHANGED_EVENT));
 }
 
 function getStorage(storage?: StorageLike): StorageLike {
@@ -84,7 +119,7 @@ function getStorage(storage?: StorageLike): StorageLike {
 }
 
 export function isParentPinSet(storage: StorageLike = browserStorage): boolean {
-  const record = safeParse(storage.getItem(STORAGE_KEY));
+  const record = safeParse(storage.getItem(PARENT_PIN_STATUS_STORAGE_KEY));
   return record?.isPinSet === true;
 }
 
@@ -92,6 +127,7 @@ export function setParentPin(pin: string, storage: StorageLike = browserStorage)
   if (!/^\d{4}$/.test(pin)) throw new Error('PIN must be 4 digits');
 
   writePinStatus(getStorage(storage), true);
+  notifyParentPinStatusChanged();
 
   void ApiClient.parentPin.setPin({ pin })
     .then((result) => {
@@ -112,13 +148,15 @@ export async function verifyParentPin(candidatePin: string, storage: StorageLike
   const isValid = result.error == null && result.data?.success === true;
   if (isValid) {
     writePinStatus(getStorage(storage), true);
+    notifyParentPinStatusChanged();
   }
 
   return isValid;
 }
 
 export function clearParentPin(storage: StorageLike = browserStorage): void {
-  getStorage(storage).removeItem(STORAGE_KEY);
+  getStorage(storage).removeItem(PARENT_PIN_STATUS_STORAGE_KEY);
+  notifyParentPinStatusChanged();
 }
 
 // ============================================
@@ -332,8 +370,30 @@ export async function pullParentPinHashFromCloud(_params: {
 }
 
 export function getLocalParentPinUpdatedAtIso(storage: StorageLike = browserStorage): string | null {
-  const record = safeParse(storage.getItem(STORAGE_KEY));
+  const record = safeParse(storage.getItem(PARENT_PIN_STATUS_STORAGE_KEY));
   return record?.updatedAtIso || null;
+}
+
+/**
+ * Persist a server-confirmed PIN status into the local boolean cache.
+ *
+ * This never stores the PIN itself; it only keeps the local gate aligned with
+ * the canonical server status so parent access stays available after reloads.
+ */
+export function syncLocalParentPinStatusFromServer(params: {
+  isPinSet: boolean;
+  serverPinSetAtIso: string | null;
+  storage?: StorageLike;
+}): { synced: boolean } {
+  if (!params.isPinSet) return { synced: false };
+
+  const storage = getStorage(params.storage);
+  const current = safeParse(storage.getItem(PARENT_PIN_STATUS_STORAGE_KEY));
+  if (current?.isPinSet === true) return { synced: false };
+
+  writePinStatus(storage, true, params.serverPinSetAtIso ?? current?.updatedAtIso ?? new Date().toISOString());
+  notifyParentPinStatusChanged();
+  return { synced: true };
 }
 
 /**
@@ -349,7 +409,7 @@ export function clearLocalPinIfServerNewer(params: {
   storage?: StorageLike;
 }): { cleared: boolean; reason?: 'server_newer' | 'invalid_server_timestamp' | 'no_local_pin' | 'no_server_timestamp' } {
   const storage = getStorage(params.storage);
-  const local = safeParse(storage.getItem(STORAGE_KEY));
+  const local = safeParse(storage.getItem(PARENT_PIN_STATUS_STORAGE_KEY));
   if (!local) return { cleared: false, reason: 'no_local_pin' };
 
   const serverIso = params.serverPinSetAtIso;
@@ -364,6 +424,7 @@ export function clearLocalPinIfServerNewer(params: {
   // If local timestamp is invalid/missing somehow, prefer refreshing the cache.
   if (!Number.isFinite(localMs) || serverMs > localMs) {
     writePinStatus(storage, local.isPinSet, serverIso);
+    notifyParentPinStatusChanged();
     return { cleared: true, reason: 'server_newer' };
   }
 
