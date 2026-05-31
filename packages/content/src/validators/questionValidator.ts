@@ -1,12 +1,12 @@
-/**
- * Content Validators — Zod schemas for all content types.
+﻿/**
+ * Content Validators â€” Zod schemas for all content types.
  *
  * Validates questions from ANY source (static, teacher, AI).
  * Single source of truth for question shape.
  */
 
 import { z } from 'zod';
-import { AGE_BAND_ORDER } from '@pequemente/config/ageBands';
+import { AGE_BAND_ORDER } from '../../../config/src/ageBands';
 
 export const DifficultySchema = z.enum(['easy', 'medium', 'hard', 'expert']);
 export const AgeBandSchema = z.enum(AGE_BAND_ORDER as unknown as [string, ...string[]]);
@@ -71,4 +71,5 @@ export function validateQuestionBatch(data: unknown[]) {
     result: QuestionDefinitionSchema.safeParse(q),
   }));
 }
+
 
