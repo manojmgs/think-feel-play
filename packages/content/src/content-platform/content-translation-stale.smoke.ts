@@ -67,6 +67,15 @@ const repository: ContentRepository = {
   async createVersion() {
     return;
   },
+  async markVersionApproved(versionId: string) {
+    return;
+  },
+  async markVersionPublished(versionId: string) {
+    return;
+  },
+  async markVersionRetired(versionId: string) {
+    return;
+  },
 };
 
 const contentService = new ContentService(repository);

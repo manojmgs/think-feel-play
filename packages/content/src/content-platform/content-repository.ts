@@ -24,4 +24,7 @@ export interface ContentRepository {
   find<TPayload = unknown>(query: ContentQuery): Promise<BaseContentEnvelope<TPayload>[]>;
   createRootAndVersion<TPayload = unknown>(envelope: BaseContentEnvelope<TPayload>): Promise<void>;
   createVersion<TPayload = unknown>(envelope: BaseContentEnvelope<TPayload>): Promise<void>;
+  markVersionApproved(versionId: string): Promise<void>;
+  markVersionPublished(versionId: string): Promise<void>;
+  markVersionRetired(versionId: string): Promise<void>;
 }
