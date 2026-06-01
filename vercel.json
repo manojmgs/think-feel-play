@@ -1,17 +1,11 @@
-﻿{
+{
   "version": 2,
-  "installCommand": "npm install",
-  "buildCommand": "npm install && node scripts/generate-skill-taxonomy-runtime.mjs && npm run build --workspace=@pequemente/web",
+  "framework": "vite",
+  "buildCommand": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
   "outputDirectory": "apps/web/dist",
-  "headers": [
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    }
+  "installCommand": "npm install",
+  "devCommand": "npm --prefix apps/web run dev",
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
