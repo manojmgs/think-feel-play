@@ -14,3 +14,5 @@ export * from "./content-translation-review-service";
 export * from "./admin-content-review-application-service";
 export * from "./admin-review-api-facade";
 export * from "./admin-review-api-adapter";
+export * from "./admin-review-route-contracts";
+export * from "./content-locales";
