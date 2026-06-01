@@ -3,16 +3,6 @@
   "buildCommand": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
   "outputDirectory": "apps/web/dist",
   "installCommand": "npm install",
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ],
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -25,4 +15,3 @@
     }
   ]
 }
-
