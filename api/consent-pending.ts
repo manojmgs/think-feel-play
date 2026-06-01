@@ -1,6 +1,4 @@
-import { verifyRequest, jsonError } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 
 /**
  * Consent Pending Endpoint
@@ -80,4 +78,5 @@ export default async function handler(req: Request) {
     return jsonError(message, status);
   }
 }
+
 

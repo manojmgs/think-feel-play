@@ -1,12 +1,12 @@
-/**
- * session-heartbeat — free-tier daily session window enforcement.
+﻿/**
+ * session-heartbeat â€” free-tier daily session window enforcement.
  *
  * Called every 60 seconds by useSessionWindow hook while a child is playing.
  * Uses SECURITY DEFINER RPC to atomically increment the daily minute counter.
  *
  * Response shapes:
- *   { unlimited: true }                          — premium user, no limit
- *   { minutesUsed, limitMinutes, limitReached, minutesRemaining }  — free user
+ *   { unlimited: true }                          â€” premium user, no limit
+ *   { minutesUsed, limitMinutes, limitReached, minutesRemaining }  â€” free user
  */
 
 import { verifyRequest, jsonError } from './_lib/auth';
@@ -32,7 +32,7 @@ export default async function handler(req: Request): Promise<Response> {
 
   const { profile, supabase } = ctx;
   if (!profile) {
-    console.warn('[session-heartbeat] Missing user profile — failing open');
+    console.warn('[session-heartbeat] Missing user profile â€” failing open');
     return failOpenHeartbeatResponse();
   }
 
@@ -74,7 +74,7 @@ export default async function handler(req: Request): Promise<Response> {
 
     if (rpcError) {
       console.error('[session-heartbeat] rpc error', rpcError);
-      // Fail open — don't block the user due to a transient DB error
+      // Fail open â€” don't block the user due to a transient DB error
       return Response.json({ unlimited: false, minutesUsed: 0, limitMinutes: FREE_TIER_LIMIT_MINUTES, limitReached: false, minutesRemaining: FREE_TIER_LIMIT_MINUTES });
     }
 
@@ -94,5 +94,4 @@ export default async function handler(req: Request): Promise<Response> {
   }
 }
 
-export const config = { runtime: 'nodejs20.x' };
 

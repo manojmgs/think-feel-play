@@ -1,6 +1,4 @@
-import { verifyRequest, jsonError } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 
 type SessionAnswerRow = {
   child_profile_id: string;
@@ -127,4 +125,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

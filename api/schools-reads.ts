@@ -1,6 +1,4 @@
-import { verifyRequest, jsonError, requireRole } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest, jsonError, requireRole } from './_lib/auth';
 
 export default async function handler(req: Request) {
   try {
@@ -99,4 +97,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

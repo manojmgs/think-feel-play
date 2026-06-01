@@ -1,12 +1,10 @@
-import { verifyRequest, jsonError } from './_lib/auth';
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
-
-export const config = { runtime: 'nodejs20.x' };
 
 /**
  * User preferences endpoints:
- * - GET /api/user-preferences?route=language → get user's saved language
- * - POST /api/user-preferences?route=language → save language preference
+ * - GET /api/user-preferences?route=language â†’ get user's saved language
+ * - POST /api/user-preferences?route=language â†’ save language preference
  */
 
 async function getLanguagePreference(supabase: any, userProfileId: string) {
@@ -92,4 +90,5 @@ export default async function handler(req: Request) {
     return jsonError(message, status);
   }
 }
+
 

@@ -1,7 +1,5 @@
-import { verifyRequest } from './_lib/auth';
-// createSupabaseAdminClient not needed — verifyRequest provides supabase client
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest } from './_lib/auth';
+// createSupabaseAdminClient not needed â€” verifyRequest provides supabase client
 
 /**
  * Parent FTUE Endpoint
@@ -56,11 +54,11 @@ async function saveFTUEState(supabase: any, userProfileId: string, state: Record
 
 export default async function handler(req: Request) {
   try {
-    // FIX: Use user.id (auth UUID) directly — profile may not exist yet during FTUE.
+    // FIX: Use user.id (auth UUID) directly â€” profile may not exist yet during FTUE.
     // ftue_state.auth_user_id references auth.users(id), NOT user_profiles.id.
     const { user, supabase } = await verifyRequest(req);
 
-    // auth user is always present after verifyRequest — no profile guard needed here.
+    // auth user is always present after verifyRequest â€” no profile guard needed here.
     const userProfileId = user.id;
 
     // GET: Load parent FTUE state
@@ -122,3 +120,4 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
