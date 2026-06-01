@@ -193,4 +193,31 @@ export class SupabaseContentRepository implements ContentRepository {
       throw error;
     }
   }
+
+  async markVersionApproved(versionId: string): Promise<void> {
+    const { error } = await this.client
+      .from("content_versions")
+      .update({ workflow_state: "approved" })
+      .eq("id", versionId);
+
+    if (error) throw error;
+  }
+
+  async markVersionPublished(versionId: string): Promise<void> {
+    const { error } = await this.client
+      .from("content_versions")
+      .update({ publication_state: "published" })
+      .eq("id", versionId);
+
+    if (error) throw error;
+  }
+
+  async markVersionRetired(versionId: string): Promise<void> {
+    const { error } = await this.client
+      .from("content_versions")
+      .update({ publication_state: "retired" })
+      .eq("id", versionId);
+
+    if (error) throw error;
+  }
 }
