@@ -1,4 +1,4 @@
-import { jsonError } from './_lib/auth';
+﻿import { jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 import { methodNotAllowed, parseDemoSessionStart, readJsonBody, startDemoSession } from './_lib/demo';
 
@@ -16,5 +16,4 @@ export default async function handler(req: Request): Promise<Response> {
   }
 }
 
-export const config = { runtime: 'nodejs20.x' };
 

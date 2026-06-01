@@ -1,7 +1,5 @@
-import { randomUUID } from 'node:crypto';
+﻿import { randomUUID } from 'node:crypto';
 import { verifyRequest, jsonError } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
 
 function ageBandFromAge(age?: number): string {
   if (age == null || Number.isNaN(age)) return '5-7';
@@ -69,4 +67,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

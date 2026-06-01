@@ -1,7 +1,5 @@
-import { verifyRequest, jsonError } from './_lib/auth';
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
-
-export const config = { runtime: 'nodejs20.x' };
 
 /**
  * Teacher FTUE Endpoint
@@ -127,4 +125,5 @@ export default async function handler(req: Request) {
     return jsonError(message, status);
   }
 }
+
 

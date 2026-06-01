@@ -1,6 +1,4 @@
-import { verifyRequest, jsonError } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 
 async function assertCanViewChild(supabase: ReturnType<typeof import('@supabase/supabase-js').createClient>, profileId: string, childId: string): Promise<void> {
   const { data: owned } = await supabase
@@ -103,4 +101,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

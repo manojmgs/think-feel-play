@@ -1,12 +1,12 @@
-/**
- * register-session — device session registration on login.
+﻿/**
+ * register-session â€” device session registration on login.
  *
  * Called by AuthCallbackPage after a successful Supabase sign-in.
  *
  * Free users:  all existing active sessions are invalidated first (single-device rule).
  * Premium users: new session registered, existing sessions kept (multi-device allowed).
  *
- * Invalidated sessions are not immediately signed out — the client polls
+ * Invalidated sessions are not immediately signed out â€” the client polls
  * auth_sessions on SIGNED_IN and signs itself out when it detects invalidation
  * (see useAuthSessionLifecycle / useAuth for the polling logic).
  */
@@ -77,5 +77,4 @@ export default async function handler(req: Request): Promise<Response> {
   return Response.json({ registered: true, multiDevice: isPremium });
 }
 
-export const config = { runtime: 'nodejs20.x' };
 

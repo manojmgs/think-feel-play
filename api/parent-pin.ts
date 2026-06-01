@@ -1,8 +1,6 @@
-import * as bcrypt from 'bcryptjs';
+﻿import * as bcrypt from 'bcryptjs';
 import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient, getSupabaseServerConfig } from './_lib/supabaseAdmin';
-
-export const config = { runtime: 'nodejs20.x' };
 
 const PIN_ATTEMPT_WINDOW_MINUTES = 15;
 const PIN_ATTEMPT_LIMIT = 20;
@@ -99,7 +97,7 @@ export default async function handler(req: Request) {
       return Response.json({ questions: STATIC_SECURITY_QUESTIONS });
     }
 
-    // ─── Public: check if email is registered in Supabase auth without triggering any email ───
+    // â”€â”€â”€ Public: check if email is registered in Supabase auth without triggering any email â”€â”€â”€
     // Used by FTUE to detect returning users and redirect them to /login instead of sending OTP.
     if (req.method === 'GET' && route === 'email-exists') {
       const emailParam = url.searchParams.get('email') ?? '';
@@ -109,7 +107,7 @@ export default async function handler(req: Request) {
       }
       try {
         const config = getSupabaseServerConfig();
-        // Query Supabase admin REST API — no email is sent, no side effects.
+        // Query Supabase admin REST API â€” no email is sent, no side effects.
         const res = await fetch(
           `${config.url}/auth/v1/admin/users?email=${encodeURIComponent(emailParam)}&page=1&per_page=1`,
           { headers: { apikey: config.serviceRoleKey, Authorization: `Bearer ${config.serviceRoleKey}` } },
@@ -148,9 +146,9 @@ export default async function handler(req: Request) {
         if (status === 401 || status === 404) {
           return Response.json({ isPinSet: false, pinSetAt: null, message: 'Unauthorized' }, { status });
         }
-        // 503 (missing env) or other server error — return safe default
+        // 503 (missing env) or other server error â€” return safe default
         console.error('[parent-pin] status: env/auth error, returning isPinSet: false', authErr);
-        return Response.json({ isPinSet: false, pinSetAt: null, message: 'Service unavailable — check server env vars' }, { status });
+        return Response.json({ isPinSet: false, pinSetAt: null, message: 'Service unavailable â€” check server env vars' }, { status });
       }
       const row = resolvedProfileId ? await getPinRow(supabase, resolvedProfileId) : null;
       return Response.json({
@@ -357,4 +355,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

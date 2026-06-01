@@ -1,6 +1,4 @@
-import { verifyRequest, jsonError } from './_lib/auth';
-
-export const config = { runtime: 'nodejs20.x' };
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 
 type Row = {
   sub_skill: string | null;
@@ -87,4 +85,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 

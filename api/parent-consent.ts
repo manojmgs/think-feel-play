@@ -1,7 +1,5 @@
-import { verifyRequest, jsonError } from './_lib/auth';
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
-
-export const config = { runtime: 'nodejs20.x' };
 
 const CONSENT_TTL_HOURS = 48;
 
@@ -133,4 +131,5 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
+
 
