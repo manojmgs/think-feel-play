@@ -14,6 +14,7 @@ import { useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { isParentPinSet } from '@/services/parent/parentPinService';
 import { checkExistingCloudProfile, getReentryEmail, hydrateChildProfilesFromDb } from '@/services/storage/cloudProfileService';
+import { toast } from '@/hooks/use-toast';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
 import type { FTUEState } from '@/components/ftue/FTUEFlow';
@@ -101,7 +102,16 @@ export function useFtueAutoSkip({
 
       // Fast path: local storage cache (CC +1)
       if (isParentPinSet()) {
-        void hydrateChildProfilesFromDb();
+        const hydration = await hydrateChildProfilesFromDb();
+        if (state.role === FtueRole.Parent && hydration.count <= 0) {
+          toast({
+            title: 'Child name required',
+            description: 'Add your child profile before finishing setup.',
+            variant: 'destructive',
+          });
+          updateState({ currentStep: 'avatar' });
+          return;
+        }
         completeFtueForParent(state, userEmail, userName, onComplete);
         return;
       }
@@ -114,7 +124,16 @@ export function useFtueAutoSkip({
         const isPinSet = await fetchServerPinStatus(accessToken);
         if (isPinSet) {
           cachePinLocally();
-          void hydrateChildProfilesFromDb();
+          const hydration = await hydrateChildProfilesFromDb();
+          if (state.role === FtueRole.Parent && hydration.count <= 0) {
+            toast({
+              title: 'Child name required',
+              description: 'Add your child profile before finishing setup.',
+              variant: 'destructive',
+            });
+            updateState({ currentStep: 'avatar' });
+            return;
+          }
           completeFtueForParent(state, userEmail, userName, onComplete);
         }
       } catch (err) {
@@ -140,7 +159,16 @@ export function useFtueAutoSkip({
         const cloudProfile = await checkExistingCloudProfile(user.id, reentryEmail);
         if (!cloudProfile.found) return;
 
-        void hydrateChildProfilesFromDb();
+        const hydration = await hydrateChildProfilesFromDb();
+        if (state.role === FtueRole.Parent && hydration.count <= 0) {
+          toast({
+            title: 'Child name required',
+            description: 'Add your child profile before finishing setup.',
+            variant: 'destructive',
+          });
+          updateState({ currentStep: 'avatar' });
+          return;
+        }
         try { browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true'); } catch { /* ignore */ }
         onComplete({
           ...state,

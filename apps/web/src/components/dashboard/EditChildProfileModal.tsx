@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { X, Check, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from '@/hooks/use-toast';
 import { getGamesGroupedByCategory, getGamePrimarySkillNames, GAME_CATEGORY_LABELS, type GameTypeId } from '@/config/skillsConfig';
 import {
   Tooltip,
@@ -107,8 +108,17 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
   };
 
   const handleSave = async () => {
-    // Allow fallback to child's existing name if input is empty
-    const finalName = name.trim() || child?.name || 'Child';
+    const trimmedName = name.trim();
+    if (isCreateMode && !trimmedName) {
+      toast({
+        title: 'Child name required',
+        description: 'Enter a child name before creating the profile.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    const finalName = trimmedName || child?.name || '';
     setSaving(true);
     try {
       // Only pass canonical settings to the dashboard hook (safe + stable contract)

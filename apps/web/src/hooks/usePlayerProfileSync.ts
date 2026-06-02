@@ -154,6 +154,16 @@ async function replayFtueSyncStore(isCancelled: () => boolean): Promise<void> {
   if (isCancelled() || !pending) return;
 
   try {
+    const explicitParentChildName = pending.role === 'parent'
+      ? String(pending.childProfile?.name ?? '').trim()
+      : '';
+
+    if (pending.role === 'parent' && !explicitParentChildName) {
+      await ftueSyncStore.clear();
+      console.warn('[usePlayerProfileSync] skipped pending parent FTUE replay without explicit child profile');
+      return;
+    }
+
     const response = await ApiClient.ftue.complete({
       role: pending.role,
       parentName: pending.parentName,

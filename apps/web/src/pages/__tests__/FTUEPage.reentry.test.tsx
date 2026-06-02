@@ -5,6 +5,9 @@ import { render, waitFor, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 const navigateMock = vi.fn();
+const { toastMock } = vi.hoisted(() => ({
+  toastMock: vi.fn(),
+}));
 const { completeMock, getStatusMock, markExistingAuthenticatedSessionMock } = vi.hoisted(() => ({
   completeMock: vi.fn(async () => ({ data: { success: true }, error: null })),
   getStatusMock: vi.fn(async () => ({ data: { userExists: false }, error: null })),
@@ -60,6 +63,10 @@ vi.mock('@/services/auth/authNavigation', async () => {
 
 vi.mock('@/hooks/useFtueCompletion', () => ({
   useFtueCompletion: () => ftueCompletionState,
+}));
+
+vi.mock('@/hooks/use-toast', () => ({
+  toast: toastMock,
 }));
 
 vi.mock('@/services/storage/ftueDraftStore', () => ({
@@ -121,6 +128,7 @@ import { FTUEPage } from '../FTUE';
 describe('FTUEPage replay and persona routing', () => {
   beforeEach(() => {
     navigateMock.mockClear();
+    toastMock.mockClear();
     completeMock.mockClear();
     getStatusMock.mockClear();
     markExistingAuthenticatedSessionMock.mockClear();
@@ -204,7 +212,7 @@ describe('FTUEPage replay and persona routing', () => {
     });
   });
 
-  it('completes parent FTUE without auto-creating a default child payload', async () => {
+  it('blocks parent FTUE completion until a child profile is explicitly named', async () => {
     ftueCompletionState = { hydrated: true, isCompleted: false, role: null };
     authState = {
       isAuthenticated: true,
@@ -224,18 +232,12 @@ describe('FTUEPage replay and persona routing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'parent' }));
 
     await waitFor(() => {
-      expect(completeMock).toHaveBeenCalled();
-      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+      expect(toastMock).toHaveBeenCalled();
     });
 
-    expect(completeMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        role: 'parent',
-        parentName: 'Parent User',
-      }),
-    );
-    expect(completeMock.mock.calls[0]?.[0]).not.toHaveProperty('childProfile');
-    expect(markExistingAuthenticatedSessionMock).toHaveBeenCalled();
+    expect(completeMock).not.toHaveBeenCalled();
+    expect(navigateMock).not.toHaveBeenCalled();
+    expect(markExistingAuthenticatedSessionMock).not.toHaveBeenCalled();
   });
 
   it('includes the explicitly configured child profile when parent FTUE collected child details', async () => {
