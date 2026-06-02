@@ -42,11 +42,13 @@ import { SchoolAdminDashboard } from '@/components/admin/SchoolAdminDashboard';
 import OrgAdminPage from '@/pages/OrgAdminPage';
 // Sprint 8 — SystemAdmin panel
 import SystemAdminPage from '@/pages/SystemAdminPage';
+import RequireRoleRoute from '@/components/auth/RequireRoleRoute';
 // Email verification callback for parent auth
 import VerifyParentPage from '@/pages/VerifyParentPage';
 import AuthCallbackPage from '@/pages/AuthCallbackPage';
 import LoginPage from '@/pages/LoginPage';
 import { AUTH_ROUTES } from '@/constants/authRoutes';
+import { AuthRole } from '@/contexts/AuthCore';
 import { DemoKidFlow } from '@/components/demo/kid/DemoKidFlow';
 import { DemoParentDashboard } from '@/components/demo/parent/DemoParentDashboard';
 import { DemoTeacherHeatmap } from '@/components/demo/teacher/DemoTeacherHeatmap';
@@ -127,21 +129,70 @@ function AppRoutes() {
       <Route path={AUTH_ROUTES.DEMO_PARENT} element={<DemoParentRoute />} />
       <Route path={AUTH_ROUTES.DEMO_TEACHER} element={<DemoTeacherRoute />} />
       <Route path="/ftue/demo/complete" element={<DemoCompleteRoute />} />
-      <Route path="/teacher" element={<TeacherDashboard />} />
-      <Route path="/teacher/class/:classId" element={<ClassDetailView />} />
-      <Route path="/parent" element={<ParentDashboard />} />
+      <Route
+        path="/teacher"
+        element={(
+          <RequireRoleRoute allowedRoles={['teacher']}>
+            <TeacherDashboard />
+          </RequireRoleRoute>
+        )}
+      />
+      <Route
+        path="/teacher/class/:classId"
+        element={(
+          <RequireRoleRoute allowedRoles={['teacher']}>
+            <ClassDetailView />
+          </RequireRoleRoute>
+        )}
+      />
+      <Route
+        path="/parent"
+        element={(
+          <RequireRoleRoute allowedRoles={['parent']}>
+            <ParentDashboard />
+          </RequireRoleRoute>
+        )}
+      />
       <Route path="/ftue" element={<FTUEPage />} />
       <Route path="/play" element={<SharedGamesHub />} />
       <Route path="/play/:slug" element={<SharedGamePage />} />
       <Route path="/hora-clock-test" element={<ClockTestHarness />} />
-      <Route path="/parent/eq-upload" element={<ParentEQUploadPage />} />
+      <Route
+        path="/parent/eq-upload"
+        element={(
+          <RequireRoleRoute allowedRoles={['parent']}>
+            <ParentEQUploadPage />
+          </RequireRoleRoute>
+        )}
+      />
       <Route path="/billing" element={<BillingPage />} />
       <Route path="/billing/success" element={<BillingSuccessPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
-      <Route path="/school" element={<SchoolAdminDashboard />} />
-      <Route path="/org-admin" element={<OrgAdminPage />} />
-      <Route path="/system-admin" element={<SystemAdminPage />} />
+      <Route
+        path="/school"
+        element={(
+          <RequireRoleRoute allowedRoles={['schoolAdmin']}>
+            <SchoolAdminDashboard />
+          </RequireRoleRoute>
+        )}
+      />
+      <Route
+        path="/org-admin"
+        element={(
+          <RequireRoleRoute allowedRoles={[AuthRole.OrgAdmin, AuthRole.CollegeAdmin]}>
+            <OrgAdminPage />
+          </RequireRoleRoute>
+        )}
+      />
+      <Route
+        path="/system-admin"
+        element={(
+          <RequireRoleRoute allowedRoles={['systemAdmin']}>
+            <SystemAdminPage />
+          </RequireRoleRoute>
+        )}
+      />
       <Route path="/verify-parent" element={<VerifyParentPage />} />
       <Route path="/admin" element={<AdminPanel onLogout={handleAdminLogout} />} />
       <Route path="*" element={<NotFound />} />
