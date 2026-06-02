@@ -44,6 +44,7 @@ export function FTUEPage() {
   const { ftueRequired, profiles, currentProfile, ensureDemoProfile, createProfile } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
   const { hydrated: completionHydrated, isCompleted: isCompletedHydrated, role: completedRole } = useFtueCompletion();
+    const showDevFtuePanel = import.meta.env.DEV === true && import.meta.env.VITE_DEV_BYPASS === 'true';
   const isDemoReentry = searchParams.get('reentry') === FtueReentryMode.Demo;
   const demoSessionRoute = isDemoReentry && isDemoSessionActive() ? getDemoSessionRoute() : null;
 
@@ -62,18 +63,17 @@ export function FTUEPage() {
   );
 
   const buildChildProfilePayload = useCallback((state: FTUEState) => {
-    const hasExplicitChildDetails = Boolean(state.avatar?.name || state.avatar?.emoji || state.age > 0);
-
-    if (state.role === FtueRole.Parent && !hasExplicitChildDetails) {
+    if (state.role !== FtueRole.Parent) {
       return undefined;
     }
 
-    if (state.role !== FtueRole.Parent && state.role !== FtueRole.Kid) {
+    const explicitName = state.avatar?.name?.trim() ?? '';
+    if (!explicitName) {
       return undefined;
     }
 
     return {
-      name: state.avatar?.name || 'Child',
+      name: explicitName,
       avatar: state.avatar?.emoji || '🧒',
       age: state.age || 6,
       language: state.language || 'en',
@@ -287,6 +287,16 @@ export function FTUEPage() {
       return;
     }
 
+    const childProfile = buildChildProfilePayload(state);
+    if (state.role === FtueRole.Parent && !childProfile) {
+      toast({
+        title: 'Child name required',
+        description: 'Add your child profile before finishing setup.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     // SINGLE POINT OF TRUTH: Call backend API to complete FTUE atomically
     // This creates user + profile in a single transaction (MariaDB + Firestore sync)
     // For demo users: if API is down, fall back to local-only completion (offline-first).
@@ -306,8 +316,6 @@ export function FTUEPage() {
           allowSocial: state.parentSettings.allowSocial,
         } : undefined,
       };
-      const childProfile = buildChildProfilePayload(state);
-
       if (childProfile) {
         payload.childProfile = childProfile;
         console.info('[FTUE] FTUE child profile payload:', payload.childProfile);
@@ -527,13 +535,13 @@ export function FTUEPage() {
     return (
       <>
         <FTUEFlow onComplete={handleComplete} />
-        <DevFtuePanel />
+        {showDevFtuePanel ? <DevFtuePanel /> : null}
       </>
     );
   }
 
   console.info('[FTUE] not rendering FTUEFlow (completed and not required)');
-  return <DevFtuePanel />;
+  return showDevFtuePanel ? <DevFtuePanel /> : null;
 }
 
 export default FTUEPage;

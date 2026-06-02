@@ -17,6 +17,7 @@ import { playerRepository } from '@/services/storage/playerRepository';
 import { UnifiedSessionService } from '@/services/game/UnifiedSessionService';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile, fromPlayerProfile, getDeviceId } from './utils';
+import { toCloudProfilePayload } from './cloudProfilePayload';
 import type { ProfileIdentityActions } from './useProfileIdentity';
 
 /** Minimum ms between sync calls */
@@ -40,6 +41,14 @@ type SyncCounts = {
   createdCount: number;
   updatedCount: number;
   deletedCount: number;
+};
+
+type RawStoredProfile = {
+  id: string;
+  name?: string;
+  avatar?: string;
+  age?: number;
+  synced?: boolean;
 };
 
 function getPendingSyncQueue(): PendingSyncItem[] {
@@ -79,12 +88,17 @@ function buildServerProfiles(data: unknown[]): PlayerProfile[] {
   });
 }
 
-function enqueueUnsyncedProfiles(localProfiles: PlayerProfile[], pendingCreateIds: Set<string>): void {
+function enqueueUnsyncedProfiles(localProfiles: RawStoredProfile[], pendingCreateIds: Set<string>): void {
   for (const profile of localProfiles) {
     if (profile.synced) continue;
     const profileId = String(profile.id);
     if (pendingCreateIds.has(profileId)) continue;
-    playerRepository.addPendingSync({ type: 'create', localId: profileId, payload: { name: profile.name, avatar: profile.avatar, age: profile.age ?? 6 } });
+    const payload = toCloudProfilePayload(profile);
+    if (!payload) {
+      console.warn('[useProfileSync] Skipping unsynced profile without explicit name', profileId);
+      continue;
+    }
+    playerRepository.addPendingSync({ type: 'create', localId: profileId, payload });
     pendingCreateIds.add(profileId);
   }
 }
@@ -127,12 +141,13 @@ async function syncCreatePendingItem(
   item: PendingSyncItem,
   payload: { name?: string; avatar?: string; age?: number },
 ): Promise<'counted' | 'break' | 'skip'> {
-  if (!payload.name || !payload.avatar || typeof payload.age !== 'number') {
-    playerRepository.removePendingSync(item.id);
+  const cloudPayload = toCloudProfilePayload(payload);
+  if (!cloudPayload) {
+    console.warn('[useProfileSync] Skipping pending create without explicit name', String(item.localId ?? item.id));
     return 'skip';
   }
 
-  const resp = await ApiClient.profiles.create(payload as { name: string; avatar: string; age: number });
+  const resp = await ApiClient.profiles.create(cloudPayload);
   if (resp.status === 201 && resp.data) {
     const serverId = (resp.data as Record<string, unknown>)?.id;
     if (serverId && item.localId) {
@@ -159,7 +174,13 @@ async function syncUpdatePendingItem(
   const serverId = item.serverId || getServerIdForLocalProfile(item.localId);
   if (!serverId) return 'skip';
 
-  const resp = await ApiClient.profiles.update(Number(serverId), payload as { name?: string; avatar?: string; age?: number });
+  const cloudPayload = toCloudProfilePayload(payload);
+  if (!cloudPayload) {
+    console.warn('[useProfileSync] Skipping pending update without explicit name', String(item.localId ?? item.id));
+    return 'skip';
+  }
+
+  const resp = await ApiClient.profiles.update(Number(serverId), cloudPayload);
   if (resp.status === 200) {
     playerRepository.removePendingSync(item.id);
     return 'counted';
@@ -201,7 +222,7 @@ async function runProfileSyncCycle(
   const pendingQueue = getPendingSyncQueue();
   const pendingCreateLocalIds = getPendingCreateIds(pendingQueue);
   const counts = await flushPendingSyncQueue(pendingQueue);
-  enqueueUnsyncedProfiles(playerRepository.getProfiles().map(toPlayerProfile), pendingCreateLocalIds);
+  enqueueUnsyncedProfiles(playerRepository.getProfiles(), pendingCreateLocalIds);
 
   const resp = await ApiClient.profiles.list();
   if (!resp || resp.status >= 400 || !resp.data) {

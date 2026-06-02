@@ -110,6 +110,15 @@ export function registerAllSyncHandlers(): void {
   registerSyncHandler('ftue:complete', async (item) => {
     try {
       const payload = item.payload as Parameters<typeof ApiClient.ftue.complete>[0];
+      const explicitParentChildName = payload.role === 'parent'
+        ? String(payload.childProfile?.name ?? '').trim()
+        : '';
+
+      if (payload.role === 'parent' && !explicitParentChildName) {
+        console.warn('[syncHandlers] Skipping parent FTUE replay without explicit child profile');
+        return { success: true };
+      }
+
       const response = await ApiClient.ftue.complete(payload);
       if (response.error) {
         const isPermanent = response.status === 400 || response.status === 409;
@@ -168,6 +177,11 @@ export function registerAllSyncHandlers(): void {
     } catch {
       return { success: false };
     }
+  });
+
+  // runtime durability records are local-only; flush prunes queue once online.
+  registerSyncHandler('runtime:offline_write', async () => {
+    return { success: true };
   });
 }
 

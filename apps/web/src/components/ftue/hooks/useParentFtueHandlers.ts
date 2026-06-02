@@ -168,6 +168,17 @@ export function useParentFtueHandlers({
   }, [goToStep]);
 
   const handleTutorialComplete = useCallback(async () => {
+    const explicitChildName = state.avatar?.name?.trim() ?? '';
+    if (state.role === FtueRole.Parent && !explicitChildName) {
+      toast({
+        title: 'Child name required',
+        description: 'Add your child profile before finishing setup.',
+        variant: 'destructive',
+      });
+      goToStep('avatar');
+      return;
+    }
+
     const finalState: FTUEState = {
       ...state,
       isDemoFlow: false,
