@@ -17,6 +17,7 @@ import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { saveTeacherOnboardingProfile } from '@/services/storage/teacherOnboardingStore';
 import { persistFtueConsentRecord } from '@/services/ftueOfflineService';
+import { consentStore } from '@/services/storage/consentStore';
 import ApiClient from '@/services/api/ApiClient';
 import { enqueue as enqueueSyncOperation } from '@/services/syncQueue';
 import { toast } from '@/hooks/use-toast';
@@ -105,6 +106,15 @@ export function useFtueCompletionFlow({
     if (!state.consentSettings) {
       return true;
     }
+
+    try {
+      if (!(await consentStore.needsReConsent())) {
+        return true;
+      }
+    } catch {
+      return true;
+    }
+
     try {
       await persistFtueConsentRecord(state);
       return true;

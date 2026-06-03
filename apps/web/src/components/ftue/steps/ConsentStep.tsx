@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { consentStore } from '@/services/storage/consentStore';
-import { getCurrentConsentVersion } from '@/constants/consent';
 import { formatFtueComplianceText, getFtueComplianceCopy } from '../ftueComplianceCopy';
+import {
+  FtueConsentSaveError,
+  buildFtueConsentAuditPayload,
+  buildFtueConsentRecord,
+  saveFtueConsentWithDualGate,
+} from '@/services/ftue/ftueConsentGate';
 
 /** Four-tier consent settings for the prompt-aligned FTUE step. */
 export interface ConsentStepSettings {
@@ -27,21 +31,6 @@ const DEFAULT_SETTINGS: ConsentStepSettings = {
   marketingEmail: false,
 };
 
-function buildConsentPayload(settings: ConsentStepSettings, language: string, acceptedAt: string): Parameters<typeof consentStore.save>[0] {
-  return {
-    consentVersion: getCurrentConsentVersion(),
-    essential: true,
-    analyticsEnabled: settings.analytics,
-    aiInsightsEnabled: settings.aiInsights,
-    marketingEmail: settings.marketingEmail,
-    isParentGuardian: true,
-    acceptedAt,
-    locale: language,
-    weeklyReports: false,
-    schoolSharing: false,
-  };
-}
-
 /** Prompt-aligned 4-tier consent step with IndexedDB hard-block on save failure. */
 export function ConsentStep({ language, childName = 'your child', onComplete, onBack }: ConsentStepProps) {
   const copy = getFtueComplianceCopy(language).consentStep;
@@ -59,13 +48,26 @@ export function ConsentStep({ language, childName = 'your child', onComplete, on
     setSaving(true);
     setError(null);
     const acceptedAt = new Date().toISOString();
-    const payload = buildConsentPayload(settings, language, acceptedAt);
+    const record = buildFtueConsentRecord({
+      analyticsEnabled: settings.analytics,
+      aiInsightsEnabled: settings.aiInsights,
+      marketingEmail: settings.marketingEmail,
+      isParentGuardian: true,
+      acceptedAt,
+      locale: language,
+    });
+    const payload = buildFtueConsentAuditPayload({
+      acceptedAt,
+      locale: language,
+    });
 
     try {
-      await consentStore.save(payload);
+      await saveFtueConsentWithDualGate(record, payload);
     } catch (err) {
-      console.error('[FTUE] Consent IndexedDB write failed:', err);
-      setError(copy.storageUnavailableError);
+      console.error('[FTUE] Consent dual-gate save failed:', err);
+      setError(err instanceof FtueConsentSaveError && err.kind === 'cloud'
+        ? copy.cloudUnavailableError
+        : copy.storageUnavailableError);
       setSaving(false);
       return;
     }

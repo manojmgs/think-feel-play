@@ -18,13 +18,15 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, Info, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
-import {
-  consentStore,
-  type LayeredConsentRecord,
-  CURRENT_CONSENT_VERSION,
-} from '@/services/storage/consentStore';
 import { toast } from '@/hooks/use-toast';
 import { useLanguage } from '@/contexts/LanguageContext';
+import {
+  FtueConsentSaveError,
+  buildFtueConsentAuditPayload,
+  buildFtueConsentRecord,
+  saveFtueConsentWithDualGate,
+} from '@/services/ftue/ftueConsentGate';
+import { getFtueComplianceCopy } from './ftueComplianceCopy';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -164,6 +166,7 @@ function LayerCard({
 /** GDPR 3-layer consent screen. Writes to IndexedDB before calling onComplete. */
 export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentScreenProps) {
   const { t } = useLanguage();
+  const consentCopy = getFtueComplianceCopy(language).consentStep;
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [aiInsightsEnabled, setAiInsightsEnabled] = useState(false);
   const [isParentGuardian, setIsParentGuardian] = useState(false);
@@ -177,26 +180,27 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
     setSaving(true);
     setSaveError(null);
 
-    const record: LayeredConsentRecord = {
-      consentVersion: CURRENT_CONSENT_VERSION,
-      essential: true,
+    const acceptedAt = new Date().toISOString();
+    const record = buildFtueConsentRecord({
       analyticsEnabled,
       aiInsightsEnabled,
       isParentGuardian,
-      acceptedAt: new Date().toISOString(),
+      acceptedAt,
       locale: language,
-      weeklyReports: false,
-      schoolSharing: false,
-    };
+    });
+    const payload = buildFtueConsentAuditPayload({
+      acceptedAt,
+      locale: language,
+    });
 
     try {
-      // GDPR P0: Write to IndexedDB BEFORE calling onComplete.
-      // If this fails, block FTUE — do NOT proceed.
-      await consentStore.save(record);
+      await saveFtueConsentWithDualGate(record, payload);
     } catch (err) {
-      console.error('[GDPRConsentScreen] IndexedDB write failed', err);
+      console.error('[GDPRConsentScreen] Dual-gate consent save failed', err);
       setSaveError(
-        'We couldn\'t save your consent. Please check your browser\'s storage settings and try again.',
+        err instanceof FtueConsentSaveError && err.kind === 'cloud'
+          ? consentCopy.cloudUnavailableError
+          : consentCopy.storageUnavailableError,
       );
       setSaving(false);
       // BLOCK — do not call onComplete
@@ -210,9 +214,9 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
       isParentGuardian,
       weeklyReports: false,
       schoolSharing: false,
-      consentVersion: CURRENT_CONSENT_VERSION,
+      consentVersion: record.consentVersion,
       locale: language,
-      acceptedAt: record.acceptedAt,
+      acceptedAt,
     };
 
     toast({

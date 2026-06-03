@@ -97,6 +97,7 @@ export interface ConsentStepCopy {
   on: string;
   off: string;
   essentialRequiredError: string;
+  cloudUnavailableError: string;
   storageUnavailableError: string;
 }
 
@@ -237,6 +238,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'Activé',
       off: 'Désactivé',
       essentialRequiredError: 'Le consentement essentiel est requis pour utiliser l\'application.',
+      cloudUnavailableError: 'Nous n\'avons pas pu enregistrer votre consentement pour le moment. Vérifiez votre connexion et réessayez.',
       storageUnavailableError: 'Stockage indisponible — vérifiez les paramètres de votre navigateur.',
     },
     parentSetup: {
@@ -367,6 +369,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'Activado',
       off: 'Desactivado',
       essentialRequiredError: 'Se requiere el consentimiento esencial para usar la aplicación.',
+      cloudUnavailableError: 'No pudimos guardar tu consentimiento ahora mismo. Verifica tu conexión e inténtalo de nuevo.',
       storageUnavailableError: 'Almacenamiento no disponible — verifique la configuración del navegador.',
     },
     parentSetup: {
@@ -497,6 +500,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'Ein',
       off: 'Aus',
       essentialRequiredError: 'Die essentielle Einwilligung ist erforderlich, um die App zu nutzen.',
+      cloudUnavailableError: 'Wir konnten Ihre Einwilligung gerade nicht speichern. Überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
       storageUnavailableError: 'Speicher nicht verfügbar — überprüfen Sie Ihre Browsereinstellungen.',
     },
     parentSetup: {
@@ -627,6 +631,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'تشغيل',
       off: 'إيقاف',
       essentialRequiredError: 'الموافقة الأساسية مطلوبة لاستخدام التطبيق.',
+      cloudUnavailableError: 'تعذّر حفظ موافقتك الآن. تحقق من اتصالك وحاول مرة أخرى.',
       storageUnavailableError: 'التخزين غير متاح — تحقق من إعدادات المتصفح.',
     },
     parentSetup: {
@@ -757,6 +762,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'On',
       off: 'Off',
       essentialRequiredError: 'Essential consent is required to use the app.',
+      cloudUnavailableError: 'We could not save your consent right now. Please check your connection and try again.',
       storageUnavailableError: 'Storage unavailable — check your browser settings.',
     },
     parentSetup: {
@@ -887,6 +893,7 @@ const FTUE_COMPLIANCE_COPY: Record<FtueComplianceLanguage, FtueComplianceCopy> =
       on: 'चालू',
       off: 'बंद',
       essentialRequiredError: 'ऐप का उपयोग करने के लिए आवश्यक सहमति चाहिए।',
+      cloudUnavailableError: 'हम अभी आपकी सहमति सहेज नहीं सके। कृपया अपना कनेक्शन जांचें और फिर से कोशिश करें।',
       storageUnavailableError: 'स्टोरेज उपलब्ध नहीं है — कृपया अपने ब्राउज़र सेटिंग्स जांचें।',
     },
     parentSetup: {
