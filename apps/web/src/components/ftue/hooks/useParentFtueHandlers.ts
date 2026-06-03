@@ -6,13 +6,12 @@
  * No `any` types. No direct localStorage (uses ftueCompletionStore / consentStore).
  */
 
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { setParentPin } from '@/services/parent/parentPinService';
 import { setPinDerivedPassword } from '@/contexts/auth/SupabaseAuthService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
 import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
-import { consentStore } from '@/services/storage/consentStore';
 import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
@@ -22,28 +21,7 @@ import type { FTUEState } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { ParentSettings } from '../ParentSetup';
 
-// ─── Shared module-level pure helpers (CC contribution = 0 to component) ─────
-
-/** Build consent record from ConsentSettings — pure, no side effects. */
-function buildConsentRecord(
-  settings: ConsentSettings,
-  language: string,
-): Parameters<typeof consentStore.save>[0] {
-  return {
-    consentVersion: getCurrentConsentVersion(),
-    essential: true,
-    analyticsEnabled: settings.learningAnalytics ?? false,
-    aiInsightsEnabled: settings.futureAIFeatures ?? false,
-    marketingEmail: settings.marketingEmail ?? false,
-    isParentGuardian: settings.isParentGuardian ?? false,
-    weeklyReports: settings.weeklyReports ?? false,
-    schoolSharing: settings.schoolSharing ?? false,
-    acceptedAt: new Date().toISOString(),
-    locale: language || 'en',
-  };
-}
-
-/** Enqueue consent cloud sync — gated on analytics consent (GDPR: no cloud without consent). */
+/** Legacy background consent sync for analytics-linked replay only. */
 function scheduleConsentCloudSync(
   state: FTUEState,
   attemptedRef: { current: boolean },
@@ -121,30 +99,15 @@ export function useParentFtueHandlers({
   goToStep,
 }: UseParentFtueHandlersProps): ParentFtueHandlers {
   const { user } = useAuth();
-  const consentSaveAttemptedRef = useRef(false);
 
   const handlePrivacyPolicyAccept = useCallback(() => {
     goToStep('consent');
   }, [goToStep]);
 
   const handleConsentComplete = useCallback(async (settings: ConsentSettings) => {
-    // GDPR P0: write consent to IndexedDB BEFORE advancing — blocks FTUE on failure.
-    try {
-      await consentStore.save(buildConsentRecord(settings, state.language));
-    } catch (err) {
-      console.error('[useParentFtueHandlers] Consent IndexedDB write failed — blocking FTUE', err);
-      toast({
-        title: 'Storage unavailable',
-        description: 'We couldn\'t save your consent settings. Check browser storage settings.',
-        variant: 'destructive',
-        duration: 8000,
-      });
-      return;
-    }
-
     updateState({ consentSettings: settings });
     goToStep('parent-pin');
-  }, [updateState, goToStep, state.language]);
+  }, [updateState, goToStep]);
 
   const handleParentPinComplete = useCallback((pin: string) => {
     try {
@@ -197,8 +160,6 @@ export function useParentFtueHandlers({
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
 
     await markFtueCompleted({ role: finalState.role });
-
-    scheduleConsentCloudSync(finalState, consentSaveAttemptedRef);
 
     if (finalState.role === FtueRole.Parent && (!user || user.role === AuthRole.Anonymous)) {
       toast({
