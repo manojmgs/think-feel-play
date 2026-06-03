@@ -20,6 +20,7 @@ import type { FTUEState } from '../ftueFlow.types';
 import type { AvatarConfig } from '../AvatarCreation';
 import type { UserRole } from '../RoleSelection';
 import { useParentFtueHandlers } from './useParentFtueHandlers';
+export { scheduleConsentCloudSyncForTest } from './useParentFtueHandlers';
 import { useTeacherFtueHandlers, type TeacherSetupData } from './useTeacherFtueHandlers';
 
 // ─── Composition Input ─────────────────��──────────────────────────────────────

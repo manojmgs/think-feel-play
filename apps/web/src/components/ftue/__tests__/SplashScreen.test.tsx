@@ -7,6 +7,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const onCompleteMock = vi.fn();
 const playMagicMock = vi.fn();
 const speakMock = vi.fn(async () => undefined);
+const splashTranslations: Record<string, string> = {
+  'common.ftue.launch': 'चलें →',
+  'common.ftue.splash.tagline': 'सोचो · महसूस करो · खेलो',
+  'common.ftue.splash.booting': 'आपका Thinking OS जाग रहा है…',
+};
 
 const motionFactory = (tag: keyof JSX.IntrinsicElements) => {
   return ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
@@ -29,7 +34,10 @@ vi.mock('@/hooks/useDeviceFeedback', () => ({
 }));
 
 vi.mock('@/contexts/LanguageContext', () => ({
-  useLanguage: () => ({ language: 'hi' }),
+  useLanguage: () => ({
+    language: 'hi',
+    t: (key: string) => splashTranslations[key] ?? key,
+  }),
 }));
 
 vi.mock('@/hooks/useTTS', () => ({

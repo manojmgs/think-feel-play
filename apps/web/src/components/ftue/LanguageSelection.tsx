@@ -59,22 +59,14 @@ const languages: LanguageOption[] = LANGUAGE_ORDER.map((code) => ({
   greeting: LANGUAGE_GREETINGS[code],
 }));
 
+// greetings used for TTS (kept as-is)
 const greetings: Record<SupportedLanguage, string> = {
-  en: 'Choose Your Language',
-  es: 'Elige tu idioma',
-  fr: 'Choisis ta langue',
-  hi: 'अपनी भाषा चुनें',
-  de: 'Wähle deine Sprache',
-  ar: 'اختر لغتك',
-};
-
-const continueText: Record<SupportedLanguage, string> = {
-  en: 'Continue',
-  es: 'Continuar',
-  fr: 'Continuer',
-  hi: 'जारी रखें',
-  de: 'Weiter',
-  ar: 'استمر',
+  en: 'Hello!',
+  es: '¡Hola!',
+  fr: 'Bonjour !',
+  hi: 'नमस्ते!',
+  de: 'Hallo!',
+  ar: 'مرحبا!',
 };
 
 // ============================================================================
@@ -154,7 +146,7 @@ function LanguageButton({ lang, isSelected, isYoungerChild, index, onSelect }: L
 }
 
 export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const { ageGroup } = useTheme();
   const { feedbackClick, feedbackSuccess } = useDeviceFeedback();
   const [selectedLang, setSelectedLang] = useState<SupportedLanguage>(language);
@@ -216,10 +208,10 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
           className="text-center mb-6"
         >
           <h1 className="text-2xl sm:text-3xl font-black mb-2 welcome-title">
-            🌍 Welcome! • ¡Bienvenido! • स्वागत है! • أهلاً!
+            {t('common.welcome')}
           </h1>
           <p className="text-lg language-subtitle">
-            {greetings[selectedLang] || greetings.en}
+            {t('common.ftue.chooseYourLanguage')}
           </p>
         </motion.div>
 
@@ -270,7 +262,7 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
             size="lg"
             className="w-full h-12 sm:h-14 text-base sm:text-lg font-bold rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 shadow-lg"
           >
-            {continueText[selectedLang] || continueText.en} →
+            {t('common.ftue.continue')} →
           </Button>
         </motion.div>
 
@@ -285,7 +277,7 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
           onClick={onBack}
           className="mt-4 text-sm text-muted-foreground hover:text-foreground"
         >
-          ← Back
+          ← {t('common.back')}
         </motion.button>
       )}
     </div>

@@ -49,12 +49,11 @@ describe('DemoStartScreen restore flow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Welcome back')).toBeTruthy();
-      expect(screen.getByText(/We found an active demo for/)).toBeTruthy();
+      expect(screen.getByText(/Welcome back!/i)).toBeTruthy();
       expect(screen.getByText('Connector')).toBeTruthy();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continue demo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create free account' }));
 
     expect(onStartMock).toHaveBeenCalledWith(expect.objectContaining({
       childNickname: 'Maya',

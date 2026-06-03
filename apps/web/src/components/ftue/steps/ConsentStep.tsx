@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { consentStore } from '@/services/storage/consentStore';
 import { getCurrentConsentVersion } from '@/constants/consent';
+import { formatFtueComplianceText, getFtueComplianceCopy } from '../ftueComplianceCopy';
 
 /** Four-tier consent settings for the prompt-aligned FTUE step. */
 export interface ConsentStepSettings {
@@ -43,13 +44,15 @@ function buildConsentPayload(settings: ConsentStepSettings, language: string, ac
 
 /** Prompt-aligned 4-tier consent step with IndexedDB hard-block on save failure. */
 export function ConsentStep({ language, childName = 'your child', onComplete, onBack }: ConsentStepProps) {
+  const copy = getFtueComplianceCopy(language).consentStep;
+  const displayChildName = childName === 'your child' ? (language === 'hi' ? 'आपके बच्चे' : childName) : childName;
   const [settings, setSettings] = useState<ConsentStepSettings>(DEFAULT_SETTINGS);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
     if (!settings.essential) {
-      setError('Essential consent is required to use the app.');
+      setError(copy.essentialRequiredError);
       return;
     }
 
@@ -62,7 +65,7 @@ export function ConsentStep({ language, childName = 'your child', onComplete, on
       await consentStore.save(payload);
     } catch (err) {
       console.error('[FTUE] Consent IndexedDB write failed:', err);
-      setError('Storage unavailable — check your browser settings.');
+      setError(copy.storageUnavailableError);
       setSaving(false);
       return;
     }
@@ -75,25 +78,25 @@ export function ConsentStep({ language, childName = 'your child', onComplete, on
       <Card className="w-full max-w-xl rounded-3xl border-2 border-sky-200 bg-white/95 p-6 shadow-xl">
         <div className="space-y-5">
           <div className="space-y-2 text-center">
-            <h2 className="text-2xl font-black text-slate-900">Consent for {childName}</h2>
-            <p className="text-sm text-slate-600">Choose what we can store and use during thinking sessions.</p>
+            <h2 className="text-2xl font-black text-slate-900">{formatFtueComplianceText(copy.title, { childName: displayChildName })}</h2>
+            <p className="text-sm text-slate-600">{copy.subtitle}</p>
           </div>
 
           <div className="space-y-3">
-            <ConsentToggle label="Essential — save progress on this device" checked disabled />
-            <ConsentToggle label="Analytics — help improve the app" checked={settings.analytics} onChange={(checked) => setSettings((prev) => ({ ...prev, analytics: checked }))} />
-            <ConsentToggle label="AI insights — generate parent observations" checked={settings.aiInsights} onChange={(checked) => setSettings((prev) => ({ ...prev, aiInsights: checked }))} />
-            <ConsentToggle label="Marketing email — send product tips and updates" checked={settings.marketingEmail} onChange={(checked) => setSettings((prev) => ({ ...prev, marketingEmail: checked }))} />
+            <ConsentToggle label={copy.essential} checked disabled requiredLabel={copy.required} onLabel={copy.on} offLabel={copy.off} />
+            <ConsentToggle label={copy.analytics} checked={settings.analytics} onChange={(checked) => setSettings((prev) => ({ ...prev, analytics: checked }))} requiredLabel={copy.required} onLabel={copy.on} offLabel={copy.off} />
+            <ConsentToggle label={copy.aiInsights} checked={settings.aiInsights} onChange={(checked) => setSettings((prev) => ({ ...prev, aiInsights: checked }))} requiredLabel={copy.required} onLabel={copy.on} offLabel={copy.off} />
+            <ConsentToggle label={copy.marketingEmail} checked={settings.marketingEmail} onChange={(checked) => setSettings((prev) => ({ ...prev, marketingEmail: checked }))} requiredLabel={copy.required} onLabel={copy.on} offLabel={copy.off} />
           </div>
 
           {error ? <p className="text-sm text-rose-600">{error}</p> : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Button onClick={handleSave} disabled={saving} className="min-h-12 rounded-2xl bg-sky-600 text-white hover:bg-sky-700">
-              Save consent
+              {copy.saveConsent}
             </Button>
             <Button onClick={onBack} variant="outline" className="min-h-12 rounded-2xl border-2">
-              Back
+              {copy.back}
             </Button>
           </div>
         </div>
@@ -107,9 +110,12 @@ interface ConsentToggleProps {
   checked: boolean;
   disabled?: boolean;
   onChange?: (checked: boolean) => void;
+  requiredLabel: string;
+  onLabel: string;
+  offLabel: string;
 }
 
-function ConsentToggle({ label, checked, disabled = false, onChange }: ConsentToggleProps) {
+function ConsentToggle({ label, checked, disabled = false, onChange, requiredLabel, onLabel, offLabel }: ConsentToggleProps) {
   return (
     <button
       type="button"
@@ -121,7 +127,7 @@ function ConsentToggle({ label, checked, disabled = false, onChange }: ConsentTo
     >
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-semibold text-slate-900">{label}</span>
-        <span className="text-xs font-bold text-slate-500">{disabled ? 'Required' : checked ? 'On' : 'Off'}</span>
+        <span className="text-xs font-bold text-slate-500">{disabled ? requiredLabel : checked ? onLabel : offLabel}</span>
       </div>
     </button>
   );

@@ -61,8 +61,9 @@ vi.mock('@/services/storage/ftueCompletionStore', () => ({
 }));
 
 vi.mock('@/services/parent/parentPinService', () => ({
-  setParentPin: vi.fn(),
-  pushParentPinToCloud: vi.fn(),
+  setParentPin: () => undefined,
+  isParentPinSet: () => false,
+  PARENT_PIN_STATUS_CHANGED_EVENT: 'pequemente:parent-pin-status-changed',
 }));
 
 vi.mock('@/services/api/ApiClient', () => ({

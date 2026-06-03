@@ -49,6 +49,7 @@ vi.mock('@/services/storage/indexedDbKeyValueStore', () => ({
 
 beforeEach(() => {
   idbStore.clear();
+  localStorage.clear();
   vi.useFakeTimers();
 });
 

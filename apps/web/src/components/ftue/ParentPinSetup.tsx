@@ -18,6 +18,7 @@ import { setSecurityQuestionsOnServer, getSecurityQuestionsFromServer } from '@/
 import { useLanguage } from '@/contexts/LanguageContext';
 import { uiStrings } from '@/contexts/i18n';
 import { motion } from 'framer-motion';
+import { formatFtueComplianceText, getFtueComplianceCopy } from './ftueComplianceCopy';
 
 interface ParentPinSetupProps {
   onComplete: (pin: string) => void;
@@ -114,6 +115,7 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
   const [isLoadingExisting, setIsLoadingExisting] = useState(true);
 
   const { language } = useLanguage();
+  const complianceCopy = getFtueComplianceCopy(language).parentPinSetup;
   const t = (uiStrings[language]?.common?.ftue as { parentPin?: typeof uiStrings['en']['common']['ftue']['parentPin'] })?.parentPin
     ?? uiStrings['en'].common.ftue.parentPin;
 
@@ -246,7 +248,7 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className={`text-xs font-medium text-center ${pin === confirm ? 'text-green-600' : 'text-red-500'}`}
               >
-                {pin === confirm ? '✓ PIN matches' : '✗ PIN does not match'}
+                {pin === confirm ? complianceCopy.pinMatches : complianceCopy.pinDoesNotMatch}
               </motion.p>
             )}
 
@@ -256,12 +258,12 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
                 <Shield className="w-4 h-4 text-orange-500" />
                 <div>
                   <p className="text-sm font-bold text-gray-800">{t.securitySection}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">Optional — helps recover your PIN if forgotten</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{complianceCopy.optionalRecoveryNote}</p>
                 </div>
               </div>
 
               {isLoadingExisting ? (
-                <div className="text-xs text-gray-400 text-center py-2">Loading…</div>
+                <div className="text-xs text-gray-400 text-center py-2">{complianceCopy.loading}</div>
               ) : (
                 <>
                   {/* Question 1 */}
@@ -280,7 +282,7 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
                     <Input
                       type="text" value={a1}
                       onChange={(e) => setA1(e.target.value)}
-                      placeholder={`${t.answerPlaceholder} (optional)`}
+                      placeholder={`${t.answerPlaceholder} ${complianceCopy.optionalSuffix}`}
                       disabled={isSaving}
                       className="text-sm" />
                   </div>
@@ -301,7 +303,7 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
                     <Input
                       type="text" value={a2}
                       onChange={(e) => setA2(e.target.value)}
-                      placeholder={`${t.answerPlaceholder} (optional)`}
+                      placeholder={`${t.answerPlaceholder} ${complianceCopy.optionalSuffix}`}
                       disabled={isSaving}
                       className="text-sm" />
                   </div>
