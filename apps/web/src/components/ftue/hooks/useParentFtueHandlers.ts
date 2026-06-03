@@ -61,6 +61,14 @@ function scheduleConsentCloudSync(
   });
 }
 
+/**
+ * Test helper: expose scheduling logic for unit tests without exposing hooks.
+ * Imported by tests to assert gating behavior (analytics consent required).
+ */
+export function scheduleConsentCloudSyncForTest(state: FTUEState, attemptedRef: { current: boolean }): void {
+  return scheduleConsentCloudSync(state, attemptedRef);
+}
+
 /** Best-effort PIN-derived Supabase password registration — does NOT block FTUE on failure. */
 function registerPinDerivedPassword(email: string, pin: string): void {
   if (!email) return;

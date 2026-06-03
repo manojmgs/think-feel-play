@@ -24,6 +24,7 @@ import {
   CURRENT_CONSENT_VERSION,
 } from '@/services/storage/consentStore';
 import { toast } from '@/hooks/use-toast';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -141,7 +142,7 @@ function LayerCard({
             className="flex items-center gap-1 text-xs text-primary mt-2 hover:underline"
           >
             {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-            {expanded ? 'Less detail' : 'More detail'}
+            {expanded ? /* i18n */ 'Less detail' : 'More detail'}
           </button>
           {expanded && (
             <motion.p
@@ -162,6 +163,7 @@ function LayerCard({
 
 /** GDPR 3-layer consent screen. Writes to IndexedDB before calling onComplete. */
 export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentScreenProps) {
+  const { t } = useLanguage();
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [aiInsightsEnabled, setAiInsightsEnabled] = useState(false);
   const [isParentGuardian, setIsParentGuardian] = useState(false);
@@ -234,8 +236,8 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
       <div className="flex items-center gap-3">
         <Shield className="w-8 h-8 text-primary" />
         <div>
-          <h1 className="text-xl font-black text-foreground">Your family's privacy</h1>
-          <p className="text-xs text-muted-foreground">Choose what you share with us</p>
+          <h1 className="text-xl font-black text-foreground">{t('common.gdpr.title')}</h1>
+          <p className="text-xs text-muted-foreground">{t('common.gdpr.subtitle')}</p>
         </div>
       </div>
 
@@ -243,8 +245,7 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
       <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-xl px-4 py-3 flex items-start gap-2">
         <Info className="w-4 h-4 text-blue-600 mt-0.5 flex-shrink-0" />
         <p className="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
-          We collect only what's needed. All data stays on your device until you choose to sync.
-          You can change these settings any time in your parent dashboard.
+          {t('common.gdpr.info')}
         </p>
       </div>
 
@@ -282,8 +283,8 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
         >
           {isParentGuardian && <span className="text-white text-xs font-black">✓</span>}
         </div>
-        <p className="text-sm text-foreground leading-relaxed">
-          I confirm I am the parent or guardian of the child using this platform.
+          <p className="text-sm text-foreground leading-relaxed">
+          {t('common.gdpr.confirmParent')}
         </p>
       </label>
 
@@ -302,12 +303,12 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
           disabled={!canProceed || saving}
           className="w-full py-4 rounded-2xl bg-primary text-primary-foreground font-black text-base shadow-lg disabled:opacity-50 transition-opacity"
         >
-          {saving ? '⏳ Saving…' : 'Save & continue →'}
+          {saving ? t('common.gdpr.saving') : t('common.gdpr.saveContinue')}
         </button>
 
         {!canProceed && (
           <p className="text-xs text-muted-foreground text-center">
-            Please confirm you are the parent or guardian to continue.
+            {t('common.gdpr.confirmParentMessage')}
           </p>
         )}
 
@@ -316,7 +317,7 @@ export function GDPRConsentScreen({ language, onComplete, onBack }: GDPRConsentS
             onClick={onBack}
             className="text-sm text-muted-foreground hover:text-foreground text-center"
           >
-            ← Back
+            ← {t('common.back')}
           </button>
         )}
       </div>

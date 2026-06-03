@@ -70,7 +70,7 @@ const STEP_RENDERERS: Partial<Record<FTUEState['currentStep'], (props: FTUEStepR
   language: ({ onStepHandlers: h, onGoBack }) => wrapStep('language', SLIDE, <LanguageSelection onComplete={h.handleLanguageComplete} onBack={() => onGoBack('language')} />),
   role: ({ onStepHandlers: h, onTryDemo, onSignIn }) => wrapStep('role', SLIDE, <RoleSelection onRoleSelect={h.handleRoleSelect} onTryDemo={onTryDemo} onSignIn={onSignIn} />),
   'parent-verification': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-verification', SLIDE, <ParentVerification onVerified={h.handleParentVerified} onBack={() => onGoBack('parent-verification')} />),
-  'value-prop': ({ onStepHandlers: h, onTryDemo }) => wrapStep('value-prop', SLIDE, <ValuePropStep onContinue={h.handleValuePropContinue} onTryDemo={onTryDemo} />),
+  'value-prop': ({ onStepHandlers: h, onGoBack, onTryDemo }) => wrapStep('value-prop', SLIDE, <ValuePropStep onContinue={h.handleValuePropContinue} onBack={() => onGoBack('value-prop')} onTryDemo={onTryDemo} />),
   'privacy-policy': ({ onStepHandlers: h, onGoBack }) => wrapStep('privacy-policy', SLIDE, <PrivacyPolicy onAccept={h.handlePrivacyPolicyAccept} onBack={() => onGoBack('privacy-policy')} />),
   consent: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('consent', SLIDE, (
     <ConsentStep

@@ -11,188 +11,29 @@
  *  - Tap anywhere after 80% to skip.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { useTTS } from '@/hooks/useTTS';
 import Sparkles from '@/components/game/Sparkles';
+import { FLOATERS, POWER_MODULES } from './splashScreen/splashScreen.domain';
+import { useSplashPhase } from './splashScreen/useSplashPhase';
 
 interface SplashScreenProps {
   onComplete: () => void;
   duration?: number;
 }
 
-const SPLASH_COPY = {
-  en: {
-    title: 'Thinking OS',
-    subtitle: 'for Kids',
-    tagline: 'Think. Feel. Play. Grow.',
-    loading: 'Loading Thinking OS for Kids…',
-    tap: 'Tap to launch ✨',
-    booting: 'Booting kid mode',
-    powerLabel: 'Brain Power',
-    footer: 'Think better · Feel better · Play smarter',
-  },
-  es: {
-    title: 'Thinking OS',
-    subtitle: 'para Niños',
-    tagline: 'Piensa. Siente. Juega. Crece.',
-    loading: 'Cargando Thinking OS para niños…',
-    tap: 'Toca para lanzar ✨',
-    booting: 'Iniciando modo niño',
-    powerLabel: 'Poder Mental',
-    footer: 'Piensa mejor · Siente mejor · Juega mejor',
-  },
-  hi: {
-    title: 'Thinking OS',
-    subtitle: 'बच्चों के लिए',
-    tagline: 'सोचो. महसूस करो. खेलो. बढ़ो.',
-    loading: 'बच्चों के लिए Thinking OS लोड हो रहा है…',
-    tap: 'लॉन्च करने के लिए टैप करें ✨',
-    booting: 'किड मोड शुरू हो रहा है',
-    powerLabel: 'ब्रेन पावर',
-    footer: 'बेहतर सोचो · बेहतर महसूस करो · स्मार्ट खेलो',
-  },
-  ar: {
-    title: 'Thinking OS',
-    subtitle: 'للأطفال',
-    tagline: 'فكّر. اشعر. العب. انمُ.',
-    loading: 'جارٍ تحميل Thinking OS للأطفال…',
-    tap: 'اضغط للانطلاق ✨',
-    booting: 'جارٍ تشغيل وضع الأطفال',
-    powerLabel: 'قوة الدماغ',
-    footer: 'فكّر أفضل · اشعر أفضل · العب بذكاء',
-  },
-  de: {
-    title: 'Thinking OS',
-    subtitle: 'für Kinder',
-    tagline: 'Denken. Fühlen. Spielen. Wachsen.',
-    loading: 'Thinking OS für Kinder wird geladen…',
-    tap: 'Zum Starten tippen ✨',
-    booting: 'Kindermodus startet',
-    powerLabel: 'Gehirn-Power',
-    footer: 'Besser denken · Besser fühlen · Klüger spielen',
-  },
-  fr: {
-    title: 'Thinking OS',
-    subtitle: 'pour Enfants',
-    tagline: 'Pense. Ressens. Joue. Grandis.',
-    loading: 'Chargement de Thinking OS pour enfants…',
-    tap: 'Appuie pour lancer ✨',
-    booting: 'Démarrage du mode enfant',
-    powerLabel: 'Pouvoir du Cerveau',
-    footer: 'Mieux penser · Mieux ressentir · Mieux jouer',
-  },
-} as const;
-
-interface Floater {
-  emoji: string;
-  top: string;
-  left?: string;
-  right?: string;
-  duration: number;
-  delay: number;
-  size: string;
-  opacity: number;
-}
-
-const FLOATERS: Floater[] = [
-  { emoji: '🚀', top: '9%', left: '8%', duration: 4, delay: 0, size: 'text-4xl', opacity: 0.8 },
-  { emoji: '🧩', top: '17%', right: '8%', duration: 3.6, delay: 0.3, size: 'text-4xl', opacity: 0.75 },
-  { emoji: '⭐', top: '58%', left: '5%', duration: 5, delay: 0.6, size: 'text-3xl', opacity: 0.65 },
-  { emoji: '💡', top: '68%', right: '7%', duration: 4.4, delay: 0.2, size: 'text-4xl', opacity: 0.7 },
-  { emoji: '🎮', top: '38%', right: '3%', duration: 4.2, delay: 0.9, size: 'text-3xl', opacity: 0.55 },
-  { emoji: '🌈', top: '35%', left: '4%', duration: 4.8, delay: 0.5, size: 'text-3xl', opacity: 0.55 },
-];
-
-const POWER_MODULES = [
-  { icon: '🧠', label: 'Focus' },
-  { icon: '💛', label: 'Feel' },
-  { icon: '💡', label: 'Imagine' },
-  { icon: '🎮', label: 'Play' },
-];
+// All user-facing copy is centralized in `locales/*/common.ts` under `ftue.splash`.
 
 export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps) {
-  const [progress, setProgress] = useState(0);
-  const [showTap, setShowTap] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-
-  const { playMagic } = useDeviceFeedback();
-  const { language } = useLanguage();
-
-  /**
-   * Keep your existing TTS ageGroup if your hook only supports limited values.
-   * The visual UX is designed for 3–17.
-   */
-  const { speak, ttsAvailable } = useTTS({ language, ageGroup: '3-5' });
-
-  const hasStartedRef = useRef(false);
-  const hasNarratedRef = useRef(false);
-  const hasCompletedRef = useRef(false);
-
-  const copy = SPLASH_COPY[language as keyof typeof SPLASH_COPY] ?? SPLASH_COPY.en;
-
-  const finishSplash = useCallback(() => {
-    if (hasCompletedRef.current) return;
-
-    hasCompletedRef.current = true;
-    setIsVisible(false);
-
-    setTimeout(onComplete, 450);
-  }, [onComplete]);
-
-  useEffect(() => {
-    if (hasStartedRef.current) return undefined;
-
-    hasStartedRef.current = true;
-    playMagic();
-
-    if (ttsAvailable && !hasNarratedRef.current) {
-      hasNarratedRef.current = true;
-
-      setTimeout(() => {
-        void speak(copy.tagline, { lang: language }).catch(() => undefined);
-      }, 300);
-    }
-
-    const step = duration / 50;
-
-    const interval = setInterval(() => {
-      setProgress(prev => {
-        const next = Math.min(prev + 2, 100);
-
-        if (next >= 80) {
-          setShowTap(true);
-        }
-
-        if (next >= 100) {
-          clearInterval(interval);
-        }
-
-        return next;
-      });
-    }, step);
-
-    const timer = setTimeout(finishSplash, duration);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(timer);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleScreenTap = () => {
-    if (progress >= 80) {
-      finishSplash();
-    }
-  };
-
-  const activeModuleCount = Math.min(
-      POWER_MODULES.length,
-      Math.ceil((progress / 100) * POWER_MODULES.length)
-  );
+  const {
+    t,
+    progress,
+    showTap,
+    isVisible,
+    activeModuleCount,
+    ctaText,
+    finish: finishSplash,
+    handleScreenTap,
+  } = useSplashPhase(onComplete, duration);
 
   return (
       <AnimatePresence>
@@ -303,7 +144,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
               "
                 >
                   <span>⚡</span>
-                  <span>{copy.booting}</span>
+                  <span>{t('common.ftue.splash.booting')}</span>
                 </motion.div>
 
                 {/* Brain mascot */}
@@ -370,7 +211,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                 </motion.div>
 
                 {/* Title */}
-                <motion.div
+                  <motion.div
                     initial={{ opacity: 0, y: 14 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.35 }}
@@ -382,7 +223,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                   sm:text-5xl
                 "
                   >
-                    {copy.title}
+                    {t('common.ftue.splash.title')}
                   </h1>
 
                   <div
@@ -392,7 +233,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                   text-yellow-200 shadow-lg
                 "
                   >
-                    {copy.subtitle}
+                    {t('common.ftue.splash.subtitle')}
                   </div>
 
                   <motion.p
@@ -408,7 +249,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                   drop-shadow-md
                 "
                   >
-                    {copy.tagline}
+                    {t('common.ftue.splash.tagline')}
                   </motion.p>
                 </motion.div>
 
@@ -424,7 +265,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
 
                     return (
                         <motion.div
-                            key={module.label}
+                            key={module.key}
                             animate={
                               isActive
                                   ? {
@@ -451,7 +292,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                         >
                           <div className="text-2xl">{module.icon}</div>
                           <div className="mt-1 text-[10px] font-black uppercase leading-none">
-                            {module.label}
+                            {t(`common.ftue.splash.modules.${module.key}`)}
                           </div>
                         </motion.div>
                     );
@@ -474,7 +315,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                 >
                   <div className="mb-2 flex items-center justify-between px-1">
                 <span className="text-sm font-black text-white drop-shadow">
-                  {copy.powerLabel}
+                  {t('common.ftue.splash.powerLabel')}
                 </span>
 
                     <span className="rounded-full bg-white px-3 py-1 text-xs font-black text-purple-700">
@@ -520,7 +361,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                             }}
                             className="mt-3 text-base font-black text-white drop-shadow-md"
                         >
-                          {copy.tap}
+                          {t('common.ftue.splash.tap')}
                         </motion.p>
                     ) : (
                         <motion.p
@@ -530,7 +371,7 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
                             exit={{ opacity: 0 }}
                             className="mt-3 text-sm font-bold text-white/90 drop-shadow"
                         >
-                          {copy.loading}
+                          {t('common.ftue.splash.loading')}
                         </motion.p>
                     )}
                   </AnimatePresence>
@@ -547,8 +388,18 @@ export function SplashScreen({ onComplete, duration = 2800 }: SplashScreenProps)
               text-xs font-bold text-white/80
             "
               >
-                🎯 {copy.footer}
+                🎯 {t('common.ftue.splash.footer')}
               </motion.div>
+              {/* CTA button for accessibility and tests */}
+              <div className="absolute bottom-12 left-0 right-0 flex items-center justify-center z-20">
+                <button
+                  aria-label={ctaText || 'Launch'}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium bg-white/90 text-purple-800 rounded-full px-4 py-2 shadow-md"
+                  onClick={finishSplash}
+                >
+                  {ctaText || 'Go →'}
+                </button>
+              </div>
             </motion.div>
         )}
       </AnimatePresence>
