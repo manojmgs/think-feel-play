@@ -4,31 +4,20 @@
  * Rules from 03_auth_session_architecture.md:
  *   - Switching to Teacher mode → immediate, no PIN required
  *   - Switching to Parent mode → fires PinGate first
- *   - Active mode persisted in safeStorage under key 'active_role'
+ *   - Active view context persisted in safeStorage under key 'pequemente_active_view_context'
  *   - Parent add-on upsell shown ONLY when in parent mode
  *   - Renders null for users with only one role
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Heart } from 'lucide-react';
 import { useAuth } from '@/contexts/useAuth';
 import { AuthRole } from '@/contexts/AuthCore';
-import { safeStorage } from '@/lib/safeStorage';
 import { AUTH_ROUTES } from '@/constants/authRoutes';
 import { PinGate } from './PinGate';
-
-const ACTIVE_ROLE_KEY = 'active_role';
-
-const TEACHER_ROLES = new Set<string>([AuthRole.Teacher, AuthRole.TeacherAdmin]);
-const PARENT_ROLES  = new Set<string>([AuthRole.Parent,  AuthRole.ParentAdmin]);
-
-/** Returns true if the activeRole or stored key indicates teacher mode. */
-function isInTeacherMode(activeRole?: string): boolean {
-  const role = activeRole ?? safeStorage.get(ACTIVE_ROLE_KEY) ?? AuthRole.Parent;
-  return TEACHER_ROLES.has(role);
-}
+import { resolveDashboardViewContext, setDashboardViewContext } from '@/services/auth/activeViewContext';
 
 /**
  * ModeSwitch — role toggle rendered in nav for Teacher+Parent dual-role users.
@@ -42,23 +31,25 @@ export function ModeSwitch() {
 
   const roles = user?.roles ?? [];
   const rolesAsStrings = roles as string[];
-  const isDualRole = [...TEACHER_ROLES].some((r) => rolesAsStrings.includes(r))
-                  && [...PARENT_ROLES].some((r) => rolesAsStrings.includes(r));
+  const isDualRole = rolesAsStrings.includes(AuthRole.Teacher)
+    || rolesAsStrings.includes(AuthRole.TeacherAdmin)
+    || rolesAsStrings.includes(AuthRole.Parent)
+    || rolesAsStrings.includes(AuthRole.ParentAdmin);
   if (!isDualRole) return null;
 
-  const teacherMode = isInTeacherMode(user?.activeRole);
+  const teacherMode = resolveDashboardViewContext(user?.activeRole) === 'teacher-dashboard';
 
   return (
     <>
       <ModeSwitchButtons
         isTeacherMode={teacherMode}
-        onTeacher={() => { safeStorage.set(ACTIVE_ROLE_KEY, AuthRole.Teacher); navigate(AUTH_ROUTES.TEACHER); }}
+        onTeacher={() => { setDashboardViewContext('teacher-dashboard'); navigate(AUTH_ROUTES.TEACHER); }}
         onParent={() => setShowPinGate(true)}
       />
       <PinGate
         isOpen={showPinGate}
         reason="parent_dashboard"
-        onSuccess={() => { setShowPinGate(false); safeStorage.set(ACTIVE_ROLE_KEY, AuthRole.Parent); navigate(AUTH_ROUTES.PARENT); }}
+        onSuccess={() => { setShowPinGate(false); setDashboardViewContext('parent-dashboard'); navigate(AUTH_ROUTES.PARENT); }}
         onCancel={() => setShowPinGate(false)}
       />
     </>

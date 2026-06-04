@@ -1,9 +1,22 @@
 import { FtueRoute } from '@/components/ftue/ftue.constants';
 import { AuthRole, type UserProfile } from '@/contexts/AuthCore';
-import { safeStorage } from '@/lib/safeStorage';
+import { safeReadJson, safeStorage, safeWriteJson } from '@/lib/safeStorage';
+
+export type FtueAuthResumeRole = 'kid' | 'parent' | 'teacher';
+export type FtueAuthMethod = 'google' | 'magic-link' | 'email-password';
+
+export interface FtueAuthResumeIntent {
+  role: FtueAuthResumeRole;
+  currentStep: 'parent-verification' | 'teacher-account';
+  intendedNextStep: 'consent';
+  accountAuthMethod: FtueAuthMethod;
+  entryIntent: FtueAuthResumeRole;
+  createdAtIso: string;
+}
 
 /** Returning-user marker that survives reloads until logout clears it. */
 export const EXISTING_AUTH_SESSION_KEY = 'pequemente_existing_auth_session';
+const FTUE_AUTH_RESUME_INTENT_KEY = 'pequemente_ftue_auth_resume_intent_v1';
 
 const LOGIN_ROUTE = '/login';
 const AUTH_CALLBACK_ROUTE = '/auth/callback';
@@ -46,6 +59,31 @@ export function clearExistingAuthenticatedSession(): void {
  */
 export function hasExistingAuthenticatedSession(): boolean {
   return readStorageFlag(EXISTING_AUTH_SESSION_KEY) === 'true';
+}
+
+/** Persist the FTUE resume intent before redirecting to an external auth flow. */
+export function rememberFtueAuthResumeIntent(intent: Omit<FtueAuthResumeIntent, 'createdAtIso'> & { createdAtIso?: string }): void {
+  safeWriteJson(FTUE_AUTH_RESUME_INTENT_KEY, {
+    ...intent,
+    createdAtIso: intent.createdAtIso ?? new Date().toISOString(),
+  });
+}
+
+/** Read the pending FTUE resume intent without clearing it. */
+export function readFtueAuthResumeIntent(): FtueAuthResumeIntent | null {
+  return safeReadJson<FtueAuthResumeIntent | null>(FTUE_AUTH_RESUME_INTENT_KEY, null);
+}
+
+/** Clear any pending FTUE resume intent. */
+export function clearFtueAuthResumeIntent(): void {
+  safeStorage.remove(FTUE_AUTH_RESUME_INTENT_KEY);
+}
+
+/** Read and clear the pending FTUE resume intent in one step. */
+export function consumeFtueAuthResumeIntent(): FtueAuthResumeIntent | null {
+  const intent = readFtueAuthResumeIntent();
+  clearFtueAuthResumeIntent();
+  return intent;
 }
 
 /** Priority-ordered role-to-route mapping (first match wins). */
