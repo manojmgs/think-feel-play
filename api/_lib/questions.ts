@@ -1,5 +1,3 @@
-import { createHash } from 'crypto';
-
 export type JsonRecord = Record<string, unknown>;
 
 export const DB_QUESTION_STATUS = {
@@ -90,8 +88,13 @@ export function creatorTypeForProfile(profile: RoleProfile | null): 'teacher' | 
   return 'parent';
 }
 
-export function generateContentHash(questionData: JsonRecord): string {
-  return createHash('sha256').update(JSON.stringify(questionData)).digest('hex').slice(0, 64);
+export async function generateContentHash(questionData: JsonRecord): Promise<string> {
+  const data = new TextEncoder().encode(JSON.stringify(questionData));
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 64);
 }
 
 export function extractQuestionData(body: JsonRecord): JsonRecord {

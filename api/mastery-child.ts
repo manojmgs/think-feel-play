@@ -28,6 +28,8 @@ async function assertCanViewChild(supabase: ReturnType<typeof import('@supabase/
   throw Object.assign(new Error('Forbidden'), { status: 403 });
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     if (req.method !== 'GET') return Response.json({ error: 'Method Not Allowed' }, { status: 405 });

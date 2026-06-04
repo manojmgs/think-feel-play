@@ -3,6 +3,8 @@ import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 import { methodNotAllowed, parseDemoSessionUpdate, readJsonBody, updateDemoSession } from './_lib/demo';
 
 /** Public demo update endpoint. Appends answers and milestone progress. */
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== 'POST') return methodNotAllowed();
