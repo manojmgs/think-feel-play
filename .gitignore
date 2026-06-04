@@ -154,3 +154,10 @@ tmp_compose_config.yml
 
 # Generated translation files
 src/locales/**/*.generated.ts
+.vercel
+.env
+.env.local
+.env.*.local
+!.env.example
+!.env.local.example
+!.env.production
