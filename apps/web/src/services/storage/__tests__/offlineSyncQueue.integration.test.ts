@@ -112,11 +112,10 @@ describe('OfflineSyncQueue (Phase 1.3)', () => {
     });
     const result = await flush();
     expect(result.flushed).toBe(1);
-    expect(ApiClient.ftue.complete).toHaveBeenCalledWith({
-      role: 'parent',
-      parentName: 'Jane',
-      parentEmail: 'jane@test.com',
-    });
+    // Parent FTUE replay must not create a child profile unless an explicit
+    // `childProfile.name` is provided. The handler marks the item as handled
+    // (success) but skips calling the API in that case.
+    expect(ApiClient.ftue.complete).not.toHaveBeenCalled();
   });
 
   it('moves item to dead-letter after MAX_ATTEMPTS', async () => {

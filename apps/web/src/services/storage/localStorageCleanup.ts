@@ -7,6 +7,8 @@
  * - Old FTUE state from previous sessions
  */
 
+import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
+
 const DEMO_KEYS_TO_CLEAR = [
   'pequemente_demo_profiles',
   'pequemente_demo_state',
@@ -60,7 +62,7 @@ export function cleanupStaleDemoData(): void {
  * Clear FTUE state after successful completion
  * This prevents old FTUE data from interfering with subsequent sessions
  */
-export function clearFTUEState(): void {
+export async function clearFTUEState(): Promise<void> {
   try {
     for (const key of FTUE_KEYS_TO_CLEAR_ON_COMPLETION) {
       try {
@@ -69,6 +71,7 @@ export function clearFTUEState(): void {
         // ignore
       }
     }
+    await ftueCompletionStore.clear();
     console.log('[localStorageCleanup] Cleared FTUE state from localStorage');
   } catch (err) {
     console.warn('[localStorageCleanup] Error clearing FTUE state:', err);
@@ -79,7 +82,7 @@ export function clearFTUEState(): void {
  * Clear all demo-related localStorage (nuclear option)
  * Use only for explicit cleanup, not on app startup
  */
-export function clearAllDemoData(): void {
+export async function clearAllDemoData(): Promise<void> {
   try {
     const keysToDelete = Object.keys(localStorage)
       .filter(key => key.includes('demo') || key.includes('ftue') || key.includes('pequemente'));
@@ -87,6 +90,7 @@ export function clearAllDemoData(): void {
     for (const key of keysToDelete) {
       localStorage.removeItem(key);
     }
+    await ftueCompletionStore.clear();
     console.log(`[localStorageCleanup] Cleared ${keysToDelete.length} total localStorage keys`);
   } catch (err) {
     console.warn('[localStorageCleanup] Error clearing all demo data:', err);

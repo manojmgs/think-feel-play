@@ -52,7 +52,7 @@ describe('cloudProfileService FTUE completion sync', () => {
     expect(window.localStorage.getItem(FTUE_STORAGE_KEYS.completed)).toBe('true');
     expect(window.localStorage.getItem(FTUE_STORAGE_KEYS.state)).toBeNull();
     expect(window.localStorage.getItem(FTUE_STORAGE_KEYS.ftueProfileCreated)).toBeNull();
-    expect(ftueCompletionSetMock).toHaveBeenCalledWith(expect.objectContaining({ completed: true, role: null }));
+    expect(ftueCompletionSetMock).toHaveBeenCalledWith(expect.objectContaining({ role: null, completedAtIso: expect.any(String) }));
   });
 
 });
