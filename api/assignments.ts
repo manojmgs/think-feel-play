@@ -384,6 +384,8 @@ async function archiveAssignment(req: Request): Promise<Response> {
   return json({ success: true, message: 'Assignment archived' });
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request): Promise<Response> {
   try {
     const route = routeOf(new URL(req.url));

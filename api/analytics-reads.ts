@@ -10,6 +10,8 @@ type SessionAnswerRow = {
   answered_at: string;
 };
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     if (req.method !== 'GET') return Response.json({ error: 'Method Not Allowed' }, { status: 405 });

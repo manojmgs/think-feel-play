@@ -2,6 +2,8 @@
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 import { methodNotAllowed, parseDemoSessionStart, readJsonBody, startDemoSession } from './_lib/demo';
 
+export const config = { runtime: 'edge' };
+
 /** Public demo start endpoint. Creates analytics row and optional restore row. */
 export default async function handler(req: Request): Promise<Response> {
   try {

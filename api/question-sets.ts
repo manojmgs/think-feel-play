@@ -1,4 +1,3 @@
-import { randomUUID } from 'crypto';
 import { jsonError, verifyRequest } from './_lib/auth';
 import {
   JsonRecord,
@@ -17,7 +16,7 @@ const TEACHER_PRIORITY = 3;
 const PARENT_PRIORITY = 2;
 
 function randomQuestionId(prefix: string, index: number): string {
-  const value = randomUUID();
+  const value = crypto.randomUUID();
   return prefix ? `${value}` : `${value}-${index}`;
 }
 
@@ -340,6 +339,8 @@ async function approveSet(req: Request): Promise<Response> {
   if (error || !data) throw Object.assign(new Error(error?.message || 'Failed to approve set'), { status: 400 });
   return json({ set: toSetSummary(data as QuestionSetRow), message: 'Question set approved' });
 }
+
+export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request): Promise<Response> {
   try {

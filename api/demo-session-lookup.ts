@@ -3,6 +3,8 @@ import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 import { methodNotAllowed, lookupDemoSession, parseDemoSessionLookup, readJsonBody } from './_lib/demo';
 
 /** Public demo restore lookup endpoint keyed by consented email. */
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request): Promise<Response> {
   try {
     if (req.method !== 'POST') return methodNotAllowed();

@@ -41,6 +41,8 @@ async function upsertPendingConsent(supabase: any, email: string, consentData: R
   return expiresAt;
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const supabase = createSupabaseAdminClient();

@@ -1,11 +1,10 @@
-﻿import * as bcrypt from 'bcryptjs';
+import * as bcrypt from 'bcryptjs';
 import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient, getSupabaseServerConfig } from './_lib/supabaseAdmin';
 
 const PIN_ATTEMPT_WINDOW_MINUTES = 15;
 const PIN_ATTEMPT_LIMIT = 20;
 const RECOVERY_SESSION_TTL_MINUTES = 15;
-const PIN_PEPPER = process.env.PARENT_PIN_PEPPER;
 
 const STATIC_SECURITY_QUESTIONS = [
   { id: 1, question: 'What city were you born in?' },
@@ -15,9 +14,14 @@ const STATIC_SECURITY_QUESTIONS = [
   { id: 5, question: 'What street did you grow up on?' },
 ];
 
+function getPinPepper(): string | undefined {
+  return typeof process !== 'undefined' ? process.env.PARENT_PIN_PEPPER?.trim() : undefined;
+}
+
 function requirePepper(): string {
-  if (!PIN_PEPPER) throw Object.assign(new Error('PIN configuration is missing'), { status: 500 });
-  return PIN_PEPPER;
+  const pinPepper = getPinPepper();
+  if (!pinPepper) throw Object.assign(new Error('PIN configuration is missing'), { status: 500 });
+  return pinPepper;
 }
 
 async function hashPin(pin: string): Promise<string> {
@@ -84,11 +88,10 @@ function recoveryExpiry(): string {
   return new Date(Date.now() + RECOVERY_SESSION_TTL_MINUTES * 60 * 1000).toISOString();
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
-    // createSupabaseAdminClient is called here to confirm env is ready.
-    // If SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY are missing, this throws 503.
-    // Add those vars to .env.local (local dev) or Vercel dashboard (production).
     const supabase = createSupabaseAdminClient();
     const route = parseRoute(req);
     const url = new URL(req.url);
@@ -97,8 +100,6 @@ export default async function handler(req: Request) {
       return Response.json({ questions: STATIC_SECURITY_QUESTIONS });
     }
 
-    // â”€â”€â”€ Public: check if email is registered in Supabase auth without triggering any email â”€â”€â”€
-    // Used by FTUE to detect returning users and redirect them to /login instead of sending OTP.
     if (req.method === 'GET' && route === 'email-exists') {
       const emailParam = url.searchParams.get('email') ?? '';
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -107,7 +108,6 @@ export default async function handler(req: Request) {
       }
       try {
         const config = getSupabaseServerConfig();
-        // Query Supabase admin REST API â€” no email is sent, no side effects.
         const res = await fetch(
           `${config.url}/auth/v1/admin/users?email=${encodeURIComponent(emailParam)}&page=1&per_page=1`,
           { headers: { apikey: config.serviceRoleKey, Authorization: `Bearer ${config.serviceRoleKey}` } },
@@ -115,47 +115,47 @@ export default async function handler(req: Request) {
         if (!res.ok) throw new Error(`Supabase admin API error: ${res.status}`);
         const json = await res.json() as { users?: { email?: string }[] };
         const exists = Array.isArray(json.users)
-          ? json.users.some(u => u.email?.toLowerCase() === emailParam.toLowerCase())
+          ? json.users.some((u) => u.email?.toLowerCase() === emailParam.toLowerCase())
           : false;
         return Response.json({ exists });
       } catch (err) {
         console.error('[parent-pin] email-exists check failed', err);
-        // Fail open: return false so genuine new users are never blocked.
         return Response.json({ exists: false });
       }
     }
 
-    // Auth is required for all routes EXCEPT the public ones above.
     const isPublicQuestionsRead = req.method === 'GET' && route === 'security-questions';
     const isPublicEmailExists = req.method === 'GET' && route === 'email-exists';
-    const needsAuth = !isPublicQuestionsRead && !isPublicEmailExists;
+    const isStatusRoute = req.method === 'GET' && route === 'status';
+    const needsAuth = !isPublicQuestionsRead && !isPublicEmailExists && !isStatusRoute;
     const context = needsAuth ? await getAuthedContext(req) : null;
     const userProfileId = context?.profile?.id ?? null;
 
     if (req.method === 'GET' && route === 'status') {
-      // Graceful degradation: if auth verification fails (e.g. missing env vars in local dev),
-      // return isPinSet: false rather than crashing with 500/503.
-      // This prevents the parent PIN UI from blocking the user in dev environments
-      // that haven't yet set SUPABASE_SERVICE_ROLE_KEY in .env.local.
-      let resolvedProfileId: string | null = null;
       try {
-        const ctx = await getAuthedContext(req);
-        resolvedProfileId = ctx.profile?.id ?? null;
-      } catch (authErr) {
-        const status = (authErr as { status?: number }).status ?? 500;
-        if (status === 401 || status === 404) {
-          return Response.json({ isPinSet: false, pinSetAt: null, message: 'Unauthorized' }, { status });
+        let resolvedProfileId: string | null = null;
+        try {
+          const ctx = await getAuthedContext(req);
+          resolvedProfileId = ctx.profile?.id ?? null;
+        } catch (authErr) {
+          const status = (authErr as { status?: number }).status ?? 500;
+          if (status === 401 || status === 404) {
+            return Response.json({ isPinSet: false, pinSetAt: null, message: 'Unauthorized' }, { status });
+          }
+          console.error('[parent-pin] status: env/auth error, returning isPinSet: false', authErr);
+          return Response.json({ isPinSet: false, pinSetAt: null, message: 'Service unavailable - check server env vars' }, { status });
         }
-        // 503 (missing env) or other server error â€” return safe default
-        console.error('[parent-pin] status: env/auth error, returning isPinSet: false', authErr);
-        return Response.json({ isPinSet: false, pinSetAt: null, message: 'Service unavailable â€” check server env vars' }, { status });
+        const row = resolvedProfileId ? await getPinRow(supabase, resolvedProfileId) : null;
+        return Response.json({
+          isPinSet: Boolean(row?.pin_kdf),
+          pinSetAt: row?.updated_at ?? row?.created_at ?? null,
+          message: row?.pin_kdf ? 'PIN is set' : 'PIN is not set',
+        });
+      } catch (error) {
+        console.error('[parent-pin] status route failed', error);
+        const { message, status } = jsonError(error);
+        return Response.json({ error: message }, { status });
       }
-      const row = resolvedProfileId ? await getPinRow(supabase, resolvedProfileId) : null;
-      return Response.json({
-        isPinSet: Boolean(row?.pin_kdf),
-        pinSetAt: row?.updated_at ?? row?.created_at ?? null,
-        message: row?.pin_kdf ? 'PIN is set' : 'PIN is not set',
-      });
     }
 
     if (req.method === 'POST' && route === 'set') {
@@ -355,5 +355,3 @@ export default async function handler(req: Request) {
     return Response.json({ error: message }, { status });
   }
 }
-
-

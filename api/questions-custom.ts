@@ -72,7 +72,7 @@ async function createCustomQuestion(req: Request): Promise<Response> {
     translations: body.translations ?? questionData.translations ?? {},
   };
 
-  const contentHash = generateContentHash(mergedQuestionData);
+  const contentHash = await generateContentHash(mergedQuestionData);
   const { data: existing } = await supabase
     .from('custom_questions')
     .select('*')
@@ -137,7 +137,7 @@ async function updateCustomQuestion(req: Request): Promise<Response> {
       translations: body.translations ?? incomingQuestionData.translations ?? currentQuestionData.translations ?? {},
     };
 
-    const contentHash = generateContentHash(mergedQuestionData);
+    const contentHash = await generateContentHash(mergedQuestionData);
     const { data: duplicate } = await supabase
       .from('custom_questions')
       .select('id')
@@ -191,6 +191,8 @@ async function archiveCustomQuestion(req: Request): Promise<Response> {
   if (error) throw Object.assign(new Error(error.message), { status: 400 });
   return json({ success: true, message: 'Question archived' });
 }
+
+export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request): Promise<Response> {
   try {

@@ -67,6 +67,8 @@ async function recordConsent(
   return data;
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const { profile, supabase } = await verifyRequest(req);

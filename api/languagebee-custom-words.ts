@@ -121,6 +121,8 @@ async function deleteCustomWord(req: Request) {
   return json({ ok: true });
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const route = routeOf(new URL(req.url));

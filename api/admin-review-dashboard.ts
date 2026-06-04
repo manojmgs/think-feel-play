@@ -1,6 +1,8 @@
 ﻿import { verifyRequest, jsonError, requireRole } from './_lib/auth';
 import { SupabaseContentRepository, createContentPlatformServices } from '../packages/content/src/content-platform';
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     if (req.method !== 'GET') return Response.json({ error: 'Method Not Allowed' }, { status: 405 });
