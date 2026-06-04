@@ -45,7 +45,7 @@ const config = defineConfig({
     ? {}
     : {
         webServer: {
-          command: `npm --prefix apps/web run dev -- --port ${playwrightPort}`,
+          command: 'npm run serve:e2e',
           port: playwrightPort,
           reuseExistingServer: true,
           timeout: 120000,
@@ -58,4 +58,5 @@ const config = defineConfig({
 });
 
 export default config;
+
 
