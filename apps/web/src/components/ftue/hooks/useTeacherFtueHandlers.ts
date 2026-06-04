@@ -6,9 +6,12 @@
  */
 
 import { useCallback } from 'react';
+import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
+import { getCurrentConsentVersion } from '@/constants/consent';
 import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { FtueRole } from '../ftue.constants';
 import type { FTUEState, TeacherPath } from '../ftueFlow.types';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 
 // ─── Hook Interface ────────────────────────────────────────────────────────────
 
@@ -20,6 +23,8 @@ export interface UseTeacherFtueHandlersProps {
 }
 
 export interface TeacherFtueHandlers {
+  handleTeacherAccountComplete: (email: string, fullName?: string) => void;
+  handleTeacherConsentComplete: (settings: ConsentSettings) => void;
   handleTeacherPathSelect: (path: TeacherPath) => void;
   handleTeacherSetupComplete: (data: TeacherSetupData) => void;
   handleSchoolCodeJoin: (code: string) => void;
@@ -47,6 +52,25 @@ export function useTeacherFtueHandlers({
   updateState,
   goToStep,
 }: UseTeacherFtueHandlersProps): TeacherFtueHandlers {
+
+  const handleTeacherAccountComplete = useCallback((email: string, fullName?: string) => {
+    consumeFtueAuthResumeIntent();
+    updateState({
+      teacherEmail: email,
+      teacherName: fullName?.trim() || null,
+      role: FtueRole.Teacher,
+    });
+    goToStep('consent');
+  }, [updateState, goToStep]);
+
+  const handleTeacherConsentComplete = useCallback((settings: ConsentSettings) => {
+    updateState({
+      consentSettings: settings,
+      consentLocale: state.language || 'en',
+      consentVersion: getCurrentConsentVersion(),
+    });
+    goToStep('teacher-path-select');
+  }, [state.language, updateState, goToStep]);
 
   const handleTeacherPathSelect = useCallback((path: TeacherPath) => {
     updateState({ teacherPath: path });
@@ -91,6 +115,8 @@ export function useTeacherFtueHandlers({
   }, [state, updateState, onComplete]);
 
   return {
+    handleTeacherAccountComplete,
+    handleTeacherConsentComplete,
     handleTeacherPathSelect,
     handleTeacherSetupComplete,
     handleSchoolCodeJoin,

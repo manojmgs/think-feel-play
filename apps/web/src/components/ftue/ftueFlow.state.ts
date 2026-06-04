@@ -6,11 +6,46 @@ import {
   type FTUEStep,
   type TeacherPath,
 } from './ftueFlow.types';
+import { FtueRole } from './ftue.constants';
 import type { UserRole } from './RoleSelection';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { AvatarConfig } from './AvatarCreation';
 import type { ParentSettings } from './ParentSetup';
 import type { AgeGroup } from '@/modules/kid-theme';
+
+const TEACHER_FLOW_STEPS: FTUEStep[] = [
+  'teacher-account',
+  'consent',
+  'teacher-path-select',
+  'teacher-setup',
+  'school-code',
+  'teacher-heatmap-wow',
+  'complete',
+];
+
+function normalizeTeacherFlowState(state: FTUEState): FTUEState {
+  if (state.role !== FtueRole.Teacher) {
+    return state;
+  }
+
+  if (!TEACHER_FLOW_STEPS.includes(state.currentStep)) {
+    return state;
+  }
+
+  if (!state.teacherEmail) {
+    return { ...state, currentStep: 'teacher-account' };
+  }
+
+  if (!state.consentSettings && state.currentStep !== 'teacher-account') {
+    return { ...state, currentStep: 'consent' };
+  }
+
+  if (!state.teacherPath && ['teacher-setup', 'school-code', 'teacher-heatmap-wow', 'complete'].includes(state.currentStep)) {
+    return { ...state, currentStep: 'teacher-path-select' };
+  }
+
+  return state;
+}
 
 /**
  * Pure selector that determines whether the current FTUE state represents a parent guardian.
@@ -40,7 +75,7 @@ function sf<T>(cloudState: Record<string, unknown>, key: string, fallback: T): T
 export function mapCloudToLocalState(cloudState: Record<string, unknown> | null): FTUEState {
   if (!cloudState) return initialFTUEState;
 
-  return {
+  return normalizeTeacherFlowState({
     currentStep: sf<FTUEStep>(cloudState, 'currentStep', 'splash'),
     role: sf<UserRole | null>(cloudState, 'role', null),
     isDemoFlow: Boolean(cloudState.isDemoFlow),
@@ -62,7 +97,7 @@ export function mapCloudToLocalState(cloudState: Record<string, unknown> | null)
     parentSettings: sf<ParentSettings | null>(cloudState, 'parentSettings', null),
     tutorialCompleted: Boolean(cloudState.tutorialCompleted),
     parentPinSet: Boolean(cloudState.parentPinSet),
-  };
+  });
 }
 
 /**
