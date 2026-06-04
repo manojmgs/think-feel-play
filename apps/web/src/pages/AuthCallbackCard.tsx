@@ -5,10 +5,11 @@ interface AuthCallbackCardProps {
   errorMessage: string | null;
   onHome: () => void;
   onLogin: () => void;
+  onRetry?: () => void;
 }
 
 /** Presentational status card for the auth callback flow. */
-export function AuthCallbackCard({ errorMessage, onHome, onLogin }: AuthCallbackCardProps) {
+export function AuthCallbackCard({ errorMessage, onHome, onLogin, onRetry }: AuthCallbackCardProps) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted px-4">
       <div className="w-full max-w-md rounded-2xl bg-background p-6 shadow-lg">
@@ -17,8 +18,11 @@ export function AuthCallbackCard({ errorMessage, onHome, onLogin }: AuthCallback
           <h1 className="text-xl font-semibold">{errorMessage ? 'Sign-in needs one more step' : 'Finishing sign-in…'}</h1>
         </div>
         <p className="mb-6 text-sm text-muted-foreground">{errorMessage ?? 'Please wait while we safely restore your session.'}</p>
-        <div className="flex gap-3">
-          <Button className="flex-1" onClick={onHome}>Go home</Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {errorMessage && onRetry ? (
+            <Button className="flex-1" onClick={onRetry}>Try again</Button>
+          ) : null}
+          <Button className="flex-1" variant={errorMessage && onRetry ? 'outline' : 'default'} onClick={onHome}>Go home</Button>
           <Button className="flex-1" variant="outline" onClick={onLogin}>Open sign-in</Button>
         </div>
       </div>
