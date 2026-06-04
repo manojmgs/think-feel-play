@@ -21,6 +21,7 @@ export type FTUEStep =
   | 'age'
   | 'avatar'
   | 'parent-setup'
+  | 'teacher-account'
   | 'teacher-path-select'
   | 'teacher-setup'
   | 'school-code'

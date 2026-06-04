@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { formatFtueComplianceText, getFtueComplianceCopy } from '../ftueComplianceCopy';
+import { formatFtueComplianceText, getFtueComplianceCopy, getTeacherConsentCopy } from '../ftueComplianceCopy';
 import {
   FtueConsentSaveError,
   buildFtueConsentAuditPayload,
   buildFtueConsentRecord,
   saveFtueConsentWithDualGate,
 } from '@/services/ftue/ftueConsentGate';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 
 /** Four-tier consent settings for the prompt-aligned FTUE step. */
 export interface ConsentStepSettings {
@@ -20,6 +21,7 @@ export interface ConsentStepSettings {
 interface ConsentStepProps {
   language: string;
   childName?: string;
+  isParentGuardian?: boolean;
   onComplete: (settings: ConsentStepSettings & { acceptedAt: string; locale: string }) => void;
   onBack?: () => void;
 }
@@ -32,8 +34,8 @@ const DEFAULT_SETTINGS: ConsentStepSettings = {
 };
 
 /** Prompt-aligned 4-tier consent step with IndexedDB hard-block on save failure. */
-export function ConsentStep({ language, childName = 'your child', onComplete, onBack }: ConsentStepProps) {
-  const copy = getFtueComplianceCopy(language).consentStep;
+export function ConsentStep({ language, childName = 'your child', isParentGuardian = true, onComplete, onBack }: ConsentStepProps) {
+  const copy = isParentGuardian ? getFtueComplianceCopy(language).consentStep : getTeacherConsentCopy(language);
   const displayChildName = childName === 'your child' ? (language === 'hi' ? 'आपके बच्चे' : childName) : childName;
   const [settings, setSettings] = useState<ConsentStepSettings>(DEFAULT_SETTINGS);
   const [error, setError] = useState<string | null>(null);
@@ -52,13 +54,14 @@ export function ConsentStep({ language, childName = 'your child', onComplete, on
       analyticsEnabled: settings.analytics,
       aiInsightsEnabled: settings.aiInsights,
       marketingEmail: settings.marketingEmail,
-      isParentGuardian: true,
+      isParentGuardian,
       acceptedAt,
       locale: language,
     });
     const payload = buildFtueConsentAuditPayload({
       acceptedAt,
       locale: language,
+      personaRole: isParentGuardian ? 'parent' : 'teacher',
     });
 
     try {

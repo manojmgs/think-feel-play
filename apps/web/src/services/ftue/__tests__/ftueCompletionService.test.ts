@@ -25,11 +25,11 @@ describe('ftueCompletionService', () => {
   it('marks completion and clears transient FTUE draft keys', async () => {
     const marker = await markFtueCompleted({ role: 'teacher' });
 
-    expect(marker).toEqual(expect.objectContaining({ completed: true, role: 'teacher' }));
+    expect(marker).toEqual(expect.objectContaining({ role: 'teacher', completedAtIso: expect.any(String) }));
     expect(browserStorage.getItem(FTUE_STORAGE_KEYS.completed)).toBe('true');
     expect(browserStorage.getItem(FTUE_STORAGE_KEYS.state)).toBeNull();
     expect(browserStorage.getItem(FTUE_STORAGE_KEYS.ftueProfileCreated)).toBeNull();
-    expect(ftueCompletionSetMock).toHaveBeenCalledWith(expect.objectContaining({ completed: true, role: 'teacher' }));
+    expect(ftueCompletionSetMock).toHaveBeenCalledWith(expect.objectContaining({ role: 'teacher', completedAtIso: expect.any(String) }));
   });
 
   it('normalizes unsupported roles to null', async () => {

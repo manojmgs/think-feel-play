@@ -28,11 +28,11 @@ export interface MarkFtueCompletedInput {
 }
 
 /**
- * Persist the canonical FTUE completion marker for kid, parent, or teacher.
+ * Persist the canonical FTUE completion flag for kid, parent, or teacher.
  *
  * This is the single source of truth for local FTUE completion writes:
- * - localStorage marker for fast boot
- * - IndexedDB marker for resilience
+ * - localStorage flag for fast boot and route guards
+ * - IndexedDB metadata for returning-role replay after completion
  * - FTUE draft cleanup to prevent stale re-entry
  */
 export async function markFtueCompleted(
@@ -41,7 +41,6 @@ export async function markFtueCompleted(
   const storage = input.storage ?? browserStorage;
   const completedAtIso = input.completedAtIso ?? new Date().toISOString();
   const marker: FtueCompletionMarker = {
-    completed: true,
     completedAtIso,
     role: normalizeFtueRole(input.role),
   };

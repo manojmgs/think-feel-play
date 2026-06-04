@@ -16,12 +16,14 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import type { SupportedLanguage } from '@/contexts/i18n';
 import { useTheme, type AgeGroup } from '@/modules/kid-theme';
 import { FtueRole } from '../ftue.constants';
+import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import type { FTUEState } from '../ftueFlow.types';
 import type { AvatarConfig } from '../AvatarCreation';
 import type { UserRole } from '../RoleSelection';
 import { useParentFtueHandlers } from './useParentFtueHandlers';
 export { scheduleConsentCloudSyncForTest } from './useParentFtueHandlers';
 import { useTeacherFtueHandlers, type TeacherSetupData } from './useTeacherFtueHandlers';
+import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 
 // ─── Composition Input ─────────────────��──────────────────────────────────────
 
@@ -58,7 +60,7 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
   const handleRoleSelect = useCallback((role: UserRole) => {
     updateState({ role });
     if (role === FtueRole.Teacher) {
-      goToStep('teacher-path-select');
+      goToStep('teacher-account');
       return;
     }
     if (role === FtueRole.Parent) {
@@ -78,6 +80,11 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
 
   const handleParentVerified = useCallback((email: string, fullName?: string) => {
     updateState({ parentEmail: email, parentName: fullName ?? null });
+    const resumeIntent = consumeFtueAuthResumeIntent();
+    if (resumeIntent?.intendedNextStep === 'consent') {
+      goToStep('consent');
+      return;
+    }
     goToStep('privacy-policy');
   }, [updateState, goToStep]);
 
@@ -115,6 +122,8 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
     handleTutorialComplete: parentHandlers.handleTutorialComplete,
     handleDemoComplete: parentHandlers.handleDemoComplete,
     // Teacher
+    handleTeacherAccountComplete: teacherHandlers.handleTeacherAccountComplete,
+    handleTeacherConsentComplete: teacherHandlers.handleTeacherConsentComplete,
     handleTeacherPathSelect: teacherHandlers.handleTeacherPathSelect,
     handleTeacherSetupComplete: teacherHandlers.handleTeacherSetupComplete as (data: TeacherSetupData) => void,
     handleSchoolCodeJoin: teacherHandlers.handleSchoolCodeJoin,
