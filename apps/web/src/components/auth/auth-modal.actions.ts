@@ -2,10 +2,18 @@ import type { Dispatch, SetStateAction } from 'react';
 import { type NavigateFunction } from 'react-router-dom';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
-import { AUTH_ROUTES, rememberPreAuthRoute } from '@/constants/authRoutes';
+import { AUTH_ROUTES, buildAuthCallbackUrl, rememberPreAuthRoute } from '@/constants/authRoutes';
 import { markExistingAuthenticatedSession, resolvePostAuthDestination } from '@/services/auth/authNavigation';
+import { checkAccountExistsByEmail } from '@/services/auth/accountExistenceService';
 import type { AuthContextType } from '@/contexts/AuthCore';
+import { requestPasswordReset } from '@/contexts/auth/SupabaseAuthService';
+import {
+  INVALID_CREDENTIALS_MESSAGE,
+  NO_ACCOUNT_FOUND_MESSAGE,
+  PASSWORD_RESET_SENT_MESSAGE,
+} from './auth-modal.constants';
 import type {
+  AuthBannerState,
   AuthTab,
   EmailPinSignInPayload,
   EmailSignInPayload,
@@ -13,8 +21,9 @@ import type {
   MagicLinkPayload,
   PhoneCodePayload,
   PhoneVerifyPayload,
+  SignInMethod,
 } from './auth-modal.types';
-import { formatPhoneNumber, getAuthErrorMessage, isAuthPopupClosedByUser, isAuthRateLimitError } from './auth-modal.utils';
+import { classifyEmailSignInError, formatPhoneNumber, getAuthErrorMessage, isAuthPopupClosedByUser, isAuthRateLimitError } from './auth-modal.utils';
 import {
   validateEmailPinSignIn,
   validateEmailSignIn,
@@ -33,6 +42,8 @@ interface CreateAuthActionDeps {
   setMagicLinkSent: Dispatch<SetStateAction<boolean>>;
   setVerificationId: Dispatch<SetStateAction<string | null>>;
   setPrefilledEmail: Dispatch<SetStateAction<string>>;
+  setAuthMethod: Dispatch<SetStateAction<SignInMethod>>;
+  setAuthBanner: Dispatch<SetStateAction<AuthBannerState | null>>;
   verificationId: string | null;
   switchToSignInForExistingAccount: () => void;
 }
@@ -49,10 +60,12 @@ interface AuthModalActionSet {
   handleGoogleSignIn: () => Promise<void>;
   handleEmailSignIn: (payload: EmailSignInPayload) => Promise<void>;
   handleEmailPinSignIn: (payload: EmailPinSignInPayload) => Promise<void>;
-  handleSendMagicLink: (payload: MagicLinkPayload) => Promise<void>;
+  handleSendMagicLink: (payload: MagicLinkPayload | string) => Promise<void>;
   handleSendPhoneCode: (payload: PhoneCodePayload) => Promise<void>;
   handleVerifyPhoneCode: (payload: PhoneVerifyPayload) => Promise<void>;
   handleEmailSignUp: (payload: EmailSignUpPayload) => Promise<void>;
+  handleForgotPassword: (email: string) => Promise<void>;
+  handleStartOnboarding: () => void;
 }
 
 function completeSignedInSession(currentPath: string, navigate: NavigateFunction, onClose: () => void): void {
@@ -74,9 +87,10 @@ function createGoogleSignInAction(
   return async () => {
     deps.setIsSubmitting(true);
     try {
+      deps.setAuthBanner(null);
       rememberPreAuthRoute(deps.currentPath);
       await signInWithGoogle();
-      toast.success(deps.tab === 'signup' ? 'Opening Google sign-up…' : 'Opening Google sign-in…');
+      toast.success('Opening Google sign-in…');
     } catch (error: unknown) {
       console.error('Google sign in error:', error);
       if (!isAuthPopupClosedByUser(error)) {
@@ -101,11 +115,42 @@ function createEmailSignInAction(
 
     deps.setIsSubmitting(true);
     try {
+      deps.setAuthBanner(null);
       deps.setPrefilledEmail(payload.email);
+
+      const accountLookup = await checkAccountExistsByEmail(payload.email);
+      if (accountLookup.source !== 'unavailable' && !accountLookup.exists) {
+        deps.setAuthBanner({
+          tone: 'warning',
+          kind: 'no-account',
+          message: NO_ACCOUNT_FOUND_MESSAGE,
+        });
+        return;
+      }
+
       await signInWithEmail(payload.email, payload.password);
       completeSignedInSession(deps.currentPath, deps.navigate, deps.onClose);
     } catch (error: unknown) {
       console.error('Sign in error:', error);
+      const issue = classifyEmailSignInError(error);
+      if (issue === 'no-account') {
+        deps.setAuthBanner({
+          tone: 'warning',
+          kind: 'no-account',
+          message: NO_ACCOUNT_FOUND_MESSAGE,
+        });
+        return;
+      }
+
+      if (issue === 'invalid-credentials') {
+        deps.setAuthBanner({
+          tone: 'warning',
+          kind: 'invalid-credentials',
+          message: INVALID_CREDENTIALS_MESSAGE,
+        });
+        return;
+      }
+
       toast.error(getAuthErrorMessage(error));
     } finally {
       deps.setIsSubmitting(false);
@@ -140,7 +185,8 @@ function createEmailPinSignInAction(
 
 function createMagicLinkAction(deps: CreateAuthActionDeps): AuthModalActionSet['handleSendMagicLink'] {
   return async (payload) => {
-    const validationError = validateMagicLink(payload);
+    const email = typeof payload === 'string' ? payload : payload.email;
+    const validationError = validateMagicLink({ email });
     if (validationError) {
       toast.error(validationError);
       return;
@@ -148,11 +194,24 @@ function createMagicLinkAction(deps: CreateAuthActionDeps): AuthModalActionSet['
 
     deps.setIsSubmitting(true);
     try {
-      deps.setPrefilledEmail(payload.email);
+      deps.setAuthBanner(null);
+      deps.setPrefilledEmail(email);
+
+      const accountLookup = await checkAccountExistsByEmail(email);
+      if (accountLookup.source !== 'unavailable' && !accountLookup.exists) {
+        deps.setAuthMethod('email');
+        deps.setAuthBanner({
+          tone: 'warning',
+          kind: 'no-account',
+          message: NO_ACCOUNT_FOUND_MESSAGE,
+        });
+        return;
+      }
+
       rememberPreAuthRoute(deps.currentPath);
       const { error } = await supabase.auth.signInWithOtp({
-        email: payload.email,
-        options: { emailRedirectTo: `${window.location.origin}${AUTH_ROUTES.CALLBACK}` },
+        email,
+        options: { emailRedirectTo: buildAuthCallbackUrl() },
       });
 
       if (error) {
@@ -168,6 +227,51 @@ function createMagicLinkAction(deps: CreateAuthActionDeps): AuthModalActionSet['
     } finally {
       deps.setIsSubmitting(false);
     }
+  };
+}
+
+function createForgotPasswordAction(
+  deps: CreateAuthActionDeps,
+): AuthModalActionSet['handleForgotPassword'] {
+  return async (email) => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      toast.error('Please enter your email address first.');
+      return;
+    }
+
+    const validationError = validateMagicLink({ email: trimmedEmail });
+    if (validationError) {
+      toast.error(validationError);
+      return;
+    }
+
+    deps.setIsSubmitting(true);
+    try {
+      deps.setAuthBanner(null);
+      deps.setPrefilledEmail(trimmedEmail);
+      await requestPasswordReset(trimmedEmail);
+      deps.setAuthBanner({
+        tone: 'success',
+        kind: 'password-reset-sent',
+        message: PASSWORD_RESET_SENT_MESSAGE,
+      });
+      toast.success(PASSWORD_RESET_SENT_MESSAGE);
+    } catch (error: unknown) {
+      console.error('[AuthModal] password reset error', error);
+      toast.error(getAuthErrorMessage(error));
+    } finally {
+      deps.setIsSubmitting(false);
+    }
+  };
+}
+
+function createStartOnboardingAction(
+  deps: CreateAuthActionDeps,
+): AuthModalActionSet['handleStartOnboarding'] {
+  return () => {
+    deps.setAuthBanner(null);
+    deps.navigate(AUTH_ROUTES.FTUE, { replace: true });
   };
 }
 
@@ -264,6 +368,8 @@ export function createAuthModalActions(deps: CreateAuthActionDeps, auth: AuthPro
     handleSendPhoneCode: createPhoneCodeAction(deps, auth.signInWithPhone),
     handleVerifyPhoneCode: createPhoneVerifyAction(deps),
     handleEmailSignUp: createEmailSignUpAction(deps, auth.signUpWithEmail),
+    handleForgotPassword: createForgotPasswordAction(deps),
+    handleStartOnboarding: createStartOnboardingAction(deps),
   };
 }
 

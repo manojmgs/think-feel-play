@@ -4,6 +4,10 @@ import {
   isNewlyAuthenticatedUser,
   resolveAuthenticatedLandingRoute,
   resolvePostAuthDestination,
+  clearFtueAuthResumeIntent,
+  consumeFtueAuthResumeIntent,
+  readFtueAuthResumeIntent,
+  rememberFtueAuthResumeIntent,
 } from './authNavigation';
 
 describe('authNavigation', () => {
@@ -53,6 +57,25 @@ describe('authNavigation', () => {
       activeRole: 'schoolAdmin',
       roles: ['schoolAdmin'],
     })).toBe('/school');
+  });
+});
+
+describe('FTUE auth resume intent', () => {
+  it('stores, reads, and consumes a pending FTUE resume intent', () => {
+    clearFtueAuthResumeIntent();
+
+    const intent = {
+      role: 'teacher' as const,
+      currentStep: 'teacher-account' as const,
+      intendedNextStep: 'consent' as const,
+      accountAuthMethod: 'google' as const,
+      entryIntent: 'teacher' as const,
+    };
+
+    rememberFtueAuthResumeIntent(intent);
+    expect(readFtueAuthResumeIntent()).toEqual(expect.objectContaining(intent));
+    expect(consumeFtueAuthResumeIntent()).toEqual(expect.objectContaining(intent));
+    expect(readFtueAuthResumeIntent()).toBeNull();
   });
 });
 

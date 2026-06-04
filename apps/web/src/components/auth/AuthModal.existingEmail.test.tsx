@@ -1,16 +1,14 @@
 // @vitest-environment jsdom
 
-import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-
-const signUpWithEmailMock = vi.fn();
 
 vi.mock('@/contexts/useAuth', () => ({
   useAuth: () => ({
     signInWithEmail: vi.fn(),
     signInWithEmailAndPin: vi.fn(),
-    signUpWithEmail: signUpWithEmailMock,
+    signUpWithEmail: vi.fn(),
     signInWithGoogle: vi.fn(),
     signInWithPhone: vi.fn(),
   }),
@@ -25,35 +23,21 @@ vi.mock('sonner', () => ({
 
 import { AuthModal } from './AuthModal';
 
-describe('AuthModal duplicate email recovery', () => {
-  beforeEach(() => {
-    signUpWithEmailMock.mockReset();
-  });
-
-  it('switches duplicate sign-up attempts to the sign-in screen with the email preserved', async () => {
-    signUpWithEmailMock.mockRejectedValueOnce({ code: 'auth/email-already-in-use' });
-
+describe('AuthModal sign-in email hydration', () => {
+  it('shows the sign-in screen with the email preserved', () => {
     render(
       <MemoryRouter>
-        <AuthModal isOpen onClose={vi.fn()} initialTab="signup" />
+        <AuthModal isOpen onClose={vi.fn()} initialTab="signin" initialEmail="parent@example.com" />
       </MemoryRouter>,
     );
 
-    fireEvent.change(screen.getByLabelText('Your Name'), { target: { value: 'Parent User' } });
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'parent@example.com' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secret123' } });
-    fireEvent.change(screen.getByLabelText('Confirm Password'), { target: { value: 'secret123' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Create Account' }));
-
-    await waitFor(() => {
-      expect(signUpWithEmailMock).toHaveBeenCalledWith('parent@example.com', 'secret123', 'Parent User');
-    });
-
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Sign In' })).toBeTruthy();
-      expect(screen.getByTestId('login-button')).toBeTruthy();
-    });
-
+    expect(screen.getByRole('button', { name: 'Sign In' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sign Up' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Email + PIN' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Phone' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Email' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Magic Link' })).toBeTruthy();
     expect((screen.getByTestId('email-input') as HTMLInputElement).value).toBe('parent@example.com');
   });
 });

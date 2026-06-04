@@ -8,12 +8,22 @@ import type {
   PhoneVerifyPayload,
 } from './auth-modal.types';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
 /**
  * Validates the email/password sign-in payload.
  */
 export function validateEmailSignIn(payload: EmailSignInPayload): string | null {
   if (!payload.email || !payload.password) {
     return 'Please fill in all fields';
+  }
+
+  if (!isValidEmail(payload.email)) {
+    return 'Please enter a valid email address';
   }
 
   return null;
@@ -40,6 +50,10 @@ export function validateEmailPinSignIn(payload: EmailPinSignInPayload): string |
 export function validateMagicLink(payload: MagicLinkPayload): string | null {
   if (!payload.email) {
     return 'Please enter your email address';
+  }
+
+  if (!isValidEmail(payload.email)) {
+    return 'Please enter a valid email address';
   }
 
   return null;
@@ -73,6 +87,10 @@ export function validatePhoneVerify(payload: PhoneVerifyPayload, verificationId:
 export function validateEmailSignUp(payload: EmailSignUpPayload): string | null {
   if (!payload.email || !payload.password || !payload.displayName) {
     return 'Please fill in all fields';
+  }
+
+  if (!isValidEmail(payload.email)) {
+    return 'Please enter a valid email address';
   }
 
   if (payload.password !== payload.confirmPassword) {

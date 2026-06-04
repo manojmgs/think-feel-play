@@ -1,5 +1,9 @@
 import type { AuthTab, SignInMethod } from './auth-modal.types';
 
+export const INVALID_CREDENTIALS_MESSAGE = 'This email/password did not work. If this account was created with Google or Magic Link, use that method instead.';
+export const NO_ACCOUNT_FOUND_MESSAGE = 'No account found. Start onboarding.';
+export const PASSWORD_RESET_SENT_MESSAGE = 'Check your email for a password reset link.';
+
 export interface AuthModalText {
   title: string;
   description: string;
@@ -14,19 +18,11 @@ export const AUTH_MODAL_TEXT: Record<AuthTab, AuthModalText> = {
     dividerLabel: 'or sign in with',
     googleLabel: 'Continue with Google',
   },
-  signup: {
-    title: '🎮 Join pequeMente',
-    description: 'Create an account to save your progress',
-    dividerLabel: 'or sign up with email',
-    googleLabel: 'Sign up with Google',
-  },
 };
 
-export const AUTH_METHOD_LABELS: Record<Exclude<SignInMethod, 'google'>, string> = {
+export const AUTH_METHOD_LABELS: Record<'email' | 'magic', string> = {
   email: 'Email',
   magic: 'Magic Link',
-  pin: 'Email + PIN',
-  phone: 'Phone',
 };
 
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -35,9 +31,11 @@ export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/operation-not-allowed': 'This sign-in method is not enabled.',
   'auth/weak-password': 'Password is too weak. Use at least 6 characters.',
   'auth/user-disabled': 'This account has been disabled.',
-  'auth/user-not-found': 'No account found with this email.',
-  'auth/wrong-password': 'Incorrect password. Please try again.',
-  'auth/invalid-credential': 'Invalid email or password. Please try again.',
+  'auth/user-not-found': NO_ACCOUNT_FOUND_MESSAGE,
+  'auth/wrong-password': INVALID_CREDENTIALS_MESSAGE,
+  'auth/invalid-credential': INVALID_CREDENTIALS_MESSAGE,
+  'auth/invalid_login_credentials': INVALID_CREDENTIALS_MESSAGE,
+  'auth/invalid_credentials': INVALID_CREDENTIALS_MESSAGE,
   'auth/too-many-requests': 'Too many failed attempts. Please try again later.',
   'auth/network-request-failed': 'Network error. Please check your connection.',
 };

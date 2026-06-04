@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { DEFAULT_SIGN_IN_METHOD, EMAIL_FIRST_SIGN_IN_METHOD } from './auth-modal.constants';
-import type { AuthTab, SignInMethod } from './auth-modal.types';
+import type { AuthBannerState, AuthTab, SignInMethod } from './auth-modal.types';
 
 interface UseAuthModalStateParams {
   initialTab?: AuthTab;
@@ -16,6 +16,7 @@ interface UseAuthModalStateResult {
   magicLinkSent: boolean;
   verificationId: string | null;
   duplicateEmailError: boolean;
+  authBanner: AuthBannerState | null;
   setTab: (tab: AuthTab) => void;
   setAuthMethod: (method: SignInMethod) => void;
   resetFlowFlags: () => void;
@@ -25,6 +26,7 @@ interface UseAuthModalStateResult {
   setMagicLinkSent: Dispatch<SetStateAction<boolean>>;
   setVerificationId: Dispatch<SetStateAction<string | null>>;
   setDuplicateEmailError: Dispatch<SetStateAction<boolean>>;
+  setAuthBanner: Dispatch<SetStateAction<AuthBannerState | null>>;
 }
 
 /**
@@ -38,27 +40,31 @@ export function useAuthModalState({ initialTab = 'signin', initialEmail = '' }: 
   const [magicLinkSent, setMagicLinkSent] = useState(false);
   const [verificationId, setVerificationId] = useState<string | null>(null);
   const [duplicateEmailError, setDuplicateEmailError] = useState(false);
+  const [authBanner, setAuthBanner] = useState<AuthBannerState | null>(null);
 
   const resetFlowFlags = () => {
     setDuplicateEmailError(false);
     setMagicLinkSent(false);
     setVerificationId(null);
+    setAuthBanner(null);
   };
 
   const setTab = (nextTab: AuthTab) => {
     setTabState(nextTab);
-    setDuplicateEmailError(false);
+    resetFlowFlags();
   };
 
   const setAuthMethod = (method: SignInMethod) => {
     setAuthMethodState(method);
     setMagicLinkSent(false);
+    setAuthBanner(null);
   };
 
   const switchToSignInForExistingAccount = () => {
     setDuplicateEmailError(true);
     setTabState('signin');
     setAuthMethodState('email');
+    setAuthBanner(null);
   };
 
   return {
@@ -69,6 +75,7 @@ export function useAuthModalState({ initialTab = 'signin', initialEmail = '' }: 
     magicLinkSent,
     verificationId,
     duplicateEmailError,
+    authBanner,
     setTab,
     setAuthMethod,
     resetFlowFlags,
@@ -78,6 +85,7 @@ export function useAuthModalState({ initialTab = 'signin', initialEmail = '' }: 
     setMagicLinkSent,
     setVerificationId,
     setDuplicateEmailError,
+    setAuthBanner,
   };
 }
 

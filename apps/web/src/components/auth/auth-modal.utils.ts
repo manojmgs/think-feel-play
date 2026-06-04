@@ -1,4 +1,4 @@
-import { AUTH_ERROR_MESSAGES } from './auth-modal.constants';
+import { AUTH_ERROR_MESSAGES, INVALID_CREDENTIALS_MESSAGE, NO_ACCOUNT_FOUND_MESSAGE } from './auth-modal.constants';
 
 interface AuthErrorLike {
   code?: unknown;
@@ -6,8 +6,62 @@ interface AuthErrorLike {
   status?: unknown;
 }
 
+export type EmailSignInIssue = 'invalid-credentials' | 'no-account';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function normalizeErrorFingerprint(error: unknown): string {
+  if (typeof error === 'string') {
+    return error.toLowerCase();
+  }
+
+  if (!isRecord(error)) {
+    return '';
+  }
+
+  const code = typeof (error as AuthErrorLike).code === 'string' ? String((error as AuthErrorLike).code) : '';
+  const message = typeof (error as AuthErrorLike).message === 'string' ? String((error as AuthErrorLike).message) : '';
+  return `${code} ${message}`.toLowerCase();
+}
+
+/**
+ * Detects invalid-login-credential failures from common Supabase/Auth error variants.
+ */
+export function isInvalidCredentialError(error: unknown): boolean {
+  const fingerprint = normalizeErrorFingerprint(error);
+  return fingerprint.includes('invalid-credential')
+    || fingerprint.includes('invalid_credentials')
+    || fingerprint.includes('invalid login credentials')
+    || fingerprint.includes('invalid login credential')
+    || fingerprint.includes('wrong-password')
+    || fingerprint.includes('wrong password');
+}
+
+/**
+ * Detects the no-account case for sign-in flows.
+ */
+export function isNoAccountError(error: unknown): boolean {
+  const fingerprint = normalizeErrorFingerprint(error);
+  return fingerprint.includes('user-not-found')
+    || fingerprint.includes('user not found')
+    || fingerprint.includes('no account found');
+}
+
+/**
+ * Classify the sign-in issue so the UI can render the right next step.
+ */
+export function classifyEmailSignInError(error: unknown): EmailSignInIssue | null {
+  if (isNoAccountError(error)) {
+    return 'no-account';
+  }
+
+  if (isInvalidCredentialError(error)) {
+    return 'invalid-credentials';
+  }
+
+  return null;
 }
 
 /**
@@ -58,6 +112,15 @@ export function isAuthRateLimitError(error: unknown): boolean {
  * Maps an auth provider error into a user-safe message.
  */
 export function getAuthErrorMessage(error: unknown): string {
+  const issue = classifyEmailSignInError(error);
+  if (issue === 'no-account') {
+    return NO_ACCOUNT_FOUND_MESSAGE;
+  }
+
+  if (issue === 'invalid-credentials') {
+    return INVALID_CREDENTIALS_MESSAGE;
+  }
+
   const errorCode = extractAuthErrorCode(error);
   return AUTH_ERROR_MESSAGES[errorCode] ?? 'An error occurred. Please try again.';
 }
