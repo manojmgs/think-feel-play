@@ -8,6 +8,9 @@ export const AUTH_CALLBACK_ROUTE = '/auth/callback';
 /** Route used for direct sign-in entry from verification and shared links. */
 export const LOGIN_ROUTE = '/login';
 
+/** Route used for password recovery after a Supabase reset link. */
+export const RESET_PASSWORD_ROUTE = '/auth/reset-password';
+
 /** One-session key used to resume the last page after OAuth completes. */
 export const POST_AUTH_REDIRECT_STORAGE_KEY = 'pequemente_post_auth_redirect';
 
@@ -17,12 +20,16 @@ export const PRE_AUTH_ROUTE_STORAGE_KEY = 'pre_auth_route';
 /** Marker for returning-user auth state. */
 export const RETURNING_USER_STORAGE_KEY = 'returning_user';
 
+/** One-session flag used to gate password reset updates after a recovery callback. */
+export const PASSWORD_RECOVERY_SESSION_STORAGE_KEY = 'pequemente_password_recovery_pending';
+
 // ─── Named route map (import AUTH_ROUTES wherever you need a route constant) ────
 
 export const AUTH_ROUTES = {
   // Auth flow
   CALLBACK:     AUTH_CALLBACK_ROUTE,
   LOGIN:        LOGIN_ROUTE,
+  RESET_PASSWORD: RESET_PASSWORD_ROUTE,
 
   // Post-login destinations by role
   PARENT:       '/parent',
@@ -49,6 +56,7 @@ export const AUTH_ROUTE_STORAGE = {
   POST_AUTH_REDIRECT_STORAGE_KEY,
   PRE_AUTH_ROUTE_STORAGE_KEY,
   RETURNING_USER_STORAGE_KEY,
+  PASSWORD_RECOVERY_SESSION_STORAGE_KEY,
 } as const;
 
 /**
@@ -78,6 +86,13 @@ export function resolvePostLoginRoute(
 export function buildAuthCallbackUrl(origin?: string): string {
   const resolvedOrigin = origin ?? (typeof window !== 'undefined' ? window.location.origin : '');
   return `${resolvedOrigin}${AUTH_CALLBACK_ROUTE}`;
+}
+
+/**
+ * Build the recovery callback used by password reset emails.
+ */
+export function buildAuthRecoveryCallbackUrl(origin?: string): string {
+  return `${buildAuthCallbackUrl(origin)}?type=recovery`;
 }
 
 /**
@@ -134,6 +149,26 @@ export function consumePreAuthRoute(fallback = '/'): string {
   }
 }
 
+/** Remember that a password recovery callback has just completed. */
+export function rememberPasswordRecoverySession(): void {
+  try {
+    window.sessionStorage.setItem(PASSWORD_RECOVERY_SESSION_STORAGE_KEY, 'true');
+  } catch {
+    // Ignore restrictive browser storage failures.
+  }
+}
+
+/** Consume the pending password recovery flag once the reset page opens. */
+export function consumePasswordRecoverySession(): boolean {
+  try {
+    const storedValue = window.sessionStorage.getItem(PASSWORD_RECOVERY_SESSION_STORAGE_KEY);
+    window.sessionStorage.removeItem(PASSWORD_RECOVERY_SESSION_STORAGE_KEY);
+    return storedValue === 'true';
+  } catch {
+    return false;
+  }
+}
+
 function getCurrentLocationPath(): string {
   if (typeof window === 'undefined') {
     return '/';
@@ -152,5 +187,7 @@ export const AUTH_ROUTE_HELPERS = {
   consumePostAuthRedirect,
   rememberPreAuthRoute,
   consumePreAuthRoute,
+  rememberPasswordRecoverySession,
+  consumePasswordRecoverySession,
 } as const;
 
