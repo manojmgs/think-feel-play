@@ -56,14 +56,21 @@ export function setCachedServerPinStatus(next: Omit<ServerPinStatusCache, 'versi
 }
 
 function syncLocalPinGateFromServer(isPinSet: boolean, serverPinSetAtIso: string | null): void {
-  if (!isPinSet) return;
-
   try {
+    if (!isPinSet) {
+      browserStorage.removeItem(PARENT_PIN_STATUS_STORAGE_KEY);
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event(PARENT_PIN_STATUS_CHANGED_EVENT));
+      }
+      return;
+    }
+
     browserStorage.setItem(PARENT_PIN_STATUS_STORAGE_KEY, JSON.stringify({
       version: 1,
       isPinSet: true,
       updatedAtIso: serverPinSetAtIso ?? new Date().toISOString(),
       cachedAtIso: new Date().toISOString(),
+      pinCloudConfirmedAtIso: serverPinSetAtIso ?? new Date().toISOString(),
     }));
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event(PARENT_PIN_STATUS_CHANGED_EVENT));
@@ -86,7 +93,9 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
       if (cached && Date.now() - cached.cachedAt < ttlMs) {
         // Even if cache is fresh, we can still enforce invalidation if it indicates server is newer.
         syncLocalPinGateFromServer(cached.isPinSet, cached.pinSetAtIso);
-        void clearLocalPinIfServerNewer({ serverPinSetAtIso: cached.pinSetAtIso });
+        if (cached.isPinSet) {
+          void clearLocalPinIfServerNewer({ serverPinSetAtIso: cached.pinSetAtIso });
+        }
         return;
       }
 
@@ -109,7 +118,9 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
         });
 
         syncLocalPinGateFromServer(isPinSetServer, pinSetAtIso);
-        void clearLocalPinIfServerNewer({ serverPinSetAtIso: pinSetAtIso });
+        if (isPinSetServer) {
+          void clearLocalPinIfServerNewer({ serverPinSetAtIso: pinSetAtIso });
+        }
       } catch {
         // Fail gracefully (offline / backend unreachable)
       }

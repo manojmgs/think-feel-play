@@ -23,7 +23,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Lock, Shield, Settings, LogOut } from 'lucide-react';
+import { Lock, Shield, Settings, LogOut, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ChildProfile } from '@pequemente/shared/types/parentQuestions';
 import { isParentPinSet, verifyParentPin } from '@/services/parent/parentPinService';
@@ -46,20 +46,31 @@ export function ParentAccessDialog({
   const [pin, setPin] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState('permissions');
+  const [isVerifying, setIsVerifying] = useState(false);
 
-  const handlePinSubmit = () => {
+  const handlePinSubmit = async () => {
     if (!isParentPinSet()) {
       toast.error('Parent PIN not set yet');
       setPin('');
       return;
     }
 
-    if (verifyParentPin(pin)) {
+    setIsVerifying(true);
+    try {
+      const isValid = await verifyParentPin(pin);
+      if (!isValid) {
+        toast.error('Incorrect PIN');
+        setPin('');
+        return;
+      }
+
       setIsAuthenticated(true);
       toast.success('Access granted');
-    } else {
-      toast.error('Incorrect PIN');
-      setPin('');
+    } catch (error) {
+      console.error('[ParentAccessDialog] PIN verification failed', error);
+      toast.error('Unable to verify PIN right now');
+    } finally {
+      setIsVerifying(false);
     }
   };
 
@@ -67,7 +78,21 @@ export function ParentAccessDialog({
     setPin('');
     setIsAuthenticated(false);
     setActiveTab('permissions');
+    setIsVerifying(false);
     onOpenChange(false);
+  };
+
+  const handleDialogOpenChange = (next: boolean) => {
+    if (next) {
+      onOpenChange(true);
+      return;
+    }
+
+    if (isVerifying) {
+      return;
+    }
+
+    handleClose();
   };
 
   const handleMenuPermissionToggle = (key: keyof ChildProfile['allowedMenuItems']) => {
@@ -102,7 +127,7 @@ export function ParentAccessDialog({
   if (!isAuthenticated) {
     const pinSet = isParentPinSet();
     return (
-      <Dialog open={open} onOpenChange={handleClose}>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -126,19 +151,19 @@ export function ParentAccessDialog({
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
                 placeholder={pinSet ? 'Enter 4-digit PIN' : 'PIN not set'}
-                onKeyDown={(e) => e.key === 'Enter' && handlePinSubmit()}
+                onKeyDown={(e) => e.key === 'Enter' && void handlePinSubmit()}
                 autoFocus
-                disabled={!pinSet}
+                disabled={!pinSet || isVerifying}
               />
             </div>
 
             <div className="flex gap-2">
-              <Button onClick={handleClose} variant="outline" className="flex-1">
+              <Button onClick={handleClose} variant="outline" className="flex-1" disabled={isVerifying}>
                 Cancel
               </Button>
-              <Button onClick={handlePinSubmit} className="flex-1" disabled={!pinSet}>
-                <Lock className="w-4 h-4 mr-2" />
-                Unlock
+              <Button onClick={() => void handlePinSubmit()} className="flex-1" disabled={!pinSet || isVerifying}>
+                {isVerifying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lock className="w-4 h-4 mr-2" />}
+                {isVerifying ? 'Checking...' : 'Unlock'}
               </Button>
             </div>
 

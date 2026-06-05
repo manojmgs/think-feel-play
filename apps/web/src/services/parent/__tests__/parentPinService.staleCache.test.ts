@@ -45,7 +45,7 @@ describe('parentPinService stale-cache invalidation', () => {
   });
 
   it('stores only a boolean PIN status cache and never a PIN value', async () => {
-    setParentPin('1234', storage);
+    await setParentPin('1234', storage);
 
     await waitFor(() => expect(mocks.setPinMock).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(isParentPinSet(storage)).toBe(true));
@@ -76,4 +76,5 @@ describe('parentPinService stale-cache invalidation', () => {
     expect(Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key): key is string => Boolean(key)).some((key) => /pin/i.test(key))).toBe(false);
   });
 });
+
 
