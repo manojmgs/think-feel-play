@@ -5,9 +5,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 
 const useParentDashboardMock = vi.fn();
+const isParentPinSetMock = vi.fn(() => false);
 
 vi.mock('@/components/dashboard/hooks/useParentDashboard', () => ({
   useParentDashboard: (...args: unknown[]) => useParentDashboardMock(...args),
+}));
+
+vi.mock('@/services/parent/parentPinService', () => ({
+  isParentPinSet: () => isParentPinSetMock(),
+  PARENT_PIN_STATUS_CHANGED_EVENT: 'pequemente:parent-pin-status-changed',
 }));
 
 vi.mock('@/contexts/useAuth', () => ({
@@ -27,6 +33,10 @@ vi.mock('@/contexts/CloudSyncContext', () => ({
 
 vi.mock('@/components/ftue/ParentPinSetup', () => ({
   ParentPinSetup: () => <div data-testid="parent-pin-setup">PIN setup</div>,
+}));
+
+vi.mock('@/components/auth/PinGate', () => ({
+  PinGate: () => <div data-testid="parent-pin-gate">PIN gate</div>,
 }));
 
 vi.mock('@/components/dashboard/ChildSettingsModal', () => ({
@@ -123,6 +133,7 @@ const buildDashboardState = (overrides: Record<string, unknown> = {}) => ({
 describe('ParentDashboard demo parent access', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    isParentPinSetMock.mockReturnValue(false);
     useParentDashboardMock.mockReturnValue(buildDashboardState());
   });
 
@@ -159,6 +170,16 @@ describe('ParentDashboard demo parent access', () => {
 
     expect(screen.getByText(/Conversation Starters for Demo Child/i)).toBeTruthy();
     expect(screen.getByText(/favorite part of the game/i)).toBeTruthy();
+  });
+
+  it('shows the PIN gate before dashboard content when a parent PIN exists', () => {
+    isParentPinSetMock.mockReturnValue(true);
+    useParentDashboardMock.mockReturnValueOnce(buildDashboardState({ showPinSetup: false }));
+
+    render(<ParentDashboard />);
+
+    expect(screen.getByTestId('parent-pin-gate')).toBeTruthy();
+    expect(screen.queryByText(/Add your first child/i)).toBeNull();
   });
 });
 
