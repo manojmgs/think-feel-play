@@ -60,7 +60,7 @@ import {
   getParentEmailFromFtueState,
   saveChildSettings,
 } from './parentDashboardStorage';
-import { PARENT_PIN_STATUS_CHANGED_EVENT, isParentPinSet } from '@/services/parent/parentPinService';
+import { PARENT_PIN_STATUS_CHANGED_EVENT, isParentPinSet, isParentPinVerifiedRecently } from '@/services/parent/parentPinService';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -125,7 +125,7 @@ export function ParentDashboard({
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
   const [isCreatingChild, setIsCreatingChild] = useState(false);
   const [latestRealtimeAt, setLatestRealtimeAt] = useState<string | null>(null);
-  const [isPinUnlocked, setIsPinUnlocked] = useState(false);
+  const [isPinUnlocked, setIsPinUnlocked] = useState(() => isParentPinVerifiedRecently());
   const [showLogout, setShowLogout] = useState(false);
   const isPortalEnabled = isParentPortalEnabled();
   const isDemoSession = isDemoParentSession();

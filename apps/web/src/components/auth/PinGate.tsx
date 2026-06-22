@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/contexts/useAuth';
+import { markParentPinVerified } from '@/services/parent/parentPinService';
 
 const REASON_LABELS: Record<PinGateReason, string> = {
   parent_dashboard: 'open the parent dashboard',
@@ -103,7 +104,7 @@ function PinGateForm({ reason: _reason, onSuccess, onCancel, accessToken }: PinG
       if (res.status === 429) { setErrorMessage('Too many attempts. Please wait 15 minutes and try again.'); return; }
       if (!res.ok) { setErrorMessage('Something went wrong. Please try again.'); return; }
       const data = await res.json() as { success?: boolean };
-      if (data.success) { onSuccess(); } else { setErrorMessage('Incorrect PIN. Please try again.'); }
+      if (data.success) { markParentPinVerified(); onSuccess(); } else { setErrorMessage('Incorrect PIN. Please try again.'); }
     } catch (err) {
       console.error('[PinGate] verify error', err);
       setErrorMessage('Network error. Please check your connection and try again.');
