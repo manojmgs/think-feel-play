@@ -1,4 +1,4 @@
-import * as bcrypt from 'bcryptjs';
+import { hashSecret, verifySecret } from './_lib/pinKdf';
 import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient, getSupabaseServerConfig } from './_lib/supabaseAdmin';
 
@@ -25,11 +25,11 @@ function requirePepper(): string {
 }
 
 async function hashPin(pin: string): Promise<string> {
-  return bcrypt.hash(pin + requirePepper(), 12);
+  return hashSecret(pin + requirePepper());
 }
 
 async function verifyPin(pin: string, hash: string): Promise<boolean> {
-  return bcrypt.compare(pin + requirePepper(), hash);
+  return verifySecret(pin + requirePepper(), hash);
 }
 
 async function getAuthedContext(req: Request) {
@@ -152,9 +152,12 @@ export default async function handler(req: Request) {
           message: row?.pin_kdf ? 'PIN is set' : 'PIN is not set',
         });
       } catch (error) {
-        console.error('[parent-pin] status route failed', error);
-        const { message, status } = jsonError(error);
-        return Response.json({ error: message }, { status });
+        // A status probe must never hard-fail and block the dashboard. Surface the
+        // real cause in logs (jsonError now decodes PostgREST errors) but degrade to
+        // "PIN not set" so the client always receives a usable, non-blocking answer.
+        const { message } = jsonError(error);
+        console.error('[parent-pin] status route failed:', message);
+        return Response.json({ isPinSet: false, pinSetAt: null, message: 'PIN status unavailable' });
       }
     }
 
@@ -217,7 +220,7 @@ export default async function handler(req: Request) {
 
       if (!parsed.answer) return Response.json({ error: 'Security answer is required' }, { status: 400 });
 
-      const answerHash = await bcrypt.hash(parsed.answer + requirePepper(), 12);
+      const answerHash = await hashSecret(parsed.answer + requirePepper());
       const { error } = await supabase.from('parent_pins').upsert({
         user_profile_id: userProfileId,
         security_question_id: parsed.questionId,
@@ -280,11 +283,11 @@ export default async function handler(req: Request) {
       const pinRow = await getPinRow(supabase, userProfileId);
       if (!pinRow?.security_question_hash) return Response.json({ error: 'Security questions are not set' }, { status: 400 });
 
-      const isCorrect = await bcrypt.compare(answer + requirePepper(), pinRow.security_question_hash);
+      const isCorrect = await verifySecret(answer + requirePepper(), pinRow.security_question_hash);
       if (!isCorrect) return Response.json({ ok: false, requiredCorrect: 1, correctCount: 0 }, { status: 401 });
 
       const proofToken = crypto.randomUUID();
-      const proofHash = await bcrypt.hash(proofToken + requirePepper(), 12);
+      const proofHash = await hashSecret(proofToken + requirePepper());
       const { error } = await supabase.from('pin_recovery_sessions').update({
         proof_token_hash: proofHash,
         verified_at: new Date().toISOString(),
@@ -316,7 +319,7 @@ export default async function handler(req: Request) {
         return Response.json({ error: 'Recovery session expired' }, { status: 400 });
       }
 
-      const proofOk = session.proof_token_hash ? await bcrypt.compare(proofToken + requirePepper(), session.proof_token_hash) : false;
+      const proofOk = session.proof_token_hash ? await verifySecret(proofToken + requirePepper(), session.proof_token_hash) : false;
       if (!proofOk) return Response.json({ error: 'Invalid recovery proof' }, { status: 401 });
 
       const pinHash = await hashPin(newPin);

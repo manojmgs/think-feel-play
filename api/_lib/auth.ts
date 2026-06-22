@@ -41,6 +41,14 @@ export function jsonError(error: unknown): { message: string; status: number } {
   if (error instanceof Error) {
     return { message: error.message, status: typeof (error as { status?: number }).status === 'number' ? (error as { status?: number }).status! : 500 };
   }
+  // Supabase/PostgREST surface errors as plain objects ({ message, code, ... }),
+  // not Error instances. Without this branch they collapse into an opaque
+  // "Internal Server Error", hiding the real cause (e.g. PGRST205 missing table).
+  if (error && typeof error === 'object' && typeof (error as { message?: unknown }).message === 'string') {
+    const pgError = error as { message: string; code?: string; status?: number };
+    const message = pgError.code ? `${pgError.code}: ${pgError.message}` : pgError.message;
+    return { message, status: typeof pgError.status === 'number' ? pgError.status : 500 };
+  }
   return { message: 'Internal Server Error', status: 500 };
 }
 
