@@ -52,8 +52,8 @@ export function isLocalParentPortalEnabled(
 ): boolean {
   if (!isParentPinSet()) return false;
 
-  // Authenticated, non-anonymous users need explicit consent.
-  if (isAuthenticated && userRole !== 'anonymous' && !hasParentGuardianConsent()) {
+  // Authenticated users need explicit consent.
+  if (isAuthenticated && userRole && !hasParentGuardianConsent()) {
     return false;
   }
 

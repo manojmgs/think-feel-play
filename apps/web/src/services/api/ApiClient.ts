@@ -7,6 +7,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { getAccessTokenSafe, getSessionSafe } from '@/contexts/auth/sessionAccess';
 import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
 
@@ -61,11 +62,16 @@ function supabaseErrorMessage(error: { message?: string } | null, fallback = 'Re
 }
 
 async function getAuthenticatedUser() {
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
+  // Derive the user from the bounded session cache rather than supabase.auth.getUser(),
+  // which performs a network round-trip under the cross-tab auth lock and can hang
+  // indefinitely. The session is already validated at bootstrap and refreshed by the
+  // auth listener, so session.user is the authoritative, liveness-safe source here.
+  const session = await getSessionSafe();
+  const user = session?.user;
+  if (!user) return null;
   return {
-    id: data.user.id,
-    email: data.user.email ?? null,
+    id: user.id,
+    email: user.email ?? null,
   };
 }
 
@@ -120,9 +126,7 @@ type ParentAnalytics = any;
  */
 async function getAuthToken(): Promise<string | null> {
   try {
-    const { data, error } = await supabase.auth.getSession();
-    if (error || !data.session) return null;
-    return data.session.access_token ?? null;
+    return await getAccessTokenSafe();
   } catch (error) {
     console.error('Failed to get auth token:', error);
     return null;

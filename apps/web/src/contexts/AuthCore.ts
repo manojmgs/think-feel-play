@@ -41,10 +41,6 @@ export enum AuthRole {
   /** Co-founders + trusted team. MFA required. Every action audit-logged. */
   SystemAdmin = 'systemAdmin',
 
-  // ── Unauthenticated ───────────────────────────────────────────────────────
-  /** Unauthenticated / pre-demo session. */
-  Anonymous   = 'anonymous',
-
   // ── Deprecated aliases — DO NOT USE IN NEW CODE ─────────────────────────
   /**
    * @deprecated Use `AuthRole.Parent` instead.
@@ -191,7 +187,8 @@ export interface UserProfile {
 }
 
 export interface AuthContextType {
-  user: UserProfile;
+  /** Authenticated app profile, or null when not signed in (no anonymous sentinel). */
+  user: UserProfile | null;
   /** Current Supabase User object. */
   supabaseUser: User | null;
   /** Current Supabase session (contains access_token). */

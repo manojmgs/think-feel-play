@@ -68,7 +68,7 @@ export const shouldShowUpsell = (user: UserProfile, context: 'gameplay' | 'admin
   if (isPremium) return false;
 
   if (context === 'gameplay') {
-    return user.role === 'anonymous' || user.role === 'freePlayer' || user.role === 'parentAdmin' || user.role === 'admin';
+    return user.role === 'freePlayer' || user.role === 'parentAdmin' || user.role === 'admin';
   }
 
   if (context === 'admin') {

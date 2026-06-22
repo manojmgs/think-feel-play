@@ -44,11 +44,9 @@ import {
   cacheSubscriptionStatus,
   clearDemoSessionStorageIfNeeded,
   enqueueOfflineAction,
-  generateFallbackId,
   getStoragePort,
   SUBSCRIPTION_STATUS_KEY,
 } from './authRuntimeService';
-import { createAnonymousProfile } from './authSessionPolicy';
 import { clearUserFromStorage, saveUserToStorage } from './StorageService';
 
 type TrialStartDetails = {
@@ -59,13 +57,13 @@ type TrialStartDetails = {
 };
 
 export interface AuthActionStateSetters {
-  setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
+  setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>;
   setSupabaseUser: React.Dispatch<React.SetStateAction<User | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface AuthActionContext extends AuthActionStateSetters {
-  user: UserProfile;
+  user: UserProfile | null;
   refreshSubscriptionStatus: (
     opts?: { force?: boolean },
   ) => Promise<SubscriptionStatus>;
@@ -109,7 +107,7 @@ export async function logoutUser(state: AuthActionStateSetters): Promise<void> {
   getStoragePort().removeItem(SUBSCRIPTION_STATUS_KEY);
   clearDemoSessionStorageIfNeeded();
   state.setSupabaseUser(null);
-  state.setUser(createAnonymousProfile(generateFallbackId()));
+  state.setUser(null);
 }
 
 /**
@@ -251,7 +249,7 @@ export async function upgradeToPremiumForUser(
   context: AuthActionContext,
   paymentDetails?: Record<string, unknown>,
 ): Promise<void> {
-  if (context.user.role === AuthRole.Anonymous) {
+  if (!context.user) {
     console.error('User must be logged in to upgrade');
     return;
   }
@@ -270,11 +268,11 @@ export async function upgradeToPremiumForUser(
  * Upgrade the user's admin role.
  */
 export async function upgradeAdminRoleForUser(
-  user: UserProfile,
+  user: UserProfile | null,
   setUser: AuthActionStateSetters['setUser'],
   newRole: AdminRole,
 ): Promise<void> {
-  if (user.role === AuthRole.Anonymous) {
+  if (!user) {
     console.error('User must be logged in to upgrade role');
     return;
   }
@@ -295,11 +293,11 @@ export async function upgradeAdminRoleForUser(
  * Start a premium trial for the current user.
  */
 export async function startTrialForUser(
-  user: UserProfile,
+  user: UserProfile | null,
   setUser: AuthActionStateSetters['setUser'],
   trialDays: number,
 ): Promise<void> {
-  if (user.role === AuthRole.Anonymous) {
+  if (!user) {
     console.error('User must be logged in to start trial');
     return;
   }
@@ -353,11 +351,11 @@ export function getUserCountryCodeValue(user: UserProfile): string {
  * Mark the current authenticated user as a parent profile.
  */
 export async function markUserAsParentProfile(
-  user: UserProfile,
+  user: UserProfile | null,
   setUser: AuthActionStateSetters['setUser'],
   email?: string,
 ): Promise<void> {
-  if (user.role === AuthRole.Anonymous || user.role === AuthRole.Parent) {
+  if (!user || user.role === AuthRole.Parent) {
     return;
   }
 

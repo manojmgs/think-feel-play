@@ -16,7 +16,6 @@ import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { FTUE_STORAGE_KEYS, FtueRole } from '../ftue.constants';
-import { AuthRole } from '@/contexts/AuthCore';
 import type { FTUEState } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { ParentSettings } from '../ParentSetup';
@@ -157,7 +156,7 @@ export function useParentFtueHandlers({
 
     await markFtueCompleted({ role: finalState.role });
 
-    if (finalState.role === FtueRole.Parent && (!user || user.role === AuthRole.Anonymous)) {
+    if (finalState.role === FtueRole.Parent && !user) {
       toast({
         title: 'Profile Created Locally',
         description: 'Your data is stored on this device. Sign in to sync across devices.',
