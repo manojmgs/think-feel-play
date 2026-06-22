@@ -263,15 +263,17 @@ export function ThinkFeelGameView() {
     return <ComingSoonCard title="LEGO Builder" onBack={navigation.handleBackToModes} />;
   }
 
-  const guardView = renderThinkFeelGuardView({
-    currentProfile,
-    language,
-    player1Name,
-    sessionPaused,
-    shouldSkipFirstSessionGuard: profileFlow.shouldSkipFirstSessionGuard,
-    setGamePhase,
-    onUpgrade: () => navigate('/billing'),
-  });
+  const guardView = gamePhase === 'profile'
+    ? null
+    : renderThinkFeelGuardView({
+        currentProfile,
+        language,
+        player1Name,
+        sessionPaused,
+        shouldSkipFirstSessionGuard: profileFlow.shouldSkipFirstSessionGuard,
+        setGamePhase,
+        onUpgrade: () => navigate('/billing'),
+      });
 
   if (guardView) return <>{guardView}</>;
 
