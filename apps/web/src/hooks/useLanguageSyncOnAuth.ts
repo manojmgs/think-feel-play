@@ -15,24 +15,26 @@ export function useLanguageSyncOnAuth() {
   // components that render LanguageProvider in isolation (tests) don't fail.
   let isAuthenticated = false;
   let userId: string | undefined;
+  let accessToken: string | undefined;
 
   try {
     const auth = useAuth();
     isAuthenticated = !!auth.isAuthenticated;
     userId = auth.user?.id;
+    accessToken = auth.session?.access_token;
   } catch (e) {
     // No AuthProvider in the tree — skip background sync.
     return;
   }
 
   useEffect(() => {
-    if (!isAuthenticated || !userId) return;
+    if (!isAuthenticated || !userId || !accessToken) return;
 
     console.log('[useLanguageSyncOnAuth] User authenticated, retrying language sync queue');
 
-    CloudLanguageService.retrySyncQueue(true).catch(error => {
+    CloudLanguageService.retrySyncQueue(true, accessToken).catch(error => {
       console.warn('[useLanguageSyncOnAuth] Error retrying sync queue:', error);
     });
-  }, [isAuthenticated, userId]);
+  }, [accessToken, isAuthenticated, userId]);
 }
 

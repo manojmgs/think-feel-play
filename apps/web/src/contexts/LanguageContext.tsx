@@ -4,6 +4,7 @@ import { resolveSupportedLanguage } from '@/i18n/languageRegistry';
 import { storageService } from '@/services/storage/storageService';
 import { CloudLanguageService } from '@/services/language/cloudLanguageService';
 import { useLanguageSyncOnAuth } from '@/hooks/useLanguageSyncOnAuth';
+import { AuthContext } from './AuthCore';
 
 // Compatibility re-export only. New non-context imports should use '@/contexts/i18n'.
 export type { SupportedLanguage };
@@ -31,6 +32,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
    const [language, setLanguageState] = useState<SupportedLanguage>('en');
    const [isLanguageSelected, setIsLanguageSelected] = useState(false);
+  const auth = useContext(AuthContext);
 
    // Sync pending language changes when user authenticates
    useLanguageSyncOnAuth();
@@ -77,7 +79,11 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
        // Async: Try to sync to cloud (DB first, fallback to localStorage)
        // Don't await - let this happen in the background
-       CloudLanguageService.setLanguagePreference(resolvedLanguage, false).then(synced => {
+       CloudLanguageService.setLanguagePreference(
+         resolvedLanguage,
+         !!auth?.isAuthenticated,
+         auth?.session?.access_token,
+       ).then(synced => {
          if (synced) {
            console.log('[LanguageContext] Language synced to database');
          } else {

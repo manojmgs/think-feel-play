@@ -32,7 +32,7 @@ interface FTUEFlowProps {
 }
 
 export function FTUEFlow({ onComplete, initialStateSeed }: FTUEFlowProps) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, session } = useAuth();
   const [showDemoFlow, setShowDemoFlow] = useState(false);
   const {
     state,
@@ -43,7 +43,13 @@ export function FTUEFlow({ onComplete, initialStateSeed }: FTUEFlowProps) {
     goToStep,
   } = useFtueFlowState(initialStateSeed);
 
-  useFtueLanguageHydration({ draftHydrated, isAuthenticated, state, setState });
+  useFtueLanguageHydration({
+    draftHydrated,
+    isAuthenticated,
+    accessToken: session?.access_token,
+    state,
+    setState,
+  });
   useFtueAutoSkip({ state, isDraftHydrated: draftHydrated, updateState, onComplete });
 
   const authModal = useFtueAuthModal({
