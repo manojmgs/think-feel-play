@@ -252,9 +252,16 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
         if (realServerId) {
           void migrateDeferredAnswers(localId, realServerId);
         }
+      } else {
+        // Unexpected/transient server status (e.g. 5xx) — keep the local copy and
+        // retry on the next sync cycle so the profile reaches the cloud + other devices.
+        console.warn('[useProfileCRUD] Unexpected create status, queueing for sync:', resp.status);
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
       }
     } catch (e) {
-      console.warn('[useProfileCRUD] syncNewProfileToServer failed:', e);
+      // Network throw — never drop the profile; queue it for offline retry.
+      console.warn('[useProfileCRUD] syncNewProfileToServer failed — queueing retry:', e);
+      playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
     }
   }, [hasSupabaseIdentity, identity, setProfiles, setCurrentProfile]);
 
@@ -280,19 +287,33 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     const updated = profiles.map(p => p.id === id ? { ...p, name: name as string, avatar: avatar as string, dob: dob ?? p.dob, age: typeof age === 'number' ? age : p.age } : p);
     identity.commitProfiles(updated, setProfiles, setCurrentProfile as unknown as (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void);
 
+    const local = profiles.find(p => p.id === id);
+    // serverId is a UUID string — never coerce to Number.
+    const serverId = local?.serverId && local.serverId.trim().length > 0
+      ? local.serverId
+      : (String(id).startsWith('local_') ? undefined : String(id));
+
+    // Local-only profile (not yet created on the server) — queue the edit so it
+    // syncs once the create completes.
+    if (!serverId) {
+      playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age, dob } });
+      return;
+    }
+
     try {
-      const local = profiles.find(p => p.id === id);
-      // serverId is a UUID string — never coerce to Number.
-      const serverId = local?.serverId && local.serverId.trim().length > 0
-        ? local.serverId
-        : (String(id).startsWith('local_') ? undefined : String(id));
-      if (serverId) {
-        await ApiClient.profiles.update(serverId, { name, avatar, age, dob, date_of_birth: dob });
-      } else {
-        playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age, dob } });
+      const resp = await ApiClient.profiles.update(serverId, { name, avatar, age, dob, date_of_birth: dob });
+      if (resp.status !== 200) {
+        // Auth/permission/transient failure — keep the edit locally and retry on
+        // the next sync cycle so other devices + the DB converge.
+        if (resp.status === 403) {
+          toast({ title: 'Verify your email to sync', description: 'Your changes are saved on this device and will sync once your email is verified.', duration: 8000 });
+        }
+        playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age, dob }, serverId });
       }
     } catch (e) {
-      console.warn('[useProfileCRUD] Failed to update profile on server:', e);
+      // Network throw — never drop the edit; queue it for offline retry.
+      console.warn('[useProfileCRUD] Failed to update profile on server — queueing retry:', e);
+      playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age, dob }, serverId });
     }
   }, [identity, profiles, setProfiles, setCurrentProfile]);
 
