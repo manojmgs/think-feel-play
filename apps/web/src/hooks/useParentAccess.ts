@@ -25,7 +25,7 @@ export interface ParentAccessState {
 }
 
 export function useParentAccess(
-  user: UserProfile,
+  user: UserProfile | null,
   isAuthenticated: boolean,
 ): ParentAccessState {
   const [pinSet, setPinSet] = useState(() => isParentPinSet());
@@ -41,7 +41,7 @@ export function useParentAccess(
 
   const isParent = isParentRole(user);
   const isTeacher = isTeacherRole(user);
-  const localAccess = hasLocalFirstParentAccess(isAuthenticated, user.role);
+  const localAccess = hasLocalFirstParentAccess(isAuthenticated, user?.role);
 
   return {
     pinSet,

@@ -6,7 +6,7 @@
 
 export type { PlayerProfile, GameSession, SkillAnalysis, DemoMetadata } from './types';
 export { toPlayerProfile, toGameSession, fromPlayerProfile, getDeviceId } from './utils';
-export { useProfileIdentity } from './useProfileIdentity';
+export { useProfileIdentity, profileListsEqual } from './useProfileIdentity';
 export { useProfileHydration } from './useProfileHydration';
 export { useProfileSync } from './useProfileSync';
 export { useProfileCRUD } from './useProfileCRUD';

@@ -26,7 +26,8 @@ import type { UserProfile } from '@/contexts/AuthCore';
  * fall back to the legacy `role` string for backward compat.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-function hasRole(user: UserProfile, ...targets: AuthRole[]): boolean {
+function hasRole(user: UserProfile | null, ...targets: AuthRole[]): boolean {
+  if (!user) return false;
   const roleSet = new Set<string>(user.roles ?? [user.role]);
   return targets.some((r) => roleSet.has(r));
 }
@@ -35,25 +36,27 @@ function hasRole(user: UserProfile, ...targets: AuthRole[]): boolean {
  * Each function answers one question. No branching in callers.
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export function isParentRole(user: UserProfile): boolean {
+export function isParentRole(user: UserProfile | null): boolean {
+  if (!user) return false;
   return (
     hasRole(user, AuthRole.Parent, AuthRole.ParentAdmin) ||
     user.userType === 'parent-admin'
   );
 }
 
-export function isTeacherRole(user: UserProfile): boolean {
+export function isTeacherRole(user: UserProfile | null): boolean {
+  if (!user) return false;
   return (
     hasRole(user, AuthRole.Teacher, AuthRole.TeacherAdmin, AuthRole.SchoolAdmin) ||
     user.userType === 'teacher-admin'
   );
 }
 
-export function isDemoRole(user: UserProfile): boolean {
+export function isDemoRole(user: UserProfile | null): boolean {
   return hasRole(user, AuthRole.DemoKid, AuthRole.DemoParent, AuthRole.DemoTeacher);
 }
 
-export function isChildRole(user: UserProfile): boolean {
+export function isChildRole(user: UserProfile | null): boolean {
   return hasRole(user, AuthRole.Child);
 }
 
