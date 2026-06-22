@@ -38,7 +38,6 @@ interface BuildThinkFeelShellPropsArgs {
   sudokuTotal: number;
   difficulty: DifficultyLevel;
   onQuit: () => void;
-  onPickLanguage: () => void;
   onBackToModes: () => void;
   onSudokuReflectionComplete: (response: PuzzleReflectionResponse) => void;
   onSkipSudokuReflection: () => void;
@@ -69,7 +68,6 @@ export function buildThinkFeelShellProps({
   sudokuTotal,
   difficulty,
   onQuit,
-  onPickLanguage,
   onBackToModes,
   onSudokuReflectionComplete,
   onSkipSudokuReflection,
@@ -80,7 +78,9 @@ export function buildThinkFeelShellProps({
   const miniGameRoutes = MiniGameRoutes(miniGameRoutesProps);
 
   const showQuit = QUIT_BUTTON_PHASES.has(gamePhase);
-  const topBar = showQuit ? <GameTopBar onQuit={onQuit} onPickLanguage={onPickLanguage} /> : null;
+  // Language is changed via the floating LanguageSwitcherFloat (bottom-right),
+  // so the top bar intentionally omits the language picker to avoid a duplicate control.
+  const topBar = showQuit ? <GameTopBar onQuit={onQuit} /> : null;
 
   const scoreBoard: ReactNode | undefined = gamePhase === 'playing'
     ? (

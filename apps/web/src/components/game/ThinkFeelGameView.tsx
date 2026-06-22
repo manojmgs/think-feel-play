@@ -369,7 +369,6 @@ export function ThinkFeelGameView() {
     sudokuTotal,
     difficulty,
     onQuit: navigation.handleQuit,
-    onPickLanguage: navigation.handleOpenLanguagePicker,
     onBackToModes: navigation.handleBackToModes,
     onSudokuReflectionComplete: modeHandlers.handleSudokuReflectionComplete,
     onSkipSudokuReflection: () => setGamePhase('sudoku-results'),

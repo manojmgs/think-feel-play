@@ -32,11 +32,3 @@ export function renderThinkFeelGuardView({
   );
 }
 
-  return (
-    <SessionPauseScreen
-      childName={currentProfile?.name || player1Name}
-      onUpgrade={onUpgrade}
-    />
-  );
-}
-
