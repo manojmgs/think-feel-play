@@ -48,6 +48,41 @@ function normalizeTeacherFlowState(state: FTUEState): FTUEState {
 }
 
 /**
+ * Pre-account FTUE steps (chosen before a parent has an authenticated account).
+ * In the forward flow a parent's `role` is only set on the `role` step, which
+ * comes after these, so a resumed cloud draft with `role === 'parent'` sitting
+ * on one of these steps can only be a stranded/clobbered draft.
+ */
+const PARENT_PREACCOUNT_STEPS: FTUEStep[] = ['splash', 'language'];
+
+/**
+ * First incomplete onboarding step for a returning parent, in flow order:
+ * consent -> parent-pin -> create-profile.
+ */
+function resolveFirstIncompleteParentStep(state: FTUEState): FTUEStep {
+  if (!state.consentSettings) return 'consent';
+  if (!state.parentPinSet) return 'parent-pin';
+  return 'create-profile';
+}
+
+/**
+ * Resumes a returning parent at their first incomplete onboarding step instead
+ * of the language/splash screen. Only fires for a `parent` draft stranded on a
+ * pre-account step (the clobbered-resume case), so the forward flow is untouched.
+ */
+function normalizeParentFlowState(state: FTUEState): FTUEState {
+  if (state.role !== FtueRole.Parent) {
+    return state;
+  }
+
+  if (!PARENT_PREACCOUNT_STEPS.includes(state.currentStep)) {
+    return state;
+  }
+
+  return { ...state, currentStep: resolveFirstIncompleteParentStep(state) };
+}
+
+/**
  * Pure selector that determines whether the current FTUE state represents a parent guardian.
  */
 export function selectIsParentGuardian(state: FTUEState): boolean {
@@ -75,7 +110,7 @@ function sf<T>(cloudState: Record<string, unknown>, key: string, fallback: T): T
 export function mapCloudToLocalState(cloudState: Record<string, unknown> | null): FTUEState {
   if (!cloudState) return initialFTUEState;
 
-  return normalizeTeacherFlowState({
+  return normalizeParentFlowState(normalizeTeacherFlowState({
     currentStep: sf<FTUEStep>(cloudState, 'currentStep', 'splash'),
     role: sf<UserRole | null>(cloudState, 'role', null),
     isDemoFlow: Boolean(cloudState.isDemoFlow),
@@ -98,7 +133,7 @@ export function mapCloudToLocalState(cloudState: Record<string, unknown> | null)
     parentSettings: sf<ParentSettings | null>(cloudState, 'parentSettings', null),
     tutorialCompleted: Boolean(cloudState.tutorialCompleted),
     parentPinSet: Boolean(cloudState.parentPinSet),
-  });
+  }));
 }
 
 /**
