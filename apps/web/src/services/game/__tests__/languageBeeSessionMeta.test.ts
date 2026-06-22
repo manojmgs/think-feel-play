@@ -1,0 +1,89 @@
+// @languagebee-mode
+/**
+ * Parent-dashboard visibility for LanguageBee sessions.
+ *
+ * Verifies createLanguageBeeSession enriches each session with the language +
+ * CEFR level + level-up/down events so the Parent Dashboard can show WHAT the
+ * child practised and HOW they progressed. Each session is self-describing so
+ * future week/month/year rollups need no schema change.
+ */
+import { describe, it, expect } from 'vitest';
+import { createLanguageBeeSession } from '../UnifiedSessionService';
+
+const base = {
+  gameType: 'flashcard',
+  gameName: 'Word Match',
+  totalQuestions: 5,
+  correctAnswers: 4,
+  accuracyPercent: 80,
+  totalTimeSpent: 120,
+};
+
+describe('createLanguageBeeSession — parent dashboard metadata', () => {
+  it('embeds language + CEFR level metadata when provided', () => {
+    const input = createLanguageBeeSession('child-1', {
+      ...base,
+      language: 'es',
+      cefrLevel: 'A1',
+      newCefrLevel: 'A1',
+      leveledUp: false,
+      leveledDown: false,
+    });
+
+    expect(input.level).toBe('A1');
+    const meta = input.metadata?.language as Record<string, unknown>;
+    expect(meta).toMatchObject({
+      language: 'es',
+      cefrLevel: 'A1',
+      newCefrLevel: 'A1',
+      leveledUp: false,
+      leveledDown: false,
+    });
+  });
+
+  it('records a level-up event and the new level', () => {
+    const input = createLanguageBeeSession('child-1', {
+      ...base,
+      accuracyPercent: 95,
+      language: 'es',
+      cefrLevel: 'A1',
+      newCefrLevel: 'A2',
+      leveledUp: true,
+      leveledDown: false,
+    });
+
+    expect(input.level).toBe('A2');
+    const meta = input.metadata?.language as Record<string, unknown>;
+    expect(meta.leveledUp).toBe(true);
+    expect(meta.newCefrLevel).toBe('A2');
+  });
+
+  it('records a gentle level-down event (shame-free flag only)', () => {
+    const input = createLanguageBeeSession('child-1', {
+      ...base,
+      accuracyPercent: 20,
+      language: 'fr',
+      cefrLevel: 'B1',
+      newCefrLevel: 'A2',
+      leveledUp: false,
+      leveledDown: true,
+    });
+
+    expect(input.level).toBe('A2');
+    const meta = input.metadata?.language as Record<string, unknown>;
+    expect(meta.leveledDown).toBe(true);
+    expect(meta.language).toBe('fr');
+  });
+
+  it('omits language metadata for legacy callers (no language passed)', () => {
+    const input = createLanguageBeeSession('child-1', base);
+    expect(input.metadata).toBeUndefined();
+    expect(input.gameCategory).toBe('language');
+  });
+
+  it('always tags the session as a language game', () => {
+    const input = createLanguageBeeSession('child-1', { ...base, language: 'hi', cefrLevel: 'A1' });
+    expect(input.gameId).toBe('languagebee-flashcard');
+    expect(input.gameCategory).toBe('language');
+  });
+});

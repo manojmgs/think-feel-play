@@ -33,6 +33,7 @@ import {
   defaultLanguageCEFRProgress,
 } from '../types/languageBeeLanguage';
 import type { CEFRLevel } from '../types/languageBeeLanguage';
+import { allowedGameTypesForAge, bloomForGameType } from '../engine/bloom';
 import { REQUIRED_LOCALES, isLocalizationComplete } from '../../../../../../../packages/shared/src/types/localizedString';
 
 // ── Test utilities ────────────────────────────────────────────────────────────
@@ -280,6 +281,52 @@ describe('Commandment #7: Age-appropriate content gates', () => {
   it('A1 accessible to all ages (inclusive starter level)', () => {
     ['3-5', '5-7', '8-10', '11-13', '14-17'].forEach(band => {
       expect(isLevelAllowedForAge('A1', band)).toBe(true);
+    });
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// COMMANDMENT #7 (Bloom) — Age-gated cognitive depth (doc/BLOOM_TAXONOMY_LAYER.md)
+// No game format whose Bloom level exceeds the child's band cap may be served.
+// ─────────────────────────────────────────────────────────────────────────────
+
+describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
+  it('never offers ANALYZE+ depth before age 8', () => {
+    const banned: ReadonlyArray<ReturnType<typeof bloomForGameType>> = [
+      'ANALYZE', 'EVALUATE', 'CREATE',
+    ];
+    (['3-5', '5-7'] as const).forEach(band => {
+      allowedGameTypesForAge(band).forEach(game => {
+        expect(
+          banned,
+          `Band "${band}" must not allow ${bloomForGameType(game)} game "${game}"`,
+        ).not.toContain(bloomForGameType(game));
+      });
+    });
+  });
+
+  it('never offers EVALUATE+ depth before age 11', () => {
+    (['3-5', '5-7', '8-10'] as const).forEach(band => {
+      allowedGameTypesForAge(band).forEach(game => {
+        expect(
+          ['EVALUATE', 'CREATE'],
+          `Band "${band}" must not allow ${bloomForGameType(game)} game "${game}"`,
+        ).not.toContain(bloomForGameType(game));
+      });
+    });
+  });
+
+  it('never offers CREATE depth before age 14', () => {
+    (['3-5', '5-7', '8-10', '11-13'] as const).forEach(band => {
+      allowedGameTypesForAge(band).forEach(game => {
+        expect(bloomForGameType(game)).not.toBe('CREATE');
+      });
+    });
+  });
+
+  it('3-5 band is limited to REMEMBER/UNDERSTAND formats only', () => {
+    allowedGameTypesForAge('3-5').forEach(game => {
+      expect(['REMEMBER', 'UNDERSTAND']).toContain(bloomForGameType(game));
     });
   });
 });
