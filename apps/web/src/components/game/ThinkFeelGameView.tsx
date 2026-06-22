@@ -100,8 +100,8 @@ export function ThinkFeelGameView() {
     unlockedLevels,
   } = state;
 
-  const isPremiumUser = user.subscriptionStatus === PREMIUM_SUB_STATUS
-    || PREMIUM_ROLES.has(user.role);
+  const isPremiumUser = user?.subscriptionStatus === PREMIUM_SUB_STATUS
+    || (!!user && PREMIUM_ROLES.has(user.role));
   const isInPlayingPhase = ACTIVE_PLAYING_PHASES.has(gamePhase);
   const childAge = currentProfile?.age ?? 8;
   const childName = currentProfile?.name || player1Name;
@@ -122,7 +122,7 @@ export function ThinkFeelGameView() {
   });
 
   const { handleSelectDifficulty, handleStartByAge } = useGameSetup({
-    user: { id: user.id, role: user.role, emailOrPhone: user.emailOrPhone },
+    user: { id: user?.id ?? '', role: user?.role ?? '', emailOrPhone: user?.emailOrPhone },
     language,
     currentProfileId: currentProfile?.id,
     childAge,

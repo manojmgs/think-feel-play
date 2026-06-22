@@ -110,7 +110,7 @@ function profileSignature(profile: PlayerProfile): string {
   ].join('|');
 }
 
-function profileListsEqual(left: PlayerProfile[], right: PlayerProfile[]): boolean {
+export function profileListsEqual(left: PlayerProfile[], right: PlayerProfile[]): boolean {
   if (left.length !== right.length) return false;
   for (let index = 0; index < left.length; index += 1) {
     if (profileSignature(left[index]) !== profileSignature(right[index])) return false;
@@ -166,17 +166,22 @@ function commitCanonicalProfiles(
 ): PlayerProfile[] {
   const deduped = dedupeCanonicalProfiles(next, getProfileIdentityKey);
   const current = dedupeCanonicalProfiles(playerRepository.getProfiles().map(toPlayerProfile), getProfileIdentityKey);
+  const repoUnchanged = profileListsEqual(current, deduped);
 
-  if (profileListsEqual(current, deduped)) {
-    if (opts?.keepCurrent === false) {
-      setCurrentProfile(() => deduped[0] ?? null);
-    }
-    return current;
-  }
-
+  // Always sync React state from the canonical list. The caller's setter is
+  // equality-guarded (see commitSetProfiles), so when the live React state
+  // already matches this is a no-op (no re-render). Critically, this hydrates
+  // consumers mounted with EMPTY React state even when the repository was
+  // already up to date — the previous early-return compared the repository to
+  // itself and skipped setProfiles, leaving freshly-mounted instances stuck
+  // with an empty profiles list (child picker showed "Create Profile").
   setProfiles(deduped);
-  playerRepository.saveProfiles(deduped.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[]);
-  try { browserStorage.setItem('pequemente_profiles', JSON.stringify(deduped)); } catch { /* ignore */ }
+
+  // Persist only when the repository actually changed.
+  if (!repoUnchanged) {
+    playerRepository.saveProfiles(deduped.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[]);
+    try { browserStorage.setItem('pequemente_profiles', JSON.stringify(deduped)); } catch { /* ignore */ }
+  }
 
   const keepCurrent = opts?.keepCurrent !== false;
   if (keepCurrent) {
@@ -187,6 +192,8 @@ function commitCanonicalProfiles(
         || deduped.find((profile) => String(profile.id) === String(prev.id))
         || null;
     });
+  } else {
+    setCurrentProfile(() => deduped[0] ?? null);
   }
 
   try {

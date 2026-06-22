@@ -29,6 +29,7 @@ import {
   toPlayerProfile,
   fromPlayerProfile,
   getDeviceId,
+  profileListsEqual,
 } from './profile';
 import { resolveInitialCurrentProfile } from './profile/resolveInitialCurrentProfile';
 
@@ -54,8 +55,15 @@ export const usePlayerProfile = () => {
   // Sub-hooks
   const identity = useProfileIdentity();
 
-  // Typed setters for commitProfiles interface
-  const commitSetProfiles = useCallback((p: import('./profile/types').PlayerProfile[]) => setProfiles(p), []);
+  // Typed setters for commitProfiles interface.
+  // Equality-guarded: commitProfiles now always pushes the canonical list, so we
+  // bail out (return the previous reference) when the content is unchanged to
+  // avoid redundant re-renders, while still hydrating empty state on mount.
+  const commitSetProfiles = useCallback(
+    (p: import('./profile/types').PlayerProfile[]) =>
+      setProfiles((prev) => (profileListsEqual(prev, p) ? prev : p)),
+    [],
+  );
   const commitSetCurrentProfile = useCallback(
     (setter: (prev: import('./profile/types').PlayerProfile | null) => import('./profile/types').PlayerProfile | null) => setCurrentProfile(setter),
     [],

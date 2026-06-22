@@ -23,8 +23,8 @@ export default function TeacherEntryGuard() {
   const location = useLocation();
 
   useEffect(() => {
-    // Don't redirect while auth is still resolving
-    if (isLoading) return;
+    // Don't redirect while auth is still resolving or when signed out (null user)
+    if (isLoading || !user) return;
 
     // Only redirect true teacher/college admins
     const isTeacherAdmin = user.role === AdminRole.TeacherAdmin || user.userType === AuthUserType.TeacherAdmin;
@@ -36,7 +36,7 @@ export default function TeacherEntryGuard() {
       navigate('/teacher', { replace: true });
     }
     // All other users (including 'parent', 'parentAdmin') can access the game
-  }, [isLoading, user.role, user.userType, location.pathname, navigate]);
+  }, [isLoading, user, location.pathname, navigate]);
 
   // While auth is resolving, render nothing. This guard should not block FTUE/privacy flows.
   if (isLoading) {
