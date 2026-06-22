@@ -5,6 +5,20 @@ export const game = {
   selectMode: 'Choose a Game',
   selectGameModeToStart: 'Select a game mode to start learning',
 
+  // --- Welcome screen labels ---
+  description: 'A fun game for smart thinkers! Answer questions about feelings and thinking to win points!',
+  challenge: 'Challenge! 🌟',
+  bestAnswer: 'Best answer:',
+  yourAnswer: 'Your answer:',
+  onePlayer: '1 Player',
+  twoPlayers: '2 Players',
+  yourName: 'Your Name',
+  player1: 'Player 1',
+  player2: 'Player 2',
+  quickThinking: 'Quick Thinking',
+  feelAndCare: 'Feel & Care',
+  winPoints: 'Win Points',
+
   easy: 'Easy',
   medium: 'Medium',
   hard: 'Hard',

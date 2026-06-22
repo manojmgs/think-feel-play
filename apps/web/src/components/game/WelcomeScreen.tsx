@@ -75,10 +75,10 @@ const WelcomeScreen = ({
         </div>
         
         <h1 className="text-kid-2xl sm:text-kid-3xl md:text-kid-4xl font-black text-gradient-fun mb-2 sm:mb-3">
-          {t('thinkAndFeel')}
+          {t('game.thinkAndFeel')}
         </h1>
         <h2 className="text-kid-lg sm:text-kid-xl md:text-kid-2xl font-bold text-foreground mb-4 sm:mb-6">
-          {t('challenge') || 'Challenge! 🌟'}
+          {t('game.challenge')}
         </h2>
 
         {/* Player badge if logged in */}
