@@ -115,3 +115,44 @@ Violation = invalid content.
 - Ethical dilemma writing
 - Text critique
 - Meta-language analysis
+
+---
+
+## Adaptive Difficulty (ZPD Outer Loop)
+
+### Purpose
+Keep every child inside the Zone of Proximal Development (~60–80% success).
+Difficulty must move in BOTH directions, never up-only.
+
+### Two loops
+- Inner loop (in-session): soften the current session on short-term wobble
+  (fewer choices, easier distractors, more support-language hints).
+  Does NOT change the child's CEFR level. *(planned)*
+- Outer loop (cross-session): step the CEFR level UP on mastery or DOWN on
+  sustained struggle. Slow and asymmetric by design.
+
+### Level-UP (existing)
+Requires, at the current level:
+- `wordsToMaster` reached, AND
+- last `consecutiveSessions` accuracies all ≥ `accuracyThreshold`
+- next level must be allowed for the child's age band.
+
+### Level-DOWN (gentle step-down)
+- Trigger: last `LEVEL_DOWN_CONSECUTIVE_SESSIONS` (3) sessions ALL below
+  `LEVEL_DOWN_ACCURACY` (40%).
+- Never drops below the **A1 floor**.
+- Lower levels are always age-accessible, so no age-band check is needed.
+- On step-down the rolling accuracy window resets (clean run, no yo-yo).
+
+### Shame-free contract (NON-NEGOTIABLE)
+- Step-down is **silent**. Never show "you dropped a level" or any
+  comparative/negative copy.
+- The child simply sees easier, winnable words and rebuilds confidence.
+- Age band is FIXED from the child profile — we adapt *difficulty*, never the
+  child's age.
+
+> Implementation: `shouldLevelUp` / `shouldLevelDown` in
+> `types/languageBeeLanguage.ts`, applied in `recordLangSession`
+> (`domain/multiLangProgressRepository.ts`). Covered by
+> `__tests__/adaptiveLevel.test.ts`.
+

@@ -73,6 +73,16 @@ Each question instance stores:
 
 See: LANGUAGE_AGE_RULES.md
 
+### Adaptive Difficulty (bidirectional)
+Difficulty adapts in BOTH directions to keep the child in the ZPD (~60–80%):
+- **Up:** mastery (`wordsToMaster` + sustained accuracy ≥ threshold) → next CEFR
+  level, capped by the age band ceiling.
+- **Down:** sustained struggle (3 consecutive sessions < 40%) → gentle step-down
+  one CEFR level, floored at A1, applied **silently** (shame-free).
+- Age band is fixed from the profile; only *difficulty/CEFR level* adapts.
+
+See: LANGUAGE_AGE_RULES.md → "Adaptive Difficulty (ZPD Outer Loop)".
+
 ---
 
 ## 5. Language Game Template (Reusable)
