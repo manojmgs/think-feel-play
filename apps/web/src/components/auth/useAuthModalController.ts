@@ -31,6 +31,8 @@ export function useAuthModalController({ initialTab = 'signin', initialEmail = '
       setMagicLinkSent: state.setMagicLinkSent,
       setVerificationId: state.setVerificationId,
       setPrefilledEmail: state.setPrefilledEmail,
+      setAuthMethod: state.setAuthMethod,
+      setAuthBanner: state.setAuthBanner,
       verificationId: state.verificationId,
       switchToSignInForExistingAccount: state.switchToSignInForExistingAccount,
     },
@@ -41,6 +43,7 @@ export function useAuthModalController({ initialTab = 'signin', initialEmail = '
     title: AUTH_MODAL_TEXT[state.tab].title,
     description: AUTH_MODAL_TEXT[state.tab].description,
     initialEmail: state.prefilledEmail,
+    authBanner: state.authBanner,
     ...state,
     ...actions,
   };

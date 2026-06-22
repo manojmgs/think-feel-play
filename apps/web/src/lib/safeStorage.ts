@@ -6,7 +6,7 @@
  *
  * Rules:
  * - Use this for ALL auth-layer localStorage access (FTUE draft, post-auth
- *   redirect, returning-user flags, active-role, SystemAdmin login time).
+ *   redirect, returning-user flags, active_view_context, SystemAdmin login time).
  * - Never call localStorage.getItem / setItem / removeItem directly in auth code.
  * - In-memory fallback survives the current page session only (lost on refresh).
  *   This is acceptable for auth flows — the user re-authenticates on a fresh load.

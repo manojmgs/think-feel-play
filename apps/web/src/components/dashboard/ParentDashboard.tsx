@@ -20,7 +20,7 @@
  * ✅ Recommendations
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain, UserPlus
@@ -50,6 +50,7 @@ import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
 import { ModeSwitch } from '@/components/auth/ModeSwitch';
+import { PinGate } from '@/components/auth/PinGate';
 import { useChildRealtime } from '@/hooks/useChildRealtime';
 import type { MissionSpec } from '@pequemente/pedagogy';
 import {
@@ -58,6 +59,7 @@ import {
   getParentEmailFromFtueState,
   saveChildSettings,
 } from './parentDashboardStorage';
+import { PARENT_PIN_STATUS_CHANGED_EVENT, isParentPinSet } from '@/services/parent/parentPinService';
 
 // ============================================================================
 // MAIN COMPONENT
@@ -122,8 +124,37 @@ export function ParentDashboard({
   const [_savedMissions, setSavedMissions] = useState<MissionSpec[]>([]);
   const [isCreatingChild, setIsCreatingChild] = useState(false);
   const [latestRealtimeAt, setLatestRealtimeAt] = useState<string | null>(null);
+  const [isPinUnlocked, setIsPinUnlocked] = useState(false);
   const isPortalEnabled = isParentPortalEnabled();
   const isDemoSession = isDemoParentSession();
+  const [hasParentPin, setHasParentPin] = useState(() => {
+    if (isDemoSession) return true;
+
+    try {
+      return isParentPinSet();
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    const refreshParentPin = () => {
+      if (isDemoSession) {
+        setHasParentPin(true);
+        return;
+      }
+
+      try {
+        setHasParentPin(isParentPinSet());
+      } catch {
+        setHasParentPin(false);
+      }
+    };
+
+    refreshParentPin();
+    window.addEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshParentPin);
+    return () => window.removeEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshParentPin);
+  }, [isDemoSession]);
 
   const handleLiveChildUpdate = useCallback(() => {
     setLatestRealtimeAt(new Date().toLocaleTimeString());
@@ -158,8 +189,9 @@ export function ParentDashboard({
     setIsCreatingChild(false);
   };
 
-  const handlePinSetupThenCreateChild = (pin: string) => {
-    handlePinSetupComplete(pin);
+  const handlePinSetupThenCreateChild = async (pin: string) => {
+    await handlePinSetupComplete(pin);
+    setIsPinUnlocked(true);
     openCreateChildModal();
   };
 
@@ -244,6 +276,17 @@ export function ParentDashboard({
             />
           </div>
         </div>
+    );
+  }
+
+  if (hasParentPin && !isPinUnlocked && !isDemoSession) {
+    return (
+      <PinGate
+        isOpen={true}
+        reason="parent_dashboard"
+        onSuccess={() => setIsPinUnlocked(true)}
+        onCancel={() => navigate('/')}
+      />
     );
   }
 

@@ -312,6 +312,8 @@ async function masteredWords(req: Request) {
   return json(uniqueStrings((data ?? []).map((row: JsonRecord) => row.word)));
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const url = new URL(req.url);

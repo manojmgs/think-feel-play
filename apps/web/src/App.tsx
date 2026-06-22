@@ -16,7 +16,6 @@ import "@/modules/kid-theme";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import SkillTreeDemo from "./pages/SkillTreeDemo";
-import FTUEDemo from "./pages/FTUEDemo";
 import AppDemo from "./pages/AppDemo";
 import PrivacyDemo from "./pages/PrivacyDemo";
 import { TeacherDashboard } from "./components/dashboard/TeacherDashboard";
@@ -47,6 +46,7 @@ import RequireRoleRoute from '@/components/auth/RequireRoleRoute';
 import VerifyParentPage from '@/pages/VerifyParentPage';
 import AuthCallbackPage from '@/pages/AuthCallbackPage';
 import LoginPage from '@/pages/LoginPage';
+import ResetPasswordPage from '@/pages/ResetPasswordPage';
 import { AUTH_ROUTES } from '@/constants/authRoutes';
 import { AuthRole } from '@/contexts/AuthCore';
 import { DemoKidFlow } from '@/components/demo/kid/DemoKidFlow';
@@ -122,7 +122,6 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Index />} />
       <Route path="/skill-tree-demo" element={<SkillTreeDemo />} />
-      <Route path="/ftue-demo" element={<FTUEDemo />} />
       <Route path="/app-demo" element={<AppDemo />} />
       <Route path="/privacy-demo" element={<PrivacyDemo />} />
       <Route path={AUTH_ROUTES.DEMO_KID} element={<DemoKidRoute />} />
@@ -169,6 +168,7 @@ function AppRoutes() {
       <Route path="/billing/success" element={<BillingSuccessPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
+      <Route path={AUTH_ROUTES.RESET_PASSWORD} element={<ResetPasswordPage />} />
       <Route
         path="/school"
         element={(

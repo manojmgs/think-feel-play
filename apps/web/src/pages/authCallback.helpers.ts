@@ -5,7 +5,9 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AUTH_ROUTES, resolvePostLoginRoute } from '@/constants/authRoutes';
+import { FTUECloudSync } from '@/services/ftue/FTUECloudSync';
 import { markExistingAuthenticatedSession } from '@/services/auth/authNavigation';
+import { clearFtueAuthResumeIntent, readFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import { safeStorage } from '@/lib/safeStorage';
 import { supabase } from '@/lib/supabase';
 
@@ -58,11 +60,22 @@ export async function routeAuthenticatedSession(sessionUser: User, rememberedPat
   markExistingAuthenticatedSession();
   safeStorage.set('returning_user', 'true');
 
-  void supabase.auth.getSession().then(({ data }) => {
-    if (data.session?.access_token) {
-      void registerDeviceSession(data.session.access_token);
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token ?? undefined;
+
+  if (accessToken) {
+    void registerDeviceSession(accessToken);
+  }
+
+  const resumeIntent = readFtueAuthResumeIntent();
+  if (resumeIntent) {
+    const ftueDraft = await FTUECloudSync.loadFTUEState(resumeIntent.role, Boolean(accessToken), accessToken);
+    if (ftueDraft) {
+      return AUTH_ROUTES.FTUE;
     }
-  });
+
+    clearFtueAuthResumeIntent();
+  }
 
   return resolvePostLoginRoute(profile.roles ?? [], true, rememberedPath);
 }

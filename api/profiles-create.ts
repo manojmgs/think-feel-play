@@ -1,5 +1,4 @@
-﻿import { randomUUID } from 'node:crypto';
-import { verifyRequest, jsonError } from './_lib/auth';
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 
 function ageBandFromAge(age?: number): string {
   if (age == null || Number.isNaN(age)) return '5-7';
@@ -9,6 +8,8 @@ function ageBandFromAge(age?: number): string {
   if (age <= 13) return '11-13';
   return '14-17';
 }
+
+export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
@@ -50,7 +51,7 @@ export default async function handler(req: Request) {
     const { data, error } = await supabase
       .from('child_profiles')
       .insert({
-        id: randomUUID(),
+        id: crypto.randomUUID(),
         owner_profile_id: profile.id,
         nickname: name,
         age_band: String(body.age_band ?? ageBandFromAge(body.age == null ? undefined : Number(body.age))),

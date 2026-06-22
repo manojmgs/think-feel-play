@@ -182,6 +182,8 @@ async function batchUpsertSchedules(req: Request) {
   return json({ ok: true, count: data?.length ?? schedules.length, schedules: (data ?? []).map((row) => scheduleResponse(row as ScheduleRow)) });
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const url = new URL(req.url);

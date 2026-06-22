@@ -15,6 +15,7 @@
     "dev:fresh": "node scripts/clean-web-build-cache.mjs && npm run dev",
     "build": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
     "build:web": "npm --prefix apps/web run build",
+    "serve:e2e": "npm --prefix apps/web run build && node scripts/serve-e2e-spa.mjs",
     "preview": "npm --prefix apps/web run preview",
     "lint": "npm --prefix apps/web run lint",
     "lint:fix": "npm --prefix apps/web run lint:fix",

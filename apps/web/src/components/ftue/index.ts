@@ -25,6 +25,7 @@ export { AgeSelection } from './AgeSelection';
 export { AvatarCreation, type AvatarConfig } from './AvatarCreation';
 export { ParentSetup, type ParentSettings } from './ParentSetup';
 export { ParentHandoffStep } from './ParentHandoffStep';
+export { TeacherAccountStep } from './TeacherAccountStep';
 export { TeacherSetup } from './TeacherSetup';
 export { TutorialIsland } from './TutorialIsland';
 

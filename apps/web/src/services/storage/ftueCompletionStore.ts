@@ -1,7 +1,8 @@
 import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyValueStore';
 
-// IndexedDB-backed FTUE completion marker.
-// Needed for PWA/offline resilience when localStorage is cleared.
+// IndexedDB-backed FTUE completion metadata.
+// The completion flag itself is localStorage-only; this store only keeps
+// the durable role/timestamp payload used after the flag is already set.
 // NOTE: Must use DB_VERSION 2 to match IndexedDbProfileStoreAdapter and IndexedDbPendingActionsQueueAdapter
 
 const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
@@ -16,7 +17,6 @@ const kv = createIndexedDbKeyValueStore({
 });
 
 export type FtueCompletionMarker = {
-  completed: true;
   completedAtIso: string;
   role?: string | null;
 };

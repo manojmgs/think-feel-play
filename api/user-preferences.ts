@@ -52,6 +52,8 @@ async function setLanguagePreference(supabase: any, userProfileId: string, langu
   };
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const url = new URL(req.url);

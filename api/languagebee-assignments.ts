@@ -148,6 +148,8 @@ async function updateAssignmentProgress(req: Request) {
   return json({ ok: true, assignment: rowToResponse(data as AssignmentRow) });
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const route = routeOf(new URL(req.url));

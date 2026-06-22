@@ -11,6 +11,8 @@
  * This endpoint is for future server-side queue management if needed
  */
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const { user, profile, supabase } = await verifyRequest(req);

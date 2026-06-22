@@ -71,7 +71,7 @@ async function createEQQuestion(req: Request): Promise<Response> {
     questionData: payload,
   });
 
-  const contentHash = generateContentHash(payload);
+  const contentHash = await generateContentHash(payload);
   const { data: existing } = await supabase
     .from('custom_questions')
     .select('id')
@@ -211,7 +211,7 @@ async function updateQuestion(req: Request): Promise<Response> {
       gameType: 'think-feel',
     };
 
-    const contentHash = generateContentHash(nextQuestionData);
+    const contentHash = await generateContentHash(nextQuestionData);
     const { data: duplicate } = await supabase
       .from('custom_questions')
       .select('id')
@@ -328,6 +328,8 @@ async function rejectQuestion(req: Request): Promise<Response> {
   if (error || !data) throw Object.assign(new Error(error?.message || 'Failed to reject question'), { status: 400 });
   return json({ id: String((data as JsonRecord).id), status: 'draft', is_approved: false, rejection_reason: reason });
 }
+
+export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request): Promise<Response> {
   try {

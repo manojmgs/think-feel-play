@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { rememberFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 
 const onCompleteMock = vi.fn();
 const setAgeGroupMock = vi.fn();
@@ -111,6 +112,12 @@ vi.mock('@/components/privacy/ParentVerification', () => ({
   ),
 }));
 
+vi.mock('../TeacherAccountStep', () => ({
+  TeacherAccountStep: ({ onVerified }: { onVerified: (email: string, fullName?: string) => void }) => (
+    <button type="button" onClick={() => onVerified('teacher@example.com', 'Teacher')}>verified teacher account</button>
+  ),
+}));
+
 vi.mock('@/components/privacy/PrivacyPolicy', () => ({
   PrivacyPolicy: ({ onAccept }: { onAccept: () => void }) => <button type="button" onClick={onAccept}>accept privacy</button>,
 }));
@@ -120,12 +127,12 @@ vi.mock('@/components/privacy/ConsentCheckboxes', () => ({
 }));
 
 vi.mock('../steps/ConsentStep', () => ({
-  ConsentStep: ({ onComplete }: { onComplete: (result: unknown) => void }) => (
+  ConsentStep: ({ onComplete, isParentGuardian }: { onComplete: (result: unknown) => void; isParentGuardian?: boolean }) => (
     <button
       type="button"
       onClick={() => onComplete({ essential: true, analytics: false, aiInsights: false, marketingEmail: false, acceptedAt: new Date().toISOString(), locale: 'en' })}
     >
-      accept consent
+      {isParentGuardian === false ? 'accept teacher consent' : 'accept consent'}
     </button>
   ),
 }));
@@ -270,17 +277,27 @@ describe('FTUEFlow branching', () => {
     });
   });
 
-  it('completes the teacher branch without looping back through language', async () => {
+  it('completes the teacher branch through account and consent before setup', async () => {
     render(<FTUEFlow onComplete={onCompleteMock} />);
 
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    // Sprint 4: teacher now goes through path-select → teacher-setup → heatmap-wow
+    // Teacher now goes through account → consent → path-select → teacher-setup → heatmap-wow
     fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
     fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
     fireEvent.click(screen.getByRole('button', { name: 'teacher' }));
 
-    // Sprint 4: path-select step (independent path)
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'verified teacher account' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'verified teacher account' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'accept teacher consent' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'accept teacher consent' }));
+
+    // Teacher path-select step (independent path)
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'select independent path' })).toBeTruthy();
     });
@@ -360,6 +377,36 @@ describe('FTUEFlow branching', () => {
     });
 
     expect(onCompleteMock).not.toHaveBeenCalled();
+  });
+
+  it('resumes a kid OAuth flow directly from parent verification to consent', async () => {
+    rememberFtueAuthResumeIntent({
+      role: 'kid',
+      currentStep: 'parent-verification',
+      intendedNextStep: 'consent',
+      accountAuthMethod: 'google',
+      entryIntent: 'kid',
+    });
+
+    render(<FTUEFlow onComplete={onCompleteMock} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    fireEvent.click(screen.getByRole('button', { name: 'finish splash' }));
+    fireEvent.click(screen.getByRole('button', { name: 'finish language' }));
+    fireEvent.click(screen.getByRole('button', { name: 'kid' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'verified parent' })).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'verified parent' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'accept consent' })).toBeTruthy();
+    });
+
+    expect(screen.queryByRole('button', { name: 'accept privacy' })).toBeNull();
   });
 
   it('shows an explicit handoff screen before completing the parent flow', async () => {

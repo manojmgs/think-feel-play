@@ -298,11 +298,12 @@ DNS / CDN:
 | Document | Location |
 |----------|----------|
 | FTUE Cloud Architecture | `doc/CLOUD_FIRST_FTUE_ARCHITECTURE.md` |
-| Offline First Design | `doc/ftue/02_offline_first_design.md` |
-| Role System | `doc/ftue/02_role_system.md` |
-| Permission Matrix | `doc/ftue/03_permission_matrix.md` |
+| Offline First Design | `docs/STORAGE_POLICY.md` |
+| Role System | `doc/architecture/10_FTUE_AND_IDENTITY/README.md` |
+| Permission Matrix | `doc/architecture/07_SECURITY_PRIVACY_COMPLIANCE/README.md` |
 | Supabase Client Setup | `doc/SUPABASE_CLIENT_AND_MIGRATIONS.md` |
 | Backend Engineering Rules | `doc/architecture/04_BACKEND_ENGINEERING/README.md` |
 | Frontend Engineering Rules | `doc/architecture/03_FRONTEND_ENGINEERING/README.md` |
 | FTUE Identity Rules | `doc/architecture/10_FTUE_AND_IDENTITY/README.md` |
+
 

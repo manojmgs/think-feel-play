@@ -671,18 +671,50 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     }
   };
 
-  const handleDeleteProfile = () => {
+  const handleDeleteProfile = async () => {
     if (!selectedChild) return;
     try {
       const deleted = selectedChild;
-      deleteProfile(String(deleted.id));
+      setConfirmOpen(false);
+      await deleteProfile(String(deleted.id));
+
+      const existingProfiles = playerRepository.getProfiles() as RepoProfile[];
+      const filteredProfiles = existingProfiles.filter((profile) => (
+        String(profile.id) !== String(deleted.id) &&
+        String(profile.serverId ?? '') !== String(deleted.id)
+      ));
+
+      if (filteredProfiles.length === existingProfiles.length) {
+        console.warn('[useParentDashboard] delete fallback removed 0', {
+          requestedId: String(deleted.id),
+          available: existingProfiles.map((profile) => ({ id: profile.id, serverId: profile.serverId ?? null })),
+        });
+      }
+
+      playerRepository.saveProfiles(filteredProfiles as RepoProfile[]);
+      setAllChildren(filteredProfiles.map((profile) => {
+        const repoProfile = profile as RepoProfile;
+        const age = Number(repoProfile.age) || 6;
+
+        return {
+          id: repoProfile.id,
+          name: typeof repoProfile.name === 'string' ? repoProfile.name : 'Unknown',
+          avatar: typeof repoProfile.avatar === 'string' ? repoProfile.avatar : '🧒',
+          age,
+          ageBand: getAgeBandFromAge(age),
+          synced: repoProfile.synced === true,
+        } as ChildData;
+      }));
+      setSelectedChildId((currentSelectedId) => (
+        String(currentSelectedId) === String(deleted.id) ? null : currentSelectedId
+      ));
+
       try {
         const key = `pequemente_child_settings_${deleted.id}`;
         localStorage.removeItem(key);
       } catch (err: unknown) {
         console.warn('Failed to remove child settings from localStorage', err);
       }
-      setConfirmOpen(false);
 
       toast({
         title: 'Profile removed',
@@ -719,6 +751,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
           </Button>
         ),
       });
+
+      await handleRefresh();
 
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
       undoTimerRef.current = window.setTimeout(() => {
@@ -777,8 +811,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     window.location.reload();
   };
 
-  const handlePinSetupComplete = (pin: string) => {
-    setParentPin(pin);
+  const handlePinSetupComplete = async (pin: string) => {
+    await setParentPin(pin);
     setShowPinSetup(false);
     toast({ title: 'PIN Set!', description: 'Your parent PIN has been saved. You can now create child profiles.' });
   };
