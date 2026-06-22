@@ -13,24 +13,21 @@
  *   - withdrawnAt (when consent is revoked)
  *
  * Store key: `consent:v1`
- * DB: `pequemente_offline` (shared, version 2)
+ * DB: `pequemente_offline` via `offlineDb` (shared canonical schema)
  *
  * @module services/storage/consentStore
  */
 
-import { createIndexedDbKeyValueStore } from './indexedDbKeyValueStore';
+import { offlineKv } from './offlineDb';
 import { CURRENT_CONSENT_VERSION } from '@/constants/consent';
 
 export { CURRENT_CONSENT_VERSION } from '@/constants/consent';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DB_NAME = 'pequemente_offline';
-const STORE_NAME = 'kv';
-const DB_VERSION = 2;
 const STORE_KEY = 'consent:v1';
 
-const kv = createIndexedDbKeyValueStore({ dbName: DB_NAME, storeName: STORE_NAME, version: DB_VERSION });
+const kv = offlineKv;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
