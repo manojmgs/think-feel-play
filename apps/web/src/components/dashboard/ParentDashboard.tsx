@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain, UserPlus
+  Settings, Home, RefreshCw, Calendar, Trash2, Wand2, Brain, UserPlus, LogOut
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -49,6 +49,7 @@ import { HighlightsWidget } from '@/components/dashboard/widgets/highlights/High
 import { useCloudSyncContext } from '@/contexts/CloudSyncContext';
 import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
+import { LogoutDialog } from '@/components/dashboard/LogoutDialog';
 import { ModeSwitch } from '@/components/auth/ModeSwitch';
 import { PinGate } from '@/components/auth/PinGate';
 import { useChildRealtime } from '@/hooks/useChildRealtime';
@@ -125,6 +126,7 @@ export function ParentDashboard({
   const [isCreatingChild, setIsCreatingChild] = useState(false);
   const [latestRealtimeAt, setLatestRealtimeAt] = useState<string | null>(null);
   const [isPinUnlocked, setIsPinUnlocked] = useState(false);
+  const [showLogout, setShowLogout] = useState(false);
   const isPortalEnabled = isParentPortalEnabled();
   const isDemoSession = isDemoParentSession();
   const [hasParentPin, setHasParentPin] = useState(() => {
@@ -391,6 +393,17 @@ export function ParentDashboard({
                 {user.emailOrPhone || user.email || getParentEmailFromFtueState() || 'Parent'}
               </span>
             </button>
+
+            <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowLogout(true)}
+                className="gap-1.5 text-slate-600 hover:text-red-600 hover:bg-red-50"
+                title="Log out of this device"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Log out</span>
+            </Button>
           </div>
         </div>
       </header>
@@ -618,6 +631,12 @@ export function ParentDashboard({
             description: `"${mission.story.title}" will appear in ${childName || 'your child'}'s next session.`,
           });
         }}
+      />
+
+      <LogoutDialog
+        open={showLogout}
+        onOpenChange={setShowLogout}
+        onLoggedOut={() => { setShowLogout(false); navigate('/'); }}
       />
 
     </div>

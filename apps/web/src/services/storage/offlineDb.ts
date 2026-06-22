@@ -69,6 +69,25 @@ export function resetOfflineDb(): void {
   dbPromise = null;
 }
 
+/**
+ * Delete the entire offline IndexedDB. Used on logout to wipe all locally
+ * stored profiles, pending actions, and cached state. Resolves even when
+ * IndexedDB is unavailable so logout can never be blocked by storage.
+ */
+export function deleteOfflineDb(): Promise<void> {
+  resetOfflineDb();
+  return new Promise<void>((resolve) => {
+    if (!hasIndexedDb()) {
+      resolve();
+      return;
+    }
+    const req = window.indexedDB.deleteDatabase(OFFLINE_DB_NAME);
+    req.onsuccess = () => resolve();
+    req.onerror = () => resolve();
+    req.onblocked = () => resolve();
+  });
+}
+
 /** Shared key-value store over the `kv` object store of the offline DB. */
 export const offlineKv = createIndexedDbKeyValueStore({
   dbName: OFFLINE_DB_NAME,

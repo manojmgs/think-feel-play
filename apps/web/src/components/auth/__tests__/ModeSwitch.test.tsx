@@ -70,4 +70,25 @@ describe('ModeSwitch', () => {
     expect(window.localStorage.getItem('active_role')).toBeNull();
     expect(navigateMock).toHaveBeenCalledWith('/parent');
   });
+
+  it('renders nothing for a parent-only account (no Teacher view)', () => {
+    useAuthMock.mockReturnValue({
+      user: { roles: ['parent'], activeRole: 'parent' },
+    });
+
+    const { container } = render(<ModeSwitch />);
+
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole('button', { name: /Teacher/i })).toBeNull();
+  });
+
+  it('renders nothing for a teacher-only account', () => {
+    useAuthMock.mockReturnValue({
+      user: { roles: ['teacher'], activeRole: 'teacher' },
+    });
+
+    const { container } = render(<ModeSwitch />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
 });
