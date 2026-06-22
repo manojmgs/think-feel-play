@@ -43,7 +43,7 @@ describe('playerRepository generic network sync', () => {
     expect(createMock).toHaveBeenCalledTimes(1);
     expect(createMock).toHaveBeenCalledWith({ name: 'Ava', avatar: '🦊', age: 6 });
     expect(updateMock).toHaveBeenCalledTimes(1);
-    expect(updateMock).toHaveBeenCalledWith(99, { name: 'Ben', avatar: '🐼', age: 7 });
+    expect(updateMock).toHaveBeenCalledWith('99', { name: 'Ben', avatar: '🐼', age: 7 });
     expect(createMock.mock.calls.some(([payload]) => payload.name === 'Child')).toBe(false);
     expect(result.results.map((item) => item.profileId).sort()).toEqual(['local_create', 'server_99']);
     expect(playerRepository.getPendingProfileSyncCount()).toBe(1);
@@ -55,5 +55,52 @@ describe('playerRepository generic network sync', () => {
     expect(warnSpy).toHaveBeenCalledWith('[playerRepository] Skipping cloud profile sync for profile', 'local_blank');
 
     warnSpy.mockRestore();
+  });
+});
+
+describe('playerRepository delete tombstones', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('filters tombstoned server rows so a deleted profile cannot resurrect', () => {
+    playerRepository.addDeletedTombstone('uuid-deleted');
+
+    const rows = [
+      { id: 'uuid-alive', name: 'Ava' },
+      { id: 'uuid-deleted', name: 'Ghost' },
+    ];
+
+    const visible = playerRepository.filterTombstonedServerRows(rows);
+
+    expect(visible.map((r) => r.id)).toEqual(['uuid-alive']);
+  });
+
+  it('clears a tombstone once the server delete is confirmed', () => {
+    playerRepository.addDeletedTombstone('uuid-deleted');
+    expect(playerRepository.getDeletedTombstones()).toContain('uuid-deleted');
+
+    playerRepository.removeDeletedTombstone('uuid-deleted');
+
+    expect(playerRepository.getDeletedTombstones()).not.toContain('uuid-deleted');
+    const rows = [{ id: 'uuid-deleted', name: 'BackAgain' }];
+    expect(playerRepository.filterTombstonedServerRows(rows)).toHaveLength(1);
+  });
+
+  it('cancelPendingDeletion clears the tombstone and the queued delete (Undo)', () => {
+    playerRepository.addDeletedTombstone('uuid-deleted');
+    playerRepository.addPendingSync({ type: 'delete', serverId: 'uuid-deleted' });
+
+    playerRepository.cancelPendingDeletion('uuid-deleted');
+
+    expect(playerRepository.getDeletedTombstones()).not.toContain('uuid-deleted');
+    const pendingDeletes = playerRepository
+      .getPendingSyncs()
+      .filter((i) => i.type === 'delete' && String(i.serverId) === 'uuid-deleted');
+    expect(pendingDeletes).toHaveLength(0);
   });
 });

@@ -17,6 +17,7 @@ import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalSt
 import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
 import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { playerRepository } from '@/services/storage/playerRepository';
+import { ageFromDob } from '@/config/ageBands';
 
 export interface ExistingProfile {
   found: boolean;
@@ -144,6 +145,7 @@ interface HydratableProfile {
   serverId?: string;
   synced?: boolean;
   age?: number;
+  dob?: string;
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -154,6 +156,7 @@ function normalizeProfileFingerprint(profile: HydratableProfile): string {
   return [
     profile.name.trim().toLowerCase(),
     profile.avatar.trim(),
+    profile.dob ?? '',
     String(profile.age ?? ''),
   ].join('|');
 }
@@ -197,11 +200,13 @@ function mergeHydratableProfiles(base: HydratableProfile, incoming: HydratablePr
     deviceId: base.deviceId || incoming.deviceId,
     name: resolveHydratableName(base, incoming),
     avatar: resolveHydratableAvatar(base, incoming),
+    dob: incoming.dob ?? base.dob,
     age: resolveHydratableAge(base, incoming),
   };
 }
 
 function buildHydratableLocalProfile(profile: Record<string, unknown>, deviceId: string): HydratableProfile {
+  const dob = resolveHydratableDob(profile);
   return {
     id: String(profile.id ?? ''),
     name: resolveHydratableLabel(profile.name, 'Child'),
@@ -210,11 +215,13 @@ function buildHydratableLocalProfile(profile: Record<string, unknown>, deviceId:
     deviceId: String(profile.deviceId ?? deviceId),
     serverId: isNonEmptyString(profile.serverId) ? profile.serverId : undefined,
     synced: profile.synced === true,
-    age: resolveHydratableAgeValue(profile.age),
+    dob,
+    age: ageFromDob(dob) ?? resolveHydratableAgeValue(profile.age),
   };
 }
 
 function buildHydratableServerProfile(profile: Record<string, unknown>, deviceId: string): HydratableProfile {
+  const dob = resolveHydratableDob(profile);
   return {
     id: String(profile.id ?? ''),
     name: resolveHydratableLabel(profile.nickname ?? profile.name, 'Child'),
@@ -223,8 +230,15 @@ function buildHydratableServerProfile(profile: Record<string, unknown>, deviceId
     deviceId: String(profile.deviceId ?? deviceId),
     serverId: String(profile.id ?? ''),
     synced: true,
-    age: resolveHydratableAgeValue(profile.age),
+    dob,
+    age: ageFromDob(dob) ?? resolveHydratableAgeValue(profile.age),
   };
+}
+
+function resolveHydratableDob(profile: Record<string, unknown>): string | undefined {
+  if (isNonEmptyString(profile.dob)) return profile.dob;
+  if (isNonEmptyString(profile.date_of_birth)) return profile.date_of_birth;
+  return undefined;
 }
 
 function resolveHydratableLabel(value: unknown, fallback: string): string {
@@ -399,8 +413,11 @@ export async function hydrateChildProfilesFromDb(): Promise<{ count: number }> {
     }
 
     const dbProfiles = response.data as Array<Record<string, unknown>>;
+    // Drop tombstoned rows (deleted locally, pending server-delete) so a deleted
+    // child never resurrects from the cloud before the delete confirms.
+    const liveDbProfiles = playerRepository.filterTombstonedServerRows(dbProfiles);
     const existing = playerRepository.getProfiles() as Array<Record<string, unknown>>;
-    const reconciled = reconcileProfiles(existing, dbProfiles);
+    const reconciled = reconcileProfiles(existing, liveDbProfiles);
 
     assertNoDuplicateProfiles(reconciled);
     resolveCurrentProfileId(existing as unknown as HydratableProfile[], reconciled);

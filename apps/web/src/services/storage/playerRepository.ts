@@ -48,6 +48,9 @@ const DEVICE_KEY = 'thinkfeel_device_id';
 const LAST_SYNC_KEY = 'thinkfeel_profiles_last_sync';
 const PENDING_SYNC_KEY = 'thinkfeel_profiles_pending_sync';
 
+// Server ids deleted locally but awaiting confirmed server deletion.
+const DELETED_TOMBSTONES_KEY = 'thinkfeel_profiles_deleted_tombstones';
+
 // separate persisted queue for profile retry records
 const PENDING_PROFILES_RETRY_KEY = 'thinkfeel_profiles_pending_retry';
 
@@ -128,6 +131,60 @@ export const playerRepository = {
     const list = storageService.getItem<PendingSyncItem[]>(PENDING_SYNC_KEY) || [];
     const filtered = list.filter(i => i.id !== id);
     storageService.setItem(PENDING_SYNC_KEY, filtered);
+  },
+
+  // Drop any queued create/update items for a given local profile id.
+  // Used when a profile is deleted before its create/update ever reached the server,
+  // so the sync queue cannot resurrect it.
+  removePendingSyncByLocalId: (localId: string): void => {
+    const list = storageService.getItem<PendingSyncItem[]>(PENDING_SYNC_KEY) || [];
+    const filtered = list.filter(i => String(i.localId ?? '') !== String(localId));
+    storageService.setItem(PENDING_SYNC_KEY, filtered);
+  },
+
+  // ----------------------
+  // Deletion tombstones
+  // ----------------------
+  // Server ids of profiles that have been deleted locally but whose server
+  // deletion has not yet been confirmed. Hydration filters these out so a
+  // deleted child never resurrects from the cloud before the delete syncs.
+  getDeletedTombstones: (): string[] => {
+    return storageService.getItem<string[]>(DELETED_TOMBSTONES_KEY) || [];
+  },
+
+  addDeletedTombstone: (serverId: string): void => {
+    if (!serverId) return;
+    const list = storageService.getItem<string[]>(DELETED_TOMBSTONES_KEY) || [];
+    if (!list.includes(serverId)) {
+      list.push(serverId);
+      storageService.setItem(DELETED_TOMBSTONES_KEY, list);
+    }
+  },
+
+  removeDeletedTombstone: (serverId: string): void => {
+    const list = storageService.getItem<string[]>(DELETED_TOMBSTONES_KEY) || [];
+    storageService.setItem(DELETED_TOMBSTONES_KEY, list.filter((id) => id !== serverId));
+  },
+
+  // Cancel an in-flight/queued deletion (used by Undo): clears the tombstone and
+  // drops any queued delete item for the server id so the profile can be restored.
+  cancelPendingDeletion: (serverId: string): void => {
+    if (!serverId) return;
+    const tombstones = storageService.getItem<string[]>(DELETED_TOMBSTONES_KEY) || [];
+    storageService.setItem(DELETED_TOMBSTONES_KEY, tombstones.filter((id) => id !== serverId));
+    const pending = storageService.getItem<PendingSyncItem[]>(PENDING_SYNC_KEY) || [];
+    storageService.setItem(
+      PENDING_SYNC_KEY,
+      pending.filter((i) => !(i.type === 'delete' && String(i.serverId ?? '') === String(serverId))),
+    );
+  },
+
+  // Filter raw server rows, dropping any whose id is tombstoned (pending deletion).
+  // Single chokepoint shared by every hydration/reconciliation path.
+  filterTombstonedServerRows: <T extends Record<string, unknown>>(rows: T[]): T[] => {
+    const tombstones = new Set(storageService.getItem<string[]>(DELETED_TOMBSTONES_KEY) || []);
+    if (tombstones.size === 0) return rows;
+    return rows.filter((row) => !tombstones.has(String(row.id)));
   },
 
   // ----------------------
@@ -382,7 +439,7 @@ const realNetworkSyncHandler: NetworkSyncHandler = {
 
         try {
           const response = profile.serverId
-            ? await ApiClient.profiles.update(Number(profile.serverId), payload)
+            ? await ApiClient.profiles.update(String(profile.serverId), payload)
             : await ApiClient.profiles.create(payload);
 
           result.push({

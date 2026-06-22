@@ -73,6 +73,7 @@ function buildMergedProfile(
     deviceId: existing.deviceId || incoming.deviceId,
     name: resolveMergedText(existing.name, incoming.name),
     avatar: resolveMergedText(existing.avatar, incoming.avatar),
+    dob: incoming.dob ?? existing.dob,
     age: resolveMergedAge(existing.age, incoming.age),
   };
 }
@@ -90,6 +91,8 @@ function resolveMergedText(existing: string, incoming: string): string {
 }
 
 function resolveMergedAge(existing: number | undefined, incoming: number | undefined): number | undefined {
+  // Age is derived from the canonical date of birth, so the incoming (freshly hydrated)
+  // value is authoritative when present; fall back to the prior value otherwise.
   return typeof incoming === 'number' ? incoming : existing;
 }
 
@@ -102,6 +105,7 @@ function profileSignature(profile: PlayerProfile): string {
     profile.avatar,
     profile.createdAt,
     profile.deviceId,
+    profile.dob || '',
     typeof profile.age === 'number' ? String(profile.age) : '',
   ].join('|');
 }
@@ -131,9 +135,12 @@ function dedupeCanonicalProfiles(
       continue;
     }
 
-    if (!duplicateProfileLogKeys.has(key)) {
+    // Two DIFFERENT ids collapsing to one canonical key is the genuinely notable
+    // case (e.g. a local copy and its server twin). The same id appearing twice in
+    // the input is a benign duplicate row — merge it silently without alarming logs.
+    if (existing.id !== profile.id && !duplicateProfileLogKeys.has(key)) {
       duplicateProfileLogKeys.add(key);
-      console.error('[CRITICAL] Duplicate profiles detected after identity reconciliation', {
+      console.warn('[useProfileIdentity] Reconciled duplicate profile identities', {
         canonicalKey: key,
         existingId: existing.id,
         incomingId: profile.id,

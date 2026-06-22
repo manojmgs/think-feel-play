@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import { getAccessTokenSafe, getSessionSafe } from '@/contexts/auth/sessionAccess';
 import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
+import { ageFromDob, getAgeBandFromAge, midpointAgeForBand } from '@/config/ageBands';
 
 const SUPABASE_FUNCTIONS_BASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SCHOOL_INVITE_CODE_LENGTH = 6;
@@ -59,6 +60,48 @@ function failure<T>(error: string, status: number): ApiResponse<T> {
 
 function supabaseErrorMessage(error: { message?: string } | null, fallback = 'Request failed'): string {
   return error?.message ?? fallback;
+}
+
+/**
+ * Resolve the canonical age fields to persist for a child write. `date_of_birth` is the
+ * source of truth; `age_band` is always derived from it (or an explicit band/age fallback
+ * for legacy callers). Returns `undefined` fields when the caller did not supply age data,
+ * so updates only touch what changed.
+ */
+function resolveChildAgeWrite(payload: Record<string, unknown>): { dob?: string | null; ageBand?: string } {
+  const dob = (typeof payload.date_of_birth === 'string' && payload.date_of_birth)
+    ? payload.date_of_birth
+    : (typeof payload.dob === 'string' && payload.dob ? payload.dob : undefined);
+  const explicitBand = String(payload.age_band ?? payload.ageGroup ?? '').trim() || undefined;
+  const ageInput = dob ? ageFromDob(dob) : (payload.age != null ? Number(payload.age) : undefined);
+  const ageBand = explicitBand ?? (typeof ageInput === 'number' ? getAgeBandFromAge(ageInput) : undefined);
+  return { dob: dob ?? (payload.date_of_birth === null ? null : undefined), ageBand };
+}
+
+
+/**
+ * Normalizes a raw `child_profiles` DB row into the client profile shape used by the
+ * profile hydration/sync layer. The DB uses `nickname`/`age_band`/`avatar_url`/`date_of_birth`,
+ * but the client mappers read `name`/`avatar`/`age`/`dob`.
+ *
+ * `date_of_birth` is canonical: when present, exact age is DERIVED from it. Rows created
+ * before DOB capture (legacy) fall back to the age-band midpoint for display only.
+ */
+function normalizeChildRow(row: unknown): Record<string, unknown> {
+  const r = (row ?? {}) as Record<string, unknown>;
+  const dob = typeof r.date_of_birth === 'string' && r.date_of_birth ? r.date_of_birth : undefined;
+  const derivedAge = ageFromDob(dob);
+  const age = typeof derivedAge === 'number' ? derivedAge : midpointAgeForBand(String(r.age_band ?? ''));
+  return {
+    ...r,
+    id: r.id,
+    serverId: r.id,
+    synced: true,
+    dob,
+    name: typeof r.nickname === 'string' && r.nickname.trim() ? r.nickname : (r.name ?? undefined),
+    avatar: (typeof r.avatar_url === 'string' && r.avatar_url.trim() ? r.avatar_url : r.avatar) ?? undefined,
+    age,
+  };
 }
 
 async function getAuthenticatedUser() {
@@ -479,7 +522,7 @@ export const ApiClient = {
         .order('created_at', { ascending: true });
 
       if (error) return failure(supabaseErrorMessage(error), 400);
-      return success((data ?? []) as Profile[]);
+      return success((data ?? []).map(normalizeChildRow) as Profile[]);
     },
 
     get: async (id: number | string): Promise<ApiResponse<Profile>> => {
@@ -495,7 +538,7 @@ export const ApiClient = {
         .single();
 
       if (error || !data) return failure(supabaseErrorMessage(error, 'Profile not found'), 404);
-      return success(data as Profile);
+      return success(normalizeChildRow(data) as Profile);
     },
 
     create: async (data: CreateProfileData): Promise<ApiResponse<Profile>> => {
@@ -515,9 +558,8 @@ export const ApiClient = {
       if (countResult.error) return failure(supabaseErrorMessage(countResult.error), 400);
       if ((countResult.count ?? 0) >= 10) return failure('Maximum 10 profiles allowed per parent', 400);
 
-      const band = String(payload.age_band ?? payload.ageGroup ?? '').trim() || undefined;
-      const age = payload.age != null ? Number(payload.age) : undefined;
-      const resolvedBand = band ?? (age ? (age <= 5 ? '3-5' : age <= 7 ? '5-7' : age <= 10 ? '8-10' : age <= 13 ? '11-13' : '14-17') : '5-7');
+      const { dob, ageBand } = resolveChildAgeWrite(payload);
+      const resolvedBand = ageBand ?? '5-7';
 
       const { data: existing, error: existingError } = await supabase
         .from('child_profiles')
@@ -528,7 +570,7 @@ export const ApiClient = {
         .maybeSingle();
 
       if (existingError) return failure(supabaseErrorMessage(existingError), 400);
-      if (existing) return success({ ...existing, isDuplicate: true, message: `Profile "${name}" already exists` } as Profile);
+      if (existing) return success({ ...normalizeChildRow(existing), isDuplicate: true, message: `Profile "${name}" already exists` } as Profile);
 
       const { data: created, error } = await supabase
         .from('child_profiles')
@@ -539,13 +581,13 @@ export const ApiClient = {
           avatar_url: (payload.avatar_url ?? payload.avatar ?? null) as string | null,
           preferred_language: (payload.language as string | undefined) ?? 'en',
           current_bloom_level: (payload.current_bloom_level ?? 'REMEMBER') as string,
-          date_of_birth: payload.date_of_birth ?? null,
+          date_of_birth: dob ?? null,
         })
         .select('*')
         .single();
 
       if (error || !created) return failure(supabaseErrorMessage(error), 400);
-      return success(created as Profile, 201);
+      return success(normalizeChildRow(created) as Profile, 201);
     },
 
     update: async (id: number | string, data: Partial<Profile>): Promise<ApiResponse<Profile>> => {
@@ -556,8 +598,10 @@ export const ApiClient = {
       const updates: Record<string, unknown> = {};
       if (payload.name !== undefined || payload.nickname !== undefined) updates.nickname = String(payload.name ?? payload.nickname).trim();
       if (payload.avatar !== undefined || payload.avatar_url !== undefined) updates.avatar_url = payload.avatar_url ?? payload.avatar;
-      if (payload.age !== undefined || payload.age_band !== undefined) {
-        updates.age_band = payload.age_band ?? (payload.age ? (Number(payload.age) <= 5 ? '3-5' : Number(payload.age) <= 7 ? '5-7' : Number(payload.age) <= 10 ? '8-10' : Number(payload.age) <= 13 ? '11-13' : '14-17') : undefined);
+      if (payload.dob !== undefined || payload.date_of_birth !== undefined || payload.age !== undefined || payload.age_band !== undefined) {
+        const { dob, ageBand } = resolveChildAgeWrite(payload);
+        if (dob !== undefined) updates.date_of_birth = dob;
+        if (ageBand !== undefined) updates.age_band = ageBand;
       }
       if (payload.language !== undefined || payload.preferred_language !== undefined) updates.preferred_language = payload.preferred_language ?? payload.language;
       if (payload.current_bloom_level !== undefined) updates.current_bloom_level = payload.current_bloom_level;
@@ -573,7 +617,7 @@ export const ApiClient = {
         .single();
 
       if (error || !updated) return failure(supabaseErrorMessage(error, 'Profile not found'), 404);
-      return success(updated as Profile);
+      return success(normalizeChildRow(updated) as Profile);
     },
 
     delete: async (id: number | string): Promise<ApiResponse<{ success: boolean; message: string }>> => {

@@ -9,6 +9,7 @@
 
 import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile, GameSession } from './types';
+import { ageFromDob } from '@/config/ageBands';
 
 // ─── Device ID ───────────────────────────────────────────────────────────────
 
@@ -82,6 +83,8 @@ export function toGameSession(obj: unknown): GameSession {
 /** Safely cast an unknown object to a typed PlayerProfile */
 export function toPlayerProfile(obj: unknown): PlayerProfile {
   const o = (obj ?? {}) as Record<string, unknown>;
+  const dob = typeof o.dob === 'string' && o.dob ? o.dob : (typeof o.date_of_birth === 'string' && o.date_of_birth ? o.date_of_birth : undefined);
+  const ageFromBirth = ageFromDob(dob);
   return {
     id: String(o.id ?? ''),
     name: typeof o.name === 'string' ? o.name : 'Child',
@@ -94,15 +97,21 @@ export function toPlayerProfile(obj: unknown): PlayerProfile {
     deviceId: typeof o.deviceId === 'string' ? o.deviceId : getDeviceId(),
     serverId: o.serverId ? String(o.serverId) : undefined,
     synced: typeof o.synced === 'boolean' ? o.synced : false,
-    age: typeof o.age === 'number'
-      ? o.age
-      : (typeof o.age === 'string' && !isNaN(Number(o.age)) ? Number(o.age) : undefined),
+    dob,
+    // Prefer the DOB-derived age (canonical); fall back to a stored numeric age (legacy/offline).
+    age: typeof ageFromBirth === 'number'
+      ? ageFromBirth
+      : (typeof o.age === 'number'
+        ? o.age
+        : (typeof o.age === 'string' && !isNaN(Number(o.age)) ? Number(o.age) : undefined)),
   };
 }
 
 /** Serialize PlayerProfile for localStorage/repository persistence */
 export function fromPlayerProfile(p: PlayerProfile | Record<string, unknown>): PlayerProfile {
   const obj = (p ?? {}) as Record<string, unknown>;
+  const dob = typeof obj.dob === 'string' && obj.dob ? obj.dob : (typeof obj.date_of_birth === 'string' && obj.date_of_birth ? obj.date_of_birth : undefined);
+  const ageFromBirth = ageFromDob(dob);
   return {
     id: String(obj.id ?? ''),
     name: typeof obj.name === 'string' ? obj.name : 'Child',
@@ -111,9 +120,12 @@ export function fromPlayerProfile(p: PlayerProfile | Record<string, unknown>): P
     deviceId: typeof obj.deviceId === 'string' ? obj.deviceId : getDeviceId(),
     serverId: obj.serverId ? String(obj.serverId) : undefined,
     synced: typeof obj.synced === 'boolean' ? obj.synced : false,
-    age: typeof obj.age === 'number'
-      ? obj.age
-      : (typeof obj.age === 'string' && !isNaN(Number(obj.age)) ? Number(obj.age) : undefined),
+    dob,
+    age: typeof ageFromBirth === 'number'
+      ? ageFromBirth
+      : (typeof obj.age === 'number'
+        ? obj.age
+        : (typeof obj.age === 'string' && !isNaN(Number(obj.age)) ? Number(obj.age) : undefined)),
   };
 }
 

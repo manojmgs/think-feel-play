@@ -22,6 +22,7 @@ vi.mock('@/services/storage/playerRepository', () => ({
     },
     getDeviceId: () => 'device-test',
     setDeviceId: vi.fn(),
+    filterTombstonedServerRows: <T,>(rows: T[]) => rows,
   },
 }));
 

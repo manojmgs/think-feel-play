@@ -9,6 +9,19 @@ function ageBandFromAge(age?: number): string {
   return '14-17';
 }
 
+/** Whole-year age from a `YYYY-MM-DD` date of birth, or undefined when unparseable. */
+function ageFromDob(dob?: string | null): number | undefined {
+  if (typeof dob !== 'string') return undefined;
+  const match = /^(\d{4})-(\d{2})/.exec(dob);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const now = new Date();
+  let age = now.getFullYear() - year;
+  if (now.getMonth() + 1 < month) age -= 1;
+  return age >= 0 && age <= 120 ? age : undefined;
+}
+
 export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
@@ -48,13 +61,18 @@ export default async function handler(req: Request) {
       });
     }
 
+    const dob = (body.date_of_birth ?? body.dob ?? null) as string | null;
+    const dobAge = ageFromDob(dob);
+    const resolvedAge = dobAge ?? (body.age == null ? undefined : Number(body.age));
+
     const { data, error } = await supabase
       .from('child_profiles')
       .insert({
         id: crypto.randomUUID(),
         owner_profile_id: profile.id,
         nickname: name,
-        age_band: String(body.age_band ?? ageBandFromAge(body.age == null ? undefined : Number(body.age))),
+        age_band: String(body.age_band ?? ageBandFromAge(resolvedAge)),
+        date_of_birth: dob,
         avatar_url: (body.avatar_url ?? body.avatar ?? null) as string | null,
         preferred_language: String(body.language ?? 'en'),
       })

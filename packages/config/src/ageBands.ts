@@ -34,3 +34,44 @@ export const AGE_BAND_INFO: Readonly<Record<AgeBand, { minAge: number; maxAge: n
   [AGE_BANDS.PRETEENS]: { minAge: 11, maxAge: 13, label: '11–13' },
   [AGE_BANDS.TEENS]: { minAge: 14, maxAge: 17, label: '14–17' },
 };
+
+// ── Date of birth ↔ age ─────────────────────────────────────────────────────
+// date_of_birth is the canonical persisted value for a child's age. Exact age and
+// age band are always DERIVED from it, so there is a single source of truth and no
+// lossy "band midpoint" guessing. We store month + year precision as `YYYY-MM-01`.
+
+/** Build a canonical `YYYY-MM-01` date-of-birth string from a 1-based month and full year. */
+export function dobFromMonthYear(month: number, year: number): string {
+  const mm = String(month).padStart(2, '0');
+  return `${year}-${mm}-01`;
+}
+
+/** Extract `{ month, year }` (month is 1-based) from a `YYYY-MM-DD` date-of-birth string. */
+export function monthYearFromDob(dob: string): { month: number; year: number } | undefined {
+  const match = /^(\d{4})-(\d{2})/.exec(dob ?? '');
+  if (!match) return undefined;
+  return { year: Number(match[1]), month: Number(match[2]) };
+}
+
+/**
+ * Exact age in whole years derived from a date-of-birth string, relative to `now`.
+ * Returns undefined for missing/invalid input. This is the only place age should be
+ * computed from a DOB.
+ */
+export function ageFromDob(dob: string | null | undefined, now: Date = new Date()): number | undefined {
+  const my = dob ? monthYearFromDob(dob) : undefined;
+  if (!my) return undefined;
+  let age = now.getFullYear() - my.year;
+  // month is 1-based; birthday has not occurred yet this year if current month is earlier.
+  if (now.getMonth() + 1 < my.month) age -= 1;
+  if (age < 0 || age > 120) return undefined;
+  return age;
+}
+
+/** Representative age (band midpoint) for a band — used only for legacy rows lacking a DOB. */
+export function midpointAgeForBand(band: string): number | undefined {
+  const info = (AGE_BAND_INFO as Record<string, { minAge: number; maxAge: number }>)[band];
+  if (!info) return undefined;
+  return Math.round((info.minAge + info.maxAge) / 2);
+}
+
