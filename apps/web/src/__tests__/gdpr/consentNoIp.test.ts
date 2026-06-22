@@ -63,7 +63,7 @@ describe('consent-accept GDPR handling', () => {
   });
 
   it('ships a migration that drops IP columns from consent_records', () => {
-    const migrationPath = join(process.cwd(), 'supabase', 'migrations', '2026052501_remove_ip_from_consent.sql');
+    const migrationPath = join(process.cwd(), '..', '..', 'supabase', 'migrations', '2026052501_remove_ip_from_consent.sql');
     const migration = readFileSync(migrationPath, 'utf8');
 
     expect(migration).toContain('DROP COLUMN IF EXISTS ip_address');

@@ -26,6 +26,9 @@ const GameModeSelect = ({
   const [selectedMode, setSelectedMode] = useState<GameModeId | null>(null);
   const { t } = useLanguage();
 
+  const renderText = (value: unknown, fallback: string) =>
+    typeof value === 'string' ? value : fallback;
+
   const handleModeClick = (modeId: GameModeId) => {
     // TODO: [Control] Check mode.requiredRole against user.role before allowing selection
     if (!gameModes.find(m => m.id === modeId)?.available) return;
@@ -67,7 +70,7 @@ const GameModeSelect = ({
                         onClick={onSwitchProfile}
                         className="text-sm text-primary hover:underline"
                       >
-                        {t('common.switchPlayer')}
+                        {renderText(t('common.switchPlayer.label'), 'Switch player')}
                       </button>
                     )}
                   </div>
@@ -77,11 +80,11 @@ const GameModeSelect = ({
               <div className="relative">
                 <div className="absolute inset-0 bg-gradient-to-r from-primary/30 via-secondary/30 to-accent/30 blur-3xl -z-10" />
                 <h1 className="text-kid-2xl sm:text-kid-3xl font-black text-gradient-fun mb-2">
-                  {t('game.selectMode')}
+                  {renderText(t('game.selectMode.title'), 'Select mode')}
                 </h1>
               </div>
               <p className="text-kid-sm text-muted-foreground">
-                🎯 {t('game.selectGameModeToStart')}
+                🎯 {renderText(t('game.selectGameModeToStart.title'), 'Select a game mode to start')}
               </p>
             </div>
 
@@ -108,13 +111,13 @@ const GameModeSelect = ({
                     <div className="flex-1">
                       <div className="text-4xl sm:text-5xl mb-3 emoji-bounce">{mode.emoji}</div>
                       <h3 className="text-kid-lg sm:text-kid-xl font-black mb-1">
-                        {t(`game.gameModes.${mode.id}.title`) || mode.title}
+                        {renderText(t(`game.gameModes.${mode.id}.title`), mode.title)}
                       </h3>
                       <p className="text-sm sm:text-base font-medium opacity-90 mb-2">
-                        {t(`game.gameModes.${mode.id}.subtitle`) || mode.subtitle}
+                        {renderText(t(`game.gameModes.${mode.id}.subtitle`), mode.subtitle)}
                       </p>
                       <p className="text-xs sm:text-sm opacity-80 leading-relaxed max-w-[90%]">
-                        {t(`game.gameModes.${mode.id}.description`) || mode.description}
+                        {renderText(t(`game.gameModes.${mode.id}.description`), mode.description)}
                       </p>
                     </div>
                     {!mode.available && (
@@ -124,7 +127,7 @@ const GameModeSelect = ({
                     )}
                     {mode.comingSoon && (
                       <span className="absolute top-4 right-4 bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-1 rounded-full shadow-sm transform rotate-12">
-                        Coming Soon!
+                        {renderText(t('common.comingSoon.label'), 'Coming soon')}
                       </span>
                     )}
                   </div>
@@ -140,7 +143,7 @@ const GameModeSelect = ({
                     onClick={onAdminAccess}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 px-4 py-2 rounded-full hover:bg-muted"
                   >
-                    🔐 {t('game.adminAccess')}
+                    🔐 {renderText(t('game.adminAccess.title'), 'Admin access')}
                   </button>
                 )}
                 {onShowLeaderboard && (
@@ -148,7 +151,7 @@ const GameModeSelect = ({
                     onClick={onShowLeaderboard}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 px-4 py-2 rounded-full hover:bg-muted"
                   >
-                    🏆 {t('game.leaderboard')}
+                    🏆 {renderText(t('game.leaderboard.title'), 'Leaderboard')}
                   </button>
                 )}
                 {onShowSkills && (
@@ -156,7 +159,7 @@ const GameModeSelect = ({
                     onClick={onShowSkills}
                     className="text-sm text-muted-foreground hover:text-primary transition-colors flex items-center gap-2 px-4 py-2 rounded-full hover:bg-muted"
                   >
-                    📊 {t('game.skills')}
+                    📊 {renderText(t('game.skills.title'), 'Skills')}
                   </button>
                 )}
               </div>

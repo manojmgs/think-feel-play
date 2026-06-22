@@ -185,7 +185,8 @@ function validateQuestionCount(count: number, errors: string[]): void {
 
 /** Validate set metadata fields. */
 function validateSetMetadata(set: QuestionSetDefinition, errors: string[]): void {
-  if (!set.theme || set.theme.trim().length === 0) {
+  const themeText = typeof set.theme === 'string' ? set.theme : (set.theme?.en ?? '');
+  if (!themeText || themeText.trim().length === 0) {
     errors.push('Set must have a theme');
   }
   if (!set.subSkillId || !set.subSkillId.startsWith('EQ_')) {
@@ -197,6 +198,13 @@ function validateSetMetadata(set: QuestionSetDefinition, errors: string[]): void
   }
   if (set.source && !['system', 'teacher', 'parent'].includes(set.source)) {
     errors.push('source must be system, teacher, or parent');
+  }
+  // cognitiveObjective can be LocalizedString or string
+  const cogText = typeof (set as any).cognitiveObjective === 'string'
+    ? (set as any).cognitiveObjective
+    : ((set as any).cognitiveObjective?.en ?? '');
+  if (!cogText || cogText.trim().length === 0) {
+    errors.push('Set must have a cognitiveObjective');
   }
 }
 

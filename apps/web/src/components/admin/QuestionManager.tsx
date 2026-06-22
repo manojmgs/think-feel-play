@@ -49,9 +49,9 @@ const QuestionManager = () => {
     // Check if user is allowed to create questions at all
     if (!canCreateContent(user)) {
       toast({
-         title: "Access Denied",
-         description: "Only parents or teachers can create questions.",
-         variant: "destructive"
+         title: t('admin.questionManager.accessDeniedTitle'),
+         description: t('admin.questionManager.accessDeniedDesc'),
+         variant: 'destructive'
       });
       return;
     }
@@ -59,8 +59,8 @@ const QuestionManager = () => {
     // MONETIZATION: Soft Upsell for Free Parent Admins
     if (featureFlags.premiumUpsell && shouldShowUpsell(user, 'admin')) {
       toast({
-        title: "✨ Premium Feature Preview",
-        description: "Upgrade to Premium Admin to create unlimited questions with advanced analytics!",
+        title: t('admin.questionManager.premiumUpsellTitle'),
+        description: t('admin.questionManager.premiumUpsellDesc'),
         duration: 5000,
       });
       AnalyticsService.trackEvent('ADMIN_UPSELL_SHOWN', {
@@ -80,7 +80,7 @@ const QuestionManager = () => {
 
   const handleDelete = (id: string) => {
     if (isSystemQuestion(id)) {
-      toast({ title: '🚫 Action Denied', description: 'Cannot delete system questions.', variant: 'destructive' });
+      toast({ title: t('admin.questionManager.actionDeniedTitle'), description: t('admin.questionManager.actionDeniedDesc'), variant: 'destructive' });
       return;
     }
     const updated = questions.filter(q => q.id !== id);
@@ -103,13 +103,13 @@ const QuestionManager = () => {
 
     // Validation
     if (!selectedQuestion.story.trim() || !selectedQuestion.question.trim()) {
-      toast({ title: '⚠️ Error', description: 'Please fill in the story and question.', variant: 'destructive' });
+      toast({ title: t('admin.questionManager.validationTitle'), description: t('admin.questionManager.validationFillStoryDesc'), variant: 'destructive' });
       return;
     }
 
     const hasCorrectAnswer = selectedQuestion.options.some(o => o.isCorrect);
     if (!hasCorrectAnswer) {
-      toast({ title: '⚠️ Error', description: 'Please mark one answer as correct.', variant: 'destructive' });
+      toast({ title: t('admin.questionManager.validationTitle'), description: t('admin.questionManager.validationMarkCorrectDesc'), variant: 'destructive' });
       return;
     }
 
@@ -127,7 +127,7 @@ const QuestionManager = () => {
     saveQuestions(updated);
     setIsEditing(false);
     setSelectedQuestion(null);
-    toast({ title: '✅ Saved!', description: 'Question has been saved successfully.' });
+    toast({ title: t('admin.questionManager.savedTitle'), description: t('admin.questionManager.savedDesc') });
   };
 
   const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -166,10 +166,10 @@ const QuestionManager = () => {
         const updated = [...questions, ...newQuestions];
         setQuestions(updated);
         saveQuestions(updated);
-        toast({ title: '✅ Import Successful', description: `Imported ${newQuestions.length} questions.` });
+        toast({ title: t('admin.questionManager.importSuccessTitle'), description: t('admin.questionManager.importSuccessDesc', { count: newQuestions.length }) });
       } catch (error) {
         console.error('Import error:', error);
-        toast({ title: '❌ Import Failed', description: 'Invalid JSON file format.', variant: 'destructive' });
+        toast({ title: t('admin.questionManager.importFailedTitle'), description: t('admin.questionManager.importFailedDesc'), variant: 'destructive' });
       }
     };
     reader.readAsText(file);
@@ -212,7 +212,7 @@ const QuestionManager = () => {
     // saveQuestions will filter out system questions, so saving [] effectively clears user data.
     setQuestions(defaultQuestions);
     saveQuestions([]);
-    toast({ title: '🔄 Reset complete', description: 'User questions have been cleared. Only system defaults remain.' });
+    toast({ title: t('admin.resetComplete'), description: t('admin.questionManager.resetCompleteDesc') });
   };
 
   const updateOption = (index: number, field: string, value: string | boolean) => {
@@ -236,7 +236,7 @@ const QuestionManager = () => {
     return (
       <div className="game-card slide-up">
         <h2 className="text-kid-lg font-bold mb-6">
-          {questions.find(q => q.id === selectedQuestion.id) ? `✏️ ${t('editQuestion')}` : `➕ ${t('newQuestion')}`}
+          {questions.find(q => q.id === selectedQuestion.id) ? `✏️ ${t('admin.editQuestion')}` : `➕ ${t('admin.newQuestion')}`}
         </h2>
 
         <div className="space-y-6">
@@ -276,9 +276,9 @@ const QuestionManager = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="easy">🌟 {t('easy')}</SelectItem>
-                  <SelectItem value="medium">⭐ {t('medium')}</SelectItem>
-                  <SelectItem value="hard">💪 {t('hard')}</SelectItem>
+                  <SelectItem value="easy">🌟 {t('admin.questionManager.level.easy')}</SelectItem>
+                  <SelectItem value="medium">⭐ {t('admin.questionManager.level.medium')}</SelectItem>
+                  <SelectItem value="hard">💪 {t('admin.questionManager.level.hard')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -294,10 +294,10 @@ const QuestionManager = () => {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="emotion">💗 Emotion</SelectItem>
-                  <SelectItem value="logic">🧠 Logic</SelectItem>
-                  <SelectItem value="empathy">🤝 Empathy</SelectItem>
-                  <SelectItem value="problem-solving">💡 Problem Solving</SelectItem>
+                  <SelectItem value="emotion">💗 {t('admin.questionManager.skill.emotion')}</SelectItem>
+                  <SelectItem value="logic">🧠 {t('admin.questionManager.skill.logic')}</SelectItem>
+                  <SelectItem value="empathy">🤝 {t('admin.questionManager.skill.empathy')}</SelectItem>
+                  <SelectItem value="problem-solving">💡 {t('admin.questionManager.skill.problemSolving')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

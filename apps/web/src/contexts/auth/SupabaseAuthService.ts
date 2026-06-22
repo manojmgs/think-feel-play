@@ -6,7 +6,7 @@
 
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { buildAuthCallbackUrl, rememberPostAuthRedirect } from '@/constants/authRoutes';
+import { buildAuthCallbackUrl, buildAuthRecoveryCallbackUrl, rememberPostAuthRedirect } from '@/constants/authRoutes';
 import { AuthRole, AuthSubscriptionStatus, type UserProfile } from '../AuthCore';
 
 // ── PIN-derived password ─────────────────────────────────────────────────────
@@ -100,6 +100,21 @@ export async function signInWithGoogle(): Promise<void> {
       queryParams: { access_type: 'offline', prompt: 'consent' },
     },
   });
+  if (error) throw error;
+}
+
+/** Send a password reset email using the current-origin recovery callback. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: buildAuthRecoveryCallbackUrl(),
+  });
+
+  if (error) throw error;
+}
+
+/** Update the signed-in user's password. */
+export async function updatePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
   if (error) throw error;
 }
 

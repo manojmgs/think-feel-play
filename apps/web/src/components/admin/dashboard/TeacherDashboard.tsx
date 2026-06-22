@@ -9,9 +9,11 @@ import { Loader2, Users, Brain } from 'lucide-react';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TeacherEQQuestionPanel } from './TeacherEQQuestionPanel';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export const TeacherDashboard = () => {
     const { user } = useAuth();
+    const { t } = useLanguage();
     const [students, setStudents] = useState<Student[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [isAdding, setIsAdding] = useState(false);
@@ -29,7 +31,7 @@ export const TeacherDashboard = () => {
             const data = await TeacherService.getStudents(user.id);
             setStudents(data);
         } catch (error) {
-            toast.error("Failed to load students");
+            toast.error(t('admin.dashboard.loadFailed'));
             console.error(error);
         } finally {
             setIsLoading(false);
@@ -40,33 +42,33 @@ export const TeacherDashboard = () => {
         setIsAdding(true);
         try {
            await TeacherService.addStudent(user.id, name, ageGroup);
-           toast.success(`Added ${name} directly to your class`);
+           toast.success(t('admin.dashboard.addedStudentSuccess', { name }));
            await loadStudents(); // Refresh list
         } catch (error) {
-            toast.error("Failed to add student");
+               toast.error(t('admin.dashboard.addFailed'));
         } finally {
             setIsAdding(false);
         }
     };
 
     const handleRemoveStudent = async (studentId: string) => {
-        if (!confirm("Are you sure you want to remove this student? All progress will be lost.")) return;
+        if (!confirm(t('admin.dashboard.confirmRemoveStudent'))) return;
 
         try {
             await TeacherService.removeStudent(user.id, studentId);
             setStudents(prev => prev.filter(s => s.id !== studentId));
-            toast.success("Student removed");
+            toast.success(t('admin.dashboard.removedStudent'));
         } catch (error) {
-            toast.error("Failed to remove student");
+            toast.error(t('admin.dashboard.removeFailed'));
         }
     };
 
     if (user.role !== 'teacherAdmin' && user.role !== 'collegeAdmin') {
         return (
             <Alert>
-                <AlertTitle>Access Restricted</AlertTitle>
+                <AlertTitle>{t('admin.dashboard.accessRestrictedTitle')}</AlertTitle>
                 <AlertDescription>
-                   This dashboard is only available for Teachers and College Admins.
+                   {t('admin.dashboard.accessRestrictedDesc')}
                 </AlertDescription>
             </Alert>
         );
@@ -80,8 +82,8 @@ export const TeacherDashboard = () => {
         <div className="space-y-6">
             <Tabs defaultValue="classroom">
                 <TabsList>
-                    <TabsTrigger value="classroom" className="gap-1"><Users className="w-4 h-4" /> Classroom</TabsTrigger>
-                    <TabsTrigger value="eq-questions" className="gap-1"><Brain className="w-4 h-4" /> EQ Questions</TabsTrigger>
+                    <TabsTrigger value="classroom" className="gap-1"><Users className="w-4 h-4" /> {t('admin.dashboard.tab.classroom')}</TabsTrigger>
+                    <TabsTrigger value="eq-questions" className="gap-1"><Brain className="w-4 h-4" /> {t('admin.dashboard.tab.eqQuestions')}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="classroom">
@@ -89,10 +91,10 @@ export const TeacherDashboard = () => {
                         <div className="flex flex-col gap-2">
                             <h2 className="text-2xl font-bold flex items-center gap-2">
                                 <Users className="w-6 h-6" />
-                                Classroom Management
+                                {t('admin.dashboard.managementTitle')}
                             </h2>
                             <p className="text-muted-foreground">
-                                Manage your students, track their progress, and assign activities.
+                                {t('admin.dashboard.managementDesc')}
                             </p>
                         </div>
 
@@ -109,7 +111,7 @@ export const TeacherDashboard = () => {
 
                             {students.length === 0 && (
                                 <div className="col-span-full text-center p-8 border border-dashed rounded-lg text-muted-foreground">
-                                    No students yet. Add your first student above!
+                                    {t('admin.dashboard.noStudentsYet')}
                                 </div>
                             )}
                         </div>

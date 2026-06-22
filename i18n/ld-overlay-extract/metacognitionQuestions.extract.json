@@ -1,0 +1,5813 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\metacognitionQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Kavya has been studying for a math test for 2 hours by re-reading her notes. She feels like she understands everything. But when she tests herself with practice problems, she gets most wrong. She is confused."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Kavya has been studying for a math test for 2 hours by re-reading her notes. She feels like she understands everything. But when she tests herself with practice problems, she gets most wrong. She is confused."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Kavya has been studying for a math test for 2 hours by re-reading her notes. She feels like she understands everything. But when she tests herself with practice problems, she gets most wrong. She is confused."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the gap between Kavya's feeling of understanding and her actual understanding? What metacognitive insight could help her?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the gap between Kavya's feeling of understanding and her actual understanding? What metacognitive insight could help her?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the gap between Kavya's feeling of understanding and her actual understanding? What metacognitive insight could help her?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'recognising something when you see it' and 'being able to do it yourself'? How does this apply to studying?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'recognising something when you see it' and 'being able to do it yourself'? How does this apply to studying?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'recognising something when you see it' and 'being able to do it yourself'? How does this apply to studying?"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "She is experiencing the 'illusion of knowing' — re-reading feels familiar but doesn't build ability to APPLY the knowledge"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "She is experiencing the 'illusion of knowing' — re-reading feels familiar but doesn't build ability to APPLY the knowledge"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "She is experiencing the 'illusion of knowing' — re-reading feels familiar but doesn't build ability to APPLY the knowledge"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Brilliant metacognitive insight! Familiarity (feeling of knowing) and actual recall/application are DIFFERENT mental processes."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Brilliant metacognitive insight! Familiarity (feeling of knowing) and actual recall/application are DIFFERENT mental processes."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Brilliant metacognitive insight! Familiarity (feeling of knowing) and actual recall/application are DIFFERENT mental processes."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called 'metacognitive monitoring failure': Kavya's brain confused recognition with retrieval. She mistook fluency for mastery."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called 'metacognitive monitoring failure': Kavya's brain confused recognition with retrieval. She mistook fluency for mastery."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called 'metacognitive monitoring failure': Kavya's brain confused recognition with retrieval. She mistook fluency for mastery."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better strategy: test yourself FIRST (retrieval practice). If you can't recall it without looking, you don't know it yet. Struggle = learning signal."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better strategy: test yourself FIRST (retrieval practice). If you can't recall it without looking, you don't know it yet. Struggle = learning signal."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better strategy: test yourself FIRST (retrieval practice). If you can't recall it without looking, you don't know it yet. Struggle = learning signal."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "She should study longer — 2 hours is not enough for math"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "She should study longer — 2 hours is not enough for math"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "She should study longer — 2 hours is not enough for math"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "More time with the WRONG strategy won't help. The problem is the METHOD, not the amount of time."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "More time with the WRONG strategy won't help. The problem is the METHOD, not the amount of time."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "More time with the WRONG strategy won't help. The problem is the METHOD, not the amount of time."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Re-reading creates familiarity but not mastery. Kavya needs ACTIVE retrieval — closing the book and trying to solve problems."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Re-reading creates familiarity but not mastery. Kavya needs ACTIVE retrieval — closing the book and trying to solve problems."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Re-reading creates familiarity but not mastery. Kavya needs ACTIVE retrieval — closing the book and trying to solve problems."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive insight: always CHECK your understanding actively. Don't trust the feeling of familiarity — test yourself instead."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive insight: always CHECK your understanding actively. Don't trust the feeling of familiarity — test yourself instead."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive insight: always CHECK your understanding actively. Don't trust the feeling of familiarity — test yourself instead."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "She should ask the teacher for simpler problems — the test material might be too hard"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "She should ask the teacher for simpler problems — the test material might be too hard"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "She should ask the teacher for simpler problems — the test material might be too hard"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Maybe, but the first step should be understanding WHY she failed. The issue might be her study strategy, not the content difficulty."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Maybe, but the first step should be understanding WHY she failed. The issue might be her study strategy, not the content difficulty."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Maybe, but the first step should be understanding WHY she failed. The issue might be her study strategy, not the content difficulty."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognitive self-assessment: 'Was my study method effective? How do I know when I actually understand something?'"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognitive self-assessment: 'Was my study method effective? How do I know when I actually understand something?'"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognitive self-assessment: 'Was my study method effective? How do I know when I actually understand something?'"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Changing strategy first: try practice problems → identify gaps → review → test again. This is active learning with self-monitoring."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Changing strategy first: try practice problems → identify gaps → review → test again. This is active learning with self-monitoring."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Changing strategy first: try practice problems → identify gaps → review → test again. This is active learning with self-monitoring."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "She should give up on math — maybe it is not her strength"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "She should give up on math — maybe it is not her strength"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "She should give up on math — maybe it is not her strength"
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a 'fixed mindset' response. The problem is not ability — it is study strategy. That can always be changed."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a 'fixed mindset' response. The problem is not ability — it is study strategy. That can always be changed."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a 'fixed mindset' response. The problem is not ability — it is study strategy. That can always be changed."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognition teaches: when you are not learning, it is a SIGNAL to change your strategy — not evidence of inability."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognition teaches: when you are not learning, it is a SIGNAL to change your strategy — not evidence of inability."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Metacognition teaches: when you are not learning, it is a SIGNAL to change your strategy — not evidence of inability."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better: reflect on the strategy, not the self. 'My approach was ineffective' is more useful than 'I am bad at this'."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better: reflect on the strategy, not the self. 'My approach was ineffective' is more useful than 'I am bad at this'."
+    },
+    {
+      "id": "ld-meta-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Better: reflect on the strategy, not the self. 'My approach was ineffective' is more useful than 'I am bad at this'."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Rohan, who just started learning chess, confidently beats all his friends. He says: 'I am probably one of the best players in the school.' A week later he enters the school tournament and loses every single game."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Rohan, who just started learning chess, confidently beats all his friends. He says: 'I am probably one of the best players in the school.' A week later he enters the school tournament and loses every single game."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Rohan, who just started learning chess, confidently beats all his friends. He says: 'I am probably one of the best players in the school.' A week later he enters the school tournament and loses every single game."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why did Rohan overestimate his skill so dramatically? What metacognitive pattern explains this?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why did Rohan overestimate his skill so dramatically? What metacognitive pattern explains this?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why did Rohan overestimate his skill so dramatically? What metacognitive pattern explains this?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How can someone know what they DON'T know? What strategies help you identify the boundaries of your own knowledge?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How can someone know what they DON'T know? What strategies help you identify the boundaries of your own knowledge?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How can someone know what they DON'T know? What strategies help you identify the boundaries of your own knowledge?"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "The Dunning-Kruger effect — beginners lack the skill to recognise how much they don't yet know"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "The Dunning-Kruger effect — beginners lack the skill to recognise how much they don't yet know"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "The Dunning-Kruger effect — beginners lack the skill to recognise how much they don't yet know"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly! The Dunning-Kruger effect: beginners overestimate because they don't know enough to know what they don't know."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly! The Dunning-Kruger effect: beginners overestimate because they don't know enough to know what they don't know."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly! The Dunning-Kruger effect: beginners overestimate because they don't know enough to know what they don't know."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "As skill increases, people become MORE aware of complexity and often temporarily feel LESS confident (knowing how much remains to learn)."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "As skill increases, people become MORE aware of complexity and often temporarily feel LESS confident (knowing how much remains to learn)."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "As skill increases, people become MORE aware of complexity and often temporarily feel LESS confident (knowing how much remains to learn)."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive strategy: seek out challenges BEYOND your comfort zone to reveal the true boundaries of your knowledge."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive strategy: seek out challenges BEYOND your comfort zone to reveal the true boundaries of your knowledge."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognitive strategy: seek out challenges BEYOND your comfort zone to reveal the true boundaries of your knowledge."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "His friends are bad players, so beating them gave Rohan false confidence"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "His friends are bad players, so beating them gave Rohan false confidence"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "His friends are bad players, so beating them gave Rohan false confidence"
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Partially right — his sample of comparison was limited. But the deeper issue is that he lacked awareness that his sample was too narrow."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Partially right — his sample of comparison was limited. But the deeper issue is that he lacked awareness that his sample was too narrow."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Partially right — his sample of comparison was limited. But the deeper issue is that he lacked awareness that his sample was too narrow."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is the Dunning-Kruger pattern: not knowing how much you don't know. His friends being weak was part of it — but his self-assessment was also uncalibrated."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is the Dunning-Kruger pattern: not knowing how much you don't know. His friends being weak was part of it — but his self-assessment was also uncalibrated."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is the Dunning-Kruger pattern: not knowing how much you don't know. His friends being weak was part of it — but his self-assessment was also uncalibrated."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both insights are valid! Good metacognition includes knowing: (1) the limits of your own knowledge, AND (2) the limits of your comparison sample."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both insights are valid! Good metacognition includes knowing: (1) the limits of your own knowledge, AND (2) the limits of your comparison sample."
+    },
+    {
+      "id": "ld-meta-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both insights are valid! Good metacognition includes knowing: (1) the limits of your own knowledge, AND (2) the limits of your comparison sample."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on noticing and correcting a flawed reasoning pattern. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on noticing and correcting a flawed reasoning pattern. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on noticing and correcting a flawed reasoning pattern. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for noticing and correcting a flawed reasoning pattern."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on adjusting learning strategies after poor results. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on adjusting learning strategies after poor results. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on adjusting learning strategies after poor results. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for adjusting learning strategies after poor results."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on distinguishing confusion from understanding. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on distinguishing confusion from understanding. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on distinguishing confusion from understanding. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for distinguishing confusion from understanding."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Ananya has a strong belief that 'people are basically selfish'. She reads news articles and naturally notices stories that confirm this belief. She rarely notices stories about selfless kindness. A friend challenges her to do a 'balanced reading experiment': read 5 stories actively looking for selflessness."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Ananya has a strong belief that 'people are basically selfish'. She reads news articles and naturally notices stories that confirm this belief. She rarely notices stories about selfless kindness. A friend challenges her to do a 'balanced reading experiment': read 5 stories actively looking for selflessness."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Ananya has a strong belief that 'people are basically selfish'. She reads news articles and naturally notices stories that confirm this belief. She rarely notices stories about selfless kindness. A friend challenges her to do a 'balanced reading experiment': read 5 stories actively looking for selflessness."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What cognitive bias is Ananya experiencing? How can the experiment help her apply metacognitive correction?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What cognitive bias is Ananya experiencing? How can the experiment help her apply metacognitive correction?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What cognitive bias is Ananya experiencing? How can the experiment help her apply metacognitive correction?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What does it mean to hold a belief 'with calibrated confidence'? How is that different from certainty or doubt?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What does it mean to hold a belief 'with calibrated confidence'? How is that different from certainty or doubt?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What does it mean to hold a belief 'with calibrated confidence'? How is that different from certainty or doubt?"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Confirmation bias — the experiment helps by forcing deliberate search for DISCONFIRMING evidence, recalibrating her mental model"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Confirmation bias — the experiment helps by forcing deliberate search for DISCONFIRMING evidence, recalibrating her mental model"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Confirmation bias — the experiment helps by forcing deliberate search for DISCONFIRMING evidence, recalibrating her mental model"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Confirmation bias: our minds naturally filter for evidence that matches existing beliefs. We SEE what we already believe."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Confirmation bias: our minds naturally filter for evidence that matches existing beliefs. We SEE what we already believe."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Confirmation bias: our minds naturally filter for evidence that matches existing beliefs. We SEE what we already believe."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The experiment forces metacognitive debiasing: deliberately looking for counter-examples. This is how to overcome unconscious filtering."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The experiment forces metacognitive debiasing: deliberately looking for counter-examples. This is how to overcome unconscious filtering."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The experiment forces metacognitive debiasing: deliberately looking for counter-examples. This is how to overcome unconscious filtering."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "After the experiment, Ananya can hold her belief more accurately: 'Some people are selfish some of the time' rather than an absolute claim."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "After the experiment, Ananya can hold her belief more accurately: 'Some people are selfish some of the time' rather than an absolute claim."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "After the experiment, Ananya can hold her belief more accurately: 'Some people are selfish some of the time' rather than an absolute claim."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Ananya's belief is correct — news does mostly show selfish behaviour"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Ananya's belief is correct — news does mostly show selfish behaviour"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Ananya's belief is correct — news does mostly show selfish behaviour"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "News outlets do over-report negative events (negativity bias in media). But the question here is about Ananya's COGNITIVE PROCESS, not news accuracy."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "News outlets do over-report negative events (negativity bias in media). But the question here is about Ananya's COGNITIVE PROCESS, not news accuracy."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "News outlets do over-report negative events (negativity bias in media). But the question here is about Ananya's COGNITIVE PROCESS, not news accuracy."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The friend's experiment is valuable regardless: it trains Ananya to notice things she was FILTERING OUT — even if negative events are more common."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The friend's experiment is valuable regardless: it trains Ananya to notice things she was FILTERING OUT — even if negative events are more common."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The friend's experiment is valuable regardless: it trains Ananya to notice things she was FILTERING OUT — even if negative events are more common."
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognition: even when our beliefs are partly correct, we should ask — 'Am I seeing the full picture, or only the part that fits my existing view?'"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognition: even when our beliefs are partly correct, we should ask — 'Am I seeing the full picture, or only the part that fits my existing view?'"
+    },
+    {
+      "id": "ld-meta-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Metacognition: even when our beliefs are partly correct, we should ask — 'Am I seeing the full picture, or only the part that fits my existing view?'"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on calibrating certainty in an argument. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on calibrating certainty in an argument. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on calibrating certainty in an argument. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for calibrating certainty in an argument."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on recognising when to revise a belief. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on recognising when to revise a belief. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on recognising when to revise a belief. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for recognising when to revise a belief."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on epistemic humility in group settings. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on epistemic humility in group settings. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on epistemic humility in group settings. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for epistemic humility in group settings."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on metacognitive monitoring during problem solving. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on metacognitive monitoring during problem solving. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on metacognitive monitoring during problem solving. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does thinking check help you choose the answer?"
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this thinking check question."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    },
+    {
+      "id": "ld-meta-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for metacognitive monitoring during problem solving."
+    }
+  ]
+}

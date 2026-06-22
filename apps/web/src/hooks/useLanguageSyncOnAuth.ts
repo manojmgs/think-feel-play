@@ -7,21 +7,32 @@
  */
 
 import { useEffect } from 'react';
-import { useAuth } from '@/contexts/useAuth';
 import { CloudLanguageService } from '@/services/language/cloudLanguageService';
+import { useAuth } from '@/contexts/useAuth';
 
 export function useLanguageSyncOnAuth() {
-  const { isAuthenticated, user } = useAuth();
+  // useAuth throws when no AuthProvider is present — make this hook tolerant so
+  // components that render LanguageProvider in isolation (tests) don't fail.
+  let isAuthenticated = false;
+  let userId: string | undefined;
+
+  try {
+    const auth = useAuth();
+    isAuthenticated = !!auth.isAuthenticated;
+    userId = auth.user?.id;
+  } catch (e) {
+    // No AuthProvider in the tree — skip background sync.
+    return;
+  }
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.id) return;
+    if (!isAuthenticated || !userId) return;
 
     console.log('[useLanguageSyncOnAuth] User authenticated, retrying language sync queue');
 
-    // Retry any pending language syncs
     CloudLanguageService.retrySyncQueue(true).catch(error => {
       console.warn('[useLanguageSyncOnAuth] Error retrying sync queue:', error);
     });
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated, userId]);
 }
 

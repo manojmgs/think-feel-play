@@ -101,19 +101,19 @@ describe('ScenarioCard planning tokens (12-15)', () => {
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     // Attempt 2
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     // Attempt 3
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     // Gate presents
     fireEvent.click(screen.getByText('Open reflection'));

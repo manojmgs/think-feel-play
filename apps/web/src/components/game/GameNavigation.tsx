@@ -45,10 +45,10 @@ const GameNavigation = ({
         >
           <span className="text-5xl block mb-4">🎮</span>
           <h2 className="text-kid-lg font-bold text-foreground mb-2">
-            Continue Playing?
+            {t('game.continuePlaying.title')}
           </h2>
           <p className="text-kid-base text-muted-foreground mb-6">
-            You have an unfinished game. Would you like to continue where you left off?
+            {t('game.continuePlaying.message')}
           </p>
           
           <div className="flex flex-col gap-3">
@@ -64,7 +64,7 @@ const GameNavigation = ({
               variant="outline"
               className="w-full h-12 text-kid-base rounded-2xl"
             >
-              Start Fresh
+              {t('game.startFresh')}
             </Button>
           </div>
         </motion.div>

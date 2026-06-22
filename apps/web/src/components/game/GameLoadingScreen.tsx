@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface GameLoadingScreenProps {
   onComplete: () => void;
@@ -17,18 +18,19 @@ export function GameLoadingScreen({
   onComplete,
   minDuration = 2000 // 2 seconds for smooth feel
 }: GameLoadingScreenProps) {
+  const { t } = useLanguage();
   const [progress, setProgress] = useState(0);
-  const [loadingText, setLoadingText] = useState('Loading...');
+  const [loadingText, setLoadingText] = useState(t('game.loading.loading'));
 
   // Simulate loading progress
   useEffect(() => {
     console.log('[GameLoadingScreen] Starting loading animation');
     
     const loadingMessages = [
-      'Loading...',
-      'Preparing games...',
-      'Almost ready...',
-      'Let\'s play!',
+      t('game.loading.loading'),
+      t('game.loading.preparing'),
+      t('game.loading.almostReady'),
+      t('game.loading.letsPlay'),
     ];
 
     const startTime = Date.now();
@@ -56,7 +58,7 @@ export function GameLoadingScreen({
       console.log('[GameLoadingScreen] Cleanup - clearing interval');
       clearInterval(interval);
     };
-  }, [minDuration, onComplete]);
+  }, [minDuration, onComplete, t]);
 
   return (
     <motion.div
@@ -138,7 +140,7 @@ export function GameLoadingScreen({
           transition={{ delay: 0.2 }}
           className="text-lg md:text-xl text-white/80 mt-3 italic font-medium"
         >
-          Little Mind, Big Potential
+          {t('game.tagline')}
         </motion.p>
       </motion.div>
 

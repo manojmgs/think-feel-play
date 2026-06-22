@@ -56,6 +56,9 @@ interface ClockMasterUiStrings {
   reflectionExplainBtn: string;
   /** Reflection gate overlay — retry action */
   reflectionRetryBtn: string;
+  supportiveTag: string;
+  reflectionTitle: string;
+  warmupText: string;
   /** Real-world bridge — title */
   realWorldBridgeTitle: string;
   /** Real-world bridge — body text */
@@ -95,6 +98,9 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     'I see it! 👀',
     reflectionExplainBtn:    'Got it! ✓',
     reflectionRetryBtn:      'Try again →',
+    supportiveTag:           'Nice try—look at one hand at a time.',
+    reflectionTitle:         "Let's think together",
+    warmupText:              'Effort matters most. We learn step by step.',
     realWorldBridgeTitle:    '🔍 Detective tip!',
     realWorldBridgeBody:     'You just told time like a detective! Ask your parent what time it is right now and set the clock together.',
     realWorldBridgeClose:    'Got it! 👍',
@@ -125,6 +131,9 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     'दिख गया! 👀',
     reflectionExplainBtn:    'समझ गया! ✓',
     reflectionRetryBtn:      'फिर कोशिश करो →',
+    supportiveTag:           'अच्छी कोशिश—एक-एक सुई को देखो।',
+    reflectionTitle:         'चलो साथ में सोचें',
+    warmupText:              'मेहनत सबसे ज़रूरी है। हम एक-एक कदम से सीखते हैं।',
     realWorldBridgeTitle:    '🔍 जासूस की तरह!',
     realWorldBridgeBody:     'तुमने जासूस की तरह समय बताया! अभी अपने माँ-पापा से पूछो कितने बजे हैं और साथ में घड़ी सेट करो।',
     realWorldBridgeClose:    'ठीक है! 👍',
@@ -155,6 +164,9 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     '¡Ya lo veo! 👀',
     reflectionExplainBtn:    '¡Entendido! ✓',
     reflectionRetryBtn:      'Intentar otra vez →',
+    supportiveTag:           'Buen intento—mira una manecilla a la vez.',
+    reflectionTitle:         'Pensemos juntos',
+    warmupText:              'El esfuerzo importa más. Aprendemos paso a paso.',
     realWorldBridgeTitle:    '🔍 ¡Consejo de detective!',
     realWorldBridgeBody:     '¡Acabas de decir la hora como un detective! Pregúntale a tu padre/madre qué hora es ahora y pon el reloj juntos.',
     realWorldBridgeClose:    '¡Entendido! 👍',
@@ -185,6 +197,9 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     'Je le vois ! 👀',
     reflectionExplainBtn:    'Compris ! ✓',
     reflectionRetryBtn:      'Réessayer →',
+    supportiveTag:           'Bel essai — regarde une aiguille à la fois.',
+    reflectionTitle:         'Réfléchissons ensemble',
+    warmupText:              'L\'effort compte le plus. Nous apprenons pas à pas.',
     realWorldBridgeTitle:    '🔍 Astuce de détective !',
     realWorldBridgeBody:     'Tu viens de lire l’heure comme un détective ! Demande à ton parent quelle heure il est maintenant et réglez l’horloge ensemble.',
     realWorldBridgeClose:    'Compris ! 👍',
@@ -215,6 +230,9 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     'رأيته! 👀',
     reflectionExplainBtn:    'فهمت! ✓',
     reflectionRetryBtn:      'حاول مجدداً →',
+    supportiveTag:           'محاولة جيدة — انظر إلى عقرب واحد في كل مرة.',
+    reflectionTitle:         'لنفكر معًا',
+    warmupText:              'المحاولة أهم شيء. نتعلم خطوة خطوة.',
     realWorldBridgeTitle:    '🔍 نصيحة المحقق!',
     realWorldBridgeBody:     'لقد قرأت الوقت مثل محقق! اسأل أحد والديك كم الساعة الآن وضبطا الساعة معاً.',
     realWorldBridgeClose:    'حسناً! 👍',
@@ -245,11 +263,16 @@ const UI_STRINGS: Record<ClockMasterUiLanguage, ClockMasterUiStrings> = {
     reflectionNoticeBtn:     'Ich sehe es! 👀',
     reflectionExplainBtn:    'Verstanden! ✓',
     reflectionRetryBtn:      'Nochmal versuchen →',
+    supportiveTag:           'Guter Versuch—schau einen Zeiger nach dem anderen an.',
+    reflectionTitle:         'Lass uns zusammen nachdenken',
+    warmupText:              'Anstrengung zählt am meisten. Wir lernen Schritt für Schritt.',
     realWorldBridgeTitle:    '🔍 Detektiv-Tipp!',
     realWorldBridgeBody:     'Du hast die Zeit wie ein Detektiv gelesen! Frage deine Eltern, wie spät es jetzt ist, und stellt die Uhr zusammen.',
     realWorldBridgeClose:    'Alles klar! 👍',
   },
 };
+
+export const clockMasterUiStrings = UI_STRINGS;
 
 // ── Public API ────────────────────────────────────────────────────────────────
 

@@ -293,17 +293,29 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
 
   // ─── Delete ──────────────────────────────────────────────────────────────────
   const deleteProfile = useCallback(async (profileOrId: PlayerProfile | string) => {
-    const id = typeof profileOrId === 'string' ? profileOrId : profileOrId.id;
-    const existing = profiles.find(p => p.id === id);
-    if (!existing) return;
+    const requestedId = typeof profileOrId === 'string' ? profileOrId : profileOrId.id;
+    const existing = profiles.find((profile) => (
+      String(profile.id) === String(requestedId) ||
+      String(profile.serverId) === String(requestedId)
+    ));
+    if (!existing) {
+      console.warn('[useProfileCRUD] Delete profile not found', {
+        requestedId: String(requestedId),
+        available: profiles.map((profile) => ({ id: profile.id, serverId: profile.serverId ?? null })),
+      });
+      return;
+    }
     const confirmed = window.confirm(`Delete profile "${existing.name}"? This action cannot be undone.`);
     if (!confirmed) return;
 
-    const updated = profiles.filter(p => p.id !== id);
+    const resolvedProfileId = String(existing.id);
+    const updated = profiles.filter((profile) => String(profile.id) !== resolvedProfileId);
     identity.commitProfiles(updated, setProfiles, setCurrentProfile as unknown as (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void, { keepCurrent: true });
 
     try {
-      const serverId = existing.serverId ? Number(existing.serverId) : undefined;
+      const serverId = existing.serverId && existing.serverId.trim().length > 0
+        ? existing.serverId
+        : (String(existing.id).startsWith('local_') ? undefined : String(existing.id));
       if (serverId) await ApiClient.profiles.delete(serverId);
     } catch (e) {
       console.warn('[useProfileCRUD] Failed to delete profile on server:', e);

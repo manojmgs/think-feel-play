@@ -16,6 +16,7 @@
 
 import { useState, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { RegulationAnchor } from './regulation/RegulationAnchor';
 import { submitAnswer } from '@/services/sessionAnswerService';
 import { getLowestEligibleBloom } from '@/services/scoring/bloomGatingService';
@@ -102,43 +103,43 @@ interface Q2Prompt {
   subSkill: string;
 }
 
-function getQ2Prompt(ageBand: string): Q2Prompt {
+function getQ2Prompt(t: any, ageBand: string): Q2Prompt {
   // Stranger scenario — lowest empathy distance, REMEMBER level
   switch (ageBand) {
     case '3-5':
       return {
         questionId: 'q2_stranger_3_5',
-        text: 'Imagine a child you have never met looks sad. What do you notice about their face?',
+        text: t('game.firstSession.q2.stranger.3_5'),
         subSkill: 'emotion_recognition_stranger',
       };
     case '5-7':
       return {
         questionId: 'q2_stranger_5_7',
-        text: 'A child you never saw before is sitting alone at lunch. What might they be feeling?',
+        text: t('game.firstSession.q2.stranger.5_7'),
         subSkill: 'emotion_recognition_stranger',
       };
     case '8-10':
       return {
         questionId: 'q2_stranger_8_10',
-        text: 'You see a student you don\'t know drop all their books in the hallway. What feelings might they be experiencing?',
+        text: t('game.firstSession.q2.stranger.8_10'),
         subSkill: 'empathy_projection_stranger',
       };
     case '11-13':
       return {
         questionId: 'q2_stranger_11_13',
-        text: 'A student you\'ve never spoken to seems left out during group work. What might that feel like from their perspective?',
+        text: t('game.firstSession.q2.stranger.11_13'),
         subSkill: 'perspective_taking_stranger',
       };
     case '14-17':
       return {
         questionId: 'q2_stranger_14_17',
-        text: 'Someone you don\'t know is being publicly criticised. What range of emotions might they be navigating internally?',
+        text: t('game.firstSession.q2.stranger.14_17'),
         subSkill: 'perspective_taking_complex',
       };
     default:
       return {
         questionId: 'q2_stranger_default',
-        text: 'Imagine someone you have never met looks upset. What might they be feeling?',
+        text: t('game.firstSession.q2.stranger.default'),
         subSkill: 'emotion_recognition_stranger',
       };
   }
@@ -146,42 +147,42 @@ function getQ2Prompt(ageBand: string): Q2Prompt {
 
 // ── Q3 reflection prompt ───────────────────────────────────────────────────────
 
-function getQ3Prompt(ageBand: string): Q2Prompt {
+function getQ3Prompt(t: any, ageBand: string): Q2Prompt {
   switch (ageBand) {
     case '3-5':
       return {
         questionId: 'q3_reflection_3_5',
-        text: 'How are you feeling right now?',
+        text: t('game.firstSession.q3.reflection.3_5'),
         subSkill: 'self_reflection',
       };
     case '5-7':
       return {
         questionId: 'q3_reflection_5_7',
-        text: 'What was it like thinking about someone you don\'t know?',
+        text: t('game.firstSession.q3.reflection.5_7'),
         subSkill: 'self_reflection',
       };
     case '8-10':
       return {
         questionId: 'q3_reflection_8_10',
-        text: 'What did you notice about yourself during this session?',
+        text: t('game.firstSession.q3.reflection.8_10'),
         subSkill: 'metacognition_reflection',
       };
     case '11-13':
       return {
         questionId: 'q3_reflection_11_13',
-        text: 'What did this bring up for you? There\'s no right answer — just your honest observation.',
+        text: t('game.firstSession.q3.reflection.11_13'),
         subSkill: 'honest_reflection',
       };
     case '14-17':
       return {
         questionId: 'q3_reflection_14_17',
-        text: 'Reflect on what shifted for you during this session. What do you notice now that you didn\'t notice at the start?',
+        text: t('game.firstSession.q3.reflection.14_17'),
         subSkill: 'reflective_integration',
       };
     default:
       return {
         questionId: 'q3_reflection_default',
-        text: 'How are you feeling now? What did you notice during this session?',
+        text: t('game.firstSession.q3.reflection.default'),
         subSkill: 'self_reflection',
       };
   }
@@ -237,6 +238,8 @@ function ChildFirstSessionFlowContent({
   const childName = childProfile.nickname ?? childProfile.name;
   const language  = childProfile.preferredLanguage ?? 'en';
 
+  const { t } = useLanguage();
+
   // Q2 config — enforced here: stranger + lowest Bloom (stable reference)
   const q2Config = useMemo(() => ({
     emotionalProximity: 'stranger' as const,
@@ -244,8 +247,8 @@ function ChildFirstSessionFlowContent({
     regulationRequired: 1,
   }), [ageBand]);
 
-  const q2Prompt = getQ2Prompt(ageBand);
-  const q3Prompt = getQ3Prompt(ageBand);
+  const q2Prompt = getQ2Prompt(t, ageBand);
+  const q3Prompt = getQ3Prompt(t, ageBand);
 
   // ── Phase handlers ─────────────────────────────────────────────────────
 

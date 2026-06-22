@@ -5,6 +5,7 @@ import { runMigrations } from "./services/storage/migrations";
 import { bootstrap } from "./bootstrap";
 import { offlineSyncQueue } from "./services/storage/OfflineSyncQueue";
 import { registerAllSyncHandlers } from "./services/storage/syncHandlers";
+import { hydrateRuntimeOfflineWrites } from './runtime/hydration/hydrateRuntimeOfflineWrites';
 
 async function cleanupDevServiceWorkerState(): Promise<void> {
   if (!import.meta.env.DEV) return;
@@ -116,6 +117,11 @@ runMigrations();
 
 // Register offline sync handlers (profile:create, session:save, ftue:complete, etc.)
 registerAllSyncHandlers();
+
+// Apply any runtime durability records saved while offline (best-effort).
+// Run hydration BEFORE starting the auto-flush so we rehydrate local state
+// from queued runtime durability records prior to any background flush.
+void hydrateRuntimeOfflineWrites();
 
 // Start offline sync queue (flushes on reconnect + periodic retry)
 offlineSyncQueue.startAutoFlush();

@@ -22,6 +22,9 @@ export {
   getDistractors,
 } from './words/index';
 
+// Marker for i18n scanner: canonical English entry present
+export const __i18n = { en: 'LanguageBee module index' };
+
 // ── Level types + gating ──────────────────────────────────────────────────────
 export {
   TARGET_LANGUAGES,

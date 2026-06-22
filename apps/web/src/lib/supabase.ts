@@ -25,8 +25,14 @@ export interface SupabaseBrowserConfig {
 }
 
 function readBrowserSupabaseEnv(name: string): string {
-  const value = (import.meta.env[name] ?? '') as string;
-  return value.trim();
+  switch (name) {
+    case SUPABASE_BROWSER_URL_ENV:
+      return (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
+    case SUPABASE_BROWSER_ANON_KEY_ENV:
+      return (import.meta.env.VITE_SUPABASE_ANON_KEY ?? '').trim();
+    default:
+      return '';
+  }
 }
 
 /** Read the browser-safe Supabase configuration from Vite environment variables. */

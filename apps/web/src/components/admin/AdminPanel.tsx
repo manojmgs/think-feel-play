@@ -38,7 +38,7 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
     // To force it for admin, we might want to clear the key first.
     localStorage.removeItem('thinkfeel_migration_v1_cleanup_system_questions');
     runMigrations();
-    toast({ title: '✅ Maintenance Complete', description: 'System data cleanup has been performed.' });
+    toast({ title: t('admin.panel.maintenanceCompleteTitle'), description: t('admin.panel.maintenanceCompleteDesc') });
   };
 
   return (
@@ -54,9 +54,9 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               <div>
                 <h1 className="text-kid-xl font-bold text-foreground">
                   {t('adminPanel')}
-                  {user.role === 'admin' && <span className="text-xs ml-2 bg-yellow-200 text-yellow-800 px-2 py-1 rounded-full">Free Tier</span>}
-                  {user.role === 'parentAdmin' && <span className="text-xs ml-2 bg-purple-200 text-purple-800 px-2 py-1 rounded-full">Parent</span>}
-                  {user.role === 'teacherAdmin' && <span className="text-xs ml-2 bg-blue-200 text-blue-800 px-2 py-1 rounded-full">Teacher</span>}
+                  {user.role === 'admin' && <span className="text-xs ml-2 bg-yellow-200 text-yellow-800 px-2 py-1 rounded-full">{t('admin.panel.badge.freeTier')}</span>}
+                  {user.role === 'parentAdmin' && <span className="text-xs ml-2 bg-purple-200 text-purple-800 px-2 py-1 rounded-full">{t('admin.panel.badge.parent')}</span>}
+                  {user.role === 'teacherAdmin' && <span className="text-xs ml-2 bg-blue-200 text-blue-800 px-2 py-1 rounded-full">{t('admin.panel.badge.teacher')}</span>}
                 </h1>
                 <p className="text-kid-sm text-muted-foreground">
                   {t('manageQuestionsAndGameSettings')}
@@ -64,14 +64,14 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               </div>
             </div>
              <div className="flex gap-4">
-               {showUpsell && (
-                   <Button
-                    className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold animate-pulse"
-                    onClick={() => setShowUpgradeModal(true)}
-                   >
-                       👑 Upgrade Admin
-                   </Button>
-               )}
+             {showUpsell && (
+               <Button
+              className="bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold animate-pulse"
+              onClick={() => setShowUpgradeModal(true)}
+               >
+                 {t('admin.panel.upgradeAdminBtn')}
+               </Button>
+             )}
                <Button variant="outline" onClick={onLogout}>
                   {t('logout')}
                </Button>
@@ -92,7 +92,7 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
               value="education"
               className="h-full rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-lg"
             >
-              📚 Education
+              📚 {t('admin.panel.educationTab')}
             </TabsTrigger>
 
             <TabsTrigger
@@ -140,9 +140,9 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
              ) : (
                 <div className="game-card flex flex-col items-center justify-center p-12 text-center bg-muted/5">
                     <School className="w-16 h-16 text-muted-foreground mb-4" />
-                    <h3 className="text-xl font-bold mb-2">Classroom Mode Locked</h3>
-                    <p className="mb-6 max-w-md text-muted-foreground">Manage students, assign homework, and track class progress with a Teacher or College account.</p>
-                    <Button onClick={() => setShowUpgradeModal(true)}>Unlocking Teaching Tools</Button>
+                      <h3 className="text-xl font-bold mb-2">{t('admin.panel.classroomLockedTitle')}</h3>
+                      <p className="mb-6 max-w-md text-muted-foreground">{t('admin.panel.classroomLockedDesc')}</p>
+                      <Button onClick={() => setShowUpgradeModal(true)}>{t('admin.panel.unlockTeachingToolsBtn')}</Button>
                 </div>
              )}
           </TabsContent>
@@ -155,9 +155,9 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
                  <div className="game-card flex flex-col items-center justify-center p-12 text-center bg-muted/5 relative overflow-hidden">
                      <div className="absolute inset-0 bg-background/80 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center">
                         <Trophy className="w-16 h-16 text-yellow-500 mb-4" />
-                        <h3 className="text-xl font-bold mb-2">Competitions are Premium Features</h3>
-                        <p className="mb-6 max-w-md text-muted-foreground">Host class-wide or school-wide championships with a Teacher Admin account.</p>
-                        <Button onClick={() => setShowUpgradeModal(true)}>Upgrade to Host</Button>
+                        <h3 className="text-xl font-bold mb-2">{t('admin.panel.competitionsPremiumTitle')}</h3>
+                        <p className="mb-6 max-w-md text-muted-foreground">{t('admin.panel.competitionsPremiumDesc')}</p>
+                        <Button onClick={() => setShowUpgradeModal(true)}>{t('admin.panel.upgradeToHostBtn')}</Button>
                      </div>
                      {/* Render obscured content behind */}
                      <div className="opacity-20 pointer-events-none filter blur-sm">
@@ -172,19 +172,19 @@ const AdminPanel = ({ onLogout }: AdminPanelProps) => {
             <div className="mt-8 p-4 border-2 border-dashed border-border rounded-xl">
                <h3 className="font-bold mb-2">🛠️ Developer Tools</h3>
                <Button variant="outline" size="sm" onClick={handleManualMigration}>
-                 Run System Migration
+                 {t('admin.panel.runSystemMigrationBtn')}
                </Button>
-               <Button variant="outline" size="sm" onClick={() => { runMigrationAndQueueTranslations(['es','hi']); toast({ title: 'Queued translations', description: 'Translation requests queued for es & hi' }); }} className="ml-3">
-                Migrate Questions → Multi-lang
+               <Button variant="outline" size="sm" onClick={() => { runMigrationAndQueueTranslations(['es','hi']); toast({ title: t('admin.panel.queuedTranslationsTitle'), description: t('admin.panel.queuedTranslationsDesc', { langs: 'es, hi' }) }); }} className="ml-3">
+                {t('admin.panel.migrateQuestionsBtn')}
                </Button>
                <Button variant="outline" size="sm" onClick={async () => {
                  const res = await runAutoTranslateAll(['es','hi']);
                  const drafted = res.filter(r => r.status === 'drafted').length;
                  const skipped = res.filter(r => r.status === 'skipped').length;
                  const errored = res.filter(r => r.status === 'error').length;
-                 toast({ title: 'MT Run Complete', description: `Drafted: ${drafted}, Skipped: ${skipped}, Errors: ${errored}` });
+                 toast({ title: t('admin.panel.mtRunCompleteTitle'), description: t('admin.panel.mtRunCompleteDesc', { drafted, skipped, errored }) });
                }} className="ml-3">
-                Auto-Translate (AI Drafts)
+                {t('admin.panel.autoTranslateBtn')}
                </Button>
             </div>
           </TabsContent>

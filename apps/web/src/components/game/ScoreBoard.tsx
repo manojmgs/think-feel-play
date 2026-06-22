@@ -30,15 +30,17 @@ interface ScoreBoardProps {
 }
 
 // Skill icons per MASTER_DESIGN_FRAMEWORK skill clusters
-const SKILL_ICONS: Record<keyof SkillProgress, { emoji: string; label: string }> = {
-  emotion: { emoji: '😊', label: 'Emotion' },
-  logic: { emoji: '🧠', label: 'Logic' },
-  empathy: { emoji: '❤️', label: 'Empathy' },
-  'problem-solving': { emoji: '🔧', label: 'Problem' },
+// labelKey will be translated in-place so labels are localized.
+const SKILL_ICONS: Record<keyof SkillProgress, { emoji: string; labelKey: string }> = {
+  emotion: { emoji: '😊', labelKey: 'game.skill.emotion' },
+  logic: { emoji: '🧠', labelKey: 'game.skill.logic' },
+  empathy: { emoji: '❤️', labelKey: 'game.skill.empathy' },
+  'problem-solving': { emoji: '🔧', labelKey: 'game.skill.problemSolving' },
 };
 
 // Render skill badges instead of numeric score
 const SkillBadges = ({ skills, totalQuestions: _totalQuestions }: { skills?: SkillProgress; totalQuestions: number }) => {
+  const { t } = useLanguage();
   if (!skills) return null;
 
   const activeSkills = Object.entries(skills).filter(([_, count]) => count > 0);
@@ -47,7 +49,7 @@ const SkillBadges = ({ skills, totalQuestions: _totalQuestions }: { skills?: Ski
     return (
       <div className="flex items-center gap-1 text-muted-foreground text-xs">
         <span>🌱</span>
-        <span>Growing...</span>
+        <span>{t('game.skillsGrowing')}</span>
       </div>
     );
   }
@@ -60,7 +62,7 @@ const SkillBadges = ({ skills, totalQuestions: _totalQuestions }: { skills?: Ski
           <div
             key={skill}
             className="flex items-center gap-1 px-2 py-1 bg-primary/10 rounded-full text-xs font-bold"
-            title={`${skillInfo.label}: ${count} patterns discovered`}
+            title={`${t(skillInfo.labelKey)}: ${count} ${t('game.patternsDiscovered')}`}
           >
             <span>{skillInfo.emoji}</span>
             <span className="text-primary">{count}</span>

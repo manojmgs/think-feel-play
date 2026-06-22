@@ -95,7 +95,10 @@ describe('Ages 8-10 question bank', () => {
   it('all questions have reflection (required for 8+)', () => {
     for (const q of consequenceQuestionsAge8to10) {
       expect(q.reflection, q.id).toBeDefined();
-      expect(q.reflection!.prompt.length).toBeGreaterThan(10);
+      const promptText = typeof q.reflection?.prompt === 'string'
+        ? q.reflection.prompt
+        : q.reflection?.prompt?.en ?? '';
+      expect(promptText.length).toBeGreaterThan(10);
     }
   });
 });

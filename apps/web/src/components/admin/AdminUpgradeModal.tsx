@@ -36,26 +36,41 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
   const roles = [
     {
       id: AdminRole.ParentAdmin,
-      title: t('Parent Admin'),
+      title: t('admin.upgrade.roles.parent.title'),
       icon: Users,
-      description: 'Perfect for managing your own child\'s progress.',
-      features: ['Single Child Profile', 'Basic Analytics', 'Ad-free Experience', 'Priority Support'],
+      description: t('admin.upgrade.roles.parent.description'),
+      features: [
+        t('admin.upgrade.roles.parent.features.singleChildProfile'),
+        t('admin.upgrade.roles.parent.features.basicAnalytics'),
+        t('admin.upgrade.roles.parent.features.adFree'),
+        t('admin.upgrade.roles.parent.features.prioritySupport'),
+      ],
       price: '$9.99/mo'
     },
     {
         id: AdminRole.TeacherAdmin,
-        title: 'Teacher Admin',
+        title: t('admin.upgrade.roles.teacher.title'),
         icon: GraduationCap,
-        description: 'Manage a classroom of students.',
-        features: ['Up to 30 Students', 'Competition Hosting', 'Class Analytics', 'Bulk Printing'],
+        description: t('admin.upgrade.roles.teacher.description'),
+        features: [
+          t('admin.upgrade.roles.teacher.features.upTo30Students'),
+          t('admin.upgrade.roles.teacher.features.competitionHosting'),
+          t('admin.upgrade.roles.teacher.features.classAnalytics'),
+          t('admin.upgrade.roles.teacher.features.bulkPrinting'),
+        ],
         price: 'Institutional'
     },
     {
         id: AdminRole.CollegeAdmin,
-        title: 'College Admin',
+        title: t('admin.upgrade.roles.college.title'),
         icon: School,
-        description: 'For institutions and research groups.',
-        features: ['Unlimited Students', 'Branded Portal', 'Raw Data Access', 'API Access'],
+        description: t('admin.upgrade.roles.college.description'),
+        features: [
+          t('admin.upgrade.roles.college.features.unlimitedStudents'),
+          t('admin.upgrade.roles.college.features.brandedPortal'),
+          t('admin.upgrade.roles.college.features.rawDataAccess'),
+          t('admin.upgrade.roles.college.features.apiAccess'),
+        ],
         price: 'Contact Sales'
     }
   ];
@@ -95,8 +110,8 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
   const ensureContact = () => {
     if (isContactValid(contact)) return true;
     toast({
-      title: 'Contact required',
-      description: 'Please enter an email or phone so we can identify your admin subscription.',
+      title: t('admin.upgrade.contactRequiredTitle'),
+      description: t('admin.upgrade.contactRequiredDesc'),
       variant: 'destructive'
     });
     return false;
@@ -142,17 +157,17 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
             (v): v is string => Boolean(v),
           );
 
-          setManualDetails({
-              title: method === 'iban' ? 'Bank Transfer (IBAN)' : (method === 'wise' ? 'Wise Transfer' : 'Bank Transfer (India)'),
+            setManualDetails({
+              title: method === 'iban' ? t('admin.upgrade.manualTitleIban') : (method === 'wise' ? t('admin.upgrade.manualTitleWise') : t('admin.upgrade.manualTitleIndia')),
               lines,
               method
-          });
+            });
           return;
       }
 
       toast({
-        title: 'Please use Stripe',
-        description: 'This plan requires Stripe payment. Choose Credit/Debit Card or manual transfer.',
+        title: t('admin.upgrade.useStripeTitle'),
+        description: t('admin.upgrade.useStripeDesc'),
         variant: 'destructive'
       });
   };
@@ -173,8 +188,8 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
 
       await upgradeAdminRole(selectedRole);
       toast({
-          title: 'Payment Successful!',
-          description: `Transaction ID: ${transactionId}`,
+          title: t('admin.upgrade.paymentSuccess'),
+          description: t('admin.upgrade.paymentSuccessDesc', { id: transactionId }),
       });
       setShowStripeModal(false);
       onClose();
@@ -184,10 +199,10 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
       // This is now handled by ManualPaymentForm onSuccess, but kept if we need a callback wrapper.
       // Actually, we should close modal here.
       await upgradeAdminRole(selectedRole!);
-      toast({
-          title: "Transfer Reported",
-          description: "We will verify shortly. Access unlocked!",
-      });
+        toast({
+          title: t('admin.upgrade.transferReported'),
+          description: t('admin.upgrade.transferReportedDesc'),
+        });
       setManualDetails(null);
       onClose();
   };
@@ -198,25 +213,25 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl w-full bg-background/95 backdrop-blur-xl border-primary/20">
         <div className="flex min-h-0 flex-col">
-          <DialogHeader>
+           <DialogHeader>
             <DialogTitle className="text-3xl font-bold text-center">
-               {showStripeModal
-                  ? 'Enter Card Details'
-                  : manualDetails
-                      ? manualDetails.title
-                      : (step === 'select-role' ? 'Select Your Admin Role' : 'Complete Subscription')}
+              {showStripeModal
+                ? t('admin.upgrade.enterCardDetails')
+                : manualDetails
+                   ? manualDetails.title
+                   : (step === 'select-role' ? t('admin.upgrade.selectRoleTitle') : t('admin.upgrade.completeSubscription'))}
             </DialogTitle>
             <DialogDescription className="text-center text-lg">
-               {showStripeModal
-                  ? 'Secure payment via Stripe'
-                  : manualDetails
-                      ? 'Please transfer the exact amount to:'
-                      : (step === 'select-role'
-                          ? 'Choose the plan that fits your needs to unlock full admin capabilities.'
-                          : `Upgrading to ${roles.find(r => r.id === selectedRole)?.title}`)
-               }
+              {showStripeModal
+                ? t('admin.upgrade.securePayment')
+                : manualDetails
+                   ? t('admin.upgrade.manualTransferPlease')
+                   : (step === 'select-role'
+                      ? t('admin.upgrade.choosePlanDesc')
+                      : t('admin.upgrade.upgradingTo', { role: roles.find(r => r.id === selectedRole)?.title }))
+              }
             </DialogDescription>
-          </DialogHeader>
+           </DialogHeader>
 
           {/* Scrollable body: prevents content from being cut off on mobile */}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-4 [-webkit-overflow-scrolling:touch]">
@@ -269,7 +284,7 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
                                         </div>
                                         <div className="w-full mt-auto">
                                             <Button className="w-full font-bold">
-                                                {role.price === 'Contact Sales' ? 'Request Access' : `Select ${role.price}`}
+                                              {role.price === 'Contact Sales' ? t('admin.upgrade.requestAccess') : t('admin.upgrade.selectPrice', { price: role.price })}
                                             </Button>
                                         </div>
                                     </div>
@@ -281,16 +296,14 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
                     {step === 'payment' && (
                         <div className="max-w-md mx-auto w-full mt-6">
                           <div className="mb-4">
-                            <label className="text-sm font-medium">Contact (email or phone)</label>
+                            <label className="text-sm font-medium">{t('admin.upgrade.contactLabel')}</label>
                             <Input
                               value={contact}
                               onChange={(e) => { setContactTouched(true); setContact(e.target.value); }}
-                              placeholder="you@example.com or +1 555 123 4567"
+                              placeholder={t('admin.upgrade.contactPlaceholder')}
                               className="mt-2"
                             />
-                            <p className="text-xs text-muted-foreground mt-1">
-                              We use this to identify your subscription and support you if there is a payment issue.
-                            </p>
+                            <p className="text-xs text-muted-foreground mt-1">{t('admin.upgrade.contactHelper')}</p>
                           </div>
                           <div className="grid gap-4">
                               {paymentMethods.map((method) => (
@@ -309,13 +322,13 @@ export const AdminUpgradeModal: React.FC<AdminUpgradeModalProps> = ({ isOpen, on
                                   </Button>
                               ))}
                           </div>
-                          <Button
+                            <Button
                               variant="ghost"
                               className="w-full mt-4"
                               onClick={() => setStep('select-role')}
-                          >
-                              Back to Plans
-                          </Button>
+                            >
+                              {t('admin.upgrade.backToPlans')}
+                            </Button>
                         </div>
                     )}
                 </>

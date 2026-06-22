@@ -15,6 +15,7 @@
  */
 
 import { useCallback } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import type { ChildSessionProfile } from './ChildFirstSessionFlow';
 
 // ── Props ─────────────────────────────────────────────────────────────────────
@@ -28,20 +29,20 @@ export interface ChildProfileSelectorProps {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatLastPlayed(dateString?: string): string {
-  if (!dateString) return 'New profile';
+function formatLastPlayed(t: any, dateString?: string): string {
+  if (!dateString) return t('game.played.new');
   const date = new Date(dateString);
-  if (isNaN(date.getTime())) return 'New profile';
+  if (isNaN(date.getTime())) return t('game.played.new');
 
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-  if (diffDays === 0) return 'Played today';
-  if (diffDays === 1) return 'Played yesterday';
-  if (diffDays < 7)  return `Played ${diffDays} days ago`;
-  if (diffDays < 30) return `Played ${Math.floor(diffDays / 7)} week${diffDays >= 14 ? 's' : ''} ago`;
-  return `Played ${Math.floor(diffDays / 30)} month${diffDays >= 60 ? 's' : ''} ago`;
+  if (diffDays === 0) return t('game.played.today');
+  if (diffDays === 1) return t('game.played.yesterday');
+  if (diffDays < 7)  return t('game.played.daysAgo', { count: diffDays });
+  if (diffDays < 30) return t('game.played.weeksAgo', { count: Math.floor(diffDays / 7) });
+  return t('game.played.monthsAgo', { count: Math.floor(diffDays / 30) });
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -51,6 +52,8 @@ export function ChildProfileSelector({
   onSelectProfile,
   onOpenParentDashboard,
 }: ChildProfileSelectorProps) {
+  const { t } = useLanguage();
+
   const handleSelect = useCallback(
     (id: string) => { onSelectProfile(id); },
     [onSelectProfile],
@@ -61,14 +64,14 @@ export function ChildProfileSelector({
       className="min-h-screen flex flex-col items-center justify-center
         bg-gradient-to-b from-purple-50 to-white px-6 py-10"
       role="main"
-      aria-label="Choose who's playing"
+      aria-label={t('game.whosPlayingAria')}
     >
       {/* Header */}
       <div className="mb-8 text-center">
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800">
-          Who's playing today?
+          {t('game.whosPlayingTitle')}
         </h1>
-        <p className="text-gray-500 mt-2 text-sm">Choose your profile to continue</p>
+        <p className="text-gray-500 mt-2 text-sm">{t('game.chooseProfileToContinue')}</p>
       </div>
 
       {/* Profile grid */}
@@ -91,12 +94,12 @@ export function ChildProfileSelector({
         <button
           type="button"
           onClick={onOpenParentDashboard}
-          aria-label="Open parent dashboard — requires PIN"
+          aria-label={t('game.parentDashboardAria')}
           className="text-sm text-gray-400 hover:text-gray-600 transition-colors
             underline underline-offset-2 focus:outline-none focus:ring-2
             focus:ring-purple-300 rounded px-2 py-1"
         >
-          Parent Dashboard
+          {t('common.parentSettings')}
         </button>
       </div>
     </div>
@@ -112,10 +115,11 @@ interface ChildProfileCardProps {
 
 function ChildProfileCard({ profile, onSelect }: ChildProfileCardProps) {
   const displayName = profile.nickname ?? profile.name;
+  const { t } = useLanguage();
   // lastPlayedAt would come from profile metadata — currently in ChildSessionProfile
   // as an optional extension field; fall back to undefined
   const lastPlayedAt = (profile as ChildSessionProfile & { lastPlayedAt?: string }).lastPlayedAt;
-  const lastPlayedLabel = formatLastPlayed(lastPlayedAt);
+  const lastPlayedLabel = formatLastPlayed(t, lastPlayedAt);
 
   return (
     <button

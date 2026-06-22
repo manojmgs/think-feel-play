@@ -41,6 +41,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 import {
   customTranslationService,
@@ -56,6 +57,7 @@ interface AdminTranslationPanelProps {
 }
 
 export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPanelProps) {
+  const { t } = useLanguage();
   const [translations, setTranslations] = useState<CustomTranslation[]>([]);
   const [requests, setRequests] = useState<TranslationRequest[]>([]);
   const [selectedTranslation, setSelectedTranslation] = useState<CustomTranslation | null>(null);
@@ -98,11 +100,11 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
     );
 
     if (success) {
-      toast.success('Translation approved! ✅');
+      toast.success(t('admin.translation.approved'));
       loadData();
       setIsReviewDialogOpen(false);
     } else {
-      toast.error('Failed to approve translation');
+      toast.error(t('admin.translation.approveFailed'));
     }
   };
 
@@ -113,12 +115,12 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
     );
 
     if (success) {
-      toast.success('Translation rejected');
+      toast.success(t('admin.translation.rejected'));
       loadData();
       setIsReviewDialogOpen(false);
       setReviewNotes('');
     } else {
-      toast.error('Failed to reject translation');
+      toast.error(t('admin.translation.rejectFailed'));
     }
   };
 
@@ -131,7 +133,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
     a.download = `translations_export_${new Date().toISOString().split('T')[0]}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    toast.success('Translations exported! 📥');
+    toast.success(t('admin.translation.exported'));
   };
 
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -142,7 +144,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
     reader.onload = (e) => {
       const content = e.target?.result as string;
       const result = customTranslationService.importTranslations(content);
-      toast.success(`Imported ${result.success} translations (${result.failed} duplicates skipped)`);
+      toast.success(t('admin.translation.imported', { success: result.success, failed: result.failed }));
       loadData();
     };
     reader.readAsText(file);
@@ -178,22 +180,22 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
         <div>
           <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <Globe className="w-6 h-6 text-primary" />
-            Translation Management
+            {t('admin.translation.managementTitle')}
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
-            Review and approve translations from parents and teachers
+            {t('admin.translation.managementDesc')}
           </p>
         </div>
 
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleExport}>
             <Download className="w-4 h-4 mr-2" />
-            Export
+            {t('admin.translation.exportBtn')}
           </Button>
           <Button variant="outline" asChild>
             <label>
               <Upload className="w-4 h-4 mr-2" />
-              Import
+              {t('admin.translation.importBtn')}
               <input
                 type="file"
                 accept=".json"
@@ -211,7 +213,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Pending Review</p>
+                <p className="text-sm text-muted-foreground">{t('admin.translation.stats.pending')}</p>
                 <p className="text-2xl font-bold text-yellow-600">{stats.pending}</p>
               </div>
               <Clock className="w-8 h-8 text-yellow-600/20" />
@@ -223,7 +225,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Approved</p>
+                <p className="text-sm text-muted-foreground">{t('admin.translation.stats.approved')}</p>
                 <p className="text-2xl font-bold text-green-600">{stats.approved}</p>
               </div>
               <CheckCircle className="w-8 h-8 text-green-600/20" />
@@ -235,7 +237,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Rejected</p>
+                <p className="text-sm text-muted-foreground">{t('admin.translation.stats.rejected')}</p>
                 <p className="text-2xl font-bold text-red-600">{stats.rejected}</p>
               </div>
               <XCircle className="w-8 h-8 text-red-600/20" />
@@ -247,7 +249,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Total</p>
+                <p className="text-sm text-muted-foreground">{t('admin.translation.stats.total')}</p>
                 <p className="text-2xl font-bold">{stats.totalTranslations}</p>
               </div>
               <FileText className="w-8 h-8 text-primary/20" />
@@ -264,7 +266,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by question ID or translation text..."
+                  placeholder={t('admin.translation.searchPlaceholder')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -281,10 +283,10 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="all">{t('admin.translation.status.all')}</SelectItem>
+                <SelectItem value="pending">{t('admin.translation.status.pending')}</SelectItem>
+                <SelectItem value="approved">{t('admin.translation.status.approved')}</SelectItem>
+                <SelectItem value="rejected">{t('admin.translation.status.rejected')}</SelectItem>
               </SelectContent>
             </Select>
 
@@ -297,7 +299,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Languages</SelectItem>
+                <SelectItem value="all">{t('admin.translation.lang.all')}</SelectItem>
                 <SelectItem value="en">🇬🇧 English</SelectItem>
                 <SelectItem value="es">🇪🇸 Spanish</SelectItem>
                 <SelectItem value="hi">🇮🇳 Hindi</SelectItem>
@@ -313,15 +315,15 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
       <Card>
         <CardHeader>
           <CardTitle>
-            Translations ({filteredTranslations.length})
+            {t('admin.translation.translationsTitle')} ({filteredTranslations.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
           {filteredTranslations.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Bell className="w-12 h-12 mx-auto mb-4 opacity-20" />
-              <p>No translations found</p>
-              <p className="text-sm mt-2">Try adjusting your filters</p>
+              <p>{t('admin.translation.noTranslationsFound')}</p>
+              <p className="text-sm mt-2">{t('admin.translation.tryAdjustFilters')}</p>
             </div>
           ) : (
             <div className="space-y-4">
@@ -347,7 +349,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                                   {translation.questionId}
                                 </p>
                                 <p className="text-xs text-muted-foreground">
-                                  Field: {translation.field}
+                                  {t('admin.translation.field')}: {translation.field}
                                 </p>
                               </div>
                             </div>
@@ -361,13 +363,13 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg">
                             <div>
                               <p className="text-xs font-semibold text-muted-foreground mb-2">
-                                Original Text
+                                {t('admin.translation.originalText')}
                               </p>
                               <p className="text-sm">{translation.originalText}</p>
                             </div>
                             <div>
                               <p className="text-xs font-semibold text-muted-foreground mb-2">
-                                Translated Text
+                                {t('admin.translation.translatedText')}
                               </p>
                               <p className="text-sm font-medium">{translation.translatedText}</p>
                             </div>
@@ -393,7 +395,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                                   onClick={() => handleApprove(translation)}
                                 >
                                   <CheckCircle className="w-4 h-4 mr-1" />
-                                  Approve
+                                  {t('admin.translation.approveBtn')}
                                 </Button>
                                 <Button
                                   size="sm"
@@ -401,7 +403,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
                                   onClick={() => openReviewDialog(translation)}
                                 >
                                   <XCircle className="w-4 h-4 mr-1" />
-                                  Reject
+                                  {t('admin.translation.rejectBtn')}
                                 </Button>
                               </div>
                             )}
@@ -433,9 +435,9 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
       <Dialog open={isReviewDialogOpen} onOpenChange={setIsReviewDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject Translation</DialogTitle>
+            <DialogTitle>{t('admin.translation.rejectDialogTitle')}</DialogTitle>
             <DialogDescription>
-              Please provide a reason for rejecting this translation
+              {t('admin.translation.rejectDialogDescription')}
             </DialogDescription>
           </DialogHeader>
 
@@ -449,7 +451,7 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
               </div>
 
               <Textarea
-                placeholder="e.g., Translation is inaccurate, Missing context, Grammar errors..."
+                placeholder={t('admin.translation.rejectPlaceholder')}
                 value={reviewNotes}
                 onChange={(e) => setReviewNotes(e.target.value)}
                 rows={3}
@@ -459,13 +461,13 @@ export function AdminTranslationPanel({ adminId, adminName }: AdminTranslationPa
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsReviewDialogOpen(false)}>
-              Cancel
+              {t('admin.translation.cancelBtn')}
             </Button>
             <Button
               variant="destructive"
               onClick={() => selectedTranslation && handleReject(selectedTranslation)}
             >
-              Reject Translation
+              {t('admin.translation.rejectConfirmBtn')}
             </Button>
           </DialogFooter>
         </DialogContent>

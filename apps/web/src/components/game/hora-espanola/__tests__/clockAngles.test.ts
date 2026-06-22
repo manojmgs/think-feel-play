@@ -453,7 +453,7 @@ describe('validateNumeralPositions — detects off-by-one numeral placement', ()
     );
     const r = validateNumeralPositions(mirrored, CX, CY);
     expect(r.valid).toBe(false);
-    expect(r.errors.some((e) => e.includes('Hour 3'))).toBe(true);
+    expect(r.errors.some((e) => e.includes('Hour numeral 3'))).toBe(true);
   });
 });
 

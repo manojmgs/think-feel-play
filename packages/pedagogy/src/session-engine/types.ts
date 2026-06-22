@@ -120,6 +120,8 @@ export interface AnswerSubmission {
 // ── Answer Evaluation Result ──
 
 export interface AnswerEvaluation {
+  /** Optional quality rank (0 best → 3 needs scaffolding). Used by reflection gating. */
+  readonly qualityRank?: number;
   readonly correct: boolean;
   readonly efficiency: number;           // 0-1
   readonly feedback: string;

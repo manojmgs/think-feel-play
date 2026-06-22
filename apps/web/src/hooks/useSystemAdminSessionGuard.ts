@@ -27,6 +27,10 @@ const CHECK_INTERVAL_MS = 60_000; // re-check every minute
 
 type SupabaseFactor = { factor_type?: string; type?: string };
 
+export function isLocalDevMfaBypassEnabled(): boolean {
+  return import.meta.env.DEV === true && import.meta.env.VITE_DEV_BYPASS === 'true';
+}
+
 /** Read whether a Supabase user/session exposes a TOTP MFA factor. */
 export function hasTotpMfa(user: unknown): boolean {
   if (!user || typeof user !== 'object') return false;
@@ -82,10 +86,15 @@ export function useSystemAdminSessionGuard(): void {
     if (!isSystemAdmin) return;
 
     let intervalId: ReturnType<typeof setInterval> | null = null;
+    const localDevMfaBypassEnabled = isLocalDevMfaBypassEnabled();
 
     const runGuard = async (): Promise<void> => {
-      const allowed = await enforceSystemAdminMfa(navigate);
-      if (!allowed) return;
+      if (localDevMfaBypassEnabled) {
+        console.info('[SystemAdminGuard] Local dev MFA bypass enabled');
+      } else {
+        const allowed = await enforceSystemAdminMfa(navigate);
+        if (!allowed) return;
+      }
 
       const stored = safeStorage.get(SYSTEM_ADMIN_LOGIN_TIME_KEY);
       if (!stored) {

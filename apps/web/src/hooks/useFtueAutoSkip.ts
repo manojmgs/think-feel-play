@@ -12,11 +12,12 @@
 
 import { useEffect, useRef } from 'react';
 import { useAuth } from '@/contexts/useAuth';
-import { isParentPinSet } from '@/services/parent/parentPinService';
+import { getParentPinStatusFromServer } from '@/services/parent/parentPinApi';
 import { checkExistingCloudProfile, getReentryEmail, hydrateChildProfilesFromDb } from '@/services/storage/cloudProfileService';
 import { toast } from '@/hooks/use-toast';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
-import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
+import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
+import { FtueRole } from '@/components/ftue/ftue.constants';
 import type { FTUEState } from '@/components/ftue/FTUEFlow';
 
 // ─── Hook Interface ────────────────────────────────────────────────────────────
@@ -29,53 +30,6 @@ export interface UseFtueAutoSkipProps {
 }
 
 // ─── Pure helpers (module-level — CC contribution = 0 to hook) ────────────────
-
-/** Cache the PIN marker locally so future loads skip the server round-trip. */
-function cachePinLocally(): void {
-  try {
-    browserStorage.setItem('pequemente_parent_pin_v1', JSON.stringify({
-      version: 1, pin: '****', updatedAtIso: new Date().toISOString(),
-    }));
-  } catch { /* ignore storage errors */ }
-}
-
-/** Build the "FTUE already complete" state for a returning authenticated parent. */
-function buildCompletedParentState(base: FTUEState, email: string | null, name: string | null): FTUEState {
-  return {
-    ...base,
-    role: FtueRole.Parent,
-    parentEmail: email ?? base.parentEmail ?? null,
-    parentName: name ?? base.parentName ?? null,
-    parentPinSet: true,
-    tutorialCompleted: true,
-    currentStep: 'complete',
-  };
-}
-
-/** Fire onComplete for a returning authenticated parent — marks FTUE storage complete. */
-function completeFtueForParent(
-  state: FTUEState,
-  email: string | null,
-  name: string | null,
-  onComplete: (s: FTUEState) => void,
-): void {
-  try { browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true'); } catch { /* ignore */ }
-  onComplete(buildCompletedParentState(state, email, name));
-}
-
-/**
- * Query the Vercel API to see if a PIN is set on the server.
- * Pure async function — CC = 3, no React dependencies.
- */
-async function fetchServerPinStatus(accessToken: string): Promise<boolean> {
-  const res = await fetch('/api/parent-pin?route=status', {
-    method: 'GET',
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) return false;
-  const data = await res.json() as { isPinSet?: boolean };
-  return data.isPinSet === true;
-}
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
@@ -92,40 +46,32 @@ export function useFtueAutoSkip({
   const { isAuthenticated, user, session } = useAuth();
   const hasCheckedReentryRef = useRef(false);
 
-  // ── Effect 1: PIN check → complete FTUE immediately if PIN already set ──────
+  // ── Effect 0: Teacher account gate → skip only after auth is present ──────
+  useEffect(() => {
+    if (state.currentStep !== 'teacher-account') return;
+    if (!isAuthenticated || !user?.email) return;
+
+    consumeFtueAuthResumeIntent();
+    updateState({
+      role: FtueRole.Teacher,
+      teacherEmail: user.email,
+      teacherName: user.displayName ?? null,
+      currentStep: 'consent',
+    });
+  }, [state.currentStep, isAuthenticated, user?.email, user?.displayName, updateState]);
+
+  // ── Effect 1: Cloud-confirmed PIN check → advance past parent PIN only ─────
   useEffect(() => {
     if (!isDraftHydrated || !isAuthenticated) return;
+    if (state.role !== FtueRole.Parent || state.currentStep !== 'parent-pin') return;
 
     const checkPinStatus = async () => {
-      const userEmail = user?.email ?? null;
-      const userName = user?.displayName ?? null;
-
-      // Fast path: local storage cache (CC +1)
-      if (isParentPinSet()) {
-        const hydration = await hydrateChildProfilesFromDb();
-        if (state.role === FtueRole.Parent && hydration.count <= 0) {
-          toast({
-            title: 'Child name required',
-            description: 'Add your child profile before finishing setup.',
-            variant: 'destructive',
-          });
-          updateState({ currentStep: 'avatar' });
-          return;
-        }
-        completeFtueForParent(state, userEmail, userName, onComplete);
-        return;
-      }
-
-      // Slow path: server check (CC +2)
-      const accessToken = session?.access_token;
-      if (!accessToken) return;
-
       try {
-        const isPinSet = await fetchServerPinStatus(accessToken);
+        const response = await getParentPinStatusFromServer();
+        const isPinSet = response.data?.isPinSet === true;
         if (isPinSet) {
-          cachePinLocally();
           const hydration = await hydrateChildProfilesFromDb();
-          if (state.role === FtueRole.Parent && hydration.count <= 0) {
+          if (hydration.count <= 0) {
             toast({
               title: 'Child name required',
               description: 'Add your child profile before finishing setup.',
@@ -134,7 +80,7 @@ export function useFtueAutoSkip({
             updateState({ currentStep: 'avatar' });
             return;
           }
-          completeFtueForParent(state, userEmail, userName, onComplete);
+          updateState({ parentPinSet: true });
         }
       } catch (err) {
         console.warn('[useFtueAutoSkip] Could not check server PIN status:', err);
@@ -144,11 +90,12 @@ export function useFtueAutoSkip({
     void checkPinStatus();
   // Stable primitives — avoids re-run on state updates
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDraftHydrated, isAuthenticated, user?.id, session?.access_token]);
+  }, [isDraftHydrated, isAuthenticated, state.role, state.currentStep, updateState]);
 
-  // ── Effect 2: Re-entry check → skip FTUE if cloud profile already exists ───
+  // ── Effect 2: Re-entry check → never complete FTUE from marker alone ──────
   useEffect(() => {
     if (!isDraftHydrated || !isAuthenticated || hasCheckedReentryRef.current) return;
+    if (state.currentStep !== 'parent-verification') return;
     hasCheckedReentryRef.current = true;
 
     const checkReentry = async () => {
@@ -169,14 +116,6 @@ export function useFtueAutoSkip({
           updateState({ currentStep: 'avatar' });
           return;
         }
-        try { browserStorage.setItem(FTUE_STORAGE_KEYS.completed, 'true'); } catch { /* ignore */ }
-        onComplete({
-          ...state,
-          role: FtueRole.Parent,
-          isDemoFlow: false,
-          tutorialCompleted: true,
-          currentStep: 'complete',
-        });
       } catch (err) {
         console.warn('[useFtueAutoSkip] Re-entry check failed:', err);
         hasCheckedReentryRef.current = false; // allow retry
@@ -185,7 +124,7 @@ export function useFtueAutoSkip({
 
     void checkReentry();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDraftHydrated, isAuthenticated, user?.id]);
+  }, [isDraftHydrated, isAuthenticated, user?.id, state.currentStep, state.role, updateState]);
 
   // ── Effect 3: Parent verification skip → auto-advance if already verified ──
   useEffect(() => {

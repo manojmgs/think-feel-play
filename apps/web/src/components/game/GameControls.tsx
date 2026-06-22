@@ -59,7 +59,7 @@ export function GameControls({
   position = 'top-right',
   variant = 'default',
 }: GameControlsProps) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -88,26 +88,26 @@ export function GameControls({
     try {
       if (!document.fullscreenElement) {
         await document.documentElement.requestFullscreen();
-        toast.success('Entered fullscreen mode');
+        toast.success(t('game.controls.enteredFullscreen'));
       } else {
         await document.exitFullscreen();
-        toast.success('Exited fullscreen mode');
+        toast.success(t('game.controls.exitedFullscreen'));
       }
     } catch (err) {
       console.error('Fullscreen error:', err);
-      toast.error('Fullscreen not supported');
+      toast.error(t('game.controls.fullscreenNotSupported'));
     }
   };
 
   const handleLanguageChange = (newLang: SupportedLanguage) => {
     setLanguage(newLang);
     const langConfig = supportedLanguages.find(l => l.code === newLang);
-    toast.success(`Language changed to ${langConfig?.name || newLang}`);
+    toast.success(t('game.controls.languageChanged', { name: langConfig?.name || newLang }));
   };
 
   const handleVoiceToggle = () => {
     setVoiceEnabled(!voiceEnabled);
-    toast.success(voiceEnabled ? 'Voice paused' : 'Voice enabled');
+    toast.success(voiceEnabled ? t('game.controls.voicePaused') : t('game.controls.voiceEnabled'));
   };
 
   const positionClasses = {
@@ -140,7 +140,7 @@ export function GameControls({
           className={variant === 'game' ? 'bg-card/80 backdrop-blur hover:bg-card' : ''}
         >
           <ArrowLeft className="w-4 h-4" />
-          {variant !== 'minimal' && <span className="ml-1">Back</span>}
+          {variant !== 'minimal' && <span className="ml-1">{t('common.back')}</span>}
         </Button>
       )}
 
@@ -153,7 +153,7 @@ export function GameControls({
           className={variant === 'game' ? 'bg-red-500/80 backdrop-blur hover:bg-red-500' : ''}
         >
           <X className="w-4 h-4" />
-          {variant !== 'minimal' && <span className="ml-1">Quit</span>}
+          {variant !== 'minimal' && <span className="ml-1">{t('game.controls.quit')}</span>}
         </Button>
       )}
 
@@ -200,7 +200,7 @@ export function GameControls({
             <VolumeX className="w-4 h-4" />
           )}
           {variant !== 'minimal' && (
-            <span className="ml-1">{voiceEnabled ? 'On' : 'Off'}</span>
+            <span className="ml-1">{voiceEnabled ? t('game.controls.on') : t('game.controls.off')}</span>
           )}
         </Button>
       )}
@@ -230,7 +230,7 @@ export function GameControls({
           className="bg-orange-500/80 backdrop-blur hover:bg-orange-500"
         >
           <Lock className="w-4 h-4" />
-          {variant !== 'minimal' && <span className="ml-1">Parent</span>}
+          {variant !== 'minimal' && <span className="ml-1">{t('game.controls.parent')}</span>}
         </Button>
       )}
     </div>
