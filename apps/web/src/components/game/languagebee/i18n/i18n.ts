@@ -46,6 +46,14 @@ export type LanguageBeeUIKey =
   | 'wordsLearned'
   | 'wordsToLevelUp'
   | 'yourLevels'
+  | 'whenReady'
+  // Placement check
+  | 'placementTitle'
+  | 'placementBody'
+  | 'placementPrompt'
+  | 'placementKnowIt'
+  | 'placementShowMe'
+  | 'placementSkip'
   // Language selector
   | 'pickLanguage'
   | 'switchLanguage'
@@ -119,6 +127,27 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   locked: {
     en: 'Locked', hi: 'बंद है', es: 'Bloqueado', fr: 'Verrouillé', ar: 'مقفل', de: 'Gesperrt',
+  },
+  whenReady: {
+    en: 'When you’re ready', hi: 'जब आप तैयार हों', es: 'Cuando estés listo', fr: 'Quand tu seras prêt', ar: 'عندما تكون مستعدًا', de: 'Wenn du bereit bist',
+  },
+  placementTitle: {
+    en: 'Let’s find your starting point', hi: 'आइए आपका शुरुआती स्तर ढूँढें', es: 'Encontremos tu punto de partida', fr: 'Trouvons ton point de départ', ar: 'لنجد نقطة انطلاقك', de: 'Finden wir deinen Startpunkt',
+  },
+  placementBody: {
+    en: 'Tap the words you already know. No pressure — this just helps us begin in the right place.', hi: 'जो शब्द आप पहले से जानते हैं उन्हें चुनें। कोई दबाव नहीं — यह बस सही जगह से शुरू करने में मदद करता है।', es: 'Toca las palabras que ya conoces. Sin presión: esto solo nos ayuda a empezar en el lugar correcto.', fr: 'Touche les mots que tu connais déjà. Pas de pression — ça nous aide juste à bien commencer.', ar: 'اضغط على الكلمات التي تعرفها بالفعل. لا ضغط — هذا يساعدنا فقط على البدء من المكان المناسب.', de: 'Tippe auf die Wörter, die du schon kennst. Kein Druck — das hilft uns nur, am richtigen Punkt zu starten.',
+  },
+  placementPrompt: {
+    en: 'Do you know this word?', hi: 'क्या आप यह शब्द जानते हैं?', es: '¿Conoces esta palabra?', fr: 'Connais-tu ce mot ?', ar: 'هل تعرف هذه الكلمة؟', de: 'Kennst du dieses Wort?',
+  },
+  placementKnowIt: {
+    en: 'I know it', hi: 'मैं जानता हूँ', es: 'La conozco', fr: 'Je le connais', ar: 'أعرفها', de: 'Kenne ich',
+  },
+  placementShowMe: {
+    en: 'New to me', hi: 'मेरे लिए नया', es: 'Es nueva', fr: 'Nouveau pour moi', ar: 'جديدة عليّ', de: 'Neu für mich',
+  },
+  placementSkip: {
+    en: 'Start from the beginning', hi: 'शुरुआत से शुरू करें', es: 'Empezar desde el principio', fr: 'Commencer depuis le début', ar: 'ابدأ من البداية', de: 'Von vorne beginnen',
   },
   learnAnotherLanguage: {
     en: 'Learn another language?', hi: 'एक और भाषा सीखें?', es: '¿Aprender otro idioma?', fr: 'Apprendre une autre langue ?', ar: 'هل تريد تعلم لغة أخرى؟', de: 'Eine weitere Sprache lernen?',

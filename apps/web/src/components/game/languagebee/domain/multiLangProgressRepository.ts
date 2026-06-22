@@ -151,6 +151,37 @@ export function setSupportLanguage(
   return next;
 }
 
+/**
+ * Records the outcome of the quick placement check for a language and marks it
+ * done so it is never re-offered. `startLevel` is the ZPD starting level the
+ * placement engine recommended (already capped to the age ceiling); skipping
+ * the check passes 'A1'. Sets currentLevel + unlockedLevels accordingly.
+ */
+export function applyPlacement(
+  storage: LanguageProgressStoragePort,
+  state: MultiLangProgressState,
+  language: TargetLanguage,
+  startLevel: CEFRLevel,
+): MultiLangProgressState {
+  const idx = CEFR_LEVELS_ORDER.indexOf(startLevel);
+  const unlocked = CEFR_LEVELS_ORDER.slice(0, idx + 1);
+  const prev = state.languageProgress[language] ?? defaultLanguageCEFRProgress(language);
+  const next: MultiLangProgressState = {
+    ...state,
+    languageProgress: {
+      ...state.languageProgress,
+      [language]: {
+        ...prev,
+        currentLevel: startLevel,
+        unlockedLevels: unlocked,
+        placementDone: true,
+      },
+    },
+  };
+  saveMultiLangState(storage, next);
+  return next;
+}
+
 // ── Session recording & level-up ──────────────────────────────────────────────
 
 export interface LangSessionInput {

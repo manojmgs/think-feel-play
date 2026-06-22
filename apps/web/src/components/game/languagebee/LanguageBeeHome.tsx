@@ -10,7 +10,7 @@
  */
 
 import { useState } from 'react';
-import { Sparkles, Star, BookOpen, Zap, Trophy, Globe } from 'lucide-react';
+import { Sparkles, Star, BookOpen, Zap, Trophy, Globe, ArrowLeft } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -208,15 +208,20 @@ function CEFRProgressPanel({
               const isUnlocked = progress.unlockedLevels.includes(lvl);
               const isCurrent = lvl === progress.currentLevel;
               const isAccessible = accessibleLevels.includes(lvl);
-              if (!isAccessible) return null;
+              // Above the child's age ceiling: shown faintly as an aspiration
+              // ("when you're ready"), never as a locked/blocked gate.
+              const aspirational = !isAccessible;
               return (
                 <span
                   key={lvl}
+                  title={aspirational ? tUI('whenReady', uiLang) : undefined}
                   className={`text-xs px-2 py-0.5 rounded-full font-semibold border transition-all ${
                     isCurrent
-                      ? 'bg-purple-600 text-white border-purple-600'
+                      ? 'bg-purple-600 text-white border-purple-600 ring-2 ring-purple-300 scale-110'
                       : isUnlocked
                       ? 'bg-purple-100 text-purple-700 border-purple-300'
+                      : aspirational
+                      ? 'bg-transparent text-gray-300 border-dashed border-gray-200'
                       : 'bg-gray-100 text-gray-400 border-gray-200'
                   }`}
                 >
@@ -290,12 +295,6 @@ export function LanguageBeeHome({
     return true;
   });
 
-  const comingSoonGames = ALL_GAMES.filter(game => {
-    if (game.available) return false;
-    if (game.minAge > baseAgeCap) return false;
-    return true;
-  });
-
   const lockedNextBandGames = !isNextBandUnlocked && nextBand
     ? ALL_GAMES.filter(game => game.available && game.minAge > childMaxAge)
     : [];
@@ -342,6 +341,15 @@ export function LanguageBeeHome({
       </AnimatePresence>
 
       <div className="max-w-4xl mx-auto pt-4">
+
+        {/* Top back button — always reachable, child can leave anytime (shame-free) */}
+        <button
+          onClick={onExit}
+          className="flex items-center gap-1 mb-3 text-sm font-semibold text-purple-700 bg-white/70 hover:bg-white border border-purple-200 rounded-full pl-2 pr-3 py-1.5 shadow-sm transition-all"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {tUI('backToMenu', uiLang)}
+        </button>
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
@@ -519,30 +527,6 @@ export function LanguageBeeHome({
                     );
                   })}
                 </ul>
-              </div>
-            </div>
-          )}
-
-          {/* Coming soon */}
-          {comingSoonGames.length > 0 && (
-            <div className="mt-6">
-              <h3 className="text-lg font-semibold text-gray-500 mb-3">{tUI('comingSoon', uiLang)} 🚀</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {comingSoonGames.map(game => (
-                  <Card key={game.id} className="bg-gray-50/50 border-dashed border-2 border-gray-200 opacity-60">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="flex items-center gap-2 text-lg text-gray-500">
-                        <span className="text-3xl grayscale">{game.emoji}</span>
-                        <span>{game.name}</span>
-                        {game.minCEFR && (
-                          <span className="ml-auto text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full">{game.minCEFR}+</span>
-                        )}
-                        <span className="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">{tUI('comingSoon', uiLang)}</span>
-                      </CardTitle>
-                      <CardDescription className="text-sm text-gray-400">{game.description}</CardDescription>
-                    </CardHeader>
-                  </Card>
-                ))}
               </div>
             </div>
           )}
