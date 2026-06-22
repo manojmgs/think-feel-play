@@ -72,29 +72,17 @@ describe('ChildFirstSessionFlow', () => {
     vi.useRealTimers();
   });
 
-  // ── Phase starts at regulation ─────────────────────────────────────────
+  // ── Phase starts at q2 ─────────────────────────────────────────────────
 
-  it('phase starts at regulation — never skips to q2 on mount', () => {
-    renderFlow();
-    // RegulationAnchor renders the bear for 8-10 (BoxBreathing)
-    expect(screen.getByRole('main', { name: /regulation exercise/i })).toBeDefined();
-  });
-
-  it('q2 phase does not start until regulation onComplete fires', () => {
-    renderFlow();
-    // Regulation phase shows the exercise — Q2 question text not visible yet
-    expect(screen.getByRole('main', { name: /regulation exercise/i })).toBeDefined();
-    // No Q2 hallway text yet
-    expect(screen.queryByText(/hallway/i)).toBeNull();
+  it('phase starts at q2 on mount (no regulation phase)', () => {
+    renderFlow({ age: 4, ageGroup: '3-5' });
+    // Q2 question text is visible immediately — no regulation gate first
+    expect(screen.queryByText(/Imagine a child/i) ?? screen.queryByText(/notice/i)).not.toBeNull();
   });
 
   // ── Phase transitions ──────────────────────────────────────────────────
-  it('q2 phase starts after regulation phase completes (3-5 age band)', async () => {
+  it('q2 question is shown on mount (3-5 age band)', async () => {
     renderFlow({ age: 4, ageGroup: '3-5' });
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear);
-    fireEvent.click(bear);
-    fireEvent.click(bear);
     // Q2 for 3-5: "Imagine a child you have never met looks sad. What do you notice about their face?"
     await waitFor(() =>
       expect(screen.queryByText(/Imagine a child/i) ?? screen.queryByText(/notice/i)).not.toBeNull(),
@@ -104,9 +92,6 @@ describe('ChildFirstSessionFlow', () => {
 
   it('q3 phase starts after q2 answer submitted', async () => {
     renderFlow({ age: 4, ageGroup: '3-5' });
-    // Complete regulation
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear); fireEvent.click(bear); fireEvent.click(bear);
     // Wait for q2 to appear
     await waitFor(() => screen.getByText(/Imagine a child/i), { timeout: 3000 });
     // Select q2 answer
@@ -121,9 +106,6 @@ describe('ChildFirstSessionFlow', () => {
 
   it('onSessionComplete fires after q3 answer submitted', async () => {
     const { onComplete } = renderFlow({ age: 4, ageGroup: '3-5' });
-    // regulation
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear); fireEvent.click(bear); fireEvent.click(bear);
     // q2
     await waitFor(() => screen.getByText(/Imagine a child/i), { timeout: 3000 });
     fireEvent.click(await waitFor(() => screen.getByRole('button', { name: /sad/i })));
@@ -140,17 +122,11 @@ describe('ChildFirstSessionFlow', () => {
 
   it('q2 config has emotionalProximity: stranger in submitted answer', async () => {
     renderFlow({ age: 4, ageGroup: '3-5' });
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear); fireEvent.click(bear); fireEvent.click(bear);
-    await waitFor(() => expect(mockSubmitAnswer).toHaveBeenCalled(), { timeout: 3000 });
     await waitFor(() => screen.getByText(/Imagine a child/i), { timeout: 3000 });
     fireEvent.click(await waitFor(() => screen.getByRole('button', { name: /sad/i })));
     await waitFor(() => {
       const calls = mockSubmitAnswer.mock.calls as unknown[][];
-      const q2Call = calls.find((args) => {
-        const p = args[0] as Record<string, unknown>;
-        return p.questionId !== 'regulation_anchor';
-      });
+      const q2Call = calls[0];
       expect(q2Call).toBeDefined();
       const payload = q2Call![0] as Record<string, unknown>;
       expect(payload.emotionalProximity).toBe('stranger');
@@ -174,21 +150,21 @@ describe('ChildFirstSessionFlow', () => {
 
   // ── Answer writes ──────────────────────────────────────────────────────
 
-  it('session answer written for regulation phase with context: free_play', async () => {
+  it('session answer written for q2 phase with context: free_play', async () => {
     renderFlow({ age: 4, ageGroup: '3-5' });
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear); fireEvent.click(bear); fireEvent.click(bear);
+    await waitFor(() => screen.getByText(/Imagine a child/i), { timeout: 3000 });
+    fireEvent.click(await waitFor(() => screen.getByRole('button', { name: /sad/i })));
     await waitFor(() => expect(mockSubmitAnswer).toHaveBeenCalled(), { timeout: 2000 });
-    const regulationCall = (mockSubmitAnswer.mock.calls as unknown[][])[0]![0] as Record<string, unknown>;
-    expect(regulationCall.context).toBe('free_play');
-    expect(regulationCall.classId).toBeNull();
-    expect(regulationCall.source).toBe('platform');
+    const firstCall = (mockSubmitAnswer.mock.calls as unknown[][])[0]![0] as Record<string, unknown>;
+    expect(firstCall.context).toBe('free_play');
+    expect(firstCall.classId).toBeNull();
+    expect(firstCall.source).toBe('platform');
   });
 
   it('ageBandAtTime is set on all submitted answers', async () => {
     renderFlow({ age: 4, ageGroup: '3-5' });
-    const bear = screen.getByRole('button', { name: /tap the bear belly/i });
-    fireEvent.click(bear); fireEvent.click(bear); fireEvent.click(bear);
+    await waitFor(() => screen.getByText(/Imagine a child/i), { timeout: 3000 });
+    fireEvent.click(await waitFor(() => screen.getByRole('button', { name: /sad/i })));
     await waitFor(() => expect(mockSubmitAnswer).toHaveBeenCalled(), { timeout: 2000 });
     const calls = mockSubmitAnswer.mock.calls as unknown[][];
     calls.forEach((args) => {

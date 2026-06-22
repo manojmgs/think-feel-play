@@ -2,13 +2,11 @@
  * ChildFirstSessionFlow
  *
  * Orchestrates the clinically-sequenced first session for a child:
- *   regulation → q2 (stranger + REMEMBER) → q3 → complete
+ *   q2 (stranger + REMEMBER) → q3 → complete
  *
  * Clinical rules enforced:
- *   - Q1 (regulation) ALWAYS runs first — no exceptions
  *   - Q2 ALWAYS uses emotionalProximity: 'stranger' + lowest eligible Bloom
  *   - Q3 is the reflection moment
- *   - NEVER skips any phase
  *   - Session answers written offline-first
  *
  * Sprint K1 — Task 3
@@ -17,7 +15,6 @@
 import { useState, useCallback, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { RegulationAnchor } from './regulation/RegulationAnchor';
 import { submitAnswer } from '@/services/sessionAnswerService';
 import { getLowestEligibleBloom } from '@/services/scoring/bloomGatingService';
 import { ApiClient } from '@/services/api/ApiClient';
@@ -26,7 +23,7 @@ import { SessionPauseScreen } from './SessionPauseScreen';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type SessionPhase = 'regulation' | 'q2' | 'q3' | 'complete';
+type SessionPhase = 'q2' | 'q3' | 'complete';
 
 export interface SessionSummary {
   sessionId: string;
@@ -227,16 +224,17 @@ function ChildFirstSessionFlowContent({
   childProfile,
   onSessionComplete,
 }: ChildFirstSessionFlowProps) {
-  const [phase, setPhase] = useState<SessionPhase>('regulation');
-  const [regulationScore, setRegulationScore] = useState(3);
+  const [phase, setPhase] = useState<SessionPhase>('q2');
   const [answeredPhases, setAnsweredPhases] = useState(0);
 
   // Session ID is stable for the lifecycle of this component
   const sessionId = useRef(generateSessionId()).current;
 
   const ageBand   = childProfile.ageGroup ?? '8-10';
-  const childName = childProfile.nickname ?? childProfile.name;
   const language  = childProfile.preferredLanguage ?? 'en';
+
+  // Regulation anchor removed from first-session flow; score is not collected.
+  const regulationScore = 0;
 
   const { t } = useLanguage();
 
@@ -251,37 +249,6 @@ function ChildFirstSessionFlowContent({
   const q3Prompt = getQ3Prompt(t, ageBand);
 
   // ── Phase handlers ─────────────────────────────────────────────────────
-
-  const handleRegulationComplete = useCallback(
-    (score: number) => {
-      setRegulationScore(score);
-      // Write a regulation phase session answer (counts as phase 1 answer)
-      void submitAnswer({
-        childProfileId: childProfile.id,
-        sessionId,
-        questionId: 'regulation_anchor',
-        skill: 'emotional_regulation',
-        subSkill: 'regulation_anchor',
-        competencyId: null,
-        bloomLevel: 'REMEMBER',
-        emotionalProximity: 'self',
-        perspective: 'actor',
-        regulationRequired: null,
-        choiceId: `regulation_score_${score}`,
-        helpfulnessScore: score,
-        timeSpentMs: null,
-        reflectionGateFired: false,
-        reflectionExit: null,
-        context: 'free_play',
-        source: 'platform',
-        classId: null,
-        ageBandAtTime: ageBand,
-      });
-      setAnsweredPhases((p) => p + 1);
-      setPhase('q2');
-    },
-    [childProfile.id, sessionId, ageBand],
-  );
 
   const handleQ2Answer = useCallback(
     (option: AnswerOption) => {
@@ -358,17 +325,6 @@ function ChildFirstSessionFlowContent({
   );
 
   // ── Render ─────────────────────────────────────────────────────────────
-
-  if (phase === 'regulation') {
-    return (
-      <RegulationAnchor
-        ageBand={ageBand}
-        childName={childName}
-        language={language}
-        onComplete={handleRegulationComplete}
-      />
-    );
-  }
 
   if (phase === 'q2') {
     const options = getAnswerOptions(q2Prompt.questionId, ageBand);

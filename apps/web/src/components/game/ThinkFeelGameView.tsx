@@ -267,11 +267,8 @@ export function ThinkFeelGameView() {
     ? null
     : renderThinkFeelGuardView({
         currentProfile,
-        language,
         player1Name,
         sessionPaused,
-        shouldSkipFirstSessionGuard: profileFlow.shouldSkipFirstSessionGuard,
-        setGamePhase,
         onUpgrade: () => navigate('/billing'),
       });
 
