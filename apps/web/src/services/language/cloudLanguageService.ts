@@ -18,20 +18,24 @@ interface LanguageSyncQueueItem {
   timestamp: number;
 }
 
+function authHeaders(accessToken?: string): HeadersInit {
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+}
+
 export class CloudLanguageService {
   /**
    * Fetch language preference from DB, with localStorage fallback
    * Online-first: try API → fallback to localStorage cache
    */
-  static async getLanguagePreference(isAuthenticated: boolean): Promise<SupportedLanguage> {
+  static async getLanguagePreference(isAuthenticated: boolean, accessToken?: string): Promise<SupportedLanguage> {
     console.log('[CloudLanguageService] Fetching language preference. Authenticated:', isAuthenticated);
 
     // Only try DB if user is authenticated
-    if (isAuthenticated) {
+    if (isAuthenticated && accessToken) {
       try {
         const response = await fetch('/api/user-preferences?route=language', {
           method: 'GET',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders(accessToken) },
         });
 
         if (response.ok) {
@@ -73,7 +77,11 @@ export class CloudLanguageService {
    * Save language preference: try DB first, then localStorage
    * Returns true if DB save successful, false if fallback to localStorage
    */
-  static async setLanguagePreference(language: SupportedLanguage, isAuthenticated: boolean): Promise<boolean> {
+  static async setLanguagePreference(
+    language: SupportedLanguage,
+    isAuthenticated: boolean,
+    accessToken?: string,
+  ): Promise<boolean> {
     console.log(`[CloudLanguageService] Saving language: ${language}, authenticated: ${isAuthenticated}`);
 
     // Always save to localStorage as fallback
@@ -89,11 +97,16 @@ export class CloudLanguageService {
     }
 
     // If authenticated, try to sync to DB
-    if (isAuthenticated) {
+    if (isAuthenticated && !accessToken) {
+      this.queueLanguageSync(language);
+      return false;
+    }
+
+    if (isAuthenticated && accessToken) {
       try {
         const response = await fetch('/api/user-preferences?route=language', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders(accessToken) },
           body: JSON.stringify({ language }),
         });
 
@@ -143,8 +156,8 @@ export class CloudLanguageService {
   /**
    * Retry pending language syncs (call on auth or periodic intervals)
    */
-  static async retrySyncQueue(isAuthenticated: boolean): Promise<void> {
-    if (!isAuthenticated) return;
+  static async retrySyncQueue(isAuthenticated: boolean, accessToken?: string): Promise<void> {
+    if (!isAuthenticated || !accessToken) return;
 
     try {
       const queue: LanguageSyncQueueItem[] = JSON.parse(
@@ -159,7 +172,7 @@ export class CloudLanguageService {
         try {
           const response = await fetch('/api/user-preferences?route=language', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...authHeaders(accessToken) },
             body: JSON.stringify({ language: item.language }),
           });
 

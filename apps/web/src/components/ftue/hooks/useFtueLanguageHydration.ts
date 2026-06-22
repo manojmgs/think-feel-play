@@ -7,6 +7,7 @@ import type { FTUEState } from '../ftueFlow.types';
 interface UseFtueLanguageHydrationProps {
   draftHydrated: boolean;
   isAuthenticated: boolean;
+  accessToken?: string;
   state: FTUEState;
   setState: (updater: FTUEState | ((prev: FTUEState) => FTUEState)) => void;
 }
@@ -17,6 +18,7 @@ interface UseFtueLanguageHydrationProps {
 export function useFtueLanguageHydration({
   draftHydrated,
   isAuthenticated,
+  accessToken,
   state,
   setState,
 }: UseFtueLanguageHydrationProps): void {
@@ -26,7 +28,7 @@ export function useFtueLanguageHydration({
     if (!draftHydrated) return;
 
     void (async () => {
-      const cloudLanguage = await CloudLanguageService.getLanguagePreference(isAuthenticated);
+      const cloudLanguage = await CloudLanguageService.getLanguagePreference(isAuthenticated, accessToken);
       if (cloudLanguage && cloudLanguage !== contextLanguage) {
         setLanguage(cloudLanguage as SupportedLanguage);
       }
@@ -34,9 +36,9 @@ export function useFtueLanguageHydration({
         setState((previousState) => ({ ...previousState, language: cloudLanguage }));
       }
       if (isAuthenticated) {
-        await CloudLanguageService.retrySyncQueue(isAuthenticated);
+        await CloudLanguageService.retrySyncQueue(isAuthenticated, accessToken);
       }
     })();
-  }, [contextLanguage, draftHydrated, isAuthenticated, setLanguage, setState, state.language]);
+  }, [accessToken, contextLanguage, draftHydrated, isAuthenticated, setLanguage, setState, state.language]);
 }
 
