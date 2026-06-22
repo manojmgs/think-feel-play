@@ -3,7 +3,7 @@
   "framework": "vite",
   "buildCommand": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
   "outputDirectory": "apps/web/dist",
-  "installCommand": "npm install",
+  "installCommand": "corepack pnpm install --frozen-lockfile",
   "devCommand": "npm --prefix apps/web run dev",
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
