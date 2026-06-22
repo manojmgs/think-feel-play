@@ -1,0 +1,503 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\argumentationQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Your class is debating: 'Homework helps learning.' You agree with the claim and want to make a strong argument. You have one fact: students who do homework score 12% higher on tests on average."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Your class is debating: 'Homework helps learning.' You agree with the claim and want to make a strong argument. You have one fact: students who do homework score 12% higher on tests on average."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Your class is debating: 'Homework helps learning.' You agree with the claim and want to make a strong argument. You have one fact: students who do homework score 12% higher on tests on average."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Pick the strongest way to put your argument together. A strong argument has a CLAIM, EVIDENCE, and a WARRANT (the 'because' that links them)."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Pick the strongest way to put your argument together. A strong argument has a CLAIM, EVIDENCE, and a WARRANT (the 'because' that links them)."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Pick the strongest way to put your argument together. A strong argument has a CLAIM, EVIDENCE, and a WARRANT (the 'because' that links them)."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Which part of an argument is the 'because' — the part that explains why the evidence proves the claim?"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Which part of an argument is the 'because' — the part that explains why the evidence proves the claim?"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Which part of an argument is the 'because' — the part that explains why the evidence proves the claim?"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'Homework helps learning BECAUSE students who do it score 12% higher on tests, which shows extra practice builds skill.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'Homework helps learning BECAUSE students who do it score 12% higher on tests, which shows extra practice builds skill.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'Homework helps learning BECAUSE students who do it score 12% higher on tests, which shows extra practice builds skill.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Strong argument! You named the claim, you used the evidence, AND you connected them with a warrant — 'extra practice builds skill'. All three parts are present."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Strong argument! You named the claim, you used the evidence, AND you connected them with a warrant — 'extra practice builds skill'. All three parts are present."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Strong argument! You named the claim, you used the evidence, AND you connected them with a warrant — 'extra practice builds skill'. All three parts are present."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The warrant is the secret. Without 'because', evidence and claim feel disconnected. With it, the argument lands."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The warrant is the secret. Without 'because', evidence and claim feel disconnected. With it, the argument lands."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The warrant is the secret. Without 'because', evidence and claim feel disconnected. With it, the argument lands."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE a careful arguer. You build claims that hold together."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE a careful arguer. You build claims that hold together."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE a careful arguer. You build claims that hold together."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'Homework helps learning. Students who do homework score 12% higher.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'Homework helps learning. Students who do homework score 12% higher.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'Homework helps learning. Students who do homework score 12% higher.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You have a claim and evidence — but no warrant. The listener has to GUESS why the evidence proves the claim. That's a hidden step."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You have a claim and evidence — but no warrant. The listener has to GUESS why the evidence proves the claim. That's a hidden step."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You have a claim and evidence — but no warrant. The listener has to GUESS why the evidence proves the claim. That's a hidden step."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Add a 'because' that explains the link: 'because more practice builds skill', or 'because tests measure what was practised'."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Add a 'because' that explains the link: 'because more practice builds skill', or 'because tests measure what was practised'."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Add a 'because' that explains the link: 'because more practice builds skill', or 'because tests measure what was practised'."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE building this skill. The C-E-W triplet (Claim-Evidence-Warrant) becomes automatic with practice."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE building this skill. The C-E-W triplet (Claim-Evidence-Warrant) becomes automatic with practice."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE building this skill. The C-E-W triplet (Claim-Evidence-Warrant) becomes automatic with practice."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'Homework is good. Trust me.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'Homework is good. Trust me.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'Homework is good. Trust me.'"
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a claim with no evidence and no warrant. 'Trust me' is a request, not a reason. A listener has nothing to evaluate."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a claim with no evidence and no warrant. 'Trust me' is a request, not a reason. A listener has nothing to evaluate."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is a claim with no evidence and no warrant. 'Trust me' is a request, not a reason. A listener has nothing to evaluate."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Notice the pattern: claim alone is opinion. Claim + evidence is fact-stating. Claim + evidence + warrant is an ARGUMENT."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Notice the pattern: claim alone is opinion. Claim + evidence is fact-stating. Claim + evidence + warrant is an ARGUMENT."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Notice the pattern: claim alone is opinion. Claim + evidence is fact-stating. Claim + evidence + warrant is an ARGUMENT."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE noticing the difference now. The next time you argue, find your evidence first — then the 'because'."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE noticing the difference now. The next time you argue, find your evidence first — then the 'because'."
+    },
+    {
+      "id": "ld-arg-911-001-homework",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "You ARE noticing the difference now. The next time you argue, find your evidence first — then the 'because'."
+    }
+  ]
+}

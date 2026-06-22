@@ -1,0 +1,1295 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\conditionalQuestions.locales.ts",
+  "items": [
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Mia's mom says: 'If you finish your vegetables, you can have ice cream.' Mia finishes all her vegetables."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Mia's mom says: 'If you finish your vegetables, you can have ice cream.' Mia finishes all her vegetables."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Mia's mom says: 'If you finish your vegetables, you can have ice cream.' Mia finishes all her vegetables."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can Mia have now?"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can Mia have now?"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can Mia have now?"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Ice cream — she finished her vegetables!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Ice cream — she finished her vegetables!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Ice cream — she finished her vegetables!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! She followed the rule: IF vegetables done → THEN ice cream. The condition was met!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! She followed the rule: IF vegetables done → THEN ice cream. The condition was met!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! She followed the rule: IF vegetables done → THEN ice cream. The condition was met!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Nothing — she must wait until tomorrow"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Nothing — she must wait until tomorrow"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Nothing — she must wait until tomorrow"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The rule said: finish vegetables → get ice cream. Mia finished them! The rule still applies today."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The rule said: finish vegetables → get ice cream. Mia finished them! The rule still applies today."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The rule said: finish vegetables → get ice cream. Mia finished them! The rule still applies today."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "More vegetables first"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "More vegetables first"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "More vegetables first"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Mia already finished her vegetables! She met the IF condition. The THEN part says ice cream."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Mia already finished her vegetables! She met the IF condition. The THEN part says ice cream."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Mia already finished her vegetables! She met the IF condition. The THEN part says ice cream."
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When the IF part happens, the THEN part always follows. Mia did the IF part!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When the IF part happens, the THEN part always follows. Mia did the IF part!"
+    },
+    {
+      "id": "lp-cond-57-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When the IF part happens, the THEN part always follows. Mia did the IF part!"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "The school rule says: 'If it rains, we stay inside for recess.' It is raining hard today."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "The school rule says: 'If it rains, we stay inside for recess.' It is raining hard today."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "The school rule says: 'If it rains, we stay inside for recess.' It is raining hard today."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Sam wants to go outside to play. What will happen at recess today?"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Sam wants to go outside to play. What will happen at recess today?"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Sam wants to go outside to play. What will happen at recess today?"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Stay inside — the IF rule says so"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Stay inside — the IF rule says so"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Stay inside — the IF rule says so"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly! The condition is met: it IS raining. So the rule applies: stay inside. Conditional rules always follow their logic."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly! The condition is met: it IS raining. So the rule applies: stay inside. Conditional rules always follow their logic."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly! The condition is met: it IS raining. So the rule applies: stay inside. Conditional rules always follow their logic."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Go outside — Sam wants to play"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Go outside — Sam wants to play"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Go outside — Sam wants to play"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "What Sam wants doesn't change the rule. The IF condition (rain) is true today, so the THEN (stay inside) applies."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "What Sam wants doesn't change the rule. The IF condition (rain) is true today, so the THEN (stay inside) applies."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "What Sam wants doesn't change the rule. The IF condition (rain) is true today, so the THEN (stay inside) applies."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Ask the teacher — maybe the rule changed"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Ask the teacher — maybe the rule changed"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Ask the teacher — maybe the rule changed"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Asking is good, but the rule is clear! When it rains, we stay inside. That's conditional logic: consistent and predictable."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Asking is good, but the rule is clear! When it rains, we stay inside. That's conditional logic: consistent and predictable."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Asking is good, but the rule is clear! When it rains, we stay inside. That's conditional logic: consistent and predictable."
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Is it raining? YES. Does the rule apply? YES. That is how conditional rules work!"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Is it raining? YES. Does the rule apply? YES. That is how conditional rules work!"
+    },
+    {
+      "id": "lp-cond-57-002",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Is it raining? YES. Does the rule apply? YES. That is how conditional rules work!"
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about home routine. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about home routine. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about home routine. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for home routine."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for home routine."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for home routine."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-003",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about nature/seasons. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about nature/seasons. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about nature/seasons. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for nature/seasons."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for nature/seasons."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for nature/seasons."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-004",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about friendship/sharing. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about friendship/sharing. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a if-then rule rule about friendship/sharing. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for friendship/sharing."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for friendship/sharing."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for friendship/sharing."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    },
+    {
+      "id": "lp-cond-57-005",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this if-then rule question."
+    }
+  ]
+}

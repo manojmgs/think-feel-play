@@ -1,0 +1,16 @@
+{
+  "name": "@pequemente/config",
+  "version": "0.0.0",
+  "private": true,
+    "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./skills": "./src/skills/index.ts",
+    "./ageBands": "./src/ageBands.ts",
+    "./featureFlags": "./src/featureFlags.ts",
+    "./gameConfig": "./src/gameConfig.ts",
+    "./skillTaxonomy": "./src/skillTaxonomy.ts"
+  }
+}
+

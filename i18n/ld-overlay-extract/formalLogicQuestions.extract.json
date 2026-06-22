@@ -1,0 +1,5177 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\formalLogicQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Consider this argument: (1) All mammals breathe air. (2) Dolphins are mammals. (3) Therefore, dolphins breathe air. Is this argument VALID? Is it SOUND?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Consider this argument: (1) All mammals breathe air. (2) Dolphins are mammals. (3) Therefore, dolphins breathe air. Is this argument VALID? Is it SOUND?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Consider this argument: (1) All mammals breathe air. (2) Dolphins are mammals. (3) Therefore, dolphins breathe air. Is this argument VALID? Is it SOUND?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Is this argument VALID (correct logical structure)? Is it SOUND (valid + true premises)?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Is this argument VALID (correct logical structure)? Is it SOUND (valid + true premises)?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Is this argument VALID (correct logical structure)? Is it SOUND (valid + true premises)?"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can an argument be VALID but NOT SOUND? Create an example with a false premise that leads to a logically valid conclusion."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can an argument be VALID but NOT SOUND? Create an example with a false premise that leads to a logically valid conclusion."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can an argument be VALID but NOT SOUND? Create an example with a false premise that leads to a logically valid conclusion."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "VALID (the conclusion follows logically from the premises) AND SOUND (all premises are true)"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "VALID (the conclusion follows logically from the premises) AND SOUND (all premises are true)"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "VALID (the conclusion follows logically from the premises) AND SOUND (all premises are true)"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Correct! Valid = the conclusion must follow IF premises are true. Sound = valid + all premises ARE true. This argument is both."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Correct! Valid = the conclusion must follow IF premises are true. Sound = valid + all premises ARE true. This argument is both."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Correct! Valid = the conclusion must follow IF premises are true. Sound = valid + all premises ARE true. This argument is both."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The structure is a classic syllogism: All A are B. C is A. Therefore C is B. This is MODUS PONENS applied to sets."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The structure is a classic syllogism: All A are B. C is A. Therefore C is B. This is MODUS PONENS applied to sets."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The structure is a classic syllogism: All A are B. C is A. Therefore C is B. This is MODUS PONENS applied to sets."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Notice: even if the argument were about something false ('All X are Y, Z is X, so Z is Y'), it would still be VALID — just not sound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Notice: even if the argument were about something false ('All X are Y, Z is X, so Z is Y'), it would still be VALID — just not sound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Notice: even if the argument were about something false ('All X are Y, Z is X, so Z is Y'), it would still be VALID — just not sound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "VALID but NOT SOUND — because dolphins live in water, not air"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "VALID but NOT SOUND — because dolphins live in water, not air"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "VALID but NOT SOUND — because dolphins live in water, not air"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, dolphins DO breathe air — they surface to breathe through their blowholes. The premises are both true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, dolphins DO breathe air — they surface to breathe through their blowholes. The premises are both true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, dolphins DO breathe air — they surface to breathe through their blowholes. The premises are both true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Good conceptual understanding of validity vs. soundness though! If the premise 'dolphins are mammals' were false, the argument would be valid but unsound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Good conceptual understanding of validity vs. soundness though! If the premise 'dolphins are mammals' were false, the argument would be valid but unsound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Good conceptual understanding of validity vs. soundness though! If the premise 'dolphins are mammals' were false, the argument would be valid but unsound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument IS sound because both premises are factually true AND the logical structure is valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument IS sound because both premises are factually true AND the logical structure is valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument IS sound because both premises are factually true AND the logical structure is valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "SOUND but NOT VALID — the conclusion is true but doesn't follow from the premises"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "SOUND but NOT VALID — the conclusion is true but doesn't follow from the premises"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "SOUND but NOT VALID — the conclusion is true but doesn't follow from the premises"
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sound requires valid as a condition — you cannot have soundness without validity. If something is sound, it must also be valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sound requires valid as a condition — you cannot have soundness without validity. If something is sound, it must also be valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sound requires valid as a condition — you cannot have soundness without validity. If something is sound, it must also be valid."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Remember: VALID = logical structure is correct (if premises true, conclusion must follow). SOUND = valid + all premises actually true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Remember: VALID = logical structure is correct (if premises true, conclusion must follow). SOUND = valid + all premises actually true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Remember: VALID = logical structure is correct (if premises true, conclusion must follow). SOUND = valid + all premises actually true."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument's structure is: All M breathe air. D is M. Therefore D breathes air. Valid by modus ponens. And both premises are true. So: sound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument's structure is: All M breathe air. D is M. Therefore D breathes air. Valid by modus ponens. And both premises are true. So: sound."
+    },
+    {
+      "id": "ld-form-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This argument's structure is: All M breathe air. D is M. Therefore D breathes air. Valid by modus ponens. And both premises are true. So: sound."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Two friends are choosing a film. Rule: 'We watch a film IF it is funny OR it has good reviews.' There are 4 films: (A) funny but bad reviews, (B) not funny but great reviews, (C) not funny and bad reviews, (D) funny and great reviews."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Two friends are choosing a film. Rule: 'We watch a film IF it is funny OR it has good reviews.' There are 4 films: (A) funny but bad reviews, (B) not funny but great reviews, (C) not funny and bad reviews, (D) funny and great reviews."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Two friends are choosing a film. Rule: 'We watch a film IF it is funny OR it has good reviews.' There are 4 films: (A) funny but bad reviews, (B) not funny but great reviews, (C) not funny and bad reviews, (D) funny and great reviews."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Using the OR rule, which films would they watch and which would they skip?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Using the OR rule, which films would they watch and which would they skip?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Using the OR rule, which films would they watch and which would they skip?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How is the logical OR different from everyday usage of 'or' (e.g., 'You can have cake OR pie' usually means one, not both)?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How is the logical OR different from everyday usage of 'or' (e.g., 'You can have cake OR pie' usually means one, not both)?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How is the logical OR different from everyday usage of 'or' (e.g., 'You can have cake OR pie' usually means one, not both)?"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Watch A, B, D — skip C. OR means 'at least one condition is true'"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Watch A, B, D — skip C. OR means 'at least one condition is true'"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Watch A, B, D — skip C. OR means 'at least one condition is true'"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! Logical OR is TRUE when AT LEAST ONE condition is satisfied. C fails both — so skip it."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! Logical OR is TRUE when AT LEAST ONE condition is satisfied. C fails both — so skip it."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! Logical OR is TRUE when AT LEAST ONE condition is satisfied. C fails both — so skip it."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Truth table for OR: T OR T = T, T OR F = T, F OR T = T, F OR F = F. Only BOTH false makes OR false."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Truth table for OR: T OR T = T, T OR F = T, F OR T = T, F OR F = F. Only BOTH false makes OR false."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Truth table for OR: T OR T = T, T OR F = T, F OR T = T, F OR F = F. Only BOTH false makes OR false."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Contrast with AND: 'Watch only if funny AND good reviews' would mean only film D qualifies (both conditions must be true)."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Contrast with AND: 'Watch only if funny AND good reviews' would mean only film D qualifies (both conditions must be true)."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Contrast with AND: 'Watch only if funny AND good reviews' would mean only film D qualifies (both conditions must be true)."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Watch only D — it is the only film that is BOTH funny and has good reviews"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Watch only D — it is the only film that is BOTH funny and has good reviews"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Watch only D — it is the only film that is BOTH funny and has good reviews"
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You applied AND logic, not OR logic. OR means 'at least one'. Only BOTH conditions being false makes OR fail."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You applied AND logic, not OR logic. OR means 'at least one'. Only BOTH conditions being false makes OR fail."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "You applied AND logic, not OR logic. OR means 'at least one'. Only BOTH conditions being false makes OR fail."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "OR vs AND is a critical distinction in logic. A (funny = true) qualifies. B (good reviews = true) qualifies. C (both false) does not."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "OR vs AND is a critical distinction in logic. A (funny = true) qualifies. B (good reviews = true) qualifies. C (both false) does not."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "OR vs AND is a critical distinction in logic. A (funny = true) qualifies. B (good reviews = true) qualifies. C (both false) does not."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Formal logic: P OR Q is false ONLY when both P and Q are false. In all other cases (P true, Q true, or both true), OR is true."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Formal logic: P OR Q is false ONLY when both P and Q are false. In all other cases (P true, Q true, or both true), OR is true."
+    },
+    {
+      "id": "ld-form-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Formal logic: P OR Q is false ONLY when both P and Q are false. In all other cases (P true, Q true, or both true), OR is true."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on spotting a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on spotting a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on spotting a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for spotting a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on formal syllogism with set notation. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on formal syllogism with set notation. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on formal syllogism with set notation. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for formal syllogism with set notation."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Given: 'If it snows, then school is cancelled.' (P → Q). Which of the following statements is LOGICALLY EQUIVALENT to this (always true at the same time)?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Given: 'If it snows, then school is cancelled.' (P → Q). Which of the following statements is LOGICALLY EQUIVALENT to this (always true at the same time)?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Given: 'If it snows, then school is cancelled.' (P → Q). Which of the following statements is LOGICALLY EQUIVALENT to this (always true at the same time)?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which statement is logically equivalent to 'If P then Q'?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which statement is logically equivalent to 'If P then Q'?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which statement is logically equivalent to 'If P then Q'?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the contrapositive rule, and why is P → Q always equivalent to ¬Q → ¬P?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the contrapositive rule, and why is P → Q always equivalent to ¬Q → ¬P?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the contrapositive rule, and why is P → Q always equivalent to ¬Q → ¬P?"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'If school is NOT cancelled, then it did NOT snow' (the contrapositive: ¬Q → ¬P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'If school is NOT cancelled, then it did NOT snow' (the contrapositive: ¬Q → ¬P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "'If school is NOT cancelled, then it did NOT snow' (the contrapositive: ¬Q → ¬P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! The CONTRAPOSITIVE of 'P → Q' is '¬Q → ¬P'. These two are logically equivalent — they are always true or false together."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! The CONTRAPOSITIVE of 'P → Q' is '¬Q → ¬P'. These two are logically equivalent — they are always true or false together."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect! The CONTRAPOSITIVE of 'P → Q' is '¬Q → ¬P'. These two are logically equivalent — they are always true or false together."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Proof: if school NOT cancelled → it must not have snowed (because snow always cancels school). The contrapositive preserves the logical truth."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Proof: if school NOT cancelled → it must not have snowed (because snow always cancels school). The contrapositive preserves the logical truth."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Proof: if school NOT cancelled → it must not have snowed (because snow always cancels school). The contrapositive preserves the logical truth."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The CONVERSE ('Q → P': if school cancelled, then snow) is NOT equivalent. School can cancel for other reasons!"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The CONVERSE ('Q → P': if school cancelled, then snow) is NOT equivalent. School can cancel for other reasons!"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The CONVERSE ('Q → P': if school cancelled, then snow) is NOT equivalent. School can cancel for other reasons!"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'If school is cancelled, then it snowed' (the converse: Q → P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'If school is cancelled, then it snowed' (the converse: Q → P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "'If school is cancelled, then it snowed' (the converse: Q → P)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the CONVERSE — not the equivalent. School can cancel for teacher strikes, floods, or other reasons, not just snow."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the CONVERSE — not the equivalent. School can cancel for teacher strikes, floods, or other reasons, not just snow."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the CONVERSE — not the equivalent. School can cancel for teacher strikes, floods, or other reasons, not just snow."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Original: snow → cancellation. Converse: cancellation → snow. These say DIFFERENT things. They are not equivalent."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Original: snow → cancellation. Converse: cancellation → snow. These say DIFFERENT things. They are not equivalent."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Original: snow → cancellation. Converse: cancellation → snow. These say DIFFERENT things. They are not equivalent."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The equivalent statement is the CONTRAPOSITIVE: if NOT Q then NOT P. In our case: 'if school NOT cancelled → NOT snowing.'"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The equivalent statement is the CONTRAPOSITIVE: if NOT Q then NOT P. In our case: 'if school NOT cancelled → NOT snowing.'"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The equivalent statement is the CONTRAPOSITIVE: if NOT Q then NOT P. In our case: 'if school NOT cancelled → NOT snowing.'"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'If it did NOT snow, then school is NOT cancelled' (the inverse: ¬P → ¬Q)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'If it did NOT snow, then school is NOT cancelled' (the inverse: ¬P → ¬Q)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "'If it did NOT snow, then school is NOT cancelled' (the inverse: ¬P → ¬Q)"
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the INVERSE of P → Q, which is ¬P → ¬Q. The inverse is NOT logically equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the INVERSE of P → Q, which is ¬P → ¬Q. The inverse is NOT logically equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is the INVERSE of P → Q, which is ¬P → ¬Q. The inverse is NOT logically equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Counter-example: a teacher strikes (not snow) can cancel school. So 'no snow' does NOT guarantee 'school is on'."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Counter-example: a teacher strikes (not snow) can cancel school. So 'no snow' does NOT guarantee 'school is on'."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Counter-example: a teacher strikes (not snow) can cancel school. So 'no snow' does NOT guarantee 'school is on'."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "P → Q is equivalent to its CONTRAPOSITIVE (¬Q → ¬P) only. Inverse and converse are NOT equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "P → Q is equivalent to its CONTRAPOSITIVE (¬Q → ¬P) only. Inverse and converse are NOT equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "P → Q is equivalent to its CONTRAPOSITIVE (¬Q → ¬P) only. Inverse and converse are NOT equivalent to the original."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on truth table for complex AND/OR/NOT expression. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on truth table for complex AND/OR/NOT expression. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on truth table for complex AND/OR/NOT expression. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for truth table for complex AND/OR/NOT expression."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on identifying a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on identifying a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on identifying a circular argument / begging the question. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for identifying a circular argument / begging the question."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on quantifier logic — \"All\", \"Some\", \"None\". The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on quantifier logic — \"All\", \"Some\", \"None\". The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on quantifier logic — \"All\", \"Some\", \"None\". The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for quantifier logic — \"All\", \"Some\", \"None\"."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on disjunctive syllogism applied to real decision. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on disjunctive syllogism applied to real decision. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on disjunctive syllogism applied to real decision. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does logic form help you choose the answer?"
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this logic form question."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    },
+    {
+      "id": "ld-form-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for disjunctive syllogism applied to real decision."
+    }
+  ]
+}

@@ -1,0 +1,339 @@
+// @languagebee-mode
+// Enforces: WORD_PRIORITY_INSTRUCTIONS.md, LANGUAGE_AGE_RULES.md, LANGUAGE_SKILL_MAP.md
+
+/**
+ * LanguageBee Main Container — Multi-Language + CEFR
+ *
+ * Additions over original:
+ * 1. Multi-language state (multiLangProgressRepository)
+ * 2. Passes sessionKey (language + CEFR) to every game component
+ * 3. Records language-aware session results + level-up detection
+ * 4. Language onboarding on first launch
+ * 5. All game names via tUI() — never hardcoded English
+ *
+ * Non-breaking: existing UnifiedSessionService, ReflectionGate, unlock
+ * logic are unchanged. New language props are additive.
+ */
+
+import { useState, useCallback, useMemo } from 'react';
+import { LanguageBeeHome } from './LanguageBeeHome';
+import { FlashcardGame } from './FlashcardGame';
+import { SentenceToWordGame } from './SentenceToWordGame';
+import { PronunciationGame } from './PronunciationGame';
+import { EmotionMatchingGame } from './EmotionMatchingGame';
+import { MeaningToWordGame } from './MeaningToWordGame';
+import { LanguageBeeResults } from './LanguageBeeResults';
+import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
+import {
+  loadLanguageBeeUnlockState,
+  recordSessionResultAndMaybeUnlock,
+  getHighestUnlockedBand,
+} from './domain/languageBeeUnlockRepository';
+import {
+  loadProgressState,
+  recordGameSession,
+  getBestAccuracyByGameType,
+  type LanguageBeeProgressState,
+} from './domain/languageBeeProgressRepository';
+import {
+  loadMultiLangState,
+  defaultMultiLangState,
+  switchActiveLanguage,
+  setSupportLanguage,
+  recordLangSession,
+  type MultiLangProgressState,
+} from './domain/multiLangProgressRepository';
+import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
+import ReflectionGate, { type ReflectionResponse } from '@/components/game/ReflectionGate';
+import { persistThenReflect } from '@/components/game/reflection/reflectAfterPersist';
+
+import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
+import type { TargetLanguage, CEFRLevel, LanguageSessionKey, SupportLanguage } from './types/languageBeeLanguage';
+import { tUI } from './i18n/i18n';
+import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
+
+type Screen = 'home' | 'game' | 'results';
+
+interface LanguageBeeProps {
+  profileId: string;
+  childName: string;
+  ageBand: AgeBand;
+  onExit: () => void;
+  /** UI language for labels (default: 'en') */
+  uiLang?: string;
+}
+
+export function LanguageBee({
+  profileId,
+  childName,
+  ageBand,
+  onExit,
+  uiLang = 'en',
+}: LanguageBeeProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
+  const [currentScreen, setCurrentScreen] = useState<Screen>('home');
+  const [selectedGame, setSelectedGame] = useState<LanguageGameType | null>(null);
+  const [gameResults, setGameResults] = useState<LanguageGameResults | null>(null);
+  const [showReflectionGate, setShowReflectionGate] = useState(false);
+  const [_pendingReflectionContext, setPendingReflectionContext] = useState<{ sessionId?: string; gameId: string } | null>(null);
+  const [leveledUpTo, setLeveledUpTo] = useState<CEFRLevel | null>(null);
+
+  const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
+
+  // ── Original progress state (unchanged) ────────────────────────────────────
+  const [progressData, setProgressData] = useState<LanguageBeeProgressState>(() =>
+    loadProgressState(storage, profileId),
+  );
+  const [bestAccuracyByGame, setBestAccuracyByGame] = useState(() =>
+    getBestAccuracyByGameType(storage, profileId),
+  );
+  const [unlockState, setUnlockState] = useState(() =>
+    loadLanguageBeeUnlockState(storage, profileId),
+  );
+  const highestUnlockedAgeBand = getHighestUnlockedBand(unlockState);
+
+  // ── NEW: Multi-language state ───────────────────────────────────────────────
+  const [multiLangState, setMultiLangState] = useState<MultiLangProgressState>(() => {
+    const loaded = loadMultiLangState(storage, profileId);
+    return loaded ?? defaultMultiLangState(profileId, 'es');
+  });
+
+  const activeLanguage = multiLangState.activeLanguage;
+  const isFirstLaunch = multiLangState.startedLanguages.length === 0
+    || !loadMultiLangState(storage, profileId);
+
+  // ── Handlers ─────────────────────────────────────────────────────────────
+
+  const handleSelectGame = (gameType: LanguageGameType) => {
+    setSelectedGame(gameType);
+    setCurrentScreen('game');
+  };
+
+  const handleLanguageChange = useCallback((language: TargetLanguage) => {
+    const next = switchActiveLanguage(storage, multiLangState, language);
+    setMultiLangState(next);
+  }, [storage, multiLangState]);
+
+  /**
+   * Change the SUPPORT language (help/comfort).
+   * This is wired to the main language switcher badge.
+   * Never changes the target language.
+   */
+  const handleSupportLanguageChange = useCallback((language: SupportLanguage) => {
+    const next = setSupportLanguage(storage, multiLangState, language);
+    setMultiLangState(next);
+  }, [storage, multiLangState]);
+
+  const getGameName = useCallback((gameType: LanguageGameType): string => {
+    // Game names use English for UnifiedSessionService (internal tracking)
+    const names: Record<LanguageGameType, string> = {
+      flashcard: 'Word Match',
+      'meaning-to-word': 'Word Recall',
+      'sentence-to-word': 'Fill the Blank',
+      pronunciation: 'Speak & Learn',
+      'emotion-matching': 'Emotion Match',
+      'mixed-practice': 'Word Challenge',
+      'timed-practice': 'Timed Practice',
+      'rewrite-tone': 'Rewrite & Tone',
+      'argument-debate': 'Argument & Debate',
+      'sentence-builder': 'Sentence Builder',
+    };
+    return names[gameType] || 'Language Game';
+  }, []);
+
+  const handleReflectionContinue = useCallback((_resp: ReflectionResponse) => {
+    setShowReflectionGate(false);
+    setPendingReflectionContext(null);
+  }, []);
+
+  const handleGameComplete = useCallback((results: LanguageGameResults) => {
+    setGameResults(results);
+    setCurrentScreen('results');
+
+    // ── Original progress tracking (unchanged) ──────────────────────────────
+    const newProgress = recordGameSession(storage, profileId, results);
+    setProgressData(newProgress);
+    setBestAccuracyByGame(getBestAccuracyByGameType(storage, profileId));
+    setUnlockState(prev =>
+      recordSessionResultAndMaybeUnlock(storage, prev, {
+        playedBand: ageBand,
+        gameType: results.gameType,
+        accuracyPercent: results.accuracyPercent,
+      }),
+    );
+
+    // ── NEW: Language + CEFR progress tracking ──────────────────────────────
+    const activeLangProgress = multiLangState.languageProgress[activeLanguage];
+    const currentCEFRLevel = activeLangProgress?.currentLevel ?? 'A1';
+
+    // qualityRank=0 count = correct answers (MODULE_BIBLE §7)
+    const wordsCorrect = results.questionResults.filter(
+      r => r.qualityRank === 0
+    ).length;
+
+    const { state: nextMultiLang, leveledUp, newLevel } = recordLangSession(
+      storage,
+      multiLangState,
+      {
+        language: activeLanguage,
+        cefrLevel: currentCEFRLevel,
+        ageBand,
+        wordsCorrect,
+        accuracyPercent: results.accuracyPercent,
+      },
+    );
+
+    setMultiLangState(nextMultiLang);
+    if (leveledUp) setLeveledUpTo(newLevel);
+
+    // ── Unified session + reflection (unchanged) ────────────────────────────
+    void persistThenReflect({
+      persist: () => {
+        const gameName = getGameName(results.gameType);
+        const unifiedProfileId = getCurrentProfileId(profileId);
+        const sessionInput = createLanguageBeeSession(unifiedProfileId, {
+          gameType: results.gameType,
+          gameName,
+          totalQuestions: results.totalQuestions,
+          correctAnswers: results.correctAnswers,
+          accuracyPercent: results.accuracyPercent,
+          totalTimeSpent: results.totalTimeSpent,
+        });
+        return UnifiedSessionService.saveSession(sessionInput);
+      },
+      openReflection: (session) => {
+        setPendingReflectionContext({
+          sessionId: session?.id,
+          gameId: session?.gameId || `languagebee-${results.gameType}`,
+        });
+        setShowReflectionGate(true);
+      },
+    });
+  }, [storage, profileId, ageBand, getGameName, multiLangState, activeLanguage]);
+
+  const handlePlayAgain = () => {
+    setCurrentScreen('game');
+    setGameResults(null);
+  };
+
+  const handleChooseGame = () => {
+    setCurrentScreen('home');
+    setSelectedGame(null);
+    setGameResults(null);
+  };
+
+  const handleExitToHome = () => {
+    setCurrentScreen('home');
+    setSelectedGame(null);
+    setGameResults(null);
+  };
+
+  // ── Build sessionKey for game components ────────────────────────────────────
+  const activeLangProgress = multiLangState.languageProgress[activeLanguage];
+  const sessionKey: LanguageSessionKey = {
+    ageBand,
+    language: activeLanguage,
+    cefrLevel: activeLangProgress?.currentLevel ?? 'A1',
+    supportLanguage: multiLangState.supportLanguage ?? 'en',
+    mode: 'learning',
+  };
+
+  const gameProps = {
+    profileId,
+    ageBand,
+    sessionKey,
+    uiLang: normalizedUiLang,
+    onComplete: handleGameComplete,
+    onExit: handleExitToHome,
+  };
+
+  // ── Screen routing ─────────────────────────────────────────────────────────
+  let mainContent: JSX.Element | null = null;
+
+  if (currentScreen === 'home') {
+    mainContent = (
+        <LanguageBeeHome
+          profileId={profileId}
+          childName={childName}
+          ageBand={ageBand}
+          onSelectGame={handleSelectGame}
+          onExit={onExit}
+          wordsMastered={progressData.wordsMastered}
+          totalSessions={progressData.totalSessions}
+          streakDays={progressData.streakDays}
+          unlockedThroughAgeBand={highestUnlockedAgeBand}
+          bestAccuracyByGame={bestAccuracyByGame}
+          // Multi-language props
+          activeLanguage={activeLanguage}
+          languageProgress={multiLangState.languageProgress}
+          onLanguageChange={handleLanguageChange}
+          supportLanguage={multiLangState.supportLanguage ?? 'en'}
+          onSupportLanguageChange={handleSupportLanguageChange}
+          showLanguageOnboarding={isFirstLaunch}
+          onLanguageOnboardingComplete={() => {/* handled via handleLanguageChange */}}
+          justLeveledUpTo={leveledUpTo}
+          onDismissLevelUp={() => setLeveledUpTo(null)}
+          uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
+        />
+    );
+  } else if (currentScreen === 'game' && selectedGame) {
+    switch (selectedGame) {
+      case 'flashcard':
+        mainContent = <FlashcardGame {...gameProps} />;
+        break;
+      case 'meaning-to-word':
+        mainContent = <MeaningToWordGame {...gameProps} />;
+        break;
+      case 'sentence-to-word':
+        mainContent = <SentenceToWordGame {...gameProps} />;
+        break;
+      case 'pronunciation':
+        mainContent = <PronunciationGame {...gameProps} />;
+        break;
+      case 'emotion-matching':
+        mainContent = <EmotionMatchingGame {...gameProps} />;
+        break;
+      default:
+        mainContent = (
+          <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
+            <div className="text-center">
+              <h2 className="text-2xl font-bold text-gray-700 mb-2">{tUI('comingSoon', normalizedUiLang)} 🚀</h2>
+              <p className="text-gray-600 mb-4">This game is being built and will be here soon.</p>
+              <button
+                onClick={handleExitToHome}
+                className="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+              >
+                {tUI('backToMenu', normalizedUiLang)}
+              </button>
+            </div>
+          </div>
+        );
+        break;
+    }
+  } else if (currentScreen === 'results' && gameResults && selectedGame) {
+    mainContent = (
+      <LanguageBeeResults
+        results={gameResults}
+        gameName={getGameName(selectedGame)}
+        onPlayAgain={handlePlayAgain}
+        onChooseGame={handleChooseGame}
+        onExit={onExit}
+      />
+    );
+  }
+
+  return (
+    <>
+      {mainContent}
+      {showReflectionGate && (
+        <ReflectionGate
+          recentChoices={[]}
+          onContinue={handleReflectionContinue}
+          playerName={childName}
+          profileId={getCurrentProfileId(profileId)}
+          currentSubSkillId={undefined}
+        />
+      )}
+    </>
+  );
+}

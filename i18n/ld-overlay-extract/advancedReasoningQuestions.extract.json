@@ -1,0 +1,5813 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\advancedReasoningQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A library has three rules: (1) Books in the red section are always non-fiction. (2) Maya's book is in the red section. (3) The book about Egyptian history is in the red section. Without looking at the books, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A library has three rules: (1) Books in the red section are always non-fiction. (2) Maya's book is in the red section. (3) The book about Egyptian history is in the red section. Without looking at the books, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A library has three rules: (1) Books in the red section are always non-fiction. (2) Maya's book is in the red section. (3) The book about Egyptian history is in the red section. Without looking at the books, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude from these rules alone, without additional information?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude from these rules alone, without additional information?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude from these rules alone, without additional information?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes deductive conclusions 'certain' while inductive conclusions are only 'probable'?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes deductive conclusions 'certain' while inductive conclusions are only 'probable'?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes deductive conclusions 'certain' while inductive conclusions are only 'probable'?"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Maya's book is non-fiction AND the Egyptian history book is non-fiction — both follow necessarily from Rule 1"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Maya's book is non-fiction AND the Egyptian history book is non-fiction — both follow necessarily from Rule 1"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Maya's book is non-fiction AND the Egyptian history book is non-fiction — both follow necessarily from Rule 1"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect deduction! Rule 1 applies to ALL red books. Books 2 and 3 are both in the red section. Therefore, they are both non-fiction. Certain, not guesswork."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect deduction! Rule 1 applies to ALL red books. Books 2 and 3 are both in the red section. Therefore, they are both non-fiction. Certain, not guesswork."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Perfect deduction! Rule 1 applies to ALL red books. Books 2 and 3 are both in the red section. Therefore, they are both non-fiction. Certain, not guesswork."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deductive reasoning: from a general rule + specific fact → necessary conclusion. The rule guarantees the conclusion — no exceptions possible."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deductive reasoning: from a general rule + specific fact → necessary conclusion. The rule guarantees the conclusion — no exceptions possible."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deductive reasoning: from a general rule + specific fact → necessary conclusion. The rule guarantees the conclusion — no exceptions possible."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is the power of deduction: IF the rule is true AND the specific facts are true, the conclusion MUST follow. No uncertainty!"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is the power of deduction: IF the rule is true AND the specific facts are true, the conclusion MUST follow. No uncertainty!"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is the power of deduction: IF the rule is true AND the specific facts are true, the conclusion MUST follow. No uncertainty!"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Maya's book is probably non-fiction, but we need to check to be sure"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Maya's book is probably non-fiction, but we need to check to be sure"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Maya's book is probably non-fiction, but we need to check to be sure"
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is thinking inductively, not deductively! The rule states ALL red-section books are non-fiction — no checking needed."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is thinking inductively, not deductively! The rule states ALL red-section books are non-fiction — no checking needed."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is thinking inductively, not deductively! The rule states ALL red-section books are non-fiction — no checking needed."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deduction derives certainty from rules. Rule 1 is universal ('always'). Maya's book is in scope. Conclusion is CERTAIN, not probable."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deduction derives certainty from rules. Rule 1 is universal ('always'). Maya's book is in scope. Conclusion is CERTAIN, not probable."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Deduction derives certainty from rules. Rule 1 is universal ('always'). Maya's book is in scope. Conclusion is CERTAIN, not probable."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Induction: 'probably' from evidence. Deduction: 'certainly' from rules. If the rule says ALL, then specific cases MUST follow."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Induction: 'probably' from evidence. Deduction: 'certainly' from rules. If the rule says ALL, then specific cases MUST follow."
+    },
+    {
+      "id": "ld-ded-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Induction: 'probably' from evidence. Deduction: 'certainly' from rules. If the rule says ALL, then specific cases MUST follow."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on detective reasoning from clues. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on detective reasoning from clues. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on detective reasoning from clues. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for detective reasoning from clues."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific prediction from known law. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific prediction from known law. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific prediction from known law. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific prediction from known law."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction from two if-then rules. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction from two if-then rules. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction from two if-then rules. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction from two if-then rules."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating possibilities — logic grid puzzle. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating possibilities — logic grid puzzle. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating possibilities — logic grid puzzle. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating possibilities — logic grid puzzle."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Known facts: (1) All phones in the tech lab are checked in at the front desk. (2) Priya's phone was NOT checked in at the front desk. (3) Omar's phone was checked in at the front desk. Using only deduction, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Known facts: (1) All phones in the tech lab are checked in at the front desk. (2) Priya's phone was NOT checked in at the front desk. (3) Omar's phone was checked in at the front desk. Using only deduction, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Known facts: (1) All phones in the tech lab are checked in at the front desk. (2) Priya's phone was NOT checked in at the front desk. (3) Omar's phone was checked in at the front desk. Using only deduction, what can we conclude?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude about Priya and Omar? What logical rule applies?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude about Priya and Omar? What logical rule applies?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What can we CERTAINLY conclude about Priya and Omar? What logical rule applies?"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Omar's phone being checked in means he COULD be in the lab. But does it PROVE he is? Explain the difference between sufficient and necessary conditions here."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Omar's phone being checked in means he COULD be in the lab. But does it PROVE he is? Explain the difference between sufficient and necessary conditions here."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Omar's phone being checked in means he COULD be in the lab. But does it PROVE he is? Explain the difference between sufficient and necessary conditions here."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Priya's phone is NOT in the tech lab (modus tollens). Omar's phone MIGHT be in the lab — but it is not guaranteed"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Priya's phone is NOT in the tech lab (modus tollens). Omar's phone MIGHT be in the lab — but it is not guaranteed"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Priya's phone is NOT in the tech lab (modus tollens). Omar's phone MIGHT be in the lab — but it is not guaranteed"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! For Priya: rule says IF in lab → checked in. Priya NOT checked in → THEREFORE NOT in lab. This is MODUS TOLLENS (¬Q → ¬P)."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! For Priya: rule says IF in lab → checked in. Priya NOT checked in → THEREFORE NOT in lab. This is MODUS TOLLENS (¬Q → ¬P)."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! For Priya: rule says IF in lab → checked in. Priya NOT checked in → THEREFORE NOT in lab. This is MODUS TOLLENS (¬Q → ¬P)."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "For Omar: he IS checked in, which is a necessary condition for being in the lab. But we don't know if he's actually there — maybe he checked in and left."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "For Omar: he IS checked in, which is a necessary condition for being in the lab. But we don't know if he's actually there — maybe he checked in and left."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "For Omar: he IS checked in, which is a necessary condition for being in the lab. But we don't know if he's actually there — maybe he checked in and left."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deduction is powerful but has limits: we can only conclude what the rules and facts logically guarantee — nothing more."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deduction is powerful but has limits: we can only conclude what the rules and facts logically guarantee — nothing more."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deduction is powerful but has limits: we can only conclude what the rules and facts logically guarantee — nothing more."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Both Priya and Omar are in the tech lab — Omar is checked in and Priya could have used a different entry"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Both Priya and Omar are in the tech lab — Omar is checked in and Priya could have used a different entry"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Both Priya and Omar are in the tech lab — Omar is checked in and Priya could have used a different entry"
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "We cannot speculate beyond the rules. The rule says ALL phones in the lab are checked in. Priya's is not → logically, her phone is not in the lab."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "We cannot speculate beyond the rules. The rule says ALL phones in the lab are checked in. Priya's is not → logically, her phone is not in the lab."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "We cannot speculate beyond the rules. The rule says ALL phones in the lab are checked in. Priya's is not → logically, her phone is not in the lab."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Adding 'different entry' is an assumption not in the premises. Deduction cannot use information outside what is given."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Adding 'different entry' is an assumption not in the premises. Deduction cannot use information outside what is given."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Adding 'different entry' is an assumption not in the premises. Deduction cannot use information outside what is given."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deductive discipline: only conclude what necessarily follows from stated facts and rules. Do not add unstated assumptions."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deductive discipline: only conclude what necessarily follows from stated facts and rules. Do not add unstated assumptions."
+    },
+    {
+      "id": "ld-ded-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deductive discipline: only conclude what necessarily follows from stated facts and rules. Do not add unstated assumptions."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on proof by contradiction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on proof by contradiction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on proof by contradiction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for proof by contradiction."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction chain with 4 steps. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction chain with 4 steps. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deduction chain with 4 steps. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deduction chain with 4 steps."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating suspects via deduction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating suspects via deduction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on eliminating suspects via deduction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for eliminating suspects via deduction."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deductive proof in mathematics. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deductive proof in mathematics. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on deductive proof in mathematics. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does rule clue help you choose the answer?"
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this rule clue question."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    },
+    {
+      "id": "ld-ded-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for deductive proof in mathematics."
+    }
+  ]
+}

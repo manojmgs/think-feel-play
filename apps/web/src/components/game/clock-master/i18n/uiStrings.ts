@@ -1,0 +1,1 @@
+export { clockMasterUiStrings } from '../ui/i18n';

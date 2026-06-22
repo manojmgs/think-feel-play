@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- TODO: Set the document title to the name of your application -->
+    <title>PEqUEMENTE - Little Mind, Big Potential</title>
+    <meta name="description" content="PEqUEMENTE (Little Mind) helps children develop critical thinking and emotional intelligence through fun, educational games." />
+    <meta name="author" content="PEqUEMENTE" />
+
+    <meta property="og:title" content="PEqUEMENTE - Little Mind, Big Potential" />
+    <meta property="og:description" content="PEqUEMENTE helps children develop critical thinking and emotional intelligence through fun games." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Lovable" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var isLocalDev = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        var cleanupFlag = 'pequemente-dev-cache-reset-done';
+        if (!isLocalDev || sessionStorage.getItem(cleanupFlag) === '1') {
+          return;
+        }
+
+        sessionStorage.setItem(cleanupFlag, '1');
+
+        var cleanup = [];
+        if ('serviceWorker' in navigator) {
+          cleanup.push(
+            navigator.serviceWorker.getRegistrations().then(function (registrations) {
+              return Promise.all(registrations.map(function (registration) {
+                return registration.unregister();
+              }));
+            })
+          );
+        }
+
+        if ('caches' in window) {
+          cleanup.push(
+            caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (key) {
+                return caches.delete(key);
+              }));
+            })
+          );
+        }
+
+        Promise.all(cleanup)
+          .catch(function () {
+            // Best-effort only.
+          })
+          .finally(function () {
+            window.location.replace(window.location.pathname + window.location.search + window.location.hash);
+          });
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

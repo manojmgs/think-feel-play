@@ -1,0 +1,1295 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\puzzlesAge3to5.locales.ts",
+  "items": [
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bunny has apples, bananas, and a toy car. She wants to put food in the basket."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bunny has apples, bananas, and a toy car. She wants to put food in the basket."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bunny has apples, bananas, and a toy car. She wants to put food in the basket."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are food?"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are food?"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are food?"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Apple and banana"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Apple and banana"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Apple and banana"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Apples and bananas are food. They go in the basket!"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Apples and bananas are food. They go in the basket!"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Apples and bananas are food. They go in the basket!"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The toy car"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The toy car"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The toy car"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "A toy car is not food! We play with cars, not eat them."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "A toy car is not food! We play with cars, not eat them."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "A toy car is not food! We play with cars, not eat them."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "All three"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "All three"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "All three"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The fruits are food, but the toy car is not food."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The fruits are food, but the toy car is not food."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The fruits are food, but the toy car is not food."
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: can we eat it? If yes, it is food!"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: can we eat it? If yes, it is food!"
+    },
+    {
+      "id": "lp-35-cls-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: can we eat it? If yes, it is food!"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Puppy wants to find all the animals in the picture."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Puppy wants to find all the animals in the picture."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Puppy wants to find all the animals in the picture."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which one is NOT an animal?"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which one is NOT an animal?"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which one is NOT an animal?"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The bird"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The bird"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The bird"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "A bird is an animal! It has wings and feathers."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "A bird is an animal! It has wings and feathers."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "A bird is an animal! It has wings and feathers."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The flower"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The flower"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The flower"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Right! A flower is a plant, not an animal."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Right! A flower is a plant, not an animal."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Right! A flower is a plant, not an animal."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The cat"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The cat"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The cat"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A cat is an animal! It has four legs and fur."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A cat is an animal! It has four legs and fur."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A cat is an animal! It has four legs and fur."
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Animals can move on their own. Does it move by itself?"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Animals can move on their own. Does it move by itself?"
+    },
+    {
+      "id": "lp-35-cls-002",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Animals can move on their own. Does it move by itself?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lion is making a necklace: red bead, blue bead, red bead, blue bead..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lion is making a necklace: red bead, blue bead, red bead, blue bead..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lion is making a necklace: red bead, blue bead, red bead, blue bead..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What color bead comes next?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What color bead comes next?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What color bead comes next?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Red"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Red"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Red"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Red comes next — the pattern is red, blue, red, blue!"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Red comes next — the pattern is red, blue, red, blue!"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Red comes next — the pattern is red, blue, red, blue!"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Blue"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Blue"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Blue"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Hmm, look again at the pattern. It goes red, then blue, then..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Hmm, look again at the pattern. It goes red, then blue, then..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Hmm, look again at the pattern. It goes red, then blue, then..."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Yellow"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Yellow"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Yellow"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yellow is not in this pattern! Look at what colors are already there."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yellow is not in this pattern! Look at what colors are already there."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yellow is not in this pattern! Look at what colors are already there."
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Start from the beginning: red, blue, red, blue... what is next?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Start from the beginning: red, blue, red, blue... what is next?"
+    },
+    {
+      "id": "lp-35-pat-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Start from the beginning: red, blue, red, blue... what is next?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Elephant wants the BIGGEST piece of watermelon."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Elephant wants the BIGGEST piece of watermelon."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Elephant wants the BIGGEST piece of watermelon."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which piece should Elephant choose?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which piece should Elephant choose?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which piece should Elephant choose?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The tiny slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The tiny slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The tiny slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "That tiny slice is the smallest! Elephant would still be hungry."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "That tiny slice is the smallest! Elephant would still be hungry."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "That tiny slice is the smallest! Elephant would still be hungry."
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The medium slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The medium slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "The medium slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That is medium-sized. But there is an even bigger piece!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That is medium-sized. But there is an even bigger piece!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That is medium-sized. But there is an even bigger piece!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The huge slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The huge slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "The huge slice"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yes! That is the biggest slice — perfect for a big Elephant!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yes! That is the biggest slice — perfect for a big Elephant!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Yes! That is the biggest slice — perfect for a big Elephant!"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Compare them: which one looks the biggest?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Compare them: which one looks the biggest?"
+    },
+    {
+      "id": "lp-35-cmp-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Compare them: which one looks the biggest?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Kitten knocks over a glass of water."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Kitten knocks over a glass of water."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Kitten knocks over a glass of water."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What happens next?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What happens next?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What happens next?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The floor gets wet"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The floor gets wet"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "The floor gets wet"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! When water spills, the floor gets wet!"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! When water spills, the floor gets wet!"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! When water spills, the floor gets wet!"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "It starts raining"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "It starts raining"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "It starts raining"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rain comes from clouds, not from a glass! Let's think about what the spilled water does."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rain comes from clouds, not from a glass! Let's think about what the spilled water does."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rain comes from clouds, not from a glass! Let's think about what the spilled water does."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Nothing happens"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Nothing happens"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Nothing happens"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Hmm, something always happens when water spills! Look at the floor."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Hmm, something always happens when water spills! Look at the floor."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Hmm, something always happens when water spills! Look at the floor."
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When water spills from a glass, where does it go?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When water spills from a glass, where does it go?"
+    },
+    {
+      "id": "lp-35-ce-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "When water spills from a glass, where does it go?"
+    }
+  ]
+}

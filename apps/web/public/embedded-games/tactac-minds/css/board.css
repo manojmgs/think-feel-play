@@ -1,0 +1,24 @@
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{height:var(--cell);border-radius:22px;border:1px solid rgba(17,24,39,.16);
+  background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.96),rgba(255,255,255,.72) 45%,rgba(255,255,255,.40) 75%),
+           linear-gradient(180deg,#fff,#f3f4f6);
+  box-shadow:0 10px 22px rgba(0,0,0,.12);
+  cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+  -webkit-tap-highlight-color:transparent;user-select:none
+}
+.cell:hover{transform:translateY(-2px);box-shadow:0 16px 28px rgba(0,0,0,.16);filter:saturate(1.06)}
+.cell:active{transform:translateY(0) scale(.99)}
+.cell.disabled{cursor:not-allowed;opacity:.93;filter:grayscale(.10)}
+.q{position:absolute;top:10px;left:10px;padding:5px 8px;border-radius:999px;font-weight:1000;font-size:12px;background:rgba(17,24,39,.08);border:1px solid rgba(17,24,39,.12)}
+.mark{font-size:clamp(46px,8vw,66px);font-weight:1000;letter-spacing:-2px;line-height:1;text-shadow:0 10px 18px rgba(0,0,0,.15);transform:scale(.88);opacity:0;transition:opacity .16s ease, transform .16s ease}
+.cell.claimed .mark{opacity:1;transform:scale(1);animation:pop .18s ease-out}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.10)}100%{transform:scale(1)}}
+.mark.x{color:var(--x)} .mark.o{color:var(--o)}
+.flash-good{animation:goodFlash .45s ease}
+.flash-bad{animation:badFlash .45s ease}
+@keyframes goodFlash{0%{box-shadow:0 0 0 rgba(22,163,74,0)}40%{box-shadow:0 0 0 10px rgba(22,163,74,.25),0 18px 38px rgba(0,0,0,.18)}100%{box-shadow:0 10px 22px rgba(0,0,0,.12)}}
+@keyframes badFlash{0%{box-shadow:0 0 0 rgba(220,38,38,0)}40%{box-shadow:0 0 0 10px rgba(220,38,38,.22),0 18px 38px rgba(0,0,0,.18)}100%{box-shadow:0 10px 22px rgba(0,0,0,.12)}}
+.winCell{animation:winPulse 1.0s ease-in-out infinite}
+@keyframes winPulse{0%,100%{outline:0 solid rgba(34,197,94,0);transform:translateY(0)}50%{outline:6px solid rgba(34,197,94,.25);transform:translateY(-1px)}}
+

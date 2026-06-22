@@ -1,0 +1,1811 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\sequencingQuestions.locales.ts",
+  "items": [
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear wants to brush his teeth. He has toothpaste, a toothbrush, and water. But he needs to do things in the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear wants to brush his teeth. He has toothpaste, a toothbrush, and water. But he needs to do things in the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear wants to brush his teeth. He has toothpaste, a toothbrush, and water. But he needs to do things in the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Bear puts toothpaste on the brush. What should Bear do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Bear puts toothpaste on the brush. What should Bear do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Bear puts toothpaste on the brush. What should Bear do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Brush his teeth"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Brush his teeth"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Brush his teeth"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Toothpaste on the brush → brush the teeth → rinse. That is the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Toothpaste on the brush → brush the teeth → rinse. That is the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Toothpaste on the brush → brush the teeth → rinse. That is the right order!"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Rinse with water first"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Rinse with water first"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Rinse with water first"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rinsing comes later! Bear put the toothpaste on first — now he should use that toothpaste to brush."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rinsing comes later! Bear put the toothpaste on first — now he should use that toothpaste to brush."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Rinsing comes later! Bear put the toothpaste on first — now he should use that toothpaste to brush."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the brush away"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the brush away"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the brush away"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Bear hasn't brushed yet! If he puts the brush away now, his teeth won't get clean."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Bear hasn't brushed yet! If he puts the brush away now, his teeth won't get clean."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Bear hasn't brushed yet! If he puts the brush away now, his teeth won't get clean."
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: what comes FIRST, then SECOND, then LAST when brushing teeth?"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: what comes FIRST, then SECOND, then LAST when brushing teeth?"
+    },
+    {
+      "id": "lp-seq-45-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: what comes FIRST, then SECOND, then LAST when brushing teeth?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara wants to make a sandwich. She has bread, butter, and jam. Step 1: She gets the bread."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara wants to make a sandwich. She has bread, butter, and jam. Step 1: She gets the bread."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara wants to make a sandwich. She has bread, butter, and jam. Step 1: She gets the bread."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Zara has the bread. What should she do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Zara has the bread. What should she do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Zara has the bread. What should she do NEXT?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Spread the butter on the bread"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Spread the butter on the bread"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Spread the butter on the bread"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great order! Get bread → spread butter → add jam → eat. You know how to sequence!"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great order! Get bread → spread butter → add jam → eat. You know how to sequence!"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great order! Get bread → spread butter → add jam → eat. You know how to sequence!"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the sandwich"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the sandwich"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the sandwich"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The sandwich is not ready yet! Zara still needs to add the butter and jam first."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The sandwich is not ready yet! Zara still needs to add the butter and jam first."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The sandwich is not ready yet! Zara still needs to add the butter and jam first."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the bread away"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the bread away"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put the bread away"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If she puts the bread away, she can't make the sandwich! She needs to use it next."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If she puts the bread away, she can't make the sandwich! She needs to use it next."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If she puts the bread away, she can't make the sandwich! She needs to use it next."
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What goes ON the bread before you can eat it?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What goes ON the bread before you can eat it?"
+    },
+    {
+      "id": "lp-seq-45-002",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What goes ON the bread before you can eat it?"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Rohan wants to plant a flower. Here are the steps, but they are jumbled: (1) The flower grows, (2) Dig a hole, (3) Water the seed, (4) Put the seed in the hole."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Rohan wants to plant a flower. Here are the steps, but they are jumbled: (1) The flower grows, (2) Dig a hole, (3) Water the seed, (4) Put the seed in the hole."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Rohan wants to plant a flower. Here are the steps, but they are jumbled: (1) The flower grows, (2) Dig a hole, (3) Water the seed, (4) Put the seed in the hole."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the CORRECT order for planting a flower?"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the CORRECT order for planting a flower?"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the CORRECT order for planting a flower?"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Dig hole → Put seed in → Water the seed → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Dig hole → Put seed in → Water the seed → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Dig hole → Put seed in → Water the seed → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Perfect sequence! You can't water a seed that hasn't been planted yet. Order really matters here!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Perfect sequence! You can't water a seed that hasn't been planted yet. Order really matters here!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Perfect sequence! You can't water a seed that hasn't been planted yet. Order really matters here!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Flower grows → Dig hole → Put seed in → Water the seed"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Flower grows → Dig hole → Put seed in → Water the seed"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Flower grows → Dig hole → Put seed in → Water the seed"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The flower can't grow before the seed is planted! Think about what has to happen FIRST."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The flower can't grow before the seed is planted! Think about what has to happen FIRST."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The flower can't grow before the seed is planted! Think about what has to happen FIRST."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put seed in → Water the seed → Dig hole → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put seed in → Water the seed → Dig hole → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Put seed in → Water the seed → Dig hole → Flower grows"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "You have most steps right — but the hole needs to come BEFORE the seed goes in it!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "You have most steps right — but the hole needs to come BEFORE the seed goes in it!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "You have most steps right — but the hole needs to come BEFORE the seed goes in it!"
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Say it out loud: FIRST I dig, THEN I plant, THEN I water, LAST it grows."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Say it out loud: FIRST I dig, THEN I plant, THEN I water, LAST it grows."
+    },
+    {
+      "id": "lp-seq-57-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Say it out loud: FIRST I dig, THEN I plant, THEN I water, LAST it grows."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Aisha is learning to make pancakes. She has 5 steps but ONE is missing: (1) Mix flour, eggs and milk, (2) Heat the pan, (3) ??? , (4) Wait for bubbles to appear, (5) Flip the pancake."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Aisha is learning to make pancakes. She has 5 steps but ONE is missing: (1) Mix flour, eggs and milk, (2) Heat the pan, (3) ??? , (4) Wait for bubbles to appear, (5) Flip the pancake."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Aisha is learning to make pancakes. She has 5 steps but ONE is missing: (1) Mix flour, eggs and milk, (2) Heat the pan, (3) ??? , (4) Wait for bubbles to appear, (5) Flip the pancake."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the MISSING step (step 3)?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the MISSING step (step 3)?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the MISSING step (step 3)?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Pour the batter into the pan"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Pour the batter into the pan"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Pour the batter into the pan"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly right! You can't wait for bubbles if the batter isn't in the pan yet. The missing step unlocks the rest of the sequence!"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly right! You can't wait for bubbles if the batter isn't in the pan yet. The missing step unlocks the rest of the sequence!"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Exactly right! You can't wait for bubbles if the batter isn't in the pan yet. The missing step unlocks the rest of the sequence!"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the pancake"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the pancake"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Eat the pancake"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The pancake isn't cooked yet! Eating comes after cooking — think about what needs to happen BEFORE bubbles appear."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The pancake isn't cooked yet! Eating comes after cooking — think about what needs to happen BEFORE bubbles appear."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "The pancake isn't cooked yet! Eating comes after cooking — think about what needs to happen BEFORE bubbles appear."
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Turn off the stove"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Turn off the stove"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Turn off the stove"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If you turn off the stove now, the pancake won't cook! The pan needs to stay hot. What should go INTO the hot pan?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If you turn off the stove now, the pancake won't cook! The pan needs to stay hot. What should go INTO the hot pan?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "If you turn off the stove now, the pancake won't cook! The pan needs to stay hot. What should go INTO the hot pan?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What must happen before you can see bubbles in the batter?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What must happen before you can see bubbles in the batter?"
+    },
+    {
+      "id": "lp-seq-810-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "What must happen before you can see bubbles in the batter?"
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-003",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-004",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sequence order rule about sequence order practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sequence order practice."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    },
+    {
+      "id": "lp-seq-45-005",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sequence order question."
+    }
+  ]
+}
