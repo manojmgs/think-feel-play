@@ -45,7 +45,7 @@ const WelcomeScreen = ({
 
   const handleLogout = () => {
     void logout();
-    toast({ title: "Logged Out", description: "See you next time!" });
+    toast({ title: t('game.loggedOut.title'), description: t('game.loggedOut.description') });
   }
 
   // Skip name input screen for 1p if we already have a profile
@@ -112,7 +112,7 @@ const WelcomeScreen = ({
         {isLoggedIn ? (
           <div className="mb-6 slide-up bg-muted/30 p-3 rounded-2xl border-2 border-primary/10 inline-block animate-in fade-in" style={{ animationDelay: '0.4s' }}>
              <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wider mb-1">
-               Logged in as
+               {t('game.loggedInAs')}
              </div>
              <div className="font-bold text-primary mb-2">
                {supabaseUser?.email || user.displayName || 'Signed in'}
@@ -123,7 +123,7 @@ const WelcomeScreen = ({
                 onClick={handleLogout}
                 className="h-8 text-xs border-destructive/50 text-destructive hover:bg-destructive/10"
              >
-                Log Out
+                  {t('common.logout')}
              </Button>
           </div>
         ) : null}
@@ -166,7 +166,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  🏆 {t('game.leaderboard')}
+                  🏆 {t('game.leaderboard.title')}
                 </Button>
               )}
               {onShowSkills && (
@@ -175,7 +175,7 @@ const WelcomeScreen = ({
                   variant="outline"
                   className="px-4 py-3 rounded-xl border-2 text-sm btn-bounce"
                 >
-                  📊 {t('game.skillAnalysis')}
+                  📊 {t('game.skills')}
                 </Button>
               )}
             </div>
@@ -235,7 +235,7 @@ const WelcomeScreen = ({
                 </label>
                 <input
                   type="text"
-                  placeholder="Enter name..."
+                  placeholder={t('common.enterName')}
                   value={player2Name}
                   onChange={(e) => setPlayer2Name(e.target.value)}
                   className="w-full px-4 sm:px-6 py-3 sm:py-4 text-kid-sm sm:text-kid-base rounded-xl sm:rounded-2xl border-4 border-player2/30 focus:border-player2 focus:ring-4 focus:ring-player2/20 outline-none transition-all bg-background"

@@ -15,6 +15,7 @@
  */
 
 import { demoKidStore, type DemoKidSession } from '@/services/storage/demoKidStore';
+import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -126,6 +127,6 @@ export async function hasDemoData(): Promise<boolean> {
  * Force clear all demo data (user explicitly chose to start fresh).
  */
 export async function clearAllDemoData(): Promise<void> {
-  await demoKidStore.clear();
+  await Promise.all([demoKidStore.clear(), ftueCompletionStore.clear()]);
 }
 

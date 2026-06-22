@@ -26,6 +26,7 @@ vi.mock('@/contexts/useAuth', () => ({
 
 vi.mock('@/services/parent/parentPinService', () => ({
   isParentPinSet: () => false,
+  PARENT_PIN_STATUS_CHANGED_EVENT: 'pequemente:parent-pin-status-changed',
 }));
 
 vi.mock('@/hooks/use-toast', () => ({

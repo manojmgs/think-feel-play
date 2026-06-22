@@ -1,0 +1,5741 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\inductiveQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Every Monday for the past 6 weeks, it has been sunny in your city. Your friend says: 'I conclude that Mondays are always sunny here.' Is this a strong inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Every Monday for the past 6 weeks, it has been sunny in your city. Your friend says: 'I conclude that Mondays are always sunny here.' Is this a strong inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Every Monday for the past 6 weeks, it has been sunny in your city. Your friend says: 'I conclude that Mondays are always sunny here.' Is this a strong inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "How strong is this inductive conclusion? What would make it stronger or weaker?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "How strong is this inductive conclusion? What would make it stronger or weaker?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "How strong is this inductive conclusion? What would make it stronger or weaker?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'always' and 'usually' in an inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'always' and 'usually' in an inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What is the difference between 'always' and 'usually' in an inductive conclusion?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "How many weeks of data would make the conclusion more reliable? Why?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "How many weeks of data would make the conclusion more reliable? Why?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "How many weeks of data would make the conclusion more reliable? Why?"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Weak — 6 weeks is a small sample; the conclusion should say 'Mondays are usually sunny' not 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Weak — 6 weeks is a small sample; the conclusion should say 'Mondays are usually sunny' not 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Weak — 6 weeks is a small sample; the conclusion should say 'Mondays are usually sunny' not 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Excellent inductive thinking! 6 weeks is a useful starting point, but claiming 'always' from a small sample overreaches."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Excellent inductive thinking! 6 weeks is a useful starting point, but claiming 'always' from a small sample overreaches."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Excellent inductive thinking! 6 weeks is a useful starting point, but claiming 'always' from a small sample overreaches."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive conclusions are PROBABLE, not certain. More data = stronger conclusion. 'Always' requires far more evidence."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive conclusions are PROBABLE, not certain. More data = stronger conclusion. 'Always' requires far more evidence."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive conclusions are PROBABLE, not certain. More data = stronger conclusion. 'Always' requires far more evidence."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The problem of induction: no matter how many sunny Mondays we observe, ONE rainy Monday disproves 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The problem of induction: no matter how many sunny Mondays we observe, ONE rainy Monday disproves 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The problem of induction: no matter how many sunny Mondays we observe, ONE rainy Monday disproves 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Strong — 6 consistent observations is enough to conclude 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Strong — 6 consistent observations is enough to conclude 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Strong — 6 consistent observations is enough to conclude 'always'"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Six is a useful start, but weather changes throughout the year. 6 weeks in summer vs. winter could give very different results."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Six is a useful start, but weather changes throughout the year. 6 weeks in summer vs. winter could give very different results."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Six is a useful start, but weather changes throughout the year. 6 weeks in summer vs. winter could give very different results."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive reasoning never achieves 100% certainty. 'Strong induction' requires diverse, large samples."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive reasoning never achieves 100% certainty. 'Strong induction' requires diverse, large samples."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Inductive reasoning never achieves 100% certainty. 'Strong induction' requires diverse, large samples."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A better claim: 'In the past 6 weeks, every Monday has been sunny. Mondays may tend to be sunny here.' More data needed for 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A better claim: 'In the past 6 weeks, every Monday has been sunny. Mondays may tend to be sunny here.' More data needed for 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A better claim: 'In the past 6 weeks, every Monday has been sunny. Mondays may tend to be sunny here.' More data needed for 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "We cannot draw any conclusion at all from 6 weeks of data"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "We cannot draw any conclusion at all from 6 weeks of data"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "We cannot draw any conclusion at all from 6 weeks of data"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, 6 weeks IS enough to form a tentative conclusion — just not an absolute one like 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, 6 weeks IS enough to form a tentative conclusion — just not an absolute one like 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Actually, 6 weeks IS enough to form a tentative conclusion — just not an absolute one like 'always'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Induction allows PROBABLE conclusions. 'Mondays seem sunny here' is a legitimate inductive claim from 6 weeks."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Induction allows PROBABLE conclusions. 'Mondays seem sunny here' is a legitimate inductive claim from 6 weeks."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Induction allows PROBABLE conclusions. 'Mondays seem sunny here' is a legitimate inductive claim from 6 weeks."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Science itself depends on induction! Without some provisional conclusions from data, we could never form hypotheses."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Science itself depends on induction! Without some provisional conclusions from data, we could never form hypotheses."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Science itself depends on induction! Without some provisional conclusions from data, we could never form hypotheses."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "It depends on whether the weather was checked by a reliable source"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "It depends on whether the weather was checked by a reliable source"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "It depends on whether the weather was checked by a reliable source"
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Source reliability matters — but the MAIN issue here is sample size and the word 'always' vs 'usually'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Source reliability matters — but the MAIN issue here is sample size and the word 'always' vs 'usually'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Source reliability matters — but the MAIN issue here is sample size and the word 'always' vs 'usually'."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even with perfect data, 6 weeks still does not justify 'always'. This is the key insight about inductive limits."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even with perfect data, 6 weeks still does not justify 'always'. This is the key insight about inductive limits."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even with perfect data, 6 weeks still does not justify 'always'. This is the key insight about inductive limits."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both source quality AND sample size matter in induction. This question primarily tests the sample size / 'always' issue."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both source quality AND sample size matter in induction. This question primarily tests the sample size / 'always' issue."
+    },
+    {
+      "id": "ld-ind-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Both source quality AND sample size matter in induction. This question primarily tests the sample size / 'always' issue."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Deepa visited three countries and found that all three had sunny weather. She concludes: 'Every country in the world has mostly sunny weather.' Her classmate, Ritu, says this is a hasty generalisation."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Deepa visited three countries and found that all three had sunny weather. She concludes: 'Every country in the world has mostly sunny weather.' Her classmate, Ritu, says this is a hasty generalisation."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Deepa visited three countries and found that all three had sunny weather. She concludes: 'Every country in the world has mostly sunny weather.' Her classmate, Ritu, says this is a hasty generalisation."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Who is right — Deepa or Ritu? What is the problem with Deepa's inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Who is right — Deepa or Ritu? What is the problem with Deepa's inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Who is right — Deepa or Ritu? What is the problem with Deepa's inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes a sample 'representative'? Why does it matter for inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes a sample 'representative'? Why does it matter for inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What makes a sample 'representative'? Why does it matter for inductive reasoning?"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Ritu is right — 3 countries is a tiny, non-representative sample for a claim about all countries"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Ritu is right — 3 countries is a tiny, non-representative sample for a claim about all countries"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Ritu is right — 3 countries is a tiny, non-representative sample for a claim about all countries"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right! 3 out of ~195 countries is less than 2% of the world. The sample is too small and possibly not diverse."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right! 3 out of ~195 countries is less than 2% of the world. The sample is too small and possibly not diverse."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right! 3 out of ~195 countries is less than 2% of the world. The sample is too small and possibly not diverse."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A 'hasty generalisation' fallacy: drawing broad conclusions from a too-small or unrepresentative sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A 'hasty generalisation' fallacy: drawing broad conclusions from a too-small or unrepresentative sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A 'hasty generalisation' fallacy: drawing broad conclusions from a too-small or unrepresentative sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Also, Deepa may have visited only sunny countries (confirmation bias). A fair sample needs countries from different climates."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Also, Deepa may have visited only sunny countries (confirmation bias). A fair sample needs countries from different climates."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Also, Deepa may have visited only sunny countries (confirmation bias). A fair sample needs countries from different climates."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Deepa is right — if three different countries have sunny weather, others probably do too"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Deepa is right — if three different countries have sunny weather, others probably do too"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Deepa is right — if three different countries have sunny weather, others probably do too"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This reasoning has a flaw. Countries in very different parts of the world (e.g., Iceland, Antarctica) have very little sun."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This reasoning has a flaw. Countries in very different parts of the world (e.g., Iceland, Antarctica) have very little sun."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This reasoning has a flaw. Countries in very different parts of the world (e.g., Iceland, Antarctica) have very little sun."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The quality of induction depends on sample SIZE (enough data) and sample DIVERSITY (covers different cases)."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The quality of induction depends on sample SIZE (enough data) and sample DIVERSITY (covers different cases)."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The quality of induction depends on sample SIZE (enough data) and sample DIVERSITY (covers different cases)."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deepa visited 3 countries. To claim ALL countries are sunny, she would need a huge, geographically diverse sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deepa visited 3 countries. To claim ALL countries are sunny, she would need a huge, geographically diverse sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Deepa visited 3 countries. To claim ALL countries are sunny, she would need a huge, geographically diverse sample."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Both are partly right — 3 countries is small but it is a starting point for a hypothesis"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Both are partly right — 3 countries is small but it is a starting point for a hypothesis"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Both are partly right — 3 countries is small but it is a starting point for a hypothesis"
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Thoughtful! 3 countries could be the START of a hypothesis ('maybe many countries are sunny') but NOT enough for 'every country'."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Thoughtful! 3 countries could be the START of a hypothesis ('maybe many countries are sunny') but NOT enough for 'every country'."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Thoughtful! 3 countries could be the START of a hypothesis ('maybe many countries are sunny') but NOT enough for 'every country'."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The problem is specifically Deepa's claim of 'EVERY country'. That universal claim needs universal (or near-universal) evidence."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The problem is specifically Deepa's claim of 'EVERY country'. That universal claim needs universal (or near-universal) evidence."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The problem is specifically Deepa's claim of 'EVERY country'. That universal claim needs universal (or near-universal) evidence."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Ritu is more right here: the reasoning commits the hasty generalisation fallacy. But you are right that 3 can start an inquiry."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Ritu is more right here: the reasoning commits the hasty generalisation fallacy. But you are right that 3 can start an inquiry."
+    },
+    {
+      "id": "ld-ind-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Ritu is more right here: the reasoning commits the hasty generalisation fallacy. But you are right that 3 can start an inquiry."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific experiment observations. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific experiment observations. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on scientific experiment observations. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for scientific experiment observations."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on historical patterns, predicting trends. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on historical patterns, predicting trends. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on historical patterns, predicting trends. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for historical patterns, predicting trends."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on social phenomena, sampling diversity. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on social phenomena, sampling diversity. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on social phenomena, sampling diversity. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for social phenomena, sampling diversity."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A study finds: 'Cities with more ice cream shops have higher crime rates.' A journalist writes: 'Ice cream causes crime.' A statistician disagrees."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A study finds: 'Cities with more ice cream shops have higher crime rates.' A journalist writes: 'Ice cream causes crime.' A statistician disagrees."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A study finds: 'Cities with more ice cream shops have higher crime rates.' A journalist writes: 'Ice cream causes crime.' A statistician disagrees."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why does the statistician disagree? What logical error did the journalist make?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why does the statistician disagree? What logical error did the journalist make?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Why does the statistician disagree? What logical error did the journalist make?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can you think of a 'third variable' that might explain BOTH the ice cream shops AND the higher crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can you think of a 'third variable' that might explain BOTH the ice cream shops AND the higher crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Can you think of a 'third variable' that might explain BOTH the ice cream shops AND the higher crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What type of study would be needed to establish that ice cream actually CAUSES crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What type of study would be needed to establish that ice cream actually CAUSES crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What type of study would be needed to establish that ice cream actually CAUSES crime?"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Correlation ≠ causation. A third variable (e.g., hot weather or city size) likely explains both patterns"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Correlation ≠ causation. A third variable (e.g., hot weather or city size) likely explains both patterns"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Correlation ≠ causation. A third variable (e.g., hot weather or city size) likely explains both patterns"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Hot weather → more people outside → more ice cream AND more opportunity for crime. Neither causes the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Hot weather → more people outside → more ice cream AND more opportunity for crime. Neither causes the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp! Hot weather → more people outside → more ice cream AND more opportunity for crime. Neither causes the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called a 'confounding variable' — a hidden third factor that causes BOTH correlated things."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called a 'confounding variable' — a hidden third factor that causes BOTH correlated things."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is called a 'confounding variable' — a hidden third factor that causes BOTH correlated things."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is why science uses CONTROLLED EXPERIMENTS — to isolate variables and test true causation, not just correlation."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is why science uses CONTROLLED EXPERIMENTS — to isolate variables and test true causation, not just correlation."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This is why science uses CONTROLLED EXPERIMENTS — to isolate variables and test true causation, not just correlation."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The journalist is right — the data clearly shows ice cream shops are linked to crime"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The journalist is right — the data clearly shows ice cream shops are linked to crime"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The journalist is right — the data clearly shows ice cream shops are linked to crime"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "'Linked to' (correlated) is NOT the same as 'causes'. Two things can correlate without either causing the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "'Linked to' (correlated) is NOT the same as 'causes'. Two things can correlate without either causing the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "'Linked to' (correlated) is NOT the same as 'causes'. Two things can correlate without either causing the other."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Classic example: shoe size correlates with reading ability in children. But big shoes don't cause reading skills — age does both!"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Classic example: shoe size correlates with reading ability in children. But big shoes don't cause reading skills — age does both!"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Classic example: shoe size correlates with reading ability in children. But big shoes don't cause reading skills — age does both!"
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The 'False Cause' fallacy (post hoc): assuming correlation = causation without ruling out confounders."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The 'False Cause' fallacy (post hoc): assuming correlation = causation without ruling out confounders."
+    },
+    {
+      "id": "ld-ind-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "The 'False Cause' fallacy (post hoc): assuming correlation = causation without ruling out confounders."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "For 300 years, scientists observed only white swans. They concluded: 'All swans are white.' In 1697, European explorers arrived in Australia and discovered black swans. The philosopher Karl Popper argued this is why scientific theories can never be proven — only DISPROVEN."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "For 300 years, scientists observed only white swans. They concluded: 'All swans are white.' In 1697, European explorers arrived in Australia and discovered black swans. The philosopher Karl Popper argued this is why scientific theories can never be proven — only DISPROVEN."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "For 300 years, scientists observed only white swans. They concluded: 'All swans are white.' In 1697, European explorers arrived in Australia and discovered black swans. The philosopher Karl Popper argued this is why scientific theories can never be proven — only DISPROVEN."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What does the black swan discovery tell us about the limits of inductive reasoning in science?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What does the black swan discovery tell us about the limits of inductive reasoning in science?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What does the black swan discovery tell us about the limits of inductive reasoning in science?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Why does Popper say theories can be FALSIFIED but never VERIFIED? Do you agree or disagree?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Why does Popper say theories can be FALSIFIED but never VERIFIED? Do you agree or disagree?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "Why does Popper say theories can be FALSIFIED but never VERIFIED? Do you agree or disagree?"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "No matter how many white swans we see, ONE black swan disproves the universal claim — induction can never guarantee certainty"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "No matter how many white swans we see, ONE black swan disproves the universal claim — induction can never guarantee certainty"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "No matter how many white swans we see, ONE black swan disproves the universal claim — induction can never guarantee certainty"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is Popper's Falsificationism. Scientific knowledge is PROVISIONAL — always open to revision by new evidence."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is Popper's Falsificationism. Scientific knowledge is PROVISIONAL — always open to revision by new evidence."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "This is Popper's Falsificationism. Scientific knowledge is PROVISIONAL — always open to revision by new evidence."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is actually a STRENGTH of science: it updates its conclusions when new evidence arrives, rather than clinging to old beliefs."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is actually a STRENGTH of science: it updates its conclusions when new evidence arrives, rather than clinging to old beliefs."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is actually a STRENGTH of science: it updates its conclusions when new evidence arrives, rather than clinging to old beliefs."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Inductive knowledge is the best we have — but always remember: our strongest conclusions are 'highly supported', not 'proven forever'."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Inductive knowledge is the best we have — but always remember: our strongest conclusions are 'highly supported', not 'proven forever'."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Inductive knowledge is the best we have — but always remember: our strongest conclusions are 'highly supported', not 'proven forever'."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Scientists should have gathered more data before concluding — the mistake was not induction itself"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Scientists should have gathered more data before concluding — the mistake was not induction itself"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Scientists should have gathered more data before concluding — the mistake was not induction itself"
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Good practical thinking — but Popper's point is deeper: no amount of positive examples can PROVE a universal claim."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Good practical thinking — but Popper's point is deeper: no amount of positive examples can PROVE a universal claim."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Good practical thinking — but Popper's point is deeper: no amount of positive examples can PROVE a universal claim."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even if scientists checked 1 million swans, they still could not PROVE all swans are white — they can only fail to disprove it."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even if scientists checked 1 million swans, they still could not PROVE all swans are white — they can only fail to disprove it."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Even if scientists checked 1 million swans, they still could not PROVE all swans are white — they can only fail to disprove it."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This asymmetry is key: 1 black swan DISPROVES 'all white', but 1,000,000 white swans still don't PROVE 'all white'."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This asymmetry is key: 1 black swan DISPROVES 'all white', but 1,000,000 white swans still don't PROVE 'all white'."
+    },
+    {
+      "id": "ld-ind-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "This asymmetry is key: 1 black swan DISPROVES 'all white', but 1,000,000 white swans still don't PROVE 'all white'."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on AI training data bias and inductive learning. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on AI training data bias and inductive learning. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on AI training data bias and inductive learning. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for AI training data bias and inductive learning."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on medical trials and statistical induction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on medical trials and statistical induction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on medical trials and statistical induction. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for medical trials and statistical induction."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on climate science and inductive predictions. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on climate science and inductive predictions. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on climate science and inductive predictions. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does pattern evidence help you choose the answer?"
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this pattern evidence question."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    },
+    {
+      "id": "ld-ind-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for climate science and inductive predictions."
+    }
+  ]
+}

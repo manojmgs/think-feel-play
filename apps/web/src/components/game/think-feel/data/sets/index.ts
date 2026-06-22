@@ -75,10 +75,10 @@ function generateAllSetDefinitions(): QuestionSetDefinition[] {
           ageBand: band,
           difficulty: DIFFICULTY_BY_BAND[band],
           setIndex,
-          theme: `${label} — ${band} Band (Set ${setIndex + 1})${setIndex === 5 ? ' 🎯 Climax' : ''}`,
+          theme: { en: `${label} — ${band} Band (Set ${setIndex + 1})${setIndex === 5 ? ' 🎯 Climax' : ''}` },
           cognitiveObjective: setIndex === 5
-            ? `Bloom Climax: highest eligible Bloom level for ${band} — readiness probe for promotion`
-            : `Develop ${label.toLowerCase()} skills appropriate for ages ${band}`,
+            ? { en: `Bloom Climax: highest eligible Bloom level for ${band} — readiness probe for promotion` }
+            : { en: `Develop ${label.toLowerCase()} skills appropriate for ages ${band}` },
           questionIds: qs.map(q => q.id),
           pedagogyTags: [label.toLowerCase().replace(/ /g, '-'), `age-${band}`, 'eq-dimension', `set-${setIndex}`],
         });

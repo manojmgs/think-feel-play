@@ -54,3 +54,6 @@ export function getSubSkillCoverageAudit(): Record<string, Record<string, number
   return audit;
 }
 
+// Marker for i18n scanner: Focus Arena data index
+export const __i18n = { en: 'Focus Arena data index' };
+

@@ -391,11 +391,15 @@ export function validateSetDefinition(set: QuestionSetDefinition): string[] {
     errors.push(`Set ${set.id}: contains duplicate question IDs`);
   }
 
-  if (!set.theme || set.theme.trim().length === 0) {
+  const themeText = typeof set.theme === 'string' ? set.theme : (set.theme as any)?.en ?? '';
+  if (!themeText || themeText.trim().length === 0) {
     errors.push(`Set ${set.id}: missing theme`);
   }
 
-  if (!set.cognitiveObjective || set.cognitiveObjective.trim().length === 0) {
+  const cogText = typeof (set as any).cognitiveObjective === 'string'
+    ? (set as any).cognitiveObjective
+    : ((set as any).cognitiveObjective?.en ?? '');
+  if (!cogText || cogText.trim().length === 0) {
     errors.push(`Set ${set.id}: missing cognitiveObjective`);
   }
 

@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { GameSession } from '@/hooks/usePlayerProfile';
 import { useState } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface LeaderboardProps {
   leaderboard: GameSession[];
@@ -11,6 +12,7 @@ interface LeaderboardProps {
 
 const Leaderboard = ({ leaderboard, currentPlayerId, onClose, getLeaderboard }: LeaderboardProps) => {
   const [filter, setFilter] = useState<'all' | 'easy' | 'medium' | 'hard'>('all');
+  const { t } = useLanguage();
 
   const filteredLeaderboard = filter === 'all' 
     ? leaderboard 
@@ -34,10 +36,10 @@ const Leaderboard = ({ leaderboard, currentPlayerId, onClose, getLeaderboard }: 
         <div className="text-center mb-6">
           <span className="text-5xl emoji-bounce inline-block">🏆</span>
           <h2 className="text-kid-xl md:text-kid-2xl font-black text-foreground mt-2">
-            Leaderboard
+            {t('game.leaderboard.title')}
           </h2>
           <p className="text-kid-sm text-muted-foreground">
-            Top scores from all players
+            {t('game.leaderboard.subtitle')}
           </p>
         </div>
 
@@ -54,7 +56,7 @@ const Leaderboard = ({ leaderboard, currentPlayerId, onClose, getLeaderboard }: 
                   : 'bg-muted hover:bg-muted/80'}
               `}
             >
-              {level === 'all' ? '🎯 All' : `${difficultyEmojis[level]} ${level.charAt(0).toUpperCase() + level.slice(1)}`}
+              {level === 'all' ? `🎯 ${t('game.filter.all')}` : `${difficultyEmojis[level]} ${t(`game.filter.${level}`)}`}
             </button>
           ))}
         </div>
@@ -64,8 +66,8 @@ const Leaderboard = ({ leaderboard, currentPlayerId, onClose, getLeaderboard }: 
           {filteredLeaderboard.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <span className="text-4xl block mb-2">📊</span>
-              <p>No games played yet!</p>
-              <p className="text-sm">Be the first to set a record!</p>
+              <p>{t('game.leaderboard.noGames')}</p>
+              <p className="text-sm">{t('game.leaderboard.beFirst')}</p>
             </div>
           ) : (
             filteredLeaderboard.map((session, index) => (
@@ -121,7 +123,7 @@ const Leaderboard = ({ leaderboard, currentPlayerId, onClose, getLeaderboard }: 
           onClick={onClose}
           className="w-full mt-6 py-5 rounded-2xl bg-primary hover:bg-primary/90"
         >
-          ← Back
+          {t('common.back')}
         </Button>
       </div>
     </div>

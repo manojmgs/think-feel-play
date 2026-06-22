@@ -20,7 +20,7 @@ export const horaEspanolaManifest: ModuleManifest = {
   available: true,
   color: 'bg-gradient-to-br from-amber-400 to-orange-600',
   component: () =>
-    import('./ui/HoraEspanola').then((m) => ({
+    import('./ui/HoraEspanolaAlias').then((m) => ({
       default: m.default as unknown as ComponentType<GameModuleProps>,
     })),
 };

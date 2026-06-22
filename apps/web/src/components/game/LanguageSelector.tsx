@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { SupportedLanguage, useLanguage } from '@/contexts/LanguageContext';
 import { supportedLanguages } from '@/contexts/i18n';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 interface LanguageSelectorProps {
   onClose?: () => void;
@@ -41,12 +42,12 @@ const LanguageSelector = ({ onClose }: LanguageSelectorProps) => {
           </div>
         )}
 
-        {/* Title - shown in all languages */}
+        {/* Title - localized by the app shell */}
         <h1 className="text-kid-xl font-bold text-foreground mb-2">
-          Welcome! • ¡Bienvenido! • स्वागत है! • أهلاً!
+          {t('common.welcome')}
         </h1>
         <p className="text-kid-base text-muted-foreground mb-8">
-          Choose your language • Elige tu idioma • अपनी भाषा चुनें • اختر لغتك
+          {t('common.selectLanguage')}
         </p>
 
         {/* Language options */}
@@ -60,17 +61,18 @@ const LanguageSelector = ({ onClose }: LanguageSelectorProps) => {
             >
               <Button
                 onClick={() => handleSelectLanguage(lang.code)}
-                className="w-full h-16 text-kid-lg font-bold rounded-2xl bg-card hover:bg-muted border-4 border-border hover:border-primary transition-all duration-200 text-foreground"
-                dir="ltr"
+                className={cn(
+                  'w-full h-16 text-kid-lg font-bold rounded-2xl bg-card hover:bg-muted border-4 border-border hover:border-primary transition-all duration-200 text-foreground flex items-center gap-4 px-4',
+                  lang.direction === 'rtl' ? 'flex-row-reverse text-right' : 'flex-row text-left',
+                )}
+                dir={lang.direction}
               >
-                <span className="text-3xl mr-4">{lang.flag}</span>
-                <span className="flex-1 text-left">
-                  {lang.nativeName}
-                  {lang.code !== 'en' && (
-                    <span className="text-muted-foreground text-kid-sm ml-2">
-                      ({lang.name})
-                    </span>
-                  )}
+                <span className="text-3xl shrink-0" aria-hidden="true">{lang.flag}</span>
+                <span className={cn('flex-1', lang.direction === 'rtl' ? 'text-right' : 'text-left')}>
+                  <span className="block leading-tight">{lang.nativeName}</span>
+                  <span className="block text-muted-foreground text-kid-sm leading-tight">
+                    {lang.name}
+                  </span>
                 </span>
               </Button>
             </motion.div>

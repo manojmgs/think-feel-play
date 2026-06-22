@@ -19,8 +19,9 @@ describe('useConnectivity integration (ConnectivityAdapter)', () => {
   beforeEach(() => {
     setOnline(true);
     adapter = new ConnectivityAdapter({
-      apiProbeUrl: '/api/v1/health',
-      firestoreProbeUrl: 'https://firestore.googleapis.com',
+      authHealthUrl: '/api/v1/health',
+      restProbeUrl: 'https://firestore.googleapis.com',
+      probeRestEndpoint: true,
     });
   });
 

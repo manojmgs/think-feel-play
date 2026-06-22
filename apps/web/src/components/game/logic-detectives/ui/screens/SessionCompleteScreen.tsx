@@ -12,6 +12,7 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { tUI } from '../../i18n/i18n';
+import { resolveSupportedLanguage } from '@/i18n/languageRegistry';
 import type { LogicAgeBand, QualityRank } from '../../types/core';
 import type { AnsweredQuestion } from '../state/sessionState';
 
@@ -24,15 +25,42 @@ interface SessionCompleteScreenProps {
   onQuit: () => void;
 }
 
+const INVESTIGATION_LABELS = {
+  en: 'investigations complete',
+  hi: 'जांच पूरी हुईं',
+  es: 'investigaciones completadas',
+  fr: 'enquêtes terminées',
+  ar: 'تحقيقات مكتملة',
+  de: 'Untersuchungen abgeschlossen',
+} as const;
+
+const PLAY_AGAIN_LABELS = {
+  en: '🔄 Play Again',
+  hi: '🔄 फिर खेलो',
+  es: '🔄 Jugar de nuevo',
+  fr: '🔄 Rejouer',
+  ar: '🔄 العب مرة أخرى',
+  de: '🔄 Nochmal spielen',
+} as const;
+
+const THUMBS_UP_LABELS = {
+  en: 'Excellent thinking!',
+  hi: 'शानदार सोच!',
+  es: '¡Excelente pensamiento!',
+  fr: 'Excellent raisonnement !',
+  ar: 'تفكير ممتاز!',
+  de: 'Ausgezeichnetes Denken!',
+} as const;
+
 function getIdentityMessage(ageBand: LogicAgeBand, lang: string): string {
   const msgs: Record<LogicAgeBand, Record<string, string>> = {
-    '3-5':   { en: 'You ARE a great thinker!', hi: 'तुम एक शानदार सोचने वाले हो!', es: '¡Eres un gran pensador!' },
-    '5-7':   { en: 'You ARE a clever detective!', hi: 'तुम एक चतुर जासूस हो!', es: '¡Eres un detective inteligente!' },
-    '8-10':  { en: 'You ARE a logical thinker!', hi: 'तुम एक तार्किक विचारक हो!', es: '¡Eres un pensador lógico!' },
-    '11-13': { en: 'You ARE reasoning at a high level!', hi: 'तुम उच्च स्तर पर तर्क कर रहे हो!', es: '¡Estás razonando a un nivel alto!' },
-    '14-17': { en: 'You ARE thinking with precision!', hi: 'तुम सटीक तरीके से सोच रहे हो!', es: '¡Estás pensando con precisión!' },
+    '3-5':   { en: 'You ARE a great thinker!', hi: 'तुम एक शानदार सोचने वाले हो!', es: '¡Eres un gran pensador!', fr: 'Tu es un grand penseur !', ar: 'أنت مفكر رائع!', de: 'Du bist ein großartiger Denker!' },
+    '5-7':   { en: 'You ARE a clever detective!', hi: 'तुम एक चतुर जासूस हो!', es: '¡Eres un detective inteligente!', fr: 'Tu es un détective malin !', ar: 'أنت محقق ذكي!', de: 'Du bist ein schlauer Ermittler!' },
+    '8-10':  { en: 'You ARE a logical thinker!', hi: 'तुम एक तार्किक विचारक हो!', es: '¡Eres un pensador lógico!', fr: 'Tu es un penseur logique !', ar: 'أنت مفكر منطقي!', de: 'Du bist ein logischer Denker!' },
+    '11-13': { en: 'You ARE reasoning at a high level!', hi: 'तुम उच्च स्तर पर तर्क कर रहे हो!', es: '¡Estás razonando a un nivel alto!', fr: 'Tu raisonnes à un haut niveau !', ar: 'أنت تفكر بمستوى عالٍ!', de: 'Du argumentierst auf hohem Niveau!' },
+    '14-17': { en: 'You ARE thinking with precision!', hi: 'तुम सटीक तरीके से सोच रहे हो!', es: '¡Estás pensando con precisión!', fr: 'Tu penses avec précision !', ar: 'أنت تفكر بدقة!', de: 'Du denkst mit Präzision!' },
   };
-  const l = ['en', 'hi', 'es'].includes(lang) ? lang : 'en';
+  const l = resolveSupportedLanguage(lang);
   return msgs[ageBand][l] ?? msgs[ageBand].en;
 }
 
@@ -62,22 +90,17 @@ export function SessionCompleteScreen({
   const avgQR = getBestQualityRank(answered);
   const emoji = BAND_EMOJI[ageBand];
 
-  const completionMsg: Record<string, string> = {
-    en: tUI('sessionComplete', lang),
-    hi: tUI('sessionComplete', lang),
-    es: tUI('sessionComplete', lang),
-  };
+  const uiLang = resolveSupportedLanguage(lang);
 
   // Age-banded encouragement
   const encouragement: Record<LogicAgeBand, Record<string, string>> = {
-    '3-5':   { en: 'You explored and figured things out!', hi: 'तुमने खोज की और चीजें समझीं!', es: '¡Exploraste y resolviste las cosas!' },
-    '5-7':   { en: 'You noticed patterns and made smart choices!', hi: 'तुमने पैटर्न देखे और स्मार्ट चुनाव किए!', es: '¡Notaste patrones e hiciste elecciones inteligentes!' },
-    '8-10':  { en: 'You applied logic to real situations!', hi: 'तुमने असली स्थितियों में तर्क लगाया!', es: '¡Aplicaste la lógica a situaciones reales!' },
-    '11-13': { en: 'You analysed and weighed the evidence!', hi: 'तुमने साक्ष्यों का विश्लेषण और मूल्यांकन किया!', es: '¡Analizaste y sopesaste la evidencia!' },
-    '14-17': { en: 'You reasoned systematically and caught hidden flaws!', hi: 'तुमने व्यवस्थित रूप से तर्क किया और छिपी खामियाँ पकड़ीं!', es: '¡Razonaste sistemáticamente y detectaste errores ocultos!' },
+    '3-5':   { en: 'You explored and figured things out!', hi: 'तुमने खोज की और चीजें समझीं!', es: '¡Exploraste y resolviste las cosas!', fr: 'Tu as exploré et trouvé des solutions !', ar: 'استكشفت وفهمت الأمور!', de: 'Du hast Dinge erforscht und herausgefunden!' },
+    '5-7':   { en: 'You noticed patterns and made smart choices!', hi: 'तुमने पैटर्न देखे और स्मार्ट चुनाव किए!', es: '¡Notaste patrones e hiciste elecciones inteligentes!', fr: 'Tu as remarqué des schémas et fait de bons choix !', ar: 'لاحظت الأنماط واتخذت خيارات ذكية!', de: 'Du hast Muster erkannt und kluge Entscheidungen getroffen!' },
+    '8-10':  { en: 'You applied logic to real situations!', hi: 'तुमने असली स्थितियों में तर्क लगाया!', es: '¡Aplicaste la lógica a situaciones reales!', fr: 'Tu as appliqué la logique à des situations réelles !', ar: 'طبقت المنطق على مواقف حقيقية!', de: 'Du hast Logik auf echte Situationen angewendet!' },
+    '11-13': { en: 'You analysed and weighed the evidence!', hi: 'तुमने साक्ष्यों का विश्लेषण और मूल्यांकन किया!', es: '¡Analizaste y sopesaste la evidencia!', fr: 'Tu as analysé et pesé les preuves !', ar: 'حللت الأدلة ووازنتها!', de: 'Du hast die Beweise analysiert und abgewogen!' },
+    '14-17': { en: 'You reasoned systematically and caught hidden flaws!', hi: 'तुमने व्यवस्थित रूप से तर्क किया और छिपी खामियाँ पकड़ीं!', es: '¡Razonaste sistemáticamente y detectaste errores ocultos!', fr: 'Tu as raisonné systématiquement et trouvé les failles cachées !', ar: 'استنتجت بشكل منهجي واكتشفت العيوب الخفية!', de: 'Du hast systematisch argumentiert und verborgene Schwächen entdeckt!' },
   };
-  const l = ['en', 'hi', 'es'].includes(lang) ? lang : 'en';
-  const encourage = encouragement[ageBand][l] ?? encouragement[ageBand].en;
+  const encourage = encouragement[ageBand][uiLang] ?? encouragement[ageBand].en;
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-indigo-50 to-purple-50 px-4 py-8">
@@ -101,7 +124,7 @@ export function SessionCompleteScreen({
 
             {/* Session complete label */}
             <p className="text-xs font-black uppercase tracking-widest text-indigo-400">
-              {completionMsg[l]}
+              {tUI('sessionComplete', uiLang)}
             </p>
 
             {/* Identity message — YOU ARE, never YOU EARNED */}
@@ -114,14 +137,14 @@ export function SessionCompleteScreen({
               <span className="text-lg">🔍</span>
               <span className="text-sm font-bold text-indigo-800">
                 {answered.length}{' '}
-                {lang === 'hi' ? 'जांच पूरी हुईं' : lang === 'es' ? 'investigaciones completadas' : 'investigations complete'}
+                {INVESTIGATION_LABELS[uiLang]}
               </span>
             </div>
 
             {/* Average quality — shown as qualitative label only */}
             {avgQR <= 1 && (
               <div className="rounded-2xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800">
-                🌟 {lang === 'hi' ? 'शानदार सोच!' : lang === 'es' ? '¡Excelente pensamiento!' : 'Excellent thinking!'}
+                🌟 {THUMBS_UP_LABELS[uiLang]}
               </div>
             )}
 
@@ -131,7 +154,7 @@ export function SessionCompleteScreen({
                 className="min-h-12 w-full rounded-2xl text-base font-bold shadow-lg"
                 onClick={onPlayAgain}
               >
-                {lang === 'hi' ? '🔄 फिर खेलो' : lang === 'es' ? '🔄 Jugar de nuevo' : '🔄 Play Again'}
+                {PLAY_AGAIN_LABELS[uiLang]}
               </Button>
               <button
                 onClick={onQuit}

@@ -62,6 +62,7 @@ interface HoraEspanolaProps {
   profileId?: string;
   onQuit: () => void;
   onComplete: (score: number) => void;
+  forcedLocale?: string;
 }
 
 function createAttempt(
@@ -94,10 +95,11 @@ function createAttempt(
   };
 }
 
-export default function HoraEspanola({ playerName, playerAge = 9, profileId, onQuit, onComplete }: HoraEspanolaProps) {
+export default function HoraEspanola({ playerName, playerAge = 9, profileId, onQuit, onComplete, forcedLocale }: HoraEspanolaProps) {
   const resolvedProfileId = getCurrentProfileId(profileId);
   const { language: globalLanguage } = useLanguage();
-  const { persisted, session, actions } = useHoraStore(resolvedProfileId, globalLanguage);
+  const uiLanguage = forcedLocale ?? globalLanguage;
+  const { persisted, session, actions } = useHoraStore(resolvedProfileId, uiLanguage);
 
   // ── base session state ──────────────────────────────────────────────────────
   const [questions, setQuestions] = useState<HoraQuestion[]>([]);
@@ -124,15 +126,14 @@ export default function HoraEspanola({ playerName, playerAge = 9, profileId, onQ
 
   const celebrationQueueRef = useRef<Array<() => void>>([]);
 
-  const uiLanguage = globalLanguage; // Always follow global language switcher
   const activeMode = resolveHoraMode(playerAge, persisted.profile.mode);
 
   // Sync global language into Hora store so persisted state stays in sync
   useEffect(() => {
-    if (persisted.profile.uiLang !== globalLanguage) {
-      actions.setUiLanguage(globalLanguage);
+    if (persisted.profile.uiLang !== uiLanguage) {
+      actions.setUiLanguage(uiLanguage);
     }
-  }, [globalLanguage, persisted.profile.uiLang, actions]);
+  }, [uiLanguage, persisted.profile.uiLang, actions]);
   const isTestMode = session.playMode === 'test';
   const isLevel9 = persisted.profile.currentLevel === LEVEL_9;
   const hasCycle = levelHasConceptCycle(persisted.profile.currentLevel);

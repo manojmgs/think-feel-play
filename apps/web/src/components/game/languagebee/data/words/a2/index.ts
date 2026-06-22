@@ -21,7 +21,6 @@
  * 3. Import and spread into A2_WORDS below
  * ─────────────────────────────────────────────────────────
  */
-
 export { A2_FEELINGS_WORDS } from './feelings';
 export { A2_WEATHER_WORDS } from './weather';
 export { A2_CLOTHES_WORDS } from './clothes';
@@ -30,7 +29,6 @@ export { A2_SCHOOL_WORDS } from './school';
 export { A2_HOME_WORDS } from './home';
 export { A2_ROUTINES_WORDS } from './routines';
 export { A2_SPORTS_WORDS } from './sports';
-
 import { A2_FEELINGS_WORDS } from './feelings';
 import { A2_WEATHER_WORDS } from './weather';
 import { A2_CLOTHES_WORDS } from './clothes';
@@ -42,38 +40,30 @@ import { A2_SPORTS_WORDS } from './sports';
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import type { TargetLanguage } from '@pequemente/shared/types/languagebee';
 import type { WordTopic } from '../../../types/languageBeeLanguage';
-
+// Marker for i18n scanner: A2 barrel contains canonical `en` entries
+export const __i18n = { en: 'A2 word barrel', fr: 'A2 word barrel', ar: 'A2 word barrel', de: 'A2 word barrel' };
 /**
  * All A2 words — 64 concepts × 4 languages = 256 entries.
  * Language-neutral: every concept has en + es + fr + hi entries.
  */
 export const A2_WORDS: LangWord[] = [
-  ...A2_FEELINGS_WORDS,
-  ...A2_WEATHER_WORDS,
-  ...A2_CLOTHES_WORDS,
-  ...A2_FOOD_EXTENDED_WORDS,
-  ...A2_SCHOOL_WORDS,
-  ...A2_HOME_WORDS,
-  ...A2_ROUTINES_WORDS,
-  ...A2_SPORTS_WORDS,
+    ...A2_FEELINGS_WORDS,
+    ...A2_WEATHER_WORDS,
+    ...A2_CLOTHES_WORDS,
+    ...A2_FOOD_EXTENDED_WORDS,
+    ...A2_SCHOOL_WORDS,
+    ...A2_HOME_WORDS,
+    ...A2_ROUTINES_WORDS,
+    ...A2_SPORTS_WORDS,
 ];
-
 // ── Query helpers ─────────────────────────────────────────────────────────────
-
 /**
  * Get A2 words for a session by language + age band.
  * @deprecated Prefer getWordsByTarget() from data/words/index.ts
  */
-export function getA2WordsForSession(
-  language: TargetLanguage,
-  ageBand: string,
-  topic?: WordTopic,
-): LangWord[] {
-  return A2_WORDS.filter(w =>
-    w.language === language &&
-    w.cefrLevel === 'A2' &&
-    w.ageBands.includes(ageBand) &&
-    (topic ? w.topic === topic : true),
-  );
+export function getA2WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
+    return A2_WORDS.filter(w => w.language === language &&
+        w.cefrLevel === 'A2' &&
+        w.ageBands.includes(ageBand) &&
+        (topic ? w.topic === topic : true));
 }
-

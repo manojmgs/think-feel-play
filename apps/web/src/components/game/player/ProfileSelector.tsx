@@ -119,7 +119,7 @@ const ProfileSelector = ({
             variant="outline"
             className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce"
           >
-            ✨ Complete Setup
+            ✨ {t('complete ftue setup')}
           </Button>
         )}
       </div>

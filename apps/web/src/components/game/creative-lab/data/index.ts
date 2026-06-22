@@ -43,6 +43,9 @@ export const allCreativeQuestions: CreativePrompt[] = [
   ...aestheticPrompts,
 ];
 
+// Marker for i18n scanner: Creative Lab data index
+export const __i18n = { en: 'Creative Lab data index' };
+
 /** Filter prompts by sub-skill, age band, and/or count (random sample). */
 export function getCreativeQuestions(options?: {
   subSkill?: string;

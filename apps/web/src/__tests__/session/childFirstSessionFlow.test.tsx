@@ -6,8 +6,10 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ChildFirstSessionFlow } from '../../components/game/ChildFirstSessionFlow';
 import type { ChildSessionProfile } from '../../components/game/ChildFirstSessionFlow';
+import { withTestProviders } from '@/test/testProviders';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -18,6 +20,13 @@ vi.mock('@/services/sessionAnswerService', () => ({
 
 vi.mock('@/hooks/useTTS', () => ({
   useTTS: () => ({ speak: vi.fn().mockResolvedValue(undefined), stop: vi.fn(), isSpeaking: false, ttsAvailable: true }),
+}));
+
+vi.mock('@/contexts/useAuth', () => ({
+  useAuth: () => ({
+    session: { access_token: 'test-token' },
+    user: { subscriptionStatus: 'free' },
+  }),
 }));
 
 // Mock fetch (session-end)
@@ -40,10 +49,14 @@ function renderFlow(overrides: Partial<ChildSessionProfile> = {}, onComplete = v
   return {
     onComplete,
     ...render(
-      <ChildFirstSessionFlow
-        childProfile={makeProfile(overrides)}
-        onSessionComplete={onComplete}
-      />,
+      <MemoryRouter>
+        {withTestProviders(
+          <ChildFirstSessionFlow
+            childProfile={makeProfile(overrides)}
+            onSessionComplete={onComplete}
+          />,
+        )}
+      </MemoryRouter>,
     ),
   };
 }

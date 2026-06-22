@@ -75,22 +75,22 @@ describe('ScenarioCard reflection gate', () => {
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     // Attempt 2
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
     // Attempt 3
     fireEvent.click(screen.getByText('Try A'));
     fireEvent.click(screen.getByText('Continue'));
     fireEvent.click(screen.getByText('See deep dive rationale'));
-    fireEvent.click(screen.getByText('Try again'));
+    fireEvent.click(screen.getByRole('button', { name: /try again/i }));
 
-    // Gate should now be shown (attempt 4 is gated)
-    expect(screen.getByText('Reflection Gate')).toBeTruthy();
+    // Gate prompt should now be shown before the retry is unlocked
+    expect(screen.getByText(/let's look at what happened/i)).toBeTruthy();
 
     // Open the reflection gate
     fireEvent.click(screen.getByText('Open reflection'));

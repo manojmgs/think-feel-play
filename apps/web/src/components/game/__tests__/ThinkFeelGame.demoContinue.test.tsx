@@ -104,7 +104,7 @@ import ThinkFeelGame from '../ThinkFeelGame';
 describe('ThinkFeelGame demo FTUE continuation', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    useLanguageMock.mockReturnValue({ language: 'en' });
+    useLanguageMock.mockReturnValue({ language: 'en', t: (key: string) => key });
     useAuthMock.mockReturnValue({ user: { id: 'u1', role: 'anonymous', userType: 'player', subscriptionStatus: 'inactive' } });
     usePlayerProfileMock.mockReturnValue({
       currentProfile: { id: 'demo_kid_1', name: 'Demo Kid', age: 6, avatar: '🧒' },

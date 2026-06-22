@@ -75,15 +75,15 @@ const MultiLangQuestionManager = () => {
   const handleDelete = (id: string) => {
     // Prevent deleting default questions
     if (!id.startsWith('custom-')) {
-      toast({ title: '⚠️ Cannot delete', description: 'Default questions cannot be deleted.', variant: 'destructive' });
+      toast({ title: t('admin.questionManager.deleteDeniedTitle'), description: t('admin.questionManager.deleteDeniedDesc'), variant: 'destructive' });
       return;
     }
 
-    if (confirm('Are you sure you want to delete this question?')) {
+    if (confirm(t('admin.questionManager.confirmDelete'))) {
       const updated = questions.filter(q => q.id !== id);
       setQuestions(updated);
       saveMultiLangQuestions(updated);
-      toast({ title: '🗑️ Question deleted', description: 'The question has been removed.' });
+      toast({ title: t('admin.questionManager.deletedTitle'), description: t('admin.questionManager.deletedDesc') });
     }
   };
 
@@ -96,11 +96,7 @@ const MultiLangQuestionManager = () => {
     }
 
     if (!selectedQuestion.story.en || !selectedQuestion.question.en) {
-      toast({
-        title: "Validation Error",
-        description: "English content is required as base",
-        variant: "destructive"
-      });
+      toast({ title: t('admin.questionManager.validationTitle'), description: t('admin.questionManager.validationEnglishRequiredDesc'), variant: 'destructive' });
       return;
     }
 
@@ -112,10 +108,7 @@ const MultiLangQuestionManager = () => {
     setQuestions(updatedQuestions);
     setSelectedQuestion(null);
     setIsEditing(false);
-    toast({
-      title: "Success",
-      description: "Question saved successfully",
-    });
+    toast({ title: t('admin.questionManager.savedTitle'), description: t('admin.questionManager.savedDesc') });
   };
 
   const handleImportJson = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -163,15 +156,15 @@ const MultiLangQuestionManager = () => {
           }
 
           if (translationsPayload.length === 0) {
-            toast({ title: 'No translations found', description: 'No non-English translations were present in the file.', variant: 'destructive' });
+            toast({ title: t('admin.questionManager.importNoTranslationsTitle'), description: t('admin.questionManager.importNoTranslationsDesc'), variant: 'destructive' });
             return;
           }
 
           const resp = await ApiClient.questions.importTranslations({ translations: translationsPayload });
           if (resp.error) {
-            toast({ title: 'Import failed', description: resp.error, variant: 'destructive' });
+            toast({ title: t('admin.questionManager.importFailedTitle'), description: resp.error, variant: 'destructive' });
           } else {
-            toast({ title: '✅ Import submitted', description: `Processed ${translationsPayload.length} translations.` });
+            toast({ title: t('admin.questionManager.importSuccessTitle'), description: t('admin.questionManager.importSuccessDesc', { count: translationsPayload.length }) });
           }
 
           return;
@@ -195,10 +188,10 @@ const MultiLangQuestionManager = () => {
         const updated = [...questions, ...newQuestions];
         setQuestions(updated);
         saveMultiLangQuestions(updated);
-        toast({ title: '✅ Import Successful', description: `Imported ${newQuestions.length} questions.` });
+        toast({ title: t('admin.questionManager.importSuccessTitle'), description: t('admin.questionManager.importSuccessDesc', { count: newQuestions.length }) });
       } catch (error) {
         console.error('Import error:', error);
-        toast({ title: '❌ Import Failed', description: 'Invalid JSON file format.', variant: 'destructive' });
+        toast({ title: t('admin.questionManager.importFailedTitle'), description: t('admin.questionManager.importFailedDesc'), variant: 'destructive' });
       }
     };
     reader.readAsText(file);
@@ -273,20 +266,20 @@ const MultiLangQuestionManager = () => {
     return (
       <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">{selectedQuestion.id.startsWith('custom') ? 'New Question' : 'Edit Question'}</h2>
+          <h2 className="text-2xl font-bold">{selectedQuestion.id.startsWith('custom') ? t('admin.questionManager.newQuestion') : t('admin.questionManager.editQuestion')}</h2>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={handleCancel}>Cancel</Button>
-            <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">Save Question</Button>
+            <Button variant="outline" onClick={handleCancel}>{t('common.cancel')}</Button>
+            <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">{t('admin.saveQuestion')}</Button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Metadata Column */}
           <div className="space-y-4 game-card h-fit">
-            <h3 className="font-bold text-lg">Settings</h3>
+            <h3 className="font-bold text-lg">{t('admin.questionManager.settingsTitle')}</h3>
 
             <div className="space-y-2">
-              <Label>Skill Category</Label>
+              <Label>{t('admin.questionManager.skillCategoryLabel')}</Label>
               <Select
                 value={selectedQuestion.skill}
                 onValueChange={(v: string) => setSelectedQuestion({...selectedQuestion, skill: v})}
@@ -302,7 +295,7 @@ const MultiLangQuestionManager = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Difficulty</Label>
+              <Label>{t('admin.questionManager.difficultyLabel')}</Label>
               <Select
                 value={selectedQuestion.difficulty}
                 onValueChange={(v: DifficultyLevel) => setSelectedQuestion({...selectedQuestion, difficulty: v})}
@@ -317,7 +310,7 @@ const MultiLangQuestionManager = () => {
             </div>
 
             <div className="space-y-2">
-              <Label>Age Group</Label>
+              <Label>{t('admin.questionManager.ageGroupLabel')}</Label>
               <Select
                 value={selectedQuestion.ageGroup || '5-8'}
                 onValueChange={(v: string) => setSelectedQuestion({...selectedQuestion, ageGroup: v})}
@@ -336,7 +329,7 @@ const MultiLangQuestionManager = () => {
           <div className="md:col-span-2 space-y-6">
             <div className="game-card">
               <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-lg">Content</h3>
+                <h3 className="font-bold text-lg">{t('admin.questionManager.contentTitle')}</h3>
                 <div className="flex gap-2">
                   {(['en', 'es', 'hi'] as SupportedLanguage[]).map(lang => (
                     <Button
@@ -374,7 +367,7 @@ const MultiLangQuestionManager = () => {
             </div>
 
             <div className="space-y-4">
-              <h3 className="font-bold text-lg">Options</h3>
+              <h3 className="font-bold text-lg">{t('admin.questionManager.optionsTitle')}</h3>
               {selectedQuestion.options.map((option, index) => (
                 <div key={index} className={`game-card p-4 ${option.isCorrect ? 'border-2 border-green-500' : ''}`}>
                   <div className="flex gap-4 items-start">
@@ -397,30 +390,30 @@ const MultiLangQuestionManager = () => {
 
                     <div className="flex-1 space-y-3">
                       <div className="space-y-1">
-                        <Label className="text-xs">Answer Text ({editingLang.toUpperCase()})</Label>
+                        <Label className="text-xs">{t('admin.questionManager.answerTextLabel')} ({editingLang.toUpperCase()})</Label>
                         <Input
                           value={option.text[editingLang]}
                           onChange={(e) => updateOption(index, 'text', e.target.value)}
-                          placeholder="Answer text..."
+                          placeholder={t('admin.questionManager.answerPlaceholder')}
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs">Feedback ({editingLang.toUpperCase()})</Label>
+                        <Label className="text-xs">{t('admin.questionManager.feedbackLabel')} ({editingLang.toUpperCase()})</Label>
                         <Input
                           value={option.feedback[editingLang]}
                           onChange={(e) => updateOption(index, 'feedback', e.target.value)}
-                          placeholder="Feedback when selected..."
+                          placeholder={t('admin.questionManager.feedbackPlaceholder')}
                         />
                       </div>
 
                       {!option.isCorrect && (
                         <div className="space-y-1">
-                          <Label className="text-xs">Why it's wrong ({editingLang.toUpperCase()})</Label>
+                          <Label className="text-xs">{t('admin.questionManager.whyWrongLabel')} ({editingLang.toUpperCase()})</Label>
                           <Textarea
                             value={option.wrongReason?.[editingLang] || ''}
                             onChange={(e) => updateOption(index, 'wrongReason', e.target.value)}
-                            placeholder="Explanation..."
+                            placeholder={t('admin.questionManager.whyWrongPlaceholder')}
                             rows={2}
                           />
                         </div>
@@ -439,10 +432,10 @@ const MultiLangQuestionManager = () => {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-primary">Question Manager (Multi-Language)</h2>
+        <h2 className="text-2xl font-bold text-primary">{t('admin.questionManager.titleMultiLang')}</h2>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleDownloadTemplate}>
-            📥 Template
+            {t('admin.questionManager.templateBtn')}
           </Button>
           <div className="relative">
             <input
@@ -452,10 +445,10 @@ const MultiLangQuestionManager = () => {
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
             />
             <Button variant="outline">
-              📤 Import JSON
+              {t('admin.questionManager.importJsonBtn')}
             </Button>
           </div>
-          <Button onClick={handleAddNew}>➕ Add New</Button>
+          <Button onClick={handleAddNew}>{t('admin.questionManager.addNewBtn')}</Button>
         </div>
       </div>
 
@@ -463,40 +456,40 @@ const MultiLangQuestionManager = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Select value={filterGameMode} onValueChange={setFilterGameMode}>
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Filter Game Mode" />
+            <SelectValue placeholder={t('admin.questionManager.filterGameModePlaceholder')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Game Modes</SelectItem>
-            <SelectItem value="think-feel">🧠❤️ Think & Feel</SelectItem>
-            <SelectItem value="logic-detectives">🕵️‍♂️🔍 Logic Detectives</SelectItem>
+            <SelectItem value="all">{t('admin.questionManager.allGameModes')}</SelectItem>
+            <SelectItem value="think-feel">🧠❤️ {t('admin.questionManager.gameMode.thinkFeel')}</SelectItem>
+            <SelectItem value="logic-detectives">🕵️‍♂️🔍 {t('admin.questionManager.gameMode.logicDetectives')}</SelectItem>
             <SelectItem value="lego" disabled>
-              🧱 LEGO Builder (Coming Soon)
+              🧱 {t('admin.questionManager.gameMode.legoComingSoon')}
             </SelectItem>
           </SelectContent>
         </Select>
 
         <Select value={filterDifficulty} onValueChange={setFilterDifficulty}>
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Filter Difficulty" />
+            <SelectValue placeholder={t('admin.questionManager.filterDifficultyPlaceholder')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Difficulties</SelectItem>
-            <SelectItem value="easy">Easy</SelectItem>
-            <SelectItem value="medium">Medium</SelectItem>
-            <SelectItem value="hard">Hard</SelectItem>
+            <SelectItem value="all">{t('admin.questionManager.allDifficulties')}</SelectItem>
+            <SelectItem value="easy">{t('admin.questionManager.level.easy')}</SelectItem>
+            <SelectItem value="medium">{t('admin.questionManager.level.medium')}</SelectItem>
+            <SelectItem value="hard">{t('admin.questionManager.level.hard')}</SelectItem>
           </SelectContent>
         </Select>
 
         <Select value={filterSkill} onValueChange={setFilterSkill}>
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Filter Skill" />
+            <SelectValue placeholder={t('admin.questionManager.filterSkillPlaceholder')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All Skills</SelectItem>
-            <SelectItem value="emotion">Emotion</SelectItem>
-            <SelectItem value="logic">Logic</SelectItem>
-            <SelectItem value="empathy">Empathy</SelectItem>
-            <SelectItem value="problem-solving">Problem Solving</SelectItem>
+            <SelectItem value="all">{t('admin.questionManager.allSkills')}</SelectItem>
+            <SelectItem value="emotion">{t('admin.questionManager.skill.emotion')}</SelectItem>
+            <SelectItem value="logic">{t('admin.questionManager.skill.logic')}</SelectItem>
+            <SelectItem value="empathy">{t('admin.questionManager.skill.empathy')}</SelectItem>
+            <SelectItem value="problem-solving">{t('admin.questionManager.skill.problemSolving')}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -504,7 +497,7 @@ const MultiLangQuestionManager = () => {
       <div className="grid gap-4">
         {filteredQuestions.length === 0 ? (
           <div className="text-center py-12 text-muted-foreground">
-            No questions found matching your filters.
+            {t('admin.questionManager.noQuestionsFound')}
           </div>
         ) : (
           filteredQuestions.map((q) => (

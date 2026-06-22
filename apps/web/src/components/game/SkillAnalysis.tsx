@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface SkillData {
   skill: string;
@@ -47,18 +48,16 @@ const skillLabels: Record<string, { label: string; emoji: string; description: s
 };
 
 const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnalysisProps) => {
+  const { t } = useLanguage();
+
   if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="game-card max-w-lg w-full text-center slide-up">
           <span className="text-5xl block mb-4">📊</span>
-          <h2 className="text-kid-xl font-black mb-2">No Data Yet!</h2>
-          <p className="text-muted-foreground mb-6">
-            Play some games to see your skills analysis, {playerName}!
-          </p>
-          <Button onClick={onClose} className="py-5 px-8 rounded-2xl">
-            ← Back to Home
-          </Button>
+          <h2 className="text-kid-xl font-black mb-2">{t('game.skillAnalysis.noDataYet')}</h2>
+          <p className="text-muted-foreground mb-6">{t('game.skillAnalysis.playSomeGames', { name: playerName })}</p>
+          <Button onClick={onClose} className="py-5 px-8 rounded-2xl">{t('game.backToHome')}</Button>
         </div>
       </div>
     );
@@ -87,9 +86,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
           <h1 className="text-kid-xl md:text-kid-2xl font-black text-foreground mt-2">
             {playerName}'s Skills
           </h1>
-          <p className="text-kid-sm text-muted-foreground">
-            See what you're great at and where to improve!
-          </p>
+          <p className="text-kid-sm text-muted-foreground">{t('game.skillAnalysis.headerSubtitle')}</p>
 
           {/* Stats summary */}
           <div className="grid grid-cols-3 gap-3 mt-6">
@@ -113,7 +110,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
           <div className="game-card mb-6 slide-up" style={{ animationDelay: '0.1s' }}>
             <div className="flex items-center gap-3 mb-4">
               <span className="text-3xl">💪</span>
-              <h2 className="text-kid-lg font-black text-success">Your Strengths</h2>
+              <h2 className="text-kid-lg font-black text-success">{t('game.skillAnalysis.yourStrengths')}</h2>
             </div>
             <div className="space-y-3">
               {data.strengths.map((skill) => (
@@ -121,8 +118,8 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
                   <div className="flex items-center gap-2">
                     <span className="text-2xl">{skillLabels[skill.skill]?.emoji}</span>
                     <div className="flex-1">
-                      <p className="font-bold">{skillLabels[skill.skill]?.label}</p>
-                      <p className="text-sm text-muted-foreground">{skillLabels[skill.skill]?.description}</p>
+                      <p className="font-bold">{t(`game.skillAnalysis.skillLabels.${skill.skill}.label`)}</p>
+                      <p className="text-sm text-muted-foreground">{t(`game.skillAnalysis.skillLabels.${skill.skill}.description`)}</p>
                     </div>
                     <span className="text-kid-base font-black text-success">{skill.percentage}%</span>
                   </div>
@@ -137,7 +134,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
           <div className="game-card mb-6 slide-up" style={{ animationDelay: '0.2s' }}>
             <div className="flex items-center gap-3 mb-4">
               <span className="text-3xl">🌱</span>
-              <h2 className="text-kid-lg font-black text-warning-foreground">Keep Practicing</h2>
+              <h2 className="text-kid-lg font-black text-warning-foreground">{t('game.skillAnalysis.keepPracticing')}</h2>
             </div>
             <div className="space-y-3">
               {data.weaknesses.map((skill) => (
@@ -146,7 +143,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
                     <span className="text-2xl">{skillLabels[skill.skill]?.emoji}</span>
                     <div className="flex-1">
                       <p className="font-bold">{skillLabels[skill.skill]?.label}</p>
-                      <p className="text-sm text-muted-foreground">You got {skill.correct} out of {skill.total} right</p>
+                      <p className="text-sm text-muted-foreground">{t('game.skillAnalysis.youGot', { correct: skill.correct, total: skill.total })}</p>
                     </div>
                     <span className="text-kid-sm font-black text-warning-foreground">{skill.percentage}%</span>
                   </div>
@@ -156,7 +153,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
                       size="sm"
                       className="mt-2 w-full bg-warning hover:bg-warning/90 text-warning-foreground"
                     >
-                      🎯 Practice This Skill
+                      {t('game.skillAnalysis.practiceThisSkill')}
                     </Button>
                   )}
                 </div>
@@ -169,7 +166,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
         <div className="game-card mb-6 slide-up" style={{ animationDelay: '0.3s' }}>
           <div className="flex items-center gap-3 mb-4">
             <span className="text-3xl">📈</span>
-            <h2 className="text-kid-lg font-black">All Skills</h2>
+            <h2 className="text-kid-lg font-black">{t('game.skillAnalysis.allSkills')}</h2>
           </div>
           <div className="space-y-4">
             {data.analysis.map((skill) => (
@@ -177,7 +174,7 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
                 <div className="flex justify-between mb-1">
                   <span className="flex items-center gap-2">
                     <span>{skillLabels[skill.skill]?.emoji}</span>
-                    <span className="font-bold text-sm">{skillLabels[skill.skill]?.label}</span>
+                    <span className="font-bold text-sm">{t(`game.skillAnalysis.skillLabels.${skill.skill}.label`)}</span>
                   </span>
                   <span className="text-sm">
                     <span className="font-bold">{skill.percentage}%</span>
@@ -200,22 +197,17 @@ const SkillAnalysis = ({ playerName, data, onClose, onPlayToImprove }: SkillAnal
         <div className="game-card mb-6 slide-up" style={{ animationDelay: '0.4s' }}>
           <div className="text-center">
             <span className="text-3xl">💡</span>
-            <h3 className="font-bold mt-2">Tips to Improve</h3>
+            <h3 className="font-bold mt-2">{t('game.skillAnalysis.tipsTitle')}</h3>
             <ul className="text-left mt-4 space-y-2 text-kid-sm text-muted-foreground">
-              <li>• Play more games to practice different skills</li>
-              <li>• Take your time to read each question carefully</li>
-              <li>• Think about how others might feel</li>
-              <li>• Don't worry about making mistakes - that's how we learn!</li>
+              <li>• {t('game.skillAnalysis.tips.1')}</li>
+              <li>• {t('game.skillAnalysis.tips.2')}</li>
+              <li>• {t('game.skillAnalysis.tips.3')}</li>
+              <li>• {t('game.skillAnalysis.tips.4')}</li>
             </ul>
           </div>
         </div>
 
-        <Button
-          onClick={onClose}
-          className="w-full py-5 rounded-2xl bg-primary hover:bg-primary/90"
-        >
-          ← Back to Home
-        </Button>
+        <Button onClick={onClose} className="w-full py-5 rounded-2xl bg-primary hover:bg-primary/90">{t('game.backToHome')}</Button>
       </div>
     </div>
   );

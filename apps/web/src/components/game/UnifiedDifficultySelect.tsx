@@ -157,9 +157,9 @@ const UnifiedDifficultySelect = ({
         <div className="flex flex-wrap justify-center gap-2 mb-6">
            {/* Add Back Button here to use onBack */}
             <div className={`w-full flex ${direction === 'rtl' ? 'justify-end' : 'justify-start'} mb-2`}>
-                <button onClick={handleBack} className='text-sm text-muted-foreground hover:text-primary underline cursor-pointer'>
-                    {direction === 'rtl' ? 'رجوع ←' : '← Back'}
-                </button>
+              <button onClick={handleBack} className='text-sm text-muted-foreground hover:text-primary underline cursor-pointer'>
+                {direction === 'rtl' ? `${t('common.back')} ←` : `← ${t('common.back')}`}
+              </button>
             </div>
 
           <span className="player-badge player1 text-xs sm:text-sm px-3 py-1">
@@ -200,7 +200,7 @@ const UnifiedDifficultySelect = ({
                 {isAccessDenied && featureFlags.premiumUpsell && (
                   <div className={`absolute top-2 ${direction === 'rtl' ? 'left-2' : 'right-2'} z-10`}>
                     <span className="bg-gradient-to-r from-amber-400 to-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm animate-pulse">
-                      PREMIUM
+                      {t('game.premiumBadge')}
                     </span>
                   </div>
                 )}
@@ -224,7 +224,7 @@ const UnifiedDifficultySelect = ({
                       </p>
                       {isAccessDenied && (
                         <p className="text-[10px] font-bold text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-full">
-                           Upgrade
+                           {t('game.upgrade')}
                         </p>
                       )}
                     </div>

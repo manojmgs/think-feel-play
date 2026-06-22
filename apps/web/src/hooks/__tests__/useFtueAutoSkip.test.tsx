@@ -22,6 +22,7 @@ const isParentPinSetMock = vi.fn(() => false);
 const hydrateChildProfilesFromDbMock = vi.fn(async () => ({ count: 0 }));
 const checkExistingCloudProfileMock = vi.fn(async () => ({ found: true }));
 const getReentryEmailMock = vi.fn(() => 'parent@example.com');
+const getParentPinStatusFromServerMock = vi.fn(async () => ({ data: { isPinSet: false }, error: null }));
 
 vi.mock('@/contexts/useAuth', () => ({
   useAuth: () => authState,
@@ -29,6 +30,10 @@ vi.mock('@/contexts/useAuth', () => ({
 
 vi.mock('@/services/parent/parentPinService', () => ({
   isParentPinSet: () => isParentPinSetMock(),
+}));
+
+vi.mock('@/services/parent/parentPinApi', () => ({
+  getParentPinStatusFromServer: (...args: unknown[]) => getParentPinStatusFromServerMock(...args),
 }));
 
 vi.mock('@/services/storage/cloudProfileService', () => ({
@@ -55,7 +60,7 @@ function Harness({ state }: { state: FTUEState }) {
 describe('useFtueAutoSkip', () => {
   const parentState: FTUEState = {
     role: 'parent',
-    currentStep: 'complete',
+    currentStep: 'parent-verification',
     language: 'en',
     age: 6,
     tutorialCompleted: false,
@@ -71,6 +76,7 @@ describe('useFtueAutoSkip', () => {
     hydrateChildProfilesFromDbMock.mockClear();
     checkExistingCloudProfileMock.mockClear();
     getReentryEmailMock.mockClear();
+    getParentPinStatusFromServerMock.mockClear();
     authState = {
       isAuthenticated: true,
       user: { id: 'parent-1', email: 'parent@example.com', displayName: 'Parent User' },
@@ -78,6 +84,7 @@ describe('useFtueAutoSkip', () => {
     };
     checkExistingCloudProfileMock.mockResolvedValue({ found: true });
     getReentryEmailMock.mockReturnValue('parent@example.com');
+    getParentPinStatusFromServerMock.mockResolvedValue({ data: { isPinSet: false }, error: null });
   });
 
   afterEach(() => {
@@ -94,5 +101,33 @@ describe('useFtueAutoSkip', () => {
     expect(toastMock).toHaveBeenCalled();
     expect(onCompleteMock).not.toHaveBeenCalled();
     expect(checkExistingCloudProfileMock).toHaveBeenCalledWith('parent-1', 'parent@example.com');
+  });
+
+  it('advances authenticated teachers from teacher-account to consent', async () => {
+    authState = {
+      isAuthenticated: true,
+      user: { id: 'teacher-1', email: 'teacher@example.com', displayName: 'Teacher User' },
+      session: null,
+    };
+    getReentryEmailMock.mockReturnValue(null);
+
+    const teacherState = {
+      ...parentState,
+      role: 'teacher' as const,
+      currentStep: 'teacher-account' as const,
+      teacherEmail: null,
+      teacherName: null,
+    } as FTUEState;
+
+    render(<Harness state={teacherState} />);
+
+    await waitFor(() => {
+      expect(updateStateMock).toHaveBeenCalledWith(expect.objectContaining({
+        role: 'teacher',
+        teacherEmail: 'teacher@example.com',
+        teacherName: 'Teacher User',
+        currentStep: 'consent',
+      }));
+    });
   });
 });

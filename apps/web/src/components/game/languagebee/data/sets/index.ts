@@ -89,8 +89,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '3-5',
     difficulty: 'easy',
     setIndex: 0,
-    theme: 'Rainbow World — Colours Discovery',
-    cognitiveObjective: 'Learn basic colour words in target language with visual association',
+    theme: { en: 'Rainbow World — Colours Discovery' },
+    cognitiveObjective: { en: 'Learn basic colour words in target language with visual association' },
     questionIds: [
       // 5 colour word IDs from A1_COLOURS_WORDS
       // TODO: Q1-Q5 — map to actual LangWord IDs from colours.ts
@@ -107,8 +107,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '3-5',
     difficulty: 'easy',
     setIndex: 1,
-    theme: 'Animal Friends — Farm & Jungle',
-    cognitiveObjective: 'Learn animal names with sound and emoji associations',
+    theme: { en: 'Animal Friends — Farm & Jungle' },
+    cognitiveObjective: { en: 'Learn animal names with sound and emoji associations' },
     questionIds: [
       'lb-a1-animals-001', 'lb-a1-animals-002', 'lb-a1-animals-003',
       'lb-a1-animals-004', 'lb-a1-animals-005',
@@ -123,8 +123,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '3-5',
     difficulty: 'easy',
     setIndex: 2,
-    theme: 'My Family — People Around Me',
-    cognitiveObjective: 'Learn family member words with personal connection',
+    theme: { en: 'My Family — People Around Me' },
+    cognitiveObjective: { en: 'Learn family member words with personal connection' },
     questionIds: [
       'lb-a1-family-001', 'lb-a1-family-002', 'lb-a1-family-003',
       'lb-a1-family-004', 'lb-a1-family-005',
@@ -139,8 +139,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '3-5',
     difficulty: 'easy',
     setIndex: 3,
-    theme: 'Counting Fun — Numbers 1-5',
-    cognitiveObjective: 'Learn numbers 1-5 in target language with counting activities',
+    theme: { en: 'Counting Fun — Numbers 1-5' },
+    cognitiveObjective: { en: 'Learn numbers 1-5 in target language with counting activities' },
     questionIds: [
       'lb-a1-numbers-001', 'lb-a1-numbers-002', 'lb-a1-numbers-003',
       'lb-a1-numbers-004', 'lb-a1-numbers-005',
@@ -155,8 +155,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '3-5',
     difficulty: 'easy',
     setIndex: 4,
-    theme: 'Hello & Goodbye — Social Words',
-    cognitiveObjective: 'Learn basic greetings and polite expressions',
+    theme: { en: 'Hello & Goodbye — Social Words' },
+    cognitiveObjective: { en: 'Learn basic greetings and polite expressions' },
     questionIds: [
       'lb-a1-greetings-001', 'lb-a1-greetings-002', 'lb-a1-greetings-003',
       'lb-a1-greetings-004', 'lb-a1-greetings-005',
@@ -172,8 +172,8 @@ export const a1Sets: QuestionSetDefinition[] = [
     ageBand: '5-7',
     difficulty: 'medium',
     setIndex: 0,
-    theme: 'Colour Master — Shades & Tones',
-    cognitiveObjective: 'Reinforce colour vocabulary with matching and spelling activities',
+    theme: { en: 'Colour Master — Shades & Tones' },
+    cognitiveObjective: { en: 'Reinforce colour vocabulary with matching and spelling activities' },
     questionIds: [
       'lb-a1-colours-006', 'lb-a1-colours-007', 'lb-a1-colours-008',
       'lb-a1-colours-009', 'lb-a1-colours-010',
@@ -195,8 +195,8 @@ export const a2Sets: QuestionSetDefinition[] = [
     ageBand: '5-7',
     difficulty: 'easy',
     setIndex: 0,
-    theme: 'Daily Routines — My Day',
-    cognitiveObjective: 'Learn daily routine words: wake up, eat, sleep, play, study',
+    theme: { en: 'Daily Routines — My Day' },
+    cognitiveObjective: { en: 'Learn daily routine words: wake up, eat, sleep, play, study' },
     questionIds: [
       'lb-a2-routines-001', 'lb-a2-routines-002', 'lb-a2-routines-003',
       'lb-a2-routines-004', 'lb-a2-routines-005',
@@ -217,8 +217,8 @@ export const b1Sets: QuestionSetDefinition[] = [
     ageBand: '8-10',
     difficulty: 'medium',
     setIndex: 0,
-    theme: 'World Traveller — Places & Transport',
-    cognitiveObjective: 'Learn travel vocabulary: countries, transport, directions',
+    theme: { en: 'World Traveller — Places & Transport' },
+    cognitiveObjective: { en: 'Learn travel vocabulary: countries, transport, directions' },
     questionIds: [
       'lb-b1-travel-001', 'lb-b1-travel-002', 'lb-b1-travel-003',
       'lb-b1-travel-004', 'lb-b1-travel-005',
@@ -321,8 +321,8 @@ export function generateCustomWordSets(
       ageBand,
       difficulty: 'easy',
       setIndex: 1000 + setIndex, // High setIndex so system sets come first
-      theme: `Custom Words — Set ${setIndex + 1}`,
-      cognitiveObjective: `Practice vocabulary selected by ${source}`,
+      theme: { en: `Custom Words — Set ${setIndex + 1}` },
+      cognitiveObjective: { en: `Practice vocabulary selected by ${source}` },
       questionIds: chunk,
       pedagogyTags: ['custom-vocabulary', `${source}-authored`],
       source,

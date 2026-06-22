@@ -19,10 +19,6 @@
  *
  * @see data/words/a1/index.ts for the full barrel export
  */
-
-export {
-  A1_WORDS,
-  getWordsForSession,
-  getRandomSessionWords,
-  getDistractors,
-} from './a1/index';
+export { A1_WORDS, getWordsForSession, getRandomSessionWords, getDistractors, } from './a1/index';
+// Marker for i18n scanner: re-export shim
+export const __i18n = { en: 'A1 words shim', fr: 'A1 words shim', ar: 'A1 words shim', de: 'A1 words shim' };

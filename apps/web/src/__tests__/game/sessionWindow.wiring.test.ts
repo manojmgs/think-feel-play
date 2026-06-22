@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { withTestProviders } from '@/test/testProviders';
 
 const navigateMock = vi.fn();
 
@@ -56,10 +57,12 @@ describe('session window wiring', () => {
 
   it('shows the pause screen when the session window ends', async () => {
     render(
-      React.createElement(ChildFirstSessionFlow, {
-        childProfile,
-        onSessionComplete: vi.fn(),
-      }),
+      withTestProviders(
+        React.createElement(ChildFirstSessionFlow, {
+          childProfile,
+          onSessionComplete: vi.fn(),
+        }),
+      ),
     );
 
     await waitFor(() => {
@@ -72,7 +75,9 @@ describe('session window wiring', () => {
 
   it('keeps the pause screen child-friendly', () => {
     render(
-      React.createElement(SessionPauseScreen, { childName: 'Alex', onUpgrade: vi.fn() }),
+      withTestProviders(
+        React.createElement(SessionPauseScreen, { childName: 'Alex', onUpgrade: vi.fn() }),
+      ),
     );
 
     expect(screen.queryByText(/wrong/i)).toBeNull();
@@ -84,7 +89,9 @@ describe('session window wiring', () => {
     const onUpgrade = vi.fn();
 
     render(
-      React.createElement(SessionPauseScreen, { childName: 'Alex', onUpgrade }),
+      withTestProviders(
+        React.createElement(SessionPauseScreen, { childName: 'Alex', onUpgrade }),
+      ),
     );
 
     fireEvent.click(screen.getByRole('button', { name: /see upgrade options/i }));

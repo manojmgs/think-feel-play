@@ -149,12 +149,7 @@ export const usePlayerProfile = () => {
   });
 
   // ─── FTUE Gate ───────────────────────────────────────────────────────────────
-  const gateReady = profilesHydrated && ftueCompletionHydrated;
-  const hydrationOk = profilesHydrationStatus !== 'error';
-
-  const ftueRequired = isAuthenticated
-    ? (gateReady && hydrationOk && currentProfile === null && !ftueIsCompleted)
-    : (ftueCompletionHydrated && currentProfile === null && !ftueIsCompleted);
+  const ftueRequired = profiles.length === 0 && !ftueIsCompleted;
 
   return {
     profiles,

@@ -38,12 +38,12 @@ export interface QuestionSetDefinition {
   /** Set index within this sub-skill+ageBand (0-based) */
   readonly setIndex: number;
   /** Human-readable theme (e.g., "Animal Sorting Adventure") */
-  readonly theme: string;
+  readonly theme: string | import('@pequemente/shared/types/localizedString').LocalizedString;
   /**
    * Cognitive objective for this set — what the child learns.
    * Used in parent dashboard and About Game section.
    */
-  readonly cognitiveObjective: string;
+  readonly cognitiveObjective: string | import('@pequemente/shared/types/localizedString').LocalizedString;
   /** Exactly 5 question IDs belonging to this set */
   readonly questionIds: readonly string[];
   /**

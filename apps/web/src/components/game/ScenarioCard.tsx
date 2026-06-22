@@ -46,7 +46,7 @@ export default function ScenarioCard({
   onQuit?: () => void;
   planningTokens?: PlanningTokensSession;
 }) {
-  const { language } = useLanguage();
+  const { t, language } = useLanguage();
   const [phase, setPhase] = useState<Phase>('scenario');
   const [selectedChoice, setSelectedChoice] = useState<ScenarioChoice | null>(null);
   const [attempts, setAttempts] = useState(0);
@@ -139,8 +139,8 @@ export default function ScenarioCard({
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-2xl">🔍</span>
-          <span className="text-sm font-semibold text-purple-600">Logic Detectives</span>
-          <span className="text-xs text-gray-500 px-2 py-1 bg-white rounded-full">{question.difficulty}</span>
+          <span className="text-sm font-semibold text-purple-600">{t('game.gameModes.logic-detectives.title')}</span>
+          <span className="text-xs text-gray-500 px-2 py-1 bg-white rounded-full">{t(`game.${question.difficulty}`) || question.difficulty}</span>
         </div>
         <h2 className="text-xl font-bold text-gray-800">{getText(question.challenge, language)}</h2>
       </div>
@@ -181,7 +181,7 @@ export default function ScenarioCard({
           <div className="space-y-3">
             <div className="text-base">{getText(question.scenario.text, language)}</div>
             <div className="flex gap-2">
-              <Button onClick={() => setPhase('challenge')}>Continue</Button>
+              <Button onClick={() => setPhase('challenge')}>{t('game.continue')}</Button>
             </div>
           </div>
         )}
@@ -189,7 +189,7 @@ export default function ScenarioCard({
         {phase === 'challenge' && (
           <div className="space-y-3">
             <div className="text-base font-medium">{getText(question.challenge, language)}</div>
-            <Button onClick={() => setPhase('choices')}>Show choices</Button>
+            <Button onClick={() => setPhase('choices')}>{t('game.showChoices')}</Button>
           </div>
         )}
 
@@ -197,22 +197,18 @@ export default function ScenarioCard({
           <div className="space-y-3">
             {gateOpen && !gateCompleted && (
               <div className="rounded-xl border p-3 bg-muted/50">
-                <div className="font-semibold">Reflection Gate</div>
-                <div className="text-sm text-muted-foreground">
-                  You’ve tried 3 times. Before your next retry, pause and reflect for a moment.
-                </div>
+                <div className="font-semibold">{t('game.reflection.title')}</div>
+                <div className="text-sm text-muted-foreground">{t('game.reflectionGate.message', { count: 3 })}</div>
                 <div className="mt-3">
-                  <Button onClick={() => setPhase('gate')}>Open reflection</Button>
+                  <Button onClick={() => setPhase('gate')}>{t('game.openReflection')}</Button>
                 </div>
               </div>
             )}
 
             {tokenEnabled && gateOpen && gateCompleted && (
               <div className="rounded-xl border p-3 bg-muted/50">
-                <div className="font-semibold">Retry costs tokens</div>
-                <div className="text-sm text-muted-foreground">
-                  Next attempt will cost <b>{retryCost}</b> token.
-                </div>
+                <div className="font-semibold">{t('game.retryCosts.title')}</div>
+                <div className="text-sm text-muted-foreground">{t('game.retryCosts.message', { count: retryCost })}</div>
               </div>
             )}
 
@@ -223,19 +219,19 @@ export default function ScenarioCard({
                   onClick={() => {
                     // Placeholder: show strategy hint (not a solution)
                     if (!effectivePlanningTokens?.spend(2, 'strategyHint')) return;
-                    effectivePlanningTokens?.setMessage('Hint unlocked: Try listing constraints and testing one assumption at a time.');
+                    effectivePlanningTokens?.setMessage(t('game.strategyHint.unlocked'));
                   }}
                 >
-                  Strategy hint (-2)
+                  {t('game.strategyHint.label', { count: 2 })}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => {
                     if (!effectivePlanningTokens?.spend(3, 'challengeMode')) return;
-                    effectivePlanningTokens?.setMessage('Challenge mode coming soon (harder variant constraints).');
+                    effectivePlanningTokens?.setMessage(t('game.challengeMode.unlocked'));
                   }}
                 >
-                  Challenge mode (-3)
+                  {t('game.challengeMode.label', { count: 3 })}
                 </Button>
               </div>
             )}
@@ -289,7 +285,7 @@ export default function ScenarioCard({
                 rows={3}
                 value={gateAnswer1}
                 onChange={(e) => setGateAnswer1(e.target.value)}
-                placeholder="One or two sentences..."
+                placeholder={t('game.placeholder.oneOrTwoSentences')}
               />
 
               <div className="text-sm font-medium">{getText(reflectionQuestions[1].text, language)}</div>
@@ -298,7 +294,7 @@ export default function ScenarioCard({
                 rows={3}
                 value={gateAnswer2}
                 onChange={(e) => setGateAnswer2(e.target.value)}
-                placeholder="One or two sentences..."
+                placeholder={t('game.placeholder.oneOrTwoSentences')}
               />
             </div>
 
@@ -313,7 +309,7 @@ export default function ScenarioCard({
                   const ok2 = gateAnswer2.trim().length >= min2;
 
                   if (!ok1 || !ok2) {
-                    setGateError(`Please write a little more (about ${Math.max(min1, min2)}+ characters).`);
+                    setGateError(t('game.gate.minChars', { count: Math.max(min1, min2) }));
                     return;
                   }
 
@@ -322,7 +318,7 @@ export default function ScenarioCard({
                   setPhase('choices');
                 }}
               >
-                Unlock retry
+                {t('game.unlockRetry')}
               </Button>
 
               <Button
@@ -331,7 +327,7 @@ export default function ScenarioCard({
                   setPhase('choices');
                 }}
               >
-                Back
+                {t('game.back')}
               </Button>
             </div>
           </div>
@@ -342,22 +338,22 @@ export default function ScenarioCard({
             <div className="text-sm text-muted-foreground">Attempt {attempts}</div>
             <div className="space-y-2">
               <div className="rounded-xl border p-3">
-                <div className="font-semibold">What happens</div>
+                  <div className="font-semibold">{t('game.whatHappens')}</div>
                 <div>{getText(selectedChoice.attemptResult.step1.text, language)}</div>
               </div>
               <div className="rounded-xl border p-3">
-                <div className="font-semibold">Then what</div>
+                <div className="font-semibold">{t('game.thenWhat')}</div>
                 <div>{getText(selectedChoice.attemptResult.step2.text, language)}</div>
               </div>
               <div className="rounded-xl border p-3">
-                <div className="font-semibold">Final outcome</div>
+                <div className="font-semibold">{t('game.finalOutcome')}</div>
                 <div>{getText(selectedChoice.attemptResult.step3.text, language)}</div>
               </div>
             </div>
 
             {selectedChoice.attemptResult.tryAgainPrompt && (
               <div className="rounded-xl border p-3 bg-muted/50">
-                <div className="font-semibold">Try again?</div>
+                <div className="font-semibold">{t('game.tryAgainPromptTitle')}</div>
                 <div className="text-sm">{getText(selectedChoice.attemptResult.tryAgainPrompt, language)}</div>
               </div>
             )}
@@ -369,7 +365,7 @@ export default function ScenarioCard({
                   setPhase('rationale');
                 }}
               >
-                Continue
+                {t('game.continue')}
               </Button>
             </div>
           </div>
@@ -377,14 +373,14 @@ export default function ScenarioCard({
 
         {phase === 'rationale' && selectedChoice && (
           <div className="space-y-3">
-            <div className="font-semibold">One sentence (optional)</div>
-            <div className="text-sm text-muted-foreground">Why do you think this helps most?</div>
+            <div className="font-semibold">{t('game.rationale.title')}</div>
+            <div className="text-sm text-muted-foreground">{t('game.rationale.subtitle')}</div>
             <textarea
               className="w-full border rounded-xl p-3"
               rows={3}
               value={rationale}
               onChange={(e) => setRationale(e.target.value)}
-              placeholder="Type one sentence..."
+              placeholder={t('game.placeholder.typeOneSentence')}
             />
 
             <div className="flex gap-2">
@@ -398,11 +394,11 @@ export default function ScenarioCard({
                       return;
                     }
                   }
-
+                  
                   setPhase('complete');
                 }}
               >
-                {showDeepDive ? 'Continue' : 'See deep dive rationale'}
+                {showDeepDive ? t('game.continue') : t('game.seeDeepDiveRationale')}
               </Button>
 
               <Button
@@ -418,7 +414,7 @@ export default function ScenarioCard({
                   setPhase('complete');
                 }}
               >
-                Skip
+                {t('game.skip')}
               </Button>
             </div>
           </div>
@@ -432,7 +428,7 @@ export default function ScenarioCard({
             {question.postSolutionAnalysis.deepDive && (
               <div className="space-y-2">
                 <Button variant="outline" onClick={() => setShowDeepDive((v) => !v)}>
-                  {showDeepDive ? 'Hide full breakdown' : 'Tap for full breakdown'}
+                  {showDeepDive ? t('game.hideFullBreakdown') : t('game.tapForFullBreakdown')}
                 </Button>
 
                 {showDeepDive && (
@@ -455,7 +451,7 @@ export default function ScenarioCard({
             )}
 
             <div className="flex gap-2">
-              <Button onClick={() => setPhase('complete')}>Continue</Button>
+              <Button onClick={() => setPhase('complete')}>{t('game.continue')}</Button>
             </div>
           </div>
         )}
@@ -494,7 +490,7 @@ export default function ScenarioCard({
                   });
                 }}
               >
-                {selectedChoice?.outcome === 'optimal' ? 'Next scenario' : 'Try again'}
+                {selectedChoice?.outcome === 'optimal' ? t('game.nextScenario') : t('game.tryAgain')}
               </Button>
             </div>
           </div>

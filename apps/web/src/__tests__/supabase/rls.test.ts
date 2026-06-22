@@ -26,7 +26,10 @@ function clientAs(jwt: string) {
   });
 }
 
-describe('RLS — cross-tenant isolation', () => {
+const hasSupabaseEnv = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+const describeRls = hasSupabaseEnv ? describe : describe.skip;
+
+describeRls('RLS — cross-tenant isolation', () => {
   it('parent A cannot read parent B child profiles', async () => {
     if (!USER_A_JWT || !USER_B_CHILD_PROFILE_ID) {
       console.warn('[rls.test] Skipped: test JWTs not configured');
