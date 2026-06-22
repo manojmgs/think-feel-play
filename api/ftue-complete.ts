@@ -1,0 +1,124 @@
+import { verifyRequest, jsonError } from './_lib/auth';
+
+type FtueRole = 'parent' | 'teacher' | 'kid';
+type SupabaseAdminClient = Awaited<ReturnType<typeof verifyRequest>>['supabase'];
+
+interface FtueCompleteBody {
+  role: FtueRole;
+  parentName: string;
+  childProfile: FtueChildProfile | null;
+  language: string;
+}
+
+interface FtueChildProfile {
+  name: string;
+  avatar: string | null;
+  age: number;
+  dob: string | null;
+  language: string;
+  ageBand: string;
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' ? value as Record<string, unknown> : {};
+}
+
+function readString(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function readAge(value: unknown): number | null {
+  const age = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(age) && age >= 3 && age <= 17 ? age : null;
+}
+
+function getAgeBand(age: number): string {
+  if (age <= 5) return '3-5';
+  if (age <= 7) return '5-7';
+  if (age <= 10) return '8-10';
+  if (age <= 13) return '11-13';
+  return '14-17';
+}
+
+function readRole(value: unknown): FtueRole | null {
+  return value === 'parent' || value === 'teacher' || value === 'kid' ? value : null;
+}
+
+function readChildProfile(value: unknown, fallbackLanguage: string): FtueChildProfile | null {
+  const child = asRecord(value);
+  const name = readString(child.name);
+  const age = readAge(child.age);
+  if (!name || age === null) return null;
+  return {
+    name,
+    avatar: readString(child.avatar) || null,
+    age,
+    dob: readString(child.dob) || null,
+    language: readString(child.language) || fallbackLanguage,
+    ageBand: getAgeBand(age),
+  };
+}
+
+function parseBody(rawBody: unknown): FtueCompleteBody | Response {
+  const body = asRecord(rawBody);
+  const role = readRole(body.role);
+  const parentName = readString(body.parentName);
+  const language = readString(body.language) || 'en';
+  if (!role) return Response.json({ error: 'Valid role is required (parent, teacher, or kid)' }, { status: 400 });
+  if (!parentName) return Response.json({ error: 'Name is required' }, { status: 400 });
+  return { role, parentName, language, childProfile: readChildProfile(body.childProfile, language) };
+}
+
+function buildRpcChildData(body: FtueCompleteBody, email: string | null | undefined): Record<string, unknown> {
+  return {
+    role: body.role === 'kid' ? 'parent' : body.role,
+    language: body.language,
+    email: email ?? null,
+    childProfile: body.childProfile
+      ? { ...body.childProfile, dateOfBirth: body.childProfile.dob }
+      : null,
+  };
+}
+
+async function completeFtue(supabase: SupabaseAdminClient, authUserId: string, email: string | null | undefined, body: FtueCompleteBody) {
+  return supabase.rpc('ftue_complete_atomic', {
+    p_auth_user_id: authUserId,
+    p_display_name: body.parentName,
+    p_child_data: buildRpcChildData(body, email),
+  });
+}
+
+function successResponse(data: unknown, body: FtueCompleteBody, email: string | null | undefined): Response {
+  const result = Array.isArray(data) ? data[0] : asRecord(data);
+  const userProfileId = result.user_profile_id ?? result.userId ?? null;
+  const childProfileId = result.child_profile_id ?? result.childId ?? null;
+  return Response.json({
+    success: true,
+    user: {
+      id: userProfileId,
+      displayName: body.parentName,
+      role: body.role === 'kid' ? 'parent' : body.role,
+      email: email ?? null,
+    },
+    profile: childProfileId ? { id: childProfileId } : null,
+    message: 'FTUE completed successfully',
+  }, { status: 201 });
+}
+
+export const config = { runtime: 'edge' };
+
+export default async function handler(req: Request) {
+  try {
+    if (req.method !== 'POST') return Response.json({ error: 'Method Not Allowed' }, { status: 405 });
+    const { user, supabase } = await verifyRequest(req);
+    const parsed = parseBody(await req.json());
+    if (parsed instanceof Response) return parsed;
+
+    const { data, error } = await completeFtue(supabase, user.id, user.email, parsed);
+    if (error) return Response.json({ error: error.message }, { status: 400 });
+    return successResponse(data, parsed, user.email);
+  } catch (error: unknown) {
+    const { message, status } = jsonError(error);
+    return Response.json({ error: message }, { status });
+  }
+}
