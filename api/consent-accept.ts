@@ -1,6 +1,12 @@
 ﻿import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 
+const CONSENT_VERSION_COLUMN_MAX = 10;
+const CONSENT_TYPE_COLUMN_MAX = 50;
+const PERSONA_ROLE_COLUMN_MAX = 20;
+const CONSENT_HASH_COLUMN_MAX = 64;
+const LOCALE_COLUMN_MAX = 10;
+
 /**
  * Consent Accept Endpoint
  *
@@ -25,27 +31,30 @@ async function recordConsent(
     'terms_of_service'
   ];
 
-  const consentType = typeof consent.consent_type === 'string' ? consent.consent_type : null;
+  const consentType = boundedString(consent.consent_type, CONSENT_TYPE_COLUMN_MAX);
   if (consentType && !validTypes.includes(consentType)) {
     console.warn('[consent-accept] Unknown consent type:', consentType);
     // Don't fail - allow custom types
   }
 
   const accepted = consent.accepted === true;
+  const consentHash = boundedString(consent.consent_hash, CONSENT_HASH_COLUMN_MAX);
+  const consentVersion = boundedString(consent.consent_version, CONSENT_VERSION_COLUMN_MAX);
+  const personaRole = boundedString(consent.persona_role, PERSONA_ROLE_COLUMN_MAX) ?? 'parent';
 
   const { data, error } = await supabase
     .from('consent_records')
     .upsert({
       auth_user_id: userProfileId,
       consent_type: consentType,
-      persona_role: typeof consent.persona_role === 'string' ? consent.persona_role : null,
+      persona_role: personaRole,
       accepted,
       [accepted ? 'accepted_at' : 'rejected_at']: new Date().toISOString(),
       given_in_ftue: consent.given_in_ftue !== false,
       user_agent: typeof consent.user_agent === 'string' ? consent.user_agent : null,
       consent_document_url: typeof consent.consent_document_url === 'string' ? consent.consent_document_url : null,
-      consent_hash: typeof consent.consent_hash === 'string' ? consent.consent_hash : null,
-      consent_version: typeof consent.consent_version === 'string' ? consent.consent_version : null,
+      consent_hash: consentHash,
+      consent_version: consentVersion,
     }, {
       onConflict: 'auth_user_id,consent_type,persona_role'
     })
@@ -80,19 +89,25 @@ async function appendConsentAudit(
   consent: Record<string, unknown>,
   accepted: boolean,
 ) {
+  const consentHash = boundedString(consent.consent_hash, CONSENT_HASH_COLUMN_MAX);
+  const consentType = boundedString(consent.consent_type, CONSENT_TYPE_COLUMN_MAX);
+  const consentVersion = boundedString(consent.consent_version, CONSENT_VERSION_COLUMN_MAX);
+  const locale = boundedString(consent.locale, LOCALE_COLUMN_MAX);
+  const personaRole = boundedString(consent.persona_role, PERSONA_ROLE_COLUMN_MAX) ?? 'parent';
+
   const { error } = await supabase
     .from('consent_audit_log')
     .insert({
       auth_user_id: userProfileId,
-      persona_role: typeof consent.persona_role === 'string' ? consent.persona_role : null,
-      consent_type: typeof consent.consent_type === 'string' ? consent.consent_type : null,
-      consent_version: typeof consent.consent_version === 'string' ? consent.consent_version : null,
+      persona_role: personaRole,
+      consent_type: consentType,
+      consent_version: consentVersion,
       accepted,
       given_in_ftue: consent.given_in_ftue !== false,
-      locale: typeof consent.locale === 'string' ? consent.locale : null,
+      locale,
       user_agent: typeof consent.user_agent === 'string' ? consent.user_agent : null,
       consent_document_url: typeof consent.consent_document_url === 'string' ? consent.consent_document_url : null,
-      consent_hash: typeof consent.consent_hash === 'string' ? consent.consent_hash : null,
+      consent_hash: consentHash,
     });
 
   if (error) {
@@ -101,6 +116,13 @@ async function appendConsentAudit(
     // keeps deploys safe before the consent_audit_log migration is applied.
     console.error('[consent-accept] Error appending consent audit row:', error);
   }
+}
+
+function boundedString(value: unknown, maxLength: number): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed.slice(0, maxLength);
 }
 
 export const config = { runtime: 'edge' };
