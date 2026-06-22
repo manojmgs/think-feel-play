@@ -404,7 +404,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                    });
 
                    // Persist reconciled profiles to local storage
-                  playerRepository.saveProfiles(updatedProfiles as unknown as RepoProfile[]);
+                  playerRepository.saveProfiles(updatedProfiles.map((profile) => fromPlayerProfile(profile)));
 
                    // Migrate any sessions that referenced local IDs to server IDs
                    try {
@@ -659,7 +659,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
           name: typeof p.name === 'string' ? p.name : 'Unknown',
           avatar: p.avatar ? String(p.avatar) : '🧒',
           age: Number(p.age) || 6,
-          ageBand: typeof p.ageBand === 'string' ? p.ageBand : 'Unknown',
+          ageBand: getAgeBandFromAge(Number(p.age) || 6),
         }));
         setAllChildren(childrenFromMerged);
       } else if (result && (result as { skipped: boolean }).skipped) {
@@ -699,7 +699,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
         });
       }
 
-      playerRepository.saveProfiles(filteredProfiles as RepoProfile[]);
+      playerRepository.saveProfiles(filteredProfiles.map((profile) => fromPlayerProfile(profile)));
       setAllChildren(filteredProfiles.map((profile) => {
         const repoProfile = profile as RepoProfile;
         const age = Number(repoProfile.age) || 6;
@@ -752,7 +752,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                   ...(isServerBacked ? { serverId: deletedIdStr } : {}),
                 };
                 const merged = [...existing, restored];
-                playerRepository.saveProfiles(merged as RepoProfile[]);
+                playerRepository.saveProfiles(merged.map((profile) => fromPlayerProfile(profile)));
                 const all = merged.map((profile) => {
                   const repoProfile = profile as RepoProfile;
                   const age = Number(repoProfile.age) || 6;

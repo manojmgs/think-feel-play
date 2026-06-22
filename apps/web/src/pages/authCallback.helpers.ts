@@ -47,6 +47,10 @@ export function readCallbackError(): string | null {
 
 /** Complete the authenticated redirect flow once a Supabase session is available. */
 export async function routeAuthenticatedSession(sessionUser: User, rememberedPath: string | null): Promise<string | null> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData.session?.access_token ?? undefined;
+  const resumeIntent = readFtueAuthResumeIntent();
+
   const { data: profile } = await supabase
     .from('user_profiles')
     .select('id, roles, subscription_status')
@@ -60,14 +64,10 @@ export async function routeAuthenticatedSession(sessionUser: User, rememberedPat
   markExistingAuthenticatedSession();
   safeStorage.set('returning_user', 'true');
 
-  const { data: sessionData } = await supabase.auth.getSession();
-  const accessToken = sessionData.session?.access_token ?? undefined;
-
   if (accessToken) {
     void registerDeviceSession(accessToken);
   }
 
-  const resumeIntent = readFtueAuthResumeIntent();
   if (resumeIntent) {
     const ftueDraft = await FTUECloudSync.loadFTUEState(resumeIntent.role, Boolean(accessToken), accessToken);
     if (ftueDraft) {

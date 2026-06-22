@@ -11,7 +11,6 @@ import { setParentPin } from '@/services/parent/parentPinService';
 import { setPinDerivedPassword } from '@/contexts/auth/SupabaseAuthService';
 import { useAuth } from '@/contexts/useAuth';
 import { toast } from '@/hooks/use-toast';
-import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
@@ -153,8 +152,6 @@ export function useParentFtueHandlers({
     };
 
     updateState({ tutorialCompleted: true, currentStep: 'complete' });
-
-    await markFtueCompleted({ role: finalState.role });
 
     if (finalState.role === FtueRole.Parent && !user) {
       toast({

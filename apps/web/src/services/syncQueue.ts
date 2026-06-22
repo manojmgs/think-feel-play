@@ -14,6 +14,7 @@ import ApiClient from '@/services/api/ApiClient';
 import { supabase } from '@/lib/supabase';
 import { offlineKv as kv } from '@/services/storage/offlineDb';
 import { sessionAnswerStore } from '@/services/stores/sessionAnswerStore';
+import { saveUserProfileFields } from '@/contexts/auth/SupabaseProfileService';
 
 export interface SyncOperation {
   id: string;
@@ -146,8 +147,13 @@ async function performOperation(operation: SyncOperation): Promise<boolean> {
       return !error;
     }
     case 'PROFILE_UPDATE': {
-      const { error } = await supabase.from('user_profiles').upsert(operation.payload, { onConflict: 'auth_user_id' });
-      return !error;
+      const authUserId = String(operation.payload.auth_user_id ?? '');
+      if (!authUserId) {
+        return false;
+      }
+
+      await saveUserProfileFields(authUserId, operation.payload);
+      return true;
     }
     case 'DEMO_MIGRATE':
       return true;

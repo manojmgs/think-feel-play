@@ -17,12 +17,12 @@ describe('ftueSyncRoleService', () => {
     expect(resolveFtueSyncRole(FtueRole.Teacher)).toBe('teacher');
   });
 
-  it('hydrates the initial sync role from stored FTUE state', () => {
+  it('defaults the initial sync role to parent without a resume intent', () => {
     const storage = {
       getItem: () => JSON.stringify({ role: FtueRole.Teacher }),
     };
 
-    expect(resolveInitialFtueSyncRole(storage)).toBe('teacher');
+    expect(resolveInitialFtueSyncRole(storage)).toBe('parent');
   });
 
   it('prefers the pending auth resume intent role over stale stored FTUE state', () => {

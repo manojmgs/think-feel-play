@@ -26,10 +26,15 @@ export function useDemoProgressInvite(isSinglePlayer: boolean) {
     demoMetadata?.role === 'kid';
 
   const handleDemoInviteAccept = async () => {
-    await startParentFtueFromDemo({
+    const ftueSeed = await startParentFtueFromDemo({
       language: demoMetadata?.language,
       age: demoMetadata?.age,
     });
+    if (ftueSeed) {
+      navigate(DEMO_FTUE_ROUTE, { state: { ftueSeed } });
+      return;
+    }
+
     navigate(DEMO_FTUE_ROUTE);
   };
 

@@ -28,9 +28,10 @@ export type { FTUEState, FTUEStep, TeacherPath } from './ftueFlow.types';
 
 interface FTUEFlowProps {
   onComplete: (state: FTUEState) => void;
+  initialStateSeed?: Partial<FTUEState> | null;
 }
 
-export function FTUEFlow({ onComplete }: FTUEFlowProps) {
+export function FTUEFlow({ onComplete, initialStateSeed }: FTUEFlowProps) {
   const { isAuthenticated } = useAuth();
   const [showDemoFlow, setShowDemoFlow] = useState(false);
   const {
@@ -40,7 +41,7 @@ export function FTUEFlow({ onComplete }: FTUEFlowProps) {
     setState,
     updateState,
     goToStep,
-  } = useFtueFlowState();
+  } = useFtueFlowState(initialStateSeed);
 
   useFtueLanguageHydration({ draftHydrated, isAuthenticated, state, setState });
   useFtueAutoSkip({ state, isDraftHydrated: draftHydrated, updateState, onComplete });

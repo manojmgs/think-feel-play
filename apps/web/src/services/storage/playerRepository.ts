@@ -1,9 +1,20 @@
 import { storageService } from './storageService';
 import { ApiClient } from '@/services/api/ApiClient';
 import { toCloudProfilePayload } from '@/hooks/profile/cloudProfilePayload';
+import { ServiceContainer } from '@pequemente/shared/di/ServiceContainer';
+import type { IOfflineProfileStore, OfflineProfile } from '@pequemente/shared/ports/IOfflineProfileStore';
+import { TOKENS } from '@/tokens';
 // avoid circular import by not importing PlayerProfile from hooks
 // lightweight profile shape used by the repository
-type PlayerProfile = { id: string; synced?: boolean; [key: string]: unknown };
+type PlayerProfile = {
+  id: string;
+  synced?: boolean;
+  serverId?: string;
+  name?: string;
+  avatar?: string;
+  age?: number;
+  createdAt?: string;
+};
 
 type PendingSyncItem = {
   id: string;
@@ -47,6 +58,7 @@ const SESSIONS_KEY = 'thinkfeel_sessions';
 const DEVICE_KEY = 'thinkfeel_device_id';
 const LAST_SYNC_KEY = 'thinkfeel_profiles_last_sync';
 const PENDING_SYNC_KEY = 'thinkfeel_profiles_pending_sync';
+const OFFLINE_PROFILE_MIRROR_IDS_KEY = 'thinkfeel_profiles_offline_mirror_ids';
 
 // Server ids deleted locally but awaiting confirmed server deletion.
 const DELETED_TOMBSTONES_KEY = 'thinkfeel_profiles_deleted_tombstones';
@@ -64,6 +76,138 @@ const BASE_BACKOFF_MS = 1000; // base for exponential backoff
 let networkSyncHandler: NetworkSyncHandler | null = null;
 let autoRetryTimer: ReturnType<typeof setInterval> | null = null;
 let isProcessing = false;
+let offlineProfileMirrorQueue: Promise<void> = Promise.resolve();
+
+function queueOfflineProfileMirror(profiles: PlayerProfile[]): void {
+  const snapshot = profiles.map((profile) => ({ ...profile }));
+  offlineProfileMirrorQueue = offlineProfileMirrorQueue
+    .catch(() => undefined)
+    .then(async () => {
+      await syncProfilesToOfflineStore(snapshot);
+    });
+}
+
+async function syncProfilesToOfflineStore(profiles: PlayerProfile[]): Promise<void> {
+  if (!ServiceContainer.has(TOKENS.OfflineProfileStore)) {
+    return;
+  }
+
+  let store: IOfflineProfileStore;
+  try {
+    store = ServiceContainer.resolve<IOfflineProfileStore>(TOKENS.OfflineProfileStore);
+  } catch {
+    return;
+  }
+
+  if (!store.isAvailable()) {
+    return;
+  }
+
+  const existingProfiles = await store.getAll();
+  const existingByUid = new Map(existingProfiles.map((profile) => [profile.uid, profile] as const));
+  const previousMirroredIds = new Set(storageService.getItem<string[]>(OFFLINE_PROFILE_MIRROR_IDS_KEY) || []);
+  const fallbackByFingerprint = buildOfflineFallbackMap(existingProfiles, previousMirroredIds);
+  const nextMirroredIds: string[] = [];
+
+  for (const profile of profiles) {
+    const uid = String(profile.id);
+    nextMirroredIds.push(uid);
+
+    const existing = existingByUid.get(uid) ?? fallbackByFingerprint.get(getPlayerProfileFingerprint(profile));
+    await store.upsert(buildOfflineProfile(profile, existing));
+  }
+
+  const nextMirroredIdSet = new Set(nextMirroredIds);
+  for (const previousId of previousMirroredIds) {
+    if (!nextMirroredIdSet.has(previousId)) {
+      await store.delete(previousId);
+    }
+  }
+
+  storageService.setItem(OFFLINE_PROFILE_MIRROR_IDS_KEY, nextMirroredIds);
+}
+
+function buildOfflineFallbackMap(
+  profiles: OfflineProfile[],
+  mirroredIds: Set<string>,
+): Map<string, OfflineProfile> {
+  const map = new Map<string, OfflineProfile>();
+
+  for (const profile of profiles) {
+    if (!mirroredIds.has(profile.uid)) {
+      continue;
+    }
+
+    map.set(getOfflineProfileFingerprint(profile), profile);
+  }
+
+  return map;
+}
+
+function buildOfflineProfile(profile: PlayerProfile, existing?: OfflineProfile): OfflineProfile {
+  const now = Date.now();
+
+  return {
+    uid: String(profile.id),
+    profile: {
+      name: readRequiredText(profile.name, existing?.profile.name, 'Child'),
+      avatar: readRequiredText(profile.avatar, existing?.profile.avatar, '🧒'),
+      age: typeof profile.age === 'number' ? profile.age : existing?.profile.age ?? 6,
+      language: existing?.profile.language ?? 'en',
+      role: existing?.profile.role ?? 'kid',
+    },
+    parentEmail: existing?.parentEmail ?? null,
+    consent: existing?.consent ?? false,
+    ftueCompleted: existing?.ftueCompleted ?? true,
+    createdAt: existing?.createdAt ?? readCreatedAt(profile.createdAt, now),
+    updatedAt: now,
+  };
+}
+
+function getPlayerProfileFingerprint(profile: PlayerProfile): string {
+  return [
+    normalizeLowerText(profile.name),
+    normalizeText(profile.avatar),
+    typeof profile.age === 'number' ? String(profile.age) : '',
+  ].join('|');
+}
+
+function getOfflineProfileFingerprint(profile: OfflineProfile): string {
+  return [
+    normalizeLowerText(profile.profile.name),
+    normalizeText(profile.profile.avatar),
+    String(profile.profile.age),
+  ].join('|');
+}
+
+function normalizeLowerText(value: unknown): string {
+  return normalizeText(value).toLowerCase();
+}
+
+function normalizeText(value: unknown): string {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function readRequiredText(value: unknown, fallback: string | undefined, defaultValue: string): string {
+  if (typeof value === 'string' && value.trim().length > 0) {
+    return value;
+  }
+
+  if (typeof fallback === 'string' && fallback.trim().length > 0) {
+    return fallback;
+  }
+
+  return defaultValue;
+}
+
+function readCreatedAt(value: string | undefined, fallback: number): number {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    return fallback;
+  }
+
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
 
 export const playerRepository = {
   getProfiles: (): PlayerProfile[] => {
@@ -72,6 +216,7 @@ export const playerRepository = {
 
   saveProfiles: (profiles: PlayerProfile[]): void => {
     storageService.setItem(STORAGE_KEY, profiles);
+    queueOfflineProfileMirror(profiles);
   },
 
   getSessions: (): unknown[] => {
@@ -117,6 +262,18 @@ export const playerRepository = {
 
   addPendingSync: (item: Omit<PendingSyncItem, 'id' | 'createdAt'>) : PendingSyncItem => {
     const list = storageService.getItem<PendingSyncItem[]>(PENDING_SYNC_KEY) || [];
+
+    if (item.type === 'create' && item.localId) {
+      const existingCreate = list.find((queued) => (
+        queued.type === 'create' && String(queued.localId ?? '') === String(item.localId)
+      ));
+      if (existingCreate) {
+        existingCreate.payload = item.payload;
+        storageService.setItem(PENDING_SYNC_KEY, list);
+        return existingCreate;
+      }
+    }
+
     const newItem: PendingSyncItem = {
       id: `pending_${Date.now()}_${Math.random().toString(36).slice(2,8)}`,
       ...item,

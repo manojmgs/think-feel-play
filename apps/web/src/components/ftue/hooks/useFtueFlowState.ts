@@ -10,7 +10,7 @@ import {
   mapLocalToCloudState,
   selectIsParentGuardian,
 } from '../ftueFlow.state';
-import type { FTUEState } from '../ftueFlow.types';
+import { initialFTUEState, type FTUEState } from '../ftueFlow.types';
 
 interface UseFtueFlowStateResult {
   state: FTUEState;
@@ -24,7 +24,7 @@ interface UseFtueFlowStateResult {
 /**
  * Bridges FTUE cloud sync payloads with the strongly typed local orchestrator state.
  */
-export function useFtueFlowState(): UseFtueFlowStateResult {
+export function useFtueFlowState(initialStateSeed?: Partial<FTUEState> | null): UseFtueFlowStateResult {
   const [syncRole, setSyncRole] = useState(() => resolveInitialFtueSyncRole(browserStorage));
   const {
     state: cloudState,
@@ -32,7 +32,9 @@ export function useFtueFlowState(): UseFtueFlowStateResult {
     isLoading: ftueIsLoading,
   } = useFTUECloudSync(syncRole);
 
-  const state = mapCloudToLocalState(cloudState as unknown as Record<string, unknown> | null);
+  const state = cloudState
+    ? mapCloudToLocalState(cloudState as unknown as Record<string, unknown> | null)
+    : { ...initialFTUEState, ...initialStateSeed };
   const draftHydrated = !ftueIsLoading;
 
   useEffect(() => {

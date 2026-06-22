@@ -99,6 +99,7 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
   // Auto-save FTUE state when it changes (debounced)
   useEffect(() => {
     if (!state) return;
+    if (!isAuthenticated || !session?.access_token) return;
 
     // Clear previous timeout
     if (saveTimeoutRef.current) {
@@ -115,12 +116,9 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
         if (result.success) {
           console.log(`[useFTUECloudSync] Saved ${role} FTUE state (source: ${result.source})`);
           setError(null);
-        } else if (result.queued) {
-          console.log(`[useFTUECloudSync] ${role} FTUE save queued (will retry on auth)`);
-          setError(null); // Queued is normal for offline
         } else {
-          console.warn(`[useFTUECloudSync] ${role} FTUE save failed, retrying later`);
-          setError('Save pending - will retry when online');
+          console.warn(`[useFTUECloudSync] ${role} FTUE save failed`);
+          setError(result.error ?? 'We could not save your FTUE progress to the cloud.');
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : 'Error saving FTUE state';
@@ -138,22 +136,6 @@ export function useFTUECloudSync(role: FTUERole): UseFTUECloudSyncReturn {
       }
     };
   }, [state, role, isAuthenticated, session?.access_token]);
-
-  // Retry sync queue when user authenticates
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const retrySyncQueue = async () => {
-      try {
-        const accessToken = session?.access_token;
-        await FTUECloudSync.retrySyncQueue(true, accessToken);
-      } catch (err) {
-        console.warn(`[useFTUECloudSync] Error retrying sync queue:`, err);
-      }
-    };
-
-    retrySyncQueue();
-  }, [isAuthenticated, role, session?.access_token]);
 
   // Public state setter
   const setState = useCallback((newState: FTUEState | ((prev: FTUEState | null) => FTUEState)) => {

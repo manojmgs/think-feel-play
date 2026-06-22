@@ -5,42 +5,27 @@ const repoRoot = process.cwd();
 
 const REQUIRED_MIGRATIONS = [
   {
-    file: 'supabase/migrations/2026051701_ftue_rpc.sql',
+    file: 'supabase/migrations/2026061302_ftue_ensure_objects.sql',
     checks: [
-      'create or replace function ftue_complete_atomic(',
-      'security definer',
-    ],
-  },
-  {
-    file: 'supabase/migrations/2026051802_mastery_catchup_cron.sql',
-    checks: [
-      'create extension if not exists pg_cron;',
-      'create extension if not exists pg_net;',
-      'create table if not exists processed_sessions',
-    ],
-  },
-  {
-    file: 'supabase/migrations/2026051902_ftue_email_exists_rpc.sql',
-    checks: [
+      'create table if not exists public.pending_consents',
       'create or replace function public.email_exists_for_ftue(p_email text)',
-      'grant execute on function public.email_exists_for_ftue(text) to anon;',
       'grant execute on function public.email_exists_for_ftue(text) to authenticated;',
     ],
   },
   {
-    file: 'supabase/migrations/20260524_parent_consent.sql',
+    file: 'supabase/migrations/2026062202_parent_pin_security.sql',
     checks: [
-      'create table if not exists pending_consents',
-      'alter table pending_consents enable row level security;',
-      "create policy 'anon can insert pending consent'",
+      'create table if not exists public.parent_pins',
+      'create table if not exists public.pin_verify_attempts',
+      'create table if not exists public.pin_recovery_sessions',
     ],
   },
   {
-    file: 'supabase/migrations/2026052401_parent_pins.sql',
+    file: 'supabase/migrations/2026062203_profile_integrity_guards.sql',
     checks: [
-      'create table if not exists parent_pins',
-      'create table if not exists pin_verify_attempts',
-      'create table if not exists pin_recovery_sessions',
+      'create or replace function public.fill_user_profile_identity_defaults()',
+      'create or replace function public.enforce_child_profile_integrity()',
+      'create unique index if not exists uq_child_profiles_owner_nickname_active',
     ],
   },
 ];
@@ -75,7 +60,13 @@ function assertRequiredMigrations() {
   const failures = [];
 
   for (const migration of REQUIRED_MIGRATIONS) {
-    const content = readRepoFile(migration.file).toLowerCase();
+    const absolutePath = path.join(repoRoot, migration.file);
+    if (!existsSync(absolutePath)) {
+      failures.push(`Missing required file: ${migration.file}`);
+      continue;
+    }
+
+    const content = readFileSync(absolutePath, 'utf8').toLowerCase();
     for (const check of migration.checks) {
       if (!content.includes(check.toLowerCase())) {
         failures.push(`${migration.file} is missing: ${check}`);

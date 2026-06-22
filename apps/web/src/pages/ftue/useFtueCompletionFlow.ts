@@ -1,9 +1,8 @@
 /**
  * useFtueCompletionFlow - encapsulates FTUE completion orchestration.
  *
- * Builds payloads (via ftueCompletion.payloads), performs the cloud-first
- * completion call, and provides an offline-first local fallback so a family
- * is never stranded in onboarding when the backend is unavailable.
+ * Builds payloads (via ftueCompletion.payloads) and completes real FTUE only
+ * after the backend confirms the write. Demo flows remain local-only.
  */
 
 import { useCallback } from 'react';
@@ -11,15 +10,12 @@ import type { NavigateFunction } from 'react-router-dom';
 import { type FTUEState } from '@/components/ftue';
 import { FtueRole, FtueRoute, FTUE_STORAGE_KEYS, resolveFtueRoute } from '@/components/ftue/ftue.constants';
 import { isDemoSessionActive } from '@/components/ftue/ftueState';
-import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { ftueSyncStore } from '@/services/storage/ftueSyncStore';
 import { ftueDraftStore } from '@/services/storage/ftueDraftStore';
-import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { saveTeacherOnboardingProfile } from '@/services/storage/teacherOnboardingStore';
 import { persistFtueConsentRecord } from '@/services/ftueOfflineService';
 import { consentStore } from '@/services/storage/consentStore';
 import ApiClient from '@/services/api/ApiClient';
-import { enqueue as enqueueSyncOperation } from '@/services/syncQueue';
 import { toast } from '@/hooks/use-toast';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { markExistingAuthenticatedSession } from '@/services/auth/authNavigation';
@@ -83,25 +79,6 @@ export function useFtueCompletionFlow({
     }
   }, [createProfile]);
 
-  const persistLocalCompletion = useCallback(async (state: FTUEState) => {
-    await markFtueCompleted({ role: state.role || FtueRole.Parent, storage: browserStorage });
-  }, []);
-
-  const queuePendingFtueCompletion = useCallback(async (state: FTUEState) => {
-    const payload = buildSyncPayload(state, displayName);
-    await ftueSyncStore.set(payload);
-    await offlineSyncQueue.enqueue('ftue:complete', payload as unknown as Record<string, unknown>);
-    await enqueueSyncOperation({
-      id: `ftue_complete_${Date.now()}`,
-      type: 'FTUE_COMPLETE',
-      payload: payload as unknown as Record<string, unknown>,
-      priority: 'critical',
-      retryCount: 0,
-      maxRetries: 5,
-      createdAt: new Date().toISOString(),
-    });
-  }, [displayName]);
-
   const persistDurableConsent = useCallback(async (state: FTUEState) => {
     if (!state.consentSettings) {
       return true;
@@ -129,6 +106,9 @@ export function useFtueCompletionFlow({
     try {
       browserStorage.removeItem(FTUE_STORAGE_KEYS.state);
       browserStorage.removeItem(FTUE_STORAGE_KEYS.ftueProfileCreated);
+      browserStorage.removeItem('ftue_state_parent_v1');
+      browserStorage.removeItem('ftue_state_kid_v1');
+      browserStorage.removeItem('ftue_state_teacher_v1');
     } catch {
       // ignore
     }
@@ -145,26 +125,6 @@ export function useFtueCompletionFlow({
       completedAtIso: new Date().toISOString(),
     });
   }, []);
-
-  const completeLocally = useCallback(async (state: FTUEState) => {
-    console.info('[FTUE] Completing real FTUE locally (offline-first fallback)', { role: state.role });
-
-    if (state.role === FtueRole.Kid || state.role === FtueRole.Teacher) {
-      await ensureDemoProfile(state.role);
-    }
-    if (state.role === FtueRole.Parent) {
-      await ensureLocalFtueChildProfile(state);
-    }
-
-    persistLocalRoleDetails(state);
-    await queuePendingFtueCompletion(state);
-    await persistLocalCompletion(state);
-    if (isAuthenticated) {
-      markExistingAuthenticatedSession();
-    }
-    await clearFtueDraft();
-    navigateForRole(state.role);
-  }, [clearFtueDraft, ensureDemoProfile, ensureLocalFtueChildProfile, isAuthenticated, navigateForRole, persistLocalCompletion, persistLocalRoleDetails, queuePendingFtueCompletion]);
 
   const completeDemoFlow = useCallback(async (state: FTUEState) => {
     // Demo flows MUST NOT set ftue_completed; that flag is only for real accounts.
@@ -196,18 +156,9 @@ export function useFtueCompletionFlow({
 
     const response = await ApiClient.ftue.complete(payload);
     if (response.error || !(response.data as { success?: boolean })?.success) {
-      console.error('[FTUE] API call failed:', response.error);
-      await completeLocally(state);
-      toast({
-        title: 'Saved on this device',
-        description: isDemoSessionActive()
-          ? 'Your demo is ready now. We will try to sync later.'
-          : 'We saved your setup locally and will sync it when the connection returns.',
-      });
-      return;
+      throw new Error(response.error || 'Could not save FTUE to the cloud.');
     }
 
-    await persistLocalCompletion(state);
     if (isAuthenticated) {
       markExistingAuthenticatedSession();
     }
@@ -216,11 +167,20 @@ export function useFtueCompletionFlow({
     await clearFtueDraft();
     toast({ title: '✅ Setup complete!', description: 'Your account is ready.' });
     navigateForRole(state.role);
-  }, [clearFtueDraft, completeLocally, displayName, isAuthenticated, navigateForRole, persistLocalCompletion, persistLocalRoleDetails]);
+  }, [clearFtueDraft, displayName, isAuthenticated, navigateForRole, persistLocalRoleDetails]);
 
   const handleComplete = useCallback(async (state: FTUEState) => {
     if (state.isDemoFlow) {
       await completeDemoFlow(state);
+      return;
+    }
+
+    if (!isAuthenticated) {
+      toast({
+        title: 'Sign in required',
+        description: 'Finish account sign-in before completing onboarding.',
+        variant: 'destructive',
+      });
       return;
     }
 
@@ -242,13 +202,13 @@ export function useFtueCompletionFlow({
       await completeViaBackend(state);
     } catch (error) {
       console.error('[FTUE] Completion failed:', error);
-      await completeLocally(state);
       toast({
-        title: 'Saved on this device',
-        description: error instanceof Error ? error.message : 'We saved your setup locally and will sync it later.',
+        title: 'Could not finish setup',
+        description: error instanceof Error ? error.message : 'We could not save your onboarding to the cloud. Please retry.',
+        variant: 'destructive',
       });
     }
-  }, [completeDemoFlow, completeLocally, completeViaBackend, persistDurableConsent]);
+  }, [completeDemoFlow, completeViaBackend, isAuthenticated, persistDurableConsent]);
 
   return { handleComplete };
 }
