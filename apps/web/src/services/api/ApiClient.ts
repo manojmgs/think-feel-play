@@ -189,15 +189,15 @@ async function readJsonResponse(response: Response): Promise<Record<string, unkn
   return response.json().catch(() => ({} as Record<string, unknown>));
 }
 
-function edgeFunctionFailure(status: number, data: Record<string, unknown>): ApiResponse<any> {
+function edgeFunctionFailure<T>(status: number, data: Record<string, unknown>): ApiResponse<T> {
   return {
-    data: null as any,
+    data: null,
     error: String(data.error ?? data.message ?? 'Request failed'),
     status,
   };
 }
 
-function handleEdgeFunctionError(error: unknown): ApiResponse<unknown> {
+function handleEdgeFunctionError<T>(error: unknown): ApiResponse<T> {
   if (error instanceof Error && error.name === 'AbortError') {
     return failure('Request timeout', 408);
   }
@@ -245,13 +245,9 @@ async function edgeFunctionRequest<T>(
     const data = await readJsonResponse(response);
     if (!response.ok) return edgeFunctionFailure(response.status, data);
 
-    return {
-      data: data as T,
-      error: null,
-      status: response.status,
-    };
+    return { data: data as T, error: null, status: response.status };
   } catch (error) {
-    return handleEdgeFunctionError(error) as ApiResponse<T>;
+    return handleEdgeFunctionError(error);
   } finally {
     clearTimeout(timeoutId);
   }
@@ -1156,7 +1152,7 @@ export const ApiClient = {
         allowCompetitive?: boolean;
         allowSocial?: boolean;
       };
-    }) => edgeFunctionRequest('ftue-complete', { method: 'POST', body: data }),
+    }) => serverlessRequest('/api/ftue-complete', { method: 'POST', body: data }),
 
     getStatus: async (): Promise<ApiResponse<{
       completed: boolean;
