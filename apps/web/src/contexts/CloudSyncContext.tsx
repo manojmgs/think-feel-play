@@ -55,7 +55,7 @@ const AUTO_SYNC_INTERVAL_MS = 5 * 60 * 1000;
 
 export const CloudSyncProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
-  const uid = user.id && user.role !== 'anonymous' ? user.id : null;
+  const uid = user?.id ?? null;
   const subscriptionStatus = user?.subscriptionStatus || 'inactive';
 
   // Resolve DI services (optional — graceful fallback if provider not mounted yet)

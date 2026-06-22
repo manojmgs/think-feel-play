@@ -136,9 +136,8 @@ describe('OfflineSyncQueue (Phase 1.3)', () => {
       if (items.length > 0) {
         items[0].nextRetryAt = null;
         // Re-save manually (hack for test speed)
-        const { createIndexedDbKeyValueStore } = await import('@/services/storage/indexedDbKeyValueStore');
-        const kv = createIndexedDbKeyValueStore({ dbName: 'pequemente_offline', storeName: 'kv', version: 2 });
-        await kv.setItem('offline_sync_queue:v1', items);
+        const { offlineKv } = await import('@/services/storage/offlineDb');
+        await offlineKv.setItem('offline_sync_queue:v1', items);
       }
     }
 

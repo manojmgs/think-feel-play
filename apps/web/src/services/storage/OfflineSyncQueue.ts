@@ -15,7 +15,7 @@
  * @module services/storage/OfflineSyncQueue
  */
 
-import { createIndexedDbKeyValueStore } from './indexedDbKeyValueStore';
+import { offlineKv as kv } from './offlineDb';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -60,16 +60,6 @@ const MAX_BACKOFF_MS = 60_000;
 const FLUSH_INTERVAL_MS = 30_000;
 
 // ─── Queue Store (IndexedDB-backed) ─────────────────────────────────────────
-
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'kv';
-const OFFLINE_STORAGE_DB_VERSION = 2;
-
-const kv = createIndexedDbKeyValueStore({
-  dbName: OFFLINE_STORAGE_DB_NAME,
-  storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: OFFLINE_STORAGE_DB_VERSION,
-});
 
 const store = {
   async load(): Promise<SyncQueueItem[] | null> {

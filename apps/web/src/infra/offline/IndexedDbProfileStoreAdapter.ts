@@ -7,58 +7,22 @@
  */
 
 import type { IOfflineProfileStore, OfflineProfile } from '@pequemente/shared/ports/IOfflineProfileStore';
+import { OFFLINE_STORES, openOfflineDb, resetOfflineDb } from '@/services/storage/offlineDb';
 
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'profiles';
-const OFFLINE_STORAGE_DB_VERSION = 2; // bumped to add `profiles` store alongside existing `kv`
+const OFFLINE_STORAGE_STORE_NAME = OFFLINE_STORES.profiles;
 
 function hasIndexedDb(): boolean {
   return typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
 }
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    if (!hasIndexedDb()) {
-      reject(new Error('indexeddb_unavailable'));
-      return;
-    }
-    const req = indexedDB.open(OFFLINE_STORAGE_DB_NAME, OFFLINE_STORAGE_DB_VERSION);
-    req.onerror = () => reject(req.error ?? new Error('indexeddb_open_failed'));
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      // Preserve existing `kv` store (used by ftueCompletionStore)
-      if (!db.objectStoreNames.contains('kv')) {
-        db.createObjectStore('kv');
-      }
-      if (!db.objectStoreNames.contains(OFFLINE_STORAGE_STORE_NAME)) {
-        db.createObjectStore(OFFLINE_STORAGE_STORE_NAME, { keyPath: 'uid' });
-      }
-      // Also create pending_actions store while we're upgrading
-      if (!db.objectStoreNames.contains('pending_actions')) {
-        const store = db.createObjectStore('pending_actions', { keyPath: 'id' });
-        store.createIndex('createdAt', 'createdAt', { unique: false });
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-  });
-}
-
 export class IndexedDbProfileStoreAdapter implements IOfflineProfileStore {
-  private dbPromise: Promise<IDBDatabase> | null = null;
-
   private getDb(): Promise<IDBDatabase> {
-    if (!this.dbPromise) {
-      this.dbPromise = openDb().catch((e) => {
-        this.dbPromise = null; // Reset on failure so next call retries
-        throw e;
-      });
-    }
-    return this.dbPromise;
+    return openOfflineDb();
   }
 
   /** Reset cached DB connection (useful for testing). */
   resetConnection(): void {
-    this.dbPromise = null;
+    resetOfflineDb();
   }
 
   isAvailable(): boolean {

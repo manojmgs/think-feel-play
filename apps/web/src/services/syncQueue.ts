@@ -12,7 +12,7 @@
 
 import ApiClient from '@/services/api/ApiClient';
 import { supabase } from '@/lib/supabase';
-import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyValueStore';
+import { offlineKv as kv } from '@/services/storage/offlineDb';
 import { sessionAnswerStore } from '@/services/stores/sessionAnswerStore';
 
 export interface SyncOperation {
@@ -32,9 +32,6 @@ export interface SyncOperation {
   lastAttemptAt?: string;
 }
 
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'kv';
-const OFFLINE_STORAGE_DB_VERSION = 2;
 const QUEUE_KEY = 'pequemente_sync_queue:v2';
 const DEAD_LETTER_KEY = 'pequemente_sync_dead_letter:v2';
 const PRIORITY_ORDER: Record<SyncOperation['priority'], number> = {
@@ -42,12 +39,6 @@ const PRIORITY_ORDER: Record<SyncOperation['priority'], number> = {
   high: 1,
   normal: 2,
 };
-
-const kv = createIndexedDbKeyValueStore({
-  dbName: OFFLINE_STORAGE_DB_NAME,
-  storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: OFFLINE_STORAGE_DB_VERSION,
-});
 
 let flushInFlight = false;
 

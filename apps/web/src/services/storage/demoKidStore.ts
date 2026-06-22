@@ -11,7 +11,7 @@
  * @module services/storage/demoKidStore
  */
 
-import { createIndexedDbKeyValueStore } from './indexedDbKeyValueStore';
+import { offlineKv as kv } from './offlineDb';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -78,18 +78,9 @@ export interface DemoKidSession {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'kv';
-const OFFLINE_STORAGE_DB_VERSION = 2;
 const STORE_KEY = 'demo:kid:v1';
 const LOCAL_STORAGE_KEY = 'demo:kid';
 const DEMO_TTL_DAYS = 7;
-
-const kv = createIndexedDbKeyValueStore({
-  dbName: OFFLINE_STORAGE_DB_NAME,
-  storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: OFFLINE_STORAGE_DB_VERSION,
-});
 
 // ─── TTL helpers ──────────────────────────────────────────────────────────────
 
