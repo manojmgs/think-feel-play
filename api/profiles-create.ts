@@ -22,6 +22,19 @@ function ageFromDob(dob?: string | null): number | undefined {
   return age >= 0 && age <= 120 ? age : undefined;
 }
 
+function getMaxChildrenForSubscription(subscriptionStatus?: string | null): number {
+  switch ((subscriptionStatus ?? 'free').toLowerCase()) {
+    case 'active':
+      return 999;
+    case 'expired':
+      return 1;
+    case 'trial':
+    case 'free':
+    default:
+      return 3;
+  }
+}
+
 export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
@@ -30,6 +43,16 @@ export default async function handler(req: Request) {
 
     const { profile, supabase } = await verifyRequest(req);
     if (!profile?.id) return Response.json({ error: 'Profile not resolved' }, { status: 400 });
+
+    const { data: ownerProfile, error: ownerProfileError } = await supabase
+      .from('user_profiles')
+      .select('subscription_status')
+      .eq('id', profile.id)
+      .maybeSingle();
+
+    if (ownerProfileError) {
+      return Response.json({ error: ownerProfileError.message }, { status: 400 });
+    }
 
     const body = (await req.json()) as Record<string, unknown>;
     const name = String(body.name ?? body.nickname ?? '').trim();
@@ -42,7 +65,12 @@ export default async function handler(req: Request) {
       .is('deleted_at', null);
 
     if (countError) return Response.json({ error: countError.message }, { status: 400 });
-    if ((count ?? 0) >= 10) return Response.json({ error: 'Maximum 10 profiles allowed per parent' }, { status: 409 });
+    const maxChildren = getMaxChildrenForSubscription(
+      (ownerProfile as { subscription_status?: string | null } | null)?.subscription_status,
+    );
+    if ((count ?? 0) >= maxChildren) {
+      return Response.json({ error: `Maximum ${maxChildren} profiles allowed per parent` }, { status: 409 });
+    }
 
     const { data: duplicate, error: duplicateError } = await supabase
       .from('child_profiles')

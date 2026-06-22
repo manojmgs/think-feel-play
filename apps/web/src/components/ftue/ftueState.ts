@@ -49,6 +49,22 @@ export interface DemoSessionMetadata {
   createdAt?: string;
 }
 
+export type FtueSeedState = {
+  currentStep: 'language' | 'parent-verification';
+  role: FtueRole.Kid | FtueRole.Parent;
+  isDemoFlow: false;
+  parentEmail: null;
+  parentName: null;
+  consentSettings: null;
+  language: string;
+  age: number;
+  ageGroup: '3-5' | '5-7';
+  avatar: null;
+  parentSettings: null;
+  tutorialCompleted: false;
+  parentPinSet: false;
+};
+
 export function readDemoSessionMetadata(): DemoSessionMetadata | null {
   try {
     checkAndClearExpiredDemo();
@@ -115,11 +131,11 @@ export function clearDemoSessionState(): void {
   }
 }
 
-export async function startKidFtueFromDemo(options?: { language?: string; age?: number }): Promise<void> {
+export async function startKidFtueFromDemo(options?: { language?: string; age?: number }): Promise<FtueSeedState> {
   clearDemoSessionState();
   resetFTUE();
 
-  const draft = {
+  return {
     currentStep: 'language',
     role: FtueRole.Kid,
     isDemoFlow: false,
@@ -134,22 +150,13 @@ export async function startKidFtueFromDemo(options?: { language?: string; age?: 
     tutorialCompleted: false,
     parentPinSet: false,
   };
-
-  try {
-    browserStorageAdapter.removeItem(COMPLETED_KEY);
-    browserStorageAdapter.setItem(STORAGE_KEY, JSON.stringify(draft));
-  } catch {
-    // ignore
-  }
-
-  await ftueDraftStore.save(draft);
-  await ftueCompletionStore.clear();
 }
 
-export async function startParentFtueFromDemo(options?: { language?: string; age?: number }): Promise<void> {
+export async function startParentFtueFromDemo(options?: { language?: string; age?: number }): Promise<FtueSeedState> {
   clearDemoSessionState();
+  resetFTUE();
 
-  const draft = {
+  return {
     currentStep: 'parent-verification',
     role: FtueRole.Parent,
     isDemoFlow: false,
@@ -164,16 +171,6 @@ export async function startParentFtueFromDemo(options?: { language?: string; age
     tutorialCompleted: false,
     parentPinSet: false,
   };
-
-  try {
-    browserStorageAdapter.removeItem(COMPLETED_KEY);
-    browserStorageAdapter.setItem(STORAGE_KEY, JSON.stringify(draft));
-  } catch {
-    // ignore
-  }
-
-  await ftueDraftStore.save(draft);
-  await ftueCompletionStore.clear();
 }
 
 export function isDemoProgressInviteDismissed(): boolean {

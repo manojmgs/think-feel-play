@@ -1,13 +1,9 @@
-import { FTUE_STORAGE_KEYS, FtueRole, type FtueRoleValue } from '@/components/ftue/ftue.constants';
+import { FtueRole, type FtueRoleValue } from '@/components/ftue/ftue.constants';
 import { readFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import type { FTUERole } from '@/services/ftue/FTUECloudSync';
 
 interface StorageLike {
   getItem(key: string): string | null;
-}
-
-interface StoredFtueState {
-  role?: FtueRoleValue | null;
 }
 
 /** Resolve the FTUE sync bucket for the active persona. */
@@ -18,22 +14,15 @@ export function resolveFtueSyncRole(role: FtueRoleValue | null | undefined): FTU
 }
 
 /**
- * Read the best initial FTUE sync role from durable draft storage.
- * Falls back to parent to preserve the existing first-load behavior.
+ * Read the best initial FTUE sync role.
+ * FTUE drafts are cloud-only, so we only trust the auth resume intent.
  */
-export function resolveInitialFtueSyncRole(storage: StorageLike): FTUERole {
+export function resolveInitialFtueSyncRole(_storage: StorageLike): FTUERole {
   const resumeIntent = readFtueAuthResumeIntent();
   if (resumeIntent?.role) {
     return resolveFtueSyncRole(resumeIntent.role);
   }
 
-  try {
-    const raw = storage.getItem(FTUE_STORAGE_KEYS.state);
-    if (!raw) return 'parent';
-    const parsed = JSON.parse(raw) as StoredFtueState;
-    return resolveFtueSyncRole(parsed.role ?? null);
-  } catch {
-    return 'parent';
-  }
+  return 'parent';
 }
 

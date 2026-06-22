@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { ServiceContainer } from '@pequemente/shared/di/ServiceContainer';
+import type { IOfflineProfileStore, OfflineProfile } from '@pequemente/shared/ports/IOfflineProfileStore';
+import { TOKENS } from '@/tokens';
 
 const { createMock, updateMock } = vi.hoisted(() => ({
   createMock: vi.fn(async () => ({ data: { id: '201' }, error: null, status: 201 })),
@@ -18,15 +21,51 @@ vi.mock('@/services/api/ApiClient', () => ({
 
 import { playerRepository } from '../playerRepository';
 
+class FakeOfflineProfileStore implements IOfflineProfileStore {
+  private readonly profiles = new Map<string, OfflineProfile>();
+
+  isAvailable(): boolean {
+    return true;
+  }
+
+  async getAll(): Promise<OfflineProfile[]> {
+    return Array.from(this.profiles.values());
+  }
+
+  async getById(uid: string): Promise<OfflineProfile | null> {
+    return this.profiles.get(uid) ?? null;
+  }
+
+  async upsert(profile: OfflineProfile): Promise<void> {
+    this.profiles.set(profile.uid, profile);
+  }
+
+  async delete(uid: string): Promise<void> {
+    this.profiles.delete(uid);
+  }
+
+  async clear(): Promise<void> {
+    this.profiles.clear();
+  }
+}
+
+async function flushAsyncStorageMirror(): Promise<void> {
+  await Promise.resolve();
+  await Promise.resolve();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 describe('playerRepository generic network sync', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    ServiceContainer.reset();
     createMock.mockClear();
     updateMock.mockClear();
   });
 
   afterEach(() => {
     window.localStorage.clear();
+    ServiceContainer.reset();
   });
 
   it('skips blank cloud writes and continues syncing valid profiles', async () => {
@@ -55,6 +94,75 @@ describe('playerRepository generic network sync', () => {
     expect(warnSpy).toHaveBeenCalledWith('[playerRepository] Skipping cloud profile sync for profile', 'local_blank');
 
     warnSpy.mockRestore();
+  });
+
+  it('mirrors saved profiles into the offline profile store and preserves metadata across id upgrades', async () => {
+    const store = new FakeOfflineProfileStore();
+    await store.upsert({
+      uid: 'unrelated_demo',
+      profile: { name: 'Demo Kid', avatar: '🧒', age: 5, language: 'en', role: 'kid' },
+      parentEmail: 'demo@example.com',
+      consent: true,
+      ftueCompleted: false,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    ServiceContainer.singleton(TOKENS.OfflineProfileStore, () => store);
+
+    playerRepository.saveProfiles([
+      { id: 'local_ava', name: 'Ava', avatar: '🦊', age: 6, synced: false, createdAt: '2024-01-01T00:00:00.000Z' },
+    ]);
+    await flushAsyncStorageMirror();
+
+    const mirroredLocalProfile = await store.getById('local_ava');
+    expect(mirroredLocalProfile).not.toBeNull();
+
+    await store.upsert({
+      ...mirroredLocalProfile!,
+      profile: {
+        ...mirroredLocalProfile!.profile,
+        language: 'es',
+        role: 'player',
+      },
+      parentEmail: 'parent@example.com',
+      consent: true,
+      updatedAt: Date.now(),
+    });
+
+    playerRepository.saveProfiles([
+      { id: '201', serverId: '201', name: 'Ava', avatar: '🦊', age: 6, synced: true, createdAt: '2024-01-01T00:00:00.000Z' },
+    ]);
+    await flushAsyncStorageMirror();
+
+    expect(await store.getById('local_ava')).toBeNull();
+    expect(await store.getById('unrelated_demo')).not.toBeNull();
+    expect(await store.getById('201')).toMatchObject({
+      uid: '201',
+      profile: { name: 'Ava', avatar: '🦊', age: 6, language: 'es', role: 'player' },
+      parentEmail: 'parent@example.com',
+      consent: true,
+      ftueCompleted: true,
+    });
+  });
+
+  it('deduplicates repeated pending create items for the same local profile', () => {
+    playerRepository.addPendingSync({
+      type: 'create',
+      localId: 'local_ava',
+      payload: { name: 'Ava', avatar: '🦊', age: 6 },
+    });
+    playerRepository.addPendingSync({
+      type: 'create',
+      localId: 'local_ava',
+      payload: { name: 'Ava', avatar: '🦊', age: 7 },
+    });
+
+    const pendingCreates = playerRepository
+      .getPendingSyncs()
+      .filter((item) => item.type === 'create' && item.localId === 'local_ava');
+
+    expect(pendingCreates).toHaveLength(1);
+    expect(pendingCreates[0].payload).toEqual({ name: 'Ava', avatar: '🦊', age: 7 });
   });
 });
 

@@ -8,7 +8,6 @@
 import { useCallback } from 'react';
 import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import { getCurrentConsentVersion } from '@/constants/consent';
-import { markFtueCompleted } from '@/services/ftue/ftueCompletionService';
 import { FtueRole } from '../ftue.constants';
 import type { FTUEState, TeacherPath } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
@@ -109,8 +108,6 @@ export function useTeacherFtueHandlers({
     };
 
     updateState({ currentStep: 'complete', tutorialCompleted: true });
-
-    await markFtueCompleted({ role: finalState.role });
     onComplete(finalState);
   }, [state, updateState, onComplete]);
 

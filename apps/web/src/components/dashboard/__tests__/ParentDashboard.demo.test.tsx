@@ -6,6 +6,7 @@ import { render, screen } from '@testing-library/react';
 
 const useParentDashboardMock = vi.fn();
 const isParentPinSetMock = vi.fn(() => false);
+const isParentPinVerifiedRecentlyMock = vi.fn(() => false);
 
 vi.mock('@/components/dashboard/hooks/useParentDashboard', () => ({
   useParentDashboard: (...args: unknown[]) => useParentDashboardMock(...args),
@@ -13,6 +14,7 @@ vi.mock('@/components/dashboard/hooks/useParentDashboard', () => ({
 
 vi.mock('@/services/parent/parentPinService', () => ({
   isParentPinSet: () => isParentPinSetMock(),
+  isParentPinVerifiedRecently: () => isParentPinVerifiedRecentlyMock(),
   PARENT_PIN_STATUS_CHANGED_EVENT: 'pequemente:parent-pin-status-changed',
 }));
 
@@ -134,6 +136,7 @@ describe('ParentDashboard demo parent access', () => {
   beforeEach(() => {
     window.localStorage.clear();
     isParentPinSetMock.mockReturnValue(false);
+    isParentPinVerifiedRecentlyMock.mockReturnValue(false);
     useParentDashboardMock.mockReturnValue(buildDashboardState());
   });
 

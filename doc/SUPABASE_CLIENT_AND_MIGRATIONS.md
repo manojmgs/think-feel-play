@@ -1,6 +1,6 @@
 # Supabase Client and Migration Guide
 
-**Updated:** May 19, 2026  
+**Updated:** June 22, 2026  
 **Scope:** browser app, Vercel API handlers, Supabase edge functions, FTUE account lookup
 
 ---
@@ -70,17 +70,21 @@ If `supabase link` has already been run for this repo, you can start from `npm r
 
 ---
 
-## Critical FTUE migrations
+## Critical migrations checked by `npm run db:verify`
 
 These files must exist locally **and** be applied remotely:
 
 | Migration | Why it matters |
 |----------|----------------|
-| `supabase/migrations/2026051701_ftue_rpc.sql` | Atomic FTUE completion helper used by the Supabase Edge Function |
-| `supabase/migrations/2026051802_mastery_catchup_cron.sql` | Creates `processed_sessions` and self-installs `pg_cron`/`pg_net` before scheduling the catch-up job |
-| `supabase/migrations/2026051902_ftue_email_exists_rpc.sql` | Creates `public.email_exists_for_ftue(p_email text)` |
-| `supabase/migrations/20260524_parent_consent.sql` | Creates `pending_consents` fallback table |
-| `supabase/migrations/2026052401_parent_pins.sql` | Creates parent PIN and recovery tables used by `/api/parent-pin` |
+| `supabase/migrations/2026061302_ftue_ensure_objects.sql` | Ensures `pending_consents` exists and recreates `public.email_exists_for_ftue(p_email text)` with the expected grants |
+| `supabase/migrations/2026062202_parent_pin_security.sql` | Creates `parent_pins`, `pin_verify_attempts`, and `pin_recovery_sessions` with server-only access posture |
+| `supabase/migrations/2026062203_profile_integrity_guards.sql` | Backfills `user_profiles` identity fields and enforces child-profile uniqueness and subscription-based limits |
+
+### Important note on legacy remote objects
+
+Runtime code still references `ftue_complete_atomic` and `processed_sessions`, but this repository does not currently contain checked-in migration files that recreate those objects from scratch.
+
+That means `npm run db:verify` currently validates the active local migration set above, not every historical remote database object depended on by older edge-function paths.
 
 ---
 

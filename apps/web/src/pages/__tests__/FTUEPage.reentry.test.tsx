@@ -191,7 +191,7 @@ describe('FTUEPage replay and persona routing', () => {
     });
   });
 
-  it('keeps a teacher moving when FTUE completion is saved locally after a backend failure', async () => {
+  it('keeps a teacher in FTUE when the backend cannot save cloud-only completion', async () => {
     ftueCompletionState = { hydrated: true, isCompleted: false, role: null };
     completeMock.mockResolvedValueOnce({ data: null, error: 'offline' });
 
@@ -208,8 +208,10 @@ describe('FTUEPage replay and persona routing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'teacher' }));
 
     await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith('/teacher', { replace: true });
+      expect(toastMock).toHaveBeenCalled();
     });
+
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it('blocks parent FTUE completion until a child profile is explicitly named', async () => {

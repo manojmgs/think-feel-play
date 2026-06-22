@@ -8,6 +8,7 @@
  */
 
 import { supabase } from '@/lib/supabase';
+import { saveUserProfileFields } from '@/contexts/auth/SupabaseProfileService';
 
 // --- Types ---
 
@@ -100,31 +101,17 @@ export const cloudSyncService: CloudSyncService = {
       return;
     }
 
-    const { error } = await supabase.from('user_profiles').upsert({
-      auth_user_id: uid,
-      progress: {
-        ...progress,
-        lastSyncedAt: new Date().toISOString(),
-      },
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'auth_user_id', ignoreDuplicates: false });
-
-    if (error) {
-      // If the constraint is still missing, try without onConflict (insert only)
-      if (error.message?.toLowerCase().includes('no unique or exclusion constraint')) {
-        console.warn('[cloudSyncService] pushProgress: upsert constraint missing, retrying as insert-or-ignore');
-        const { error: insertError } = await supabase.from('user_profiles').upsert({
-          auth_user_id: uid,
-          progress: { ...progress, lastSyncedAt: new Date().toISOString() },
-          updated_at: new Date().toISOString(),
-        }, { ignoreDuplicates: true });
-        if (insertError) {
-          console.error('[cloudSyncService] pushProgress insert fallback also failed:', insertError);
-        }
-        return;
-      }
-      if (shouldDisableCloudSync(error)) {
-        disableCloudSync(error.message);
+    try {
+      await saveUserProfileFields(uid, {
+        progress: {
+          ...progress,
+          lastSyncedAt: new Date().toISOString(),
+        },
+        updated_at: new Date().toISOString(),
+      });
+    } catch (error) {
+      if (shouldDisableCloudSync(error as { message?: string | null; code?: string | null })) {
+        disableCloudSync((error as { message?: string | null }).message ?? 'unknown_error');
         return;
       }
       console.error('[cloudSyncService] pushProgress failed:', error);
@@ -212,24 +199,14 @@ export const cloudSyncService: CloudSyncService = {
       return;
     }
 
-    const { error } = await supabase.from('user_profiles').upsert({
-      auth_user_id: uid,
-      player_profile: profile,
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'auth_user_id', ignoreDuplicates: false });
-
-    if (error) {
-      if (error.message?.toLowerCase().includes('no unique or exclusion constraint')) {
-        console.warn('[cloudSyncService] pushPlayerProfile: upsert constraint missing, retrying as insert-or-ignore');
-        await supabase.from('user_profiles').upsert({
-          auth_user_id: uid,
-          player_profile: profile,
-          updated_at: new Date().toISOString(),
-        }, { ignoreDuplicates: true });
-        return;
-      }
-      if (shouldDisableCloudSync(error)) {
-        disableCloudSync(error.message);
+    try {
+      await saveUserProfileFields(uid, {
+        player_profile: profile,
+        updated_at: new Date().toISOString(),
+      });
+    } catch (error) {
+      if (shouldDisableCloudSync(error as { message?: string | null; code?: string | null })) {
+        disableCloudSync((error as { message?: string | null }).message ?? 'unknown_error');
         return;
       }
       console.error('[cloudSyncService] pushPlayerProfile failed:', error);

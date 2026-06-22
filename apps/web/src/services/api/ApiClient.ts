@@ -11,6 +11,7 @@ import { getAccessTokenSafe, getSessionSafe } from '@/contexts/auth/sessionAcces
 import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
 import { ageFromDob, getAgeBandFromAge, midpointAgeForBand } from '@/config/ageBands';
+import { getMaxChildrenForSubscription } from '@/services/billing/childLimitService';
 
 const SUPABASE_FUNCTIONS_BASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SCHOOL_INVITE_CODE_LENGTH = 6;
@@ -542,7 +543,8 @@ export const ApiClient = {
     },
 
     create: async (data: CreateProfileData): Promise<ApiResponse<Profile>> => {
-      const ownerProfileId = await getCurrentUserProfileId(true);
+      const ownerProfile = await getCurrentUserProfile(true);
+      const ownerProfileId = ownerProfile?.id ? String(ownerProfile.id) : null;
       if (!ownerProfileId) return failure('Unauthorized', 401);
 
       const payload = data as Record<string, unknown>;
@@ -556,7 +558,12 @@ export const ApiClient = {
         .is('deleted_at', null);
 
       if (countResult.error) return failure(supabaseErrorMessage(countResult.error), 400);
-      if ((countResult.count ?? 0) >= 10) return failure('Maximum 10 profiles allowed per parent', 400);
+      const maxChildren = getMaxChildrenForSubscription(
+        typeof ownerProfile?.subscription_status === 'string' ? ownerProfile.subscription_status : undefined,
+      );
+      if ((countResult.count ?? 0) >= maxChildren) {
+        return failure(`Maximum ${maxChildren} profiles allowed per parent`, 409);
+      }
 
       const { dob, ageBand } = resolveChildAgeWrite(payload);
       const resolvedBand = ageBand ?? '5-7';

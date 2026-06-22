@@ -238,6 +238,8 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
         const createdId = (resp.data as Record<string, unknown>)?.id;
         const realServerId = createdId != null ? String(createdId) : undefined;
 
+        playerRepository.removePendingSyncByLocalId(localId);
+
         // Replace local ID with real server UUID in the profiles list
         const merged = playerRepository.getProfiles().map(p => {
           const pp = toPlayerProfile(p);

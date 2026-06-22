@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/useAuth';
+import ApiClient from '@/services/api/ApiClient';
 import { ftueCompletionStore } from '@/services/storage/ftueCompletionStore';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import {
@@ -18,19 +20,44 @@ function readFtueCompletedFlag(): boolean {
 }
 
 export function useFtueCompletion() {
-  const completed = readFtueCompletedFlag();
-  const [hydrated, setHydrated] = useState<boolean>(!completed);
-  const [isCompleted] = useState<boolean>(completed);
+  const { isAuthenticated } = useAuth();
+  const completed = !isAuthenticated && readFtueCompletedFlag();
+  const [hydrated, setHydrated] = useState<boolean>(!isAuthenticated && !completed);
+  const [isCompleted, setIsCompleted] = useState<boolean>(completed);
   const [role, setRole] = useState<FtueRoleValue | null>(null);
 
   useEffect(() => {
-    if (!isCompleted) {
-      return;
-    }
-
     let cancelled = false;
 
     void (async () => {
+      if (isAuthenticated) {
+        setHydrated(false);
+        try {
+          const response = await ApiClient.ftue.getStatus();
+          if (cancelled) return;
+
+          const dbCompleted = response.data?.userExists === true;
+          setIsCompleted(dbCompleted);
+          setRole(isFtueRole(response.data?.role) ? response.data.role : null);
+        } catch {
+          if (!cancelled) {
+            setIsCompleted(false);
+            setRole(null);
+          }
+        } finally {
+          if (!cancelled) setHydrated(true);
+        }
+        return;
+      }
+
+      const localCompleted = readFtueCompletedFlag();
+      setIsCompleted(localCompleted);
+      if (!localCompleted) {
+        setRole(null);
+        setHydrated(true);
+        return;
+      }
+
       try {
         const marker = await ftueCompletionStore.load();
         if (cancelled) return;
@@ -45,7 +72,7 @@ export function useFtueCompletion() {
     return () => {
       cancelled = true;
     };
-  }, [isCompleted]);
+  }, [isAuthenticated]);
 
   return { hydrated, isCompleted, role } as const;
 }

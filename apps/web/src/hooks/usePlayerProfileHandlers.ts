@@ -103,8 +103,8 @@ export function usePlayerProfileHandlers({
 
   const handleCompleteFtue = useCallback(async () => {
     try {
-      await startKidFtueFromDemo({ age: demoAge });
-      navigate('/ftue', { replace: true });
+      const ftueSeed = await startKidFtueFromDemo({ age: demoAge });
+      navigate('/ftue', ftueSeed ? { replace: true, state: { ftueSeed } } : { replace: true });
     } catch {
       toast({ title: 'Setup failed', description: 'Please try again.', variant: 'destructive' });
     }

@@ -109,6 +109,24 @@ function enqueueUnsyncedProfiles(localProfiles: RawStoredProfile[], pendingCreat
   }
 }
 
+function markCreatedProfileSynced(localId: string | undefined, data: unknown): void {
+  const serverId = (data as Record<string, unknown> | null)?.id;
+  if (!serverId || !localId) {
+    return;
+  }
+
+  const merged = playerRepository.getProfiles().map((profile) => {
+    const converted = toPlayerProfile(profile);
+    return String(converted.id) === String(localId)
+      ? { ...converted, synced: true, serverId: String(serverId), id: String(serverId) }
+      : converted;
+  });
+
+  playerRepository.saveProfiles(
+    merged.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[],
+  );
+}
+
 async function flushPendingSyncQueue(queue: PendingSyncItem[]): Promise<SyncCounts> {
   const counts: SyncCounts = { createdCount: 0, updatedCount: 0, deletedCount: 0 };
 
@@ -154,19 +172,18 @@ async function syncCreatePendingItem(
   }
 
   const resp = await ApiClient.profiles.create(cloudPayload);
-  if (resp.status === 201 && resp.data) {
-    const serverId = (resp.data as Record<string, unknown>)?.id;
-    if (serverId && item.localId) {
-      const merged = playerRepository.getProfiles().map((profile) => {
-        const converted = toPlayerProfile(profile);
-        return String(converted.id) === String(item.localId)
-          ? { ...converted, synced: true, serverId: String(serverId) }
-          : converted;
-      });
-      playerRepository.saveProfiles(merged.map(fromPlayerProfile) as unknown as { id: string; synced?: boolean; [key: string]: unknown }[]);
-    }
+  if ((resp.status === 200 || resp.status === 201) && resp.data) {
+    markCreatedProfileSynced(item.localId, resp.data);
     playerRepository.removePendingSync(item.id);
     return 'counted';
+  }
+
+  if (resp.status === 400 || resp.status === 409) {
+    const message = String(resp.error ?? '').toLowerCase();
+    if (message.includes('already exists') || message.includes('duplicate') || message.includes('maximum') || message.includes('limit')) {
+      playerRepository.removePendingSync(item.id);
+      return 'counted';
+    }
   }
 
   if (resp.status === 401 || resp.status === 403) return 'break';

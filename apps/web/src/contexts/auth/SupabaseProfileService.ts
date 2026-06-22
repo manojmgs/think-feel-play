@@ -12,6 +12,7 @@ import {
   type UserProfile,
   type UserRole,
 } from '../AuthCore';
+import { getSessionSafe } from './sessionAccess';
 import { supabaseUserToProfile } from './SupabaseAuthService';
 
 // ── Row type (mirrors user_profiles table) ────────────────────────────────────
@@ -36,12 +37,103 @@ interface UserProfileRow {
   subscription_expires_at: string | null;
   org_id: string | null;
   school_id: string | null;
+  progress: unknown | null;
+  player_profile: unknown | null;
   created_at: string;
   updated_at: string;
 }
 
 let userProfilesAccessDisabled = false;
 let userProfilesDisableReason: string | null = null;
+
+type UserProfileRowPatch = Partial<UserProfileRow>;
+
+function normalizeOptionalString(value: string | null | undefined): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function fallbackDisplayName(email: string | null | undefined): string {
+  const normalizedEmail = normalizeOptionalString(email);
+  if (!normalizedEmail) return 'Parent';
+
+  const localPart = normalizedEmail.split('@')[0]?.trim();
+  if (!localPart) return 'Parent';
+  return localPart.charAt(0).toUpperCase() + localPart.slice(1);
+}
+
+function mergeIdentityValue(...values: Array<string | null | undefined>): string | null {
+  for (const value of values) {
+    const normalized = normalizeOptionalString(value);
+    if (normalized) return normalized;
+  }
+  return null;
+}
+
+function isDuplicateUserProfileError(error: { code?: string | null; message?: string | null }): boolean {
+  const message = error.message?.toLowerCase() ?? '';
+  return error.code === '23505' || message.includes('duplicate key');
+}
+
+async function resolveSessionIdentity(authUserId: string): Promise<{
+  email: string | null;
+  phone: string | null;
+  displayName: string | null;
+  photoUrl: string | null;
+}> {
+  const session = await getSessionSafe();
+  const user = session?.user;
+
+  if (!user || user.id !== authUserId) {
+    return { email: null, phone: null, displayName: null, photoUrl: null };
+  }
+
+  const metadata = user.user_metadata ?? {};
+  const email = normalizeOptionalString(user.email ?? null);
+  const phone = normalizeOptionalString(user.phone ?? null);
+  const displayName = mergeIdentityValue(
+    typeof metadata.display_name === 'string' ? metadata.display_name : null,
+    typeof metadata.full_name === 'string' ? metadata.full_name : null,
+    fallbackDisplayName(email),
+  );
+  const photoUrl = normalizeOptionalString(
+    typeof metadata.avatar_url === 'string' ? metadata.avatar_url : null,
+  );
+
+  return { email, phone, displayName, photoUrl };
+}
+
+function buildDefaultRowPatch(
+  authUserId: string,
+  seed: UserProfileRowPatch,
+  sessionIdentity: Awaited<ReturnType<typeof resolveSessionIdentity>>,
+): UserProfileRowPatch {
+  const email = mergeIdentityValue(seed.email, sessionIdentity.email);
+
+  return {
+    auth_user_id: authUserId,
+    roles: Array.isArray(seed.roles) && seed.roles.length > 0 ? seed.roles : [AuthRole.Parent],
+    active_role: seed.active_role ?? AuthRole.Parent,
+    subscription_status: seed.subscription_status ?? AuthSubscriptionStatus.Free,
+    subscription_plan: seed.subscription_plan ?? null,
+    billing_interval: seed.billing_interval ?? null,
+    display_name: mergeIdentityValue(seed.display_name, sessionIdentity.displayName, fallbackDisplayName(email)),
+    email,
+    phone: mergeIdentityValue(seed.phone, sessionIdentity.phone),
+    photo_url: mergeIdentityValue(seed.photo_url, sessionIdentity.photoUrl),
+    country_code: seed.country_code ?? null,
+    preferred_language: seed.preferred_language ?? 'en',
+    ai_insights_enabled: seed.ai_insights_enabled ?? false,
+    trial_started_at: seed.trial_started_at ?? null,
+    trial_ends_at: seed.trial_ends_at ?? null,
+    subscription_expires_at: seed.subscription_expires_at ?? null,
+    org_id: seed.org_id ?? null,
+    school_id: seed.school_id ?? null,
+    created_at: seed.created_at,
+    updated_at: seed.updated_at ?? new Date().toISOString(),
+  };
+}
 
 // ── Profile resolution ────────────────────────────────────────────────────────
 
@@ -82,6 +174,85 @@ export async function loadUserProfileRow(authUserId: string): Promise<UserProfil
   return data as UserProfileRow;
 }
 
+export async function ensureUserProfileRow(
+  authUserId: string,
+  seed: UserProfileRowPatch = {},
+): Promise<UserProfileRow | null> {
+  const existing = await loadUserProfileRow(authUserId);
+  if (existing) return existing;
+
+  const sessionIdentity = await resolveSessionIdentity(authUserId);
+  const payload = buildDefaultRowPatch(authUserId, seed, sessionIdentity);
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .insert(payload)
+    .select('*')
+    .single();
+
+  if (error) {
+    if (isDuplicateUserProfileError(error)) {
+      return loadUserProfileRow(authUserId);
+    }
+    if (shouldDisableUserProfilesAccess(error)) {
+      disableUserProfilesAccess(error.message);
+      return null;
+    }
+    console.warn('[SupabaseProfileService] Failed to insert user_profiles row:', error.message);
+    return null;
+  }
+
+  return data as UserProfileRow;
+}
+
+export async function saveUserProfileFields(
+  authUserId: string,
+  patch: UserProfileRowPatch,
+  seed: UserProfileRowPatch = {},
+): Promise<void> {
+  if (userProfilesAccessDisabled) {
+    return;
+  }
+
+  const existing = await ensureUserProfileRow(authUserId, { ...seed, ...patch });
+  if (!existing) {
+    return;
+  }
+
+  const sessionIdentity = await resolveSessionIdentity(authUserId);
+  const email = mergeIdentityValue(patch.email, existing.email, sessionIdentity.email);
+
+  const nextPatch: UserProfileRowPatch = {
+    ...patch,
+    auth_user_id: authUserId,
+    email,
+    display_name: mergeIdentityValue(
+      patch.display_name,
+      existing.display_name,
+      sessionIdentity.displayName,
+      fallbackDisplayName(email),
+    ),
+    phone: mergeIdentityValue(patch.phone, existing.phone, sessionIdentity.phone),
+    photo_url: patch.photo_url !== undefined
+      ? patch.photo_url
+      : (existing.photo_url ?? sessionIdentity.photoUrl ?? null),
+    updated_at: patch.updated_at ?? new Date().toISOString(),
+  };
+
+  const { error } = await supabase
+    .from('user_profiles')
+    .update(nextPatch)
+    .eq('auth_user_id', authUserId);
+
+  if (error) {
+    if (shouldDisableUserProfilesAccess(error)) {
+      disableUserProfilesAccess(error.message);
+      return;
+    }
+    console.warn('[SupabaseProfileService] Failed to update user_profiles row:', error.message);
+  }
+}
+
 /**
  * Save (upsert) the user profile to user_profiles.
  */
@@ -118,23 +289,7 @@ export async function saveUserProfileRow(profile: UserProfile, isNewUser = false
     payload.created_at = new Date().toISOString();
   }
 
-  const { error } = await supabase
-    .from('user_profiles')
-    .upsert(payload, { onConflict: 'auth_user_id', ignoreDuplicates: false });
-
-  if (error) {
-    // Constraint might be missing on older deployments — retry with ignoreDuplicates
-    if (error.message?.toLowerCase().includes('no unique or exclusion constraint')) {
-      console.warn('[SupabaseProfileService] upsert ON CONFLICT failed, retrying with ignoreDuplicates');
-      await supabase.from('user_profiles').upsert(payload, { ignoreDuplicates: true });
-      return;
-    }
-    if (shouldDisableUserProfilesAccess(error)) {
-      disableUserProfilesAccess(error.message);
-      return;
-    }
-    console.warn('[SupabaseProfileService] Failed to upsert user_profiles:', error.message);
-  }
+  await saveUserProfileFields(profile.id, payload, payload);
 }
 
 /**
