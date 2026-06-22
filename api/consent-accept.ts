@@ -1,4 +1,4 @@
-﻿import { verifyRequest } from './_lib/auth';
+﻿import { verifyRequest, jsonError } from './_lib/auth';
 import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 
 /**
@@ -107,13 +107,8 @@ export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
-    const { profile, supabase } = await verifyRequest(req);
-
-    if (!profile?.id) {
-      return Response.json({ error: 'Profile not found' }, { status: 404 });
-    }
-
-    const userProfileId = profile.id;
+    const { user, supabase } = await verifyRequest(req);
+    const authUserId = user.id;
 
     // POST: Record consent
     if (req.method === 'POST') {
@@ -128,7 +123,7 @@ export default async function handler(req: Request) {
         return Response.json({ error: 'accepted must be boolean' }, { status: 400 });
       }
 
-      const recorded = await recordConsent(supabase, userProfileId, body);
+      const recorded = await recordConsent(supabase, authUserId, body);
 
       return Response.json({
         id: recorded.id,
@@ -142,10 +137,7 @@ export default async function handler(req: Request) {
 
     return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = typeof error === 'object' && error !== null && typeof (error as { status?: unknown }).status === 'number'
-      ? (error as { status: number }).status
-      : 500;
+    const { message, status } = jsonError(error);
     console.error('[consent-accept] Error:', message);
     return Response.json({ error: message }, { status });
   }
