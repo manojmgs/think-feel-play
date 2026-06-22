@@ -421,6 +421,11 @@ export interface LanguageCEFRProgress {
   /** Last N session accuracies for consecutive-session check */
   recentAccuracies: number[];
   lastPlayedIso: string | null;
+  /**
+   * True once the child has completed (or skipped) the quick placement check
+   * for this language. Prevents re-offering. Absent on legacy records.
+   */
+  placementDone?: boolean;
 }
 
 export function defaultLanguageCEFRProgress(language: TargetLanguage): LanguageCEFRProgress {

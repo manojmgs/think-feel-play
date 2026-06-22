@@ -17,6 +17,7 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { LanguageBeeHome } from './LanguageBeeHome';
+import { PlacementCheck } from './PlacementCheck';
 import { FlashcardGame } from './FlashcardGame';
 import { SentenceToWordGame } from './SentenceToWordGame';
 import { PronunciationGame } from './PronunciationGame';
@@ -41,8 +42,10 @@ import {
   switchActiveLanguage,
   setSupportLanguage,
   recordLangSession,
+  applyPlacement,
   type MultiLangProgressState,
 } from './domain/multiLangProgressRepository';
+import { shouldOfferPlacement } from './engine/placement';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { ReflectionStep } from './ReflectionStep';
 import { shouldReflect, type ReflectionResult } from './engine/reflection';
@@ -129,6 +132,16 @@ export function LanguageBee({
     const next = setSupportLanguage(storage, multiLangState, language);
     setMultiLangState(next);
   }, [storage, multiLangState]);
+
+  // Quick placement check (ages 8+, fresh per-language progress). Sets an
+  // honest ZPD starting level so older beginners aren't stuck at A1 basics.
+  const handlePlacementComplete = useCallback((startLevel: CEFRLevel) => {
+    setMultiLangState(applyPlacement(storage, multiLangState, activeLanguage, startLevel));
+  }, [storage, multiLangState, activeLanguage]);
+
+  const handlePlacementSkip = useCallback(() => {
+    setMultiLangState(applyPlacement(storage, multiLangState, activeLanguage, 'A1'));
+  }, [storage, multiLangState, activeLanguage]);
 
   const getGameName = useCallback((gameType: LanguageGameType): string => {
     // Game names use English for UnifiedSessionService (internal tracking)
@@ -277,7 +290,17 @@ export function LanguageBee({
   let mainContent: JSX.Element | null = null;
 
   if (currentScreen === 'home') {
-    mainContent = (
+    const offerPlacement =
+      !isFirstLaunch && shouldOfferPlacement(ageBand, activeLangProgress);
+    mainContent = offerPlacement ? (
+      <PlacementCheck
+        language={activeLanguage}
+        ageBand={ageBand}
+        uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
+        onComplete={handlePlacementComplete}
+        onSkip={handlePlacementSkip}
+      />
+    ) : (
         <LanguageBeeHome
           profileId={profileId}
           childName={childName}
