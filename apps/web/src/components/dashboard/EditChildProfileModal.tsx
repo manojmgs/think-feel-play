@@ -7,10 +7,7 @@ import { toast } from '@/hooks/use-toast';
 import { getGamesGroupedByCategory, getGamePrimarySkillNames, GAME_CATEGORY_LABELS, type GameTypeId } from '@/config/skillsConfig';
 import {
   dobFromMonthYear,
-  monthYearFromDob,
   ageFromDob,
-  getAgeBandFromAge,
-  AGE_BAND_INFO,
 } from '@/config/ageBands';
 import {
   Tooltip,
@@ -18,6 +15,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { ChildProfileForm } from '@/components/child-profile/ChildProfileForm';
 import type { ChildSettings } from '@/components/dashboard/ChildSettingsModal';
 import { loadChildProfileSettings, saveChildProfileSettings } from './childProfileStorageHelpers';
 
@@ -74,46 +72,29 @@ const DEFAULT_SETTINGS: EditChildProfileSettings = {
 // We'll dynamically render games grouped by category using helpers
 const groupedGamesStatic = getGamesGroupedByCategory();
 
-const BIRTH_MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
-
 // Valid playing ages are 3–17 → build the selectable birth-year window from "today".
 const CURRENT_YEAR = new Date().getFullYear();
-const MIN_BIRTH_YEAR = CURRENT_YEAR - 17;
-const MAX_BIRTH_YEAR = CURRENT_YEAR - 3;
-const BIRTH_YEARS = Array.from(
-  { length: MAX_BIRTH_YEAR - MIN_BIRTH_YEAR + 1 },
-  (_, i) => MAX_BIRTH_YEAR - i,
-);
-
 
 export default function EditChildProfileModal({ open, child, avatars, onClose, onSave, onCreate }: EditChildProfileModalProps) {
-  const [name, setName] = useState(child?.name || '');
-  const [birthMonth, setBirthMonth] = useState<number | undefined>(undefined);
-  const [birthYear, setBirthYear] = useState<number | undefined>(undefined);
-  const [avatar, setAvatar] = useState<string>(child?.avatar || avatars[0] || '🦁');
+  const [profileName, setProfileName] = useState(child?.name || '');
+  const [profileDob, setProfileDob] = useState('');
+  const [profileAvatar, setProfileAvatar] = useState<string>(child?.avatar || avatars[0] || '🦁');
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState<EditChildProfileSettings>(DEFAULT_SETTINGS);
   const [activeTab, setActiveTab] = useState<'profile' | 'settings'>('profile');
 
   useEffect(() => {
-    setName(child?.name || '');
-    setAvatar(child?.avatar || avatars[0] || '🦁');
+    setProfileName(child?.name || '');
+    setProfileAvatar(child?.avatar || avatars[0] || '🦁');
 
-    // Birthday is canonical. Prefer stored DOB; fall back to deriving an
-    // approximate birth year from a legacy stored age (month left empty).
-    const fromDob = child?.dob ? monthYearFromDob(child.dob) : undefined;
-    if (fromDob) {
-      setBirthMonth(fromDob.month);
-      setBirthYear(fromDob.year);
+    // Birthday is canonical. Fall back to an approximate Jan 1 DOB when only
+    // a legacy numeric age exists so the shared calendar form can stay canonical.
+    if (child?.dob) {
+      setProfileDob(child.dob);
     } else if (typeof child?.age === 'number') {
-      setBirthMonth(undefined);
-      setBirthYear(CURRENT_YEAR - child.age);
+      setProfileDob(dobFromMonthYear(1, CURRENT_YEAR - child.age));
     } else {
-      setBirthMonth(undefined);
-      setBirthYear(undefined);
+      setProfileDob('');
     }
 
     // Load settings for this child from storage
@@ -131,11 +112,7 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
 
   const isCreateMode = child === null;
 
-  // Derive the canonical DOB + exact age from the birthday selection.
-  const resolvedDob = birthMonth && birthYear ? dobFromMonthYear(birthMonth, birthYear) : undefined;
-  const resolvedAge = ageFromDob(resolvedDob) ?? child?.age;
-  const ageBand = typeof resolvedAge === 'number' ? getAgeBandFromAge(resolvedAge) : undefined;
-  const ageBandLabel = ageBand ? AGE_BAND_INFO[ageBand].label : undefined;
+  const resolvedAge = ageFromDob(profileDob) ?? child?.age;
 
   const toggleGame = (gameId: GameTypeId) => {
     setSettings(prev => {
@@ -146,30 +123,12 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
     });
   };
 
-  const handleSave = async () => {
-    const trimmedName = name.trim();
-    if (isCreateMode && !trimmedName) {
-      toast({
-        title: 'Child name required',
-        description: 'Enter a child name before creating the profile.',
-        variant: 'destructive',
-      });
-      return;
-    }
+  const handleSaveProfile = async (profile: { name: string; avatar: string; age: number; dob: string }) => {
+    if (!child) return;
 
-    if (typeof resolvedAge !== 'number') {
-      toast({
-        title: 'Birthday required',
-        description: 'Pick the birth month and year so we can set the right level.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    const finalName = trimmedName || child?.name || '';
+    const finalName = profile.name.trim() || child.name;
     setSaving(true);
     try {
-      // Only pass canonical settings to the dashboard hook (safe + stable contract)
       const canonicalSettings: ChildSettings = {
         screenTimeLimit: settings.screenTimeLimit,
         ageAppropriateOnly: settings.ageAppropriateOnly,
@@ -177,21 +136,62 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
         allowSocial: settings.allowSocial,
       };
 
-      const profileUpdates = { name: finalName, avatar, age: resolvedAge, dob: resolvedDob };
+      const profileUpdates = {
+        name: finalName,
+        avatar: profile.avatar,
+        age: profile.age,
+        dob: profile.dob || undefined,
+      };
 
-      if (isCreateMode) {
-        if (!onCreate) {
-          console.warn('Create handler is required when opening child profile modal without a child');
-          return;
-        }
-        await Promise.resolve(onCreate?.(profileUpdates, settings));
-      } else {
-        saveChildProfileSettings(child.id, settings);
-        await Promise.resolve(onSave(child.id, profileUpdates, canonicalSettings));
-      }
+      saveChildProfileSettings(child.id, settings);
+      await Promise.resolve(onSave(child.id, profileUpdates, canonicalSettings));
       onClose();
     } catch (e) {
       console.error('Failed to save child profile', e);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveSettings = async () => {
+    if (!child) {
+      return;
+    }
+
+    if (typeof resolvedAge !== 'number') {
+      toast({
+        title: 'Birthday required',
+        description: 'Pick the birthday so we can set the right level.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    await handleSaveProfile({
+      name: profileName,
+      avatar: profileAvatar,
+      age: resolvedAge,
+      dob: profileDob,
+    });
+  };
+
+  const handleCreate = async (profile: { name: string; avatar: string; age: number; dob: string }) => {
+    if (!onCreate) {
+      console.warn('Create handler is required when opening child profile modal without a child');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await Promise.resolve(onCreate({
+        name: profile.name,
+        avatar: profile.avatar,
+        age: profile.age,
+        dob: profile.dob,
+      }, settings));
+      onClose();
+    } catch (e) {
+      console.error('Failed to create child profile', e);
     } finally {
       setSaving(false);
     }
@@ -226,124 +226,63 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
               </button>
             </div>
 
-            {/* Mobile Tabs */}
-            <div className="flex p-1 mx-6 mt-4 bg-muted/50 rounded-xl">
-              <button
-                onClick={() => setActiveTab('profile')}
-                className={`flex-1 py-1.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'profile' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
-              >
-                👤 Profile
-              </button>
-              <button
-                onClick={() => setActiveTab('settings')}
-                className={`flex-1 py-1.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'settings' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
-              >
-                ⚙️ Settings
-              </button>
-            </div>
-
-            {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-6">
-
-              {/* PROFILE TAB */}
-              {activeTab === 'profile' && (
-                <div className="space-y-6">
-                  {/* Name Input */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-bold text-gray-700">Display Name</Label>
-                    <input
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      maxLength={20}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-lg"
-                        placeholder="Enter child's name"
-                    />
-                  </div>
-
-                  {/* Avatar Selection */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-bold text-gray-700">Choose Avatar</Label>
-                    <div className="grid grid-cols-5 gap-2">
-                      {avatars.map(av => (
-                        <button
-                          key={av}
-                          onClick={() => setAvatar(av)}
-                          className={`
-                            aspect-square flex items-center justify-center text-3xl rounded-xl transition-all
-                            ${avatar === av 
-                              ? 'bg-primary/10 ring-2 ring-primary scale-110 shadow-sm' 
-                              : 'bg-slate-50 hover:bg-slate-100'}
-                          `}
-                        >
-                          {av}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Birthday Selection (canonical age source) */}
-                  <div className="space-y-3">
-                    <Label className="text-sm font-bold text-gray-700">🎂 Birthday</Label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <select
-                        value={birthMonth ?? ''}
-                        onChange={(e) => setBirthMonth(e.target.value ? Number(e.target.value) : undefined)}
-                        className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-base appearance-none"
-                        aria-label="Birth month"
-                      >
-                        <option value="" disabled>Month</option>
-                        {BIRTH_MONTHS.map((m, i) => (
-                          <option key={m} value={i + 1}>{m}</option>
-                        ))}
-                      </select>
-                      <select
-                        value={birthYear ?? ''}
-                        onChange={(e) => setBirthYear(e.target.value ? Number(e.target.value) : undefined)}
-                        className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-base appearance-none"
-                        aria-label="Birth year"
-                      >
-                        <option value="" disabled>Year</option>
-                        {BIRTH_YEARS.map((y) => (
-                          <option key={y} value={y}>{y}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Gamified live age reveal */}
-                    <AnimatePresence mode="wait">
-                      {typeof resolvedAge === 'number' ? (
-                        <motion.div
-                          key={`${resolvedAge}-${ageBandLabel}`}
-                          initial={{ opacity: 0, scale: 0.9, y: 6 }}
-                          animate={{ opacity: 1, scale: 1, y: 0 }}
-                          exit={{ opacity: 0, scale: 0.9 }}
-                          className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-purple-100 to-indigo-100 px-4 py-3"
-                        >
-                          <span className="text-3xl" aria-hidden>{avatar}</span>
-                          <div className="leading-tight">
-                            <p className="text-base font-black text-purple-900">
-                              {(name.trim() || 'Your child')} is {resolvedAge}! 🎉
-                            </p>
-                            {ageBandLabel && (
-                              <span className="inline-block mt-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold text-purple-700">
-                                Ages {ageBandLabel} level
-                              </span>
-                            )}
-                          </div>
-                        </motion.div>
-                      ) : (
-                        <p className="text-xs text-muted-foreground">
-                          Pick a birth month and year to set the right level. 🌱
-                        </p>
-                      )}
-                    </AnimatePresence>
-                  </div>
+            {isCreateMode ? (
+              <div className="flex-1 overflow-y-auto p-6">
+                <ChildProfileForm
+                  title="Add child"
+                  description="Use the same child profile form everywhere: child name, birthday calendar, and avatar in one step."
+                  submitLabel={saving ? 'Creating...' : 'Create Child'}
+                  onSubmit={handleCreate}
+                  onBack={onClose}
+                  backLabel="Cancel"
+                  isSubmitting={saving}
+                  avatarFallbacks={avatars}
+                  hideIntro
+                />
+              </div>
+            ) : (
+              <>
+                {/* Mobile Tabs */}
+                <div className="flex p-1 mx-6 mt-4 bg-muted/50 rounded-xl">
+                  <button
+                    onClick={() => setActiveTab('profile')}
+                    className={`flex-1 py-1.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'profile' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
+                  >
+                    👤 Profile
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('settings')}
+                    className={`flex-1 py-1.5 text-sm font-bold rounded-lg transition-all ${activeTab === 'settings' ? 'bg-white shadow-sm text-primary' : 'text-muted-foreground'}`}
+                  >
+                    ⚙️ Settings
+                  </button>
                 </div>
-              )}
 
-              {/* SETTINGS TAB */}
-              {activeTab === 'settings' && (
-                <div className="space-y-6">
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto p-6">
+
+                  {/* PROFILE TAB */}
+                  {activeTab === 'profile' && (
+                    <ChildProfileForm
+                      title={`Edit ${child.name}`}
+                      description="Keep the child profile details current with the same birthday-first form used everywhere else."
+                      submitLabel="Save Changes"
+                      onSubmit={handleSaveProfile}
+                      isSubmitting={saving}
+                      avatarFallbacks={avatars}
+                      hideIntro
+                      name={profileName}
+                      dob={profileDob}
+                      avatar={profileAvatar}
+                      onNameChange={setProfileName}
+                      onDobChange={setProfileDob}
+                      onAvatarChange={setProfileAvatar}
+                    />
+                  )}
+
+                  {/* SETTINGS TAB */}
+                  {activeTab === 'settings' && (
+                    <div className="space-y-6">
                   {/* Time Limit */}
                   <div className="space-y-2">
                     <Label className="text-sm font-bold">Daily Time Limit</Label>
@@ -446,23 +385,27 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                       })}
                     </div>
                   </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* Footer */}
-            <div className="p-4 border-t bg-slate-50 flex gap-3">
-               <Button variant="ghost" className="flex-1" onClick={onClose}>
-                 Cancel
-               </Button>
-               <Button
-                 className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-lg"
-                 onClick={handleSave}
-                 disabled={saving}
-               >
-                 {saving ? (isCreateMode ? 'Creating...' : 'Saving...') : (isCreateMode ? 'Create Child' : 'Save Changes')}
-               </Button>
-            </div>
+                {/* Footer */}
+                {activeTab === 'settings' && (
+                  <div className="p-4 border-t bg-slate-50 flex gap-3">
+                     <Button variant="ghost" className="flex-1" onClick={onClose}>
+                       Cancel
+                     </Button>
+                     <Button
+                       className="flex-1 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-lg"
+                       onClick={handleSaveSettings}
+                       disabled={saving}
+                     >
+                       {saving ? 'Saving...' : 'Save Changes'}
+                     </Button>
+                  </div>
+                )}
+              </>
+            )}
           </motion.div>
         </div>
       )}

@@ -1178,6 +1178,13 @@ export const ApiClient = {
       if (profileError) return failure(supabaseErrorMessage(profileError), 400);
       if (!profile) return success({ completed: false, userExists: false });
 
+      const { data: ftueStates, error: ftueStateError } = await supabase
+        .from('ftue_state')
+        .select('role,completed_at')
+        .eq('auth_user_id', user.id);
+
+      if (ftueStateError) return failure(supabaseErrorMessage(ftueStateError), 400);
+
       const { count, error: countError } = await supabase
         .from('child_profiles')
         .select('id', { count: 'exact', head: true })
@@ -1186,20 +1193,37 @@ export const ApiClient = {
 
       if (countError) return failure(supabaseErrorMessage(countError), 400);
 
-      const activeRole = String((profile as Record<string, unknown>).active_role ?? '');
+      const activeRole = String((profile as Record<string, unknown>).active_role ?? '').trim();
       const storedRoles = Array.isArray((profile as Record<string, unknown>).roles)
         ? ((profile as Record<string, unknown>).roles as unknown[])
+            .filter((role): role is string => typeof role === 'string' && role.trim().length > 0)
+            .map((role) => role.trim())
         : [];
-      const isParentRole = activeRole === 'parent' || storedRoles.includes('parent');
-      // Parent FTUE is not complete until at least one child profile exists.
-      // A bare user_profiles row is created earlier in auth/bootstrap and must not
-      // eject a newly verified parent out of FTUE.
-      const completed = !isParentRole || (count ?? 0) > 0;
+      const resolvedRole = activeRole || storedRoles[0] || String(ftueStates?.[0]?.role ?? '').trim();
+      const matchingFtueState = (ftueStates ?? []).find((row) => row.role === resolvedRole)
+        ?? (ftueStates ?? []).find((row) => storedRoles.includes(String(row.role ?? '').trim()))
+        ?? (ftueStates ?? [])[0]
+        ?? null;
+      const hasCanonicalFtueRecord = (ftueStates?.length ?? 0) > 0;
+      const hasCanonicalCompletion = typeof matchingFtueState?.completed_at === 'string'
+        && matchingFtueState.completed_at.trim().length > 0;
+      const isTeacherRole = resolvedRole === 'teacher' || storedRoles.includes('teacher');
+
+      // Canonical rule: completed_at is the single source of truth when ftue_state exists.
+      // Legacy fallback: older parent accounts without ftue_state are considered complete
+      // once a child profile exists; teacher rows without ftue_state stay treated as complete.
+      const completed = hasCanonicalCompletion
+        ? true
+        : hasCanonicalFtueRecord
+          ? false
+          : isTeacherRole
+            ? true
+            : (count ?? 0) > 0;
 
       return success({
         completed,
         userExists: completed,
-        role: activeRole,
+        role: resolvedRole,
         profileCount: count ?? 0,
         displayName: String((profile as Record<string, unknown>).display_name ?? ''),
       });

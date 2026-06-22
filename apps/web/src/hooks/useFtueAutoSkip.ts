@@ -19,6 +19,7 @@ import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalSt
 import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import { FtueRole } from '@/components/ftue/ftue.constants';
 import type { FTUEState } from '@/components/ftue/FTUEFlow';
+import { readParentAccountDraft } from '@/components/privacy/parentAccount/parentAccount.draft';
 
 // ─── Hook Interface ────────────────────────────────────────────────────────────
 
@@ -30,6 +31,24 @@ export interface UseFtueAutoSkipProps {
 }
 
 // ─── Pure helpers (module-level — CC contribution = 0 to hook) ────────────────
+
+function normalizeDisplayName(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function resolveParentDisplayName(
+  sessionDisplayName: unknown,
+  sessionFullName: unknown,
+  profileDisplayName: unknown,
+): string | null {
+  const draftFullName = normalizeDisplayName(readParentAccountDraft('parent')?.fullName);
+  return draftFullName
+    ?? normalizeDisplayName(sessionDisplayName)
+    ?? normalizeDisplayName(sessionFullName)
+    ?? normalizeDisplayName(profileDisplayName);
+}
 
 // ─── Hook ─────────────────────────────────────────────────────────────────────
 
@@ -130,13 +149,23 @@ export function useFtueAutoSkip({
   useEffect(() => {
     if (state.currentStep !== 'parent-verification') return;
 
+    const resolvedParentName = resolveParentDisplayName(
+      session?.user?.user_metadata?.display_name,
+      session?.user?.user_metadata?.full_name,
+      user?.displayName,
+    );
+
     const verifiedEmail =
       sessionStorage.getItem('parent_email_verified') ||
       browserStorage.getItem('pequemente_parent_email_verified');
 
     if (verifiedEmail) {
       void hydrateChildProfilesFromDb();
-      updateState({ parentEmail: verifiedEmail, currentStep: 'consent' });
+      updateState({
+        parentEmail: verifiedEmail,
+        parentName: resolvedParentName,
+        currentStep: 'consent',
+      });
       return;
     }
 
@@ -148,10 +177,10 @@ export function useFtueAutoSkip({
       updateState({
         role: FtueRole.Parent,
         parentEmail: user.email,
-        parentName: user.displayName ?? null,
+        parentName: resolvedParentName,
         currentStep: 'consent',
       });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.currentStep, isAuthenticated, user?.email, user?.displayName]);
+  }, [state.currentStep, isAuthenticated, session?.user?.user_metadata, user?.email, user?.displayName]);
 }

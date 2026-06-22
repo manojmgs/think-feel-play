@@ -40,7 +40,7 @@ describe('ftueCompletion.payloads', () => {
 
   it('resolves parent name via deterministic fallbacks', () => {
     expect(resolveParentName(makeState({ parentName: 'Pat' }), 'Display')).toBe('Pat');
-    expect(resolveParentName(makeState({ parentName: '', avatar: { name: 'AvatarName' } }), 'Display')).toBe('AvatarName');
+    expect(resolveParentName(makeState({ parentName: '', avatar: { name: 'AvatarName' } }), 'Display')).toBe('Display');
     expect(resolveParentName(makeState({ parentName: '', avatar: undefined }), 'Display')).toBe('Display');
     expect(resolveParentName(makeState({ parentName: '', avatar: undefined }), undefined)).toBe('Parent');
   });

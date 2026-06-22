@@ -3,8 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getSessionSafeMock: vi.fn(),
   userProfileMaybeSingleMock: vi.fn(),
+  ftueStateEqMock: vi.fn(),
   childProfilesIsMock: vi.fn(),
   userProfilesSelectMock: vi.fn(),
+  ftueStateSelectMock: vi.fn(),
   childProfilesSelectMock: vi.fn(),
   supabaseFromMock: vi.fn(),
 }));
@@ -38,15 +40,24 @@ describe('ApiClient.ftue.getStatus', () => {
       }),
     });
 
+    mocks.ftueStateSelectMock.mockReturnValue({
+      eq: mocks.ftueStateEqMock,
+    });
+
     mocks.childProfilesSelectMock.mockReturnValue({
       eq: vi.fn().mockReturnValue({
         is: mocks.childProfilesIsMock,
       }),
     });
 
+    mocks.ftueStateEqMock.mockResolvedValue({ data: [], error: null });
+
     mocks.supabaseFromMock.mockImplementation((table: string) => {
       if (table === 'user_profiles') {
         return { select: mocks.userProfilesSelectMock };
+      }
+      if (table === 'ftue_state') {
+        return { select: mocks.ftueStateSelectMock };
       }
       if (table === 'child_profiles') {
         return { select: mocks.childProfilesSelectMock };
@@ -102,6 +113,64 @@ describe('ApiClient.ftue.getStatus', () => {
         userExists: true,
         role: 'parent',
         profileCount: 1,
+        displayName: 'Parent User',
+      },
+      error: null,
+      status: 200,
+    });
+  });
+
+  it('prefers canonical ftue_state completion when present', async () => {
+    mocks.userProfileMaybeSingleMock.mockResolvedValue({
+      data: {
+        id: 'profile-1',
+        roles: ['parent'],
+        active_role: 'parent',
+        display_name: 'Parent User',
+      },
+      error: null,
+    });
+    mocks.ftueStateEqMock.mockResolvedValue({
+      data: [{ role: 'parent', completed_at: '2026-06-22T00:00:00.000Z' }],
+      error: null,
+    });
+    mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+
+    const result = await ApiClient.ftue.getStatus();
+
+    expect(result).toEqual({
+      data: {
+        completed: true,
+        userExists: true,
+        role: 'parent',
+        profileCount: 0,
+        displayName: 'Parent User',
+      },
+      error: null,
+      status: 200,
+    });
+  });
+
+  it('keeps legacy blank-role profiles incomplete when no child profile exists', async () => {
+    mocks.userProfileMaybeSingleMock.mockResolvedValue({
+      data: {
+        id: 'profile-1',
+        roles: [],
+        active_role: '',
+        display_name: 'Parent User',
+      },
+      error: null,
+    });
+    mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+
+    const result = await ApiClient.ftue.getStatus();
+
+    expect(result).toEqual({
+      data: {
+        completed: false,
+        userExists: false,
+        role: '',
+        profileCount: 0,
         displayName: 'Parent User',
       },
       error: null,

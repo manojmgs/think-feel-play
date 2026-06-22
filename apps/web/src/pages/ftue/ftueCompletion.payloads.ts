@@ -46,7 +46,7 @@ export function buildChildProfilePayload(state: FTUEState): FtueChildProfilePayl
 
 /** Resolve the parent display name with deterministic fallbacks. */
 export function resolveParentName(state: FTUEState, displayName?: string): string {
-  return state.parentName || state.avatar?.name || displayName || 'Parent';
+  return state.parentName || displayName || 'Parent';
 }
 
 /** Map FTUE parent settings to the transport shape, or undefined when absent. */

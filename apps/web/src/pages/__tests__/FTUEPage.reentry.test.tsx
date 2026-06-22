@@ -8,10 +8,11 @@ const navigateMock = vi.fn();
 const { toastMock } = vi.hoisted(() => ({
   toastMock: vi.fn(),
 }));
-const { completeMock, getStatusMock, markExistingAuthenticatedSessionMock } = vi.hoisted(() => ({
+const { completeMock, getStatusMock, markExistingAuthenticatedSessionMock, clearExistingAuthenticatedSessionMock } = vi.hoisted(() => ({
   completeMock: vi.fn(async () => ({ data: { success: true }, error: null })),
   getStatusMock: vi.fn(async () => ({ data: { userExists: false }, error: null })),
   markExistingAuthenticatedSessionMock: vi.fn(),
+  clearExistingAuthenticatedSessionMock: vi.fn(),
 }));
 
 let ftueCompletionState = { hydrated: true, isCompleted: true, role: null as 'kid' | 'parent' | 'teacher' | null };
@@ -58,6 +59,7 @@ vi.mock('@/services/auth/authNavigation', async () => {
     ...actual,
     hasExistingAuthenticatedSession: () => existingAuthSession,
     markExistingAuthenticatedSession: markExistingAuthenticatedSessionMock,
+    clearExistingAuthenticatedSession: clearExistingAuthenticatedSessionMock,
   };
 });
 
@@ -132,6 +134,7 @@ describe('FTUEPage replay and persona routing', () => {
     completeMock.mockClear();
     getStatusMock.mockClear();
     markExistingAuthenticatedSessionMock.mockClear();
+    clearExistingAuthenticatedSessionMock.mockClear();
     window.localStorage.clear();
     ftueCompletionState = { hydrated: true, isCompleted: true, role: null };
     authState = {
@@ -153,7 +156,7 @@ describe('FTUEPage replay and persona routing', () => {
     });
   });
 
-  it('redirects returning authenticated parents away from FTUE even when backend status is unavailable', async () => {
+  it('keeps returning authenticated parents in FTUE when completion is still missing', async () => {
     ftueCompletionState = { hydrated: true, isCompleted: false, role: null };
     authState = {
       isAuthenticated: true,
@@ -169,8 +172,10 @@ describe('FTUEPage replay and persona routing', () => {
     );
 
     await waitFor(() => {
-      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+      expect(screen.getByRole('button', { name: 'parent' })).toBeTruthy();
     });
+    expect(navigateMock).not.toHaveBeenCalledWith('/parent', { replace: true });
+    expect(clearExistingAuthenticatedSessionMock).toHaveBeenCalled();
   });
 
   it.each([

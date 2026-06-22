@@ -4,6 +4,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 
 const navigateMock = vi.fn();
+const { clearExistingAuthenticatedSessionMock } = vi.hoisted(() => ({
+  clearExistingAuthenticatedSessionMock: vi.fn(),
+}));
 let profileState: {
   ftueRequired: boolean;
   profiles: Array<{ id: string }>;
@@ -37,6 +40,7 @@ vi.mock('@/services/auth/authNavigation', async () => {
   return {
     ...actual,
     hasExistingAuthenticatedSession: () => existingAuthSession,
+    clearExistingAuthenticatedSession: clearExistingAuthenticatedSessionMock,
   };
 });
 
@@ -57,6 +61,7 @@ import Index from '../Index';
 describe('Index FTUE routing', () => {
   beforeEach(() => {
     navigateMock.mockClear();
+    clearExistingAuthenticatedSessionMock.mockClear();
     window.localStorage.clear();
     profileState = {
       ftueRequired: false,
@@ -86,7 +91,7 @@ describe('Index FTUE routing', () => {
     });
   });
 
-  it('does NOT redirect returning authenticated parents — they stay at / while profiles hydrate', async () => {
+  it('redirects returning authenticated parents into FTUE when completion is still missing', async () => {
     profileState = {
       ftueRequired: true,
       profiles: [],
@@ -101,11 +106,10 @@ describe('Index FTUE routing', () => {
 
     render(<Index />);
 
-    // Returning parent should NOT be redirected away from / (parent dashboard is PIN-gated)
     await waitFor(() => {
-      expect(navigateMock).not.toHaveBeenCalledWith('/parent', expect.anything());
-      expect(navigateMock).not.toHaveBeenCalledWith('/ftue', expect.anything());
+      expect(navigateMock).toHaveBeenCalledWith('/ftue', { replace: true });
     });
+    expect(clearExistingAuthenticatedSessionMock).toHaveBeenCalled();
   });
 
   it('honors the one-time parent FTUE redirect flag', async () => {
