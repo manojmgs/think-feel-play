@@ -1145,6 +1145,7 @@ export const ApiClient = {
         name: string;
         avatar: string;
         age: number;
+        dob?: string;
         language?: string;
       };
       language?: string;
@@ -1185,10 +1186,20 @@ export const ApiClient = {
 
       if (countError) return failure(supabaseErrorMessage(countError), 400);
 
+      const activeRole = String((profile as Record<string, unknown>).active_role ?? '');
+      const storedRoles = Array.isArray((profile as Record<string, unknown>).roles)
+        ? ((profile as Record<string, unknown>).roles as unknown[])
+        : [];
+      const isParentRole = activeRole === 'parent' || storedRoles.includes('parent');
+      // Parent FTUE is not complete until at least one child profile exists.
+      // A bare user_profiles row is created earlier in auth/bootstrap and must not
+      // eject a newly verified parent out of FTUE.
+      const completed = !isParentRole || (count ?? 0) > 0;
+
       return success({
-        completed: true,
-        userExists: true,
-        role: String((profile as Record<string, unknown>).active_role ?? ''),
+        completed,
+        userExists: completed,
+        role: activeRole,
         profileCount: count ?? 0,
         displayName: String((profile as Record<string, unknown>).display_name ?? ''),
       });

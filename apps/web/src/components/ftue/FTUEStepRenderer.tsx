@@ -9,6 +9,7 @@ import { LanguageSelection } from './LanguageSelection';
 import { ParentPinSetup } from './ParentPinSetup';
 import { AgeSelection } from './AgeSelection';
 import { AvatarCreation } from './AvatarCreation';
+import { ParentChildProfileStep } from './ParentChildProfileStep';
 import { ParentSetup } from './ParentSetup';
 import { TeacherAccountStep } from './TeacherAccountStep';
 import { TeacherSetup } from './TeacherSetup';
@@ -22,6 +23,7 @@ import { FtueRole } from './ftue.constants';
 import type { UserRole } from './RoleSelection';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { AvatarConfig } from './AvatarCreation';
+import type { ParentChildProfileData } from './ParentChildProfileStep';
 import type { ParentSettings } from './ParentSetup';
 import type { AgeGroup } from '@/modules/kid-theme';
 import type { ReactElement } from 'react';
@@ -39,6 +41,7 @@ export interface FTUEStepHandlers {
   handleTeacherConsentComplete: (settings: ConsentSettings) => void | Promise<void>;
   handleParentPinComplete: (pin: string) => void | Promise<void>;
   handleAgeComplete: (age: number, ageGroup: AgeGroup) => void;
+  handleCreateProfileComplete: (profile: ParentChildProfileData) => void;
   handleAvatarComplete: (avatar: AvatarConfig) => void;
   handleParentSetupComplete: (settings: ParentSettings) => void;
   handleParentSetupSkip: () => void;
@@ -103,6 +106,7 @@ const STEP_RENDERERS: Partial<Record<FTUEState['currentStep'], (props: FTUEStepR
   )),
   'teacher-account': ({ onStepHandlers: h, onGoBack }) => wrapStep('teacher-account', SLIDE, <TeacherAccountStep onVerified={h.handleTeacherAccountComplete} onBack={() => onGoBack('teacher-account')} />),
   'parent-pin': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-pin', SLIDE, <ParentPinSetup onComplete={h.handleParentPinComplete} onBack={() => onGoBack('parent-pin')} />),
+  'create-profile': ({ onStepHandlers: h, onGoBack }) => wrapStep('create-profile', SLIDE, <ParentChildProfileStep onComplete={h.handleCreateProfileComplete} onBack={() => onGoBack('create-profile')} />),
   age: ({ isParentGuardian, onStepHandlers: h, onGoBack }) => wrapStep('age', SLIDE, <AgeSelection role={isParentGuardian ? 'parent' : 'user'} onComplete={h.handleAgeComplete} onBack={() => onGoBack('age')} />),
   avatar: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('avatar', SLIDE, <AvatarCreation ageGroup={state.ageGroup} onComplete={h.handleAvatarComplete} onBack={() => onGoBack('avatar')} />),
   'parent-setup': ({ state, onStepHandlers: h, onGoBack }) => wrapStep('parent-setup', SLIDE, <ParentSetup childName={state.avatar?.name ?? 'Your child'} onComplete={h.handleParentSetupComplete} onSkip={h.handleParentSetupSkip} onBack={() => onGoBack('parent-setup')} initialEmail={state.parentEmail ?? ''} />),

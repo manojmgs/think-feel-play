@@ -28,7 +28,7 @@ serve(async (req) => {
     const body = await req.json() as {
       role?: string;
       parentName?: string;
-      childProfile?: { name: string; avatar?: string; age: number; language?: string };
+      childProfile?: { name: string; avatar?: string; age: number; dob?: string; language?: string };
       language?: string;
     };
 
@@ -43,6 +43,8 @@ serve(async (req) => {
         name: body.childProfile.name,
         avatar: body.childProfile.avatar ?? null,
         age: body.childProfile.age,
+        dob: body.childProfile.dob ?? null,
+        dateOfBirth: body.childProfile.dob ?? null,
         language: body.childProfile.language ?? body.language ?? 'en',
         ageBand: getAgeBand(body.childProfile.age),
       }

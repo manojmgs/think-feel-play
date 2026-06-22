@@ -183,6 +183,12 @@ vi.mock('../ParentPinSetup', () => ({
   ),
 }));
 
+vi.mock('../ParentChildProfileStep', () => ({
+  ParentChildProfileStep: ({ onComplete }: { onComplete: (profile: { name: string; avatar: string; age: number; ageGroup: string; dob: string }) => void }) => (
+    <button type="button" onClick={() => onComplete({ name: 'Demo Child', avatar: '🧒', age: 6, ageGroup: '5-7', dob: '2018-01-01' })}>finish child profile</button>
+  ),
+}));
+
 vi.mock('../AvatarCreation', () => ({
   AvatarCreation: ({ onComplete }: { onComplete: (avatar: { name: string; emoji: string }) => void }) => (
     <button type="button" onClick={() => onComplete({ name: 'Demo Child', emoji: '🧒' })}>finish avatar</button>
@@ -228,14 +234,9 @@ async function driveParentBranchToHandoff(): Promise<void> {
   fireEvent.click(screen.getByRole('button', { name: 'finish parent pin' }));
 
   await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'finish age selection' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'finish child profile' })).toBeTruthy();
   });
-  fireEvent.click(screen.getByRole('button', { name: 'finish age selection' }));
-
-  await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'finish avatar' })).toBeTruthy();
-  });
-  fireEvent.click(screen.getByRole('button', { name: 'finish avatar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'finish child profile' }));
 
   await waitFor(() => {
     expect(screen.getByRole('button', { name: 'finish parent setup' })).toBeTruthy();
@@ -373,7 +374,7 @@ describe('FTUEFlow branching', () => {
     fireEvent.click(screen.getByRole('button', { name: 'finish parent pin' }));
 
     await waitFor(() => {
-      expect(screen.getByText('age selection role:parent')).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'finish child profile' })).toBeTruthy();
     });
 
     expect(onCompleteMock).not.toHaveBeenCalled();

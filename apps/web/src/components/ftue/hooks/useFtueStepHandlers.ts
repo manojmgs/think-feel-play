@@ -19,11 +19,13 @@ import { FtueRole } from '../ftue.constants';
 import { consumeFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import type { FTUEState } from '../ftueFlow.types';
 import type { AvatarConfig } from '../AvatarCreation';
+import type { ParentChildProfileData } from '../ParentChildProfileStep';
 import type { UserRole } from '../RoleSelection';
 import { useParentFtueHandlers } from './useParentFtueHandlers';
 export { scheduleConsentCloudSyncForTest } from './useParentFtueHandlers';
 import { useTeacherFtueHandlers, type TeacherSetupData } from './useTeacherFtueHandlers';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
+import { createInitialConfig } from '../avatarCreation/avatarCreation.domain';
 
 // ─── Composition Input ─────────────────��──────────────────────────────────────
 
@@ -94,6 +96,21 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
     goToStep('avatar');
   }, [updateState, setAgeGroup, goToStep]);
 
+  const handleCreateProfileComplete = useCallback((profile: ParentChildProfileData) => {
+    updateState({
+      age: profile.age,
+      childDob: profile.dob,
+      ageGroup: profile.ageGroup,
+      avatar: {
+        ...createInitialConfig(profile.ageGroup),
+        name: profile.name,
+        emoji: profile.avatar,
+      },
+    });
+    setAgeGroup(profile.ageGroup);
+    goToStep('parent-setup');
+  }, [goToStep, setAgeGroup, updateState]);
+
   const handleAvatarComplete = useCallback((avatar: AvatarConfig) => {
     updateState({ avatar });
     goToStep('parent-setup');
@@ -112,6 +129,7 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
     handleValuePropContinue,
     handleParentVerified,
     handleAgeComplete,
+    handleCreateProfileComplete,
     handleAvatarComplete,
     // Parent
     handlePrivacyPolicyAccept: parentHandlers.handlePrivacyPolicyAccept,

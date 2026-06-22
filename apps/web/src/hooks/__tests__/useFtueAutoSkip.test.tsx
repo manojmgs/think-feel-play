@@ -91,11 +91,11 @@ describe('useFtueAutoSkip', () => {
     window.localStorage.clear();
   });
 
-  it('routes re-entering parents back to avatar when no child profile exists', async () => {
+  it('routes re-entering parents back to create-profile when no child profile exists', async () => {
     render(<Harness state={parentState} />);
 
     await waitFor(() => {
-      expect(updateStateMock).toHaveBeenCalledWith({ currentStep: 'avatar' });
+      expect(updateStateMock).toHaveBeenCalledWith({ currentStep: 'create-profile' });
     });
 
     expect(toastMock).toHaveBeenCalled();
@@ -128,6 +128,21 @@ describe('useFtueAutoSkip', () => {
         teacherName: 'Teacher User',
         currentStep: 'consent',
       }));
+    });
+  });
+
+  it('routes a verified parent straight to consent instead of the generic re-entry branch', async () => {
+    getReentryEmailMock.mockReturnValue(null);
+    checkExistingCloudProfileMock.mockResolvedValue({ found: false });
+    window.sessionStorage.setItem('parent_email_verified', 'verified.parent@example.com');
+
+    render(<Harness state={parentState} />);
+
+    await waitFor(() => {
+      expect(updateStateMock).toHaveBeenCalledWith({
+        parentEmail: 'verified.parent@example.com',
+        currentStep: 'consent',
+      });
     });
   });
 });

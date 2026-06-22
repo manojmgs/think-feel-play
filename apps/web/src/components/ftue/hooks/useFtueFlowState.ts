@@ -62,9 +62,9 @@ export function useFtueFlowState(initialStateSeed?: Partial<FTUEState> | null): 
 
   useEffect(() => {
     if (state.parentPinSet && state.currentStep === 'parent-pin') {
-      updateState({ currentStep: 'age' });
+      updateState({ currentStep: state.role === 'parent' ? 'create-profile' : 'age' });
     }
-  }, [state.parentPinSet, state.currentStep, updateState]);
+  }, [state.parentPinSet, state.currentStep, state.role, updateState]);
 
   return {
     state,
