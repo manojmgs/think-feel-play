@@ -4,14 +4,9 @@ import {
   initialFTUEState,
   type FTUEState,
   type FTUEStep,
-  type TeacherPath,
 } from './ftueFlow.types';
 import { FtueRole } from './ftue.constants';
-import type { UserRole } from './RoleSelection';
-import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
-import type { AvatarConfig } from './AvatarCreation';
-import type { ParentSettings } from './ParentSetup';
-import type { AgeGroup } from '@/modules/kid-theme';
+import { fromCloudPayload, toCloudPayload } from './ftueFlow.adapter';
 
 const TEACHER_FLOW_STEPS: FTUEStep[] = [
   'teacher-account',
@@ -98,71 +93,19 @@ export function selectIsParentGuardian(state: FTUEState): boolean {
   }
 }
 
-function sf<T>(cloudState: Record<string, unknown>, key: string, fallback: T): T {
-  const value = cloudState[key];
-  if (value === undefined || value === null) return fallback;
-  return value as T;
-}
-
 /**
  * Maps cloud draft payloads to the strongly typed local FTUE state.
  */
 export function mapCloudToLocalState(cloudState: Record<string, unknown> | null): FTUEState {
   if (!cloudState) return initialFTUEState;
 
-  return normalizeParentFlowState(normalizeTeacherFlowState({
-    currentStep: sf<FTUEStep>(cloudState, 'currentStep', 'splash'),
-    role: sf<UserRole | null>(cloudState, 'role', null),
-    isDemoFlow: Boolean(cloudState.isDemoFlow),
-    parentEmail: sf<string | null>(cloudState, 'parentEmail', null),
-    parentName: sf<string | null>(cloudState, 'parentName', null),
-    teacherName: sf<string | null>(cloudState, 'teacherName', null),
-    teacherEmail: sf<string | null>(cloudState, 'teacherEmail', null),
-    teacherInstitutionName: sf<string | null>(cloudState, 'teacherInstitutionName', null),
-    teacherClassName: sf<string | null>(cloudState, 'teacherClassName', null),
-    teacherPath: sf<TeacherPath | null>(cloudState, 'teacherPath', null),
-    schoolCode: sf<string | null>(cloudState, 'schoolCode', null),
-    consentSettings: sf<ConsentSettings | null>(cloudState, 'consentSettings', null),
-    consentVersion: sf<string | null>(cloudState, 'consentVersion', null),
-    consentLocale: sf<string | null>(cloudState, 'consentLocale', null),
-    language: sf<string>(cloudState, 'language', ''),
-    age: sf<number>(cloudState, 'age', 0),
-    childDob: sf<string | null>(cloudState, 'childDob', null),
-    ageGroup: sf<AgeGroup>(cloudState, 'ageGroup', initialFTUEState.ageGroup),
-    avatar: sf<AvatarConfig | null>(cloudState, 'avatar', null),
-    parentSettings: sf<ParentSettings | null>(cloudState, 'parentSettings', null),
-    tutorialCompleted: Boolean(cloudState.tutorialCompleted),
-    parentPinSet: Boolean(cloudState.parentPinSet),
-  }));
+  return normalizeParentFlowState(normalizeTeacherFlowState(fromCloudPayload(cloudState)));
 }
 
 /**
  * Maps local FTUE state back into the cloud-sync payload shape.
  */
 export function mapLocalToCloudState(state: FTUEState) {
-  return {
-    currentStep: state.currentStep,
-    role: state.role,
-    isDemoFlow: state.isDemoFlow,
-    parentEmail: state.parentEmail,
-    parentName: state.parentName,
-    teacherName: state.teacherName,
-    teacherEmail: state.teacherEmail,
-    teacherInstitutionName: state.teacherInstitutionName,
-    teacherClassName: state.teacherClassName,
-    teacherPath: state.teacherPath,
-    schoolCode: state.schoolCode,
-    consentSettings: state.consentSettings,
-    consentVersion: state.consentVersion,
-    consentLocale: state.consentLocale,
-    language: state.language,
-    age: state.age,
-    childDob: state.childDob,
-    ageGroup: state.ageGroup,
-    avatar: state.avatar,
-    parentSettings: state.parentSettings,
-    tutorialCompleted: state.tutorialCompleted,
-    parentPinSet: state.parentPinSet,
-  } as const;
+  return toCloudPayload(state);
 }
 

@@ -18,20 +18,30 @@ const DEFAULT_BACK_STEP_ORDER: FTUEStep[] = [
   'tutorial',
 ];
 
+type BackStepStrategy = (role: UserRole | null) => FTUEStep | null | undefined;
+
+const BACK_STEP_STRATEGIES: Partial<Record<FTUEStep, BackStepStrategy>> = {
+  'teacher-account': () => 'role',
+  consent: (role) => role === FtueRole.Teacher ? 'teacher-account' : undefined,
+  'teacher-path-select': (role) => role === FtueRole.Teacher ? 'consent' : 'role',
+  'teacher-setup': () => 'teacher-path-select',
+  'school-code': () => 'teacher-setup',
+  'teacher-heatmap-wow': () => 'teacher-setup',
+  'parent-verification': (role) => role === FtueRole.Parent ? 'value-prop' : undefined,
+  'parent-setup': (role) => role === FtueRole.Parent ? 'create-profile' : undefined,
+};
+
+function resolveDefaultBackStep(step: FTUEStep): FTUEStep | null {
+  const currentIndex = DEFAULT_BACK_STEP_ORDER.indexOf(step);
+  if (currentIndex <= 0) return null;
+  return DEFAULT_BACK_STEP_ORDER[currentIndex - 1];
+}
+
 /**
  * Resolves the previous FTUE step for the active branch.
  */
 export function resolveFtueBackStep(step: FTUEStep, role: UserRole | null): FTUEStep | null {
-  if (step === 'teacher-account') return 'role';
-  if (step === 'consent' && role === FtueRole.Teacher) return 'teacher-account';
-  if (step === 'teacher-path-select') return role === FtueRole.Teacher ? 'consent' : 'role';
-  if (step === 'teacher-setup') return 'teacher-path-select';
-  if (step === 'school-code' || step === 'teacher-heatmap-wow') return 'teacher-setup';
-  if (step === 'parent-verification' && role === FtueRole.Parent) return 'value-prop';
-  if (step === 'parent-setup' && role === FtueRole.Parent) return 'create-profile';
-
-  const currentIndex = DEFAULT_BACK_STEP_ORDER.indexOf(step);
-  if (currentIndex <= 0) return null;
-  return DEFAULT_BACK_STEP_ORDER[currentIndex - 1];
+  const strategyStep = BACK_STEP_STRATEGIES[step]?.(role);
+  return strategyStep === undefined ? resolveDefaultBackStep(step) : strategyStep;
 }
 
