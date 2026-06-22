@@ -37,6 +37,40 @@ function timeAgo(dateStr: string) {
   return date.toLocaleDateString();
 }
 
+/** Language-session metadata persisted by createLanguageBeeSession. */
+interface LanguageSessionMeta {
+  language: string;
+  cefrLevel: string | null;
+  newCefrLevel: string | null;
+  leveledUp: boolean;
+  leveledDown: boolean;
+}
+
+const LANGUAGE_LABELS: Record<string, { flag: string; name: string }> = {
+  en: { flag: '🇬🇧', name: 'English' },
+  es: { flag: '🇪🇸', name: 'Spanish' },
+  fr: { flag: '🇫🇷', name: 'French' },
+  hi: { flag: '🇮🇳', name: 'Hindi' },
+};
+
+/** Safely extract language metadata from a unified session, if present. */
+function readLanguageMeta(session: RecentSessionData): LanguageSessionMeta | null {
+  const raw = session.rawSession?.metadata?.language as Partial<LanguageSessionMeta> | undefined;
+  if (!raw || typeof raw.language !== 'string') return null;
+  return {
+    language: raw.language,
+    cefrLevel: raw.cefrLevel ?? null,
+    newCefrLevel: raw.newCefrLevel ?? raw.cefrLevel ?? null,
+    leveledUp: raw.leveledUp ?? false,
+    leveledDown: raw.leveledDown ?? false,
+  };
+}
+
+/** True when the child completed a metacognition (reflection) step for this session. */
+function readReflected(session: RecentSessionData): boolean {
+  return session.rawSession?.metadata?.reflected === true;
+}
+
 // Generate prompt based on game type and skills
 function generatePrompt(session: RecentSessionData): string {
   const game = session.gameType.toLowerCase();
@@ -63,6 +97,8 @@ function generatePrompt(session: RecentSessionData): string {
 export function RecentActivityCard({ session }: { session: RecentSessionData }) {
   const [showReport, setShowReport] = useState(false);
   const prompt = generatePrompt(session);
+  const languageMeta = readLanguageMeta(session);
+  const reflected = readReflected(session);
 
   // Build report eagerly — only real work if rawSession has eqDetail
   const report = session.rawSession
@@ -120,6 +156,40 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
                  {skill.replace(/_/g, ' ')}
                </Badge>
             ))}
+          </div>
+        )}
+
+        {/* Language-session detail: which language + CEFR level the child practised */}
+        {languageMeta && (
+          <div className="flex flex-wrap items-center gap-1 mb-3 ml-9">
+            <Badge variant="secondary" className="text-[10px] h-5 bg-indigo-50 text-indigo-700 font-medium">
+              {(LANGUAGE_LABELS[languageMeta.language]?.flag ?? '🌍')}{' '}
+              {LANGUAGE_LABELS[languageMeta.language]?.name ?? languageMeta.language.toUpperCase()}
+            </Badge>
+            {languageMeta.newCefrLevel && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-purple-50 text-purple-700 font-bold">
+                {languageMeta.newCefrLevel}
+              </Badge>
+            )}
+            {languageMeta.leveledUp && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-green-50 text-green-700 font-medium">
+                ⬆ Leveled up
+              </Badge>
+            )}
+            {languageMeta.leveledDown && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-amber-50 text-amber-700 font-medium">
+                Easier words for confidence
+              </Badge>
+            )}
+          </div>
+        )}
+
+        {/* Metacognition: the child reflected on HOW they learned this session */}
+        {reflected && (
+          <div className="flex flex-wrap items-center gap-1 mb-3 ml-9">
+            <Badge variant="secondary" className="text-[10px] h-5 bg-sky-50 text-sky-700 font-medium">
+              🧠 Reflected
+            </Badge>
           </div>
         )}
 

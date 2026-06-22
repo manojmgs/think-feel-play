@@ -35,6 +35,7 @@ import { toast } from 'sonner';
 
 import { getRandomWords } from '@/data/languagebee/foundationWords';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
+import { bloomForGameType } from './engine/bloom';
 import type {
   LanguageGameQuestion,
   QuestionResult,
@@ -224,6 +225,7 @@ export function PronunciationGame({
       learningStage: 'production',
       source: 'built-in',
       languageCode: 'en',
+      bloomLevel: bloomForGameType('pronunciation'),
     }));
 
     setQuestions(generatedQuestions);

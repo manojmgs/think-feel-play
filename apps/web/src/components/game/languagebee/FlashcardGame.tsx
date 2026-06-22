@@ -49,7 +49,8 @@ import type {
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
-import type { LanguageSessionKey } from './types/languageBeeLanguage';
+import type { LanguageSessionKey, TargetLanguage } from './types/languageBeeLanguage';
+import { bloomForGameType } from './engine/bloom';
 
 interface FlashcardGameProps {
   profileId: string;
@@ -103,11 +104,16 @@ export function FlashcardGame({
         const wrongChoices = distractors.map(w => w.target.word);
         const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
 
-        // Prompt: "What does <target word> mean?" OR "How do you say <english word> in <lang>?"
+        // Production task: show the word in the learner's KNOWN (support) language and
+        // ask them to pick the TARGET-language word. The prompt word must NEVER be in
+        // the target language, otherwise the answer appears inside the question.
         const isEnglish = sessionKey.language === 'en';
+        const supportWord =
+          langWord.translations[instructionLang as TargetLanguage]?.word
+          ?? tField(langWord.definition, instructionLang);
         const prompt = isEnglish
           ? `${tUI('whatWordMeans', instructionLang)} "${tField(langWord.english.definition, instructionLang)}"`
-          : `${tUI('whatDoesThisMean', instructionLang)} "${langWord.target.word}"`;
+          : `${tUI('howDoYouSay', instructionLang)} "${supportWord}"`;
 
         return {
           id: `flashcard-${Date.now()}-${idx}`,
@@ -127,6 +133,7 @@ export function FlashcardGame({
           learningStage: 'recognition' as const,
           source: 'built-in' as const,
           languageCode: sessionKey.language,
+          bloomLevel: bloomForGameType('flashcard'),
         };
       });
     } else {
@@ -149,6 +156,7 @@ export function FlashcardGame({
           learningStage: 'recognition' as const,
           source: 'built-in' as const,
           languageCode: 'en' as const,
+          bloomLevel: bloomForGameType('flashcard'),
         };
       });
     }
@@ -313,7 +321,10 @@ export function FlashcardGame({
             <Card className="p-6 md:p-8 mb-6 bg-white shadow-xl border-2 border-purple-100">
               {/* Prompt */}
               <div className="mb-8 text-center">
-                <h2 className="text-2xl md:text-4xl font-bold text-gray-900 leading-relaxed">
+                <h2
+                  data-testid="lb-prompt"
+                  className="text-2xl md:text-4xl font-bold text-gray-900 leading-relaxed"
+                >
                   {currentQuestion.prompt}
                 </h2>
               </div>
@@ -334,6 +345,7 @@ export function FlashcardGame({
                       <Button
                         variant="outline"
                         size="lg"
+                        data-testid="lb-choice"
                         className={`w-full py-6 md:py-8 text-xl md:text-2xl font-bold transition-all ${
                           showResult
                             ? isCorrect

@@ -34,6 +34,7 @@ import {
   hasSentenceTemplates
 } from '@/data/languagebee/sentenceTemplates';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
+import { bloomForGameType } from './engine/bloom';
 import type {
   LanguageGameQuestion,
   QuestionResult,
@@ -104,6 +105,7 @@ export function SentenceToWordGame({
             learningStage: 'usage',
             source: 'built-in',
             languageCode: 'en',
+            bloomLevel: bloomForGameType('sentence-to-word'),
           });
         }
       }
