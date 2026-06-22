@@ -1,5 +1,9 @@
 ﻿import { verifyRequest, jsonError } from './_lib/auth';
-import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
+import {
+  hasFtueDraftPayload,
+  mapFtueDraftToRow,
+  mapFtueRowToDraft,
+} from './_lib/ftueStatePayload';
 
 /**
  * Kid FTUE Endpoint
@@ -28,15 +32,11 @@ async function getFTUEState(supabase: any, userProfileId: string) {
 }
 
 async function saveFTUEState(supabase: any, userProfileId: string, state: Record<string, any>) {
+  const row = mapFtueDraftToRow('kid', userProfileId, state);
+
   const { data, error } = await supabase
     .from('ftue_state')
-    .upsert({
-      auth_user_id: userProfileId,
-      role: 'kid',
-      ...state,
-      updated_at: new Date().toISOString(),
-      sync_status: 'synced'
-    }, {
+    .upsert(row, {
       onConflict: 'auth_user_id,role'
     })
     .select()
@@ -55,13 +55,8 @@ export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
-    const { user, profile, supabase } = await verifyRequest(req);
-
-    if (!profile?.id) {
-      return jsonError('Profile not found', 404);
-    }
-
-    const userProfileId = profile.id;
+    const { user, supabase } = await verifyRequest(req);
+    const userProfileId = user.id;
 
     // GET: Load kid FTUE state
     if (req.method === 'GET') {
@@ -70,15 +65,11 @@ export default async function handler(req: Request) {
       const state = await getFTUEState(supabase, userProfileId);
 
       if (!state) {
-        return Response.json({
-          state: null,
-          message: 'No existing kid FTUE state',
-          source: 'database'
-        });
+        return Response.json({ state: null, message: 'No existing kid FTUE state', source: 'database' });
       }
 
       return Response.json({
-        state,
+        state: mapFtueRowToDraft('kid', state as Record<string, unknown>),
         message: 'Loaded kid FTUE state',
         source: 'database'
       });
@@ -96,28 +87,27 @@ export default async function handler(req: Request) {
         has_avatar: !!body.avatar_config
       });
 
-      // Validate: at least one field required
-      if (!body.kid_name && !body.kid_age && !body.language && !body.avatar_config) {
-        return jsonError('At least one field is required', 400);
+      if (!hasFtueDraftPayload(body)) {
+        return Response.json({ error: 'At least one field is required' }, { status: 400 });
       }
 
       const savedState = await saveFTUEState(supabase, userProfileId, body);
 
       return Response.json({
         id: savedState.id,
-        state: savedState,
+        state: mapFtueRowToDraft('kid', savedState as Record<string, unknown>),
         message: 'Kid FTUE state saved',
         source: 'database',
         saved: true
       });
     }
 
-    return jsonError('Method not allowed', 405);
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     const status = (error as any)?.status || 500;
     console.error('[ftue-kid] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
 

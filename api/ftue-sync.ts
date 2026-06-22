@@ -15,13 +15,8 @@ export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
-    const { user, profile, supabase } = await verifyRequest(req);
-
-    if (!profile?.id) {
-      return jsonError('Profile not found', 404);
-    }
-
-    const userProfileId = profile.id;
+    const { user } = await verifyRequest(req);
+    const userProfileId = user.id;
 
     // GET: Check sync queue status (for monitoring)
     if (req.method === 'GET') {
@@ -76,12 +71,11 @@ export default async function handler(req: Request) {
       });
     }
 
-    return jsonError('Method not allowed', 405);
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = (error as any)?.status || 500;
+    const { message, status } = jsonError(error);
     console.error('[ftue-sync] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
 

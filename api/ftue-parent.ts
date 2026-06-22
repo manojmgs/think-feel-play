@@ -1,5 +1,9 @@
 ﻿import { verifyRequest } from './_lib/auth';
-// createSupabaseAdminClient not needed â€” verifyRequest provides supabase client
+import {
+  hasFtueDraftPayload,
+  mapFtueDraftToRow,
+  mapFtueRowToDraft,
+} from './_lib/ftueStatePayload';
 
 /**
  * Parent FTUE Endpoint
@@ -28,16 +32,11 @@ async function getFTUEState(supabase: any, userProfileId: string) {
 }
 
 async function saveFTUEState(supabase: any, userProfileId: string, state: Record<string, any>) {
-  // Upsert: insert if not exists, update if exists
+  const row = mapFtueDraftToRow('parent', userProfileId, state);
+
   const { data, error } = await supabase
     .from('ftue_state')
-    .upsert({
-      auth_user_id: userProfileId,
-      role: 'parent',
-      ...state,
-      updated_at: new Date().toISOString(),
-      sync_status: 'synced'
-    }, {
+    .upsert(row, {
       onConflict: 'auth_user_id,role'
     })
     .select()
@@ -70,15 +69,14 @@ export default async function handler(req: Request) {
       const state = await getFTUEState(supabase, userProfileId);
 
       if (!state) {
-        // Return 404 so FTUECloudSync._loadFromCloud correctly returns null
-        // (triggering localStorage fallback or fresh-start logic).
-        return new Response(
-          JSON.stringify({ state: null, message: 'No existing parent FTUE state', source: 'database' }),
-          { status: 404, headers: { 'Content-Type': 'application/json' } },
-        );
+        return Response.json({ state: null, message: 'No existing parent FTUE state', source: 'database' });
       }
 
-      return Response.json({ state, message: 'Loaded parent FTUE state', source: 'database' });
+      return Response.json({
+        state: mapFtueRowToDraft('parent', state as Record<string, unknown>),
+        message: 'Loaded parent FTUE state',
+        source: 'database',
+      });
     }
 
     // POST: Save parent FTUE state
@@ -87,17 +85,14 @@ export default async function handler(req: Request) {
       const body = JSON.parse(bodyText) as Record<string, unknown>;
 
       console.log('[ftue-parent] Saving FTUE state for parent:', userProfileId, {
-        has_email: !!(body as Record<string, unknown>).parent_email,
-        has_name: !!(body as Record<string, unknown>).parent_name,
+        has_email: !!(body as Record<string, unknown>).parentEmail,
+        has_name: !!(body as Record<string, unknown>).parentName,
         language: (body as Record<string, unknown>).language,
-        pin_set: (body as Record<string, unknown>).parent_pin_set,
+        pin_set: (body as Record<string, unknown>).parentPinSet,
+        current_step: (body as Record<string, unknown>).currentStep,
       });
 
-      // Relax validation: accept any state with at least one recognised field.
-      const b = body as Record<string, unknown>;
-      const hasAnyField = b.language || b.parent_email || b.parent_name ||
-        b.currentStep || b.role || b.consentSettings;
-      if (!hasAnyField) {
+      if (!hasFtueDraftPayload(body)) {
         return Response.json({ error: 'Empty FTUE state payload' }, { status: 400 });
       }
 
@@ -105,7 +100,7 @@ export default async function handler(req: Request) {
 
       return Response.json({
         id: (savedState as Record<string, unknown>).id,
-        state: savedState,
+        state: mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
         message: 'Parent FTUE state saved',
         source: 'database',
         saved: true
