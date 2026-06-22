@@ -7,6 +7,12 @@ type OpenDbOptions = {
   dbName: string;
   storeName: string;
   version?: number;
+  /**
+   * Optional custom opener. Use when the database is shared by multiple stores
+   * and needs a single schema (see `offlineDb.openOfflineDb`). When omitted, a
+   * single-store database is created for `storeName`.
+   */
+  open?: () => Promise<IDBDatabase>;
 };
 
 function hasIndexedDb(): boolean {
@@ -69,7 +75,7 @@ export function createIndexedDbKeyValueStore(opts: OpenDbOptions) {
   let dbPromise: Promise<IDBDatabase> | null = null;
 
   const getDb = () => {
-    if (!dbPromise) dbPromise = openDb(opts);
+    if (!dbPromise) dbPromise = (opts.open ?? (() => openDb(opts)))();
     return dbPromise;
   };
 

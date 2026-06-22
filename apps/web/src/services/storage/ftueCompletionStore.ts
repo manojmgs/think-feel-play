@@ -1,20 +1,10 @@
-import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyValueStore';
+import { offlineKv as kv } from '@/services/storage/offlineDb';
 
 // IndexedDB-backed FTUE completion metadata.
 // The completion flag itself is localStorage-only; this store only keeps
 // the durable role/timestamp payload used after the flag is already set.
-// NOTE: Must use DB_VERSION 2 to match IndexedDbProfileStoreAdapter and IndexedDbPendingActionsQueueAdapter
 
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'kv';
 const KEY = 'ftue:completed:v1';
-const OFFLINE_STORAGE_DB_VERSION = 2; // Must match other adapters using pequemente_offline
-
-const kv = createIndexedDbKeyValueStore({
-  dbName: OFFLINE_STORAGE_DB_NAME,
-  storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: OFFLINE_STORAGE_DB_VERSION,
-});
 
 export type FtueCompletionMarker = {
   completedAtIso: string;

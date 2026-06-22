@@ -49,7 +49,7 @@ const LAST_SYNC_KEY = 'cloud_sync_last_synced';
 
 export const useCloudSync = (): UseCloudSyncReturn => {
   const { user } = useAuth();
-  const uid = user.role !== 'anonymous' ? user.id : null;
+  const uid = user?.id ?? null;
 
   const [state, setState] = useState<SyncState>({
     status: 'idle',

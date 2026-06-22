@@ -1,16 +1,7 @@
-import { createIndexedDbKeyValueStore } from '@/services/storage/indexedDbKeyValueStore';
+import { offlineKv as kv } from '@/services/storage/offlineDb';
 
-const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
-const OFFLINE_STORAGE_STORE_NAME = 'kv';
 const KEY = 'ftue:sync:v1';
 const FALLBACK_KEY = 'pequemente_ftue_sync_payload';
-const OFFLINE_STORAGE_DB_VERSION = 2;
-
-const kv = createIndexedDbKeyValueStore({
-  dbName: OFFLINE_STORAGE_DB_NAME,
-  storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: OFFLINE_STORAGE_DB_VERSION,
-});
 
 export type FtueSyncPayload = {
   role: 'kid' | 'parent' | 'teacher';
