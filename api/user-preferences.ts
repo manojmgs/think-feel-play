@@ -1,4 +1,6 @@
-﻿import { verifyRequest, jsonError } from './_lib/auth';
+﻿import { verifyRequest, jsonError, type VerifiedRequestContext } from './_lib/auth';
+
+type SupabaseAdminClient = VerifiedRequestContext['supabase'];
 
 /**
  * User preferences endpoints:
@@ -6,11 +8,11 @@
  * - POST /api/user-preferences?route=language â†’ save language preference
  */
 
-async function getLanguagePreference(supabase: any, userProfileId: string) {
+async function getLanguagePreference(supabase: SupabaseAdminClient, authUserId: string) {
   const { data, error } = await supabase
     .from('user_profiles')
     .select('preferred_language')
-    .eq('id', userProfileId)
+    .eq('auth_user_id', authUserId)
     .maybeSingle();
 
   if (error) {
@@ -24,7 +26,7 @@ async function getLanguagePreference(supabase: any, userProfileId: string) {
   };
 }
 
-async function setLanguagePreference(supabase: any, userProfileId: string, language: string) {
+async function setLanguagePreference(supabase: SupabaseAdminClient, authUserId: string, language: string) {
   // Validate language code
   const supportedLanguages = ['en', 'es', 'fr', 'ar', 'hi', 'de'];
   if (!supportedLanguages.includes(language)) {
@@ -34,16 +36,20 @@ async function setLanguagePreference(supabase: any, userProfileId: string, langu
   const { data, error } = await supabase
     .from('user_profiles')
     .update({ preferred_language: language, updated_at: new Date().toISOString() })
-    .eq('id', userProfileId)
+    .eq('auth_user_id', authUserId)
     .select('id, preferred_language')
-    .single();
+    .maybeSingle();
 
   if (error) {
     console.error('[user-preferences] Error setting language:', error);
     throw error;
   }
 
-  console.log(`[user-preferences] Language saved for ${userProfileId}: ${language}`);
+  if (!data) {
+    return { language, source: 'fallback', saved: false };
+  }
+
+  console.log(`[user-preferences] Language saved for ${authUserId}: ${language}`);
   return {
     language: data?.preferred_language || language,
     source: 'database',
@@ -60,13 +66,10 @@ export default async function handler(req: Request) {
 
     // GET /api/user-preferences?route=language
     if (req.method === 'GET' && route === 'language') {
-      const { profile, supabase } = await verifyRequest(req);
-      if (!profile?.id) {
-        return Response.json({ language: 'en', source: 'fallback', saved: false });
-      }
+      const { user, supabase } = await verifyRequest(req);
 
       try {
-        const result = await getLanguagePreference(supabase, profile.id);
+        const result = await getLanguagePreference(supabase, user.id);
         return Response.json(result);
       } catch (error) {
         const { message } = jsonError(error);
@@ -77,7 +80,7 @@ export default async function handler(req: Request) {
 
     // POST /api/user-preferences?route=language
     if (req.method === 'POST' && route === 'language') {
-      const { profile, supabase } = await verifyRequest(req);
+      const { user, supabase } = await verifyRequest(req);
 
       const bodyText = await req.text();
       const body = JSON.parse(bodyText) as { language: string };
@@ -86,12 +89,14 @@ export default async function handler(req: Request) {
         return Response.json({ error: 'language field is required' }, { status: 400 });
       }
 
-      if (!profile?.id) {
+      try {
+        const result = await setLanguagePreference(supabase, user.id, body.language);
+        return Response.json(result);
+      } catch (error) {
+        const { message } = jsonError(error);
+        console.warn('[user-preferences] Falling back after language save failure:', message);
         return Response.json({ language: body.language, source: 'fallback', saved: false });
       }
-
-      const result = await setLanguagePreference(supabase, profile.id, body.language);
-      return Response.json(result);
     }
 
     return Response.json({ error: 'Not found' }, { status: 404 });

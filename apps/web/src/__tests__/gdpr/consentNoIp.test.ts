@@ -36,6 +36,7 @@ describe('consent-accept GDPR handling', () => {
     mocks.upsertMock.mockReturnValue({ select: () => ({ single: mocks.singleMock }) });
     mocks.fromMock.mockReturnValue({ upsert: mocks.upsertMock });
     mocks.verifyRequestMock.mockResolvedValue({
+      user: { id: 'auth-user-1' },
       profile: { id: 'profile-1' },
       supabase: { from: mocks.fromMock },
     });
@@ -58,6 +59,7 @@ describe('consent-accept GDPR handling', () => {
     expect(response.status).toBe(200);
     expect(mocks.fromMock).toHaveBeenCalledWith('consent_records');
     expect(mocks.upsertMock).toHaveBeenCalledTimes(1);
+    expect(mocks.upsertMock.mock.calls[0][0]).toHaveProperty('auth_user_id', 'auth-user-1');
     expect(mocks.upsertMock.mock.calls[0][0]).not.toHaveProperty('ip_address');
     expect(mocks.upsertMock.mock.calls[0][0]).not.toHaveProperty('ip_hash');
   });
