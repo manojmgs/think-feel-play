@@ -34,6 +34,16 @@ Parent dashboard → pick child → Home
   fires only *after* a child is explicitly selected.
 - ⬜ **Verify live in browser**: parent → select kid → Home → child list shows → tap kid →
   play. (Blocked locally by offline-auth bounce to /login; verify on deployed preview.)
+- ✅ **Picker showed "Create Profile" / rerouted to `/` despite existing children.**
+  (commit 6d2bfd3) Two root causes: (1) `commitCanonicalProfiles` early-returned without
+  calling `setProfiles` when the repository already matched the deduped list — on mount
+  React state is empty, so the picker stayed empty and `useProfileMode(0)` rendered
+  'create'. Fixed by always syncing React state via an equality-guarded setter and only
+  persisting to the repo when it changed. (2) Null `user` (offline/unresolved auth) crashed
+  `ThinkFeelGameView`, `TeacherEntryGuard`, `roleService.hasRole`, `useParentAccess`,
+  preventing the picker from mounting — made all four null-safe. Verified end-to-end in
+  browser: picker lists TestKid/Maya/Leo → tap TestKid → advances into the session.
+  Regression test: `apps/web/src/hooks/profile/useProfileIdentity.commit.test.ts`.
 - ⬜ **Parent "Home" button affordance**: button only navigates to `/` when `hasChildren`.
   Confirm it visibly reads as "go to child play area" (tooltip/label), not ambiguous.
 
