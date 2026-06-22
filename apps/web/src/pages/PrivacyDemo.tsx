@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   ParentVerification,
   PrivacyPolicy,
@@ -30,7 +31,13 @@ type DemoView =
 type FlowStep = 'verification' | 'privacy' | 'consent' | 'complete';
 
 export default function PrivacyDemo() {
-  const [currentView, setCurrentView] = useState<DemoView>('selector');
+  const [searchParams] = useSearchParams();
+  const initialView = searchParams.get('view') === 'verification'
+    ? 'verification'
+    : searchParams.get('view') === 'full-flow'
+      ? 'full-flow'
+      : 'selector';
+  const [currentView, setCurrentView] = useState<DemoView>(() => initialView as DemoView);
   const [flowStep, setFlowStep] = useState<FlowStep>('verification');
   const [parentEmail, setParentEmail] = useState('');
   const [consentSettings, setConsentSettings] = useState<ConsentSettings | null>(null);
@@ -54,6 +61,7 @@ export default function PrivacyDemo() {
               setFlowStep('privacy');
             }}
             onBack={() => setCurrentView('selector')}
+            suppressAutoComplete
           />
         );
       case 'privacy':
@@ -127,6 +135,7 @@ export default function PrivacyDemo() {
           setCurrentView('selector');
         }}
         onBack={() => setCurrentView('selector')}
+        suppressAutoComplete
       />
     );
   }

@@ -1,17 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   signUpMock: vi.fn(),
   selectMock: vi.fn(),
   eqMock: vi.fn(),
   maybeSingleMock: vi.fn(),
+  getSessionMock: vi.fn(),
+  readFtueResumeIntentMock: vi.fn(),
+  loadFtueStateMock: vi.fn(),
 }));
 
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     auth: {
       signUp: mocks.signUpMock,
-      getSession: vi.fn(),
+      getSession: mocks.getSessionMock,
     },
     from: vi.fn(() => ({
       select: mocks.selectMock,
@@ -22,6 +25,14 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/services/auth/authNavigation', () => ({
   markExistingAuthenticatedSession: vi.fn(),
   resolvePostAuthDestination: vi.fn(),
+  readFtueAuthResumeIntent: mocks.readFtueResumeIntentMock,
+  clearFtueAuthResumeIntent: vi.fn(),
+}));
+
+vi.mock('@/services/ftue/FTUECloudSync', () => ({
+  FTUECloudSync: {
+    loadFTUEState: mocks.loadFtueStateMock,
+  },
 }));
 
 import { signUpWithEmail } from '../../contexts/auth/SupabaseAuthService';
@@ -31,7 +42,9 @@ import { routeAuthenticatedSession } from '../../pages/authCallback.helpers';
 describe('Email signup routing', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
     mocks.signUpMock.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+    mocks.getSessionMock.mockResolvedValue({ data: { session: { access_token: 'access-token' } } });
     mocks.selectMock.mockReturnValue({
       eq: mocks.eqMock,
     });
@@ -39,6 +52,12 @@ describe('Email signup routing', () => {
       maybeSingle: mocks.maybeSingleMock,
     });
     mocks.maybeSingleMock.mockResolvedValue({ data: null, error: null });
+    mocks.readFtueResumeIntentMock.mockReturnValue(null);
+    mocks.loadFtueStateMock.mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it('uses /auth/callback as the email signup redirect target', async () => {
@@ -61,6 +80,38 @@ describe('Email signup routing', () => {
     expect(mocks.selectMock).toHaveBeenCalled();
     expect(mocks.eqMock).toHaveBeenCalledWith('auth_user_id', 'user-1');
     expect(mocks.maybeSingleMock).toHaveBeenCalled();
+  });
+
+  it('routes a teacher OAuth callback back to /ftue when the teacher draft is incomplete', async () => {
+    mocks.maybeSingleMock.mockResolvedValue({ data: { id: 'profile-1', roles: ['teacher'], subscription_status: 'free' }, error: null });
+    mocks.readFtueResumeIntentMock.mockReturnValue({
+      role: 'teacher',
+      currentStep: 'teacher-account',
+      intendedNextStep: 'consent',
+      accountAuthMethod: 'google',
+      entryIntent: 'teacher',
+    });
+    mocks.loadFtueStateMock.mockResolvedValue({ currentStep: 'teacher-account', role: 'teacher' });
+
+    const route = await routeAuthenticatedSession({ id: 'user-1' } as never, null);
+
+    expect(route).toBe('/ftue');
+  });
+
+  it('routes a parent OAuth callback back to /ftue when the parent draft is incomplete', async () => {
+    mocks.maybeSingleMock.mockResolvedValue({ data: { id: 'profile-1', roles: ['parent'], subscription_status: 'free' }, error: null });
+    mocks.readFtueResumeIntentMock.mockReturnValue({
+      role: 'parent',
+      currentStep: 'parent-verification',
+      intendedNextStep: 'consent',
+      accountAuthMethod: 'magic-link',
+      entryIntent: 'parent',
+    });
+    mocks.loadFtueStateMock.mockResolvedValue({ currentStep: 'parent-verification', role: 'parent' });
+
+    const route = await routeAuthenticatedSession({ id: 'user-1' } as never, null);
+
+    expect(route).toBe('/ftue');
   });
 });
 

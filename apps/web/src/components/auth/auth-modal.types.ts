@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 
-export type AuthTab = 'signin' | 'signup';
+export type AuthBannerTone = 'info' | 'success' | 'warning' | 'error';
+
+export type AuthBannerKind = 'invalid-credentials' | 'no-account' | 'password-reset-sent';
+
+export interface AuthBannerState {
+  tone: AuthBannerTone;
+  kind: AuthBannerKind;
+  message: string;
+}
+
+export type AuthTab = 'signin';
 
 export type SignInMethod = 'google' | 'email' | 'phone' | 'pin' | 'magic';
 
@@ -48,6 +58,7 @@ export interface AuthControllerState {
   magicLinkSent: boolean;
   verificationId: string | null;
   duplicateEmailError: boolean;
+  authBanner: AuthBannerState | null;
 }
 
 export interface AuthControllerActions {
@@ -55,10 +66,12 @@ export interface AuthControllerActions {
   setAuthMethod: (method: SignInMethod) => void;
   resetFlowFlags: () => void;
   switchToSignInForExistingAccount: () => void;
+  handleForgotPassword: (email: string) => Promise<void>;
+  handleStartOnboarding: () => void;
   handleGoogleSignIn: () => Promise<void>;
   handleEmailSignIn: (payload: EmailSignInPayload) => Promise<void>;
   handleEmailPinSignIn: (payload: EmailPinSignInPayload) => Promise<void>;
-  handleSendMagicLink: (payload: MagicLinkPayload) => Promise<void>;
+  handleSendMagicLink: (payload: MagicLinkPayload | string) => Promise<void>;
   handleSendPhoneCode: (payload: PhoneCodePayload) => Promise<void>;
   handleVerifyPhoneCode: (payload: PhoneVerifyPayload) => Promise<void>;
   handleEmailSignUp: (payload: EmailSignUpPayload) => Promise<void>;

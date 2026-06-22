@@ -79,7 +79,7 @@ export interface UseParentFtueHandlersProps {
 export interface ParentFtueHandlers {
   handlePrivacyPolicyAccept: () => void;
   handleConsentComplete: (settings: ConsentSettings) => Promise<void>;
-  handleParentPinComplete: (pin: string) => void;
+  handleParentPinComplete: (pin: string) => Promise<void>;
   handleParentSetupComplete: (settings: ParentSettings) => void;
   handleParentSetupSkip: () => void;
   handleTutorialComplete: () => Promise<void>;
@@ -109,24 +109,20 @@ export function useParentFtueHandlers({
     goToStep('parent-pin');
   }, [updateState, goToStep]);
 
-  const handleParentPinComplete = useCallback((pin: string) => {
-    try {
-      setParentPin(pin);
-      updateState({ parentPinSet: true });
+  const handleParentPinComplete = useCallback(async (pin: string) => {
+    await setParentPin(pin);
+    updateState({ parentPinSet: true });
 
-      registerPinDerivedPassword(state.parentEmail ?? user?.email ?? '', pin);
+    registerPinDerivedPassword(state.parentEmail ?? user?.email ?? '', pin);
 
-      const consentIsParentGuardian = state.consentSettings?.isParentGuardian === true;
-      const storedIsParentGuardian = readStoredConsentIsParentGuardian(FTUE_STORAGE_KEYS.parentConsent);
+    const consentIsParentGuardian = state.consentSettings?.isParentGuardian === true;
+    const storedIsParentGuardian = readStoredConsentIsParentGuardian(FTUE_STORAGE_KEYS.parentConsent);
 
-      if (state.role === FtueRole.Parent || consentIsParentGuardian || storedIsParentGuardian) {
-        try { browserStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true'); } catch { /* ignore */ }
-      }
-
-      goToStep('age');
-    } catch (err) {
-      console.warn('[useParentFtueHandlers] Error in handleParentPinComplete:', err);
+    if (state.role === FtueRole.Parent || consentIsParentGuardian || storedIsParentGuardian) {
+      try { browserStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true'); } catch { /* ignore */ }
     }
+
+    goToStep('age');
   }, [state, user, updateState, goToStep]);
 
   const handleParentSetupComplete = useCallback((settings: ParentSettings) => {

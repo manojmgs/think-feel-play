@@ -10,6 +10,7 @@ import { ParentPinSetup } from './ParentPinSetup';
 import { AgeSelection } from './AgeSelection';
 import { AvatarCreation } from './AvatarCreation';
 import { ParentSetup } from './ParentSetup';
+import { TeacherAccountStep } from './TeacherAccountStep';
 import { TeacherSetup } from './TeacherSetup';
 import { TeacherPathSelect } from './TeacherPathSelect';
 import { SchoolCodeJoin } from './SchoolCodeJoin';
@@ -17,6 +18,7 @@ import { TeacherHeatmapWow } from './TeacherHeatmapWow';
 import { ParentHandoffStep } from './ParentHandoffStep';
 import { ValuePropStep } from './steps/ValuePropStep';
 import { type FTUEState, type TeacherPath } from './ftueFlow.types';
+import { FtueRole } from './ftue.constants';
 import type { UserRole } from './RoleSelection';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
 import type { AvatarConfig } from './AvatarCreation';
@@ -33,7 +35,9 @@ export interface FTUEStepHandlers {
   handleParentVerified: (email: string, fullName?: string) => void;
   handlePrivacyPolicyAccept: () => void;
   handleConsentComplete: (settings: ConsentSettings) => void | Promise<void>;
-  handleParentPinComplete: (pin: string) => void;
+  handleTeacherAccountComplete: (email: string, fullName?: string) => void;
+  handleTeacherConsentComplete: (settings: ConsentSettings) => void | Promise<void>;
+  handleParentPinComplete: (pin: string) => void | Promise<void>;
   handleAgeComplete: (age: number, ageGroup: AgeGroup) => void;
   handleAvatarComplete: (avatar: AvatarConfig) => void;
   handleParentSetupComplete: (settings: ParentSettings) => void;
@@ -69,26 +73,35 @@ const STEP_RENDERERS: Partial<Record<FTUEState['currentStep'], (props: FTUEStepR
   splash: ({ onStepHandlers: h }) => wrapStep('splash', FADE, <SplashScreen onComplete={h.handleSplashComplete} />),
   language: ({ onStepHandlers: h, onGoBack }) => wrapStep('language', SLIDE, <LanguageSelection onComplete={h.handleLanguageComplete} onBack={() => onGoBack('language')} />),
   role: ({ onStepHandlers: h, onTryDemo, onSignIn }) => wrapStep('role', SLIDE, <RoleSelection onRoleSelect={h.handleRoleSelect} onTryDemo={onTryDemo} onSignIn={onSignIn} />),
-  'parent-verification': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-verification', SLIDE, <ParentVerification onVerified={h.handleParentVerified} onBack={() => onGoBack('parent-verification')} />),
+  'parent-verification': ({ state, onStepHandlers: h, onGoBack }) => wrapStep('parent-verification', SLIDE, <ParentVerification persona="parent" flowRole={state.role ?? 'parent'} onVerified={h.handleParentVerified} onBack={() => onGoBack('parent-verification')} />),
   'value-prop': ({ onStepHandlers: h, onGoBack, onTryDemo }) => wrapStep('value-prop', SLIDE, <ValuePropStep onContinue={h.handleValuePropContinue} onBack={() => onGoBack('value-prop')} onTryDemo={onTryDemo} />),
   'privacy-policy': ({ onStepHandlers: h, onGoBack }) => wrapStep('privacy-policy', SLIDE, <PrivacyPolicy onAccept={h.handlePrivacyPolicyAccept} onBack={() => onGoBack('privacy-policy')} />),
   consent: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('consent', SLIDE, (
     <ConsentStep
       language={state.language || 'en'}
+      isParentGuardian={state.role !== FtueRole.Teacher}
       onComplete={(result) => {
-        void h.handleConsentComplete({
+        const consentSettings: ConsentSettings = {
           learningAnalytics: result.analytics,
           weeklyReports: false,
           schoolSharing: false,
           futureAIFeatures: result.aiInsights,
           marketingEmail: result.marketingEmail,
-          isParentGuardian: true,
+          isParentGuardian: state.role !== FtueRole.Teacher,
           timestamp: result.acceptedAt,
-        });
+        };
+
+        if (state.role === FtueRole.Teacher) {
+          void h.handleTeacherConsentComplete(consentSettings);
+          return;
+        }
+
+        void h.handleConsentComplete(consentSettings);
       }}
       onBack={() => onGoBack('consent')}
     />
   )),
+  'teacher-account': ({ onStepHandlers: h, onGoBack }) => wrapStep('teacher-account', SLIDE, <TeacherAccountStep onVerified={h.handleTeacherAccountComplete} onBack={() => onGoBack('teacher-account')} />),
   'parent-pin': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-pin', SLIDE, <ParentPinSetup onComplete={h.handleParentPinComplete} onBack={() => onGoBack('parent-pin')} />),
   age: ({ isParentGuardian, onStepHandlers: h, onGoBack }) => wrapStep('age', SLIDE, <AgeSelection role={isParentGuardian ? 'parent' : 'user'} onComplete={h.handleAgeComplete} onBack={() => onGoBack('age')} />),
   avatar: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('avatar', SLIDE, <AvatarCreation ageGroup={state.ageGroup} onComplete={h.handleAvatarComplete} onBack={() => onGoBack('avatar')} />),

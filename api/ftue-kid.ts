@@ -51,6 +51,8 @@ async function saveFTUEState(supabase: any, userProfileId: string, state: Record
   return data;
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const { user, profile, supabase } = await verifyRequest(req);

@@ -21,7 +21,7 @@ import { motion } from 'framer-motion';
 import { formatFtueComplianceText, getFtueComplianceCopy } from './ftueComplianceCopy';
 
 interface ParentPinSetupProps {
-  onComplete: (pin: string) => void;
+  onComplete: (pin: string) => void | Promise<void>;
   onBack?: () => void;
 }
 
@@ -187,8 +187,8 @@ export function ParentPinSetup({ onComplete, onBack }: ParentPinSetupProps) {
         }
       }
 
-      // PIN setup always advances FTUE regardless of QA outcome.
-      onComplete(pin);
+      // PIN setup only advances FTUE after the server confirms the save.
+      await Promise.resolve(onComplete(pin));
     } catch (e) {
       console.error('[ParentPinSetup] Failed to save', e);
       toast.error(t.errorSaveFailed);

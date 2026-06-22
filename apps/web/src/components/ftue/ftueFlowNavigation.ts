@@ -21,7 +21,9 @@ const DEFAULT_BACK_STEP_ORDER: FTUEStep[] = [
  * Resolves the previous FTUE step for the active branch.
  */
 export function resolveFtueBackStep(step: FTUEStep, role: UserRole | null): FTUEStep | null {
-  if (step === 'teacher-path-select') return 'role';
+  if (step === 'teacher-account') return 'role';
+  if (step === 'consent' && role === FtueRole.Teacher) return 'teacher-account';
+  if (step === 'teacher-path-select') return role === FtueRole.Teacher ? 'consent' : 'role';
   if (step === 'teacher-setup') return 'teacher-path-select';
   if (step === 'school-code' || step === 'teacher-heatmap-wow') return 'teacher-setup';
   if (step === 'parent-verification' && role === FtueRole.Parent) return 'value-prop';

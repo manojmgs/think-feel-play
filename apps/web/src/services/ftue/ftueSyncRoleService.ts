@@ -1,4 +1,5 @@
 import { FTUE_STORAGE_KEYS, FtueRole, type FtueRoleValue } from '@/components/ftue/ftue.constants';
+import { readFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import type { FTUERole } from '@/services/ftue/FTUECloudSync';
 
 interface StorageLike {
@@ -21,6 +22,11 @@ export function resolveFtueSyncRole(role: FtueRoleValue | null | undefined): FTU
  * Falls back to parent to preserve the existing first-load behavior.
  */
 export function resolveInitialFtueSyncRole(storage: StorageLike): FTUERole {
+  const resumeIntent = readFtueAuthResumeIntent();
+  if (resumeIntent?.role) {
+    return resolveFtueSyncRole(resumeIntent.role);
+  }
+
   try {
     const raw = storage.getItem(FTUE_STORAGE_KEYS.state);
     if (!raw) return 'parent';

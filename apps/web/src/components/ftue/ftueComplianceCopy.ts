@@ -960,6 +960,112 @@ export function getParentAccountCopy(language: string): ParentAccountCopy {
   return getFtueComplianceCopy(language).parentAccount;
 }
 
+const TEACHER_ACCOUNT_COPY_OVERRIDES: Record<FtueComplianceLanguage, Partial<ParentAccountCopy>> = {
+  en: {
+    title: 'Create the teacher account',
+    subtitle: 'One teacher account unlocks consent before we collect class and institution details.',
+    fullNameLabel: 'Teacher name',
+    fullNamePlaceholder: 'Teacher name',
+    emailLabel: 'Teacher email',
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'We need a real Supabase account before consent and before we collect class or institution details.',
+    accountExistsMessage: 'This email already has a teacher account. Sign in to continue.',
+  },
+  es: {
+    title: 'Crear la cuenta del docente',
+    subtitle: 'Una sola cuenta de docente desbloquea el consentimiento antes de recopilar los datos de la clase y la institución.',
+    fullNameLabel: 'Nombre del docente',
+    fullNamePlaceholder: 'Nombre del docente',
+    emailLabel: 'Correo del docente',
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'Necesitamos una cuenta real de Supabase antes del consentimiento y antes de recopilar los datos de la clase o la institución.',
+    accountExistsMessage: 'Este correo ya tiene una cuenta de docente. Inicia sesión para continuar.',
+  },
+  fr: {
+    title: 'Créer le compte enseignant',
+    subtitle: 'Un seul compte enseignant débloque le consentement avant la collecte des informations de classe et d’établissement.',
+    fullNameLabel: "Nom de l'enseignant",
+    fullNamePlaceholder: "Nom de l'enseignant",
+    emailLabel: "E-mail de l'enseignant",
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'Nous avons besoin d’un vrai compte Supabase avant le consentement et avant de collecter les informations de classe ou d’établissement.',
+    accountExistsMessage: 'Cette adresse possède déjà un compte enseignant. Connectez-vous pour continuer.',
+  },
+  de: {
+    title: 'Lehrerkonto erstellen',
+    subtitle: 'Ein einziges Lehrerkonto schaltet die Einwilligung frei, bevor wir Klassen- und Einrichtungsdaten erfassen.',
+    fullNameLabel: 'Name der Lehrkraft',
+    fullNamePlaceholder: 'Name der Lehrkraft',
+    emailLabel: 'E-Mail der Lehrkraft',
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'Wir benötigen ein echtes Supabase-Konto vor der Einwilligung und bevor wir Klassen- oder Einrichtungsdaten erfassen.',
+    accountExistsMessage: 'Diese E-Mail hat bereits ein Lehrerkonto. Melden Sie sich an, um fortzufahren.',
+  },
+  ar: {
+    title: 'إنشاء حساب المعلم',
+    subtitle: 'حساب معلم واحد يفعّل الموافقة قبل جمع بيانات الصف أو المؤسسة.',
+    fullNameLabel: 'اسم المعلم',
+    fullNamePlaceholder: 'اسم المعلم',
+    emailLabel: 'بريد المعلم الإلكتروني',
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'نحتاج إلى حساب Supabase حقيقي قبل الموافقة وقبل جمع بيانات الصف أو المؤسسة.',
+    accountExistsMessage: 'هذا البريد الإلكتروني لديه بالفعل حساب معلم. سجّل الدخول للمتابعة.',
+  },
+  hi: {
+    title: 'शिक्षक खाता बनाएं',
+    subtitle: 'एक शिक्षक खाता सहमति को खोलता है, उससे पहले कि हम कक्षा और संस्था के विवरण एकत्र करें।',
+    fullNameLabel: 'शिक्षक का नाम',
+    fullNamePlaceholder: 'शिक्षक का नाम',
+    emailLabel: 'शिक्षक ईमेल',
+    emailPlaceholder: 'teacher@school.edu',
+    whyNeedBody: 'हमें सहमति से पहले और कक्षा या संस्था के विवरण एकत्र करने से पहले एक वास्तविक Supabase खाता चाहिए।',
+    accountExistsMessage: 'इस ईमेल पर पहले से शिक्षक खाता है। जारी रखने के लिए साइन इन करें।',
+  },
+};
+
+const TEACHER_CONSENT_COPY_OVERRIDES: Record<FtueComplianceLanguage, Partial<ConsentStepCopy>> = {
+  en: {
+    title: 'Consent for your teacher account',
+    subtitle: 'Choose what we can store and use before class and institution setup.',
+  },
+  es: {
+    title: 'Consentimiento para tu cuenta de docente',
+    subtitle: 'Elige qué podemos guardar y usar antes de configurar la clase y la institución.',
+  },
+  fr: {
+    title: 'Consentement pour votre compte enseignant',
+    subtitle: 'Choisissez ce que nous pouvons stocker et utiliser avant la configuration de la classe et de l’établissement.',
+  },
+  de: {
+    title: 'Einwilligung für Ihr Lehrerkonto',
+    subtitle: 'Wählen Sie aus, was wir vor der Klassen- und Einrichtungsdaten-Erfassung speichern und nutzen dürfen.',
+  },
+  ar: {
+    title: 'الموافقة على حساب المعلم الخاص بك',
+    subtitle: 'اختر ما يمكننا حفظه واستخدامه قبل إعداد الصف والمؤسسة.',
+  },
+  hi: {
+    title: 'शिक्षक खाते के लिए सहमति',
+    subtitle: 'कक्षा और संस्था की सेटअप से पहले चुनें कि हम क्या सहेज और उपयोग कर सकते हैं।',
+  },
+};
+
+export function getTeacherAccountCopy(language: string): ParentAccountCopy {
+  const parentCopy = getParentAccountCopy(language);
+  return {
+    ...parentCopy,
+    ...TEACHER_ACCOUNT_COPY_OVERRIDES[language as FtueComplianceLanguage],
+  };
+}
+
+export function getTeacherConsentCopy(language: string): ConsentStepCopy {
+  const base = getFtueComplianceCopy(language).consentStep;
+  return {
+    ...base,
+    ...TEACHER_CONSENT_COPY_OVERRIDES[language as FtueComplianceLanguage],
+  };
+}
+
 export interface PrivacyPolicyCopy {
   title: string;
   lastUpdated: string;

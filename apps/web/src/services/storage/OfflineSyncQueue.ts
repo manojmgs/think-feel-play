@@ -27,7 +27,9 @@ export type SyncItemType =
   | 'ftue:complete'
   | 'question:submit'
   /** Sprint 3: GDPR consent sync — only when analytics consent is given */
-  | 'consent:save';
+  | 'consent:save'
+  /** Runtime offline write durability record. */
+  | 'runtime:offline_write';
 
 export interface SyncQueueItem {
   /** Unique ID for this queue entry */
@@ -61,11 +63,12 @@ const FLUSH_INTERVAL_MS = 30_000;
 
 const OFFLINE_STORAGE_DB_NAME = 'pequemente_offline';
 const OFFLINE_STORAGE_STORE_NAME = 'kv';
+const OFFLINE_STORAGE_DB_VERSION = 2;
 
 const kv = createIndexedDbKeyValueStore({
   dbName: OFFLINE_STORAGE_DB_NAME,
   storeName: OFFLINE_STORAGE_STORE_NAME,
-  version: 1,
+  version: OFFLINE_STORAGE_DB_VERSION,
 });
 
 const store = {

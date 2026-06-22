@@ -50,8 +50,8 @@ describe('useParentPinSync (utilities)', () => {
     const parentPin = await import('../../services/parent/parentPinService');
     const mod = await import('../useParentPinSync');
 
-    parentPin.setParentPin('1234');
-    expect(browserStorage.getItem('pequemente_parent_status_cache_v1')).toContain('"isPinSet":true');
+    await parentPin.setParentPin('1234');
+    expect(browserStorage.getItem('pequemente_parent_status_cache_v1')).toContain('"pinCloudConfirmedAtIso"');
 
     mod.setCachedServerPinStatus({ isPinSet: false, pinSetAtIso: null, cachedAt: 456 });
 

@@ -9,7 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Lock } from 'lucide-react';
+import { Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { isParentPinSet, verifyParentPin } from '@/services/parent/parentPinService';
 import { ForgotPinDialog } from '@/components/parent/ForgotPinDialog';
@@ -30,6 +30,7 @@ export function ParentPinPromptDialog({
 }: ParentPinPromptDialogProps) {
   const [pin, setPin] = useState('');
   const [showForgotPin, setShowForgotPin] = useState(false);
+  const [isVerifying, setIsVerifying] = useState(false);
   const pinSet = useMemo(() => {
     try {
       return isParentPinSet();
@@ -43,35 +44,70 @@ export function ParentPinPromptDialog({
     onOpenChange(false);
   };
 
-  const handleSubmit = () => {
+  const handleDialogOpenChange = (next: boolean) => {
+    if (next) {
+      onOpenChange(true);
+      return;
+    }
+
+    if (isVerifying) {
+      return;
+    }
+
+    close();
+  };
+
+  const handleSubmit = async () => {
     if (!pinSet) {
       toast.error('Parent PIN not set yet');
       return;
     }
-    if (verifyParentPin(pin)) {
+
+    setIsVerifying(true);
+    try {
+      const isValid = await verifyParentPin(pin);
+      if (!isValid) {
+        toast.error('Incorrect PIN');
+        setPin('');
+        return;
+      }
+
       toast.success('Access granted');
       close();
       onVerified();
-      return;
+    } catch (error) {
+      console.error('[ParentPinPromptDialog] PIN verification failed', error);
+      toast.error('Unable to verify PIN right now');
+    } finally {
+      setIsVerifying(false);
     }
-    toast.error('Incorrect PIN');
-    setPin('');
   };
 
-  const handlePinRecovered = (newPin: string) => {
+  const handlePinRecovered = async (newPin: string) => {
     setShowForgotPin(false);
     setPin('');
-    // Re-verify with new PIN
-    if (verifyParentPin(newPin)) {
+    setIsVerifying(true);
+    try {
+      const isValid = await verifyParentPin(newPin);
+      if (!isValid) {
+        toast.error('Incorrect PIN');
+        return;
+      }
+
       toast.success('PIN verified successfully');
       close();
       onVerified();
+    } catch (error) {
+      console.error('[ParentPinPromptDialog] Re-verify after recovery failed', error);
+      toast.error('Unable to verify PIN right now');
+    } finally {
+      setIsVerifying(false);
     }
   };
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <Dialog open={open} onOpenChange={handleDialogOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -93,9 +129,9 @@ export function ParentPinPromptDialog({
                 value={pin}
                 onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
                 placeholder={pinSet ? '4 digits' : 'PIN not set'}
-                onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+                onKeyDown={(e) => e.key === 'Enter' && void handleSubmit()}
                 autoFocus
-                disabled={!pinSet}
+                disabled={!pinSet || isVerifying}
               />
             </div>
 
@@ -109,12 +145,12 @@ export function ParentPinPromptDialog({
             )}
 
             <div className="flex gap-2">
-              <Button onClick={close} variant="outline" className="flex-1">
+              <Button onClick={close} variant="outline" className="flex-1" disabled={isVerifying}>
                 Cancel
               </Button>
-              <Button onClick={handleSubmit} className="flex-1" disabled={!pinSet}>
-                <Lock className="w-4 h-4 mr-2" />
-                Continue
+              <Button onClick={() => void handleSubmit()} className="flex-1" disabled={!pinSet || isVerifying}>
+                {isVerifying ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Lock className="w-4 h-4 mr-2" />}
+                {isVerifying ? 'Verifying...' : 'Continue'}
               </Button>
             </div>
           </div>

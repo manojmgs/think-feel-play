@@ -36,6 +36,8 @@ async function getPendingConsents(supabase: any, userProfileId: string) {
   return allConsents;
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const { user, profile, supabase } = await verifyRequest(req);

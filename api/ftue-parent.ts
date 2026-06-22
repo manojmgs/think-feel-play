@@ -52,6 +52,8 @@ async function saveFTUEState(supabase: any, userProfileId: string, state: Record
   return data;
 }
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     // FIX: Use user.id (auth UUID) directly â€” profile may not exist yet during FTUE.

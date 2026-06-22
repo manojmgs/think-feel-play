@@ -54,7 +54,7 @@ describe('accountExistenceService', () => {
 
     expect(result).toEqual({ exists: true, source: 'serverless' });
     expect(fetch).toHaveBeenCalledWith(
-      'http://localhost:3000/api/parent-pin?route=email-exists&email=manoj.geet%40gmail.com',
+      'http://localhost:8080/api/parent-pin?route=email-exists&email=manoj.geet%40gmail.com',
       { method: 'GET' },
     );
   });

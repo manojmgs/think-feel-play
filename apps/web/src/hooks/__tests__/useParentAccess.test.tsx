@@ -29,8 +29,8 @@ describe('useParentAccess', () => {
 
     expect(result.current.pinSet).toBe(false);
 
-    act(() => {
-      setParentPin('1234', browserStorage);
+    await act(async () => {
+      await setParentPin('1234', browserStorage);
     });
 
     await waitFor(() => {
@@ -38,4 +38,6 @@ describe('useParentAccess', () => {
     });
   });
 });
+
+
 

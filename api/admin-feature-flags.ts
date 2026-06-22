@@ -1,5 +1,7 @@
 ﻿import { verifyRequest, jsonError, requireRole } from './_lib/auth';
 
+export const config = { runtime: 'edge' };
+
 export default async function handler(req: Request) {
   try {
     const url = new URL(req.url);
