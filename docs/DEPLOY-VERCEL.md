@@ -44,7 +44,7 @@ npx playwright test e2e/ftue-hardened.spec.ts --project=chromium --workers=1
 
 - **Gotchas & Notes (important):**
   - Preserve the dev cache-reset flag in test seeds: `sessionStorage['pequemente-dev-cache-reset-done']='1'` when running on `localhost` to avoid index.html's dev cache-reset reload loop.
-  - IndexedDB DB version must be consistent across stores: the repo uses `pequemente_offline` DB version `2`. Ensure any custom store code uses the same version to avoid upgrade stalls.
+  - IndexedDB DB version must be consistent across stores: the repo uses `pequemente_offline` DB version `3`, with a single shared schema in `apps/web/src/services/storage/offlineDb.ts` (`openOfflineDb`). Every opener MUST go through it so all object stores (`kv`, `profiles`, `pending_actions`) are created together. Bump the version there when the schema changes.
   - For tests that hit the auth callback, seed the real Supabase auth storage key pattern `sb-<project-ref>-auth-token` (the app looks for this key when bootstrapping session). Playwright seed helpers in `e2e` already handle this.
   - If Playwright tests hang on auth, consider adding a small `navigator.locks` shim in test init (the repo's tests add this when needed).
 
