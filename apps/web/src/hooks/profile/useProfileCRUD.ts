@@ -125,7 +125,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
 
     if (!canCreateAsync) {
       const hasSupabaseAuth = !!userWithType?.id;
-      const isAnonymous = !user || user.role === AuthRole.Anonymous;
+      const isAnonymous = !user;
 
       if (isAnonymous || !hasSupabaseAuth) {
         toast({

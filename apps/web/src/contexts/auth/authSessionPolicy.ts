@@ -1,5 +1,3 @@
-import { AuthRole, AuthUserType, type UserProfile } from '../AuthCore';
-
 export interface DemoMetadataSnapshot {
   isDemo?: boolean;
   localOnly?: boolean;
@@ -14,15 +12,6 @@ export interface DemoCleanupDecisionInput {
 export interface LocalDemoPreservationInput extends DemoCleanupDecisionInput {
   sessionActive: boolean;
   ftueCompleted: boolean;
-}
-
-/** Create the anonymous profile used when auth is unavailable. */
-export function createAnonymousProfile(id: string): UserProfile {
-  return {
-    id,
-    role: AuthRole.Anonymous,
-    userType: AuthUserType.Player,
-  };
 }
 
 /**

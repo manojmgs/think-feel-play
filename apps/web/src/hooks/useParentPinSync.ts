@@ -84,7 +84,7 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
   const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
-    if (!isAuthenticated || !user.id || user.role === 'anonymous') return;
+    if (!isAuthenticated || !user?.id) return;
 
     const ttlMs = opts?.ttlMs ?? 1000 * 60 * 60; // 1 hour
 
@@ -127,5 +127,5 @@ export function useParentPinSync(opts?: { ttlMs?: number }): void {
     };
 
     void sync();
-  }, [isAuthenticated, user.id, user.role, opts?.ttlMs]);
+  }, [isAuthenticated, user?.id, user?.role, opts?.ttlMs]);
 }

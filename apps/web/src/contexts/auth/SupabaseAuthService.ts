@@ -6,6 +6,7 @@
 
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { getAccessTokenSafe, getSessionSafe } from './sessionAccess';
 import { buildAuthCallbackUrl, buildAuthRecoveryCallbackUrl, rememberPostAuthRedirect } from '@/constants/authRoutes';
 import { AuthRole, AuthSubscriptionStatus, type UserProfile } from '../AuthCore';
 
@@ -153,14 +154,12 @@ export async function signOut(): Promise<void> {
 
 /** Get the current session's access token. */
 export async function getIdToken(): Promise<string | null> {
-  const { data } = await supabase.auth.getSession();
-  return data.session?.access_token ?? null;
+  return getAccessTokenSafe();
 }
 
 /** Get the current Supabase session. */
 export async function getSession(): Promise<Session | null> {
-  const { data } = await supabase.auth.getSession();
-  return data.session ?? null;
+  return getSessionSafe();
 }
 
 /** Resend email OTP / verification. Returns true on success. */

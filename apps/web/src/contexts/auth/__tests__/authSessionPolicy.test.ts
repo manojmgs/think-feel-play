@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createAnonymousProfile,
   shouldClearDemoMetadataForCurrentUser,
   shouldPreserveLocalDemoSession,
 } from '../authSessionPolicy';
 
 describe('authSessionPolicy', () => {
-  it('creates the anonymous profile used by auth fallbacks', () => {
-    expect(createAnonymousProfile('anon-1')).toEqual({
-      id: 'anon-1',
-      role: 'anonymous',
-      userType: 'player',
-    });
-  });
-
   it('preserves a local-only demo when there is no signed-in email', () => {
     expect(shouldClearDemoMetadataForCurrentUser({
       metadata: { isDemo: true, localOnly: true, demoEmail: 'demo@example.com' },

@@ -136,6 +136,49 @@ function createSafeAuthStorage(): Storage {
   };
 }
 
+/**
+ * Liveness-first auth lock for supabase-js.
+ *
+ * supabase-js serializes auth/PostgREST token access through a cross-tab
+ * `navigator.locks` Web Lock. If another tab holds it and is suspended, the
+ * default lock waits indefinitely and every auth read / RLS query hangs.
+ *
+ * This lock bounds acquisition by `acquireTimeout`; if the lock cannot be
+ * acquired in time, it runs the operation WITHOUT the lock. Strict cross-tab
+ * serialization is traded for guaranteed liveness — a rare concurrent token
+ * refresh is tolerated by Supabase's refresh-token rotation.
+ */
+async function liveAuthLock<R>(
+  name: string,
+  acquireTimeout: number,
+  fn: () => Promise<R>,
+): Promise<R> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  if (!locks?.request) {
+    return fn();
+  }
+
+  const bound = acquireTimeout > 0 ? acquireTimeout : 2500;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), bound);
+
+  try {
+    return await locks.request(
+      name,
+      { mode: 'exclusive', signal: controller.signal },
+      async () => fn(),
+    );
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      // Lock held longer than the bound (likely a suspended tab). Run lock-free.
+      return fn();
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function createFallbackSupabaseClient(): SupabaseClient {
   return {
     from: () => ({
@@ -152,7 +195,6 @@ function createFallbackSupabaseClient(): SupabaseClient {
   } as unknown as SupabaseClient;
 }
 
-/** Create the canonical browser Supabase client for React code and browser services. */
 export function createSupabaseBrowserClient(config: SupabaseBrowserConfig = getSupabaseBrowserConfig()): SupabaseClient {
   warnIfSupabaseBrowserConfigMissing(config);
 
@@ -166,6 +208,12 @@ export function createSupabaseBrowserClient(config: SupabaseBrowserConfig = getS
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
+          // Bound cross-tab Web Lock acquisition and fall back to a lock-free run
+          // so auth reads / RLS queries can never hang when another (suspended) tab
+          // holds the lock. App bootstrap (resolveInitialSession) and the bounded
+          // token accessor (sessionAccess) add independent liveness guarantees.
+          lock: liveAuthLock,
+          lockAcquireTimeout: 2500,
         },
       },
     );

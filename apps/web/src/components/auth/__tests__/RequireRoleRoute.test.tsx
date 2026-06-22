@@ -19,18 +19,18 @@ vi.mock('@/contexts/useAuth', () => ({
 function makeUserProfile(overrides: Partial<UserProfile> = {}): UserProfile {
   return {
     id: 'user-1',
-    role: AuthRole.Anonymous,
+    role: AuthRole.Parent,
     ...overrides,
   };
 }
 
-function makeAuthContext(user: UserProfile, isLoading = false): AuthContextType {
+function makeAuthContext(user: UserProfile | null, isLoading = false): AuthContextType {
   return {
     user,
     supabaseUser: null,
     session: null,
     isLoading,
-    isAuthenticated: user.role !== AuthRole.Anonymous,
+    isAuthenticated: user != null,
     isOfflineSession: false,
     loginAdmin: vi.fn(),
     logout: vi.fn(),
@@ -66,8 +66,8 @@ describe('RequireRoleRoute', () => {
     ).toBe(true);
   });
 
-  it('sends anonymous users to /login', () => {
-    expect(resolveProtectedRouteFallback(makeUserProfile())).toBe('/login');
+  it('sends unauthenticated users to /login', () => {
+    expect(resolveProtectedRouteFallback(null)).toBe('/login');
   });
 
   it('maps deprecated org alias to the org admin route', () => {
@@ -98,8 +98,8 @@ describe('RequireRoleRoute', () => {
     expect(screen.getByText('Protected panel')).toBeInTheDocument();
   });
 
-  it('redirects anonymous users away from protected routes', () => {
-    mockUseAuth.mockReturnValue(makeAuthContext(makeUserProfile()));
+  it('redirects unauthenticated users away from protected routes', () => {
+    mockUseAuth.mockReturnValue(makeAuthContext(null));
 
     render(
       <MemoryRouter initialEntries={['/system-admin']}>

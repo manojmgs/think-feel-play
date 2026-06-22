@@ -45,7 +45,7 @@ export const UserMenu: React.FC<UserMenuProps> = ({ className }) => {
     }
   };
 
-  if (user.role === 'anonymous' && !isAuthenticated) {
+  if (!user && !isAuthenticated) {
     return (
       <>
         <Button

@@ -1,11 +1,10 @@
 import type { MutableRefObject } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { AnalyticsService } from '@/services/AnalyticsService';
-import { AuthRole, AuthSubscriptionStatus, type SubscriptionStatus, type UserProfile } from '../AuthCore';
+import { AuthSubscriptionStatus, type SubscriptionStatus, type UserProfile } from '../AuthCore';
 import {
   cacheSubscriptionStatus,
   clearDemoSessionStorageIfNeeded,
-  generateFallbackId,
   isDemoSessionActive,
   isFtueCompleted,
   loadCachedSubscriptionStatus,
@@ -13,7 +12,6 @@ import {
   readDemoMetadata,
 } from './authRuntimeService';
 import {
-  createAnonymousProfile,
   shouldClearDemoMetadataForCurrentUser,
   shouldPreserveLocalDemoSession,
 } from './authSessionPolicy';
@@ -27,7 +25,7 @@ export type SubscriptionRefreshFn = (
 ) => Promise<SubscriptionStatus>;
 
 export interface SessionStateSetters {
-  setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
+  setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>;
   setSupabaseSession: React.Dispatch<React.SetStateAction<Session | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -44,11 +42,11 @@ export interface SessionTrackingRefs {
  * Refresh subscription state for the active user with cache-aware behavior.
  */
 export async function refreshSubscriptionStatusForUser(
-  user: UserProfile,
+  user: UserProfile | null,
   setUser: SessionStateSetters['setUser'],
   opts?: { force?: boolean },
 ): Promise<SubscriptionStatus> {
-  if (user.role === AuthRole.Anonymous) {
+  if (!user) {
     return AuthSubscriptionStatus.Free;
   }
 
@@ -62,7 +60,7 @@ export async function refreshSubscriptionStatusForUser(
     loadCachedSubscriptionStatus,
   );
   cacheSubscriptionStatus(user.id, status);
-  setUser((prev) => ({ ...prev, subscriptionStatus: status }));
+  setUser((prev) => (prev ? { ...prev, subscriptionStatus: status } : prev));
   return status;
 }
 
@@ -124,7 +122,7 @@ export function processSignedOutSession(
 
   state.setSupabaseSession(null);
   clearUserFromStorage();
-  state.setUser(createAnonymousProfile(generateFallbackId()));
+  state.setUser(null);
 }
 
 /**
@@ -175,7 +173,7 @@ function applyCachedSubscriptionStatus(
     return;
   }
 
-  setUser((prev) => ({ ...prev, subscriptionStatus: cached }));
+  setUser((prev) => (prev ? { ...prev, subscriptionStatus: cached } : prev));
 }
 
 function trackSessionRestore(profile: UserProfile): void {

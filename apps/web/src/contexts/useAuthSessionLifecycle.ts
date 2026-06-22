@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { AuthRole, type UserProfile } from './AuthCore';
-import { generateFallbackId } from './auth/authRuntimeService';
-import { createAnonymousProfile } from './auth/authSessionPolicy';
+import { type UserProfile } from './AuthCore';
 import { saveUserToStorage } from './auth/StorageService';
+import { loadStoredUserProfile } from './auth/authRuntimeService';
+import { resolveInitialSession } from './auth/sessionBootstrap';
+import { rememberSession } from './auth/sessionAccess';
 import {
   processAuthenticatedSession,
   processSignedOutSession,
@@ -15,13 +16,13 @@ import {
 } from './auth/authSessionLifecycleService';
 
 export interface UseAuthSessionLifecycleResult {
-  user: UserProfile;
+  user: UserProfile | null;
   supabaseUser: User | null;
   session: Session | null;
   isLoading: boolean;
   isOfflineSession: boolean;
   isAuthenticated: boolean;
-  setUser: React.Dispatch<React.SetStateAction<UserProfile>>;
+  setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>;
   /** Setter wired to AuthActionStateSetters.setSupabaseUser (clears session on null). */
   setSupabaseUser: React.Dispatch<React.SetStateAction<User | null>>;
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>;
@@ -32,9 +33,7 @@ export interface UseAuthSessionLifecycleResult {
  * Own and orchestrate auth session state, listener registration, and offline restore.
  */
 export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
-  const [user, setUser] = useState<UserProfile>(
-    createAnonymousProfile(generateFallbackId()),
-  );
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [supabaseSession, setSupabaseSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isOfflineSession, setIsOfflineSession] = useState(false);
@@ -88,7 +87,7 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
   );
 
   useRefreshSubscriptionStatusRef(refreshSubscriptionStatusRef, refreshSubscriptionStatus);
-  useAuthStateListener(processAuthenticatedUser, processSignedOutUser, setIsLoading);
+  useAuthStateListener(processAuthenticatedUser, processSignedOutUser, setIsLoading, setUser);
   useOfflineRecovery(isOfflineSession, setIsOfflineSession, lastUidRef);
   usePersistedAuthenticatedUser(user);
 
@@ -98,7 +97,7 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
     session: supabaseSession,
     isLoading,
     isOfflineSession,
-    isAuthenticated: user.role !== AuthRole.Anonymous && (!!supabaseSession || isOfflineSession),
+    isAuthenticated: user != null && (!!supabaseSession || isOfflineSession),
     setUser,
     setSupabaseUser,
     setIsOfflineSession,
@@ -107,7 +106,7 @@ export function useAuthSessionLifecycle(): UseAuthSessionLifecycleResult {
 }
 
 function buildSessionStateSetters(
-  setUser: React.Dispatch<React.SetStateAction<UserProfile>>,
+  setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>,
   setSupabaseSession: React.Dispatch<React.SetStateAction<Session | null>>,
   setIsOfflineSession: React.Dispatch<React.SetStateAction<boolean>>,
 ): SessionStateSetters {
@@ -147,33 +146,62 @@ function useAuthStateListener(
   processAuthenticatedUser: (session: Session) => Promise<void>,
   processSignedOutUser: () => void,
   setIsLoading: React.Dispatch<React.SetStateAction<boolean>>,
+  setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>,
 ): void {
   useEffect(() => {
-    // Get initial session
-    void supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsLoading(true);
+    let cancelled = false;
+
+    // Bounded initial read: never block first paint on a cross-tab/cross-device
+    // Supabase auth lock. On timeout we optimistically restore the cached profile
+    // (offline-first) and let onAuthStateChange reconcile the real session.
+    void resolveInitialSession({
+      getSession: () => supabase.auth.getSession(),
+    }).then(async ({ session, timedOut }) => {
+      if (cancelled) return;
+
+      rememberSession(session);
       if (session) {
-        void processAuthenticatedUser(session).finally(() => setIsLoading(false));
+        await processAuthenticatedUser(session);
+      } else if (timedOut) {
+        const cached = loadStoredUserProfile();
+        if (cached) {
+          setUser(cached);
+        }
       } else {
         processSignedOutUser();
-        setIsLoading(false);
       }
+
+      if (!cancelled) setIsLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setIsLoading(true);
-        if (session) {
-          await processAuthenticatedUser(session);
-        } else {
-          processSignedOutUser();
-        }
-        setIsLoading(false);
+      (_event, session) => {
+        // supabase-js invokes this callback while holding its auth Web Lock.
+        // Any nested supabase call (e.g. getSession via profile sync) made
+        // synchronously here would deadlock against that lock. Record the
+        // session synchronously, then defer all heavy work to a later tick so
+        // the callback returns immediately and the lock is released first.
+        rememberSession(session);
+        setTimeout(() => {
+          if (cancelled) return;
+          void (async () => {
+            setIsLoading(true);
+            if (session) {
+              await processAuthenticatedUser(session);
+            } else {
+              processSignedOutUser();
+            }
+            if (!cancelled) setIsLoading(false);
+          })();
+        }, 0);
       },
     );
 
-    return () => subscription.unsubscribe();
-  }, [processAuthenticatedUser, processSignedOutUser, setIsLoading]);
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, [processAuthenticatedUser, processSignedOutUser, setIsLoading, setUser]);
 }
 
 function useOfflineRecovery(
@@ -196,9 +224,9 @@ function useOfflineRecovery(
   }, [isOfflineSession, lastUidRef, setIsOfflineSession]);
 }
 
-function usePersistedAuthenticatedUser(user: UserProfile): void {
+function usePersistedAuthenticatedUser(user: UserProfile | null): void {
   useEffect(() => {
-    if (user.role !== AuthRole.Anonymous) {
+    if (user) {
       saveUserToStorage(user);
     }
   }, [user]);

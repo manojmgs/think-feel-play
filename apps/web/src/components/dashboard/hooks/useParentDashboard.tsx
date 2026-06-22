@@ -109,8 +109,8 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     if (ftueState?.childName) return ftueState.childName;
     const localProfiles = safeJsonParse<Array<{ name?: string; avatar?: string }>>(localStorage.getItem('thinkfeel_profiles'));
     if (localProfiles?.[0]?.name) return localProfiles[0].name;
-    return user.displayName || 'Your Child';
-  }, [selectedChild, propChildName, profiles, user.displayName]);
+    return user?.displayName || 'Your Child';
+  }, [selectedChild, propChildName, profiles, user?.displayName]);
 
   const childAvatar = useMemo(() => {
     if (selectedChild?.avatar) return selectedChild.avatar;
@@ -319,7 +319,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
           });
         });
 
-        if (user.role !== 'anonymous') {
+        if (user) {
           try {
             const profilesResp = await ApiClient.profiles.list();
             if (profilesResp.status === 403) {
@@ -637,7 +637,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     };
 
     loadData();
-  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user.role, getSkillAnalysis, childName, childAge, gameProgress.length, isDemoParentSession]);
+  }, [profiles, sessions, selectedChildId, propChildName, propChildAvatar, user?.role, getSkillAnalysis, childName, childAge, gameProgress.length, isDemoParentSession]);
 
   const handleRefresh = async () => {
     setLoading(true);

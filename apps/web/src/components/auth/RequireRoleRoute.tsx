@@ -31,7 +31,7 @@ export function hasAnyRequiredRole(
 export function resolveProtectedRouteFallback(user: RouteUser | null | undefined): string {
   const userRoles = normalizeUserRoles(user);
 
-  if (userRoles.length === 0 || userRoles.includes(AuthRole.Anonymous)) {
+  if (userRoles.length === 0) {
     return AUTH_ROUTES.LOGIN;
   }
 
