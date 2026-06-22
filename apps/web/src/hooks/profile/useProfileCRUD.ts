@@ -118,7 +118,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
   }, [setCurrentProfile]);
 
   // ─── Create ──────────────────────────────────────────────────────────────────
-  const createProfile = useCallback(async (name: string, avatar: string, age = 6) => {
+  const createProfile = useCallback(async (name: string, avatar: string, age = 6, dob?: string) => {
     // [FIX 1] Use multi-layer async permission check
     const userWithType = user as { role?: string; userType?: string; id?: string; subscriptionStatus?: string } | null;
     const canCreateAsync = await canCreateChildProfileSafe(user);
@@ -188,6 +188,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
       createdAt: new Date().toISOString(),
       deviceId: getDeviceId(),
       synced: false,
+      dob,
       age: typeof age === 'number' ? age : 6,
     };
 
@@ -196,41 +197,41 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     setCurrentProfile(newProfile);
 
     // Background server sync
-    void syncNewProfileToServer(localId, name, avatar, age);
+    void syncNewProfileToServer(localId, name, avatar, age, dob);
     return newProfile;
   }, [identity, profiles, setProfiles, setCurrentProfile, user]);
 
   // ─── Background sync for new profiles ────────────────────────────────────────
-  const syncNewProfileToServer = useCallback(async (localId: string, name: string, avatar: string, age: number) => {
+  const syncNewProfileToServer = useCallback(async (localId: string, name: string, avatar: string, age: number, dob?: string) => {
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       if (!hasSupabaseIdentity) {
         console.info('[useProfileCRUD] No Supabase identity - queueing for offline sync', { name, age });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
         return;
       }
 
       console.log('[useProfileCRUD] Syncing new profile to Supabase:', { localId, name, age });
-      const resp = await ApiClient.profiles.create({ name, avatar, age });
+      const resp = await ApiClient.profiles.create({ name, avatar, age, dob, date_of_birth: dob });
 
       console.log('[useProfileCRUD] Supabase response:', { status: resp.status, hasError: !!resp.error });
 
       if (resp.status === 401) {
         console.warn('[useProfileCRUD] 401 - Not authenticated. Queueing for sync.');
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
         return;
       }
       if (resp.status === 403) {
         console.warn('[useProfileCRUD] 403 - Permission denied. Likely email verification needed.');
         toast({ title: 'Verify your email to sync', description: 'Your child profile is saved on this device. Please verify your email to sync it to the cloud.', duration: 8000 });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
         return;
       }
       if (resp.status === 400) {
         console.error('[useProfileCRUD] 400 - Bad request:', resp.error);
         toast({ title: 'Profile creation issue', description: resp.error || 'Profile could not be synced. It is saved locally.', duration: 6000 });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
         return;
       }
       if ((resp.status === 200 || resp.status === 201) && resp.data) {
@@ -258,33 +259,37 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
   }, [hasSupabaseIdentity, identity, setProfiles, setCurrentProfile]);
 
   // ─── Update ──────────────────────────────────────────────────────────────────
-  const updateProfile = useCallback(async (arg1: PlayerProfile | string, arg2?: { name?: string; avatar?: string; age?: number }) => {
+  const updateProfile = useCallback(async (arg1: PlayerProfile | string, arg2?: { name?: string; avatar?: string; age?: number; dob?: string }) => {
     let id: string;
     let name: string | undefined;
     let avatar: string | undefined;
     let age: number | undefined;
+    let dob: string | undefined;
 
     if (typeof arg1 === 'string') {
       id = arg1;
       if (!arg2) throw new Error('Updates required when calling updateProfile(id, updates)');
-      ({ name, avatar, age } = arg2);
+      ({ name, avatar, age, dob } = arg2);
     } else {
-      id = arg1.id; name = arg1.name; avatar = arg1.avatar; age = arg1.age;
+      id = arg1.id; name = arg1.name; avatar = arg1.avatar; age = arg1.age; dob = arg1.dob;
     }
 
     if (typeof name !== 'string' || name.trim().length === 0) throw new Error('Invalid profile name');
     if (typeof avatar !== 'string' || avatar.trim().length === 0) throw new Error('Invalid profile avatar');
 
-    const updated = profiles.map(p => p.id === id ? { ...p, name: name as string, avatar: avatar as string, age: typeof age === 'number' ? age : p.age } : p);
+    const updated = profiles.map(p => p.id === id ? { ...p, name: name as string, avatar: avatar as string, dob: dob ?? p.dob, age: typeof age === 'number' ? age : p.age } : p);
     identity.commitProfiles(updated, setProfiles, setCurrentProfile as unknown as (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void);
 
     try {
       const local = profiles.find(p => p.id === id);
-      const serverId = local?.serverId ? Number(local.serverId) : undefined;
+      // serverId is a UUID string — never coerce to Number.
+      const serverId = local?.serverId && local.serverId.trim().length > 0
+        ? local.serverId
+        : (String(id).startsWith('local_') ? undefined : String(id));
       if (serverId) {
-        await ApiClient.profiles.update(serverId, { name, avatar, age });
+        await ApiClient.profiles.update(serverId, { name, avatar, age, dob, date_of_birth: dob });
       } else {
-        playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age } });
+        playerRepository.addPendingSync({ type: 'update', localId: id, payload: { name, avatar, age, dob } });
       }
     } catch (e) {
       console.warn('[useProfileCRUD] Failed to update profile on server:', e);
@@ -309,16 +314,48 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     if (!confirmed) return;
 
     const resolvedProfileId = String(existing.id);
+    const serverId = existing.serverId && existing.serverId.trim().length > 0
+      ? existing.serverId
+      : (resolvedProfileId.startsWith('local_') ? undefined : resolvedProfileId);
+
+    // 1) Optimistic local removal (instant UX).
     const updated = profiles.filter((profile) => String(profile.id) !== resolvedProfileId);
     identity.commitProfiles(updated, setProfiles, setCurrentProfile as unknown as (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void, { keepCurrent: true });
 
+    // 2) Drop any queued create/update for this profile so the sync queue can't resurrect it.
+    playerRepository.removePendingSyncByLocalId(resolvedProfileId);
+
+    // Local-only profile (never reached the server): nothing to delete in the cloud.
+    if (!serverId) return;
+
+    // 3) Tombstone the server id BEFORE the network call so a concurrent hydration
+    //    cannot resurrect the profile while the delete is in flight or retrying.
+    playerRepository.addDeletedTombstone(serverId);
+
     try {
-      const serverId = existing.serverId && existing.serverId.trim().length > 0
-        ? existing.serverId
-        : (String(existing.id).startsWith('local_') ? undefined : String(existing.id));
-      if (serverId) await ApiClient.profiles.delete(serverId);
+      const resp = await ApiClient.profiles.delete(serverId);
+      if (resp.status === 200 || resp.status === 404) {
+        // Confirmed gone on the server — clear tombstone.
+        playerRepository.removeDeletedTombstone(serverId);
+        return;
+      }
+      // Auth or transient failure: keep tombstone and queue a retry.
+      console.warn('[useProfileCRUD] Server delete unsuccessful, queued for retry', { serverId, status: resp.status });
+      playerRepository.addPendingSync({ type: 'delete', serverId });
+      toast({
+        title: 'Delete will finish syncing',
+        description: `${existing.name} was removed here and will be removed from the cloud once you reconnect.`,
+        duration: 6000,
+      });
     } catch (e) {
-      console.warn('[useProfileCRUD] Failed to delete profile on server:', e);
+      // Network error: keep tombstone and queue a retry.
+      console.warn('[useProfileCRUD] Server delete failed, queued for retry:', e);
+      playerRepository.addPendingSync({ type: 'delete', serverId });
+      toast({
+        title: 'Delete will finish syncing',
+        description: `${existing.name} was removed here and will be removed from the cloud once you reconnect.`,
+        duration: 6000,
+      });
     }
   }, [identity, profiles, setProfiles, setCurrentProfile]);
 

@@ -73,8 +73,13 @@ function getServerIdForLocalProfile(localId?: string, fallbackProfiles?: PlayerP
 }
 
 function buildServerProfiles(data: unknown[]): PlayerProfile[] {
-  return data.map((sp) => {
-    const s = (sp ?? {}) as Record<string, unknown>;
+  // Drop rows that are tombstoned (deleted locally, pending server-delete) so a
+  // deleted child never resurrects from the cloud before the delete confirms.
+  const rows = playerRepository.filterTombstonedServerRows(
+    data.map((sp) => (sp ?? {}) as Record<string, unknown>),
+  );
+  return rows.map((s) => {
+    const dob = typeof s.dob === 'string' && s.dob ? s.dob : (typeof s.date_of_birth === 'string' && s.date_of_birth ? s.date_of_birth : undefined);
     return {
       id: String(s.id),
       name: (s.name as string) || 'Child',
@@ -83,6 +88,7 @@ function buildServerProfiles(data: unknown[]): PlayerProfile[] {
       deviceId: getDeviceId(),
       serverId: String(s.id),
       synced: true,
+      dob,
       age: typeof s.age === 'number' ? s.age : undefined,
     } as PlayerProfile;
   });
@@ -107,7 +113,7 @@ async function flushPendingSyncQueue(queue: PendingSyncItem[]): Promise<SyncCoun
   const counts: SyncCounts = { createdCount: 0, updatedCount: 0, deletedCount: 0 };
 
   for (const item of queue) {
-    const payload = (item.payload ?? {}) as { name?: string; avatar?: string; age?: number };
+    const payload = (item.payload ?? {}) as { name?: string; avatar?: string; age?: number; dob?: string };
 
     try {
       if (item.type === 'create') {
@@ -139,7 +145,7 @@ async function flushPendingSyncQueue(queue: PendingSyncItem[]): Promise<SyncCoun
 
 async function syncCreatePendingItem(
   item: PendingSyncItem,
-  payload: { name?: string; avatar?: string; age?: number },
+  payload: { name?: string; avatar?: string; age?: number; dob?: string },
 ): Promise<'counted' | 'break' | 'skip'> {
   const cloudPayload = toCloudProfilePayload(payload);
   if (!cloudPayload) {
@@ -169,7 +175,7 @@ async function syncCreatePendingItem(
 
 async function syncUpdatePendingItem(
   item: PendingSyncItem,
-  payload: { name?: string; avatar?: string; age?: number },
+  payload: { name?: string; avatar?: string; age?: number; dob?: string },
 ): Promise<'counted' | 'break' | 'skip'> {
   const serverId = item.serverId || getServerIdForLocalProfile(item.localId);
   if (!serverId) return 'skip';
@@ -180,7 +186,7 @@ async function syncUpdatePendingItem(
     return 'skip';
   }
 
-  const resp = await ApiClient.profiles.update(Number(serverId), cloudPayload);
+  const resp = await ApiClient.profiles.update(String(serverId), cloudPayload);
   if (resp.status === 200) {
     playerRepository.removePendingSync(item.id);
     return 'counted';
@@ -197,9 +203,11 @@ async function syncDeletePendingItem(item: PendingSyncItem): Promise<'counted' |
     return 'skip';
   }
 
-  const resp = await ApiClient.profiles.delete(Number(serverId));
-  if (resp.status === 200) {
+  const resp = await ApiClient.profiles.delete(String(serverId));
+  if (resp.status === 200 || resp.status === 404) {
+    // Confirmed gone on the server — clear the retry item and the tombstone.
     playerRepository.removePendingSync(item.id);
+    playerRepository.removeDeletedTombstone(String(serverId));
     return 'counted';
   }
 

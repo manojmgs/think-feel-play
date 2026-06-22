@@ -35,6 +35,8 @@ export interface ChildData {
   avatar: string;
   age: number;
   ageBand: string;
+  /** Canonical date of birth (`YYYY-MM-01`); age + band derive from it. */
+  dob?: string;
   synced?: boolean;
 }
 

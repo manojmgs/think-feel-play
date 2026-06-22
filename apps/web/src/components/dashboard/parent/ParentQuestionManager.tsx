@@ -43,14 +43,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
@@ -78,6 +70,7 @@ import {
 } from '@/config/questionConfig';
 import ConsequenceQuestionsAPI from '@/api/consequenceQuestions';
 import ScenarioQuestionsAPI from '@/api/scenarioQuestions';
+import EditChildProfileModal from '@/components/dashboard/EditChildProfileModal';
 
 interface ParentQuestionManagerProps {
   parentId: string;
@@ -102,11 +95,6 @@ export function ParentQuestionManager({ parentId, parentName }: ParentQuestionMa
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyLevel | 'all'>('all');
   const [ageGroupFilter, setAgeGroupFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-
-  // New child form
-  const [newChildName, setNewChildName] = useState('');
-  const [newChildAge, setNewChildAge] = useState(5);
-  const [newChildAvatar, setNewChildAvatar] = useState('👶');
 
   // Load data
   useEffect(() => {
@@ -156,24 +144,22 @@ export function ParentQuestionManager({ parentId, parentName }: ParentQuestionMa
   const systemQuestions = getFilteredSystemQuestions();
 
   // Handlers
-  const handleAddChild = () => {
-    if (!newChildName.trim()) {
+  const handleAddChild = (payload: { name: string; avatar: string; age: number; dob?: string }) => {
+    const trimmedName = payload.name.trim();
+    if (!trimmedName) {
       toast.error('Please enter child name');
       return;
     }
 
     const newChild = parentQuestionService.createChildProfile(parentId, parentName, {
-      name: newChildName,
-      age: newChildAge,
-      avatar: newChildAvatar,
-      ageGroup: getAgeGroupFromAge(newChildAge),
+      name: trimmedName,
+      age: payload.age,
+      avatar: payload.avatar,
+      ageGroup: getAgeGroupFromAge(payload.age),
     });
 
     if (newChild) {
-      toast.success(`${newChildName} added!`);
-      setNewChildName('');
-      setNewChildAge(5);
-      setNewChildAvatar(AVATAR_OPTIONS[0]);
+      toast.success(`${trimmedName} added!`);
       setShowAddChildDialog(false);
       loadData();
     } else {
@@ -504,65 +490,15 @@ export function ParentQuestionManager({ parentId, parentName }: ParentQuestionMa
         </TabsContent>
       </Tabs>
 
-      {/* Add Child Dialog */}
-      <Dialog open={showAddChildDialog} onOpenChange={setShowAddChildDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Child Profile</DialogTitle>
-            <DialogDescription>
-              Create a profile for your child (max {PARENTAL_CONTROLS.MAX_CHILDREN_PER_PARENT} children)
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div>
-              <Label>Child's Name</Label>
-              <Input
-                value={newChildName}
-                onChange={(e) => setNewChildName(e.target.value)}
-                placeholder="Enter name"
-              />
-            </div>
-
-            <div>
-              <Label>Age</Label>
-              <Input
-                type="number"
-                min={3}
-                max={17}
-                value={newChildAge}
-                onChange={(e) => setNewChildAge(parseInt(e.target.value))}
-              />
-            </div>
-
-            <div>
-              <Label>Avatar</Label>
-              <div className="grid grid-cols-6 gap-2 mt-2">
-                {AVATAR_OPTIONS.map((emoji) => (
-                  <Button
-                    key={emoji}
-                    variant={newChildAvatar === emoji ? 'default' : 'outline'}
-                    className="text-2xl h-12"
-                    onClick={() => setNewChildAvatar(emoji)}
-                  >
-                    {emoji}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowAddChildDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleAddChild}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Child
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Add Child Dialog (canonical gamified modal) */}
+      <EditChildProfileModal
+        open={showAddChildDialog}
+        child={null}
+        avatars={[...AVATAR_OPTIONS]}
+        onClose={() => setShowAddChildDialog(false)}
+        onCreate={handleAddChild}
+        onSave={() => { /* create-only usage */ }}
+      />
     </div>
   );
 }

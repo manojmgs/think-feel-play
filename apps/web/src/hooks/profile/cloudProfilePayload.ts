@@ -2,6 +2,8 @@ export interface CloudProfilePayload extends Record<string, unknown> {
   name: string;
   avatar: string;
   age: number;
+  dob?: string;
+  date_of_birth?: string;
 }
 
 type ProfileLike = Record<string, unknown> | null | undefined;
@@ -20,9 +22,14 @@ export function toCloudProfilePayload(profile: ProfileLike): CloudProfilePayload
     return null;
   }
 
+  const dob = typeof profile?.dob === 'string' && profile.dob
+    ? profile.dob
+    : (typeof profile?.date_of_birth === 'string' && profile.date_of_birth ? profile.date_of_birth : undefined);
+
   return {
     name: normalizeName(profile?.name),
     avatar: typeof profile?.avatar === 'string' && profile.avatar.trim() ? profile.avatar : '🦁',
     age: typeof profile?.age === 'number' ? profile.age : 6,
+    ...(dob ? { dob, date_of_birth: dob } : {}),
   };
 }

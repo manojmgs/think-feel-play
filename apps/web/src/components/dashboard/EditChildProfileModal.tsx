@@ -6,6 +6,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from '@/hooks/use-toast';
 import { getGamesGroupedByCategory, getGamePrimarySkillNames, GAME_CATEGORY_LABELS, type GameTypeId } from '@/config/skillsConfig';
 import {
+  dobFromMonthYear,
+  monthYearFromDob,
+  ageFromDob,
+  getAgeBandFromAge,
+  AGE_BAND_INFO,
+} from '@/config/ageBands';
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -48,11 +55,11 @@ type EditChildProfileSettings = ChildSettings & LocalProfileSettings;
 
 interface EditChildProfileModalProps {
   open: boolean;
-  child: { id: string | number; name: string; avatar: string; age?: number } | null;
+  child: { id: string | number; name: string; avatar: string; age?: number; dob?: string } | null;
   avatars: string[];
   onClose: () => void;
-  onSave: (id: string | number, updates: { name: string; avatar: string; age: number }, settings: ChildSettings) => Promise<void> | void;
-  onCreate?: (updates: { name: string; avatar: string; age: number }, settings: EditChildProfileSettings) => Promise<void> | void;
+  onSave: (id: string | number, updates: { name: string; avatar: string; age: number; dob?: string }, settings: ChildSettings) => Promise<void> | void;
+  onCreate?: (updates: { name: string; avatar: string; age: number; dob?: string }, settings: EditChildProfileSettings) => Promise<void> | void;
 }
 
 const DEFAULT_SETTINGS: EditChildProfileSettings = {
@@ -67,10 +74,25 @@ const DEFAULT_SETTINGS: EditChildProfileSettings = {
 // We'll dynamically render games grouped by category using helpers
 const groupedGamesStatic = getGamesGroupedByCategory();
 
+const BIRTH_MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+// Valid playing ages are 3–17 → build the selectable birth-year window from "today".
+const CURRENT_YEAR = new Date().getFullYear();
+const MIN_BIRTH_YEAR = CURRENT_YEAR - 17;
+const MAX_BIRTH_YEAR = CURRENT_YEAR - 3;
+const BIRTH_YEARS = Array.from(
+  { length: MAX_BIRTH_YEAR - MIN_BIRTH_YEAR + 1 },
+  (_, i) => MAX_BIRTH_YEAR - i,
+);
+
 
 export default function EditChildProfileModal({ open, child, avatars, onClose, onSave, onCreate }: EditChildProfileModalProps) {
   const [name, setName] = useState(child?.name || '');
-  const [age, setAge] = useState<number>(child?.age ?? 6);
+  const [birthMonth, setBirthMonth] = useState<number | undefined>(undefined);
+  const [birthYear, setBirthYear] = useState<number | undefined>(undefined);
   const [avatar, setAvatar] = useState<string>(child?.avatar || avatars[0] || '🦁');
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState<EditChildProfileSettings>(DEFAULT_SETTINGS);
@@ -78,8 +100,21 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
 
   useEffect(() => {
     setName(child?.name || '');
-    setAge(child?.age ?? 6);
     setAvatar(child?.avatar || avatars[0] || '🦁');
+
+    // Birthday is canonical. Prefer stored DOB; fall back to deriving an
+    // approximate birth year from a legacy stored age (month left empty).
+    const fromDob = child?.dob ? monthYearFromDob(child.dob) : undefined;
+    if (fromDob) {
+      setBirthMonth(fromDob.month);
+      setBirthYear(fromDob.year);
+    } else if (typeof child?.age === 'number') {
+      setBirthMonth(undefined);
+      setBirthYear(CURRENT_YEAR - child.age);
+    } else {
+      setBirthMonth(undefined);
+      setBirthYear(undefined);
+    }
 
     // Load settings for this child from storage
     if (child?.id) {
@@ -96,7 +131,11 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
 
   const isCreateMode = child === null;
 
-  const ageOptions = [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+  // Derive the canonical DOB + exact age from the birthday selection.
+  const resolvedDob = birthMonth && birthYear ? dobFromMonthYear(birthMonth, birthYear) : undefined;
+  const resolvedAge = ageFromDob(resolvedDob) ?? child?.age;
+  const ageBand = typeof resolvedAge === 'number' ? getAgeBandFromAge(resolvedAge) : undefined;
+  const ageBandLabel = ageBand ? AGE_BAND_INFO[ageBand].label : undefined;
 
   const toggleGame = (gameId: GameTypeId) => {
     setSettings(prev => {
@@ -118,6 +157,15 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
       return;
     }
 
+    if (typeof resolvedAge !== 'number') {
+      toast({
+        title: 'Birthday required',
+        description: 'Pick the birth month and year so we can set the right level.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     const finalName = trimmedName || child?.name || '';
     setSaving(true);
     try {
@@ -129,15 +177,17 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
         allowSocial: settings.allowSocial,
       };
 
+      const profileUpdates = { name: finalName, avatar, age: resolvedAge, dob: resolvedDob };
+
       if (isCreateMode) {
         if (!onCreate) {
           console.warn('Create handler is required when opening child profile modal without a child');
           return;
         }
-        await Promise.resolve(onCreate?.({ name: finalName, avatar, age }, settings));
+        await Promise.resolve(onCreate?.(profileUpdates, settings));
       } else {
         saveChildProfileSettings(child.id, settings);
-        await Promise.resolve(onSave(child.id, { name: finalName, avatar, age }, canonicalSettings));
+        await Promise.resolve(onSave(child.id, profileUpdates, canonicalSettings));
       }
       onClose();
     } catch (e) {
@@ -231,28 +281,62 @@ export default function EditChildProfileModal({ open, child, avatars, onClose, o
                     </div>
                   </div>
 
-                  {/* Age Selection */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-bold text-gray-700">Age ({age} years)</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {ageOptions.map(a => (
-                        <button
-                          key={a}
-                          onClick={() => setAge(a)}
-                          className={`
-                            w-10 h-10 rounded-full font-bold text-sm transition-all
-                            ${age === a 
-                              ? 'bg-primary text-white shadow-md scale-110' 
-                              : 'bg-white border-2 border-slate-200 text-slate-600 hover:border-primary/50'}
-                          `}
-                        >
-                          {a}
-                        </button>
-                      ))}
+                  {/* Birthday Selection (canonical age source) */}
+                  <div className="space-y-3">
+                    <Label className="text-sm font-bold text-gray-700">🎂 Birthday</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <select
+                        value={birthMonth ?? ''}
+                        onChange={(e) => setBirthMonth(e.target.value ? Number(e.target.value) : undefined)}
+                        className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-base appearance-none"
+                        aria-label="Birth month"
+                      >
+                        <option value="" disabled>Month</option>
+                        {BIRTH_MONTHS.map((m, i) => (
+                          <option key={m} value={i + 1}>{m}</option>
+                        ))}
+                      </select>
+                      <select
+                        value={birthYear ?? ''}
+                        onChange={(e) => setBirthYear(e.target.value ? Number(e.target.value) : undefined)}
+                        className="w-full px-3 py-3 rounded-xl border-2 border-slate-200 bg-white focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all text-base appearance-none"
+                        aria-label="Birth year"
+                      >
+                        <option value="" disabled>Year</option>
+                        {BIRTH_YEARS.map((y) => (
+                          <option key={y} value={y}>{y}</option>
+                        ))}
+                      </select>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Setting age automatically adjusts game difficulty and content.
-                    </p>
+
+                    {/* Gamified live age reveal */}
+                    <AnimatePresence mode="wait">
+                      {typeof resolvedAge === 'number' ? (
+                        <motion.div
+                          key={`${resolvedAge}-${ageBandLabel}`}
+                          initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                          animate={{ opacity: 1, scale: 1, y: 0 }}
+                          exit={{ opacity: 0, scale: 0.9 }}
+                          className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-purple-100 to-indigo-100 px-4 py-3"
+                        >
+                          <span className="text-3xl" aria-hidden>{avatar}</span>
+                          <div className="leading-tight">
+                            <p className="text-base font-black text-purple-900">
+                              {(name.trim() || 'Your child')} is {resolvedAge}! 🎉
+                            </p>
+                            {ageBandLabel && (
+                              <span className="inline-block mt-1 rounded-full bg-white/70 px-2.5 py-0.5 text-xs font-bold text-purple-700">
+                                Ages {ageBandLabel} level
+                              </span>
+                            )}
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Pick a birth month and year to set the right level. 🌱
+                        </p>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
               )}

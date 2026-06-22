@@ -15,6 +15,8 @@ export interface PlayerProfile {
   serverId?: string;
   synced?: boolean;
   age?: number;
+  /** Canonical date of birth (`YYYY-MM-01`). Exact age + age band are derived from this. */
+  dob?: string;
 }
 
 /** A completed game session record */

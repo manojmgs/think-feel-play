@@ -39,7 +39,7 @@ export interface SyncStatus {
 }
 
 // Local shape for profiles as stored by playerRepository
-type RepoProfile = { id: string; name?: string; avatar?: string; createdAt?: string; deviceId?: string; serverId?: string; synced?: boolean; age?: number | string; [k: string]: unknown };
+type RepoProfile = { id: string; name?: string; avatar?: string; createdAt?: string; deviceId?: string; serverId?: string; synced?: boolean; age?: number | string; dob?: string; [k: string]: unknown };
 
 export function useParentDashboard({ childName: propChildName, childAvatar: propChildAvatar, childId: propChildId }: ParentDashboardProps) {
   const navigate = useNavigate();
@@ -314,6 +314,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
             name: typeof p.name === 'string' ? p.name : 'Child',
             avatar: typeof p.avatar === 'string' ? p.avatar : '🧒',
             age: ageVal,
+            dob: typeof (p as RepoProfile).dob === 'string' ? (p as RepoProfile).dob : undefined,
             ageBand: getAgeBandLabel(getAgeBandFromAge(ageVal)),
             synced: (lp as RepoProfile).synced === true,
           });
@@ -343,8 +344,13 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
               setEmailVerificationRequiredForSync(false);
             }
              if (!(profilesResp.status === 401 || profilesResp.status === 403)) {
-               const serverList = (profilesResp.data as unknown as Array<Record<string, unknown>>) || [];
+               const rawList = (profilesResp.data as unknown as Array<Record<string, unknown>>) || [];
+               // Drop tombstoned rows so a profile deleted locally (pending server-delete)
+               // does not resurrect from the cloud before the delete confirms.
+               const serverList = playerRepository.filterTombstonedServerRows(rawList);
                serverList.forEach((pRec) => {
+                 // `age` here is already DOB-derived (canonical) by ApiClient.normalizeChildRow,
+                 // or the band midpoint for legacy rows without a date of birth.
                  const age = typeof pRec.age === 'number' ? (pRec.age as number) : (typeof pRec.age === 'string' && !isNaN(Number(pRec.age)) ? Number(pRec.age) : 6);
                  const idStr = String(pRec.id ?? '');
                  childrenMap.set(idStr, {
@@ -352,6 +358,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                    name: (pRec.name as string) || 'Child',
                    avatar: (pRec.avatar as string) || '🧒',
                    age,
+                   dob: typeof pRec.dob === 'string' ? pRec.dob : undefined,
                    ageBand: getAgeBandLabel(getAgeBandFromAge(age)),
                    synced: true,
                  });
@@ -380,6 +387,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                          deviceId: local.deviceId || undefined,
                          serverId: serverIdStr,
                          synced: true,
+                         dob: (typeof sp.dob === 'string' ? sp.dob : local.dob),
                          age: (typeof sp.age === 'number' ? sp.age : local.age),
                        }) as RepoProfile;
                        // replace local temp entry with merged server profile
@@ -389,7 +397,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
                        // ensure server profile exists in local storage
                        const exists = updatedProfiles.find(p => String(p.id) === serverIdStr || String((p as RepoProfile).serverId) === serverIdStr);
                        if (!exists) {
-                         const newProf = fromPlayerProfile({ id: serverIdStr, name: sp.name, avatar: sp.avatar, serverId: serverIdStr, synced: true, age: sp.age }) as RepoProfile;
+                         const newProf = fromPlayerProfile({ id: serverIdStr, name: sp.name, avatar: sp.avatar, serverId: serverIdStr, synced: true, dob: sp.dob, age: sp.age }) as RepoProfile;
                          updatedProfiles.push(newProf);
                        }
                      }
@@ -725,8 +733,24 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
             size="sm"
             onClick={() => {
               try {
+                const deletedIdStr = String(deleted.id);
+                const isServerBacked = !deletedIdStr.startsWith('local_');
+                // Cancel the in-flight/queued deletion so the profile is not
+                // filtered out of hydration after it is restored.
+                if (isServerBacked) playerRepository.cancelPendingDeletion(deletedIdStr);
+
                 const existing = playerRepository.getProfiles();
-                const restored = { id: String(deleted.id), name: deleted.name, avatar: deleted.avatar, createdAt: new Date().toISOString(), deviceId: 'restored', synced: false, age: deleted.age };
+                const restored = {
+                  id: deletedIdStr,
+                  name: deleted.name,
+                  avatar: deleted.avatar,
+                  createdAt: new Date().toISOString(),
+                  deviceId: 'restored',
+                  synced: isServerBacked,
+                  age: deleted.age,
+                  dob: deleted.dob,
+                  ...(isServerBacked ? { serverId: deletedIdStr } : {}),
+                };
                 const merged = [...existing, restored];
                 playerRepository.saveProfiles(merged as RepoProfile[]);
                 const all = merged.map((profile) => {
@@ -765,7 +789,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
 
   const handleSaveChildProfile = async (
     childId: string | number,
-    updates: { name: string; avatar: string; age: number },
+    updates: { name: string; avatar: string; age: number; dob?: string },
     _settings: ChildSettings
   ) => {
     try {
@@ -781,11 +805,11 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
   };
 
   const handleCreateChildProfile = async (
-    updates: { name: string; avatar: string; age: number },
+    updates: { name: string; avatar: string; age: number; dob?: string },
     settings: ChildSettings & { allowedGames?: string[]; startingDifficulty?: 'easy' | 'medium' | 'hard' | 'expert' },
   ) => {
     try {
-      const createdProfile = await createProfile(updates.name, updates.avatar, updates.age);
+      const createdProfile = await createProfile(updates.name, updates.avatar, updates.age, updates.dob);
       saveChildProfileSettings(createdProfile.id, settings);
       setSelectedChildId(createdProfile.id);
       toast({

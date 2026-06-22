@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/useAuth';
 import { ApiClient } from '@/services/api/ApiClient';
+import { playerRepository } from '@/services/storage/playerRepository';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
@@ -86,7 +87,12 @@ export function useProfileHydration({
       setProfilesHydrationStatus('ok');
 
       if (response.data && Array.isArray(response.data)) {
-        const backendProfiles: PlayerProfile[] = (response.data as unknown[]).map(toPlayerProfile);
+        // Drop tombstoned rows so a profile deleted locally (pending server-delete)
+        // does not resurrect from the cloud before the delete confirms.
+        const liveRows = playerRepository.filterTombstonedServerRows(
+          (response.data as unknown[]).map((row) => (row ?? {}) as Record<string, unknown>),
+        );
+        const backendProfiles: PlayerProfile[] = liveRows.map(toPlayerProfile);
         const reconciled = identity.reconcileLocalTempWithServer(localProfiles, backendProfiles);
         identity.commitProfiles(
           reconciled.map(toPlayerProfile),
