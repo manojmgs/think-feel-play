@@ -1,5 +1,9 @@
 ﻿import { verifyRequest, jsonError } from './_lib/auth';
-import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
+import {
+  hasFtueDraftPayload,
+  mapFtueDraftToRow,
+  mapFtueRowToDraft,
+} from './_lib/ftueStatePayload';
 
 /**
  * Teacher FTUE Endpoint
@@ -28,20 +32,16 @@ async function getFTUEState(supabase: any, userProfileId: string) {
 }
 
 async function saveFTUEState(supabase: any, userProfileId: string, state: Record<string, any>) {
-  // Validate teacher_path if provided
-  if (state.teacher_path && !['school', 'independent'].includes(state.teacher_path)) {
+  const teacherPath = state.teacherPath ?? state.teacher_path;
+  if (teacherPath && !['school', 'independent'].includes(String(teacherPath))) {
     throw Object.assign(new Error('Invalid teacher_path. Must be "school" or "independent"'), { status: 400 });
   }
 
+  const row = mapFtueDraftToRow('teacher', userProfileId, state);
+
   const { data, error } = await supabase
     .from('ftue_state')
-    .upsert({
-      auth_user_id: userProfileId,
-      role: 'teacher',
-      ...state,
-      updated_at: new Date().toISOString(),
-      sync_status: 'synced'
-    }, {
+    .upsert(row, {
       onConflict: 'auth_user_id,role'
     })
     .select()
@@ -60,13 +60,8 @@ export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
-    const { user, profile, supabase } = await verifyRequest(req);
-
-    if (!profile?.id) {
-      return jsonError('Profile not found', 404);
-    }
-
-    const userProfileId = profile.id;
+    const { user, supabase } = await verifyRequest(req);
+    const userProfileId = user.id;
 
     // GET: Load teacher FTUE state
     if (req.method === 'GET') {
@@ -75,15 +70,11 @@ export default async function handler(req: Request) {
       const state = await getFTUEState(supabase, userProfileId);
 
       if (!state) {
-        return Response.json({
-          state: null,
-          message: 'No existing teacher FTUE state',
-          source: 'database'
-        });
+        return Response.json({ state: null, message: 'No existing teacher FTUE state', source: 'database' });
       }
 
       return Response.json({
-        state,
+        state: mapFtueRowToDraft('teacher', state as Record<string, unknown>),
         message: 'Loaded teacher FTUE state',
         source: 'database'
       });
@@ -103,28 +94,27 @@ export default async function handler(req: Request) {
         language: body.language
       });
 
-      // Validate: at least one field required
-      if (!body.teacher_name && !body.teacher_email && !body.teacher_institution && !body.teacher_path && !body.school_code && !body.language) {
-        return jsonError('At least one field is required', 400);
+      if (!hasFtueDraftPayload(body)) {
+        return Response.json({ error: 'At least one field is required' }, { status: 400 });
       }
 
       const savedState = await saveFTUEState(supabase, userProfileId, body);
 
       return Response.json({
         id: savedState.id,
-        state: savedState,
+        state: mapFtueRowToDraft('teacher', savedState as Record<string, unknown>),
         message: 'Teacher FTUE state saved',
         source: 'database',
         saved: true
       });
     }
 
-    return jsonError('Method not allowed', 405);
+    return Response.json({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     const status = (error as any)?.status || 500;
     console.error('[ftue-teacher] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
 

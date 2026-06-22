@@ -1,5 +1,4 @@
 ﻿import { verifyRequest, jsonError } from './_lib/auth';
-import { createSupabaseAdminClient } from './_lib/supabaseAdmin';
 
 /**
  * User preferences endpoints:
@@ -62,34 +61,44 @@ export default async function handler(req: Request) {
     // GET /api/user-preferences?route=language
     if (req.method === 'GET' && route === 'language') {
       const { profile, supabase } = await verifyRequest(req);
-      if (!profile?.id) throw Object.assign(new Error('Profile not found'), { status: 404 });
+      if (!profile?.id) {
+        return Response.json({ language: 'en', source: 'fallback', saved: false });
+      }
 
-      const result = await getLanguagePreference(supabase, profile.id);
-      return Response.json(result);
+      try {
+        const result = await getLanguagePreference(supabase, profile.id);
+        return Response.json(result);
+      } catch (error) {
+        const { message } = jsonError(error);
+        console.warn('[user-preferences] Falling back to default language:', message);
+        return Response.json({ language: 'en', source: 'fallback', saved: false });
+      }
     }
 
     // POST /api/user-preferences?route=language
     if (req.method === 'POST' && route === 'language') {
       const { profile, supabase } = await verifyRequest(req);
-      if (!profile?.id) throw Object.assign(new Error('Profile not found'), { status: 404 });
 
       const bodyText = await req.text();
       const body = JSON.parse(bodyText) as { language: string };
 
       if (!body.language) {
-        throw Object.assign(new Error('language field is required'), { status: 400 });
+        return Response.json({ error: 'language field is required' }, { status: 400 });
+      }
+
+      if (!profile?.id) {
+        return Response.json({ language: body.language, source: 'fallback', saved: false });
       }
 
       const result = await setLanguagePreference(supabase, profile.id, body.language);
       return Response.json(result);
     }
 
-    return jsonError('Not found', 404);
+    return Response.json({ error: 'Not found' }, { status: 404 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
-    const status = (error as any)?.status || 500;
+    const { message, status } = jsonError(error);
     console.error('[user-preferences] Error:', message);
-    return jsonError(message, status);
+    return Response.json({ error: message }, { status });
   }
 }
 
