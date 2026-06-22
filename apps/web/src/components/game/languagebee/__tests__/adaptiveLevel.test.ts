@@ -1,0 +1,184 @@
+// @languagebee-mode
+/**
+ * LanguageBee — Adaptive CEFR up/down (ZPD outer loop) tests.
+ *
+ * Covers:
+ *   - shouldLevelDown pure thresholds (floor, window, accuracy)
+ *   - recordLangSession applies gentle step-down on sustained struggle
+ *   - step-down never goes below A1
+ *   - level-up still works and is mutually exclusive with level-down
+ *   - step-down resets the rolling window (no demotion yo-yo)
+ */
+import { describe, it, expect } from 'vitest';
+import {
+  shouldLevelDown,
+  shouldLevelUp,
+  LEVEL_DOWN_ACCURACY,
+  LEVEL_DOWN_CONSECUTIVE_SESSIONS,
+  defaultLanguageCEFRProgress,
+  CEFR_LEVEL_META,
+  type LanguageCEFRProgress,
+} from '../types/languageBeeLanguage';
+import {
+  defaultMultiLangState,
+  recordLangSession,
+  type LanguageProgressStoragePort,
+  type MultiLangProgressState,
+} from '../domain/multiLangProgressRepository';
+
+// ── In-memory storage mock ──────────────────────────────────────────────────
+
+function createMockStorage(): LanguageProgressStoragePort & { store: Map<string, string> } {
+  const store = new Map<string, string>();
+  return {
+    store,
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => { store.set(key, value); },
+  };
+}
+
+function progressAt(
+  level: LanguageCEFRProgress['currentLevel'],
+  accuracies: number[],
+): LanguageCEFRProgress {
+  return {
+    ...defaultLanguageCEFRProgress('es'),
+    currentLevel: level,
+    unlockedLevels: ['A1', 'A2', 'B1'].slice(0, ['A1', 'A2', 'B1', 'B2', 'C1'].indexOf(level) + 1) as LanguageCEFRProgress['unlockedLevels'],
+    recentAccuracies: accuracies,
+  };
+}
+
+// ── shouldLevelDown ─────────────────────────────────────────────────────────
+
+describe('shouldLevelDown', () => {
+  it('never steps down below the A1 floor', () => {
+    const struggling = progressAt('A1', [10, 10, 10]);
+    expect(shouldLevelDown(struggling)).toBe(false);
+  });
+
+  it('requires a full window of sustained struggle', () => {
+    const tooFew = progressAt('B1', [10, 10]);
+    expect(tooFew.recentAccuracies.length).toBeLessThan(LEVEL_DOWN_CONSECUTIVE_SESSIONS);
+    expect(shouldLevelDown(tooFew)).toBe(false);
+  });
+
+  it('steps down when the last N sessions are all below the struggle threshold', () => {
+    const struggling = progressAt('B1', [35, 30, 38]);
+    expect(struggling.recentAccuracies.every(a => a < LEVEL_DOWN_ACCURACY)).toBe(true);
+    expect(shouldLevelDown(struggling)).toBe(true);
+  });
+
+  it('does NOT step down if any recent session is at/above the threshold', () => {
+    const recovering = progressAt('B1', [30, LEVEL_DOWN_ACCURACY, 30]);
+    expect(shouldLevelDown(recovering)).toBe(false);
+  });
+
+  it('ignores older sessions outside the struggle window', () => {
+    // First two are bad but the visible window (last 3) contains a good run.
+    const mixed = progressAt('B1', [10, 10, 90, 85, 80]);
+    expect(shouldLevelDown(mixed)).toBe(false);
+  });
+});
+
+// ── recordLangSession adaptive outer loop ───────────────────────────────────
+
+describe('recordLangSession — gentle step-down', () => {
+  function seed(level: LanguageCEFRProgress['currentLevel'], accuracies: number[]): {
+    storage: ReturnType<typeof createMockStorage>;
+    state: MultiLangProgressState;
+  } {
+    const storage = createMockStorage();
+    const base = defaultMultiLangState('child-1', 'es');
+    const state: MultiLangProgressState = {
+      ...base,
+      languageProgress: {
+        es: progressAt(level, accuracies),
+      },
+    };
+    return { storage, state };
+  }
+
+  it('steps B1 down to A2 after sustained struggle and flags leveledDown', () => {
+    // Two prior poor sessions; this session completes the struggle window.
+    const { storage, state } = seed('B1', [30, 35]);
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'B1',
+      ageBand: '11-13',
+      wordsCorrect: 1,
+      accuracyPercent: 20,
+    });
+
+    expect(result.leveledDown).toBe(true);
+    expect(result.leveledUp).toBe(false);
+    expect(result.newLevel).toBe('A2');
+    // Window reset so the child gets a clean run at the easier level.
+    expect(result.state.languageProgress.es?.recentAccuracies).toEqual([]);
+    expect(result.state.languageProgress.es?.wordsAtLevel).toBe(0);
+  });
+
+  it('does not step A1 below the floor even when struggling', () => {
+    const { storage, state } = seed('A1', [10, 10]);
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'A1',
+      ageBand: '5-7',
+      wordsCorrect: 0,
+      accuracyPercent: 10,
+    });
+
+    expect(result.leveledDown).toBe(false);
+    expect(result.newLevel).toBe('A1');
+  });
+
+  it('does not step down on a single bad session', () => {
+    const { storage, state } = seed('B1', [85, 80]);
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'B1',
+      ageBand: '11-13',
+      wordsCorrect: 1,
+      accuracyPercent: 20,
+    });
+
+    expect(result.leveledDown).toBe(false);
+    expect(result.newLevel).toBe('B1');
+  });
+});
+
+describe('recordLangSession — level-up still works and is mutually exclusive', () => {
+  it('levels up on mastery and never also flags leveledDown', () => {
+    const storage = createMockStorage();
+    const meta = CEFR_LEVEL_META.A1;
+    // Enough mastered words + accuracy window just below the final session.
+    const primed: LanguageCEFRProgress = {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'A1',
+      wordsAtLevel: meta.wordsToMaster, // already met after this session's add
+      recentAccuracies: Array(meta.consecutiveSessions - 1).fill(meta.accuracyThreshold + 5),
+    };
+    const state: MultiLangProgressState = {
+      ...defaultMultiLangState('child-1', 'es'),
+      languageProgress: { es: primed },
+    };
+
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'A1',
+      ageBand: '5-7',
+      wordsCorrect: 5,
+      accuracyPercent: meta.accuracyThreshold + 5,
+    });
+
+    expect(result.leveledUp).toBe(true);
+    expect(result.leveledDown).toBe(false);
+    expect(result.newLevel).toBe('A2');
+  });
+
+  it('a struggling progress can never simultaneously qualify for level-up', () => {
+    const struggling = progressAt('B1', [30, 30, 30]);
+    expect(shouldLevelUp(struggling, '11-13')).toBe(false);
+    expect(shouldLevelDown(struggling)).toBe(true);
+  });
+});
