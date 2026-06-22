@@ -19,6 +19,22 @@ const mimeTypes = {
   '.woff2': 'font/woff2',
 };
 
+// In-memory cache of file buffers. The dist asset set is small and static, so
+// caching avoids opening a new file descriptor per request, which previously
+// exhausted descriptors (EMFILE) and crashed the server under Playwright's
+// parallel workers.
+const fileCache = new Map();
+
+function readFileCached(filePath) {
+  const cached = fileCache.get(filePath);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const buffer = fs.readFileSync(filePath);
+  fileCache.set(filePath, buffer);
+  return buffer;
+}
+
 const server = http.createServer((request, response) => {
   try {
     const url = new URL(request.url ?? '/', `http://${host}:${port}`);
@@ -37,7 +53,7 @@ const server = http.createServer((request, response) => {
 
     const ext = path.extname(filePath).toLowerCase();
     response.setHeader('Content-Type', mimeTypes[ext] || 'application/octet-stream');
-    fs.createReadStream(filePath).pipe(response);
+    response.end(readFileCached(filePath));
   } catch (error) {
     response.statusCode = 500;
     response.end(error instanceof Error ? error.message : String(error));
