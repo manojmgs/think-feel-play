@@ -20,6 +20,7 @@ export type FtueSyncPayload = {
     name: string;
     avatar: string;
     age: number;
+    dob?: string;
     language?: string;
   };
   completedAtIso: string;

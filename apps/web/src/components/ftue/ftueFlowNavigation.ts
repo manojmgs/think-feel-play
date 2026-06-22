@@ -11,6 +11,7 @@ const DEFAULT_BACK_STEP_ORDER: FTUEStep[] = [
   'privacy-policy',
   'consent',
   'parent-pin',
+  'create-profile',
   'age',
   'avatar',
   'parent-setup',
@@ -27,6 +28,7 @@ export function resolveFtueBackStep(step: FTUEStep, role: UserRole | null): FTUE
   if (step === 'teacher-setup') return 'teacher-path-select';
   if (step === 'school-code' || step === 'teacher-heatmap-wow') return 'teacher-setup';
   if (step === 'parent-verification' && role === FtueRole.Parent) return 'value-prop';
+  if (step === 'parent-setup' && role === FtueRole.Parent) return 'create-profile';
 
   const currentIndex = DEFAULT_BACK_STEP_ORDER.indexOf(step);
   if (currentIndex <= 0) return null;

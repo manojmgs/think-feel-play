@@ -54,6 +54,7 @@ export interface FTUEState {
   language: string;
   consentLocale?: string | null;
   age: number;
+  childDob?: string | null;
   ageGroup: AgeGroup;
   avatar: AvatarConfig | null;
   parentSettings: ParentSettings | null;
@@ -81,6 +82,7 @@ export const initialFTUEState: FTUEState = {
   consentLocale: null,
   language: '',
   age: 0,
+  childDob: null,
   ageGroup: AGE_BANDS.TINY_EXPLORERS,
   avatar: null,
   parentSettings: null,

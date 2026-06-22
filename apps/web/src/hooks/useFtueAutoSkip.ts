@@ -77,7 +77,7 @@ export function useFtueAutoSkip({
               description: 'Add your child profile before finishing setup.',
               variant: 'destructive',
             });
-            updateState({ currentStep: 'avatar' });
+            updateState({ currentStep: 'create-profile' });
             return;
           }
           updateState({ parentPinSet: true });
@@ -113,7 +113,7 @@ export function useFtueAutoSkip({
             description: 'Add your child profile before finishing setup.',
             variant: 'destructive',
           });
-          updateState({ currentStep: 'avatar' });
+          updateState({ currentStep: 'create-profile' });
           return;
         }
       } catch (err) {
@@ -136,20 +136,20 @@ export function useFtueAutoSkip({
 
     if (verifiedEmail) {
       void hydrateChildProfilesFromDb();
-      updateState({ parentEmail: verifiedEmail, currentStep: 'privacy-policy' });
+      updateState({ parentEmail: verifiedEmail, currentStep: 'consent' });
       return;
     }
 
     if (isAuthenticated && user?.email) {
       // Authenticated user hit parent-verification (stale state or new session).
-      // Advance past it — their email is already confirmed via auth.
+      // Advance straight to consent — their email is already confirmed via auth.
       // Preserve language + role from stale state; ensure role is set to parent.
       void hydrateChildProfilesFromDb();
       updateState({
         role: FtueRole.Parent,
         parentEmail: user.email,
         parentName: user.displayName ?? null,
-        currentStep: 'privacy-policy',
+        currentStep: 'consent',
       });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps

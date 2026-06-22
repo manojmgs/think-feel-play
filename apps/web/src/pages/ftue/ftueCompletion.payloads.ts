@@ -13,6 +13,7 @@ export interface FtueChildProfilePayload {
   name: string;
   avatar: string;
   age: number;
+  dob?: string;
   language: string;
 }
 
@@ -38,6 +39,7 @@ export function buildChildProfilePayload(state: FTUEState): FtueChildProfilePayl
     name: explicitName,
     avatar: state.avatar?.emoji || '🧒',
     age: state.age || 6,
+    dob: state.childDob || undefined,
     language: state.language || 'en',
   };
 }

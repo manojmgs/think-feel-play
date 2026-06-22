@@ -120,7 +120,7 @@ export function useParentFtueHandlers({
       try { browserStorage.setItem(FTUE_STORAGE_KEYS.parentPortalEnabled, 'true'); } catch { /* ignore */ }
     }
 
-    goToStep('age');
+    goToStep(state.role === FtueRole.Parent ? 'create-profile' : 'age');
   }, [state, user, updateState, goToStep]);
 
   const handleParentSetupComplete = useCallback((settings: ParentSettings) => {
