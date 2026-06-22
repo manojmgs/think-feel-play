@@ -1,5 +1,6 @@
 import { getCurrentConsentVersion } from '@/constants/consent';
 import { consentStore, type LayeredConsentRecord } from '@/services/storage/consentStore';
+import { supabase } from '@/lib/supabase';
 
 export type FtueConsentPersonaRole = 'parent' | 'kid' | 'teacher';
 export type FtueConsentSaveFailureKind = 'cloud' | 'storage';
@@ -33,6 +34,19 @@ export interface FtueConsentSaveOptions {
   fetchImpl?: typeof fetch;
   maxCloudAttempts?: number;
   saveRecord?: (record: LayeredConsentRecord) => Promise<void>;
+  /** Resolves the Supabase access token used to authenticate the cloud consent write. */
+  getAccessToken?: () => Promise<string | null>;
+}
+
+/** Default access-token resolver: reads the current Supabase session JWT. */
+async function resolveSupabaseAccessToken(): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) return null;
+    return data.session.access_token ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export class FtueConsentSaveError extends Error {
@@ -86,13 +100,19 @@ export async function saveConsentAuditRecordWithRetry(
   const fetchImpl = options.fetchImpl ?? fetch;
   const endpoint = options.endpoint ?? '/api/consent-accept';
   const maxCloudAttempts = options.maxCloudAttempts ?? 3;
+  const getAccessToken = options.getAccessToken ?? resolveSupabaseAccessToken;
+  const accessToken = await getAccessToken();
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
   let lastError: unknown = null;
 
   for (let attempt = 1; attempt <= maxCloudAttempts; attempt += 1) {
     try {
       const response = await fetchImpl(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         credentials: 'same-origin',
         body: JSON.stringify(payload),
       });
