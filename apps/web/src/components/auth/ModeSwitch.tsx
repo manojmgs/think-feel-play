@@ -31,10 +31,13 @@ export function ModeSwitch() {
 
   const roles = user?.roles ?? [];
   const rolesAsStrings = roles as string[];
-  const isDualRole = rolesAsStrings.includes(AuthRole.Teacher)
-    || rolesAsStrings.includes(AuthRole.TeacherAdmin)
-    || rolesAsStrings.includes(AuthRole.Parent)
+  const hasTeacherRole = rolesAsStrings.includes(AuthRole.Teacher)
+    || rolesAsStrings.includes(AuthRole.TeacherAdmin);
+  const hasParentRole = rolesAsStrings.includes(AuthRole.Parent)
     || rolesAsStrings.includes(AuthRole.ParentAdmin);
+  // Only dual-role users (both a teacher AND a parent role) get the switcher.
+  // A parent-only account must not see a Teacher view, and vice versa.
+  const isDualRole = hasTeacherRole && hasParentRole;
   if (!isDualRole) return null;
 
   const teacherMode = resolveDashboardViewContext(user?.activeRole) === 'teacher-dashboard';
