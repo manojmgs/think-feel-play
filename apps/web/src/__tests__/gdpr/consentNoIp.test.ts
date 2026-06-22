@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  insertMock: vi.fn(),
   singleMock: vi.fn(),
   upsertMock: vi.fn(),
   fromMock: vi.fn(),
@@ -34,7 +35,8 @@ describe('consent-accept GDPR handling', () => {
       error: null,
     });
     mocks.upsertMock.mockReturnValue({ select: () => ({ single: mocks.singleMock }) });
-    mocks.fromMock.mockReturnValue({ upsert: mocks.upsertMock });
+    mocks.insertMock.mockResolvedValue({ error: null });
+    mocks.fromMock.mockReturnValue({ upsert: mocks.upsertMock, insert: mocks.insertMock });
     mocks.verifyRequestMock.mockResolvedValue({
       user: { id: 'auth-user-1' },
       profile: { id: 'profile-1' },
@@ -52,7 +54,7 @@ describe('consent-accept GDPR handling', () => {
         persona_role: 'parent',
         ip_address: '203.0.113.10',
         user_agent: 'test-agent',
-        consent_version: '1.0',
+        consent_version: '2026-05-10-v1',
       }),
     }));
 
@@ -60,8 +62,10 @@ describe('consent-accept GDPR handling', () => {
     expect(mocks.fromMock).toHaveBeenCalledWith('consent_records');
     expect(mocks.upsertMock).toHaveBeenCalledTimes(1);
     expect(mocks.upsertMock.mock.calls[0][0]).toHaveProperty('auth_user_id', 'auth-user-1');
+    expect(mocks.upsertMock.mock.calls[0][0]).toHaveProperty('consent_version', '2026-05-10');
     expect(mocks.upsertMock.mock.calls[0][0]).not.toHaveProperty('ip_address');
     expect(mocks.upsertMock.mock.calls[0][0]).not.toHaveProperty('ip_hash');
+    expect(mocks.insertMock.mock.calls[0][0]).toHaveProperty('consent_version', '2026-05-10');
   });
 
   it('ships a migration that drops IP columns from consent_records', () => {
