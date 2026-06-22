@@ -17,7 +17,7 @@ import { test, expect } from '@playwright/test';
 async function getIndexedDbProfiles(page: import('@playwright/test').Page): Promise<unknown[]> {
   return page.evaluate(async () => {
     return new Promise((resolve) => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('profiles')) {
@@ -38,7 +38,7 @@ async function getIndexedDbProfiles(page: import('@playwright/test').Page): Prom
 async function getIndexedDbPendingActions(page: import('@playwright/test').Page): Promise<unknown[]> {
   return page.evaluate(async () => {
     return new Promise((resolve) => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('pending_actions')) {
@@ -59,7 +59,7 @@ async function getIndexedDbPendingActions(page: import('@playwright/test').Page)
 async function setupIndexedDb(page: import('@playwright/test').Page) {
   await page.evaluate(async () => {
     return new Promise<void>((resolve) => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
@@ -95,7 +95,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     // Write demo profile
     await page.evaluate(async () => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         const tx = db.transaction(['profiles', 'pending_actions'], 'readwrite');
@@ -135,7 +135,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     // Write demo profile
     await page.evaluate(async () => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         const tx = db.transaction('profiles', 'readwrite');
@@ -155,7 +155,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     // Simulate migration: delete old, write new
     await page.evaluate(async () => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         const tx = db.transaction('profiles', 'readwrite');
@@ -189,7 +189,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     // Write migration action
     await page.evaluate(async () => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         const tx = db.transaction('pending_actions', 'readwrite');
@@ -225,7 +225,7 @@ test.describe('Demo → Real Migration E2E', () => {
 
     // Write migrated profile
     await page.evaluate(async () => {
-      const req = indexedDB.open('pequemente_offline', 2);
+      const req = indexedDB.open('pequemente_offline', 3);
       req.onsuccess = () => {
         const db = req.result;
         const tx = db.transaction('profiles', 'readwrite');
@@ -258,7 +258,7 @@ test.describe('Demo → Real Migration E2E', () => {
     // Write same UID twice (simulating repeated migration)
     for (let i = 0; i < 3; i++) {
       await page.evaluate(async () => {
-        const req = indexedDB.open('pequemente_offline', 2);
+        const req = indexedDB.open('pequemente_offline', 3);
         req.onsuccess = () => {
           const db = req.result;
           const tx = db.transaction('profiles', 'readwrite');

@@ -63,10 +63,17 @@ async function seedDemoSession(page: Page, sessionCount = 3, daysUntilExpiry = 6
     } catch { /* ignore */ }
 
     // Write to IndexedDB: kv store, key: demo:kid:v1
-    const req = indexedDB.open('pequemente_offline', 2);
+    const req = indexedDB.open('pequemente_offline', 3);
     req.onupgradeneeded = () => {
       const db = req.result;
+      // Full shared schema — must match offlineDb.applyOfflineSchema so the app
+      // does not find missing stores if this seed wins the open race.
       if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+      if (!db.objectStoreNames.contains('profiles')) db.createObjectStore('profiles', { keyPath: 'uid' });
+      if (!db.objectStoreNames.contains('pending_actions')) {
+        const store = db.createObjectStore('pending_actions', { keyPath: 'id' });
+        store.createIndex('createdAt', 'createdAt', { unique: false });
+      }
     };
     req.onsuccess = () => {
       const db = req.result;
