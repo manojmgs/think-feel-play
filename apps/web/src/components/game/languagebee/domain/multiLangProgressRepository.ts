@@ -18,6 +18,7 @@
 import {
   defaultLanguageCEFRProgress,
   shouldLevelUp,
+  shouldLevelDown,
   CEFR_LEVELS_ORDER,
 } from '../types/languageBeeLanguage';
 import { CEFR_LEVEL_META } from '../types/languageBeeLanguage';
@@ -166,7 +167,12 @@ export interface RecordSessionResult {
   state: MultiLangProgressState;
   /** true if the child levelled up during this session */
   leveledUp: boolean;
-  /** The current level (new if leveledUp, unchanged otherwise) */
+  /**
+   * true if the child was gently stepped DOWN a level after sustained struggle.
+   * Shame-free contract: callers MUST NOT show "you dropped a level" copy.
+   */
+  leveledDown: boolean;
+  /** The current level (new if leveledUp/leveledDown, unchanged otherwise) */
   newLevel: CEFRLevel;
 }
 
@@ -211,8 +217,11 @@ export function recordLangSession(
     lastPlayedIso: new Date().toISOString(),
   };
 
-  // Check level-up
+  // Adaptive outer loop: level-up on mastery, gentle level-down on sustained
+  // struggle. The two are mutually exclusive (one needs high accuracy, the
+  // other low), but the else-if makes that explicit and prevents both firing.
   let leveledUp = false;
+  let leveledDown = false;
   let finalProgress = updatedProgress;
 
   if (isCurrentLevel && shouldLevelUp(updatedProgress, input.ageBand)) {
@@ -229,6 +238,21 @@ export function recordLangSession(
       };
       leveledUp = true;
     }
+  } else if (isCurrentLevel && shouldLevelDown(updatedProgress)) {
+    const currentIdx = CEFR_LEVELS_ORDER.indexOf(updatedProgress.currentLevel);
+    const prevLevel = CEFR_LEVELS_ORDER[currentIdx - 1];
+
+    if (prevLevel) {
+      // Step down to rebuild confidence. Reset the rolling window so the child
+      // gets a clean run at the easier level instead of immediately re-triggering.
+      finalProgress = {
+        ...updatedProgress,
+        currentLevel: prevLevel,
+        wordsAtLevel: 0,
+        recentAccuracies: [],
+      };
+      leveledDown = true;
+    }
   }
 
   const nextState: MultiLangProgressState = {
@@ -244,6 +268,7 @@ export function recordLangSession(
   return {
     state: nextState,
     leveledUp,
+    leveledDown,
     newLevel: finalProgress.currentLevel,
   };
 }

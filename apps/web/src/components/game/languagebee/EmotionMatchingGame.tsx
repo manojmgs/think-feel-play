@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 
 import { getRandomEmotionWords } from '@/data/languagebee/emotionScenarios';
 import { EQ_SUB_SKILLS } from '@/config/skillsConfig';
+import { bloomForGameType } from './engine/bloom';
 import type {
   LanguageGameQuestion,
   QuestionResult,
@@ -111,6 +112,7 @@ export function EmotionMatchingGame({
         learningStage: 'recognition',
         source: 'built-in',
         languageCode: 'en',
+        bloomLevel: bloomForGameType('emotion-matching'),
       };
     });
 

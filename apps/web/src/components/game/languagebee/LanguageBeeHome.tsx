@@ -25,6 +25,7 @@ import {
   AGE_BAND_CEFR_ACCESS,
 } from './types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress, SupportLanguage } from './types/languageBeeLanguage';
+import { isLanguageGameAllowedForAge } from './engine/bloom';
 import { tUI } from './i18n/i18n';
 
 // ── Game catalogue ────────────────────────────────────────────────────────────
@@ -272,9 +273,16 @@ export function LanguageBeeHome({
   const currentLevel: CEFRLevel = currentCEFRProgress?.currentLevel ?? 'A1';
   const currentCEFRIdx = CEFR_ORDER.indexOf(currentLevel);
 
+  // Bloom safety net (doc/BLOOM_TAXONOMY_LAYER.md §4): never surface a game whose
+  // cognitive depth exceeds what the child's age band permits, even if an unlock
+  // extended the age cap. minAge gating stays as the primary, finer control.
+  const effectiveBand: AgeBand =
+    isNextBandUnlocked && nextBand ? nextBand : ageBand;
+
   const availableGames = ALL_GAMES.filter(game => {
     if (!game.available) return false;
     if (game.minAge > baseAgeCap) return false;
+    if (!isLanguageGameAllowedForAge(game.id, effectiveBand)) return false;
     if (game.minCEFR) {
       const gameCEFRIdx = CEFR_ORDER.indexOf(game.minCEFR);
       if (gameCEFRIdx > currentCEFRIdx) return false;

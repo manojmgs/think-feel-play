@@ -305,6 +305,26 @@ export const UnifiedSessionService = {
   },
 
   /**
+   * Mark a session as reflected-upon (metacognition completed).
+   * Powers the parent-dashboard "🧠 Reflected" indicator. Best-effort: a missing
+   * session id is a no-op (reflection must never break the session flow).
+   */
+  markSessionReflected(sessionId: string, engaged: boolean): UnifiedGameSession | null {
+    const all = loadAllSessions();
+    const idx = all.findIndex(s => s.id === sessionId);
+    if (idx === -1) return null;
+
+    const target = all[idx];
+    const updated: UnifiedGameSession = {
+      ...target,
+      metadata: { ...(target.metadata ?? {}), reflected: true, reflectionEngaged: engaged },
+    };
+    all[idx] = updated;
+    saveAllSessions(all);
+    return updated;
+  },
+
+  /**
    * Get all sessions for a profile
    */
   getSessionsForProfile(profileId: string): UnifiedGameSession[] {
@@ -531,6 +551,16 @@ export function createLanguageBeeSession(
     correctAnswers: number;
     accuracyPercent: number;
     totalTimeSpent: number;
+    /** Target language being LEARNED this session (e.g. 'es'). */
+    language?: string;
+    /** CEFR level played this session (e.g. 'A1'). */
+    cefrLevel?: string;
+    /** True if the child levelled up at the end of this session. */
+    leveledUp?: boolean;
+    /** True if the child was gently stepped down a level (shame-free; do not surface as failure). */
+    leveledDown?: boolean;
+    /** Resulting CEFR level after any up/down step (defaults to cefrLevel). */
+    newCefrLevel?: string;
   }
 ): SaveSessionInput {
   const skillMap: Record<string, SkillCategory[]> = {
@@ -540,6 +570,20 @@ export function createLanguageBeeSession(
     'pronunciation': ['pronunciation', 'vocabulary'],
     'emotion-matching': ['emotion-awareness', 'vocabulary'],
   };
+
+  // Parent-dashboard metadata: lets the dashboard show WHAT language + level the
+  // child practised and whether they progressed. Designed to be time-period
+  // agnostic — each session is self-describing so future week/month/year rollups
+  // can aggregate without schema changes.
+  const languageMeta = result.language
+    ? {
+        language: result.language,
+        cefrLevel: result.cefrLevel ?? null,
+        newCefrLevel: result.newCefrLevel ?? result.cefrLevel ?? null,
+        leveledUp: result.leveledUp ?? false,
+        leveledDown: result.leveledDown ?? false,
+      }
+    : undefined;
 
   return {
     profileId,
@@ -555,6 +599,9 @@ export function createLanguageBeeSession(
     totalQuestions: result.totalQuestions,
     skillsPracticed: skillMap[result.gameType] || ['vocabulary'],
     difficulty: 'easy',
+    // CEFR level is the meaningful "level" for language games.
+    level: result.newCefrLevel ?? result.cefrLevel,
+    ...(languageMeta ? { metadata: { language: languageMeta } } : {}),
   };
 }
 

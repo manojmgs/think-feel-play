@@ -11,6 +11,9 @@
  * @see doc/languagebee/LANGUAGE_GAME_TEMPLATE.md
  */
 
+// Bloom's Taxonomy depth axis (doc/BLOOM_TAXONOMY_LAYER.md, P0 binding).
+import type { BloomLevel } from './bloom';
+
 // Note: French ('fr') staged for future release. Remove from active supported
 // languages until content translations are available to avoid widespread
 // missing-key compile errors. Add back 'fr' only when translation coverage is
@@ -149,6 +152,12 @@ export interface LanguageGameQuestion {
   createdBy?: string; // parentId or teacherId
   /** The language code of the target language the question belongs to (what the child is learning) */
   languageCode: TargetLanguage;
+  /**
+   * Bloom's Taxonomy depth (doc/BLOOM_TAXONOMY_LAYER.md). Optional in Phase 1;
+   * derived from the game format via `bloomForGameType`. Age-gated by
+   * `BLOOM_GATING_BY_AGE` — never deeper than the child's age band permits.
+   */
+  bloomLevel?: BloomLevel;
 }
 
 /**

@@ -44,7 +44,9 @@ import {
   type MultiLangProgressState,
 } from './domain/multiLangProgressRepository';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
-import ReflectionGate, { type ReflectionResponse } from '@/components/game/ReflectionGate';
+import { ReflectionStep } from './ReflectionStep';
+import { shouldReflect, type ReflectionResult } from './engine/reflection';
+import { saveReflection } from './domain/reflectionRepository';
 import { persistThenReflect } from '@/components/game/reflection/reflectAfterPersist';
 
 import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
@@ -75,7 +77,11 @@ export function LanguageBee({
   const [selectedGame, setSelectedGame] = useState<LanguageGameType | null>(null);
   const [gameResults, setGameResults] = useState<LanguageGameResults | null>(null);
   const [showReflectionGate, setShowReflectionGate] = useState(false);
-  const [_pendingReflectionContext, setPendingReflectionContext] = useState<{ sessionId?: string; gameId: string } | null>(null);
+  const [reflectionContext, setReflectionContext] = useState<{
+    sessionId?: string;
+    language: TargetLanguage;
+    cefrLevel: CEFRLevel;
+  } | null>(null);
   const [leveledUpTo, setLeveledUpTo] = useState<CEFRLevel | null>(null);
 
   const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
@@ -141,10 +147,16 @@ export function LanguageBee({
     return names[gameType] || 'Language Game';
   }, []);
 
-  const handleReflectionContinue = useCallback((_resp: ReflectionResponse) => {
+  const handleReflectionComplete = useCallback((result: ReflectionResult) => {
+    // Persist the reflection moment (parent-dashboard truth, time-period ready).
+    saveReflection(storage, getCurrentProfileId(profileId), result);
+    // Mark the originating session so the dashboard can show a "🧠 Reflected" badge.
+    if (result.sessionId) {
+      UnifiedSessionService.markSessionReflected(result.sessionId, result.engaged);
+    }
     setShowReflectionGate(false);
-    setPendingReflectionContext(null);
-  }, []);
+    setReflectionContext(null);
+  }, [storage, profileId]);
 
   const handleGameComplete = useCallback((results: LanguageGameResults) => {
     setGameResults(results);
@@ -171,7 +183,7 @@ export function LanguageBee({
       r => r.qualityRank === 0
     ).length;
 
-    const { state: nextMultiLang, leveledUp, newLevel } = recordLangSession(
+    const { state: nextMultiLang, leveledUp, leveledDown, newLevel } = recordLangSession(
       storage,
       multiLangState,
       {
@@ -198,13 +210,27 @@ export function LanguageBee({
           correctAnswers: results.correctAnswers,
           accuracyPercent: results.accuracyPercent,
           totalTimeSpent: results.totalTimeSpent,
+          // Parent-dashboard visibility: what language + level the child practised.
+          language: activeLanguage,
+          cefrLevel: currentCEFRLevel,
+          newCefrLevel: newLevel,
+          leveledUp,
+          leveledDown,
         });
         return UnifiedSessionService.saveSession(sessionInput);
       },
       openReflection: (session) => {
-        setPendingReflectionContext({
+        // Option A trigger policy: reflect at an age-appropriate cadence, not
+        // every session for older children. Reflection never blocks the flow.
+        const reflect = shouldReflect({
+          ageBand,
+          completedSessionCount: newProgress.totalSessions,
+        });
+        if (!reflect) return;
+        setReflectionContext({
           sessionId: session?.id,
-          gameId: session?.gameId || `languagebee-${results.gameType}`,
+          language: activeLanguage,
+          cefrLevel: currentCEFRLevel,
         });
         setShowReflectionGate(true);
       },
@@ -325,14 +351,17 @@ export function LanguageBee({
   return (
     <>
       {mainContent}
-      {showReflectionGate && (
-        <ReflectionGate
-          recentChoices={[]}
-          onContinue={handleReflectionContinue}
-          playerName={childName}
-          profileId={getCurrentProfileId(profileId)}
-          currentSubSkillId={undefined}
-        />
+      {showReflectionGate && reflectionContext && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <ReflectionStep
+            ageBand={ageBand}
+            supportLanguage={multiLangState.supportLanguage}
+            sessionId={reflectionContext.sessionId}
+            language={reflectionContext.language}
+            cefrLevel={reflectionContext.cefrLevel}
+            onComplete={handleReflectionComplete}
+          />
+        </div>
       )}
     </>
   );

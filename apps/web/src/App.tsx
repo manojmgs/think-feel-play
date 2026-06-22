@@ -31,6 +31,8 @@ import SharedGamesHub from '@/pages/SharedGamesHub';
 import SharedGamePage from '@/pages/SharedGamePage';
 // Dev/test-only — clock accuracy harness at /hora-clock-test
 import ClockTestHarness from '@/pages/ClockTestHarness';
+// Dev/test-only — LanguageBee cross-language harness at /languagebee-test
+import LanguageBeeTestHarness from '@/pages/LanguageBeeTestHarness';
 import ParentEQUploadPage from '@/pages/ParentEQUploadPage';
 // Sprint 5 — Billing
 import BillingPage from '@/pages/BillingPage';
@@ -156,6 +158,7 @@ function AppRoutes() {
       <Route path="/play" element={<SharedGamesHub />} />
       <Route path="/play/:slug" element={<SharedGamePage />} />
       <Route path="/hora-clock-test" element={<ClockTestHarness />} />
+      <Route path="/languagebee-test" element={<LanguageBeeTestHarness />} />
       <Route
         path="/parent/eq-upload"
         element={(

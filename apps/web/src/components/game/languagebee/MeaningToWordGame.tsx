@@ -27,6 +27,7 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { bloomForGameType } from './engine/bloom';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -103,6 +104,7 @@ export function MeaningToWordGame({
           learningStage: 'recall' as const,
           source: 'built-in' as const,
           languageCode: sessionKey.language,
+          bloomLevel: bloomForGameType('meaning-to-word'),
         };
       });
     } else {
@@ -124,6 +126,7 @@ export function MeaningToWordGame({
           learningStage: 'recall' as const,
           source: 'built-in' as const,
           languageCode: 'en' as const,
+          bloomLevel: bloomForGameType('meaning-to-word'),
         };
       });
     }
