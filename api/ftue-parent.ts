@@ -5,6 +5,17 @@ import {
   mapFtueRowToDraft,
 } from './_lib/ftueStatePayload';
 
+type SupabaseAdminClient = Awaited<ReturnType<typeof verifyRequest>>['supabase'];
+type JsonRecord = Record<string, unknown>;
+
+interface ParentFtueFacts {
+  hasConsent: boolean;
+  consentVersion: string | null;
+  hasPin: boolean;
+  hasChild: boolean;
+  hasProfile: boolean;
+}
+
 /**
  * Parent FTUE Endpoint
  *
@@ -15,7 +26,7 @@ import {
  * Database: ftue_state table, role='parent'
  */
 
-async function getFTUEState(supabase: any, userProfileId: string) {
+async function getFTUEState(supabase: SupabaseAdminClient, userProfileId: string) {
   const { data, error } = await supabase
     .from('ftue_state')
     .select('*')
@@ -31,7 +42,7 @@ async function getFTUEState(supabase: any, userProfileId: string) {
   return data ?? null;
 }
 
-async function saveFTUEState(supabase: any, userProfileId: string, state: Record<string, any>) {
+async function saveFTUEState(supabase: SupabaseAdminClient, userProfileId: string, state: JsonRecord) {
   const row = mapFtueDraftToRow('parent', userProfileId, state);
 
   const { data, error } = await supabase
@@ -51,29 +62,108 @@ async function saveFTUEState(supabase: any, userProfileId: string, state: Record
   return data;
 }
 
+async function getAcceptedParentConsent(supabase: SupabaseAdminClient, authUserId: string): Promise<{ version: string | null } | null> {
+  const { data, error } = await supabase
+    .from('consent_records')
+    .select('consent_version, accepted_at')
+    .eq('auth_user_id', authUserId)
+    .eq('persona_role', 'parent')
+    .eq('accepted', true)
+    .order('accepted_at', { ascending: false })
+    .limit(1);
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] as JsonRecord | undefined : undefined;
+  return row ? { version: typeof row.consent_version === 'string' ? row.consent_version : null } : null;
+}
+
+async function hasParentPin(supabase: SupabaseAdminClient, userProfileId: string | null): Promise<boolean> {
+  if (!userProfileId) return false;
+  const { data, error } = await supabase
+    .from('parent_pins')
+    .select('pin_kdf')
+    .eq('user_profile_id', userProfileId)
+    .maybeSingle();
+  if (error) throw error;
+  return typeof (data as JsonRecord | null)?.pin_kdf === 'string';
+}
+
+async function hasChildProfile(supabase: SupabaseAdminClient, userProfileId: string | null): Promise<boolean> {
+  if (!userProfileId) return false;
+  const { count, error } = await supabase
+    .from('child_profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_profile_id', userProfileId)
+    .is('deleted_at', null);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+async function getParentFtueFacts(supabase: SupabaseAdminClient, authUserId: string, userProfileId: string | null): Promise<ParentFtueFacts> {
+  const [consent, pinSet, childExists] = await Promise.all([
+    getAcceptedParentConsent(supabase, authUserId),
+    hasParentPin(supabase, userProfileId),
+    hasChildProfile(supabase, userProfileId),
+  ]);
+  return {
+    hasConsent: consent !== null,
+    consentVersion: consent?.version ?? null,
+    hasPin: pinSet,
+    hasChild: childExists,
+    hasProfile: userProfileId !== null,
+  };
+}
+
+function deriveParentStepFromFacts(facts: ParentFtueFacts): string {
+  if (facts.hasChild) return 'complete';
+  if (!facts.hasConsent) return 'consent';
+  if (!facts.hasPin) return 'parent-pin';
+  return 'create-profile';
+}
+
+function enrichParentDraftFromFacts(draft: JsonRecord | null, facts: ParentFtueFacts): JsonRecord | null {
+  if (!draft && !facts.hasProfile && !facts.hasConsent && !facts.hasPin && !facts.hasChild) return null;
+  const nextState: JsonRecord = { ...(draft ?? {}), role: 'parent' };
+  nextState.currentStep = deriveParentStepFromFacts(facts);
+  nextState.parentPinSet = facts.hasPin;
+  if (facts.hasConsent) {
+    nextState.consentVersion = facts.consentVersion ?? nextState.consentVersion ?? 'accepted';
+    nextState.consentSettings = nextState.consentSettings ?? { isParentGuardian: true };
+  }
+  if (facts.hasChild) nextState.tutorialCompleted = true;
+  return nextState;
+}
+
 export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
     // FIX: Use user.id (auth UUID) directly â€” profile may not exist yet during FTUE.
     // ftue_state.auth_user_id references auth.users(id), NOT user_profiles.id.
-    const { user, supabase } = await verifyRequest(req);
+    const { user, profile, supabase } = await verifyRequest(req);
 
     // auth user is always present after verifyRequest â€” no profile guard needed here.
-    const userProfileId = user.id;
+    const authUserId = user.id;
+    const parentProfileId = profile?.id ?? null;
 
     // GET: Load parent FTUE state
     if (req.method === 'GET') {
-      console.log('[ftue-parent] Loading FTUE state for parent:', userProfileId);
+      console.log('[ftue-parent] Loading FTUE state for parent:', authUserId);
 
-      const state = await getFTUEState(supabase, userProfileId);
+      const [state, facts] = await Promise.all([
+        getFTUEState(supabase, authUserId),
+        getParentFtueFacts(supabase, authUserId, parentProfileId),
+      ]);
+      const draft = enrichParentDraftFromFacts(
+        mapFtueRowToDraft('parent', state as Record<string, unknown> | null),
+        facts,
+      );
 
-      if (!state) {
+      if (!draft) {
         return Response.json({ state: null, message: 'No existing parent FTUE state', source: 'database' });
       }
 
       return Response.json({
-        state: mapFtueRowToDraft('parent', state as Record<string, unknown>),
+        state: draft,
         message: 'Loaded parent FTUE state',
         source: 'database',
       });
@@ -84,7 +174,7 @@ export default async function handler(req: Request) {
       const bodyText = await req.text();
       const body = JSON.parse(bodyText) as Record<string, unknown>;
 
-      console.log('[ftue-parent] Saving FTUE state for parent:', userProfileId, {
+      console.log('[ftue-parent] Saving FTUE state for parent:', authUserId, {
         has_email: !!(body as Record<string, unknown>).parentEmail,
         has_name: !!(body as Record<string, unknown>).parentName,
         language: (body as Record<string, unknown>).language,
@@ -96,11 +186,16 @@ export default async function handler(req: Request) {
         return Response.json({ error: 'Empty FTUE state payload' }, { status: 400 });
       }
 
-      const savedState = await saveFTUEState(supabase, userProfileId, body as Record<string, unknown>);
+      const savedState = await saveFTUEState(supabase, authUserId, body as Record<string, unknown>);
+      const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId);
+      const draft = enrichParentDraftFromFacts(
+        mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
+        facts,
+      );
 
       return Response.json({
         id: (savedState as Record<string, unknown>).id,
-        state: mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
+        state: draft,
         message: 'Parent FTUE state saved',
         source: 'database',
         saved: true

@@ -120,7 +120,7 @@ describe('ApiClient.ftue.getStatus', () => {
     });
   });
 
-  it('prefers canonical ftue_state completion when present', async () => {
+  it('keeps parent FTUE incomplete until a child profile exists even with stale completion state', async () => {
     mocks.userProfileMaybeSingleMock.mockResolvedValue({
       data: {
         id: 'profile-1',
@@ -140,8 +140,8 @@ describe('ApiClient.ftue.getStatus', () => {
 
     expect(result).toEqual({
       data: {
-        completed: true,
-        userExists: true,
+        completed: false,
+        userExists: false,
         role: 'parent',
         profileCount: 0,
         displayName: 'Parent User',

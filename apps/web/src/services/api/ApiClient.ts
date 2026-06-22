@@ -1200,21 +1200,14 @@ export const ApiClient = {
         ?? (ftueStates ?? []).find((row) => storedRoles.includes(String(row.role ?? '').trim()))
         ?? (ftueStates ?? [])[0]
         ?? null;
-      const hasCanonicalFtueRecord = (ftueStates?.length ?? 0) > 0;
       const hasCanonicalCompletion = typeof matchingFtueState?.completed_at === 'string'
         && matchingFtueState.completed_at.trim().length > 0;
       const isTeacherRole = resolvedRole === 'teacher' || storedRoles.includes('teacher');
+      const isParentRole = resolvedRole === 'parent' || storedRoles.includes('parent') || !isTeacherRole;
 
-      // Canonical rule: completed_at is the single source of truth when ftue_state exists.
-      // Legacy fallback: older parent accounts without ftue_state are considered complete
-      // once a child profile exists; teacher rows without ftue_state stay treated as complete.
-      const completed = hasCanonicalCompletion
-        ? true
-        : hasCanonicalFtueRecord
-          ? false
-          : isTeacherRole
-            ? true
-            : (count ?? 0) > 0;
+      // Parent FTUE completion is intentionally simple and DB-authoritative:
+      // no child profile means onboarding is not complete, regardless of draft state.
+      const completed = isParentRole ? (count ?? 0) > 0 : isTeacherRole || hasCanonicalCompletion;
 
       return success({
         completed,
