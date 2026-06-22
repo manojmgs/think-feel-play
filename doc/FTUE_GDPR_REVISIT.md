@@ -13,6 +13,8 @@
   row after every consent upsert.
 - **Current safety shim:** the audit insert is **non-blocking** (logs on error,
   does not throw) so the deploy is safe before the table exists.
+- **STATUS (2026-06-22): ✅ APPLIED to prod** (`ucdhebhcyvemdevgdtvb`, EU Frankfurt)
+  via `npx supabase db push`. Migration list shows `2026062201` synced local+remote.
 - **Action after migration is applied to prod (EU Frankfurt):**
   1. Confirm rows are being written.
   2. Optionally re-tighten `appendConsentAudit()` to surface failures via
