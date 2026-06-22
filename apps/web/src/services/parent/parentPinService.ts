@@ -20,6 +20,38 @@ export const PARENT_PIN_STATUS_CHANGED_EVENT = 'pequemente:parent-pin-status-cha
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/**
+ * Session-scoped UI guard recording that the parent PIN was successfully
+ * verified against the server during this JS session.
+ *
+ * This is NOT a security boundary — every privileged action still re-verifies
+ * server-side. It only prevents a redundant second PIN prompt when the user has
+ * already verified their PIN (e.g. entering the parent portal from the home
+ * screen) and then navigates into the parent dashboard, which would otherwise
+ * mount its own PIN gate.
+ *
+ * In-memory only: a full page reload re-requires PIN entry, which is desired.
+ */
+const PIN_VERIFIED_TTL_MS = 15 * 60 * 1000;
+let parentPinVerifiedAtMs: number | null = null;
+
+export function markParentPinVerified(): void {
+  parentPinVerifiedAtMs = Date.now();
+}
+
+export function isParentPinVerifiedRecently(): boolean {
+  if (parentPinVerifiedAtMs == null) return false;
+  if (Date.now() - parentPinVerifiedAtMs > PIN_VERIFIED_TTL_MS) {
+    parentPinVerifiedAtMs = null;
+    return false;
+  }
+  return true;
+}
+
+export function clearParentPinVerified(): void {
+  parentPinVerifiedAtMs = null;
+}
+
 type ParentPinStatusRecordV1 = {
   version: 1;
   isPinSet: boolean;
@@ -165,6 +197,7 @@ export async function verifyParentPin(candidatePin: string, storage: StorageLike
   const responseData = result.data as { success?: boolean } | null | undefined;
   const isValid = result.error == null && responseData?.success === true;
   if (isValid) {
+    markParentPinVerified();
     const storagePort = getStorage(storage);
     const confirmedAtIso = new Date().toISOString();
     writePinStatus(storagePort, true, confirmedAtIso, confirmedAtIso);
@@ -184,6 +217,7 @@ export function clearParentPin(storage: StorageLike = browserStorage): void {
   const storagePort = getStorage(storage);
   storagePort.removeItem(PARENT_PIN_STATUS_STORAGE_KEY);
   storagePort.removeItem(PARENT_PIN_SERVER_STATUS_CACHE_KEY);
+  clearParentPinVerified();
   notifyParentPinStatusChanged();
 }
 
