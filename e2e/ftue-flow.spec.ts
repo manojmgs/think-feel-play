@@ -116,3 +116,43 @@ test.describe('Direct Dashboard Access', () => {
     await expect(page.locator('text=Learning Journey')).toBeVisible({ timeout: 10000 });
   });
 });
+
+test.describe('Demo FTUE reentry', () => {
+  test('routes an existing kid demo profile back to the game shell', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'kid' }));
+      localStorage.setItem('pequemente_ftue_completed', 'true');
+    });
+
+    await page.goto('/ftue?reentry=demo');
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('text=Who\'s using this device?')).toHaveCount(0);
+  });
+
+  test('routes an existing parent demo profile to /parent without showing PIN setup', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'parent' }));
+      localStorage.setItem('pequemente_ftue_completed', 'true');
+    });
+
+    await page.goto('/ftue?reentry=demo');
+
+    await expect(page).toHaveURL(/\/parent/);
+    await expect(page.locator('text=Set Parent PIN')).toHaveCount(0);
+    await expect(page.locator('text=Your Children')).toBeVisible({ timeout: 10000 });
+  });
+
+  test('routes an existing teacher demo profile to /teacher', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'teacher' }));
+      localStorage.setItem('pequemente_ftue_completed', 'true');
+    });
+
+    await page.goto('/ftue?reentry=demo');
+
+    await expect(page).toHaveURL(/\/teacher/);
+    await expect(page.locator('text=Student Grid')).toBeVisible({ timeout: 10000 });
+  });
+});
+

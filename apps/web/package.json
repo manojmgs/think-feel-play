@@ -1,0 +1,21 @@
+{
+  "name": "@pequemente/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint --config ./eslint.config.js \"src/**/*.{ts,tsx}\" \"vite.config.ts\" \"vitest.config.ts\" \"vitest.setup.ts\"",
+    "lint:fix": "npm run lint -- --fix",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "lottie-react": "^2.4.1"
+  },
+  "devDependencies": {
+    "@testing-library/user-event": "^14.6.1"
+  }
+}

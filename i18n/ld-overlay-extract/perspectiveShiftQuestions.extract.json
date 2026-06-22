@@ -1,0 +1,3473 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\perspectiveShiftQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Alex thinks the vase broke by accident — she was in the kitchen and heard a crash. Sam thinks someone broke it on purpose — he saw his sister looking guilty near the shelf just before. They are both describing the same broken vase."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Alex thinks the vase broke by accident — she was in the kitchen and heard a crash. Sam thinks someone broke it on purpose — he saw his sister looking guilty near the shelf just before. They are both describing the same broken vase."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "Alex thinks the vase broke by accident — she was in the kitchen and heard a crash. Sam thinks someone broke it on purpose — he saw his sister looking guilty near the shelf just before. They are both describing the same broken vase."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Can both Alex and Sam be making sense, even though they have different ideas about what happened?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Can both Alex and Sam be making sense, even though they have different ideas about what happened?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Can both Alex and Sam be making sense, even though they have different ideas about what happened?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information did each person have that the other did not?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information did each person have that the other did not?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information did each person have that the other did not?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What additional information would help you figure out who is right?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What additional information would help you figure out who is right?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "What additional information would help you figure out who is right?"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Yes — they each saw different things, so they reached different but valid conclusions"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Yes — they each saw different things, so they reached different but valid conclusions"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Yes — they each saw different things, so they reached different but valid conclusions"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right. Their different conclusions came from different evidence — not because one is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right. Their different conclusions came from different evidence — not because one is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Exactly right. Their different conclusions came from different evidence — not because one is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is perspective shift: the same event looks different depending on what information you have."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is perspective shift: the same event looks different depending on what information you have."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "This is perspective shift: the same event looks different depending on what information you have."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective always asks: \"What information am I missing that might change my view?\""
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective always asks: \"What information am I missing that might change my view?\""
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective always asks: \"What information am I missing that might change my view?\""
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "No — one of them must be wrong because they have different ideas"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "No — one of them must be wrong because they have different ideas"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "No — one of them must be wrong because they have different ideas"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Not quite. Two people can reach different conclusions without either being wrong — if they have different information."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Not quite. Two people can reach different conclusions without either being wrong — if they have different information."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Not quite. Two people can reach different conclusions without either being wrong — if they have different information."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Think about what Alex knew (a crash sound) versus what Sam knew (a guilty look). Neither person is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Think about what Alex knew (a crash sound) versus what Sam knew (a guilty look). Neither person is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Think about what Alex knew (a crash sound) versus what Sam knew (a guilty look). Neither person is lying."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Different information → different conclusions. That is perspective shift."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Different information → different conclusions. That is perspective shift."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Different information → different conclusions. That is perspective shift."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Only Alex is making sense — she heard the crash herself"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Only Alex is making sense — she heard the crash herself"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Only Alex is making sense — she heard the crash herself"
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Hearing a crash doesn't tell you whether it was an accident. Sam has extra information you don't have yet."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Hearing a crash doesn't tell you whether it was an accident. Sam has extra information you don't have yet."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Hearing a crash doesn't tell you whether it was an accident. Sam has extra information you don't have yet."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Sam saw something that Alex didn't see. His conclusion makes sense given his evidence."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Sam saw something that Alex didn't see. His conclusion makes sense given his evidence."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Sam saw something that Alex didn't see. His conclusion makes sense given his evidence."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective considers ALL available evidence — not just their own."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective considers ALL available evidence — not just their own."
+    },
+    {
+      "id": "ld-ps-810-001-broken-vase",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A good detective considers ALL available evidence — not just their own."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A school has just introduced mandatory uniforms. A parent, a teacher, and a student all have very different opinions about whether it is a good idea."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A school has just introduced mandatory uniforms. A parent, a teacher, and a student all have very different opinions about whether it is a good idea."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A school has just introduced mandatory uniforms. A parent, a teacher, and a student all have very different opinions about whether it is a good idea."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What information does EACH person have that the others might not? Choose the answer that best explains all three perspectives."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What information does EACH person have that the others might not? Choose the answer that best explains all three perspectives."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What information does EACH person have that the others might not? Choose the answer that best explains all three perspectives."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information does each person have that shapes their view?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information does each person have that shapes their view?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "What information does each person have that shapes their view?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "If you could give each person one piece of information that would change their view, what would it be?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "If you could give each person one piece of information that would change their view, what would it be?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "1",
+        "text"
+      ],
+      "text": "If you could give each person one piece of information that would change their view, what would it be?"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Parent: worries about cost and fairness. Teacher: sees less bullying about clothes. Student: loses personal expression."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Parent: worries about cost and fairness. Teacher: sees less bullying about clothes. Student: loses personal expression."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Parent: worries about cost and fairness. Teacher: sees less bullying about clothes. Student: loses personal expression."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp thinking! Each person has different stakes — financial, professional, and personal identity."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp thinking! Each person has different stakes — financial, professional, and personal identity."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Sharp thinking! Each person has different stakes — financial, professional, and personal identity."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Their different information explains their different opinions — no one is simply 'right' or 'wrong'."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Their different information explains their different opinions — no one is simply 'right' or 'wrong'."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Their different information explains their different opinions — no one is simply 'right' or 'wrong'."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Perspective shift is a superpower — you can understand people you disagree with."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Perspective shift is a superpower — you can understand people you disagree with."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Perspective shift is a superpower — you can understand people you disagree with."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The parent and student are wrong — the teacher is the expert on what is best for school"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The parent and student are wrong — the teacher is the expert on what is best for school"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "The parent and student are wrong — the teacher is the expert on what is best for school"
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Expertise in teaching is real — but it doesn't mean the teacher's perspective covers everything that matters."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Expertise in teaching is real — but it doesn't mean the teacher's perspective covers everything that matters."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Expertise in teaching is real — but it doesn't mean the teacher's perspective covers everything that matters."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The parent knows about family budget constraints. The student knows what identity means to them. These are real data points."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The parent knows about family budget constraints. The student knows what identity means to them. These are real data points."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The parent knows about family budget constraints. The student knows what identity means to them. These are real data points."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A complete decision would consider all three perspectives — not just one."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A complete decision would consider all three perspectives — not just one."
+    },
+    {
+      "id": "ld-ps-1113-001-school-uniforms",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "A complete decision would consider all three perspectives — not just one."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "A child is working on different view practice. The rule is clear and one clue is true."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What is the best logical choice?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "0",
+        "text"
+      ],
+      "text": "How does different view help you choose the answer?"
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "action"
+      ],
+      "text": "Use the rule and the true clue to reach the conclusion."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "A good choice follows the rule and the clue together."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "The rule and clue fit together, so the conclusion follows."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "First, notice the rule in this different view question."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "action"
+      ],
+      "text": "Pick the answer that feels easiest."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Easy is not always logical. Check the rule first."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "Then match the true clue to that rule."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "action"
+      ],
+      "text": "Guess without checking the clue."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Guessing skips the reasoning step."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "Check the rule before you choose; logic needs evidence."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "action"
+      ],
+      "text": "Ignore the rule and choose a different path."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "Ignoring the rule changes the logic of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step2",
+        "text"
+      ],
+      "text": "A different path can change the meaning of the answer."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    },
+    {
+      "id": "ld-ps-810-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "3",
+        "attemptResult",
+        "step3",
+        "text"
+      ],
+      "text": "That gives the most reasonable answer for different view practice."
+    }
+  ]
+}

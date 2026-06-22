@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "framework": "vite",
+  "buildCommand": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
+  "outputDirectory": "apps/web/dist",
+  "installCommand": "npm install",
+  "devCommand": "npm --prefix apps/web run dev",
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

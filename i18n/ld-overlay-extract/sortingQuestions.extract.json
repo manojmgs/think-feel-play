@@ -1,0 +1,1553 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\sortingQuestions.locales.ts",
+  "items": [
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear is helping clean up the toy room. Some things are toys and some are food."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear is helping clean up the toy room. Some things are toys and some are food."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Bear is helping clean up the toy room. Some things are toys and some are food."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are toys? Tap them all!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are toys? Tap them all!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are toys? Tap them all!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Car and ball"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Car and ball"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Car and ball"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Cars and balls are toys. They go in the toy box!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Cars and balls are toys. They go in the toy box!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes! Cars and balls are toys. They go in the toy box!"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Apple"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Apple"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Apple"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Apples are food, not toys! We eat apples — we play with toys."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Apples are food, not toys! We eat apples — we play with toys."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Apples are food, not toys! We eat apples — we play with toys."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Everything"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Everything"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Everything"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! But the apple is food, not a toy. Look for things we play with."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! But the apple is food, not a toy. Look for things we play with."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! But the apple is food, not a toy. Look for things we play with."
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Ask yourself: do we play with it, or eat it?"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Ask yourself: do we play with it, or eat it?"
+    },
+    {
+      "id": "lp-sort-35-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Ask yourself: do we play with it, or eat it?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lily wants to wear clothes to go outside. But some things on the floor are clothes and some are books."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lily wants to wear clothes to go outside. But some things on the floor are clothes and some are books."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Lily wants to wear clothes to go outside. But some things on the floor are clothes and some are books."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things can Lily wear?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things can Lily wear?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things can Lily wear?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Hat and shoes"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Hat and shoes"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Hat and shoes"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great sorting! Hats and shoes are clothes — Lily can wear them outside!"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great sorting! Hats and shoes are clothes — Lily can wear them outside!"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Great sorting! Hats and shoes are clothes — Lily can wear them outside!"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Story book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Story book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Story book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "We read story books — we don't wear them! Can you find things she can put on?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "We read story books — we don't wear them! Can you find things she can put on?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "We read story books — we don't wear them! Can you find things she can put on?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Hat, shoes, and book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Hat, shoes, and book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Hat, shoes, and book"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The hat and shoes are clothes, but the book is for reading — not wearing."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The hat and shoes are clothes, but the book is for reading — not wearing."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Almost! The hat and shoes are clothes, but the book is for reading — not wearing."
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: do we put this on our body?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: do we put this on our body?"
+    },
+    {
+      "id": "lp-sort-35-002",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think: do we put this on our body?"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Milo is sorting things on the table. Some are big and some are small."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Milo is sorting things on the table. Some are big and some are small."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Milo is sorting things on the table. Some are big and some are small."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are big?"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are big?"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "Which things are big?"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Big drum"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Big drum"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Big drum"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "The big drum is big! Well spotted — you found the right group!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "The big drum is big! Well spotted — you found the right group!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "The big drum is big! Well spotted — you found the right group!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Tiny button"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Tiny button"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Tiny button"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That tiny button is very small! Look for something much bigger."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That tiny button is very small! Look for something much bigger."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "That tiny button is very small! Look for something much bigger."
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Small coin"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Small coin"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Small coin"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A coin is small — not big. Try again: look for the BIG thing!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A coin is small — not big. Try again: look for the BIG thing!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "A coin is small — not big. Try again: look for the BIG thing!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Point to the biggest thing you can see!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Point to the biggest thing you can see!"
+    },
+    {
+      "id": "lp-sort-35-003",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Point to the biggest thing you can see!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara is making two groups: animals that live on land and animals that live in water. She has a dog, a fish, a frog, and a shark."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara is making two groups: animals that live on land and animals that live in water. She has a dog, a fish, a frog, and a shark."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "Zara is making two groups: animals that live on land and animals that live in water. She has a dog, a fish, a frog, and a shark."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "The frog can live in both water AND on land. Which group should the frog go in?"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "The frog can live in both water AND on land. Which group should the frog go in?"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "The frog can live in both water AND on land. Which group should the frog go in?"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Both groups — frogs live in both places"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Both groups — frogs live in both places"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Both groups — frogs live in both places"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Clever! Frogs are amphibians — they live both on land and in water. Some things can belong to two groups!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Clever! Frogs are amphibians — they live both on land and in water. Some things can belong to two groups!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Clever! Frogs are amphibians — they live both on land and in water. Some things can belong to two groups!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Land group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Land group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Land group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Frogs do live on land — but they also live in water! Think about where else frogs like to be."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Frogs do live on land — but they also live in water! Think about where else frogs like to be."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Frogs do live on land — but they also live in water! Think about where else frogs like to be."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Water group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Water group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Water group only"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Frogs do swim in water — but they also hop on land! They belong in both groups."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Frogs do swim in water — but they also hop on land! They belong in both groups."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "Frogs do swim in water — but they also hop on land! They belong in both groups."
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about where you have seen frogs. In a pond? On grass? Both!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about where you have seen frogs. In a pond? On grass? Both!"
+    },
+    {
+      "id": "lp-sort-57-001",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about where you have seen frogs. In a pond? On grass? Both!"
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    },
+    {
+      "id": "lp-sort-35-004",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "setup"
+      ],
+      "text": "A child hears a sorting group rule about sorting group practice. One fact is true and the child must choose the next step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "challenge"
+      ],
+      "text": "What should happen next?"
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "text"
+      ],
+      "text": "Do the next logical step."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "0",
+        "consequence"
+      ],
+      "text": "Yes — the rule says this is the next step for sorting group practice."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "text"
+      ],
+      "text": "Skip ahead too quickly."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "1",
+        "consequence"
+      ],
+      "text": "Skipping breaks the order the rule asked for."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "text"
+      ],
+      "text": "Choose a different action that does not match the rule."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "2",
+        "consequence"
+      ],
+      "text": "That answer ignores the rule and changes the result."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "fr",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "ar",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    },
+    {
+      "id": "lp-sort-35-005",
+      "locale": "de",
+      "context": [
+        "feedback",
+        "scaffoldHint"
+      ],
+      "text": "Think about the rule in this sorting group question."
+    }
+  ]
+}

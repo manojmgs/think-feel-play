@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kid Thinking OS — How Your Child Learns</title>
+  <style>
+    :root {
+      --primary: #6C63FF;
+      --secondary: #FF6584;
+      --bg: #F8F9FE;
+      --card-bg: #FFFFFF;
+      --text: #2D3748;
+      --text-light: #718096;
+      --success: #48BB78;
+      --warning: #ECC94B;
+      --accent: #4FD1C5;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--primary), #8B5CF6);
+      color: white;
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
+    .hero p { font-size: 1.2rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+    .section { margin-bottom: 48px; }
+    .section h2 {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .section h2 .emoji { font-size: 2rem; }
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border-left: 4px solid var(--primary);
+    }
+    .card h3 { color: var(--primary); margin-bottom: 8px; font-size: 1.2rem; }
+    .card p { color: var(--text-light); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .module-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .module-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+    .module-card .module-emoji { font-size: 3rem; display: block; margin-bottom: 12px; }
+    .module-card h3 { color: var(--primary); margin-bottom: 8px; }
+    .module-card .ages { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+    .module-card .skills { color: var(--text-light); font-size: 0.9rem; margin-top: 8px; }
+    .diagram {
+      background: #1A202C;
+      color: #E2E8F0;
+      border-radius: 12px;
+      padding: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .badge {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px 24px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      min-width: 180px;
+    }
+    .badge .icon { font-size: 2rem; display: block; margin-bottom: 8px; }
+    .badge .label { font-weight: 600; color: var(--primary); }
+    .badge .desc { font-size: 0.85rem; color: var(--text-light); }
+    .age-band-visual {
+      display: flex;
+      gap: 4px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    .age-band-visual .band {
+      flex: 1;
+      min-width: 120px;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      color: white;
+      font-weight: 600;
+    }
+    .band-35 { background: #F6AD55; }
+    .band-57 { background: #68D391; }
+    .band-810 { background: #63B3ED; }
+    .band-1113 { background: #B794F4; }
+    .band-1417 { background: #FC8181; }
+    .faq { border-top: 1px solid #E2E8F0; padding-top: 16px; margin-top: 16px; }
+    .faq summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 8px 0;
+    }
+    .faq p { padding: 8px 0 16px 0; color: var(--text-light); }
+    footer {
+      background: #1A202C;
+      color: #A0AEC0;
+      text-align: center;
+      padding: 30px 20px;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 1.8rem; }
+      .hero p { font-size: 1rem; }
+      .section h2 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <h1>🧒 Kid Thinking OS</h1>
+  <p>A research-backed learning platform that grows with your child — adapting to their unique pace, never rushing, never holding back.</p>
+</header>
+
+<div class="container">
+
+  <!-- What is it? -->
+  <section class="section">
+    <h2><span class="emoji">🧠</span> What is the Kid Thinking OS?</h2>
+    <div class="card">
+      <h3>A Learning System, Not Just a Game</h3>
+      <p>
+        Kid Thinking OS is an intelligent learning platform designed for children ages 3–17.
+        Instead of one-size-fits-all lessons, it observes how your child thinks, learns, and grows —
+        then adjusts every question, every challenge, and every encouragement to match their exact level.
+      </p>
+      <p style="margin-top: 12px;">
+        Think of it as a personal tutor that:
+      </p>
+      <ul style="margin-top: 8px; padding-left: 24px; color: var(--text-light);">
+        <li>Never says "wrong" — every choice teaches something</li>
+        <li>Recognizes when your child is bored AND when they're struggling</li>
+        <li>Gently adjusts difficulty like a caring teacher would</li>
+        <li>Covers logic, emotions, language, time, and more</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Age Bands -->
+  <section class="section">
+    <h2><span class="emoji">🎯</span> How Age Bands Work</h2>
+    <p style="margin-bottom: 16px; color: var(--text-light);">
+      Every child is placed in an age band based on their birthday. But the system adapts —
+      if they're ahead, challenges increase. If they're struggling, support increases. No labels, no pressure.
+    </p>
+    <div class="age-band-visual">
+      <div class="band band-35">
+        <div>🧸</div>
+        <div>Ages 3–5</div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">Tiny Explorers</div>
+      </div>
+      <div class="band band-57">
+        <div>🌱</div>
+        <div>Ages 5–7</div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">Early Explorers</div>
+      </div>
+      <div class="band band-810">
+        <div>💡</div>
+        <div>Ages 8–10</div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">Young Thinkers</div>
+      </div>
+      <div class="band band-1113">
+        <div>🔬</div>
+        <div>Ages 11–13</div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">Preteens</div>
+      </div>
+      <div class="band band-1417">
+        <div>🚀</div>
+        <div>Ages 14–17</div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">Teens</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>The Adaptive Dance</h3>
+      <p>
+        Every 5 answers, the system checks: is this child breezing through? Or needing more support?
+        It can adjust the difficulty (easy → medium → hard → expert) or even shift the content band —
+        all silently, without the child noticing any "demotion" or "promotion."
+      </p>
+    </div>
+  </section>
+
+  <!-- How the Adaptive System Works -->
+  <section class="section">
+    <h2><span class="emoji">⚙️</span> How the Adaptive System Works</h2>
+    <div class="diagram">
+<pre>
+  Child answers a question
+         │
+         ▼
+  ┌──────────────────┐
+  │  Record quality   │  ← Not "right/wrong" but quality rank (0-3)
+  │  + response time  │
+  └──────┬───────────┘
+         │
+         ▼
+  ┌──────────────────┐     Every 5 answers
+  │  Evaluate recent  │───────────────────┐
+  │  performance      │                   │
+  └──────┬───────────┘                   │
+         │                                │
+    ┌────┴────┐                           │
+    │         │                           ▼
+Doing       Needs            ┌─────────────────────┐
+Great!      Help             │   Age Band Advisor   │
+    │         │              │   "What level fits?" │
+    ▼         ▼              └──────────┬──────────┘
+Level-up   Scaffold                    │
+difficulty  or adjust          ┌───────┴───────┐
+              band             │               │
+                          Still OK        Struggling
+                               │               │
+                               ▼               ▼
+                           Continue        Easier content
+                           learning        or more support
+</pre>
+    </div>
+    <div class="card" style="margin-top: 20px;">
+      <h3>Key Principles</h3>
+      <p>
+        <strong>No punishment, only growth.</strong> A "wrong" answer isn't wrong — it shows the child
+        what happens when you make that choice. Every answer has a consequence, and every consequence
+        teaches a lesson.
+      </p>
+      <p style="margin-top: 8px;">
+        <strong>Never stuck.</strong> If a child struggles 3 times in a row, a "reflection gate" appears —
+        a gentle pause that asks them to think about the problem differently, before trying again with
+        extra support.
+      </p>
+    </div>
+  </section>
+
+  <!-- Game Modules -->
+  <section class="section">
+    <h2><span class="emoji">🎮</span> Learning Modules</h2>
+    <div class="grid">
+      <div class="module-card">
+        <span class="module-emoji">🧠❤️</span>
+        <h3>Think & Feel</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Build emotional intelligence through real-life scenarios. Children learn empathy,
+          self-regulation, and social awareness by seeing the consequences of different choices.
+        </p>
+        <div class="skills">Skills: Logic, Emotional Intelligence</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🔍</span>
+        <h3>Logic Detectives</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Develop reasoning skills through puzzles and scenarios. From sorting and sequencing
+          for young ones to formal logic and deductive reasoning for teens.
+        </p>
+        <div class="skills">Skills: 17 logic sub-skills</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🐝</span>
+        <h3>LanguageBee</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Learn new languages with spaced repetition. Words are introduced gradually,
+          reviewed at scientifically-optimal intervals, and presented in rotating game formats.
+        </p>
+        <div class="skills">Skills: Vocabulary, CEFR A1–C1</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🕐</span>
+        <h3>Clock Master</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Master telling time from basic clock faces to Roman numerals and elapsed time.
+          The reference module — every other module follows its pedagogical pattern.
+        </p>
+        <div class="skills">Skills: Time, Mathematics</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">⏳</span>
+        <h3>Time Quest</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Travel through time-themed worlds to build understanding of history,
+          sequencing, and temporal reasoning.
+        </p>
+        <div class="skills">Skills: Time, Sequencing, History</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🇪🇸</span>
+        <h3>Hora Española</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Learn to tell time in Spanish! Combines the Clock Master mechanics with
+          language learning for a dual-skill experience.
+        </p>
+        <div class="skills">Skills: Time, Spanish Language</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🗼</span>
+        <h3>Tower of Hanoi</h3>
+        <div class="ages">Ages 5–17</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          The classic logic puzzle! Develops strategic planning, patience, and
+          recursive thinking. Difficulty scales from 3 disks to 7+.
+        </p>
+        <div class="skills">Skills: Logic, Planning, Strategy</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🎅</span>
+        <h3>Santa Delivery</h3>
+        <div class="ages">Ages 3–10</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          A seasonal logic game where children plan delivery routes,
+          building spatial reasoning and optimization thinking.
+        </p>
+        <div class="skills">Skills: Spatial Reasoning, Planning</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🔢</span>
+        <h3>Sudoku</h3>
+        <div class="ages">Ages 8–17</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Number puzzles that sharpen logical deduction, pattern recognition,
+          and systematic problem solving.
+        </p>
+        <div class="skills">Skills: Logic, Mathematics</div>
+      </div>
+
+      <div class="module-card">
+        <span class="module-emoji">🧘</span>
+        <h3>Yoga</h3>
+        <div class="ages">Ages 3–17 • All bands</div>
+        <p style="margin-top: 8px; color: var(--text-light);">
+          Mind-body connection activities that build self-regulation,
+          focus, and body awareness — the physical side of emotional intelligence.
+        </p>
+        <div class="skills">Skills: Self-Regulation, Focus</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spaced Repetition -->
+  <section class="section">
+    <h2><span class="emoji">📚</span> How Memory Works (Spaced Repetition)</h2>
+    <div class="card">
+      <h3>The Science of Remembering</h3>
+      <p>
+        In LanguageBee, every new word follows a 5-stage learning journey based on decades of
+        memory research. Words are reviewed at increasing intervals — just before your child
+        would forget them.
+      </p>
+    </div>
+    <div class="diagram">
+<pre>
+  Stage 1: NEW          → First encounter (same session)
+  Stage 2: LEARNING     → Review next day
+  Stage 3: PRACTISING   → Review in 3 days
+  Stage 4: REMEMBERING  → Review in 1 week
+  Stage 5: MASTERED     → Review in 1 month
+
+  Promotion:  Good answer → move up ↑  (need consecutive successes)
+  Support:    Needs help → step back ↓  (review sooner, not punish)
+
+  ┌─NEW─┐    ┌─LEARN─┐    ┌─PRACT─┐    ┌─REMEM─┐    ┌─MAST─┐
+  │  1✓  │──→│  1✓   │──→│  2✓✓  │──→│  3✓✓✓ │──→│  ∞   │
+  └──────┘    └───────┘    └───────┘    └───────┘    └──────┘
+       ↑           ↑            │            │            │
+       └───────────┴────────────┴────────────┴────────────┘
+                        If needs more practice
+</pre>
+    </div>
+  </section>
+
+  <!-- Why Parents Should Trust It -->
+  <section class="section">
+    <h2><span class="emoji">🛡️</span> Why Trust This System?</h2>
+    <div class="trust-badges">
+      <div class="badge">
+        <span class="icon">🔬</span>
+        <div class="label">Research-Based</div>
+        <div class="desc">Built on Piaget's developmental stages, Vygotsky's Zone of Proximal Development, and proven spaced repetition science</div>
+      </div>
+      <div class="badge">
+        <span class="icon">🚫</span>
+        <div class="label">No Scores or Rankings</div>
+        <div class="desc">No points, XP, badges, or leaderboards. Every child competes only with their past self</div>
+      </div>
+      <div class="badge">
+        <span class="icon">🔒</span>
+        <div class="label">Child-Safe by Design</div>
+        <div class="desc">COPPA-aligned. No external links, no ads, no social features for children under 13</div>
+      </div>
+      <div class="badge">
+        <span class="icon">🌍</span>
+        <div class="label">Multilingual</div>
+        <div class="desc">Content available in English, Hindi, and Spanish. More languages coming</div>
+      </div>
+      <div class="badge">
+        <span class="icon">📊</span>
+        <div class="label">Parent Dashboard</div>
+        <div class="desc">See your child's growth patterns, strengths, and areas of exploration — without exposing raw scores</div>
+      </div>
+      <div class="badge">
+        <span class="icon">👩‍🏫</span>
+        <div class="label">Teacher-Extensible</div>
+        <div class="desc">Teachers can create custom question sets that follow the same adaptive rules</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Enhances Thinking -->
+  <section class="section">
+    <h2><span class="emoji">💡</span> How It Enhances Your Child's Thinking</h2>
+    <div class="grid">
+      <div class="card" style="border-left-color: #F6AD55;">
+        <h3>🧩 Logic & Reasoning</h3>
+        <p>Pattern recognition, deductive thinking, hypothesis testing, and strategic planning — from simple sorting (age 3) to game theory (age 17).</p>
+      </div>
+      <div class="card" style="border-left-color: #FC8181;">
+        <h3>❤️ Emotional Intelligence</h3>
+        <p>Empathy, self-awareness, conflict resolution, and perspective-taking — through consequence-based scenarios, never "right/wrong" judgments.</p>
+      </div>
+      <div class="card" style="border-left-color: #68D391;">
+        <h3>🗣️ Language Skills</h3>
+        <p>Vocabulary building with proven spaced repetition, across multiple languages, at the right CEFR level for each child.</p>
+      </div>
+      <div class="card" style="border-left-color: #63B3ED;">
+        <h3>⏰ Time & Mathematics</h3>
+        <p>From reading analog clocks to calculating elapsed time, with level-by-level progression that builds genuine understanding.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section">
+    <h2><span class="emoji">❓</span> Frequently Asked Questions</h2>
+    <details class="faq">
+      <summary>Can my child fail in this system?</summary>
+      <p>No. There is no concept of failure. Every answer shows what happens as a result of that choice. If a child is struggling, the system provides more support — never punishment.</p>
+    </details>
+    <details class="faq">
+      <summary>What if my child is advanced for their age?</summary>
+      <p>The system detects high performance and increases difficulty automatically. A 6-year-old solving 8-year-old puzzles will get 8-year-old content — no manual adjustment needed.</p>
+    </details>
+    <details class="faq">
+      <summary>What if my child has a bad day?</summary>
+      <p>After 3 difficult questions, a gentle "reflection gate" appears — encouraging the child to pause and think differently. The system also adjusts difficulty downward temporarily, like a good teacher would.</p>
+    </details>
+    <details class="faq">
+      <summary>Is there screen time management?</summary>
+      <p>Sessions are designed to be short (4–12 items depending on age). The system naturally ends sessions before fatigue sets in. Parent controls are available for additional limits.</p>
+    </details>
+    <details class="faq">
+      <summary>How is this different from other educational apps?</summary>
+      <p>Most apps use scores, streaks, and rewards. We use consequence-based learning where every choice teaches something. There are no points, no leaderboards, and no "game over" screens. Learning is the reward.</p>
+    </details>
+    <details class="faq">
+      <summary>Can teachers use this?</summary>
+      <p>Yes! Teachers can create custom content that automatically inherits the adaptive rules. The system ensures teacher-created questions follow the same pedagogical standards as built-in content.</p>
+    </details>
+  </section>
+
+</div>
+
+<footer>
+  <p>🧒 Kid Thinking OS — Helping children think, feel, and grow</p>
+  <p style="margin-top: 8px; font-size: 0.8rem;">
+    Built with ❤️ for parents, teachers, and most importantly — children.
+  </p>
+</footer>
+
+</body>
+</html>
+

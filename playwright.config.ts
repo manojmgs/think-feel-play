@@ -1,6 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
-export default defineConfig({
+const playwrightPort = Number(process.env.PLAYWRIGHT_WEB_PORT || '8081');
+const playwrightBaseUrl = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${playwrightPort}`;
+const hasExternalBaseUrl = Boolean(process.env.PLAYWRIGHT_BASE_URL);
+const playwrightApiBaseUrl = process.env.PLAYWRIGHT_API_BASE_URL || process.env.VITE_API_BASE_URL || '';
+
+const config = defineConfig({
   testDir: 'e2e',
   globalSetup: './e2e/global-setup.ts',
   timeout: 120000,
@@ -14,7 +19,7 @@ export default defineConfig({
   reporter: 'list',
 
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:5173',
+    baseURL: playwrightBaseUrl,
     headless: true,
     viewport: { width: 1280, height: 800 },
     actionTimeout: 10000,
@@ -36,10 +41,22 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: 'npm run dev -- --port 8081',
-    port: 8081,
-    reuseExistingServer: true,
-    timeout: 120000,
-  },
+  ...(hasExternalBaseUrl
+    ? {}
+    : {
+        webServer: {
+          command: 'npm run serve:e2e',
+          port: playwrightPort,
+          reuseExistingServer: true,
+          timeout: 120000,
+          env: {
+            ...process.env,
+            ...(playwrightApiBaseUrl ? { VITE_API_BASE_URL: playwrightApiBaseUrl } : {}),
+          },
+        },
+      }),
 });
+
+export default config;
+
+

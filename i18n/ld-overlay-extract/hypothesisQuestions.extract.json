@@ -1,0 +1,5982 @@
+{
+  "source": "apps\\web\\src\\components\\game\\logic-detectives\\data\\hypothesisQuestions.locales.ts",
+  "items": [
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "hypothesis"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "hypothesis",
+        "ar",
+        "hypothesis"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "hypothesis",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "hypothesis",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "be"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "be",
+        "ar",
+        "be"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "be",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "answers"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "answers",
+        "ar",
+        "answers"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "answers",
+        "de",
+        "answers",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "answers",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "answers",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "Upgrade"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "Upgrade",
+        "ar",
+        "Upgrade"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "Upgrade",
+        "de",
+        "Upgrade",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "Upgrade",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "Upgrade",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "ar",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "tip"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "tip",
+        "ar",
+        "tip"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-812-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "is"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "fr",
+        "is",
+        "ar",
+        "is"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "is",
+        "de",
+        "is",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "is",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "is",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "ar",
+      "context": [
+        "text",
+        "fr",
+        "us",
+        "us"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-001",
+      "locale": "de",
+      "context": [
+        "us",
+        "ar",
+        "us",
+        "us"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-002",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-003",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-004",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "scenario",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "scenario",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "scenario",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "challenge"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "challenge",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "challenge",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "reflectionGate",
+        "questions",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "reflectionGate",
+        "questions",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "questions",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "choices",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "choices",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "choices",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "fr",
+        "ar",
+        "de",
+        "action"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "ar",
+        "de",
+        "action",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "de",
+        "action",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "de",
+        "attemptResult",
+        "step1",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "attemptResult",
+        "step1",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step1",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step2",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step2",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step2",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "fr",
+      "context": [
+        "ar",
+        "de",
+        "step3",
+        "text"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "ar",
+      "context": [
+        "de",
+        "step3",
+        "text",
+        "fr"
+      ],
+      "text": "\""
+    },
+    {
+      "id": "ld-hyp-1215-005",
+      "locale": "de",
+      "context": [
+        "step3",
+        "text",
+        "fr",
+        "ar"
+      ],
+      "text": "\""
+    }
+  ]
+}

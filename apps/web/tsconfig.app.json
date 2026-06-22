@@ -1,0 +1,52 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+
+    /* Linting */
+    "strict": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noImplicitAny": false,
+    "noFallthroughCasesInSwitch": false,
+
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@pequemente/shared": ["../../packages/shared/src/index.ts"],
+      "@pequemente/shared/*": ["../../packages/shared/src/*"],
+      "@pequemente/pedagogy": ["../../packages/pedagogy/src/index.ts"],
+      "@pequemente/pedagogy/*": ["../../packages/pedagogy/src/*"],
+      "@pequemente/config": ["../../packages/config/src/index.ts"],
+      "@pequemente/config/*": ["../../packages/config/src/*"],
+      "@pequemente/content": ["../../packages/content/src/index.ts"],
+      "@pequemente/content/*": ["../../packages/content/src/*"],
+      "@pequemente/analytics": ["../../packages/analytics/src/index.ts"],
+      "@pequemente/analytics/*": ["../../packages/analytics/src/*"]
+    },
+    "resolveJsonModule": true,
+    "esModuleInterop": true
+  },
+  "include": ["src"],
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.spec.tsx",
+    "**/*.stories.ts",
+    "**/*.stories.tsx",
+    "**/__tests__/**"
+  ]
+}
