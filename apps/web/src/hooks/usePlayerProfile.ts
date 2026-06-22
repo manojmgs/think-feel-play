@@ -36,6 +36,13 @@ import { resolveInitialCurrentProfile } from './profile/resolveInitialCurrentPro
 export type { PlayerProfile, GameSession } from './profile/types';
 export { toPlayerProfile, toGameSession, fromPlayerProfile } from './profile/utils';
 
+/**
+ * Module-level throttle shared across every usePlayerProfile instance/persona so
+ * reconnect/focus bursts (or multiple mounted consumers) can't hammer the server.
+ */
+let lastForcedProfileSyncAt = 0;
+const FORCED_PROFILE_SYNC_THROTTLE_MS = 15_000;
+
 export const usePlayerProfile = () => {
   const { isAuthenticated } = useAuth();
   const [profiles, setProfiles] = useState<import('./profile/types').PlayerProfile[]>([]);
@@ -134,9 +141,29 @@ export const usePlayerProfile = () => {
     }
   }, [identity, demo, commitSetProfiles, commitSetCurrentProfile]);
 
-  // Weekly sync on mount
+  // Mount sync + multi-device convergence triggers.
+  // Shared by EVERY persona (parent, teacher, kid, demo) via this core hook:
+  // - mount: weekly reconcile (throttled inside the sync cycle).
+  // - online / tab-focus: force-flush the pending create/update/delete queue
+  //   (local → DB) and reconcile from the server (DB → local) so a change made
+  //   on one device shows up on the others. Module-throttled to avoid hammering.
   useEffect(() => {
     void syncProfilesWithServer();
+
+    const triggerForcedSync = () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastForcedProfileSyncAt < FORCED_PROFILE_SYNC_THROTTLE_MS) return;
+      lastForcedProfileSyncAt = now;
+      void syncProfilesWithServer({ force: true });
+    };
+
+    window.addEventListener('online', triggerForcedSync);
+    document.addEventListener('visibilitychange', triggerForcedSync);
+    return () => {
+      window.removeEventListener('online', triggerForcedSync);
+      document.removeEventListener('visibilitychange', triggerForcedSync);
+    };
   }, [syncProfilesWithServer]);
 
   // Auth-driven sync side effects

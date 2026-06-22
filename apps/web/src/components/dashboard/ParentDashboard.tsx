@@ -321,7 +321,7 @@ export function ParentDashboard({
         <Button
           variant="outline"
           size="sm"
-          onClick={forceSync}
+          onClick={() => { void forceSync(); void handleRefresh(); }}
           disabled={cloudSyncStatus === 'syncing' || isOffline}
         >
           Sync Now
