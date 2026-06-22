@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   signUpMock: vi.fn(),
+  getStatusMock: vi.fn(),
   selectMock: vi.fn(),
   eqMock: vi.fn(),
   maybeSingleMock: vi.fn(),
@@ -35,6 +36,14 @@ vi.mock('@/services/ftue/FTUECloudSync', () => ({
   },
 }));
 
+vi.mock('@/services/api/ApiClient', () => ({
+  default: {
+    ftue: {
+      getStatus: mocks.getStatusMock,
+    },
+  },
+}));
+
 import { signUpWithEmail } from '../../contexts/auth/SupabaseAuthService';
 import { routeAuthenticatedSession } from '../../pages/authCallback.helpers';
 
@@ -45,6 +54,7 @@ describe('Email signup routing', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
     mocks.signUpMock.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
     mocks.getSessionMock.mockResolvedValue({ data: { session: { access_token: 'access-token' } } });
+    mocks.getStatusMock.mockResolvedValue({ data: { completed: false, userExists: false }, error: null, status: 200 });
     mocks.selectMock.mockReturnValue({
       eq: mocks.eqMock,
     });
@@ -77,9 +87,10 @@ describe('Email signup routing', () => {
     const route = await routeAuthenticatedSession({ id: 'user-1' } as never, null);
 
     expect(route).toBe('/ftue');
-    expect(mocks.selectMock).toHaveBeenCalled();
-    expect(mocks.eqMock).toHaveBeenCalledWith('auth_user_id', 'user-1');
-    expect(mocks.maybeSingleMock).toHaveBeenCalled();
+    expect(mocks.getStatusMock).toHaveBeenCalled();
+    expect(mocks.selectMock).not.toHaveBeenCalled();
+    expect(mocks.eqMock).not.toHaveBeenCalled();
+    expect(mocks.maybeSingleMock).not.toHaveBeenCalled();
   });
 
   it('routes a teacher OAuth callback back to /ftue when the teacher draft is incomplete', async () => {
@@ -112,6 +123,15 @@ describe('Email signup routing', () => {
     const route = await routeAuthenticatedSession({ id: 'user-1' } as never, null);
 
     expect(route).toBe('/ftue');
+  });
+
+  it('routes a completed parent account to the parent landing', async () => {
+    mocks.getStatusMock.mockResolvedValue({ data: { completed: true, userExists: true }, error: null, status: 200 });
+    mocks.maybeSingleMock.mockResolvedValue({ data: { id: 'profile-1', roles: ['parent'], subscription_status: 'free' }, error: null });
+
+    const route = await routeAuthenticatedSession({ id: 'user-1' } as never, null);
+
+    expect(route).toBe('/parent');
   });
 });
 

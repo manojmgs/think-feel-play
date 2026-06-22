@@ -20,6 +20,7 @@ import { isDemoSessionActive, getDemoSessionRoute } from '@/components/ftue/ftue
 import ApiClient from '@/services/api/ApiClient';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import {
+  clearExistingAuthenticatedSession,
   hasExistingAuthenticatedSession,
   markExistingAuthenticatedSession,
 } from '@/services/auth/authNavigation';
@@ -89,10 +90,14 @@ export function useFtueEntryGuards({
     if (!hasExistingAuthenticatedSession()) {
       return;
     }
+    if (ftueRequired || !isCompletedHydrated) {
+      clearExistingAuthenticatedSession();
+      return;
+    }
     const route = resolveRouteForRole((user?.role as FTUEState['role'] | undefined) ?? completedRole);
     setParentRedirectFlagIfNeeded(route);
     navigate(route, { replace: true });
-  }, [completionHydrated, completedRole, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, resolveRouteForRole, user?.role]);
+  }, [completedRole, completionHydrated, demoSessionRoute, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, resolveRouteForRole, user?.role]);
 
   // DB-authoritative status check: only skip FTUE if the user already exists.
   useEffect(() => {

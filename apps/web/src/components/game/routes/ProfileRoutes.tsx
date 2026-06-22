@@ -12,7 +12,7 @@ export interface ProfileRoutesProps {
   // profile
   profiles: PlayerProfileType[];
   avatars: string[];
-  onCreateProfile: (name: string, avatar: string, age?: number) => void | Promise<void>;
+  onCreateProfile: (name: string, avatar: string, age?: number, dob?: string) => void | Promise<void>;
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBackFromProfile: () => void;

@@ -36,7 +36,7 @@ export function useFtueCompletion() {
           const response = await ApiClient.ftue.getStatus();
           if (cancelled) return;
 
-          const dbCompleted = response.data?.userExists === true;
+          const dbCompleted = response.data?.completed === true;
           setIsCompleted(dbCompleted);
           setRole(isFtueRole(response.data?.role) ? response.data.role : null);
         } catch {

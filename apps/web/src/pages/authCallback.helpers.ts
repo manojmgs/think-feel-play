@@ -6,6 +6,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { AUTH_ROUTES, resolvePostLoginRoute } from '@/constants/authRoutes';
 import { FTUECloudSync } from '@/services/ftue/FTUECloudSync';
+import ApiClient from '@/services/api/ApiClient';
 import { markExistingAuthenticatedSession } from '@/services/auth/authNavigation';
 import { clearFtueAuthResumeIntent, readFtueAuthResumeIntent } from '@/services/auth/authNavigation';
 import { safeStorage } from '@/lib/safeStorage';
@@ -50,6 +51,16 @@ export async function routeAuthenticatedSession(sessionUser: User, rememberedPat
   const { data: sessionData } = await supabase.auth.getSession();
   const accessToken = sessionData.session?.access_token ?? undefined;
   const resumeIntent = readFtueAuthResumeIntent();
+
+  try {
+    const ftueStatus = await ApiClient.ftue.getStatus();
+    if (ftueStatus.data?.completed !== true) {
+      return AUTH_ROUTES.FTUE;
+    }
+  } catch (error) {
+    console.warn('[AuthCallback] FTUE status check failed; routing to FTUE for safety', error);
+    return AUTH_ROUTES.FTUE;
+  }
 
   const { data: profile } = await supabase
     .from('user_profiles')

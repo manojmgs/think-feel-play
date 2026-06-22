@@ -135,12 +135,18 @@ describe('useFtueAutoSkip', () => {
     getReentryEmailMock.mockReturnValue(null);
     checkExistingCloudProfileMock.mockResolvedValue({ found: false });
     window.sessionStorage.setItem('parent_email_verified', 'verified.parent@example.com');
+    window.localStorage.setItem('pequemente_parent_account_ftue_v1', JSON.stringify({
+      fullName: 'manoj',
+      email: 'verified.parent@example.com',
+      mode: 'create',
+    }));
 
     render(<Harness state={parentState} />);
 
     await waitFor(() => {
       expect(updateStateMock).toHaveBeenCalledWith({
         parentEmail: 'verified.parent@example.com',
+        parentName: 'manoj',
         currentStep: 'consent',
       });
     });

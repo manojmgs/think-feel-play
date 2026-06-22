@@ -5,7 +5,7 @@ import { THINK_FEEL_GAME_CONSTANTS } from '../thinkFeelGame.constants';
 import type { GamePhaseShell } from '../ThinkFeelGameShell';
 
 interface PlayerProfileFlowApi {
-  createProfile: (name: string, avatar: string, age?: number) => Promise<PlayerProfile | void>;
+  createProfile: (name: string, avatar: string, age?: number, dob?: string) => Promise<PlayerProfile | void>;
   selectProfile: (profile: PlayerProfile) => void;
   ensureDemoProfile: (role: 'kid' | 'teacher') => Promise<PlayerProfile | null | undefined>;
 }
@@ -22,7 +22,7 @@ interface UseThinkFeelProfileFlowProps {
 interface UseThinkFeelProfileFlowResult {
   profileId: string;
   shouldSkipFirstSessionGuard: boolean;
-  handleCreateProfile: (name: string, avatar: string, age?: number) => Promise<void>;
+  handleCreateProfile: (name: string, avatar: string, age?: number, dob?: string) => Promise<void>;
   handleSelectProfile: (profile: PlayerProfile) => void;
   handleContinueAsGuest: () => void;
 }
@@ -93,9 +93,9 @@ export function useThinkFeelProfileFlow({
     setGamePhase('mode-select');
   }, [currentProfile?.id, gamePhase, setGamePhase]);
 
-  const handleCreateProfile = useCallback(async (name: string, avatar: string, age?: number) => {
+  const handleCreateProfile = useCallback(async (name: string, avatar: string, age?: number, dob?: string) => {
     try {
-      await playerProfile.createProfile(name, avatar, typeof age === 'number' ? age : undefined);
+      await playerProfile.createProfile(name, avatar, typeof age === 'number' ? age : undefined, dob);
       setPlayer1Name(name);
       setGamePhase('mode-select');
     } catch (error) {

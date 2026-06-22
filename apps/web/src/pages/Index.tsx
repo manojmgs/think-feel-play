@@ -7,7 +7,10 @@ import { useAuth } from '@/contexts/useAuth';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import { FTUE_STORAGE_KEYS, FtueRoute } from '@/components/ftue/ftue.constants';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
-import { hasExistingAuthenticatedSession } from '@/services/auth/authNavigation';
+import {
+  clearExistingAuthenticatedSession,
+  hasExistingAuthenticatedSession,
+} from '@/services/auth/authNavigation';
 
 const Index = () => {
   const navigate = useNavigate();
@@ -42,11 +45,11 @@ const Index = () => {
   }, [parentFtueRedirect, navigate]);
 
   // FTUE gate: if required, leave `/` immediately.
-  // Exception: returning authenticated users stay at `/` while DB profiles hydrate
-  // (their parent dashboard is PIN-gated — `/` is the correct landing).
   useEffect(() => {
     if (!profilesHydrated || !ftueRequired) return;
-    if (isAuthenticated && hasExistingAuthenticatedSession()) return;
+    if (isAuthenticated && hasExistingAuthenticatedSession()) {
+      clearExistingAuthenticatedSession();
+    }
     navigate(FtueRoute.Ftue, { replace: true });
   }, [ftueRequired, isAuthenticated, navigate, profilesHydrated]);
 
