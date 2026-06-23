@@ -56,18 +56,10 @@ export function useFtueCompletionFlow({
     navigate(route, { replace: true });
   }, [navigate]);
 
-  const ensureLocalFtueChildProfile = useCallback(async (state: FTUEState) => {
+  const ensureCloudFtueChildProfile = useCallback(async (state: FTUEState) => {
     const childProfile = buildChildProfilePayload(state);
     if (!childProfile) {
       return;
-    }
-
-    try {
-      if (browserStorage.getItem(FTUE_STORAGE_KEYS.ftueProfileCreated) === 'true') {
-        return;
-      }
-    } catch {
-      // ignore
     }
 
     await createProfile(childProfile.name, childProfile.avatar, childProfile.age, childProfile.dob, 'ftue');
@@ -138,7 +130,6 @@ export function useFtueCompletionFlow({
   }, [clearFtueDraft, ensureDemoProfile, navigateForRole, persistLocalRoleDetails]);
 
   const completeViaBackend = useCallback(async (state: FTUEState) => {
-    const childProfile = buildChildProfilePayload(state);
     const payload: Parameters<typeof ApiClient.ftue.complete>[0] = {
       role: state.role || FtueRole.Parent,
       parentName: resolveParentName(state, displayName),
@@ -150,9 +141,6 @@ export function useFtueCompletionFlow({
         : undefined,
       parentSettings: mapParentSettings(state),
     };
-    if (childProfile) {
-      payload.childProfile = childProfile;
-    }
 
     const response = await ApiClient.ftue.complete(payload);
     if (response.error || !(response.data as { success?: boolean })?.success) {
@@ -199,6 +187,9 @@ export function useFtueCompletionFlow({
     }
 
     try {
+      if (state.role === FtueRole.Parent && !state.firstChildDeferred) {
+        await ensureCloudFtueChildProfile(state);
+      }
       await completeViaBackend(state);
     } catch (error) {
       console.error('[FTUE] Completion failed:', error);
@@ -208,7 +199,7 @@ export function useFtueCompletionFlow({
         variant: 'destructive',
       });
     }
-  }, [completeDemoFlow, completeViaBackend, isAuthenticated, persistDurableConsent]);
+  }, [completeDemoFlow, completeViaBackend, ensureCloudFtueChildProfile, isAuthenticated, persistDurableConsent]);
 
   return { handleComplete };
 }
