@@ -1,4 +1,5 @@
 ﻿import { verifyRequest } from './_lib/auth';
+import { jsonNoStore } from './_lib/httpCache';
 import {
   hasFtueDraftPayload,
   mapFtueDraftToRow,
@@ -159,10 +160,10 @@ export default async function handler(req: Request) {
       );
 
       if (!draft) {
-        return Response.json({ state: null, message: 'No existing parent FTUE state', source: 'database' });
+        return jsonNoStore({ state: null, message: 'No existing parent FTUE state', source: 'database' });
       }
 
-      return Response.json({
+      return jsonNoStore({
         state: draft,
         message: 'Loaded parent FTUE state',
         source: 'database',
@@ -183,7 +184,7 @@ export default async function handler(req: Request) {
       });
 
       if (!hasFtueDraftPayload(body)) {
-        return Response.json({ error: 'Empty FTUE state payload' }, { status: 400 });
+        return jsonNoStore({ error: 'Empty FTUE state payload' }, { status: 400 });
       }
 
       const savedState = await saveFTUEState(supabase, authUserId, body as Record<string, unknown>);
@@ -193,7 +194,7 @@ export default async function handler(req: Request) {
         facts,
       );
 
-      return Response.json({
+      return jsonNoStore({
         id: (savedState as Record<string, unknown>).id,
         state: draft,
         message: 'Parent FTUE state saved',
@@ -202,14 +203,14 @@ export default async function handler(req: Request) {
       });
     }
 
-    return Response.json({ error: 'Method not allowed' }, { status: 405 });
+    return jsonNoStore({ error: 'Method not allowed' }, { status: 405 });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     const status = typeof (error as { status?: number }).status === 'number'
       ? (error as { status: number }).status
       : 500;
     console.error('[ftue-parent] Error:', message);
-    return Response.json({ error: message }, { status });
+    return jsonNoStore({ error: message }, { status });
   }
 }
 

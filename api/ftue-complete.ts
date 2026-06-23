@@ -1,4 +1,5 @@
 import { verifyRequest, jsonError } from './_lib/auth';
+import { jsonNoStore } from './_lib/httpCache';
 
 type FtueRole = 'parent' | 'teacher' | 'kid';
 type SupabaseAdminClient = Awaited<ReturnType<typeof verifyRequest>>['supabase'];
@@ -59,14 +60,25 @@ function readChildProfile(value: unknown, fallbackLanguage: string): FtueChildPr
   };
 }
 
+function validateParentCompletion(role: FtueRole, childProfile: FtueChildProfile | null): Response | null {
+  if (role !== 'parent' || childProfile) {
+    return null;
+  }
+
+  return jsonNoStore({ error: 'Parent FTUE requires a child profile.' }, { status: 400 });
+}
+
 function parseBody(rawBody: unknown): FtueCompleteBody | Response {
   const body = asRecord(rawBody);
   const role = readRole(body.role);
   const parentName = readString(body.parentName);
   const language = readString(body.language) || 'en';
-  if (!role) return Response.json({ error: 'Valid role is required (parent, teacher, or kid)' }, { status: 400 });
-  if (!parentName) return Response.json({ error: 'Name is required' }, { status: 400 });
-  return { role, parentName, language, childProfile: readChildProfile(body.childProfile, language) };
+  if (!role) return jsonNoStore({ error: 'Valid role is required (parent, teacher, or kid)' }, { status: 400 });
+  if (!parentName) return jsonNoStore({ error: 'Name is required' }, { status: 400 });
+  const childProfile = readChildProfile(body.childProfile, language);
+  const parentValidationError = validateParentCompletion(role, childProfile);
+  if (parentValidationError) return parentValidationError;
+  return { role, parentName, language, childProfile };
 }
 
 function buildRpcChildData(body: FtueCompleteBody, email: string | null | undefined): Record<string, unknown> {
@@ -92,7 +104,7 @@ function successResponse(data: unknown, body: FtueCompleteBody, email: string | 
   const result = Array.isArray(data) ? data[0] : asRecord(data);
   const userProfileId = result.user_profile_id ?? result.userId ?? null;
   const childProfileId = result.child_profile_id ?? result.childId ?? null;
-  return Response.json({
+  return jsonNoStore({
     success: true,
     user: {
       id: userProfileId,
@@ -109,16 +121,16 @@ export const config = { runtime: 'edge' };
 
 export default async function handler(req: Request) {
   try {
-    if (req.method !== 'POST') return Response.json({ error: 'Method Not Allowed' }, { status: 405 });
+    if (req.method !== 'POST') return jsonNoStore({ error: 'Method Not Allowed' }, { status: 405 });
     const { user, supabase } = await verifyRequest(req);
     const parsed = parseBody(await req.json());
     if (parsed instanceof Response) return parsed;
 
     const { data, error } = await completeFtue(supabase, user.id, user.email, parsed);
-    if (error) return Response.json({ error: error.message }, { status: 400 });
+    if (error) return jsonNoStore({ error: error.message }, { status: 400 });
     return successResponse(data, parsed, user.email);
   } catch (error: unknown) {
     const { message, status } = jsonError(error);
-    return Response.json({ error: message }, { status });
+    return jsonNoStore({ error: message }, { status });
   }
 }

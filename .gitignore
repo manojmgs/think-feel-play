@@ -160,6 +160,7 @@ tmp_compose_config.yml
 
 # Generated translation files
 src/locales/**/*.generated.ts
+apps/web/public/app-version.json
 .vercel
 .env
 .env.local

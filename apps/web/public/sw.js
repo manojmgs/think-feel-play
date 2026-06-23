@@ -1,10 +1,42 @@
-const CACHE_NAME = 'pequemente-runtime-v1';
-const APP_SHELL = ['/', '/manifest.json', '/favicon.ico'];
+const CACHE_NAME = 'pequemente-assets-v2';
+const NETWORK_ONLY_PREFIXES = [
+  '/api/',
+  '/ftue',
+  '/auth',
+  '/parent',
+  '/login',
+  '/signup',
+  '/admin',
+];
+const NO_CACHE_PATHS = new Set([
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/sw.js',
+  '/app-version.json',
+]);
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => Promise.resolve()),
-  );
+function isProtectedPath(pathname) {
+  return NETWORK_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+}
+
+function isCacheableAsset(pathname) {
+  return pathname.startsWith('/assets/');
+}
+
+async function cacheFirst(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+
+  const fresh = await fetch(request);
+  if (fresh.ok) {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, fresh.clone());
+  }
+  return fresh;
+}
+
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -29,33 +61,19 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request);
-        const cache = await caches.open(CACHE_NAME);
-        cache.put('/', fresh.clone());
-        return fresh;
-      } catch {
-        const cached = await caches.match(request);
-        return cached || caches.match('/');
-      }
-    })());
+  if (
+    request.mode === 'navigate'
+    || isProtectedPath(requestUrl.pathname)
+    || NO_CACHE_PATHS.has(requestUrl.pathname)
+  ) {
+    event.respondWith(fetch(request));
     return;
   }
 
-  event.respondWith((async () => {
-    const cached = await caches.match(request);
-    if (cached) return cached;
+  if (!isCacheableAsset(requestUrl.pathname)) {
+    return;
+  }
 
-    try {
-      const fresh = await fetch(request);
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, fresh.clone());
-      return fresh;
-    } catch {
-      return caches.match('/');
-    }
-  })());
+  event.respondWith(cacheFirst(request));
 });
 
