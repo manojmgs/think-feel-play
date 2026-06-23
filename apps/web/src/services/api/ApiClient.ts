@@ -1139,6 +1139,7 @@ export const ApiClient = {
       profileCount?: number;
       displayName?: string;
       firstChildDeferred?: boolean;
+      effectiveStep?: string;
     }>> => {
       const user = await getAuthenticatedUser();
       if (!user) return failure('Unauthorized', 401);
@@ -1189,6 +1190,11 @@ export const ApiClient = {
       // Parent FTUE completion is intentionally simple and DB-authoritative:
       // no child profile means onboarding is not complete, regardless of draft state.
       const completed = isParentRole ? (count ?? 0) > 0 || firstChildDeferred : isTeacherRole || hasCanonicalCompletion;
+      const effectiveStep = completed
+        ? 'complete'
+        : isParentRole
+          ? 'create-profile'
+          : 'setup';
 
       return success({
         completed,
@@ -1197,6 +1203,7 @@ export const ApiClient = {
         profileCount: count ?? 0,
         displayName: String((profile as Record<string, unknown>).display_name ?? ''),
         firstChildDeferred,
+        effectiveStep,
       });
     },
 
