@@ -9,6 +9,7 @@
 import { supabase } from '@/lib/supabase';
 import { getAccessTokenSafe, getSessionSafe } from '@/contexts/auth/sessionAccess';
 import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
+import type { FTUEStep } from '@/components/ftue/ftueFlow.types';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
 import { ageFromDob, getAgeBandFromAge, midpointAgeForBand } from '@/config/ageBands';
 
@@ -174,6 +175,25 @@ type LanguageBeeWordMasteryDto = any;
 type LanguageBeeParentCustomWordDto = any;
 type LanguageBeeTeacherAssignmentDto = any;
 type ParentAnalytics = any;
+
+interface ParentFtueStatusResponse {
+  state?: {
+    currentStep?: unknown;
+    role?: unknown;
+    firstChildDeferred?: unknown;
+  } | null;
+}
+
+const PARENT_EFFECTIVE_STEPS: ReadonlySet<string> = new Set([
+  'consent',
+  'parent-pin',
+  'create-profile',
+  'complete',
+]);
+
+function readParentEffectiveStep(value: unknown, fallback: FTUEStep): FTUEStep {
+  return typeof value === 'string' && PARENT_EFFECTIVE_STEPS.has(value) ? value as FTUEStep : fallback;
+}
 
 /**
  * Get Supabase access token for authenticated requests
@@ -1139,7 +1159,7 @@ export const ApiClient = {
       profileCount?: number;
       displayName?: string;
       firstChildDeferred?: boolean;
-      effectiveStep?: string;
+      effectiveStep?: FTUEStep;
     }>> => {
       const user = await getAuthenticatedUser();
       if (!user) return failure('Unauthorized', 401);
@@ -1152,7 +1172,7 @@ export const ApiClient = {
         .maybeSingle();
 
       if (profileError) return failure(supabaseErrorMessage(profileError), 400);
-      if (!profile) return success({ completed: false, userExists: false });
+      if (!profile) return success({ completed: false, userExists: false, effectiveStep: 'role' });
 
       const { data: ftueStates, error: ftueStateError } = await supabase
         .from('ftue_state')
@@ -1187,14 +1207,27 @@ export const ApiClient = {
       const isTeacherRole = resolvedRole === 'teacher' || storedRoles.includes('teacher');
       const isParentRole = resolvedRole === 'parent' || storedRoles.includes('parent') || !isTeacherRole;
 
-      // Parent FTUE completion is intentionally simple and DB-authoritative:
-      // no child profile means onboarding is not complete, regardless of draft state.
-      const completed = isParentRole ? (count ?? 0) > 0 || firstChildDeferred : isTeacherRole || hasCanonicalCompletion;
-      const effectiveStep = completed
-        ? 'complete'
-        : isParentRole
-          ? 'create-profile'
-          : 'setup';
+      if (isParentRole) {
+        const parentStatus = await serverlessRequest<ParentFtueStatusResponse>('/api/ftue-parent');
+        if (parentStatus.error) return failure(parentStatus.error, parentStatus.status);
+
+        const effectiveStep = readParentEffectiveStep(parentStatus.data?.state?.currentStep, 'consent');
+        const completed = effectiveStep === 'complete';
+        const serverDeferred = parentStatus.data?.state?.firstChildDeferred === true;
+
+        return success({
+          completed,
+          userExists: completed,
+          role: resolvedRole || 'parent',
+          profileCount: count ?? 0,
+          displayName: String((profile as Record<string, unknown>).display_name ?? ''),
+          firstChildDeferred: firstChildDeferred || serverDeferred,
+          effectiveStep,
+        });
+      }
+
+      const completed = isTeacherRole || hasCanonicalCompletion;
+      const effectiveStep: FTUEStep = completed ? 'complete' : 'teacher-account';
 
       return success({
         completed,

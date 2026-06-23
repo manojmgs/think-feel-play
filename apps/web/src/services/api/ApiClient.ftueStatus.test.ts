@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  getAccessTokenSafeMock: vi.fn(),
   getSessionSafeMock: vi.fn(),
   userProfileMaybeSingleMock: vi.fn(),
   ftueStateEqMock: vi.fn(),
@@ -12,7 +13,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/contexts/auth/sessionAccess', () => ({
-  getAccessTokenSafe: vi.fn(),
+  getAccessTokenSafe: mocks.getAccessTokenSafeMock,
   getSessionSafe: mocks.getSessionSafeMock,
 }));
 
@@ -24,6 +25,13 @@ vi.mock('@/lib/supabase', () => ({
 
 import ApiClient from './ApiClient';
 
+function mockParentStatusStep(currentStep: string, firstChildDeferred = false): void {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+    state: { currentStep, role: 'parent', firstChildDeferred },
+    source: 'database',
+  }), { status: 200, headers: { 'Content-Type': 'application/json' } })));
+}
+
 describe('ApiClient.ftue.getStatus', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -31,6 +39,8 @@ describe('ApiClient.ftue.getStatus', () => {
     mocks.getSessionSafeMock.mockResolvedValue({
       user: { id: 'auth-user-1', email: 'parent@example.com' },
     });
+    mocks.getAccessTokenSafeMock.mockResolvedValue('token-1');
+    mockParentStatusStep('create-profile');
 
     mocks.userProfilesSelectMock.mockReturnValue({
       eq: vi.fn().mockReturnValue({
@@ -66,7 +76,7 @@ describe('ApiClient.ftue.getStatus', () => {
     });
   });
 
-  it('keeps parent FTUE incomplete when no child profiles exist yet', async () => {
+  it('returns consent as the unfinished parent step when consent is missing', async () => {
     mocks.userProfileMaybeSingleMock.mockResolvedValue({
       data: {
         id: 'profile-1',
@@ -77,6 +87,7 @@ describe('ApiClient.ftue.getStatus', () => {
       error: null,
     });
     mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    mockParentStatusStep('consent');
 
     const result = await ApiClient.ftue.getStatus();
 
@@ -88,7 +99,37 @@ describe('ApiClient.ftue.getStatus', () => {
         profileCount: 0,
         displayName: 'Parent User',
         firstChildDeferred: false,
-        effectiveStep: 'create-profile',
+        effectiveStep: 'consent',
+      },
+      error: null,
+      status: 200,
+    });
+  });
+
+  it('returns parent-pin as the unfinished parent step after consent but before PIN', async () => {
+    mocks.userProfileMaybeSingleMock.mockResolvedValue({
+      data: {
+        id: 'profile-1',
+        roles: ['parent'],
+        active_role: 'parent',
+        display_name: 'Parent User',
+      },
+      error: null,
+    });
+    mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    mockParentStatusStep('parent-pin');
+
+    const result = await ApiClient.ftue.getStatus();
+
+    expect(result).toEqual({
+      data: {
+        completed: false,
+        userExists: false,
+        role: 'parent',
+        profileCount: 0,
+        displayName: 'Parent User',
+        firstChildDeferred: false,
+        effectiveStep: 'parent-pin',
       },
       error: null,
       status: 200,
@@ -106,6 +147,7 @@ describe('ApiClient.ftue.getStatus', () => {
       error: null,
     });
     mocks.childProfilesIsMock.mockResolvedValue({ count: 1, error: null });
+    mockParentStatusStep('complete');
 
     const result = await ApiClient.ftue.getStatus();
 
@@ -139,6 +181,7 @@ describe('ApiClient.ftue.getStatus', () => {
       error: null,
     });
     mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    mockParentStatusStep('create-profile');
 
     const result = await ApiClient.ftue.getStatus();
 
@@ -168,6 +211,7 @@ describe('ApiClient.ftue.getStatus', () => {
       error: null,
     });
     mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    mockParentStatusStep('create-profile');
 
     const result = await ApiClient.ftue.getStatus();
 
@@ -175,7 +219,7 @@ describe('ApiClient.ftue.getStatus', () => {
       data: {
         completed: false,
         userExists: false,
-        role: '',
+        role: 'parent',
         profileCount: 0,
         displayName: 'Parent User',
         firstChildDeferred: false,
@@ -201,6 +245,7 @@ describe('ApiClient.ftue.getStatus', () => {
       error: null,
     });
     mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    mockParentStatusStep('complete', true);
 
     const result = await ApiClient.ftue.getStatus();
 

@@ -63,6 +63,12 @@ vi.mock('@/services/auth/authNavigation', async () => {
   };
 });
 
+vi.mock('@/services/storage/cloudProfileService', () => ({
+  isExistingProfileReentry: () => false,
+  clearExistingProfileMarkers: vi.fn(),
+  hydrateChildProfilesFromDb: vi.fn(async () => undefined),
+}));
+
 vi.mock('@/hooks/useFtueCompletion', () => ({
   useFtueCompletion: () => ftueCompletionState,
 }));
@@ -92,8 +98,9 @@ vi.mock('@/services/storage/OfflineSyncQueue', () => ({
 }));
 
 vi.mock('@/components/ftue', () => ({
-  FTUEFlow: ({ onComplete }: { onComplete: (state: { role?: 'kid' | 'parent' | 'teacher'; currentStep?: string; tutorialCompleted?: boolean; avatar?: { name?: string; emoji?: string }; parentName?: string; parentEmail?: string; teacherEmail?: string; language?: string; consentSettings?: unknown; parentSettings?: unknown; age?: number; isDemoFlow?: boolean; }) => void }) => (
+  FTUEFlow: ({ onComplete, initialStateSeed }: { onComplete: (state: { role?: 'kid' | 'parent' | 'teacher'; currentStep?: string; tutorialCompleted?: boolean; avatar?: { name?: string; emoji?: string }; parentName?: string; parentEmail?: string; teacherEmail?: string; language?: string; consentSettings?: unknown; parentSettings?: unknown; age?: number; isDemoFlow?: boolean; }) => void; initialStateSeed?: { currentStep?: string; role?: string } | null }) => (
     <div>
+      <div data-testid="ftue-seed-step">{initialStateSeed?.currentStep ?? 'none'}</div>
       <button type="button" onClick={() => onComplete({ role: 'kid', currentStep: 'complete', tutorialCompleted: true })}>kid</button>
       <button type="button" onClick={() => onComplete({ role: 'kid', currentStep: 'complete', tutorialCompleted: true, isDemoFlow: true })}>demo-kid</button>
       <button type="button" onClick={() => onComplete({ role: 'parent', currentStep: 'complete', tutorialCompleted: true })}>parent</button>
@@ -131,8 +138,10 @@ describe('FTUEPage replay and persona routing', () => {
   beforeEach(() => {
     navigateMock.mockClear();
     toastMock.mockClear();
-    completeMock.mockClear();
-    getStatusMock.mockClear();
+    completeMock.mockReset();
+    completeMock.mockResolvedValue({ data: { success: true }, error: null });
+    getStatusMock.mockReset();
+    getStatusMock.mockResolvedValue({ data: { userExists: false }, error: null });
     markExistingAuthenticatedSessionMock.mockClear();
     clearExistingAuthenticatedSessionMock.mockClear();
     window.localStorage.clear();
@@ -176,6 +185,67 @@ describe('FTUEPage replay and persona routing', () => {
     });
     expect(navigateMock).not.toHaveBeenCalledWith('/parent', { replace: true });
     expect(clearExistingAuthenticatedSessionMock).toHaveBeenCalled();
+  });
+
+  it('resumes authenticated parents at the server effective step instead of dashboard', async () => {
+    ftueCompletionState = { hydrated: true, isCompleted: false, role: 'parent' };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent', displayName: 'Parent', activeRole: 'parent', roles: ['parent'] },
+    };
+    getStatusMock.mockResolvedValueOnce({
+      data: {
+        completed: false,
+        userExists: false,
+        role: 'parent',
+        profileCount: 0,
+        firstChildDeferred: false,
+        effectiveStep: 'parent-pin',
+      },
+      error: null,
+      status: 200,
+    } as never);
+
+    render(
+      <MemoryRouter initialEntries={['/ftue']}>
+        <FTUEPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('ftue-seed-step')).toHaveTextContent('parent-pin');
+    });
+    expect(navigateMock).not.toHaveBeenCalledWith('/parent', { replace: true });
+  });
+
+  it('redirects authenticated parents to dashboard only when server effective step is complete', async () => {
+    ftueCompletionState = { hydrated: true, isCompleted: true, role: 'parent' };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent', displayName: 'Parent', activeRole: 'parent', roles: ['parent'] },
+    };
+    getStatusMock.mockResolvedValueOnce({
+      data: {
+        completed: true,
+        userExists: true,
+        role: 'parent',
+        profileCount: 0,
+        firstChildDeferred: true,
+        effectiveStep: 'complete',
+      },
+      error: null,
+      status: 200,
+    } as never);
+
+    render(
+      <MemoryRouter initialEntries={['/ftue']}>
+        <FTUEPage />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+    });
   });
 
   it.each([
