@@ -13,6 +13,8 @@ describe('PWA cache policy hard rules', () => {
     expect(sw).toContain("'/admin'");
     expect(sw).toContain("'/app-version.json'");
     expect(sw).toContain("'/manifest.json'");
+    expect(sw).toContain("'/embedded-games/'");
+    expect(sw).toContain('networkFirstNavigation(request)');
     expect(sw).toContain("event.respondWith(fetch(request));");
     expect(sw).not.toContain("cache.put('/',");
   });
