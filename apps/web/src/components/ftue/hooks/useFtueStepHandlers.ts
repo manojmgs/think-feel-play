@@ -130,6 +130,7 @@ export function useFtueStepHandlers({ onComplete, state, updateState, goToStep }
     handleParentVerified,
     handleAgeComplete,
     handleCreateProfileComplete,
+    handleCreateProfileSkip: parentHandlers.handleCreateProfileSkip,
     handleAvatarComplete,
     // Parent
     handlePrivacyPolicyAccept: parentHandlers.handlePrivacyPolicyAccept,

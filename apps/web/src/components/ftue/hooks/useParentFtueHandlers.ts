@@ -14,6 +14,7 @@ import { toast } from '@/hooks/use-toast';
 import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import ApiClient from '@/services/api/ApiClient';
 import { FTUE_STORAGE_KEYS, FtueRole } from '../ftue.constants';
 import type { FTUEState } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
@@ -78,6 +79,7 @@ export interface ParentFtueHandlers {
   handlePrivacyPolicyAccept: () => void;
   handleConsentComplete: (settings: ConsentSettings) => Promise<void>;
   handleParentPinComplete: (pin: string) => Promise<void>;
+  handleCreateProfileSkip: () => Promise<void>;
   handleParentSetupComplete: (settings: ParentSettings) => void;
   handleParentSetupSkip: () => void;
   handleTutorialComplete: () => Promise<void>;
@@ -123,6 +125,24 @@ export function useParentFtueHandlers({
     goToStep(state.role === FtueRole.Parent ? 'create-profile' : 'age');
   }, [state, user, updateState, goToStep]);
 
+  const handleCreateProfileSkip = useCallback(async () => {
+    const response = await ApiClient.ftue.deferFirstChild();
+    if (response.error) {
+      toast({ title: 'Could not save this choice', description: response.error, variant: 'destructive' });
+      return;
+    }
+
+    const finalState: FTUEState = {
+      ...state,
+      isDemoFlow: false,
+      firstChildDeferred: true,
+      tutorialCompleted: true,
+      currentStep: 'complete',
+    };
+    updateState({ firstChildDeferred: true, tutorialCompleted: true, currentStep: 'complete' });
+    onComplete(finalState);
+  }, [onComplete, state, updateState]);
+
   const handleParentSetupComplete = useCallback((settings: ParentSettings) => {
     updateState({ parentSettings: settings });
     goToStep('tutorial');
@@ -135,6 +155,10 @@ export function useParentFtueHandlers({
   const handleTutorialComplete = useCallback(async () => {
     const explicitChildName = state.avatar?.name?.trim() ?? '';
     if (state.role === FtueRole.Parent && !explicitChildName) {
+      if (state.firstChildDeferred) {
+        onComplete({ ...state, tutorialCompleted: true, currentStep: 'complete' });
+        return;
+      }
       toast({
         title: 'Child name required',
         description: 'Add your child profile before finishing setup.',
@@ -181,6 +205,7 @@ export function useParentFtueHandlers({
     handlePrivacyPolicyAccept,
     handleConsentComplete,
     handleParentPinComplete,
+    handleCreateProfileSkip,
     handleParentSetupComplete,
     handleParentSetupSkip,
     handleTutorialComplete,

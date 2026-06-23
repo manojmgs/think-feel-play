@@ -60,6 +60,7 @@ export interface FTUEState {
   parentSettings: ParentSettings | null;
   tutorialCompleted: boolean;
   parentPinSet?: boolean;
+  firstChildDeferred?: boolean;
 }
 
 /**
@@ -88,5 +89,6 @@ export const initialFTUEState: FTUEState = {
   parentSettings: null,
   tutorialCompleted: false,
   parentPinSet: false,
+  firstChildDeferred: false,
 };
 

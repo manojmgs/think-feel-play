@@ -60,12 +60,26 @@ function readChildProfile(value: unknown, fallbackLanguage: string): FtueChildPr
   };
 }
 
-function validateParentCompletion(role: FtueRole, childProfile: FtueChildProfile | null): Response | null {
-  if (role !== 'parent' || childProfile) {
-    return null;
-  }
+async function hasFirstChildDeferred(supabase: SupabaseAdminClient, authUserId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('ftue_state')
+    .select('first_child_deferred_at')
+    .eq('auth_user_id', authUserId)
+    .eq('role', 'parent')
+    .maybeSingle();
 
-  return jsonNoStore({ error: 'Parent FTUE requires a child profile.' }, { status: 400 });
+  if (error) throw error;
+  return typeof (data as Record<string, unknown> | null)?.first_child_deferred_at === 'string';
+}
+
+async function validateParentCompletion(
+  supabase: SupabaseAdminClient,
+  authUserId: string,
+  body: FtueCompleteBody,
+): Promise<Response | null> {
+  if (body.role !== 'parent' || body.childProfile) return null;
+  if (await hasFirstChildDeferred(supabase, authUserId)) return null;
+  return jsonNoStore({ error: 'Parent FTUE requires a child profile or deferred child setup.' }, { status: 400 });
 }
 
 function parseBody(rawBody: unknown): FtueCompleteBody | Response {
@@ -76,8 +90,6 @@ function parseBody(rawBody: unknown): FtueCompleteBody | Response {
   if (!role) return jsonNoStore({ error: 'Valid role is required (parent, teacher, or kid)' }, { status: 400 });
   if (!parentName) return jsonNoStore({ error: 'Name is required' }, { status: 400 });
   const childProfile = readChildProfile(body.childProfile, language);
-  const parentValidationError = validateParentCompletion(role, childProfile);
-  if (parentValidationError) return parentValidationError;
   return { role, parentName, language, childProfile };
 }
 
@@ -125,6 +137,9 @@ export default async function handler(req: Request) {
     const { user, supabase } = await verifyRequest(req);
     const parsed = parseBody(await req.json());
     if (parsed instanceof Response) return parsed;
+
+    const validationError = await validateParentCompletion(supabase, user.id, parsed);
+    if (validationError) return validationError;
 
     const { data, error } = await completeFtue(supabase, user.id, user.email, parsed);
     if (error) return jsonNoStore({ error: error.message }, { status: 400 });
