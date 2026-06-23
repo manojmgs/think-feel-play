@@ -62,7 +62,7 @@ export const usePlayerProfile = () => {
   const [currentProfile, setCurrentProfile] = useState<import('./profile/types').PlayerProfile | null>(null);
   const [deviceId, setDeviceId] = useState('');
 
-  const { hydrated: ftueCompletionHydrated, isCompleted: ftueIsCompleted } = useFtueCompletion();
+  const { hydrated: ftueCompletionHydrated, isCompleted: ftueIsCompleted, status: ftueCompletionStatus } = useFtueCompletion();
 
   // Sub-hooks
   const identity = useProfileIdentity();
@@ -221,6 +221,7 @@ export const usePlayerProfile = () => {
     getLeaderboard,
     ensureDemoProfile: demo.ensureDemoProfile,
     ftueRequired,
+    ftueCompletionStatus,
     profilesHydrated: profileSystemHydrated,
     profilesHydrationStatus,
   } as const;
