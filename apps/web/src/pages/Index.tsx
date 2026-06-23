@@ -47,6 +47,13 @@ const Index = () => {
     profilesCount: profiles.length,
     currentProfileId: currentProfile?.id ?? null,
     profilesHydrationStatus,
+    isAuthenticated,
+    userRole: user?.role ?? null,
+    userActiveRole: user?.activeRole ?? null,
+    userRoles: user?.roles ?? [],
+    missingProfileAfterHydration,
+    missingProfileRoute,
+    shouldUseParentSetupFallback,
     localStorage_ftue_completed: browserStorage.getItem(FTUE_STORAGE_KEYS.completed),
     localStorage_parent_redirect: parentFtueRedirect,
   });
@@ -64,6 +71,11 @@ const Index = () => {
   // FTUE gate: if required, leave `/` immediately.
   useEffect(() => {
     if (!profilesHydrated || !ftueRequired) return;
+    console.info('[Index] Routing to FTUE because FTUE is required', {
+      profilesHydrated,
+      ftueRequired,
+      isAuthenticated,
+    });
     if (isAuthenticated && hasExistingAuthenticatedSession()) {
       clearExistingAuthenticatedSession();
     }
@@ -72,6 +84,13 @@ const Index = () => {
 
   useEffect(() => {
     if (!missingProfileAfterHydration || ftueRequired) return;
+    console.info('[Index] Routing empty-profile state', {
+      route: missingProfileRoute,
+      isAuthenticated,
+      profilesHydrationStatus,
+      shouldUseParentSetupFallback,
+      hasParentRole: hasParentRole(user),
+    });
     navigate(missingProfileRoute, { replace: true });
   }, [ftueRequired, missingProfileAfterHydration, missingProfileRoute, navigate]);
 

@@ -40,18 +40,39 @@ export function useFtueCompletion() {
           if (response.error) {
             const fallback = await readAuthenticatedRuntimeFallback();
             if (cancelled) return;
+            console.warn('[useFtueCompletion] FTUE status failed; using authenticated runtime fallback', {
+              status: response.status,
+              error: response.error,
+              fallbackCompleted: fallback.completed,
+              fallbackProfileCount: fallback.profileCount,
+              fallbackRole: fallback.role,
+            });
             setIsCompleted(fallback.completed);
             setRole(fallback.role);
             return;
           }
 
           const dbCompleted = response.data?.completed === true;
+          console.info('[useFtueCompletion] FTUE status resolved', {
+            completed: dbCompleted,
+            effectiveStep: response.data?.effectiveStep ?? null,
+            role: response.data?.role ?? null,
+            profileCount: response.data?.profileCount ?? null,
+            firstChildDeferred: response.data?.firstChildDeferred ?? null,
+            userExists: response.data?.userExists ?? null,
+          });
           setIsCompleted(dbCompleted);
           setRole(isFtueRole(response.data?.role) ? response.data.role : null);
-        } catch {
+        } catch (error) {
           if (!cancelled) {
             const fallback = await readAuthenticatedRuntimeFallback();
             if (cancelled) return;
+            console.warn('[useFtueCompletion] FTUE status threw; using authenticated runtime fallback', {
+              error,
+              fallbackCompleted: fallback.completed,
+              fallbackProfileCount: fallback.profileCount,
+              fallbackRole: fallback.role,
+            });
             setIsCompleted(fallback.completed);
             setRole(fallback.role);
           }
@@ -62,6 +83,9 @@ export function useFtueCompletion() {
       }
 
       const localCompleted = readFtueCompletedFlag();
+      console.info('[useFtueCompletion] Local unauthenticated FTUE completion resolved', {
+        completed: localCompleted,
+      });
       setIsCompleted(localCompleted);
       if (!localCompleted) {
         setRole(null);
