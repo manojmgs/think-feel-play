@@ -177,6 +177,13 @@ type LanguageBeeTeacherAssignmentDto = any;
 type ParentAnalytics = any;
 
 interface ParentFtueStatusResponse {
+  effectiveStep?: unknown;
+  facts?: {
+    hasConsent?: unknown;
+    hasPin?: unknown;
+    hasChild?: unknown;
+    firstChildDeferred?: unknown;
+  } | null;
   state?: {
     currentStep?: unknown;
     role?: unknown;
@@ -1215,8 +1222,24 @@ export const ApiClient = {
         const parentStatus = await serverlessRequest<ParentFtueStatusResponse>('/api/ftue-parent');
         if (parentStatus.error) return failure(parentStatus.error, parentStatus.status);
 
-        const effectiveStep = readParentEffectiveStep(parentStatus.data?.state?.currentStep, 'consent');
+        const effectiveStep = readParentEffectiveStep(
+          parentStatus.data?.effectiveStep ?? parentStatus.data?.state?.currentStep,
+          'consent',
+        );
         const completed = effectiveStep === 'complete';
+        const firstChildDeferredFromFacts = parentStatus.data?.facts?.firstChildDeferred === true;
+        const firstChildDeferredFromState = parentStatus.data?.state?.firstChildDeferred === true;
+
+        console.info('[ApiClient.ftue.getStatus] Parent effective step from server', {
+          authUserId: user.id,
+          userProfileId: String(profile.id),
+          resolvedRole: resolvedRole || 'parent',
+          effectiveStep,
+          completed,
+          childProfileCount: count ?? 0,
+          facts: parentStatus.data?.facts ?? null,
+          stateCurrentStep: parentStatus.data?.state?.currentStep ?? null,
+        });
 
         return success({
           completed,
@@ -1224,7 +1247,7 @@ export const ApiClient = {
           role: resolvedRole || 'parent',
           profileCount: count ?? 0,
           displayName: String((profile as Record<string, unknown>).display_name ?? ''),
-          firstChildDeferred: parentStatus.data?.state?.firstChildDeferred === true,
+          firstChildDeferred: firstChildDeferredFromFacts || firstChildDeferredFromState,
           effectiveStep,
         });
       }

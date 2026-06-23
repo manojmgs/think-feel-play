@@ -4,6 +4,14 @@ import { jsonNoStore } from './_lib/httpCache';
 type FtueRole = 'parent' | 'teacher' | 'kid';
 type SupabaseAdminClient = Awaited<ReturnType<typeof verifyRequest>>['supabase'];
 
+interface ParentCompletionFacts {
+  hasConsent: boolean;
+  hasPin: boolean;
+  hasChild: boolean;
+  firstChildDeferred: boolean;
+  userProfileId: string | null;
+}
+
 interface FtueCompleteBody {
   role: FtueRole;
   parentName: string;
@@ -74,13 +82,72 @@ async function hasFirstChildDeferred(supabase: SupabaseAdminClient, authUserId: 
   return typeof (data as Record<string, unknown> | null)?.first_child_deferred_at === 'string';
 }
 
+async function hasAcceptedParentConsent(supabase: SupabaseAdminClient, authUserId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('consent_records')
+    .select('id')
+    .eq('auth_user_id', authUserId)
+    .eq('persona_role', 'parent')
+    .eq('accepted', true)
+    .limit(1);
+  if (error) throw error;
+  return Array.isArray(data) && data.length > 0;
+}
+
+async function hasParentPin(supabase: SupabaseAdminClient, userProfileId: string | null): Promise<boolean> {
+  if (!userProfileId) return false;
+  const { data, error } = await supabase
+    .from('parent_pins')
+    .select('pin_kdf')
+    .eq('user_profile_id', userProfileId)
+    .maybeSingle();
+  if (error) throw error;
+  return typeof (data as Record<string, unknown> | null)?.pin_kdf === 'string';
+}
+
+async function hasChildProfile(supabase: SupabaseAdminClient, userProfileId: string | null): Promise<boolean> {
+  if (!userProfileId) return false;
+  const { count, error } = await supabase
+    .from('child_profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('owner_profile_id', userProfileId)
+    .is('deleted_at', null);
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+async function getParentCompletionFacts(
+  supabase: SupabaseAdminClient,
+  authUserId: string,
+  userProfileId: string | null,
+): Promise<ParentCompletionFacts> {
+  const [hasConsent, hasPin, hasChild, firstChildDeferred] = await Promise.all([
+    hasAcceptedParentConsent(supabase, authUserId),
+    hasParentPin(supabase, userProfileId),
+    hasChildProfile(supabase, userProfileId),
+    hasFirstChildDeferred(supabase, authUserId),
+  ]);
+  return { hasConsent, hasPin, hasChild, firstChildDeferred, userProfileId };
+}
+
 async function validateParentCompletion(
   supabase: SupabaseAdminClient,
   authUserId: string,
+  userProfileId: string | null,
   body: FtueCompleteBody,
 ): Promise<Response | null> {
-  if (body.role !== 'parent' || body.childProfile) return null;
-  if (await hasFirstChildDeferred(supabase, authUserId)) return null;
+  if (body.role !== 'parent') return null;
+
+  const facts = await getParentCompletionFacts(supabase, authUserId, userProfileId);
+  console.info('[ftue-complete] Parent completion facts resolved', {
+    authUserId,
+    hasChildPayload: body.childProfile !== null,
+    facts,
+  });
+
+  if (!facts.hasConsent) return jsonNoStore({ error: 'Parent consent must be saved before completion.' }, { status: 409 });
+  if (!facts.hasPin) return jsonNoStore({ error: 'Parent PIN must be set before completion.' }, { status: 409 });
+  if (body.childProfile || facts.hasChild || facts.firstChildDeferred) return null;
   return jsonNoStore({ error: 'Parent FTUE requires a child profile or deferred child setup.' }, { status: 400 });
 }
 
@@ -136,11 +203,11 @@ export const config = { runtime: 'edge' };
 export default async function handler(req: Request) {
   try {
     if (req.method !== 'POST') return jsonNoStore({ error: 'Method Not Allowed' }, { status: 405 });
-    const { user, supabase } = await verifyRequest(req);
+    const { user, profile, supabase } = await verifyRequest(req);
     const parsed = parseBody(await req.json());
     if (parsed instanceof Response) return parsed;
 
-    const validationError = await validateParentCompletion(supabase, user.id, parsed);
+    const validationError = await validateParentCompletion(supabase, user.id, profile?.id ?? null, parsed);
     if (validationError) return validationError;
 
     const { data, error } = await completeFtue(supabase, user.id, user.email, parsed);

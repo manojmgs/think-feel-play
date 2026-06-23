@@ -12,6 +12,12 @@ export interface SupabaseServerConfig {
 function requireServerEnv(name: string): string {
   const value = process.env[name]?.trim();
   if (!value) {
+    console.error('[supabaseAdmin] Missing required server env', {
+      name,
+      hasSupabaseUrl: Boolean(process.env.SUPABASE_URL?.trim()),
+      hasServiceRoleKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()),
+      nodeEnv: process.env.NODE_ENV ?? null,
+    });
     throw Object.assign(
       new Error(
         `Missing required server environment variable: ${name}. ` +
