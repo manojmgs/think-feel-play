@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node ../../scripts/generate-app-version.mjs && tsc -b && vite build",
     "lint": "eslint --config ./eslint.config.js \"src/**/*.{ts,tsx}\" \"vite.config.ts\" \"vitest.config.ts\" \"vitest.setup.ts\"",
     "lint:fix": "npm run lint -- --fix",
     "preview": "vite preview",

@@ -57,6 +57,10 @@ function readLocalBootstrapState(): { ftueRequired: boolean; profileCount: numbe
   }
 }
 
+function readAuthenticatedBootstrapFallback(): { ftueRequired: boolean; profileCount: number } {
+  return { ftueRequired: true, profileCount: 0 };
+}
+
 function countCanonicalProfiles(rawProfiles: unknown[]): number {
   const normalized = rawProfiles.map(toPlayerProfile);
   const serverKeysByFingerprint = new Map<string, string>();
@@ -123,7 +127,14 @@ export function useBootstrapGate(): BootstrapGateState {
     // Timeout: resolve with local data if cloud check takes too long
     const timeoutId = setTimeout(() => {
       if (resolvedRef.current) return;
-      console.warn('[useBootstrapGate] Cloud check timed out — using local data');
+      if (isAuthenticated && user?.id) {
+        console.warn('[useBootstrapGate] Cloud check timed out for authenticated user - blocking on server truth');
+        const safeFallback = readAuthenticatedBootstrapFallback();
+        resolveState(safeFallback.ftueRequired, safeFallback.profileCount, true);
+        return;
+      }
+
+      console.warn('[useBootstrapGate] Cloud check timed out - using local data');
       const local = readLocalBootstrapState();
       resolveState(local.ftueRequired, local.profileCount, true);
     }, CLOUD_CHECK_TIMEOUT_MS);
@@ -143,9 +154,9 @@ export function useBootstrapGate(): BootstrapGateState {
         if (!cancelled) resolveState(cloud.ftueRequired, cloud.profileCount);
       } catch (err) {
         if (!cancelled) {
-          console.warn('[useBootstrapGate] Cloud FTUE check failed — using local fallback', err);
-          const local = readLocalBootstrapState();
-          resolveState(local.ftueRequired, local.profileCount);
+          console.warn('[useBootstrapGate] Cloud FTUE check failed for authenticated user - blocking on server truth', err);
+          const safeFallback = readAuthenticatedBootstrapFallback();
+          resolveState(safeFallback.ftueRequired, safeFallback.profileCount);
         }
       }
     }
