@@ -13,6 +13,9 @@ import { ArrowLeft, Heart, ShieldCheck, Brain } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { EQQuestionUploadWizard } from '@/components/admin/eq-question-upload/EQQuestionUploadWizard';
+import { PinGate } from '@/components/auth/PinGate';
+import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
+import { isParentPinSet, isParentPinVerifiedRecently, PARENT_PIN_STATUS_CHANGED_EVENT } from '@/services/parent/parentPinService';
 import type { AgeBand } from '@pequemente/shared/schemas/eqUploadSchema';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -34,10 +37,18 @@ interface ChildProfile {
 
 function resolveChildProfiles(): ChildProfile[] {
   try {
-    const raw = localStorage.getItem('childProfiles');
+    const raw = browserStorage.getItem('childProfiles');
     if (raw) return JSON.parse(raw) as ChildProfile[];
   } catch { /* ignore */ }
   return [];
+}
+
+function readParentPinStatus(): boolean {
+  try {
+    return isParentPinSet();
+  } catch {
+    return false;
+  }
 }
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
@@ -50,6 +61,20 @@ export default function ParentEQUploadPage() {
   const [child, setChild] = useState<ChildProfile | null>(null);
   const [notFound, setNotFound] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
+  const [hasParentPin, setHasParentPin] = useState(readParentPinStatus);
+  const [isPinUnlocked, setIsPinUnlocked] = useState(() => isParentPinVerifiedRecently());
+
+  useEffect(() => {
+    const refreshPinStatus = () => setHasParentPin(readParentPinStatus());
+    refreshPinStatus();
+    window.addEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshPinStatus);
+    return () => window.removeEventListener(PARENT_PIN_STATUS_CHANGED_EVENT, refreshPinStatus);
+  }, []);
+
+  useEffect(() => {
+    if (hasParentPin) return;
+    navigate('/parent', { replace: true });
+  }, [hasParentPin, navigate]);
 
   useEffect(() => {
     const profiles = resolveChildProfiles();
@@ -69,6 +94,28 @@ export default function ParentEQUploadPage() {
   }, [childId]);
 
   const ageBand: AgeBand = child ? ageToAgeBand(child.age) : '5-7';
+
+  if (!hasParentPin) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-md p-8 max-w-md text-center space-y-3">
+          <h2 className="text-xl font-bold text-slate-800">Opening parent dashboard</h2>
+          <p className="text-sm text-slate-500">Finish parent PIN setup before creating learning scenarios.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isPinUnlocked) {
+    return (
+      <PinGate
+        isOpen={true}
+        reason="parent_dashboard"
+        onSuccess={() => setIsPinUnlocked(true)}
+        onCancel={() => navigate('/parent', { replace: true })}
+      />
+    );
+  }
 
   if (notFound) {
     return (

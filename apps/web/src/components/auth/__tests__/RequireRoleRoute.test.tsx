@@ -66,6 +66,24 @@ describe('RequireRoleRoute', () => {
     ).toBe(true);
   });
 
+  it('allows canonical parent roles into parent-only routes', () => {
+    const parentRouteRoles = [AuthRole.Parent, AuthRole.ParentAdmin] as const;
+
+    expect(hasAnyRequiredRole(makeUserProfile({ role: AuthRole.Parent }), parentRouteRoles)).toBe(true);
+    expect(hasAnyRequiredRole(makeUserProfile({ role: AuthRole.ParentAdmin }), parentRouteRoles)).toBe(true);
+    expect(
+      hasAnyRequiredRole(makeUserProfile({ role: AuthRole.FreePlayer, roles: [AuthRole.ParentAdmin] }), parentRouteRoles),
+    ).toBe(true);
+  });
+
+  it('does not allow unrelated roles into parent-only routes', () => {
+    const parentRouteRoles = [AuthRole.Parent, AuthRole.ParentAdmin] as const;
+
+    expect(hasAnyRequiredRole(makeUserProfile({ role: AuthRole.Teacher }), parentRouteRoles)).toBe(false);
+    expect(hasAnyRequiredRole(makeUserProfile({ role: AuthRole.Admin }), parentRouteRoles)).toBe(false);
+    expect(hasAnyRequiredRole(null, parentRouteRoles)).toBe(false);
+  });
+
   it('sends unauthenticated users to /login', () => {
     expect(resolveProtectedRouteFallback(null)).toBe('/login');
   });
