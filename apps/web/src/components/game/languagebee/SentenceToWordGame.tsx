@@ -35,26 +35,40 @@ import {
 } from '@/data/languagebee/sentenceTemplates';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
+import { getWordsByTarget, getDistractorsForWord } from './data/words';
+import { tField } from '@pequemente/shared/types/localizedString';
+import { tUI } from './i18n/i18n';
+import {
+  resolveLanguageBeeInstructionLanguage,
+  resolveLanguageBeeUiLanguage,
+} from './i18n/sessionLanguage';
 import type {
   LanguageGameQuestion,
   QuestionResult,
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
+import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
 interface SentenceToWordGameProps {
   profileId: string;
   ageBand: AgeBand;
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
+  sessionKey?: LanguageSessionKey;
+  uiLang?: string;
 }
 
 export function SentenceToWordGame({
   profileId,
   ageBand = '8-10',
   onComplete,
-  onExit
+  onExit,
+  sessionKey,
+  uiLang = 'en',
 }: SentenceToWordGameProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
+  const instructionLang = resolveLanguageBeeInstructionLanguage(sessionKey, normalizedUiLang);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
   const [results, setResults] = useState<QuestionResult[]>([]);
@@ -70,6 +84,47 @@ export function SentenceToWordGame({
   };
 
   const initializeGame = useCallback(() => {
+    if (sessionKey) {
+      const langWords = getWordsByTarget(
+        sessionKey.language,
+        sessionKey.cefrLevel,
+        sessionKey.ageBand,
+        undefined,
+        SESSION_CONFIG.questionCount,
+      );
+
+      const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
+        const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map((word) => word.target.word);
+        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const definitionText = tField(langWord.target.definition, instructionLang);
+        return {
+          id: `sentence-${Date.now()}-${idx}`,
+          type: 'sentence-to-word',
+          word: {
+            id: langWord.id,
+            term: langWord.target.word,
+            definition: definitionText,
+            primarySkill: LOGIC_SUB_SKILLS.CAUSE_EFFECT,
+          },
+          prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
+          choices: allChoices,
+          correctAnswer: langWord.target.word,
+          primarySubSkill: LOGIC_SUB_SKILLS.CAUSE_EFFECT,
+          ageBand,
+          difficulty: 'easy',
+          learningStage: 'usage',
+          source: 'built-in',
+          languageCode: langWord.language,
+          bloomLevel: bloomForGameType('sentence-to-word'),
+        };
+      });
+
+      setQuestions(generatedQuestions);
+      setQuestionStartTime(Date.now());
+      return;
+    }
+
     const generatedQuestions: LanguageGameQuestion[] = [];
 
     // Get words that have sentence templates
@@ -121,7 +176,7 @@ export function SentenceToWordGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand]);
+  }, [ageBand, instructionLang, sessionKey]);
 
   useEffect(() => {
     initializeGame();

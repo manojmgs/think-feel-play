@@ -20,12 +20,17 @@
  * Never linked in production UI — exists only as a test seam.
  */
 import { FlashcardGame } from '@/components/game/languagebee/FlashcardGame';
+import { MeaningToWordGame } from '@/components/game/languagebee/MeaningToWordGame';
+import { SentenceToWordGame } from '@/components/game/languagebee/SentenceToWordGame';
+import { EmotionMatchingGame } from '@/components/game/languagebee/EmotionMatchingGame';
+import { PronunciationGame } from '@/components/game/languagebee/PronunciationGame';
 import type { LanguageSessionKey, TargetLanguage, CEFRLevel, SupportLanguage } from '@/components/game/languagebee/types/languageBeeLanguage';
-import type { AgeBand } from '@pequemente/shared/types/languagebee';
+import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 
 const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
 const TARGETS: TargetLanguage[] = ['en', 'es', 'fr', 'hi'];
 const CEFRS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const GAMES: LanguageGameType[] = ['flashcard', 'meaning-to-word', 'sentence-to-word', 'emotion-matching', 'pronunciation'];
 
 function paramOr<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
@@ -38,6 +43,7 @@ export default function LanguageBeeTestHarness() {
   const support = paramOr(params.get('support'), TARGETS, 'en') as SupportLanguage;
   const ageBand = paramOr(params.get('age'), AGE_BANDS, '8-10');
   const cefrLevel = paramOr(params.get('cefr'), CEFRS, 'A1');
+  const game = paramOr(params.get('game'), GAMES, 'flashcard');
 
   const sessionKey: LanguageSessionKey = {
     ageBand,
@@ -46,16 +52,22 @@ export default function LanguageBeeTestHarness() {
     supportLanguage: support,
   };
 
+  const gameProps = {
+    profileId: 'e2e-harness',
+    ageBand,
+    sessionKey,
+    uiLang: support,
+    onComplete: () => undefined,
+    onExit: () => undefined,
+  };
+
   return (
-    <div data-testid="lb-harness" data-learn={learn} data-support={support}>
-      <FlashcardGame
-        profileId="e2e-harness"
-        ageBand={ageBand}
-        sessionKey={sessionKey}
-        uiLang={support}
-        onComplete={() => undefined}
-        onExit={() => undefined}
-      />
+    <div data-testid="lb-harness" data-game={game} data-learn={learn} data-support={support}>
+      {game === 'flashcard' && <FlashcardGame {...gameProps} />}
+      {game === 'meaning-to-word' && <MeaningToWordGame {...gameProps} />}
+      {game === 'sentence-to-word' && <SentenceToWordGame {...gameProps} />}
+      {game === 'emotion-matching' && <EmotionMatchingGame {...gameProps} />}
+      {game === 'pronunciation' && <PronunciationGame {...gameProps} />}
     </div>
   );
 }

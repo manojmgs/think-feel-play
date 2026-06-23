@@ -47,6 +47,10 @@ export type LanguageBeeUIKey =
   | 'wordsToLevelUp'
   | 'yourLevels'
   | 'whenReady'
+  | 'practiceFocus'
+  | 'adaptivePractice'
+  | 'wordsToRevisit'
+  | 'revisitWordsHint'
   // Placement check
   | 'placementTitle'
   | 'placementBody'
@@ -57,10 +61,13 @@ export type LanguageBeeUIKey =
   // Language selector
   | 'pickLanguage'
   | 'switchLanguage'
+  | 'pickSupportLanguage'
   | 'pickLanguageSubtitle'
   | 'switchLanguageSubtitle'
+  | 'pickSupportLanguageSubtitle'
   | 'startLearning'
   | 'switchAction'
+  | 'saveLanguageDefault'
   | 'cancelAction'
   | 'yourLanguage'
   | 'startFromA1'
@@ -75,6 +82,8 @@ export type LanguageBeeUIKey =
   // Game-specific prompts
   | 'whatWordMeans'
   | 'pickTheWord'
+  | 'wordClues'
+  | 'wordCluePrompt'
   | 'whatDoesThisMean'
   | 'howDoYouSay'
   | 'wordOf'
@@ -179,11 +188,26 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   yourLevels: {
     en: 'Your levels:', hi: 'आपके स्तर:', es: 'Tus niveles:', fr: 'Tes niveaux :', ar: 'مستوياتك:', de: 'Deine Level:',
   },
+  practiceFocus: {
+    en: 'Practice focus', hi: 'अभ्यास का स्तर', es: 'Enfoque de práctica', fr: 'Focus de pratique', ar: 'تركيز التدريب', de: 'Übungsfokus',
+  },
+  adaptivePractice: {
+    en: 'Adaptive', hi: 'अनुकूल', es: 'Adaptativo', fr: 'Adaptatif', ar: 'تكيّفي', de: 'Adaptiv',
+  },
+  wordsToRevisit: {
+    en: 'Words to revisit', hi: 'फिर से अभ्यास वाले शब्द', es: 'Palabras para repasar', fr: 'Mots à revoir', ar: 'كلمات للمراجعة', de: 'Wörter zum Wiederholen',
+  },
+  revisitWordsHint: {
+    en: 'Try these again next time to make them feel easier.', hi: 'अगली बार इन्हें फिर से आज़माएँ ताकि ये आसान लगें।', es: 'Inténtalas otra vez la próxima vez para que se sientan más fáciles.', fr: 'Réessaie-les la prochaine fois pour les rendre plus faciles.', ar: 'جرّبها مرة أخرى في المرة القادمة لتصبح أسهل.', de: 'Probiere sie beim nächsten Mal wieder, damit sie leichter werden.',
+  },
   pickLanguage: {
     en: '🌍 Pick a language to learn', hi: '🌍 सीखने के लिए एक भाषा चुनें', es: '🌍 Elige un idioma para aprender', fr: '🌍 Choisir une langue à apprendre', ar: '🌍 اختر لغة للتعلم', de: '🌍 Wähle eine Sprache zum Lernen',
   },
   switchLanguage: {
     en: '🌍 Switch language', hi: '🌍 भाषा बदलें', es: '🌍 Cambiar idioma', fr: '🌍 Changer de langue', ar: '🌍 تغيير اللغة', de: '🌍 Sprache wechseln',
+  },
+  pickSupportLanguage: {
+    en: '🌍 Help language', hi: '🌍 मदद की भाषा', es: '🌍 Idioma de ayuda', fr: "🌍 Langue d'aide", ar: '🌍 لغة المساعدة', de: '🌍 Hilfssprache',
   },
   pickLanguageSubtitle: {
     en: 'You can learn multiple languages — pick your first one!', hi: 'आप कई भाषाएं सीख सकते हैं — पहली भाषा चुनें!', es: '¡Puedes aprender varios idiomas — elige el primero!', fr: 'Tu peux apprendre plusieurs langues — choisis la première !', ar: 'يمكنك تعلم لغات متعددة — اختر اللغة الأولى!', de: 'Du kannst mehrere Sprachen lernen — wähle deine erste!',
@@ -191,11 +215,17 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   switchLanguageSubtitle: {
     en: 'All your progress is saved per language', hi: 'आपकी सारी प्रगति प्रत्येक भाषा के लिए सहेजी जाती है', es: 'Todo tu progreso se guarda por idioma', fr: 'Toute ta progression est sauvegardée par langue', ar: 'يتم حفظ كل تقدمك لكل لغة', de: 'Dein Fortschritt wird pro Sprache gespeichert',
   },
+  pickSupportLanguageSubtitle: {
+    en: 'Use this language for prompts and gentle help', hi: 'संकेतों और मदद के लिए इस भाषा का उपयोग करें', es: 'Usa este idioma para indicaciones y ayuda amable', fr: 'Utilise cette langue pour les consignes et l’aide douce', ar: 'استخدم هذه اللغة للتعليمات والمساعدة اللطيفة', de: 'Nutze diese Sprache für Hinweise und sanfte Hilfe',
+  },
   startLearning: {
     en: 'Start learning', hi: 'सीखना शुरू करें', es: 'Empezar a aprender', fr: 'Commencer à apprendre', ar: 'ابدأ التعلم', de: 'Mit dem Lernen beginnen',
   },
   switchAction: {
     en: 'Switch', hi: 'बदलें', es: 'Cambiar', fr: 'Changer', ar: 'تبديل', de: 'Wechseln',
+  },
+  saveLanguageDefault: {
+    en: 'Save', hi: 'सहेजें', es: 'Guardar', fr: 'Enregistrer', ar: 'حفظ', de: 'Speichern',
   },
   cancelAction: {
     en: 'Cancel', hi: 'रद्द करें', es: 'Cancelar', fr: 'Annuler', ar: 'إلغاء', de: 'Abbrechen',
@@ -229,6 +259,12 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   pickTheWord: {
     en: 'Pick the word:', hi: 'शब्द चुनें:', es: 'Elige la palabra:', fr: 'Choisis le mot :', ar: 'اختر الكلمة:', de: 'Wähle das Wort:',
+  },
+  wordClues: {
+    en: 'Word Clues', hi: 'शब्द संकेत', es: 'Pistas de palabras', fr: 'Indices de mots', ar: 'دلائل الكلمات', de: 'Worthinweise',
+  },
+  wordCluePrompt: {
+    en: 'Which word matches this clue?', hi: 'कौन सा शब्द इस संकेत से मेल खाता है?', es: '¿Qué palabra coincide con esta pista?', fr: 'Quel mot correspond à cet indice ?', ar: 'أي كلمة تطابق هذا الدليل؟', de: 'Welches Wort passt zu diesem Hinweis?',
   },
   whatDoesThisMean: {
     en: 'What does this mean?', hi: 'इसका क्या अर्थ है?', es: '¿Qué significa esto?', fr: "Qu'est-ce que ça veut dire ?", ar: 'ماذا يعني هذا؟', de: 'Was bedeutet das?',

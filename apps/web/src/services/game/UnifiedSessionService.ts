@@ -555,12 +555,20 @@ export function createLanguageBeeSession(
     language?: string;
     /** CEFR level played this session (e.g. 'A1'). */
     cefrLevel?: string;
+    /** Practice route: adaptive current level, focused same-level isolation, or review below current level. */
+    practiceMode?: 'adaptive' | 'focused-practice' | 'review';
+    /** Explicit CEFR level practised this session; defaults to cefrLevel. */
+    practicedCefrLevel?: string;
+    /** Child's adaptive/current CEFR before this session; defaults to cefrLevel. */
+    adaptiveCefrLevel?: string;
     /** True if the child levelled up at the end of this session. */
     leveledUp?: boolean;
     /** True if the child was gently stepped down a level (shame-free; do not surface as failure). */
     leveledDown?: boolean;
     /** Resulting CEFR level after any up/down step (defaults to cefrLevel). */
     newCefrLevel?: string;
+    /** Words that should be gently revisited, resolved from qualityRank >= 2. */
+    reviewWords?: readonly { readonly wordId: string; readonly word: string; readonly definition: string }[];
   }
 ): SaveSessionInput {
   const skillMap: Record<string, SkillCategory[]> = {
@@ -579,7 +587,11 @@ export function createLanguageBeeSession(
     ? {
         language: result.language,
         cefrLevel: result.cefrLevel ?? null,
+        practiceMode: result.practiceMode ?? 'adaptive',
+        practicedCefrLevel: result.practicedCefrLevel ?? result.cefrLevel ?? null,
+        adaptiveCefrLevel: result.adaptiveCefrLevel ?? result.cefrLevel ?? null,
         newCefrLevel: result.newCefrLevel ?? result.cefrLevel ?? null,
+        reviewWords: result.reviewWords ?? [],
         leveledUp: result.leveledUp ?? false,
         leveledDown: result.leveledDown ?? false,
       }

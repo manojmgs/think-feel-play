@@ -84,6 +84,11 @@ describe('buildPlacementProbe', () => {
     const sorted = [...indices].sort((a, b) => a - b);
     expect(indices).toEqual(sorted);
   });
+
+  it('includes B1 for 14-17 placement instead of skipping to A1 review only', () => {
+    const levels = buildPlacementProbe('es', '14-17').map(item => item.level);
+    expect(levels).toContain('B1');
+  });
 });
 
 describe('recommendStartingLevel', () => {

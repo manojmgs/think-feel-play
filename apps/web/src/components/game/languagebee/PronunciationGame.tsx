@@ -33,21 +33,26 @@ import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 
-import { getRandomWords } from '@/data/languagebee/foundationWords';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
+import { getWordsByTarget } from './data/words';
+import { tField } from '@pequemente/shared/types/localizedString';
+import { TARGET_LANGUAGES } from './types/languageBeeLanguage';
 import type {
   LanguageGameQuestion,
   QuestionResult,
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
+import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
 interface PronunciationGameProps {
   profileId: string;
   ageBand: AgeBand;
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
+  sessionKey?: LanguageSessionKey;
+  uiLang?: string;
 }
 
 type RecordingState = 'idle' | 'listening' | 'recording' | 'analyzing';
@@ -56,8 +61,13 @@ export function PronunciationGame({
   profileId,
   ageBand = '8-10',
   onComplete,
-  onExit
+  onExit,
+  sessionKey,
+  uiLang = 'en',
 }: PronunciationGameProps) {
+  const targetLanguage = sessionKey?.language ?? 'en';
+  const targetLocale = TARGET_LANGUAGES[targetLanguage].ttsLocale;
+  const instructionLang = sessionKey?.supportLanguage ?? uiLang;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
   const [results, setResults] = useState<QuestionResult[]>([]);
@@ -120,7 +130,7 @@ export function PronunciationGame({
       recognitionRef.current = new SpeechRecognitionCtor();
       recognitionRef.current.continuous = false;
       recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = 'en-US';
+      recognitionRef.current.lang = targetLocale;
 
       recognitionRef.current.onresult = (event: unknown) => {
         try {
@@ -203,34 +213,40 @@ export function PronunciationGame({
         autoAdvanceTimeoutRef.current = null;
       }
     };
-  }, []);
+  }, [targetLocale]);
 
   // Reference to latest analyze function to avoid re-binding recognition handlers
   const analyzeRef = useRef<(t: string) => void | null>(null);
 
   const initializeGame = useCallback(() => {
-    const selectedWords = getRandomWords(QUESTION_COUNT);
+    const langWords = sessionKey
+      ? getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, undefined, QUESTION_COUNT)
+      : getWordsByTarget('en', 'A1', ageBand, undefined, QUESTION_COUNT);
 
-    const generatedQuestions: LanguageGameQuestion[] = selectedWords.map((word, idx) => ({
+    const generatedQuestions: LanguageGameQuestion[] = langWords.map((word, idx) => ({
       id: `pronunciation-${Date.now()}-${idx}`,
       type: 'pronunciation',
-      word,
-      prompt: `Listen and say: "${word.term}"`,
+      word: {
+        id: word.id,
+        term: word.target.word,
+        definition: tField(word.target.definition, instructionLang),
+        primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
+      },
+      prompt: `Listen and say: "${word.target.word}"`,
       choices: undefined,
-      correctAnswer: word.term,
-      primarySubSkill: word.primarySkill || LOGIC_SUB_SKILLS.CLASSIFICATION,
-      secondarySubSkill: word.secondarySkill,
+      correctAnswer: word.target.word,
+      primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
       ageBand,
       difficulty: 'easy',
       learningStage: 'production',
       source: 'built-in',
-      languageCode: 'en',
+      languageCode: word.language,
       bloomLevel: bloomForGameType('pronunciation'),
     }));
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand]);
+  }, [ageBand, instructionLang, sessionKey]);
 
   useEffect(() => {
     initializeGame();
@@ -253,6 +269,7 @@ export function PronunciationGame({
     }
 
     const utterance = new SpeechSynthesisUtterance(word);
+    utterance.lang = targetLocale;
     utterance.rate = 0.8; // Slower for clarity
     utterance.pitch = 1;
     utterance.volume = 1;

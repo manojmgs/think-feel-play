@@ -33,6 +33,9 @@ import { tUI } from './i18n/i18n';
 interface LanguageSelectorProps {
   ageBand: AgeBand;
   activeLanguage: TargetLanguage;
+  selectedLanguage?: TargetLanguage;
+  selectionMode?: 'target' | 'support';
+  disabledLanguage?: TargetLanguage;
   languageProgress: Partial<Record<TargetLanguage, LanguageCEFRProgress>>;
   onSelectLanguage: (language: TargetLanguage) => void;
   onClose: () => void;
@@ -72,6 +75,8 @@ function LanguageCard({
   ageBand,
   onSelect,
   uiLang,
+  selectionMode,
+  isDisabled,
 }: {
   language: TargetLanguage;
   isActive: boolean;
@@ -80,6 +85,8 @@ function LanguageCard({
   ageBand: AgeBand;
   onSelect: () => void;
   uiLang: string;
+  selectionMode: 'target' | 'support';
+  isDisabled: boolean;
 }) {
   const meta = TARGET_LANGUAGES[language];
   const accessibleLevels = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
@@ -87,13 +94,15 @@ function LanguageCard({
   const wordsLearned = cefrProgress?.wordsAtLevel ?? 0;
   const levelMeta = CEFR_LEVEL_META[currentLevel];
   const isEnglish = language === 'en';
+  const showLearningProgress = selectionMode === 'target' && !isEnglish;
 
   return (
-    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
+    <motion.div whileHover={isDisabled ? undefined : { scale: 1.02 }} whileTap={isDisabled ? undefined : { scale: 0.97 }}>
       <Card
-        onClick={onSelect}
+        onClick={isDisabled ? undefined : onSelect}
         className={`
-          cursor-pointer p-4 transition-all border-2
+          p-4 transition-all border-2
+          ${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
           ${isActive
             ? 'border-purple-400 bg-purple-50 shadow-md'
             : 'border-gray-200 bg-white hover:border-purple-200 hover:shadow-sm'
@@ -106,19 +115,19 @@ function LanguageCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
               <span className="font-bold text-gray-900 text-base">{meta.name}</span>
-              {isEnglish && (
+              {selectionMode === 'target' && isEnglish && (
                 <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">
                   {tUI('yourLanguage', uiLang)}
                 </span>
               )}
-              {isActive && !isEnglish && (
+              {isActive && !isDisabled && (
                 <Check className="w-4 h-4 text-purple-600 flex-shrink-0" />
               )}
             </div>
             <p className="text-sm text-gray-500 font-medium">{meta.nativeName}</p>
 
             {/* Progress info (non-English languages) */}
-            {!isEnglish && isStarted && cefrProgress && (
+            {showLearningProgress && isStarted && cefrProgress && (
               <div className="flex items-center gap-2 mt-1.5">
                 <CEFRBadge level={currentLevel} />
                 <span className="text-xs text-gray-500">
@@ -127,20 +136,20 @@ function LanguageCard({
               </div>
             )}
 
-            {!isEnglish && !isStarted && (
+            {showLearningProgress && !isStarted && (
               <p className="text-xs text-purple-600 font-medium mt-1">
                 {tUI('startFromA1', uiLang)}
               </p>
             )}
 
-            {!isEnglish && accessibleLevels[accessibleLevels.length - 1] !== 'C1' && (
+            {showLearningProgress && accessibleLevels[accessibleLevels.length - 1] !== 'C1' && (
               <p className="text-xs text-gray-400 mt-0.5">
                 {tUI('upToForYourAge', uiLang)} {accessibleLevels[accessibleLevels.length - 1]}
               </p>
             )}
           </div>
 
-          {!isEnglish && isStarted && (
+          {showLearningProgress && isStarted && (
             <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
               {cefrProgress?.unlockedLevels.map(lvl => (
                 <Star key={lvl} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
@@ -148,7 +157,7 @@ function LanguageCard({
             </div>
           )}
 
-          {!isEnglish && !isStarted && (
+          {showLearningProgress && !isStarted && (
             <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
           )}
         </div>
@@ -162,13 +171,16 @@ function LanguageCard({
 export function LanguageSelector({
   ageBand,
   activeLanguage,
+  selectedLanguage,
+  selectionMode = 'target',
+  disabledLanguage,
   languageProgress,
   onSelectLanguage,
   onClose,
   isOnboarding = false,
   uiLang = 'en',
 }: LanguageSelectorProps) {
-  const [selected, setSelected] = useState<TargetLanguage>(activeLanguage);
+  const [selected, setSelected] = useState<TargetLanguage>(selectedLanguage ?? activeLanguage);
 
   const languages = Object.keys(TARGET_LANGUAGES) as TargetLanguage[];
   const sortedLanguages: TargetLanguage[] = [
@@ -201,10 +213,14 @@ export function LanguageSelector({
           {/* Header */}
           <div className="bg-gradient-to-r from-purple-600 to-pink-600 px-6 py-5 text-white">
             <h2 className="text-xl font-bold mb-0.5">
-              {isOnboarding ? tUI('pickLanguage', uiLang) : tUI('switchLanguage', uiLang)}
+              {selectionMode === 'support'
+                ? tUI('pickSupportLanguage', uiLang)
+                : isOnboarding ? tUI('pickLanguage', uiLang) : tUI('switchLanguage', uiLang)}
             </h2>
             <p className="text-sm text-purple-100">
-              {isOnboarding
+              {selectionMode === 'support'
+                ? tUI('pickSupportLanguageSubtitle', uiLang)
+                : isOnboarding
                 ? tUI('pickLanguageSubtitle', uiLang)
                 : tUI('switchLanguageSubtitle', uiLang)
               }
@@ -218,12 +234,14 @@ export function LanguageSelector({
                 key={lang}
                 language={lang}
                 isActive={selected === lang}
+                isDisabled={selectionMode === 'target' ? lang === 'en' : lang === disabledLanguage}
                 isStarted={lang in languageProgress}
                 cefrProgress={languageProgress[lang]}
                 ageBand={ageBand}
                 uiLang={uiLang}
+                selectionMode={selectionMode}
                 onSelect={() => {
-                  if (lang !== 'en') setSelected(lang);
+                  setSelected(lang);
                 }}
               />
             ))}
@@ -239,11 +257,11 @@ export function LanguageSelector({
             <Button
               className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 font-bold text-lg py-6"
               onClick={handleConfirm}
-              disabled={selected === 'en' && !isOnboarding}
+              disabled={selectionMode === 'target' && selected === 'en'}
             >
               {isOnboarding
                 ? `${tUI('startLearning', uiLang)} ${TARGET_LANGUAGES[selected]?.name}! 🚀`
-                : tUI('switchAction', uiLang)
+                : selectionMode === 'support' ? tUI('saveLanguageDefault', uiLang) : tUI('switchAction', uiLang)
               }
             </Button>
           </div>

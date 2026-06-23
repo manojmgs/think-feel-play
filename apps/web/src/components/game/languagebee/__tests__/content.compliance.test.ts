@@ -80,13 +80,15 @@ const UI_KEYS: LanguageBeeUIKey[] = [
   'learnAnotherLanguage', 'addLanguageHint',
   'yourProgress', 'words', 'sessions', 'dayStreak',
   'overallProgress', 'wordsLearned', 'wordsToLevelUp', 'yourLevels', 'whenReady',
+  'practiceFocus', 'adaptivePractice', 'wordsToRevisit', 'revisitWordsHint',
   'placementTitle', 'placementBody', 'placementPrompt',
   'placementKnowIt', 'placementShowMe', 'placementSkip',
-  'pickLanguage', 'switchLanguage', 'pickLanguageSubtitle', 'switchLanguageSubtitle',
-  'startLearning', 'switchAction', 'cancelAction', 'yourLanguage',
+  'pickLanguage', 'switchLanguage', 'pickSupportLanguage',
+  'pickLanguageSubtitle', 'switchLanguageSubtitle', 'pickSupportLanguageSubtitle',
+  'startLearning', 'switchAction', 'saveLanguageDefault', 'cancelAction', 'yourLanguage',
   'startFromA1', 'upToForYourAge',
   'levelUp', 'levelUpBody', 'keepGoing',
-  'whatWordMeans', 'pickTheWord', 'whatDoesThisMean', 'howDoYouSay',
+  'whatWordMeans', 'pickTheWord', 'wordClues', 'wordCluePrompt', 'whatDoesThisMean', 'howDoYouSay',
   'wordOf', 'percentComplete',
   'feedbackQR0_3to5', 'feedbackQR0_5to7', 'feedbackQR0_8plus',
   'feedbackQR3_3to5', 'feedbackQR3_5to7', 'feedbackQR3_8plus',
@@ -397,6 +399,19 @@ describe('Age-band content availability (all 5 bands + all 4 languages)', () => 
     // A1 review must always be possible regardless of age
     const words14 = getWordsByTarget('en', 'A1', '14-17');
     expect(words14.length).toBeGreaterThan(0);
+  });
+
+  it('B1 words remain available when older learners are placed at B1', () => {
+    const words14 = getWordsByTarget('es', 'B1', '14-17', undefined, 5);
+    expect(words14.length).toBeGreaterThan(0);
+    words14.forEach(word => {
+      expect(word.cefrLevel).toBe('B1');
+      expect(word.language).toBe('es');
+    });
+  });
+
+  it('words above the age-band CEFR ceiling stay unavailable', () => {
+    expect(getWordsByTarget('en', 'C1', '11-13')).toHaveLength(0);
   });
 
   it('concept4() entries have the shared translations map for all 4 languages', () => {

@@ -25,7 +25,11 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
       ...base,
       language: 'es',
       cefrLevel: 'A1',
+      practiceMode: 'adaptive',
+      practicedCefrLevel: 'A1',
+      adaptiveCefrLevel: 'A1',
       newCefrLevel: 'A1',
+      reviewWords: [],
       leveledUp: false,
       leveledDown: false,
     });
@@ -47,6 +51,7 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
       accuracyPercent: 95,
       language: 'es',
       cefrLevel: 'A1',
+      practiceMode: 'adaptive',
       newCefrLevel: 'A2',
       leveledUp: true,
       leveledDown: false,
@@ -64,6 +69,7 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
       accuracyPercent: 20,
       language: 'fr',
       cefrLevel: 'B1',
+      practiceMode: 'adaptive',
       newCefrLevel: 'A2',
       leveledUp: false,
       leveledDown: true,
@@ -85,5 +91,28 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
     const input = createLanguageBeeSession('child-1', { ...base, language: 'hi', cefrLevel: 'A1' });
     expect(input.gameId).toBe('languagebee-flashcard');
     expect(input.gameCategory).toBe('language');
+  });
+
+  it('embeds focused-practice metadata without changing legacy CEFR fields', () => {
+    const input = createLanguageBeeSession('child-1', {
+      ...base,
+      language: 'es',
+      cefrLevel: 'A2',
+      practicedCefrLevel: 'A2',
+      adaptiveCefrLevel: 'B1',
+      practiceMode: 'review',
+      newCefrLevel: 'A2',
+      reviewWords: [{ wordId: 'b1-comm-volunteer-es', word: 'voluntario', definition: 'volunteer' }],
+    });
+
+    expect(input.level).toBe('A2');
+    const meta = input.metadata?.language as Record<string, unknown>;
+    expect(meta).toMatchObject({
+      cefrLevel: 'A2',
+      practicedCefrLevel: 'A2',
+      adaptiveCefrLevel: 'B1',
+      practiceMode: 'review',
+      reviewWords: [{ wordId: 'b1-comm-volunteer-es', word: 'voluntario', definition: 'volunteer' }],
+    });
   });
 });

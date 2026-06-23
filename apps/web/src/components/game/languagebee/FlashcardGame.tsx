@@ -36,7 +36,7 @@ import { toast } from 'sonner';
 
 import { getRandomWords } from '@/data/languagebee/foundationWords';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
-import { getRandomSessionWords, getDistractors } from './data/words/a1Words';
+import { getWordsByTarget, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
 import {
@@ -93,14 +93,16 @@ export function FlashcardGame({
     let generatedQuestions: LanguageGameQuestion[];
 
     if (sessionKey) {
-      const langWords = getRandomSessionWords(
+      const langWords = getWordsByTarget(
         sessionKey.language,
+        sessionKey.cefrLevel,
         sessionKey.ageBand,
+        undefined,
         SESSION_CONFIG.questionCount,
       );
 
       generatedQuestions = langWords.map((langWord, idx) => {
-        const distractors = getDistractors(langWord, SESSION_CONFIG.choiceCount - 1);
+        const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
         const wrongChoices = distractors.map(w => w.target.word);
         const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
 

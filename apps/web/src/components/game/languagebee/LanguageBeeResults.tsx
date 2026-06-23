@@ -20,10 +20,14 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 
 import type { LanguageGameResults } from '@pequemente/shared/types/languagebee';
+import { tUI } from './i18n/i18n';
+import type { LanguageBeeReviewWord } from './engine/reviewWords';
 
 interface LanguageBeeResultsProps {
   results: LanguageGameResults;
   gameName: string;
+  reviewWords?: readonly LanguageBeeReviewWord[];
+  uiLang?: string;
   onPlayAgain: () => void;
   onChooseGame: () => void;
   onExit: () => void;
@@ -32,6 +36,8 @@ interface LanguageBeeResultsProps {
 export function LanguageBeeResults({
   results,
   gameName,
+  reviewWords = [],
+  uiLang = 'en',
   onPlayAgain,
   onChooseGame,
   onExit,
@@ -164,6 +170,32 @@ export function LanguageBeeResults({
                 Keep playing to become a word master!
               </p>
             </motion.div>
+
+            {reviewWords.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.75 }}
+                className="bg-blue-50 p-5 rounded-xl border-2 border-blue-100 mb-8"
+              >
+                <h2 className="text-base font-bold text-blue-900 mb-2">
+                  {tUI('wordsToRevisit', uiLang)}
+                </h2>
+                <div className="flex flex-wrap gap-2 mb-2">
+                  {reviewWords.slice(0, 5).map((item) => (
+                    <span
+                      key={item.wordId}
+                      className="px-3 py-1.5 rounded-full bg-white border border-blue-200 text-sm font-semibold text-blue-800"
+                    >
+                      {item.word}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-sm text-blue-700">
+                  {tUI('revisitWordsHint', uiLang)}
+                </p>
+              </motion.div>
+            )}
 
             {/* Action Buttons */}
             <motion.div

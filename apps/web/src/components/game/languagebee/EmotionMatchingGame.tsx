@@ -38,26 +38,55 @@ import { toast } from 'sonner';
 import { getRandomEmotionWords } from '@/data/languagebee/emotionScenarios';
 import { EQ_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
+import { getWordsByTarget, getDistractorsForWord } from './data/words';
+import { tField } from '@pequemente/shared/types/localizedString';
+import { tUI, tFeedback } from './i18n/i18n';
+import {
+  resolveLanguageBeeInstructionLanguage,
+  resolveLanguageBeeUiLanguage,
+} from './i18n/sessionLanguage';
 import type {
   LanguageGameQuestion,
   QuestionResult,
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
+import type { LangWord, LanguageSessionKey, WordTopic } from './types/languageBeeLanguage';
+
+const EMOTION_PRACTICE_TOPICS: readonly WordTopic[] = ['feelings', 'relationships', 'identity', 'health'];
+
+function formatEmotionChoice(word: LangWord): string {
+  return `${word.emoji ?? ''} ${word.target.word}`.trim();
+}
+
+function selectEmotionPracticeWords(sessionKey: LanguageSessionKey, count: number): LangWord[] {
+  const topicWords = EMOTION_PRACTICE_TOPICS.flatMap((topic) =>
+    getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, topic),
+  );
+  const levelWords = getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand);
+  const pool = topicWords.length >= count ? topicWords : levelWords;
+  return [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+}
 
 interface EmotionMatchingGameProps {
   profileId: string;
   ageBand: AgeBand;
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
+  sessionKey?: LanguageSessionKey;
+  uiLang?: string;
 }
 
 export function EmotionMatchingGame({
   profileId,
   ageBand = '8-10',
   onComplete,
-  onExit
+  onExit,
+  sessionKey,
+  uiLang = 'en',
 }: EmotionMatchingGameProps) {
+  const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
+  const instructionLang = resolveLanguageBeeInstructionLanguage(sessionKey, normalizedUiLang);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [questions, setQuestions] = useState<LanguageGameQuestion[]>([]);
   const [results, setResults] = useState<QuestionResult[]>([]);
@@ -73,6 +102,42 @@ export function EmotionMatchingGame({
   };
 
   const initializeGame = useCallback(() => {
+    if (sessionKey) {
+      const langWords = selectEmotionPracticeWords(sessionKey, SESSION_CONFIG.questionCount);
+      const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
+        const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map(formatEmotionChoice);
+        const correctChoice = formatEmotionChoice(langWord);
+        const allChoices = [correctChoice, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const definitionText = tField(langWord.target.definition, instructionLang);
+        return {
+          id: `emotion-${Date.now()}-${idx}`,
+          type: 'emotion-matching',
+          word: {
+            id: langWord.id,
+            term: langWord.target.word,
+            definition: definitionText,
+            category: 'emotion',
+            primarySkill: EQ_SUB_SKILLS.EMOTION_AWARENESS,
+          },
+          prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
+          choices: allChoices,
+          correctAnswer: correctChoice,
+          primarySubSkill: EQ_SUB_SKILLS.EMOTION_AWARENESS,
+          ageBand,
+          difficulty: 'easy',
+          learningStage: 'recognition',
+          source: 'built-in',
+          languageCode: langWord.language,
+          bloomLevel: bloomForGameType('emotion-matching'),
+        };
+      });
+
+      setQuestions(generatedQuestions);
+      setQuestionStartTime(Date.now());
+      return;
+    }
+
     const selectedEmotions = getRandomEmotionWords(SESSION_CONFIG.questionCount);
 
     const generatedQuestions: LanguageGameQuestion[] = selectedEmotions.map((emotion, idx) => {
@@ -118,7 +183,7 @@ export function EmotionMatchingGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand]);
+  }, [ageBand, instructionLang, sessionKey]);
 
   useEffect(() => {
     initializeGame();
@@ -150,18 +215,24 @@ export function EmotionMatchingGame({
     setResults(updatedResults);
 
     // Growth mindset feedback with emotion support
-    if (isCorrect) {
-      toast.success('You understand feelings! 💖', {
-        description: 'Great emotional awareness!',
-        duration: 2000,
+    if (sessionKey) {
+      const feedback = isCorrect ? tFeedback(0, ageBand, instructionLang) : tFeedback(3, ageBand, instructionLang);
+      toast[isCorrect ? 'success' : 'info'](feedback, {
+        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
+        duration: isCorrect ? 2000 : 2500,
       });
-    } else {
-      const correctEmotion = currentQuestion.correctAnswer.split(' ')[1];
-      toast.info('Good try! 💪', {
-        description: `That situation shows "${correctEmotion}". It's okay to learn about feelings!`,
-        duration: 2500,
-      });
-    }
+    } else if (isCorrect) {
+        toast.success('You understand feelings! 💖', {
+          description: 'Great emotional awareness!',
+          duration: 2000,
+        });
+      } else {
+        const correctEmotion = currentQuestion.correctAnswer.split(' ')[1];
+        toast.info('Good try! 💪', {
+          description: `That situation shows "${correctEmotion}". It's okay to learn about feelings!`,
+          duration: 2500,
+        });
+      }
 
     setTimeout(() => {
       if (currentIndex < questions.length - 1) {
@@ -211,7 +282,9 @@ export function EmotionMatchingGame({
     };
 
     toast.success('Wonderful! 🌟', {
-      description: `You explored ${finalResults.length} emotions!`,
+      description: sessionKey
+        ? `${finalResults.length} ${tUI('wordspracticed', instructionLang)}`
+        : `You explored ${finalResults.length} emotions!`,
       duration: 3000,
     });
 
@@ -223,6 +296,7 @@ export function EmotionMatchingGame({
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;
   const correctSoFar = results.filter(r => r.isCorrect).length;
+  const isCefrWordPractice = Boolean(sessionKey);
 
   if (!currentQuestion) {
     return (
@@ -242,7 +316,9 @@ export function EmotionMatchingGame({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <Heart className="w-7 h-7 text-pink-600" />
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Emotion Match</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+              {isCefrWordPractice ? tUI('wordClues', normalizedUiLang) : 'Emotion Match'}
+            </h1>
           </div>
           <Button
             variant="ghost"
@@ -256,7 +332,9 @@ export function EmotionMatchingGame({
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm text-gray-600 font-medium">
-            <span>Emotion {currentIndex + 1} of {questions.length}</span>
+            <span>
+              {isCefrWordPractice ? tUI('wordOf', normalizedUiLang) : 'Emotion'} {currentIndex + 1} of {questions.length}
+            </span>
             <span>{Math.round(progress)}% Complete</span>
           </div>
           <Progress value={progress} className="h-3" />
@@ -277,7 +355,7 @@ export function EmotionMatchingGame({
               {/* Instructions */}
               <div className="mb-6 text-center">
                 <p className="text-sm md:text-base text-gray-500 mb-2 font-medium">
-                  How would you feel in this situation?
+                  {isCefrWordPractice ? tUI('wordCluePrompt', instructionLang) : 'How would you feel in this situation?'}
                 </p>
               </div>
 
@@ -331,9 +409,9 @@ export function EmotionMatchingGame({
               {/* Encouragement */}
               <div className="mt-6 text-center">
                 <p className="text-base md:text-lg text-gray-600 italic font-medium">
-                  {showFeedback
-                    ? "Understanding feelings is important! 💖"
-                    : "Think about how this would make you feel 🤔"}
+                  {isCefrWordPractice
+                    ? showFeedback ? tUI('encourageAfterFeedback', instructionLang) : tUI('encourageThinking', instructionLang)
+                    : showFeedback ? "Understanding feelings is important! 💖" : "Think about how this would make you feel 🤔"}
                 </p>
               </div>
             </Card>

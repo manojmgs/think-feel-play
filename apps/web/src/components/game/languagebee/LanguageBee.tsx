@@ -46,6 +46,8 @@ import {
   type MultiLangProgressState,
 } from './domain/multiLangProgressRepository';
 import { shouldOfferPlacement } from './engine/placement';
+import { resolvePracticeMode, shouldRecordAdaptiveProgress } from './engine/practiceFocus';
+import { buildReviewWords, type LanguageBeeReviewWord } from './engine/reviewWords';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { ReflectionStep } from './ReflectionStep';
 import { shouldReflect, type ReflectionResult } from './engine/reflection';
@@ -79,7 +81,9 @@ export function LanguageBee({
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
   const [selectedGame, setSelectedGame] = useState<LanguageGameType | null>(null);
   const [gameResults, setGameResults] = useState<LanguageGameResults | null>(null);
+  const [reviewWords, setReviewWords] = useState<LanguageBeeReviewWord[]>([]);
   const [showReflectionGate, setShowReflectionGate] = useState(false);
+  const [focusedCefrLevel, setFocusedCefrLevel] = useState<CEFRLevel | null>(null);
   const [reflectionContext, setReflectionContext] = useState<{
     sessionId?: string;
     language: TargetLanguage;
@@ -120,6 +124,7 @@ export function LanguageBee({
 
   const handleLanguageChange = useCallback((language: TargetLanguage) => {
     const next = switchActiveLanguage(storage, multiLangState, language);
+    setFocusedCefrLevel(null);
     setMultiLangState(next);
   }, [storage, multiLangState]);
 
@@ -136,10 +141,12 @@ export function LanguageBee({
   // Quick placement check (ages 8+, fresh per-language progress). Sets an
   // honest ZPD starting level so older beginners aren't stuck at A1 basics.
   const handlePlacementComplete = useCallback((startLevel: CEFRLevel) => {
+    setFocusedCefrLevel(null);
     setMultiLangState(applyPlacement(storage, multiLangState, activeLanguage, startLevel));
   }, [storage, multiLangState, activeLanguage]);
 
   const handlePlacementSkip = useCallback(() => {
+    setFocusedCefrLevel(null);
     setMultiLangState(applyPlacement(storage, multiLangState, activeLanguage, 'A1'));
   }, [storage, multiLangState, activeLanguage]);
 
@@ -190,23 +197,37 @@ export function LanguageBee({
     // ── NEW: Language + CEFR progress tracking ──────────────────────────────
     const activeLangProgress = multiLangState.languageProgress[activeLanguage];
     const currentCEFRLevel = activeLangProgress?.currentLevel ?? 'A1';
+    const practicedCEFRLevel = focusedCefrLevel ?? currentCEFRLevel;
+    const recordAdaptive = shouldRecordAdaptiveProgress(currentCEFRLevel, practicedCEFRLevel);
+    const practiceMode = resolvePracticeMode(currentCEFRLevel, focusedCefrLevel);
+    const wordsToRevisit = buildReviewWords(
+      results,
+      activeLanguage,
+      practicedCEFRLevel,
+      ageBand,
+      multiLangState.supportLanguage ?? 'en',
+    );
+    setReviewWords(wordsToRevisit);
 
     // qualityRank=0 count = correct answers (MODULE_BIBLE §7)
     const wordsCorrect = results.questionResults.filter(
       r => r.qualityRank === 0
     ).length;
 
-    const { state: nextMultiLang, leveledUp, leveledDown, newLevel } = recordLangSession(
-      storage,
-      multiLangState,
-      {
-        language: activeLanguage,
-        cefrLevel: currentCEFRLevel,
-        ageBand,
-        wordsCorrect,
-        accuracyPercent: results.accuracyPercent,
-      },
-    );
+    const { state: nextMultiLang, leveledUp, leveledDown, newLevel } = recordAdaptive
+      ? recordLangSession(storage, multiLangState, {
+          language: activeLanguage,
+          cefrLevel: practicedCEFRLevel,
+          ageBand,
+          wordsCorrect,
+          accuracyPercent: results.accuracyPercent,
+        })
+      : {
+          state: multiLangState,
+          leveledUp: false,
+          leveledDown: false,
+          newLevel: currentCEFRLevel,
+        };
 
     setMultiLangState(nextMultiLang);
     if (leveledUp) setLeveledUpTo(newLevel);
@@ -225,8 +246,12 @@ export function LanguageBee({
           totalTimeSpent: results.totalTimeSpent,
           // Parent-dashboard visibility: what language + level the child practised.
           language: activeLanguage,
-          cefrLevel: currentCEFRLevel,
-          newCefrLevel: newLevel,
+          cefrLevel: practicedCEFRLevel,
+          practicedCefrLevel: practicedCEFRLevel,
+          adaptiveCefrLevel: currentCEFRLevel,
+          practiceMode,
+          newCefrLevel: recordAdaptive ? newLevel : practicedCEFRLevel,
+          reviewWords: wordsToRevisit,
           leveledUp,
           leveledDown,
         });
@@ -243,36 +268,40 @@ export function LanguageBee({
         setReflectionContext({
           sessionId: session?.id,
           language: activeLanguage,
-          cefrLevel: currentCEFRLevel,
+          cefrLevel: practicedCEFRLevel,
         });
         setShowReflectionGate(true);
       },
     });
-  }, [storage, profileId, ageBand, getGameName, multiLangState, activeLanguage]);
+  }, [storage, profileId, ageBand, getGameName, multiLangState, activeLanguage, focusedCefrLevel]);
 
   const handlePlayAgain = () => {
     setCurrentScreen('game');
     setGameResults(null);
+    setReviewWords([]);
   };
 
   const handleChooseGame = () => {
     setCurrentScreen('home');
     setSelectedGame(null);
     setGameResults(null);
+    setReviewWords([]);
   };
 
   const handleExitToHome = () => {
     setCurrentScreen('home');
     setSelectedGame(null);
     setGameResults(null);
+    setReviewWords([]);
   };
 
   // ── Build sessionKey for game components ────────────────────────────────────
   const activeLangProgress = multiLangState.languageProgress[activeLanguage];
+  const currentCEFRLevel = activeLangProgress?.currentLevel ?? 'A1';
   const sessionKey: LanguageSessionKey = {
     ageBand,
     language: activeLanguage,
-    cefrLevel: activeLangProgress?.currentLevel ?? 'A1',
+    cefrLevel: focusedCefrLevel ?? currentCEFRLevel,
     supportLanguage: multiLangState.supportLanguage ?? 'en',
     mode: 'learning',
   };
@@ -322,6 +351,8 @@ export function LanguageBee({
           onLanguageOnboardingComplete={() => {/* handled via handleLanguageChange */}}
           justLeveledUpTo={leveledUpTo}
           onDismissLevelUp={() => setLeveledUpTo(null)}
+          focusedCefrLevel={focusedCefrLevel}
+          onFocusedCefrLevelChange={setFocusedCefrLevel}
           uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
         />
     );
@@ -364,6 +395,8 @@ export function LanguageBee({
       <LanguageBeeResults
         results={gameResults}
         gameName={getGameName(selectedGame)}
+        reviewWords={reviewWords}
+        uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
         onPlayAgain={handlePlayAgain}
         onChooseGame={handleChooseGame}
         onExit={onExit}
