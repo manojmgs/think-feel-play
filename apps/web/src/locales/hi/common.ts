@@ -130,6 +130,7 @@ export const common = {
   pickNameAvatar: 'एक अच्छा नाम और अवतार चुनें!',
   since: 'से',
   createNewProfile: 'नई प्रोफ़ाइल बनाएं',
+  manageChildProfiles: 'बच्चों की प्रोफ़ाइल प्रबंधित करें',
   changeLanguage: 'भाषा बदलें',
   create: 'बनाएं',
   switchProfile: 'प्रोफ़ाइल बदलें',

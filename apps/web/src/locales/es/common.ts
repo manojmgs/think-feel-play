@@ -131,6 +131,7 @@ export const common = {
   pickNameAvatar: '¡Elige un nombre y avatar genial!',
   since: 'Desde',
   createNewProfile: 'Crear Nuevo Perfil',
+  manageChildProfiles: 'Gestionar perfiles infantiles',
   changeLanguage: 'Cambiar Idioma',
   create: 'Crear',
   switchProfile: 'Cambiar Perfil',

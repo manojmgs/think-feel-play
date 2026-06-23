@@ -4,6 +4,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 
 const navigateMock = vi.fn();
+let authState = {
+  user: { role: 'anonymous', userType: 'player' },
+  isAuthenticated: false,
+};
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
@@ -18,10 +22,7 @@ vi.mock('@/contexts/LanguageContext', () => ({
 }));
 
 vi.mock('@/contexts/useAuth', () => ({
-  useAuth: () => ({
-    user: { role: 'anonymous', userType: 'player' },
-    isAuthenticated: false,
-  }),
+  useAuth: () => authState,
 }));
 
 vi.mock('@/services/parent/parentPinService', () => ({
@@ -59,6 +60,10 @@ import PlayerProfile from '../PlayerProfile';
 describe('PlayerProfile FTUE entry', () => {
   beforeEach(() => {
     navigateMock.mockClear();
+    authState = {
+      user: { role: 'anonymous', userType: 'player' },
+      isAuthenticated: false,
+    };
     window.localStorage.clear();
     // Schema v2 field: originalRole is immutable
     window.localStorage.setItem('pequemente_demo_metadata', JSON.stringify({ isDemo: true, role: 'kid', originalRole: 'kid' }));
@@ -97,6 +102,25 @@ describe('PlayerProfile FTUE entry', () => {
 
     expect(onPickLanguage).toHaveBeenCalledTimes(1);
     expect(navigateMock).not.toHaveBeenCalled();
+  });
+
+  it('labels authenticated profile creation as parent dashboard management', () => {
+    authState = {
+      user: { role: 'parent', userType: 'parent-admin' },
+      isAuthenticated: true,
+    };
+    window.localStorage.removeItem('pequemente_demo_metadata');
+
+    render(
+      <PlayerProfile
+        profiles={[{ id: '1', name: 'Ava', avatar: '🦊', createdAt: new Date().toISOString(), deviceId: 'device-1' }]}
+        onSelectProfile={vi.fn()}
+        onContinueAsGuest={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /common\.manageChildProfiles/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /common\.createNewProfile/i })).toBeNull();
   });
 });
 

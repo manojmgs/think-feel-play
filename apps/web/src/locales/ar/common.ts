@@ -130,6 +130,7 @@ export const common = {
   pickNameAvatar: 'اختر اسمًا وصورة رمزية رائعة!',
   since: 'منذ',
   createNewProfile: 'إنشاء ملف تعريف جديد',
+  manageChildProfiles: 'إدارة ملفات الأطفال',
   changeLanguage: 'تغيير اللغة',
   create: 'إنشاء',
   switchProfile: 'تبديل الملف الشخصي',
