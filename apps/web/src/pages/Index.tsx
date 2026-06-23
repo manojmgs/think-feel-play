@@ -4,6 +4,7 @@ import ThinkFeelGame from '@/components/game/ThinkFeelGame';
 import TeacherEntryGuard from '@/components/auth/TeacherEntryGuard';
 import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { useAuth } from '@/contexts/useAuth';
+import { AuthRole } from '@/contexts/AuthCore';
 import { HydrationLoadingCard } from '@/components/ui/HydrationLoadingCard';
 import { FTUE_STORAGE_KEYS, FtueRoute } from '@/components/ftue/ftue.constants';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
@@ -12,10 +13,23 @@ import {
   hasExistingAuthenticatedSession,
 } from '@/services/auth/authNavigation';
 
+function hasParentRole(user: { role?: string; activeRole?: string; roles?: string[] } | null | undefined): boolean {
+  return user?.role === AuthRole.Parent
+    || user?.role === AuthRole.ParentAdmin
+    || user?.activeRole === AuthRole.Parent
+    || user?.activeRole === AuthRole.ParentAdmin
+    || user?.roles?.includes(AuthRole.Parent) === true
+    || user?.roles?.includes(AuthRole.ParentAdmin) === true;
+}
+
 const Index = () => {
   const navigate = useNavigate();
   const { ftueRequired, profiles, currentProfile, profilesHydrated } = usePlayerProfile();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const missingProfileAfterHydration = profilesHydrated && profiles.length === 0 && !currentProfile;
+  const missingProfileRoute = isAuthenticated && hasParentRole(user)
+    ? FtueRoute.ParentDashboard
+    : FtueRoute.Ftue;
 
   // Check for one-time parent FTUE redirect flag - check IMMEDIATELY on every render
   const parentFtueRedirect = (() => {
@@ -53,6 +67,11 @@ const Index = () => {
     navigate(FtueRoute.Ftue, { replace: true });
   }, [ftueRequired, isAuthenticated, navigate, profilesHydrated]);
 
+  useEffect(() => {
+    if (!missingProfileAfterHydration || ftueRequired) return;
+    navigate(missingProfileRoute, { replace: true });
+  }, [ftueRequired, missingProfileAfterHydration, missingProfileRoute, navigate]);
+
   // Show loading card when we know we will navigate away from `/`.
   if (parentFtueRedirect === 'true') {
     return (
@@ -70,6 +89,16 @@ const Index = () => {
       <HydrationLoadingCard
         title="Preparing your first-time setup…"
         description="Just a moment while we get things ready."
+        tip=""
+      />
+    );
+  }
+
+  if (missingProfileAfterHydration) {
+    return (
+      <HydrationLoadingCard
+        title="Opening setup..."
+        description="Taking you to the right place to add a child profile."
         tip=""
       />
     );
