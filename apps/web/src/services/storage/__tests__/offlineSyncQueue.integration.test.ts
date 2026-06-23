@@ -60,6 +60,7 @@ import { ApiClient } from '@/services/api/ApiClient';
 
 describe('OfflineSyncQueue (Phase 1.3)', () => {
   beforeEach(async () => {
+    vi.clearAllMocks();
     await clearAll();
     registerAllSyncHandlers();
   });
@@ -79,18 +80,30 @@ describe('OfflineSyncQueue (Phase 1.3)', () => {
   });
 
   it('flushes profile:create via registered handler', async () => {
-    await enqueue('profile:create', { name: 'Child', avatar: '🧒', age: 5 });
+    await enqueue('profile:create', { name: 'Ava', avatar: '🧒', age: 5, dob: '2021-01-01' });
     const result = await flush();
     expect(result.flushed).toBe(1);
     expect(result.failed).toBe(0);
     expect(ApiClient.profiles.create).toHaveBeenCalledWith({
-      name: 'Child',
+      name: 'Ava',
       avatar: '🧒',
       age: 5,
+      dob: '2021-01-01',
+      date_of_birth: '2021-01-01',
     });
 
     const remaining = await getPendingItems();
     expect(remaining).toHaveLength(0);
+  });
+
+  it('drops queued profile:create items that only contain placeholder child data', async () => {
+    await enqueue('profile:create', { name: 'Child', avatar: '🧒', age: 5 });
+    const result = await flush();
+
+    expect(result.flushed).toBe(1);
+    expect(result.failed).toBe(0);
+    expect(ApiClient.profiles.create).not.toHaveBeenCalled();
+    expect(await getPendingItems()).toHaveLength(0);
   });
 
   it('flushes session:save via registered handler', async () => {
@@ -126,7 +139,7 @@ describe('OfflineSyncQueue (Phase 1.3)', () => {
       status: 500,
     });
 
-    await enqueue('profile:create', { name: 'Failing' });
+    await enqueue('profile:create', { name: 'Failing Kid', avatar: '🧒', age: 6, dob: '2020-01-01' });
 
     // Flush 5 times (MAX_ATTEMPTS)
     for (let i = 0; i < 5; i++) {

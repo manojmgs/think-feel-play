@@ -13,6 +13,7 @@ export interface CreateProfileParams {
   name: string;
   avatar: string;
   age: number;
+  dob?: string;
   role: 'parent-first-child' | 'kid' | 'parent-dashboard';
 }
 
@@ -39,7 +40,7 @@ export class ProfileCreationService {
    * Create a child profile with full idempotency guarantees
    */
   static async createProfile(params: CreateProfileParams): Promise<ProfileCreationResult> {
-    const { name, avatar, age, role } = params;
+    const { name, avatar, age, dob, role } = params;
 
     const trimmedName = name.trim();
     if (!trimmedName) {
@@ -110,6 +111,7 @@ export class ProfileCreationService {
         name: trimmedName,
         avatar,
         age,
+        dob,
         createdAt: new Date().toISOString(),
         synced: false,
         deviceId: this.getDeviceId(),
@@ -130,7 +132,7 @@ export class ProfileCreationService {
       }
 
       // 2. Async sync to backend (non-blocking)
-      this.syncToBackend(localId, { name: trimmedName, avatar, age })
+      this.syncToBackend(localId, { name: trimmedName, avatar, age, dob, source: role === 'parent-dashboard' ? 'parent-dashboard' : 'ftue', clientActionId: localId })
         .catch(err => {
           console.warn('[ProfileCreationService] Background sync failed (will retry later):', err);
         });
@@ -167,7 +169,7 @@ export class ProfileCreationService {
    */
   private static async syncToBackend(
     localId: string,
-    payload: { name: string; avatar: string; age: number }
+    payload: { name: string; avatar: string; age: number; dob?: string; source: 'ftue' | 'parent-dashboard'; clientActionId: string }
   ): Promise<void> {
     console.info('[ProfileCreationService] Starting backend sync for localId:', localId);
 
@@ -231,7 +233,7 @@ export class ProfileCreationService {
    */
   private static enqueuePendingSync(
     localId: string,
-    payload: { name: string; avatar: string; age: number }
+    payload: { name: string; avatar: string; age: number; dob?: string; source: 'ftue' | 'parent-dashboard'; clientActionId: string }
   ): void {
     try {
       playerRepository.addPendingSync({

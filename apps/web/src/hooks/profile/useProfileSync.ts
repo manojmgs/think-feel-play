@@ -82,8 +82,8 @@ function buildServerProfiles(data: unknown[]): PlayerProfile[] {
     const dob = typeof s.dob === 'string' && s.dob ? s.dob : (typeof s.date_of_birth === 'string' && s.date_of_birth ? s.date_of_birth : undefined);
     return {
       id: String(s.id),
-      name: (s.name as string) || 'Child',
-      avatar: (s.avatar as string) || '🦁',
+      name: typeof s.name === 'string' ? s.name : '',
+      avatar: typeof s.avatar === 'string' ? s.avatar : '',
       createdAt: (s.created_at as string) || new Date().toISOString(),
       deviceId: getDeviceId(),
       serverId: String(s.id),
@@ -91,7 +91,7 @@ function buildServerProfiles(data: unknown[]): PlayerProfile[] {
       dob,
       age: typeof s.age === 'number' ? s.age : undefined,
     } as PlayerProfile;
-  });
+  }).filter((profile) => profile.name.trim().length > 0 && profile.avatar.trim().length > 0);
 }
 
 function enqueueUnsyncedProfiles(localProfiles: RawStoredProfile[], pendingCreateIds: Set<string>): void {

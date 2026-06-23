@@ -78,6 +78,18 @@ let autoRetryTimer: ReturnType<typeof setInterval> | null = null;
 let isProcessing = false;
 let offlineProfileMirrorQueue: Promise<void> = Promise.resolve();
 
+function normalizeStoredProfiles(value: PlayerProfile[] | null): PlayerProfile[] {
+  return (value || []).filter(isPersistableProfile);
+}
+
+function isPersistableProfile(profile: PlayerProfile): boolean {
+  return hasText(profile.id) && hasText(profile.name) && hasText(profile.avatar);
+}
+
+function hasText(value: unknown): boolean {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
 function queueOfflineProfileMirror(profiles: PlayerProfile[]): void {
   const snapshot = profiles.map((profile) => ({ ...profile }));
   offlineProfileMirrorQueue = offlineProfileMirrorQueue
@@ -109,7 +121,7 @@ async function syncProfilesToOfflineStore(profiles: PlayerProfile[]): Promise<vo
   const fallbackByFingerprint = buildOfflineFallbackMap(existingProfiles, previousMirroredIds);
   const nextMirroredIds: string[] = [];
 
-  for (const profile of profiles) {
+  for (const profile of normalizeStoredProfiles(profiles)) {
     const uid = String(profile.id);
     nextMirroredIds.push(uid);
 
@@ -150,8 +162,8 @@ function buildOfflineProfile(profile: PlayerProfile, existing?: OfflineProfile):
   return {
     uid: String(profile.id),
     profile: {
-      name: readRequiredText(profile.name, existing?.profile.name, 'Child'),
-      avatar: readRequiredText(profile.avatar, existing?.profile.avatar, '🧒'),
+      name: readRequiredText(profile.name, existing?.profile.name),
+      avatar: readRequiredText(profile.avatar, existing?.profile.avatar),
       age: typeof profile.age === 'number' ? profile.age : existing?.profile.age ?? 6,
       language: existing?.profile.language ?? 'en',
       role: existing?.profile.role ?? 'kid',
@@ -188,7 +200,7 @@ function normalizeText(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-function readRequiredText(value: unknown, fallback: string | undefined, defaultValue: string): string {
+function readRequiredText(value: unknown, fallback: string | undefined): string {
   if (typeof value === 'string' && value.trim().length > 0) {
     return value;
   }
@@ -197,7 +209,7 @@ function readRequiredText(value: unknown, fallback: string | undefined, defaultV
     return fallback;
   }
 
-  return defaultValue;
+  return '';
 }
 
 function readCreatedAt(value: string | undefined, fallback: number): number {
@@ -211,12 +223,13 @@ function readCreatedAt(value: string | undefined, fallback: number): number {
 
 export const playerRepository = {
   getProfiles: (): PlayerProfile[] => {
-    return storageService.getItem<PlayerProfile[]>(STORAGE_KEY) || [];
+    return normalizeStoredProfiles(storageService.getItem<PlayerProfile[]>(STORAGE_KEY));
   },
 
   saveProfiles: (profiles: PlayerProfile[]): void => {
-    storageService.setItem(STORAGE_KEY, profiles);
-    queueOfflineProfileMirror(profiles);
+    const normalized = normalizeStoredProfiles(profiles);
+    storageService.setItem(STORAGE_KEY, normalized);
+    queueOfflineProfileMirror(normalized);
   },
 
   getSessions: (): unknown[] => {
@@ -247,7 +260,7 @@ export const playerRepository = {
 
   // Return locally unsynced profiles (profiles with synced === false)
   getUnsyncedProfiles: (): PlayerProfile[] => {
-    const profiles = storageService.getItem<PlayerProfile[]>(STORAGE_KEY) || [];
+    const profiles = normalizeStoredProfiles(storageService.getItem<PlayerProfile[]>(STORAGE_KEY));
     return profiles.filter(p => !(p as PlayerProfile).synced);
   },
 
@@ -377,7 +390,7 @@ export const playerRepository = {
   enqueueProfileForSync: (profileId: string, force: boolean = false): void => {
     const queue = storageService.getItem<PendingProfileSync[]>(PENDING_PROFILES_RETRY_KEY) || [];
     const existing = queue.find(q => q.profileId === profileId);
-    const profiles = storageService.getItem<PlayerProfile[]>(STORAGE_KEY) || [];
+    const profiles = normalizeStoredProfiles(storageService.getItem<PlayerProfile[]>(STORAGE_KEY));
     const profile = profiles.find(p => (p as PlayerProfile).id === profileId) as PlayerProfile | undefined;
     const payloadHash = profile ? (playerRepository._computePayloadHash(profile)) : null;
 
@@ -434,7 +447,7 @@ export const playerRepository = {
       }
 
       // resolve profiles
-      const profiles = storageService.getItem<PlayerProfile[]>(STORAGE_KEY) || [];
+      const profiles = normalizeStoredProfiles(storageService.getItem<PlayerProfile[]>(STORAGE_KEY));
       const batchProfiles: PlayerProfile[] = [];
       const idToRecord = new Map<string, PendingProfileSync>();
 

@@ -44,6 +44,18 @@ export { toPlayerProfile, toGameSession, fromPlayerProfile } from './profile/uti
 let lastForcedProfileSyncAt = 0;
 const FORCED_PROFILE_SYNC_THROTTLE_MS = 15_000;
 
+export function resolveProfileFtueRequired(input: {
+  isAuthenticated: boolean;
+  ftueIsCompleted: boolean;
+  profileCount: number;
+}): boolean {
+  if (input.isAuthenticated) {
+    return !input.ftueIsCompleted;
+  }
+
+  return input.profileCount === 0 && !input.ftueIsCompleted;
+}
+
 export const usePlayerProfile = () => {
   const { isAuthenticated } = useAuth();
   const [profiles, setProfiles] = useState<import('./profile/types').PlayerProfile[]>([]);
@@ -184,7 +196,12 @@ export const usePlayerProfile = () => {
   });
 
   // ─── FTUE Gate ───────────────────────────────────────────────────────────────
-  const ftueRequired = profiles.length === 0 && !ftueIsCompleted;
+  const profileSystemHydrated = profilesHydrated && ftueCompletionHydrated;
+  const ftueRequired = resolveProfileFtueRequired({
+    isAuthenticated,
+    ftueIsCompleted,
+    profileCount: profiles.length,
+  });
 
   return {
     profiles,
@@ -204,6 +221,6 @@ export const usePlayerProfile = () => {
     getLeaderboard,
     ensureDemoProfile: demo.ensureDemoProfile,
     ftueRequired,
-    profilesHydrated,
+    profilesHydrated: profileSystemHydrated,
   } as const;
 };

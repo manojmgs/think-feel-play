@@ -11,15 +11,15 @@ import { useCallback } from 'react';
 import { ApiClient } from '@/services/api/ApiClient';
 import { playerRepository } from '@/services/storage/playerRepository';
 import { isParentPinSet } from '@/services/parent/parentPinService';
+import { getParentPinStatusFromServer } from '@/services/parent/parentPinApi';
 import { toast } from '@/hooks/use-toast';
-import { AuthRole, AuthSubscriptionStatus, AuthUserType } from '@/contexts/AuthCore';
+import { AuthRole, AuthSubscriptionStatus } from '@/contexts/AuthCore';
 import { FTUE_STORAGE_KEYS, FtueRole } from '@/components/ftue/ftue.constants';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import { useAuth } from '@/contexts/useAuth';
 import type { PlayerProfile } from './types';
 import { toPlayerProfile, getDeviceId } from './utils';
 import type { ProfileIdentityActions } from './useProfileIdentity';
-import { canManageChildProfiles } from './parentProfileAccess';
 import { getMaxChildrenForSubscription } from '@/services/billing/childLimitService';
 import { migrateDeferredAnswers } from '@/services/sessionAnswerService';
 
@@ -47,64 +47,62 @@ export interface UseProfileCRUDOptions {
  * @param user User profile object
  * @returns true if user can create child profiles
  */
-async function canCreateChildProfileSafe(user: any): Promise<boolean> {
+type ProfileCreationUser = {
+  id?: string;
+  role?: string;
+  subscriptionStatus?: string;
+};
+
+async function hasCloudParentPin(): Promise<boolean> {
+  try {
+    const response = await getParentPinStatusFromServer();
+    return response.data?.isPinSet === true;
+  } catch {
+    return false;
+  }
+}
+
+async function canCreateChildProfileSafe(user: ProfileCreationUser | null): Promise<boolean> {
   if (!user) return false;
 
-  // Layer 1: Direct role check (fast path)
-  if (
-    user.role === AuthRole.Parent ||
-    user.role === AuthRole.ParentAdmin ||
-    user.role === AuthRole.Teacher ||
-    user.role === AuthRole.TeacherAdmin
-  ) {
-    console.log('[useProfileCRUD] Direct role check passed:', user.role);
+  if (user.role === AuthRole.Teacher || user.role === AuthRole.TeacherAdmin) {
     return true;
   }
 
-  // Layer 2: Check if parent PIN is set locally (FTUE flow)
+  if (user.role === AuthRole.Parent || user.role === AuthRole.ParentAdmin) {
+    return user.id ? hasCloudParentPin() : isFtueParentWithLocalPin();
+  }
+
+  return isDemoParentSession();
+}
+
+function isFtueParentWithLocalPin(): boolean {
   if (isParentPinSet()) {
-    const isFtueParent = (() => {
-      try {
-        const state = browserStorage.getItem(FTUE_STORAGE_KEYS.state);
-        if (!state) return false;
-        const parsed = JSON.parse(state) as { role?: string };
-        const result = parsed.role === FtueRole.Parent;
-        if (result) {
-          console.log('[useProfileCRUD] FTUE parent with PIN check passed');
-        }
-        return result;
-      } catch {
-        return false;
-      }
-    })();
-    if (isFtueParent) return true;
+    return readStoredRole(FTUE_STORAGE_KEYS.state) === FtueRole.Parent;
   }
-
-  // Layer 3: Check if parent has existing profiles (implies parent role)
-  const existingProfiles = playerRepository.getProfiles();
-  if (existingProfiles.length > 0) {
-    console.log('[useProfileCRUD] Has existing profiles check passed:', existingProfiles.length);
-    return true;
-  }
-
-  // Layer 4: Check demo parent session
-  const isDemoParent = (() => {
-    try {
-      const raw = browserStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
-      if (!raw) return false;
-      const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
-      return !!meta?.isDemo && meta.role === FtueRole.Parent;
-    } catch {
-      return false;
-    }
-  })();
-  if (isDemoParent) {
-    console.log('[useProfileCRUD] Demo parent check passed');
-    return true;
-  }
-
-  console.warn('[useProfileCRUD] All permission checks failed for user:', user.id);
   return false;
+}
+
+function isDemoParentSession(): boolean {
+  try {
+    const raw = browserStorage.getItem(FTUE_STORAGE_KEYS.demoMetadata);
+    if (!raw) return false;
+    const meta = JSON.parse(raw) as { isDemo?: boolean; role?: string };
+    return meta.isDemo === true && meta.role === FtueRole.Parent;
+  } catch {
+    return false;
+  }
+}
+
+function readStoredRole(key: string): string | null {
+  try {
+    const state = browserStorage.getItem(key);
+    if (!state) return null;
+    const parsed = JSON.parse(state) as { role?: string };
+    return parsed.role ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProfile }: UseProfileCRUDOptions) {
@@ -120,7 +118,7 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
   // ─── Create ──────────────────────────────────────────────────────────────────
   const createProfile = useCallback(async (name: string, avatar: string, age = 6, dob?: string) => {
     // [FIX 1] Use multi-layer async permission check
-    const userWithType = user as { role?: string; userType?: string; id?: string; subscriptionStatus?: string } | null;
+    const userWithType = user as ProfileCreationUser | null;
     const canCreateAsync = await canCreateChildProfileSafe(user);
 
     if (!canCreateAsync) {

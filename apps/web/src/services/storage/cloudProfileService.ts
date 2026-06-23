@@ -209,8 +209,8 @@ function buildHydratableLocalProfile(profile: Record<string, unknown>, deviceId:
   const dob = resolveHydratableDob(profile);
   return {
     id: String(profile.id ?? ''),
-    name: resolveHydratableLabel(profile.name, 'Child'),
-    avatar: resolveHydratableLabel(profile.avatar ?? profile.avatar_url, '🧒'),
+    name: resolveHydratableLabel(profile.name),
+    avatar: resolveHydratableLabel(profile.avatar ?? profile.avatar_url),
     createdAt: resolveHydratableCreatedAt(profile),
     deviceId: String(profile.deviceId ?? deviceId),
     serverId: isNonEmptyString(profile.serverId) ? profile.serverId : undefined,
@@ -224,8 +224,8 @@ function buildHydratableServerProfile(profile: Record<string, unknown>, deviceId
   const dob = resolveHydratableDob(profile);
   return {
     id: String(profile.id ?? ''),
-    name: resolveHydratableLabel(profile.nickname ?? profile.name, 'Child'),
-    avatar: resolveHydratableLabel(profile.avatar_url ?? profile.avatar, '🧒'),
+    name: resolveHydratableLabel(profile.nickname ?? profile.name),
+    avatar: resolveHydratableLabel(profile.avatar_url ?? profile.avatar),
     createdAt: resolveHydratableCreatedAt(profile),
     deviceId: String(profile.deviceId ?? deviceId),
     serverId: String(profile.id ?? ''),
@@ -241,8 +241,8 @@ function resolveHydratableDob(profile: Record<string, unknown>): string | undefi
   return undefined;
 }
 
-function resolveHydratableLabel(value: unknown, fallback: string): string {
-  return isNonEmptyString(value) ? value : fallback;
+function resolveHydratableLabel(value: unknown): string {
+  return isNonEmptyString(value) ? value : '';
 }
 
 function resolveHydratableCreatedAt(profile: Record<string, unknown>): string {

@@ -87,8 +87,8 @@ export function toPlayerProfile(obj: unknown): PlayerProfile {
   const ageFromBirth = ageFromDob(dob);
   return {
     id: String(o.id ?? ''),
-    name: typeof o.name === 'string' ? o.name : 'Child',
-    avatar: typeof o.avatar === 'string' ? o.avatar : '🦁',
+    name: typeof o.name === 'string' ? o.name : '',
+    avatar: typeof o.avatar === 'string' ? o.avatar : '',
     createdAt: typeof o.createdAt === 'string'
       ? o.createdAt
       : o.created_at
@@ -114,8 +114,8 @@ export function fromPlayerProfile(p: PlayerProfile | Record<string, unknown>): P
   const ageFromBirth = ageFromDob(dob);
   return {
     id: String(obj.id ?? ''),
-    name: typeof obj.name === 'string' ? obj.name : 'Child',
-    avatar: typeof obj.avatar === 'string' ? obj.avatar : '🦁',
+    name: typeof obj.name === 'string' ? obj.name : '',
+    avatar: typeof obj.avatar === 'string' ? obj.avatar : '',
     createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : new Date().toISOString(),
     deviceId: typeof obj.deviceId === 'string' ? obj.deviceId : getDeviceId(),
     serverId: obj.serverId ? String(obj.serverId) : undefined,
