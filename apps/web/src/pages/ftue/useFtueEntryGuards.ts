@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { type FTUEState } from '@/components/ftue';
+import type { FTUEStep } from '@/components/ftue/ftueFlow.types';
 import {
   FtueReentryMode,
   FtueRoute,
@@ -48,6 +49,7 @@ export interface FtueEntryGuards {
   dbUserExists: boolean | null;
   demoSessionRoute: string | null;
   isDemoReentry: boolean;
+  effectiveStep: FTUEStep | null;
 }
 
 function setParentRedirectFlagIfNeeded(route: string): void {
@@ -74,6 +76,7 @@ export function useFtueEntryGuards({
   const demoSessionRoute = isDemoReentry && isDemoSessionActive() ? getDemoSessionRoute() : null;
 
   const [dbUserExists, setDbUserExists] = useState<boolean | null>(null);
+  const [effectiveStep, setEffectiveStep] = useState<FTUEStep | null>(null);
   const statusCheckInFlight = useRef(false);
   const statusCheckDoneForUid = useRef<string | null>(null);
 
@@ -123,6 +126,7 @@ export function useFtueEntryGuards({
 
     if (!isAuthenticated) {
       setDbUserExists(null);
+      setEffectiveStep(null);
       statusCheckDoneForUid.current = null;
       return;
     }
@@ -138,26 +142,38 @@ export function useFtueEntryGuards({
     (async () => {
       try {
         const res = await ApiClient.ftue.getStatus();
-        const exists = !!res?.data?.userExists;
-        setDbUserExists(exists);
+        const nextEffectiveStep = res?.data?.effectiveStep ?? null;
+        const isComplete = nextEffectiveStep === 'complete' || res?.data?.completed === true;
+        setDbUserExists(isComplete);
+        setEffectiveStep(nextEffectiveStep);
         statusCheckDoneForUid.current = checkUid;
 
-        if (exists) {
+        console.info('[FTUE] status route decision', {
+          completed: res?.data?.completed ?? null,
+          effectiveStep: nextEffectiveStep,
+          role: res?.data?.role ?? null,
+          profileCount: res?.data?.profileCount ?? null,
+        });
+
+        if (isComplete) {
           void hydrateChildProfilesFromDb().catch((e) =>
             console.warn('[FTUE] hydrateChildProfilesFromDb failed (non-critical)', e),
           );
           markExistingAuthenticatedSession();
-          navigate(FtueRoute.KidHome, { replace: true });
+          const route = resolveRouteForRole((res?.data?.role as FTUEState['role'] | undefined) ?? completedRole);
+          setParentRedirectFlagIfNeeded(route);
+          navigate(route, { replace: true });
         }
       } catch (e) {
         console.warn('[FTUE] ftue/status check failed; defaulting to showing FTUE for safety', e);
         setDbUserExists(false);
+        setEffectiveStep(null);
         statusCheckDoneForUid.current = checkUid;
       } finally {
         statusCheckInFlight.current = false;
       }
     })();
-  }, [completionHydrated, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, user]);
+  }, [completedRole, completionHydrated, demoSessionRoute, isAuthenticated, isDemoReentry, navigate, resolveRouteForRole, user]);
 
   // Mark existing session once DB confirms the user exists.
   useEffect(() => {
@@ -180,5 +196,5 @@ export function useFtueEntryGuards({
     }
   }, [completedRole, completionHydrated, dbUserExists, ftueRequired, isAuthenticated, isCompletedHydrated, isDemoReentry, navigate, resolveRouteForRole]);
 
-  return { dbUserExists, demoSessionRoute, isDemoReentry };
+  return { dbUserExists, demoSessionRoute, isDemoReentry, effectiveStep };
 }

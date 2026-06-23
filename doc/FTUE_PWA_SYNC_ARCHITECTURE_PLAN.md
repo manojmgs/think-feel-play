@@ -45,6 +45,10 @@ Last updated: 2026-06-23
 - Phase 3 network-failure fail-closed slice:
   - Authenticated zero-profile states with profile hydration errors now route to `/parent` instead of falling back to FTUE/game profile UI.
   - `user_profiles` bootstrap lookup now treats a missing row as a normal empty result instead of surfacing a Supabase 406 during first-login races.
+- Phase 2 effective-step routing alignment slice:
+  - Browser FTUE status now consumes the server-derived parent effective step from `/api/ftue-parent`, including consent, PIN, child, and first-child-deferred facts.
+  - FTUE entry routing redirects to role landing only when `effectiveStep` is `complete`; incomplete authenticated parents remain in FTUE.
+  - FTUE UI is seeded from the server-returned unfinished step so returning parents resume at `consent`, `parent-pin`, or `create-profile` instead of being sent to the dashboard early.
 
 ### Tested
 
@@ -60,6 +64,7 @@ Last updated: 2026-06-23
 - Added regression tests for the exact `ftueRequired:false + profilesCount:0 + currentProfile:null` state so it cannot render the game shell.
 - Added direct-route regression tests proving `/parent/eq-upload` cannot render parent authoring UI before Parent PIN verification.
 - Added regression coverage for authenticated empty-profile hydration failures routing fail-closed to the parent dashboard.
+- Added effective-step status and FTUE reentry tests for parent `consent`, `parent-pin`, `create-profile`, and `complete` routing.
 
 ### Still Pending
 

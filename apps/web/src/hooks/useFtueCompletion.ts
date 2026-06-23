@@ -8,6 +8,7 @@ import {
   isFtueRole,
   type FtueRoleValue,
 } from '@/components/ftue/ftue.constants';
+import type { FTUEStep } from '@/components/ftue/ftueFlow.types';
 import { readAuthenticatedRuntimeFallback } from '@/hooks/ftueRuntimeFallback';
 
 const COMPLETED_KEY = FTUE_STORAGE_KEYS.completed;
@@ -26,6 +27,7 @@ export function useFtueCompletion() {
   const [hydrated, setHydrated] = useState<boolean>(!isAuthenticated && !completed);
   const [isCompleted, setIsCompleted] = useState<boolean>(completed);
   const [role, setRole] = useState<FtueRoleValue | null>(null);
+  const [effectiveStep, setEffectiveStep] = useState<FTUEStep | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -49,6 +51,7 @@ export function useFtueCompletion() {
             });
             setIsCompleted(fallback.completed);
             setRole(fallback.role);
+            setEffectiveStep(null);
             return;
           }
 
@@ -63,6 +66,7 @@ export function useFtueCompletion() {
           });
           setIsCompleted(dbCompleted);
           setRole(isFtueRole(response.data?.role) ? response.data.role : null);
+          setEffectiveStep(response.data?.effectiveStep ?? null);
         } catch (error) {
           if (!cancelled) {
             const fallback = await readAuthenticatedRuntimeFallback();
@@ -75,6 +79,7 @@ export function useFtueCompletion() {
             });
             setIsCompleted(fallback.completed);
             setRole(fallback.role);
+            setEffectiveStep(null);
           }
         } finally {
           if (!cancelled) setHydrated(true);
@@ -89,6 +94,7 @@ export function useFtueCompletion() {
       setIsCompleted(localCompleted);
       if (!localCompleted) {
         setRole(null);
+        setEffectiveStep(null);
         setHydrated(true);
         return;
       }
@@ -97,8 +103,12 @@ export function useFtueCompletion() {
         const marker = await ftueCompletionStore.load();
         if (cancelled) return;
         setRole(isFtueRole(marker?.role) ? marker.role : null);
+        setEffectiveStep('complete');
       } catch {
-        if (!cancelled) setRole(null);
+        if (!cancelled) {
+          setRole(null);
+          setEffectiveStep(null);
+        }
       } finally {
         if (!cancelled) setHydrated(true);
       }
@@ -109,6 +119,6 @@ export function useFtueCompletion() {
     };
   }, [isAuthenticated]);
 
-  return { hydrated, isCompleted, role } as const;
+  return { hydrated, isCompleted, role, effectiveStep } as const;
 }
 
