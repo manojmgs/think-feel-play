@@ -31,6 +31,10 @@ Last updated: 2026-06-23
   - `/api/profiles-create` now validates allowed creation source, explicit child payload, parent PIN, child limit, duplicate nickname, and clientActionId idempotency before insert.
   - Browser child creation now routes through `/api/profiles-create` instead of direct browser inserts into `child_profiles`.
   - Parent FTUE completion now rejects supplied malformed/default child payloads; child setup can still be skipped through the server deferral fact.
+- Phase 3 profile-sync hardening slice:
+  - Cloud profile payloads, offline sync replay, cloud hydration, and player repository mirrors now reject blank/default child profiles instead of manufacturing placeholder children.
+  - Authenticated profile gating now waits for cloud FTUE completion rather than treating local profile count as completion truth.
+  - Legacy profile creation sync now carries DOB, explicit source, and idempotency metadata into the canonical API boundary.
 
 ### Tested
 
@@ -41,6 +45,7 @@ Last updated: 2026-06-23
 - Added live-path authenticated FTUE completion hook tests for offline runtime fallback, online fail-closed behavior, and untrusted local-profile rejection.
 - Added API/status tests for parent child deferral persistence, no-child completion with/without the deferral fact, and parent status completion from `first_child_deferred_at`.
 - Added API boundary tests for `/api/profiles-create` source validation, required child fields, PIN-gated server insert, and ApiClient serverless routing/default idempotency payload.
+- Added profile-sync hardening tests for malformed local profile pruning, queued placeholder create drops, cloud payload validation, and authenticated FTUE gate behavior.
 
 ### Still Pending
 

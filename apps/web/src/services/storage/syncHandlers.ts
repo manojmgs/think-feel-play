@@ -9,6 +9,7 @@
 
 import { registerSyncHandler } from './OfflineSyncQueue';
 import { ApiClient } from '@/services/api/ApiClient';
+import { toCloudProfilePayload } from '@/hooks/profile/cloudProfilePayload';
 
 /**
  * Register all offline sync flush handlers.
@@ -18,12 +19,11 @@ export function registerAllSyncHandlers(): void {
   // ─── profile:create ──────────────────────────────────────────────────────
   registerSyncHandler('profile:create', async (item) => {
     try {
-      const payload = item.payload as {
-        name?: string;
-        avatar?: string;
-        age?: number;
-        language?: string;
-      };
+      const payload = toCloudProfilePayload(item.payload as Record<string, unknown>);
+      if (!payload) {
+        console.warn('[syncHandlers] Skipping queued profile create without explicit child profile');
+        return { success: true };
+      }
       const response = await ApiClient.profiles.create(payload);
       if (response.error) {
         const isPermanent = response.status === 400 || response.status === 409;

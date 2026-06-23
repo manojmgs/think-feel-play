@@ -68,32 +68,46 @@ describe('playerRepository generic network sync', () => {
     ServiceContainer.reset();
   });
 
-  it('skips blank cloud writes and continues syncing valid profiles', async () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-
+  it('prunes blank local profiles and continues syncing valid profiles', async () => {
     playerRepository.saveProfiles([
       { id: 'local_blank', name: '', avatar: '🧒', age: 5, synced: false },
-      { id: 'local_create', name: 'Ava', avatar: '🦊', age: 6, synced: false },
+      { id: 'local_create', name: 'Ava', avatar: '🦊', age: 6, dob: '2020-01-01', synced: false },
       { id: 'server_99', name: 'Ben', avatar: '🐼', age: 7, serverId: '99', synced: false },
     ]);
 
     const result = await playerRepository.syncAllProfiles();
 
     expect(createMock).toHaveBeenCalledTimes(1);
-    expect(createMock).toHaveBeenCalledWith({ name: 'Ava', avatar: '🦊', age: 6 });
+    expect(createMock).toHaveBeenCalledWith({ name: 'Ava', avatar: '🦊', age: 6, dob: '2020-01-01', date_of_birth: '2020-01-01' });
     expect(updateMock).toHaveBeenCalledTimes(1);
     expect(updateMock).toHaveBeenCalledWith('99', { name: 'Ben', avatar: '🐼', age: 7 });
     expect(createMock.mock.calls.some(([payload]) => payload.name === 'Child')).toBe(false);
     expect(result.results.map((item) => item.profileId).sort()).toEqual(['local_create', 'server_99']);
-    expect(playerRepository.getPendingProfileSyncCount()).toBe(1);
+    expect(playerRepository.getPendingProfileSyncCount()).toBe(0);
 
     const profiles = playerRepository.getProfiles();
-    expect(profiles.find((profile) => profile.id === 'local_blank')).toMatchObject({ name: '', synced: false });
+    expect(profiles.find((profile) => profile.id === 'local_blank')).toBeUndefined();
     expect(profiles.find((profile) => profile.id === 'local_create')).toMatchObject({ name: 'Ava', synced: true, serverId: '201' });
     expect(profiles.find((profile) => profile.id === 'server_99')).toMatchObject({ name: 'Ben', synced: true, serverId: '99' });
-    expect(warnSpy).toHaveBeenCalledWith('[playerRepository] Skipping cloud profile sync for profile', 'local_blank');
+  });
 
-    warnSpy.mockRestore();
+  it('prunes malformed local profiles instead of defaulting a child identity', async () => {
+    const store = new FakeOfflineProfileStore();
+    ServiceContainer.singleton(TOKENS.OfflineProfileStore, () => store);
+
+    playerRepository.saveProfiles([
+      { id: 'missing_name', name: '', avatar: '🦊', age: 6, synced: false },
+      { id: 'missing_avatar', name: 'Ava', avatar: '', age: 6, synced: false },
+      { id: 'valid_child', name: 'Maya', avatar: '🦄', age: 7, synced: false },
+    ]);
+    await flushAsyncStorageMirror();
+
+    expect(playerRepository.getProfiles().map((profile) => profile.id)).toEqual(['valid_child']);
+    expect(await store.getById('missing_name')).toBeNull();
+    expect(await store.getById('missing_avatar')).toBeNull();
+    expect(await store.getById('valid_child')).toMatchObject({
+      profile: { name: 'Maya', avatar: '🦄', age: 7 },
+    });
   });
 
   it('mirrors saved profiles into the offline profile store and preserves metadata across id upgrades', async () => {
