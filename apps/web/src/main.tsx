@@ -6,6 +6,7 @@ import { bootstrap } from "./bootstrap";
 import { offlineSyncQueue } from "./services/storage/OfflineSyncQueue";
 import { registerAllSyncHandlers } from "./services/storage/syncHandlers";
 import { hydrateRuntimeOfflineWrites } from './runtime/hydration/hydrateRuntimeOfflineWrites';
+import { getCanonicalHostRedirectUrl } from './services/routing/canonicalHost';
 
 async function cleanupDevServiceWorkerState(): Promise<void> {
   if (!import.meta.env.DEV) return;
@@ -66,11 +67,7 @@ Support: https://supabase.com/docs/guides/getting-started
   }
 }
 
-// Validate Supabase config FIRST (before bootstrap, before auth, before anything)
-try {
-  validateSupabaseEnv();
-} catch (err) {
-  // Display error in browser (user-friendly format)
+function renderStartupError(err: unknown): never {
   const errorElement = document.createElement('div');
   errorElement.style.cssText = `
     position: fixed;
@@ -106,32 +103,34 @@ try {
   throw err;
 }
 
-// Wire DI container (Phase 3 — composition root)
-bootstrap();
+function startApp(): void {
+  try {
+    validateSupabaseEnv();
+  } catch (err) {
+    renderStartupError(err);
+  }
 
-// In development, remove any stale service worker so Vite serves fresh modules.
-void cleanupDevServiceWorkerState();
+  bootstrap();
+  void cleanupDevServiceWorkerState();
+  runMigrations();
+  registerAllSyncHandlers();
+  void hydrateRuntimeOfflineWrites();
+  offlineSyncQueue.startAutoFlush();
 
-// Run migrations on app startup
-runMigrations();
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((error) => {
+        console.warn('[sw] registration failed', error);
+      });
+    });
+  }
 
-// Register offline sync handlers (profile:create, session:save, ftue:complete, etc.)
-registerAllSyncHandlers();
-
-// Apply any runtime durability records saved while offline (best-effort).
-// Run hydration BEFORE starting the auto-flush so we rehydrate local state
-// from queued runtime durability records prior to any background flush.
-void hydrateRuntimeOfflineWrites();
-
-// Start offline sync queue (flushes on reconnect + periodic retry)
-offlineSyncQueue.startAutoFlush();
-
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-  navigator.serviceWorker.register('/sw.js').catch((error) => {
-    console.warn('[sw] registration failed', error);
-  });
-  });
+  createRoot(document.getElementById("root")!).render(<App />);
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+const canonicalRedirectUrl = getCanonicalHostRedirectUrl(window.location);
+if (canonicalRedirectUrl) {
+  window.location.replace(canonicalRedirectUrl);
+} else {
+  startApp();
+}
