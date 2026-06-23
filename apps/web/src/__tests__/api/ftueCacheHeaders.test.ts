@@ -126,14 +126,15 @@ describe('FTUE API cache headers', () => {
   });
 
   it('marks successful ftue-complete responses as no-store', async () => {
+    const rpcMock = vi.fn().mockResolvedValue({
+      data: [{ user_profile_id: 'profile-1', child_profile_id: 'child-1' }],
+      error: null,
+    });
     parentMocks.verifyRequestMock.mockResolvedValue({
       user: { id: 'auth-user-1', email: 'parent@example.com' },
       profile: { id: 'profile-1' },
       supabase: {
-        rpc: vi.fn().mockResolvedValue({
-          data: [{ user_profile_id: 'profile-1', child_profile_id: 'child-1' }],
-          error: null,
-        }),
+        rpc: rpcMock,
         from: (table: string) => {
           if (table === 'consent_records') {
             return { select: vi.fn().mockReturnValue(createConsentExistsQuery({ data: [{ id: 'consent-1' }], error: null })) };
@@ -169,6 +170,15 @@ describe('FTUE API cache headers', () => {
     expect(response.status).toBe(201);
     expect(response.headers.get('Cache-Control')).toBe('no-store, private');
     expect(response.headers.get('Pragma')).toBe('no-cache');
+    expect(rpcMock).toHaveBeenCalledWith('ftue_complete_atomic', expect.objectContaining({
+      p_child_data: expect.objectContaining({
+        childProfile: expect.objectContaining({
+          dob: '2020-01-01',
+          dateOfBirth: '2020-01-01',
+          date_of_birth: '2020-01-01',
+        }),
+      }),
+    }));
     await expect(response.json()).resolves.toMatchObject({
       success: true,
       user: {
