@@ -42,6 +42,9 @@ Last updated: 2026-06-23
   - Root `/` now treats `ftueRequired: false` with zero hydrated child profiles as a setup handoff, never as permission to render the game profile shell.
   - Authenticated parents with no child profile route to `/parent`; unauthenticated or unknown users route to `/ftue`.
   - Parent-only authoring routes such as `/parent/eq-upload` require recent Parent PIN verification before rendering parent/child details.
+- Phase 3 network-failure fail-closed slice:
+  - Authenticated zero-profile states with profile hydration errors now route to `/parent` instead of falling back to FTUE/game profile UI.
+  - `user_profiles` bootstrap lookup now treats a missing row as a normal empty result instead of surfacing a Supabase 406 during first-login races.
 
 ### Tested
 
@@ -56,6 +59,7 @@ Last updated: 2026-06-23
 - Added regression tests proving authenticated incomplete FTUE does not render the game profile picker and that game profile creation routes to the parent dashboard instead of opening an in-game creator.
 - Added regression tests for the exact `ftueRequired:false + profilesCount:0 + currentProfile:null` state so it cannot render the game shell.
 - Added direct-route regression tests proving `/parent/eq-upload` cannot render parent authoring UI before Parent PIN verification.
+- Added regression coverage for authenticated empty-profile hydration failures routing fail-closed to the parent dashboard.
 
 ### Still Pending
 
