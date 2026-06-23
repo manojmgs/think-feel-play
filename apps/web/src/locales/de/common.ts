@@ -119,6 +119,7 @@ export const common = {
   pickNameAvatar: 'Wähle einen coolen Namen und Avatar!',
   since: 'Seit',
   createNewProfile: 'Neues Profil erstellen',
+  manageChildProfiles: 'Kinderprofile verwalten',
     gdpr: {
       title: 'Die Privatsphäre Ihrer Familie',
       subtitle: 'Wählen Sie, was Sie mit uns teilen',

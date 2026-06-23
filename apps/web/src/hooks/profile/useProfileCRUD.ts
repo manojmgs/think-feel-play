@@ -25,6 +25,7 @@ import { migrateDeferredAnswers } from '@/services/sessionAnswerService';
 
 /** Max profiles per device/parent (hard limit) */
 const MAX_PROFILES = 10;
+type ChildCreateSource = 'ftue' | 'parent-dashboard';
 
 export interface UseProfileCRUDOptions {
   identity: ProfileIdentityActions;
@@ -116,7 +117,13 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
   }, [setCurrentProfile]);
 
   // ─── Create ──────────────────────────────────────────────────────────────────
-  const createProfile = useCallback(async (name: string, avatar: string, age = 6, dob?: string) => {
+  const createProfile = useCallback(async (
+    name: string,
+    avatar: string,
+    age = 6,
+    dob?: string,
+    source: ChildCreateSource = 'parent-dashboard',
+  ) => {
     // [FIX 1] Use multi-layer async permission check
     const userWithType = user as ProfileCreationUser | null;
     const canCreateAsync = await canCreateChildProfileSafe(user);
@@ -195,41 +202,43 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
     setCurrentProfile(newProfile);
 
     // Background server sync
-    void syncNewProfileToServer(localId, name, avatar, age, dob);
+    void syncNewProfileToServer(localId, name, avatar, age, dob, source);
     return newProfile;
   }, [identity, profiles, setProfiles, setCurrentProfile, user]);
 
   // ─── Background sync for new profiles ────────────────────────────────────────
-  const syncNewProfileToServer = useCallback(async (localId: string, name: string, avatar: string, age: number, dob?: string) => {
+  const syncNewProfileToServer = useCallback(async (localId: string, name: string, avatar: string, age: number, dob: string | undefined, source: ChildCreateSource) => {
+    const payload = { name, avatar, age, dob, source };
+
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
 
       if (!hasSupabaseIdentity) {
         console.info('[useProfileCRUD] No Supabase identity - queueing for offline sync', { name, age });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload });
         return;
       }
 
       console.log('[useProfileCRUD] Syncing new profile to Supabase:', { localId, name, age });
-      const resp = await ApiClient.profiles.create({ name, avatar, age, dob, date_of_birth: dob });
+      const resp = await ApiClient.profiles.create({ ...payload, date_of_birth: dob });
 
       console.log('[useProfileCRUD] Supabase response:', { status: resp.status, hasError: !!resp.error });
 
       if (resp.status === 401) {
         console.warn('[useProfileCRUD] 401 - Not authenticated. Queueing for sync.');
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload });
         return;
       }
       if (resp.status === 403) {
         console.warn('[useProfileCRUD] 403 - Permission denied. Likely email verification needed.');
         toast({ title: 'Verify your email to sync', description: 'Your child profile is saved on this device. Please verify your email to sync it to the cloud.', duration: 8000 });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload });
         return;
       }
       if (resp.status === 400) {
         console.error('[useProfileCRUD] 400 - Bad request:', resp.error);
         toast({ title: 'Profile creation issue', description: resp.error || 'Profile could not be synced. It is saved locally.', duration: 6000 });
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload });
         return;
       }
       if ((resp.status === 200 || resp.status === 201) && resp.data) {
@@ -256,12 +265,12 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
         // Unexpected/transient server status (e.g. 5xx) — keep the local copy and
         // retry on the next sync cycle so the profile reaches the cloud + other devices.
         console.warn('[useProfileCRUD] Unexpected create status, queueing for sync:', resp.status);
-        playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+        playerRepository.addPendingSync({ type: 'create', localId, payload });
       }
     } catch (e) {
       // Network throw — never drop the profile; queue it for offline retry.
       console.warn('[useProfileCRUD] syncNewProfileToServer failed — queueing retry:', e);
-      playerRepository.addPendingSync({ type: 'create', localId, payload: { name, avatar, age, dob } });
+      playerRepository.addPendingSync({ type: 'create', localId, payload });
     }
   }, [hasSupabaseIdentity, identity, setProfiles, setCurrentProfile]);
 

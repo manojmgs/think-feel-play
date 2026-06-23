@@ -31,6 +31,7 @@ export const common = {
   pickNameAvatar: 'Choisissez un joli nom et un avatar !',
   since: 'Depuis',
   createNewProfile: 'Créer un nouveau profil',
+  manageChildProfiles: 'Gérer les profils enfants',
   changeLanguage: 'Changer de langue',
   create: 'Créer',
   switchProfile: 'Changer de profil',

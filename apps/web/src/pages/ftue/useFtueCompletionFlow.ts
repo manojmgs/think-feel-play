@@ -31,7 +31,7 @@ interface FtueCompletionDeps {
   isAuthenticated: boolean;
   displayName?: string;
   ensureDemoProfile: (role: FTUEState['role']) => Promise<unknown> | unknown;
-  createProfile: (name: string, avatar: string, age: number, dob?: string) => Promise<unknown> | unknown;
+  createProfile: (name: string, avatar: string, age: number, dob?: string, source?: 'ftue' | 'parent-dashboard') => Promise<unknown> | unknown;
 }
 
 function setParentRedirectFlagIfNeeded(route: string): void {
@@ -70,7 +70,7 @@ export function useFtueCompletionFlow({
       // ignore
     }
 
-    await createProfile(childProfile.name, childProfile.avatar, childProfile.age, childProfile.dob);
+    await createProfile(childProfile.name, childProfile.avatar, childProfile.age, childProfile.dob, 'ftue');
 
     try {
       browserStorage.setItem(FTUE_STORAGE_KEYS.ftueProfileCreated, 'true');

@@ -6,6 +6,7 @@ export interface CloudProfilePayload extends Record<string, unknown> {
   age: number;
   dob?: string;
   date_of_birth?: string;
+  source?: 'ftue' | 'parent-dashboard';
 }
 
 type ProfileLike = Record<string, unknown> | null | undefined;
@@ -37,6 +38,9 @@ export function toCloudProfilePayload(profile: ProfileLike): CloudProfilePayload
     ? profile.dob
     : (typeof profile?.date_of_birth === 'string' && profile.date_of_birth ? profile.date_of_birth : undefined);
   const age = typeof profile?.age === 'number' ? profile.age : ageFromDob(dob);
+  const source = profile?.source === 'ftue' || profile?.source === 'parent-dashboard'
+    ? profile.source
+    : undefined;
 
   if (typeof age !== 'number' && !dob) {
     return null;
@@ -47,5 +51,6 @@ export function toCloudProfilePayload(profile: ProfileLike): CloudProfilePayload
     avatar,
     age,
     ...(dob ? { dob, date_of_birth: dob } : {}),
+    ...(source ? { source } : {}),
   };
 }

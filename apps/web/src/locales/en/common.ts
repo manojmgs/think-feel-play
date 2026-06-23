@@ -130,6 +130,7 @@ export const common = {
   pickNameAvatar: 'Pick a cool name and avatar!',
   since: 'Since',
   createNewProfile: 'Create New Profile',
+  manageChildProfiles: 'Manage child profiles',
   changeLanguage: 'Change Language',
   create: 'Create',
   switchProfile: 'Switch Profile', // Added here for consistency, though English usually fallback

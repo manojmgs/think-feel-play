@@ -39,8 +39,8 @@ function resolveInfoMessage(
   isAuthenticated: boolean,
 ): string {
   if (isInDemoMode)    return 'You are in demo mode. Select your profile to continue playing!';
-  if (pinSet)          return 'Parent tip: creating a profile is protected by your PIN.';
-  if (isAuthenticated) return 'Set up your Parent PIN to create child profiles.';
+  if (pinSet)          return 'Use the parent dashboard to add or manage child profiles.';
+  if (isAuthenticated) return 'Open the parent dashboard to finish setup before adding child profiles.';
   return 'A parent can add profiles. Continue to play or use Guest / Demo.';
 }
 
@@ -104,7 +104,7 @@ const ProfileSelector = ({
             variant="outline"
             className="w-full py-5 rounded-2xl border-4 text-kid-sm btn-bounce rainbow-border"
           >
-            ➕ {t('common.createNewProfile')}
+            ➕ {t('common.manageChildProfiles')}
           </Button>
         )}
 

@@ -25,4 +25,11 @@ describe('toCloudProfilePayload', () => {
     expect(typeof payload?.age).toBe('number');
     expect(payload?.age).toBeGreaterThan(0);
   });
+
+  it('preserves the validated creation source for retry payloads', () => {
+    expect(toCloudProfilePayload({ name: 'Ava', avatar: '🦊', age: 6, source: 'ftue' })).toMatchObject({
+      name: 'Ava',
+      source: 'ftue',
+    });
+  });
 });

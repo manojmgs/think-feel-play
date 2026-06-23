@@ -809,7 +809,7 @@ export function useParentDashboard({ childName: propChildName, childAvatar: prop
     settings: ChildSettings & { allowedGames?: string[]; startingDifficulty?: 'easy' | 'medium' | 'hard' | 'expert' },
   ) => {
     try {
-      const createdProfile = await createProfile(updates.name, updates.avatar, updates.age, updates.dob);
+      const createdProfile = await createProfile(updates.name, updates.avatar, updates.age, updates.dob, 'parent-dashboard');
       saveChildProfileSettings(createdProfile.id, settings);
       setSelectedChildId(createdProfile.id);
       toast({
