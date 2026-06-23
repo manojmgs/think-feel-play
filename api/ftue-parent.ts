@@ -15,6 +15,7 @@ interface ParentFtueFacts {
   hasPin: boolean;
   hasChild: boolean;
   hasProfile: boolean;
+  firstChildDeferred: boolean;
 }
 
 /**
@@ -63,6 +64,29 @@ async function saveFTUEState(supabase: SupabaseAdminClient, userProfileId: strin
   return data;
 }
 
+async function deferFirstChild(supabase: SupabaseAdminClient, authUserId: string) {
+  const timestamp = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('ftue_state')
+    .upsert({
+      auth_user_id: authUserId,
+      role: 'parent',
+      first_child_deferred_at: timestamp,
+      updated_at: timestamp,
+      sync_status: 'synced',
+    }, { onConflict: 'auth_user_id,role' })
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+function readFirstChildDeferred(state: JsonRecord | null): boolean {
+  return typeof state?.first_child_deferred_at === 'string'
+    && state.first_child_deferred_at.trim().length > 0;
+}
+
 async function getAcceptedParentConsent(supabase: SupabaseAdminClient, authUserId: string): Promise<{ version: string | null } | null> {
   const { data, error } = await supabase
     .from('consent_records')
@@ -99,7 +123,12 @@ async function hasChildProfile(supabase: SupabaseAdminClient, userProfileId: str
   return (count ?? 0) > 0;
 }
 
-async function getParentFtueFacts(supabase: SupabaseAdminClient, authUserId: string, userProfileId: string | null): Promise<ParentFtueFacts> {
+async function getParentFtueFacts(
+  supabase: SupabaseAdminClient,
+  authUserId: string,
+  userProfileId: string | null,
+  ftueState: JsonRecord | null,
+): Promise<ParentFtueFacts> {
   const [consent, pinSet, childExists] = await Promise.all([
     getAcceptedParentConsent(supabase, authUserId),
     hasParentPin(supabase, userProfileId),
@@ -111,27 +140,35 @@ async function getParentFtueFacts(supabase: SupabaseAdminClient, authUserId: str
     hasPin: pinSet,
     hasChild: childExists,
     hasProfile: userProfileId !== null,
+    firstChildDeferred: readFirstChildDeferred(ftueState),
   };
 }
 
 function deriveParentStepFromFacts(facts: ParentFtueFacts): string {
-  if (facts.hasChild) return 'complete';
   if (!facts.hasConsent) return 'consent';
   if (!facts.hasPin) return 'parent-pin';
+  if (facts.hasChild || facts.firstChildDeferred) return 'complete';
   return 'create-profile';
 }
 
 function enrichParentDraftFromFacts(draft: JsonRecord | null, facts: ParentFtueFacts): JsonRecord | null {
-  if (!draft && !facts.hasProfile && !facts.hasConsent && !facts.hasPin && !facts.hasChild) return null;
+  if (!draft && !facts.hasProfile && !facts.hasConsent && !facts.hasPin && !facts.hasChild && !facts.firstChildDeferred) return null;
   const nextState: JsonRecord = { ...(draft ?? {}), role: 'parent' };
   nextState.currentStep = deriveParentStepFromFacts(facts);
   nextState.parentPinSet = facts.hasPin;
+  nextState.firstChildDeferred = facts.firstChildDeferred;
   if (facts.hasConsent) {
     nextState.consentVersion = facts.consentVersion ?? nextState.consentVersion ?? 'accepted';
     nextState.consentSettings = nextState.consentSettings ?? { isParentGuardian: true };
   }
-  if (facts.hasChild) nextState.tutorialCompleted = true;
+  if (facts.hasChild || facts.firstChildDeferred) nextState.tutorialCompleted = true;
   return nextState;
+}
+
+function validateCanDeferFirstChild(facts: ParentFtueFacts): Response | null {
+  if (!facts.hasConsent) return jsonNoStore({ error: 'Parent consent is required before skipping child setup.' }, { status: 409 });
+  if (!facts.hasPin) return jsonNoStore({ error: 'Parent PIN is required before skipping child setup.' }, { status: 409 });
+  return null;
 }
 
 export const config = { runtime: 'edge' };
@@ -150,10 +187,8 @@ export default async function handler(req: Request) {
     if (req.method === 'GET') {
       console.log('[ftue-parent] Loading FTUE state for parent:', authUserId);
 
-      const [state, facts] = await Promise.all([
-        getFTUEState(supabase, authUserId),
-        getParentFtueFacts(supabase, authUserId, parentProfileId),
-      ]);
+      const state = await getFTUEState(supabase, authUserId);
+      const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, state as JsonRecord | null);
       const draft = enrichParentDraftFromFacts(
         mapFtueRowToDraft('parent', state as Record<string, unknown> | null),
         facts,
@@ -175,6 +210,20 @@ export default async function handler(req: Request) {
       const bodyText = await req.text();
       const body = JSON.parse(bodyText) as Record<string, unknown>;
 
+      if (body.action === 'defer-first-child') {
+        const state = await getFTUEState(supabase, authUserId);
+        const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, state as JsonRecord | null);
+        const validationError = validateCanDeferFirstChild(facts);
+        if (validationError) return validationError;
+
+        const savedState = await deferFirstChild(supabase, authUserId);
+        const draft = enrichParentDraftFromFacts(
+          mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
+          { ...facts, firstChildDeferred: true },
+        );
+        return jsonNoStore({ state: draft, saved: true, skipped: true, source: 'database' });
+      }
+
       console.log('[ftue-parent] Saving FTUE state for parent:', authUserId, {
         has_email: !!(body as Record<string, unknown>).parentEmail,
         has_name: !!(body as Record<string, unknown>).parentName,
@@ -188,7 +237,7 @@ export default async function handler(req: Request) {
       }
 
       const savedState = await saveFTUEState(supabase, authUserId, body as Record<string, unknown>);
-      const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId);
+      const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, savedState as JsonRecord);
       const draft = enrichParentDraftFromFacts(
         mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
         facts,

@@ -9,10 +9,11 @@ export type ParentChildProfileData = ChildProfileFormData;
 
 interface ParentChildProfileStepProps {
   onComplete: (profile: ParentChildProfileData) => void;
+  onSkip?: () => void | Promise<void>;
   onBack?: () => void;
 }
 
-export function ParentChildProfileStep({ onComplete, onBack }: ParentChildProfileStepProps) {
+export function ParentChildProfileStep({ onComplete, onSkip, onBack }: ParentChildProfileStepProps) {
   return (
     <div className="min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-amber-50 via-white to-sky-50">
       <motion.div
@@ -27,9 +28,20 @@ export function ParentChildProfileStep({ onComplete, onBack }: ParentChildProfil
           onSubmit={onComplete}
           onBack={onBack}
           footer={(
-            <div className="flex items-center justify-center gap-2 text-xs text-green-700">
-              <Shield className="h-3.5 w-3.5" />
-              Parent verified
+            <div className="space-y-3">
+              {onSkip && (
+                <button
+                  type="button"
+                  onClick={() => { void onSkip(); }}
+                  className="w-full text-sm font-medium text-slate-500 transition-colors hover:text-slate-800"
+                >
+                  Set up child profile later
+                </button>
+              )}
+              <div className="flex items-center justify-center gap-2 text-xs text-green-700">
+                <Shield className="h-3.5 w-3.5" />
+                Parent verified
+              </div>
             </div>
           )}
         />

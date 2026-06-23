@@ -25,6 +25,7 @@ const CLIENT_DRAFT_KEYS = [
   'parentSettings',
   'tutorialCompleted',
   'parentPinSet',
+  'firstChildDeferred',
 ] as const;
 
 function asRecord(value: unknown): JsonRecord | null {

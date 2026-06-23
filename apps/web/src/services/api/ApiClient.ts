@@ -1154,12 +1154,18 @@ export const ApiClient = {
       };
     }) => serverlessRequest('/api/ftue-complete', { method: 'POST', body: data }),
 
+    deferFirstChild: () => serverlessRequest('/api/ftue-parent', {
+      method: 'POST',
+      body: { action: 'defer-first-child' },
+    }),
+
     getStatus: async (): Promise<ApiResponse<{
       completed: boolean;
       userExists: boolean;
       role?: string;
       profileCount?: number;
       displayName?: string;
+      firstChildDeferred?: boolean;
     }>> => {
       const user = await getAuthenticatedUser();
       if (!user) return failure('Unauthorized', 401);
@@ -1176,7 +1182,7 @@ export const ApiClient = {
 
       const { data: ftueStates, error: ftueStateError } = await supabase
         .from('ftue_state')
-        .select('role,completed_at')
+        .select('role,completed_at,first_child_deferred_at')
         .eq('auth_user_id', user.id);
 
       if (ftueStateError) return failure(supabaseErrorMessage(ftueStateError), 400);
@@ -1202,12 +1208,14 @@ export const ApiClient = {
         ?? null;
       const hasCanonicalCompletion = typeof matchingFtueState?.completed_at === 'string'
         && matchingFtueState.completed_at.trim().length > 0;
+      const firstChildDeferred = typeof matchingFtueState?.first_child_deferred_at === 'string'
+        && matchingFtueState.first_child_deferred_at.trim().length > 0;
       const isTeacherRole = resolvedRole === 'teacher' || storedRoles.includes('teacher');
       const isParentRole = resolvedRole === 'parent' || storedRoles.includes('parent') || !isTeacherRole;
 
       // Parent FTUE completion is intentionally simple and DB-authoritative:
       // no child profile means onboarding is not complete, regardless of draft state.
-      const completed = isParentRole ? (count ?? 0) > 0 : isTeacherRole || hasCanonicalCompletion;
+      const completed = isParentRole ? (count ?? 0) > 0 || firstChildDeferred : isTeacherRole || hasCanonicalCompletion;
 
       return success({
         completed,
@@ -1215,6 +1223,7 @@ export const ApiClient = {
         role: resolvedRole,
         profileCount: count ?? 0,
         displayName: String((profile as Record<string, unknown>).display_name ?? ''),
+        firstChildDeferred,
       });
     },
 

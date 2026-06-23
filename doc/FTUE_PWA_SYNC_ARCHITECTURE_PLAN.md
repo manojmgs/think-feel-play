@@ -20,6 +20,12 @@ Last updated: 2026-06-23
   - Authenticated FTUE/runtime fallback now uses the live `useFtueCompletion` path and only allows offline post-FTUE runtime when the browser is offline, the FTUE completion marker exists, and a trusted mirrored child profile already exists locally.
   - Service worker now restores network-first navigation with offline fallback for post-FTUE routes while keeping FTUE/auth/parent/admin navigations network-only.
   - Service worker now caches `/embedded-games/*` as runtime media alongside hashed assets.
+- Phase 2 parent skip-child slice:
+  - Added `first_child_deferred_at` to `ftue_state` through a Supabase migration.
+  - Added an authenticated `/api/ftue-parent` skip-child action that persists the deferral only after parent consent and PIN facts exist.
+  - Parent effective step and frontend FTUE status now treat `child exists OR first_child_deferred_at exists` as complete only after consent and PIN.
+  - `/api/ftue-complete` now accepts parent completion without a child only when the server deferral fact exists.
+  - Parent child-profile FTUE UI now offers a server-backed “set up child profile later” path.
 
 ### Tested
 
@@ -28,12 +34,12 @@ Last updated: 2026-06-23
 - Added authenticated bootstrap regression tests covering cloud failure and timeout fallback behavior.
 - Added a parent completion guard test for the no-child server rejection path.
 - Added live-path authenticated FTUE completion hook tests for offline runtime fallback, online fail-closed behavior, and untrusted local-profile rejection.
+- Added API/status tests for parent child deferral persistence, no-child completion with/without the deferral fact, and parent status completion from `first_child_deferred_at`.
 
 ### Still Pending
 
 - App-version enforcement before FTUE/PIN/child/sync writes.
-- DB-authoritative `first_child_deferred_at` handling and parent skip-child server flow.
-- Parent FTUE completion transaction guard for `consent + PIN + child-or-deferred`.
+- Parent FTUE completion transaction guard for full `consent + PIN + child-or-deferred` validation inside `ftue_complete_atomic` once the RPC source is available in repo migrations.
 - Consent dual-gate UX wiring and end-to-end latest-app guard coverage.
 
 ## Purpose

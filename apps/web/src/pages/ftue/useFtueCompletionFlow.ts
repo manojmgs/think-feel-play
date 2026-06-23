@@ -189,7 +189,7 @@ export function useFtueCompletionFlow({
       return;
     }
 
-    if (state.role === FtueRole.Parent && !buildChildProfilePayload(state)) {
+    if (state.role === FtueRole.Parent && !state.firstChildDeferred && !buildChildProfilePayload(state)) {
       toast({
         title: 'Child name required',
         description: 'Add your child profile before finishing setup.',

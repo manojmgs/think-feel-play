@@ -87,6 +87,7 @@ describe('ApiClient.ftue.getStatus', () => {
         role: 'parent',
         profileCount: 0,
         displayName: 'Parent User',
+        firstChildDeferred: false,
       },
       error: null,
       status: 200,
@@ -114,6 +115,7 @@ describe('ApiClient.ftue.getStatus', () => {
         role: 'parent',
         profileCount: 1,
         displayName: 'Parent User',
+        firstChildDeferred: false,
       },
       error: null,
       status: 200,
@@ -145,6 +147,7 @@ describe('ApiClient.ftue.getStatus', () => {
         role: 'parent',
         profileCount: 0,
         displayName: 'Parent User',
+        firstChildDeferred: false,
       },
       error: null,
       status: 200,
@@ -172,6 +175,39 @@ describe('ApiClient.ftue.getStatus', () => {
         role: '',
         profileCount: 0,
         displayName: 'Parent User',
+        firstChildDeferred: false,
+      },
+      error: null,
+      status: 200,
+    });
+  });
+
+  it('marks parent FTUE complete when first child setup was deferred on the server', async () => {
+    mocks.userProfileMaybeSingleMock.mockResolvedValue({
+      data: {
+        id: 'profile-1',
+        roles: ['parent'],
+        active_role: 'parent',
+        display_name: 'Parent User',
+      },
+      error: null,
+    });
+    mocks.ftueStateEqMock.mockResolvedValue({
+      data: [{ role: 'parent', completed_at: null, first_child_deferred_at: '2026-06-23T00:00:00.000Z' }],
+      error: null,
+    });
+    mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+
+    const result = await ApiClient.ftue.getStatus();
+
+    expect(result).toEqual({
+      data: {
+        completed: true,
+        userExists: true,
+        role: 'parent',
+        profileCount: 0,
+        displayName: 'Parent User',
+        firstChildDeferred: true,
       },
       error: null,
       status: 200,

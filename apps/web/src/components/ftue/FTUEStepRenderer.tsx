@@ -42,6 +42,7 @@ export interface FTUEStepHandlers {
   handleParentPinComplete: (pin: string) => void | Promise<void>;
   handleAgeComplete: (age: number, ageGroup: AgeGroup) => void;
   handleCreateProfileComplete: (profile: ParentChildProfileData) => void;
+  handleCreateProfileSkip: () => void | Promise<void>;
   handleAvatarComplete: (avatar: AvatarConfig) => void;
   handleParentSetupComplete: (settings: ParentSettings) => void;
   handleParentSetupSkip: () => void;
@@ -106,7 +107,7 @@ const STEP_RENDERERS: Partial<Record<FTUEState['currentStep'], (props: FTUEStepR
   )),
   'teacher-account': ({ onStepHandlers: h, onGoBack }) => wrapStep('teacher-account', SLIDE, <TeacherAccountStep onVerified={h.handleTeacherAccountComplete} onBack={() => onGoBack('teacher-account')} />),
   'parent-pin': ({ onStepHandlers: h, onGoBack }) => wrapStep('parent-pin', SLIDE, <ParentPinSetup onComplete={h.handleParentPinComplete} onBack={() => onGoBack('parent-pin')} />),
-  'create-profile': ({ onStepHandlers: h, onGoBack }) => wrapStep('create-profile', SLIDE, <ParentChildProfileStep onComplete={h.handleCreateProfileComplete} onBack={() => onGoBack('create-profile')} />),
+  'create-profile': ({ onStepHandlers: h, onGoBack }) => wrapStep('create-profile', SLIDE, <ParentChildProfileStep onComplete={h.handleCreateProfileComplete} onSkip={h.handleCreateProfileSkip} onBack={() => onGoBack('create-profile')} />),
   age: ({ isParentGuardian, onStepHandlers: h, onGoBack }) => wrapStep('age', SLIDE, <AgeSelection role={isParentGuardian ? 'parent' : 'user'} onComplete={h.handleAgeComplete} onBack={() => onGoBack('age')} />),
   avatar: ({ state, onStepHandlers: h, onGoBack }) => wrapStep('avatar', SLIDE, <AvatarCreation ageGroup={state.ageGroup} onComplete={h.handleAvatarComplete} onBack={() => onGoBack('avatar')} />),
   'parent-setup': ({ state, onStepHandlers: h, onGoBack }) => wrapStep('parent-setup', SLIDE, <ParentSetup childName={state.avatar?.name ?? 'Your child'} onComplete={h.handleParentSetupComplete} onSkip={h.handleParentSetupSkip} onBack={() => onGoBack('parent-setup')} initialEmail={state.parentEmail ?? ''} />),
