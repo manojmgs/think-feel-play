@@ -151,6 +151,23 @@ function deriveParentStepFromFacts(facts: ParentFtueFacts): string {
   return 'create-profile';
 }
 
+function logParentFtueDecision(
+  authUserId: string,
+  userProfileId: string | null,
+  storedState: JsonRecord | null,
+  facts: ParentFtueFacts,
+): void {
+  const effectiveStep = deriveParentStepFromFacts(facts);
+  console.info('[ftue-parent] Effective step resolved from DB facts', {
+    authUserId,
+    userProfileId,
+    storedCurrentStep: storedState?.current_step ?? storedState?.currentStep ?? null,
+    storedCompletedAt: storedState?.completed_at ?? null,
+    effectiveStep,
+    facts,
+  });
+}
+
 function enrichParentDraftFromFacts(draft: JsonRecord | null, facts: ParentFtueFacts): JsonRecord | null {
   if (!draft && !facts.hasProfile && !facts.hasConsent && !facts.hasPin && !facts.hasChild && !facts.firstChildDeferred) return null;
   const nextState: JsonRecord = { ...(draft ?? {}), role: 'parent' };
@@ -189,17 +206,26 @@ export default async function handler(req: Request) {
 
       const state = await getFTUEState(supabase, authUserId);
       const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, state as JsonRecord | null);
+      logParentFtueDecision(authUserId, parentProfileId, state as JsonRecord | null, facts);
       const draft = enrichParentDraftFromFacts(
         mapFtueRowToDraft('parent', state as Record<string, unknown> | null),
         facts,
       );
 
       if (!draft) {
-        return jsonNoStore({ state: null, message: 'No existing parent FTUE state', source: 'database' });
+        return jsonNoStore({
+          state: null,
+          effectiveStep: deriveParentStepFromFacts(facts),
+          facts,
+          message: 'No existing parent FTUE state',
+          source: 'database',
+        });
       }
 
       return jsonNoStore({
         state: draft,
+        effectiveStep: deriveParentStepFromFacts(facts),
+        facts,
         message: 'Loaded parent FTUE state',
         source: 'database',
       });
@@ -213,6 +239,7 @@ export default async function handler(req: Request) {
       if (body.action === 'defer-first-child') {
         const state = await getFTUEState(supabase, authUserId);
         const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, state as JsonRecord | null);
+        logParentFtueDecision(authUserId, parentProfileId, state as JsonRecord | null, facts);
         const validationError = validateCanDeferFirstChild(facts);
         if (validationError) return validationError;
 
@@ -238,6 +265,7 @@ export default async function handler(req: Request) {
 
       const savedState = await saveFTUEState(supabase, authUserId, body as Record<string, unknown>);
       const facts = await getParentFtueFacts(supabase, authUserId, parentProfileId, savedState as JsonRecord);
+      logParentFtueDecision(authUserId, parentProfileId, savedState as JsonRecord, facts);
       const draft = enrichParentDraftFromFacts(
         mapFtueRowToDraft('parent', savedState as Record<string, unknown>),
         facts,
@@ -246,6 +274,8 @@ export default async function handler(req: Request) {
       return jsonNoStore({
         id: (savedState as Record<string, unknown>).id,
         state: draft,
+        effectiveStep: deriveParentStepFromFacts(facts),
+        facts,
         message: 'Parent FTUE state saved',
         source: 'database',
         saved: true

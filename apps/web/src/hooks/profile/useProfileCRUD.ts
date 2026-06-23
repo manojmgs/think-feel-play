@@ -54,6 +54,14 @@ type ProfileCreationUser = {
   subscriptionStatus?: string;
 };
 
+interface ProfileCreateInput {
+  name: string;
+  avatar: string;
+  age: number;
+  dob?: string;
+  source: ChildCreateSource;
+}
+
 async function hasCloudParentPin(): Promise<boolean> {
   try {
     const response = await getParentPinStatusFromServer();
@@ -104,6 +112,40 @@ function readStoredRole(key: string): string | null {
   } catch {
     return null;
   }
+}
+
+function getServerProfileId(data: unknown): string | undefined {
+  const row = data && typeof data === 'object' ? data as Record<string, unknown> : {};
+  const id = row.serverId ?? row.id;
+  return id == null ? undefined : String(id);
+}
+
+function toSyncedServerProfile(data: unknown): PlayerProfile {
+  const serverId = getServerProfileId(data);
+  return toPlayerProfile({ ...(data as Record<string, unknown>), id: serverId, serverId, synced: true });
+}
+
+async function createProfileOnServer(input: ProfileCreateInput): Promise<PlayerProfile> {
+  const response = await ApiClient.profiles.create({
+    name: input.name,
+    avatar: input.avatar,
+    age: input.age,
+    dob: input.dob,
+    date_of_birth: input.dob,
+    source: input.source,
+  });
+
+  console.info('[useProfileCRUD] Server profile create response', {
+    status: response.status,
+    hasError: Boolean(response.error),
+    source: input.source,
+  });
+
+  if (response.error || !response.data) {
+    throw new Error(response.error || 'Child profile could not be saved to the cloud.');
+  }
+
+  return toSyncedServerProfile(response.data);
 }
 
 export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProfile }: UseProfileCRUDOptions) {
@@ -184,7 +226,22 @@ export function useProfileCRUD({ identity, profiles, setProfiles, setCurrentProf
       throw new Error(`Maximum ${MAX_PROFILES} profiles allowed per device`);
     }
 
-    // Create locally (instant UX)
+    if (hasSupabaseIdentity) {
+      try {
+        const serverProfile = await createProfileOnServer({ name, avatar, age, dob, source });
+        const updatedProfiles = [...profiles, serverProfile];
+        identity.commitProfiles(updatedProfiles, setProfiles, setCurrentProfile as unknown as (setter: (prev: PlayerProfile | null) => PlayerProfile | null) => void);
+        setCurrentProfile(serverProfile);
+        return serverProfile;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Child profile could not be saved.';
+        toast({ title: 'Could not create child profile', description: message, variant: 'destructive' });
+        console.warn('[useProfileCRUD] Authenticated server-first create blocked local profile', { source, error: message });
+        throw error;
+      }
+    }
+
+    // Demo/offline local profile. Authenticated parents use the server-first path above.
     const localId = `local_${Date.now()}`;
     const newProfile: PlayerProfile = {
       id: localId,

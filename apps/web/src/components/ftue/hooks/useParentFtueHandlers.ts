@@ -15,6 +15,12 @@ import { getCurrentConsentVersion } from '@/constants/consent';
 import { offlineSyncQueue } from '@/services/storage/OfflineSyncQueue';
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 import ApiClient from '@/services/api/ApiClient';
+import {
+  buildFtueConsentAuditPayload,
+  buildFtueConsentRecord,
+  FtueConsentSaveError,
+  saveFtueConsentWithDualGate,
+} from '@/services/ftue/ftueConsentGate';
 import { FTUE_STORAGE_KEYS, FtueRole } from '../ftue.constants';
 import type { FTUEState } from '../ftueFlow.types';
 import type { ConsentSettings } from '@/components/privacy/ConsentCheckboxes';
@@ -66,6 +72,39 @@ function readStoredConsentIsParentGuardian(key: string): boolean {
   }
 }
 
+async function saveAuthenticatedParentConsent(settings: ConsentSettings, state: FTUEState): Promise<boolean> {
+  const acceptedAt = settings.timestamp || new Date().toISOString();
+  const locale = state.language || 'en';
+  try {
+    await saveFtueConsentWithDualGate(
+      buildFtueConsentRecord({
+        analyticsEnabled: settings.learningAnalytics === true,
+        aiInsightsEnabled: settings.futureAIFeatures === true,
+        isParentGuardian: settings.isParentGuardian === true,
+        weeklyReports: settings.weeklyReports === true,
+        schoolSharing: settings.schoolSharing === true,
+        marketingEmail: settings.marketingEmail === true,
+        acceptedAt,
+        locale,
+      }),
+      buildFtueConsentAuditPayload({ acceptedAt, locale, personaRole: 'parent' }),
+    );
+    console.info('[useParentFtueHandlers] Parent consent dual-gate saved', { locale });
+    return true;
+  } catch (error) {
+    const isCloud = error instanceof FtueConsentSaveError && error.kind === 'cloud';
+    toast({
+      title: 'Could not save consent',
+      description: isCloud
+        ? 'Please check your connection and try again.'
+        : 'This device could not save the consent audit. Please try again.',
+      variant: 'destructive',
+    });
+    console.warn('[useParentFtueHandlers] Parent consent dual-gate blocked progression', error);
+    return false;
+  }
+}
+
 // ─── Hook Interface ────────────────────────────────────────────────────────────
 
 export interface UseParentFtueHandlersProps {
@@ -105,9 +144,14 @@ export function useParentFtueHandlers({
   }, [goToStep]);
 
   const handleConsentComplete = useCallback(async (settings: ConsentSettings) => {
+    if (state.role === FtueRole.Parent && user?.id) {
+      const saved = await saveAuthenticatedParentConsent(settings, state);
+      if (!saved) return;
+    }
+
     updateState({ consentSettings: settings });
     goToStep('parent-pin');
-  }, [updateState, goToStep]);
+  }, [state, user, updateState, goToStep]);
 
   const handleParentPinComplete = useCallback(async (pin: string) => {
     await setParentPin(pin);

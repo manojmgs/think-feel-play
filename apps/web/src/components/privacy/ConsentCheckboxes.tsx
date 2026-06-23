@@ -36,16 +36,16 @@ const CONSENT_SETTINGS_KEY = 'pequemente_consent_settings';
 const FTUE_STATE_KEY = 'pequemente_ftue_state';
 
 const CONSENT_OPTIONS: ConsentOption[] = [
-  { id: 'learningAnalytics', title: 'Learning Analytics', description: 'Allow us to track game progress and learning patterns to personalize your child\'s experience and show you their development.', required: true, defaultChecked: true },
-  { id: 'weeklyReports', title: 'Weekly Progress Reports', description: 'Receive email summaries of your child\'s learning progress, achievements, and recommended activities.', required: false, defaultChecked: true },
+  { id: 'learningAnalytics', title: 'Learning Analytics', description: 'Allow us to use learning activity to personalize your child\'s experience and show you their growth.', required: false, defaultChecked: false },
+  { id: 'weeklyReports', title: 'Weekly Progress Reports', description: 'Receive email summaries of your child\'s learning progress and recommended activities.', required: false, defaultChecked: false },
   { id: 'schoolSharing', title: 'Share with School/Teacher', description: 'Allow sharing progress data with your child\'s school or teacher if they use pequeMente in the classroom.', required: false, defaultChecked: false },
   { id: 'futureAIFeatures', title: 'AI-Powered Insights (Future)', description: 'When available, allow AI to generate personalized learning insights and recommendations. You can change this later.', required: false, defaultChecked: false },
   { id: 'marketingEmail', title: 'Marketing Email', description: 'Receive occasional product tips and updates from pequeMente.', required: false, defaultChecked: false },
 ];
 
 const DEFAULT_CONSENTS: ConsentDraft = {
-  learningAnalytics: true,
-  weeklyReports: true,
+  learningAnalytics: false,
+  weeklyReports: false,
   schoolSharing: false,
   futureAIFeatures: false,
   marketingEmail: false,
@@ -57,7 +57,7 @@ export function ConsentCheckboxes({ onComplete, onBack }: ConsentCheckboxesProps
   const { feedbackClick, feedbackSuccess, feedbackError } = useDeviceFeedback();
   const [consents, setConsents] = useState<ConsentDraft>(DEFAULT_CONSENTS);
 
-  const canProceed = consents.learningAnalytics && consents.isParentGuardian;
+  const canProceed = consents.isParentGuardian;
 
   const handleConsentChange = (id: ConsentOptionId | 'isParentGuardian', checked: boolean) => {
     feedbackClick();

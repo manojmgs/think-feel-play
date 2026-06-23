@@ -39,6 +39,18 @@ function createConsentQuery(result: { data: unknown[]; error: unknown }) {
   };
 }
 
+function createConsentExistsQuery(result: { data: unknown[]; error: unknown }) {
+  return {
+    eq: vi.fn().mockReturnValue({
+      eq: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          limit: vi.fn().mockResolvedValue(result),
+        }),
+      }),
+    }),
+  };
+}
+
 function createDeferredFtueStateQuery(result: { data: Record<string, unknown> | null; error: unknown }) {
   return {
     eq: vi.fn().mockReturnValue({
@@ -105,8 +117,9 @@ describe('FTUE API cache headers', () => {
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toBe('no-store, private');
     expect(response.headers.get('Pragma')).toBe('no-cache');
-    await expect(response.json()).resolves.toEqual({
+    await expect(response.json()).resolves.toMatchObject({
       state: null,
+      effectiveStep: 'consent',
       message: 'No existing parent FTUE state',
       source: 'database',
     });
@@ -115,11 +128,27 @@ describe('FTUE API cache headers', () => {
   it('marks successful ftue-complete responses as no-store', async () => {
     parentMocks.verifyRequestMock.mockResolvedValue({
       user: { id: 'auth-user-1', email: 'parent@example.com' },
+      profile: { id: 'profile-1' },
       supabase: {
         rpc: vi.fn().mockResolvedValue({
           data: [{ user_profile_id: 'profile-1', child_profile_id: 'child-1' }],
           error: null,
         }),
+        from: (table: string) => {
+          if (table === 'consent_records') {
+            return { select: vi.fn().mockReturnValue(createConsentExistsQuery({ data: [{ id: 'consent-1' }], error: null })) };
+          }
+          if (table === 'parent_pins') {
+            return { select: vi.fn().mockReturnValue(createParentPinQuery({ data: { pin_kdf: 'hash' }, error: null })) };
+          }
+          if (table === 'child_profiles') {
+            return { select: vi.fn().mockReturnValue(createChildCountQuery({ count: 0, error: null })) };
+          }
+          if (table === 'ftue_state') {
+            return { select: vi.fn().mockReturnValue(createDeferredFtueStateQuery({ data: null, error: null })) };
+          }
+          throw new Error(`Unexpected table ${table}`);
+        },
       },
     });
 
@@ -153,9 +182,19 @@ describe('FTUE API cache headers', () => {
   it('rejects parent ftue-complete requests without a child profile and keeps the response non-cacheable', async () => {
     parentMocks.verifyRequestMock.mockResolvedValue({
       user: { id: 'auth-user-1', email: 'parent@example.com' },
+      profile: { id: 'profile-1' },
       supabase: {
         rpc: vi.fn(),
         from: (table: string) => {
+          if (table === 'consent_records') {
+            return { select: vi.fn().mockReturnValue(createConsentExistsQuery({ data: [{ id: 'consent-1' }], error: null })) };
+          }
+          if (table === 'parent_pins') {
+            return { select: vi.fn().mockReturnValue(createParentPinQuery({ data: { pin_kdf: 'hash' }, error: null })) };
+          }
+          if (table === 'child_profiles') {
+            return { select: vi.fn().mockReturnValue(createChildCountQuery({ count: 0, error: null })) };
+          }
           if (table === 'ftue_state') {
             return { select: vi.fn().mockReturnValue(createDeferredFtueStateQuery({ data: null, error: null })) };
           }
@@ -192,9 +231,19 @@ describe('FTUE API cache headers', () => {
     });
     parentMocks.verifyRequestMock.mockResolvedValue({
       user: { id: 'auth-user-1', email: 'parent@example.com' },
+      profile: { id: 'profile-1' },
       supabase: {
         rpc: rpcMock,
         from: (table: string) => {
+          if (table === 'consent_records') {
+            return { select: vi.fn().mockReturnValue(createConsentExistsQuery({ data: [{ id: 'consent-1' }], error: null })) };
+          }
+          if (table === 'parent_pins') {
+            return { select: vi.fn().mockReturnValue(createParentPinQuery({ data: { pin_kdf: 'hash' }, error: null })) };
+          }
+          if (table === 'child_profiles') {
+            return { select: vi.fn().mockReturnValue(createChildCountQuery({ count: 0, error: null })) };
+          }
           if (table === 'ftue_state') {
             return { select: vi.fn().mockReturnValue(createDeferredFtueStateQuery({
               data: { first_child_deferred_at: '2026-06-23T00:00:00.000Z' },
