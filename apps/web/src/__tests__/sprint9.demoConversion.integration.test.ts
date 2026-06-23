@@ -213,7 +213,7 @@ describe('[ONLINE] Sprint 9 — Demo Conversion Engine integration', () => {
         role: 'parent',
         parentName: 'Alice',
         parentEmail: 'parent@example.com',
-        childProfile: { name: 'Aria', avatar: '🦁', age: 6 },
+        childProfile: { name: 'Aria', avatar: '🦁', age: 6, dob: '2020-01-01' },
       });
 
       expect(ftueRes.data!.profile).not.toBeNull();

@@ -48,13 +48,15 @@ function readRole(value: unknown): FtueRole | null {
 function readChildProfile(value: unknown, fallbackLanguage: string): FtueChildProfile | null {
   const child = asRecord(value);
   const name = readString(child.name);
+  const avatar = readString(child.avatar);
+  const dob = readString(child.dob);
   const age = readAge(child.age);
-  if (!name || age === null) return null;
+  if (!name || name.toLowerCase() === 'child' || !avatar || !dob || age === null) return null;
   return {
     name,
-    avatar: readString(child.avatar) || null,
+    avatar,
     age,
-    dob: readString(child.dob) || null,
+    dob,
     language: readString(child.language) || fallbackLanguage,
     ageBand: getAgeBand(age),
   };

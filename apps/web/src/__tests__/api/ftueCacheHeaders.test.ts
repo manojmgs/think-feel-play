@@ -132,7 +132,7 @@ describe('FTUE API cache headers', () => {
       body: JSON.stringify({
         role: 'parent',
         parentName: 'Asha',
-        childProfile: { name: 'Mila', avatar: 'lion', age: 6 },
+        childProfile: { name: 'Mila', avatar: 'lion', age: 6, dob: '2020-01-01' },
         language: 'en',
       }),
     }));
