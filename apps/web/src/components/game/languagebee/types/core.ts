@@ -70,6 +70,8 @@ export interface GameMetadata {
 export interface LanguageBeeResultsProps {
   readonly results: import('@pequemente/shared/types/languagebee').LanguageGameResults;
   readonly gameName: string;
+  readonly reviewWords?: readonly { readonly wordId: string; readonly word: string; readonly definition: string }[];
+  readonly uiLang?: string;
   readonly onPlayAgain: () => void;
   readonly onChooseGame: () => void;
   readonly onExit: () => void;

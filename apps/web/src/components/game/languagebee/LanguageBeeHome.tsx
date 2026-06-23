@@ -26,6 +26,7 @@ import {
 } from './types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress, SupportLanguage } from './types/languageBeeLanguage';
 import { isLanguageGameAllowedForAge } from './engine/bloom';
+import { selectablePracticeLevels, supportsFocusedPractice } from './engine/practiceFocus';
 import { tUI } from './i18n/i18n';
 
 // ── Game catalogue ────────────────────────────────────────────────────────────
@@ -101,6 +102,8 @@ interface LanguageBeeHomeProps {
   onLanguageOnboardingComplete?: () => void;
   justLeveledUpTo?: CEFRLevel | null;
   onDismissLevelUp?: () => void;
+  focusedCefrLevel?: CEFRLevel | null;
+  onFocusedCefrLevelChange?: (level: CEFRLevel | null) => void;
   /** UI language for labels (falls back to supportLanguage, then 'en') */
   uiLang?: string;
 }
@@ -161,15 +164,20 @@ function CEFRProgressPanel({
   progress,
   ageBand,
   uiLang,
+  focusedCefrLevel,
+  onFocusedCefrLevelChange,
 }: {
   language: TargetLanguage;
   progress: LanguageCEFRProgress;
   ageBand: AgeBand;
   uiLang: string;
+  focusedCefrLevel?: CEFRLevel | null;
+  onFocusedCefrLevelChange?: (level: CEFRLevel | null) => void;
 }) {
   const langMeta = TARGET_LANGUAGES[language];
   const levelMeta = CEFR_LEVEL_META[progress.currentLevel];
   const accessibleLevels = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
+  const practiceLevels = selectablePracticeLevels(progress, ageBand);
   const masteryPercent = Math.min(
     100,
     Math.round((progress.wordsAtLevel / levelMeta.wordsToMaster) * 100),
@@ -199,6 +207,41 @@ function CEFRProgressPanel({
             <span>{progress.wordsAtLevel} / {levelMeta.wordsToMaster} {tUI('wordsToLevelUp', uiLang)}</span>
           </div>
           <Progress value={masteryPercent} className="h-2.5" />
+        </div>
+
+        <div className="flex flex-col gap-2 mt-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-gray-600">{tUI('practiceFocus', uiLang)}</span>
+            <button
+              type="button"
+              onClick={() => onFocusedCefrLevelChange?.(null)}
+              aria-pressed={!focusedCefrLevel}
+              className={`text-xs px-3 py-1 rounded-full font-semibold border transition-all ${
+                !focusedCefrLevel
+                  ? 'bg-purple-600 text-white border-purple-600'
+                  : 'bg-white text-purple-700 border-purple-200'
+              }`}
+            >
+              {tUI('adaptivePractice', uiLang)}
+            </button>
+          </div>
+          <div className="flex gap-1 overflow-x-auto pb-1">
+            {practiceLevels.map(lvl => (
+              <button
+                key={lvl}
+                type="button"
+                onClick={() => onFocusedCefrLevelChange?.(lvl)}
+                aria-pressed={focusedCefrLevel === lvl}
+                className={`min-w-12 text-xs px-3 py-1 rounded-full font-semibold border transition-all ${
+                  focusedCefrLevel === lvl
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-blue-50 text-blue-700 border-blue-200'
+                }`}
+              >
+                {lvl}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center gap-2 mt-3">
@@ -258,6 +301,8 @@ export function LanguageBeeHome({
   onLanguageOnboardingComplete,
   justLeveledUpTo = null,
   onDismissLevelUp,
+  focusedCefrLevel = null,
+  onFocusedCefrLevelChange,
   uiLang = 'en',
 }: LanguageBeeHomeProps) {
   // selectorMode: 'target' = changing what to learn, 'support' = changing help language
@@ -276,7 +321,8 @@ export function LanguageBeeHome({
 
   const currentCEFRProgress = languageProgress[activeLanguage];
   const currentLevel: CEFRLevel = currentCEFRProgress?.currentLevel ?? 'A1';
-  const currentCEFRIdx = CEFR_ORDER.indexOf(currentLevel);
+  const practiceLevel = focusedCefrLevel ?? currentLevel;
+  const currentCEFRIdx = CEFR_ORDER.indexOf(practiceLevel);
 
   // Bloom safety net (doc/BLOOM_TAXONOMY_LAYER.md §4): never surface a game whose
   // cognitive depth exceeds what the child's age band permits, even if an unlock
@@ -286,6 +332,7 @@ export function LanguageBeeHome({
 
   const availableGames = ALL_GAMES.filter(game => {
     if (!game.available) return false;
+    if (focusedCefrLevel && !supportsFocusedPractice(game.id)) return false;
     if (game.minAge > baseAgeCap) return false;
     if (!isLanguageGameAllowedForAge(game.id, effectiveBand)) return false;
     if (game.minCEFR) {
@@ -321,6 +368,9 @@ export function LanguageBeeHome({
         <LanguageSelector
           ageBand={ageBand}
           activeLanguage={activeLanguage}
+          selectedLanguage={selectorMode === 'support' ? supportLanguage as TargetLanguage : activeLanguage}
+          selectionMode={selectorMode}
+          disabledLanguage={selectorMode === 'support' ? activeLanguage : undefined}
           languageProgress={languageProgress}
           onSelectLanguage={handleLanguageSelect}
           onClose={() => setShowLangSelector(false)}
@@ -353,14 +403,14 @@ export function LanguageBeeHome({
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               <Sparkles className="w-9 h-9 text-purple-600" />
-              <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                 {tUI('appTitle', uiLang)}
               </h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {/* Support language switcher — changes help/comfort language */}
               {onSupportLanguageChange && (
                 <button
@@ -396,6 +446,8 @@ export function LanguageBeeHome({
               progress={currentCEFRProgress}
               ageBand={ageBand}
               uiLang={uiLang}
+              focusedCefrLevel={focusedCefrLevel}
+              onFocusedCefrLevelChange={onFocusedCefrLevelChange}
             />
           </motion.div>
         ) : null}

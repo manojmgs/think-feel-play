@@ -21,6 +21,7 @@ import { A2_WORDS } from './a2Words';
 import { B1_WORDS } from './b1Words';
 import { B2_WORDS } from './b2Words';
 import { C1_WORDS } from './c1Words';
+import { AGE_BAND_CEFR_ACCESS } from '../../types/languageBeeLanguage';
 import type { LangWord } from '../../types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 import type { WordTopic } from '../../types/languageBeeLanguage';
@@ -45,6 +46,11 @@ export const ALL_WORDS: LangWord[] = [
     ...B2_WORDS,
     ...C1_WORDS,
 ];
+
+function canAccessLevel(ageBand: string, cefrLevel: CEFRLevel): boolean {
+    return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(cefrLevel);
+}
+
 // ── Lazy Map index ─────────────────────────────────────────────────────────────
 //
 // Built once on first query. Partitions ALL_WORDS by:
@@ -88,13 +94,12 @@ function ensureIndex(): void {
  */
 export function getWordsByTarget(language: TargetLanguage, cefrLevel: CEFRLevel, ageBand: string, topic?: WordTopic, count?: number, setId?: string): LangWord[] {
     ensureIndex();
+    if (!canAccessLevel(ageBand, cefrLevel))
+        return [];
     const bucket = topic
         ? (_idx.byTopic.get(`${language}:${cefrLevel}:${topic}`) ?? [])
         : (_idx.byLevel.get(`${language}:${cefrLevel}`) ?? []);
-    const pool = bucket.filter(w => 
-    // A1 is always accessible regardless of age band (review mode)
-    (cefrLevel === 'A1' || w.ageBands.includes(ageBand)) &&
-        (setId ? w.setId === setId : true));
+    const pool = bucket.filter(w => setId ? w.setId === setId : true);
     if (count === undefined)
         return pool;
     const shuffled = [...pool].sort(() => Math.random() - 0.5);

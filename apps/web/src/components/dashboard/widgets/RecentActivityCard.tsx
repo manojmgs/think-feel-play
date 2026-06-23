@@ -42,8 +42,18 @@ interface LanguageSessionMeta {
   language: string;
   cefrLevel: string | null;
   newCefrLevel: string | null;
+  practiceMode: 'adaptive' | 'focused-practice' | 'review';
+  practicedCefrLevel: string | null;
+  adaptiveCefrLevel: string | null;
+  reviewWords: ReviewWordMeta[];
   leveledUp: boolean;
   leveledDown: boolean;
+}
+
+interface ReviewWordMeta {
+  wordId: string;
+  word: string;
+  definition: string;
 }
 
 const LANGUAGE_LABELS: Record<string, { flag: string; name: string }> = {
@@ -61,9 +71,34 @@ function readLanguageMeta(session: RecentSessionData): LanguageSessionMeta | nul
     language: raw.language,
     cefrLevel: raw.cefrLevel ?? null,
     newCefrLevel: raw.newCefrLevel ?? raw.cefrLevel ?? null,
+    practiceMode: raw.practiceMode ?? 'adaptive',
+    practicedCefrLevel: raw.practicedCefrLevel ?? raw.cefrLevel ?? null,
+    adaptiveCefrLevel: raw.adaptiveCefrLevel ?? raw.cefrLevel ?? null,
+    reviewWords: readReviewWords(raw.reviewWords),
     leveledUp: raw.leveledUp ?? false,
     leveledDown: raw.leveledDown ?? false,
   };
+}
+
+function readReviewWords(value: unknown): ReviewWordMeta[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    if (typeof item !== 'object' || item === null) return [];
+    const record = item as Record<string, unknown>;
+    if (typeof record.wordId !== 'string' || typeof record.word !== 'string') return [];
+    return [{
+      wordId: record.wordId,
+      word: record.word,
+      definition: typeof record.definition === 'string' ? record.definition : '',
+    }];
+  });
+}
+
+function formatReviewWords(words: ReviewWordMeta[]): string | null {
+  if (words.length === 0) return null;
+  const names = words.slice(0, 2).map((word) => word.word).join(', ');
+  const extra = words.length > 2 ? ` +${words.length - 2}` : '';
+  return `Practice again: ${names}${extra}`;
 }
 
 /** True when the child completed a metacognition (reflection) step for this session. */
@@ -98,6 +133,7 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
   const [showReport, setShowReport] = useState(false);
   const prompt = generatePrompt(session);
   const languageMeta = readLanguageMeta(session);
+  const reviewWordsLabel = languageMeta ? formatReviewWords(languageMeta.reviewWords) : null;
   const reflected = readReflected(session);
 
   // Build report eagerly — only real work if rawSession has eqDetail
@@ -171,6 +207,16 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
                 {languageMeta.newCefrLevel}
               </Badge>
             )}
+            {languageMeta.practiceMode === 'focused-practice' && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-blue-50 text-blue-700 font-medium">
+                Focused practice
+              </Badge>
+            )}
+            {languageMeta.practiceMode === 'review' && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-amber-50 text-amber-700 font-medium">
+                Review practice
+              </Badge>
+            )}
             {languageMeta.leveledUp && (
               <Badge variant="secondary" className="text-[10px] h-5 bg-green-50 text-green-700 font-medium">
                 ⬆ Leveled up
@@ -179,6 +225,11 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
             {languageMeta.leveledDown && (
               <Badge variant="secondary" className="text-[10px] h-5 bg-amber-50 text-amber-700 font-medium">
                 Easier words for confidence
+              </Badge>
+            )}
+            {reviewWordsLabel && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-blue-50 text-blue-700 font-medium">
+                {reviewWordsLabel}
               </Badge>
             )}
           </div>
