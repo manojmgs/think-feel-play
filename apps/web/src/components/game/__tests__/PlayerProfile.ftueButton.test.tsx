@@ -68,8 +68,6 @@ describe('PlayerProfile FTUE entry', () => {
     render(
       <PlayerProfile
         profiles={[{ id: '1', name: 'Demo Kid', avatar: '🦁', createdAt: new Date().toISOString(), deviceId: 'device-1' }]}
-        avatars={['🦁', '🦊']}
-        onCreateProfile={vi.fn()}
         onSelectProfile={vi.fn()}
         onContinueAsGuest={vi.fn()}
       />,
@@ -89,8 +87,6 @@ describe('PlayerProfile FTUE entry', () => {
     render(
       <PlayerProfile
         profiles={[]}
-        avatars={['🦁', '🦊']}
-        onCreateProfile={vi.fn()}
         onSelectProfile={vi.fn()}
         onContinueAsGuest={vi.fn()}
         onPickLanguage={onPickLanguage}

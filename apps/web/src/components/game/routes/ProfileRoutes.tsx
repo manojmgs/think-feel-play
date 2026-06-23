@@ -11,8 +11,6 @@ import type { PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfil
 export interface ProfileRoutesProps {
   // profile
   profiles: PlayerProfileType[];
-  avatars: string[];
-  onCreateProfile: (name: string, avatar: string, age?: number, dob?: string) => void | Promise<void>;
   onSelectProfile: (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBackFromProfile: () => void;
@@ -49,8 +47,6 @@ export function ProfileRoutes(props: ProfileRoutesProps): {
 } {
   const {
     profiles,
-    avatars,
-    onCreateProfile,
     onSelectProfile,
     onContinueAsGuest,
     onBackFromProfile,
@@ -80,8 +76,6 @@ export function ProfileRoutes(props: ProfileRoutesProps): {
     profile: (
       <PlayerProfile
         profiles={profiles}
-        avatars={avatars}
-        onCreateProfile={onCreateProfile}
         onSelectProfile={onSelectProfile}
         onContinueAsGuest={onContinueAsGuest}
         onBack={onBackFromProfile}

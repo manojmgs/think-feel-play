@@ -24,7 +24,6 @@ import type { PlayerProfile as PlayerProfileType } from '@/hooks/usePlayerProfil
 import { useDemoMode } from '@/hooks/useDemoMode';
 import { useParentAccess } from '@/hooks/useParentAccess';
 import { usePinGatedAction } from '@/hooks/usePinGatedAction';
-import { useProfileMode } from '@/hooks/useProfileMode';
 import { usePlayerProfileHandlers } from '@/hooks/usePlayerProfileHandlers';
 
 import { GuestDemoFlow } from '@/components/ftue/GuestDemoFlow';
@@ -33,7 +32,6 @@ import { ParentPinPromptDialog } from '@/components/parent/ParentPinPromptDialog
 import FloatingElements from './FloatingElements';
 import ProfileHeader from './player/ProfileHeader';
 import ProfileSelector from './player/ProfileSelector';
-import ProfileCreator from './player/ProfileCreator';
 import AccessControlFooter from './player/AccessControlFooter';
 import LanguagePickerButton from './player/LanguagePickerButton';
 
@@ -41,8 +39,6 @@ import LanguagePickerButton from './player/LanguagePickerButton';
 
 interface PlayerProfileProps {
   profiles:          PlayerProfileType[];
-  avatars:           string[];
-  onCreateProfile:   (name: string, avatar: string, age?: number, dob?: string) => void | Promise<void>;
   onSelectProfile:   (profile: PlayerProfileType) => void;
   onContinueAsGuest: () => void;
   onBack?:           () => void;
@@ -53,8 +49,6 @@ interface PlayerProfileProps {
 
 const PlayerProfile = ({
   profiles,
-  avatars,
-  onCreateProfile,
   onSelectProfile,
   onContinueAsGuest,
   onPickLanguage,
@@ -64,7 +58,6 @@ const PlayerProfile = ({
   const { isInDemoMode, demoAge } = useDemoMode();
   const access                    = useParentAccess(user, isAuthenticated);
   const pinGate                   = usePinGatedAction();
-  const { mode, setMode }         = useProfileMode(profiles.length);
   const [showGuestDemo, setShowGuestDemo] = useState(false);
 
   const {
@@ -76,7 +69,7 @@ const PlayerProfile = ({
     handleRequestCreate,
   } = usePlayerProfileHandlers({
     isInDemoMode, demoAge, access, isAuthenticated,
-    pinGate, setMode, setShowGuestDemo, onContinueAsGuest,
+    pinGate, setShowGuestDemo, onContinueAsGuest,
   });
 
   if (showGuestDemo) {
@@ -93,38 +86,25 @@ const PlayerProfile = ({
       <ParentPinPromptDialog
         open={pinGate.promptOpen}
         onOpenChange={() => pinGate.cancel()}
-        title={pinGate.pendingAction === 'create-profile' ? 'Create Profile' : 'Parent Access'}
-        description={
-          pinGate.pendingAction === 'create-profile'
-            ? 'Enter your PIN to create a new child profile'
-            : 'Enter your PIN to open the parent portal'
-        }
+        title="Parent Access"
+        description="Enter your PIN to open the parent portal"
         onVerified={handlePinVerified}
       />
 
       <FloatingElements elements={['🌟', '⭐', '✨', '🎮', '🎯']} count={8} />
 
       <div className="game-card max-w-lg w-full text-center slide-up card-glow relative z-10">
-        <ProfileHeader mode={mode} />
+        <ProfileHeader />
 
-        {mode === 'select' ? (
-          <ProfileSelector
-            profiles={profiles}
-            isAuthenticated={isAuthenticated}
-            isInDemoMode={isInDemoMode}
-            pinSet={access.pinSet}
-            onSelect={onSelectProfile}
-            onRequestCreate={handleRequestCreate}
-            onCompleteFtue={handleCompleteFtue}
-          />
-        ) : (
-          <ProfileCreator
-            avatars={avatars}
-            defaultAge={demoAge}
-            onBack={profiles.length > 0 ? () => setMode('select') : undefined}
-            onCreate={onCreateProfile}
-          />
-        )}
+        <ProfileSelector
+          profiles={profiles}
+          isAuthenticated={isAuthenticated}
+          isInDemoMode={isInDemoMode}
+          pinSet={access.pinSet}
+          onSelect={onSelectProfile}
+          onRequestCreate={handleRequestCreate}
+          onCompleteFtue={handleCompleteFtue}
+        />
 
         <AccessControlFooter
           isInDemoMode={isInDemoMode}

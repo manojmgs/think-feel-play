@@ -106,6 +106,9 @@ describe('Index FTUE routing', () => {
 
     render(<Index />);
 
+    expect(screen.getByTestId('loading')).toHaveTextContent('Preparing your first-time setup…');
+    expect(screen.queryByTestId('think-feel-game')).toBeNull();
+
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith('/ftue', { replace: true });
     });

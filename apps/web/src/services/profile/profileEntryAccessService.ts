@@ -55,9 +55,9 @@ const TOASTS = {
     title: 'Finish Parent PIN setup',
     description: 'Open the parent area to finish setting your Parent PIN.',
   },
-  createProfileNeedsPin: {
-    title: 'Parent PIN needed',
-    description: 'Open the parent area to set your Parent PIN before creating a profile.',
+  createProfileInParentDashboard: {
+    title: 'Add child from the parent dashboard',
+    description: 'Open the parent area to add or manage child profiles.',
   },
 } as const;
 
@@ -87,15 +87,12 @@ function resolveTeacherPortalEntry(
 }
 
 function resolveCreateProfileEntry(pinSet: boolean): ProfileEntryResolution {
-  if (!pinSet) {
-    return {
-      kind: 'navigate',
-      route: FtueRoute.ParentDashboard,
-      toast: TOASTS.createProfileNeedsPin,
-    };
-  }
-
-  return { kind: 'require-pin', pinAction: 'create-profile' };
+  return {
+    kind: 'navigate',
+    route: FtueRoute.ParentDashboard,
+    replace: true,
+    toast: TOASTS.createProfileInParentDashboard,
+  };
 }
 
 function resolveParentPortalEntry(
