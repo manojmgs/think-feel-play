@@ -24,8 +24,12 @@ function hasParentRole(user: { role?: string; activeRole?: string; roles?: strin
 
 const Index = () => {
   const navigate = useNavigate();
-  const { ftueRequired, profiles, currentProfile, profilesHydrated, profilesHydrationStatus } = usePlayerProfile();
+  const { ftueRequired, ftueCompletionStatus, profiles, currentProfile, profilesHydrated, profilesHydrationStatus } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
+  // FTUE-incomplete is cloud-first: if the cloud status is unreachable we cannot
+  // safely decide routing, so we hold on a "try again later" state instead of
+  // guessing (never the game shell, never a forced FTUE redirect).
+  const ftueCloudUnavailable = isAuthenticated && ftueCompletionStatus === 'error';
   const missingProfileAfterHydration = profilesHydrated && profiles.length === 0 && !currentProfile;
   const shouldUseParentSetupFallback = isAuthenticated
     && (hasParentRole(user) || profilesHydrationStatus === 'error');
@@ -70,7 +74,7 @@ const Index = () => {
 
   // FTUE gate: if required, leave `/` immediately.
   useEffect(() => {
-    if (!profilesHydrated || !ftueRequired) return;
+    if (!profilesHydrated || !ftueRequired || ftueCloudUnavailable) return;
     console.info('[Index] Routing to FTUE because FTUE is required', {
       profilesHydrated,
       ftueRequired,
@@ -80,7 +84,7 @@ const Index = () => {
       clearExistingAuthenticatedSession();
     }
     navigate(FtueRoute.Ftue, { replace: true });
-  }, [ftueRequired, isAuthenticated, navigate, profilesHydrated]);
+  }, [ftueRequired, ftueCloudUnavailable, isAuthenticated, navigate, profilesHydrated]);
 
   useEffect(() => {
     if (!missingProfileAfterHydration || ftueRequired) return;
@@ -102,6 +106,28 @@ const Index = () => {
         description="Taking you to the parent area."
         tip=""
       />
+    );
+  }
+
+  // Cloud-first: FTUE status unreachable → hold and let the parent retry.
+  // Never fall through to the game shell or force a redirect on a 503.
+  if (ftueCloudUnavailable) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center px-6">
+        <div className="w-full max-w-md text-center">
+          <h1 className="text-slate-900 font-semibold text-lg">We couldn’t reach the server</h1>
+          <p className="text-slate-600 text-sm mt-2">
+            Your setup is saved safely. Please check your connection and try again.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
     );
   }
 

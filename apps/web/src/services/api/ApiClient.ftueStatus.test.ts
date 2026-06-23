@@ -263,4 +263,27 @@ describe('ApiClient.ftue.getStatus', () => {
       status: 200,
     });
   });
+
+  it('surfaces a failure (try again later) when the parent status endpoint is unavailable (503)', async () => {
+    mocks.userProfileMaybeSingleMock.mockResolvedValue({
+      data: {
+        id: 'profile-1',
+        roles: ['parent'],
+        active_role: 'parent',
+        display_name: 'Parent User',
+      },
+      error: null,
+    });
+    mocks.childProfilesIsMock.mockResolvedValue({ count: 0, error: null });
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(
+      JSON.stringify({ error: 'Service Unavailable' }),
+      { status: 503, headers: { 'Content-Type': 'application/json' } },
+    )));
+
+    const result = await ApiClient.ftue.getStatus();
+
+    expect(result.data).toBeNull();
+    expect(result.status).toBe(503);
+    expect(result.error).toBeTruthy();
+  });
 });

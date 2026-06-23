@@ -13,12 +13,62 @@ import { readAuthenticatedRuntimeFallback } from '@/hooks/ftueRuntimeFallback';
 
 const COMPLETED_KEY = FTUE_STORAGE_KEYS.completed;
 
+/**
+ * Cloud reachability for the authenticated FTUE status check.
+ * - 'ok'    : we have a definitive answer (cloud, or offline post-FTUE runtime).
+ * - 'error' : FTUE is cloud-first and the cloud is unreachable (e.g. 503).
+ *             The caller must say "try again later" — never guess completion.
+ */
+export type FtueCompletionStatus = 'ok' | 'error';
+
+type CloudErrorSetters = {
+  setIsCompleted: (value: boolean) => void;
+  setRole: (value: FtueRoleValue | null) => void;
+  setEffectiveStep: (value: FTUEStep | null) => void;
+  setStatus: (value: FtueCompletionStatus) => void;
+};
+
 function readFtueCompletedFlag(): boolean {
   try {
     return browserStorage.getItem(COMPLETED_KEY) === 'true';
   } catch {
     return false;
   }
+}
+
+/**
+ * Cloud-first error handling for authenticated FTUE status.
+ *
+ * The only local answer we trust is an offline post-FTUE runtime: browser is
+ * offline AND a completed marker AND a trusted mirrored child profile exist.
+ * In every other case the cloud is simply unreachable, so we surface
+ * `status: 'error'` ("try again later") rather than guessing completion.
+ */
+async function applyAuthenticatedCloudError(
+  cancelled: boolean,
+  responseStatus: number,
+  error: string,
+  setters: CloudErrorSetters,
+): Promise<void> {
+  const fallback = await readAuthenticatedRuntimeFallback();
+  if (cancelled) return;
+
+  if (fallback.completed) {
+    setters.setIsCompleted(true);
+    setters.setRole(fallback.role);
+    setters.setEffectiveStep('complete');
+    setters.setStatus('ok');
+    return;
+  }
+
+  console.warn('[useFtueCompletion] FTUE status unreachable; cloud-first try-again-later', {
+    status: responseStatus,
+    error,
+  });
+  setters.setIsCompleted(false);
+  setters.setRole(null);
+  setters.setEffectiveStep(null);
+  setters.setStatus('error');
 }
 
 export function useFtueCompletion() {
@@ -28,6 +78,7 @@ export function useFtueCompletion() {
   const [isCompleted, setIsCompleted] = useState<boolean>(completed);
   const [role, setRole] = useState<FtueRoleValue | null>(null);
   const [effectiveStep, setEffectiveStep] = useState<FTUEStep | null>(null);
+  const [status, setStatus] = useState<FtueCompletionStatus>('ok');
 
   useEffect(() => {
     let cancelled = false;
@@ -40,18 +91,9 @@ export function useFtueCompletion() {
           if (cancelled) return;
 
           if (response.error) {
-            const fallback = await readAuthenticatedRuntimeFallback();
-            if (cancelled) return;
-            console.warn('[useFtueCompletion] FTUE status failed; using authenticated runtime fallback', {
-              status: response.status,
-              error: response.error,
-              fallbackCompleted: fallback.completed,
-              fallbackProfileCount: fallback.profileCount,
-              fallbackRole: fallback.role,
+            await applyAuthenticatedCloudError(cancelled, response.status, response.error, {
+              setIsCompleted, setRole, setEffectiveStep, setStatus,
             });
-            setIsCompleted(fallback.completed);
-            setRole(fallback.role);
-            setEffectiveStep(null);
             return;
           }
 
@@ -67,19 +109,12 @@ export function useFtueCompletion() {
           setIsCompleted(dbCompleted);
           setRole(isFtueRole(response.data?.role) ? response.data.role : null);
           setEffectiveStep(response.data?.effectiveStep ?? null);
+          setStatus('ok');
         } catch (error) {
           if (!cancelled) {
-            const fallback = await readAuthenticatedRuntimeFallback();
-            if (cancelled) return;
-            console.warn('[useFtueCompletion] FTUE status threw; using authenticated runtime fallback', {
-              error,
-              fallbackCompleted: fallback.completed,
-              fallbackProfileCount: fallback.profileCount,
-              fallbackRole: fallback.role,
+            await applyAuthenticatedCloudError(cancelled, 0, String(error), {
+              setIsCompleted, setRole, setEffectiveStep, setStatus,
             });
-            setIsCompleted(fallback.completed);
-            setRole(fallback.role);
-            setEffectiveStep(null);
           }
         } finally {
           if (!cancelled) setHydrated(true);
@@ -92,6 +127,7 @@ export function useFtueCompletion() {
         completed: localCompleted,
       });
       setIsCompleted(localCompleted);
+      setStatus('ok');
       if (!localCompleted) {
         setRole(null);
         setEffectiveStep(null);
@@ -119,6 +155,6 @@ export function useFtueCompletion() {
     };
   }, [isAuthenticated]);
 
-  return { hydrated, isCompleted, role, effectiveStep } as const;
+  return { hydrated, isCompleted, role, effectiveStep, status } as const;
 }
 

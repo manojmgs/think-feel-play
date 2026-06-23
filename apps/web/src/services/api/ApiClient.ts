@@ -1208,12 +1208,15 @@ export const ApiClient = {
       const isParentRole = resolvedRole === 'parent' || storedRoles.includes('parent') || !isTeacherRole;
 
       if (isParentRole) {
+        // FTUE-incomplete is cloud-first: the server is the single source of
+        // truth for the parent's effective step and completion. A transient
+        // failure (e.g. 503) is surfaced as an error so the UI can say "try
+        // again later" — we never guess completion from local/browser facts.
         const parentStatus = await serverlessRequest<ParentFtueStatusResponse>('/api/ftue-parent');
         if (parentStatus.error) return failure(parentStatus.error, parentStatus.status);
 
         const effectiveStep = readParentEffectiveStep(parentStatus.data?.state?.currentStep, 'consent');
         const completed = effectiveStep === 'complete';
-        const serverDeferred = parentStatus.data?.state?.firstChildDeferred === true;
 
         return success({
           completed,
@@ -1221,7 +1224,7 @@ export const ApiClient = {
           role: resolvedRole || 'parent',
           profileCount: count ?? 0,
           displayName: String((profile as Record<string, unknown>).display_name ?? ''),
-          firstChildDeferred: firstChildDeferred || serverDeferred,
+          firstChildDeferred: parentStatus.data?.state?.firstChildDeferred === true,
           effectiveStep,
         });
       }

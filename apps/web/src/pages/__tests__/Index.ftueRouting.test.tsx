@@ -9,6 +9,7 @@ const { clearExistingAuthenticatedSessionMock } = vi.hoisted(() => ({
 }));
 let profileState: {
   ftueRequired: boolean;
+  ftueCompletionStatus: 'ok' | 'error';
   profiles: Array<{ id: string }>;
   currentProfile: { id: string } | null;
   profilesHydrated: boolean;
@@ -66,6 +67,7 @@ describe('Index FTUE routing', () => {
     window.localStorage.clear();
     profileState = {
       ftueRequired: false,
+      ftueCompletionStatus: 'ok',
       profiles: [{ id: '1' }],
       currentProfile: { id: '1' },
       profilesHydrated: true,
@@ -81,6 +83,7 @@ describe('Index FTUE routing', () => {
   it('redirects FTUE-required users to /ftue', async () => {
     profileState = {
       ftueRequired: true,
+      ftueCompletionStatus: 'ok',
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
@@ -94,9 +97,32 @@ describe('Index FTUE routing', () => {
     });
   });
 
+  it('holds on a try-again state for authenticated parents when the FTUE cloud check is unavailable', async () => {
+    profileState = {
+      ftueRequired: true,
+      ftueCompletionStatus: 'error',
+      profiles: [],
+      currentProfile: null,
+      profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
+    };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent', activeRole: 'parent', roles: ['parent'] },
+    };
+
+    render(<Index />);
+
+    expect(screen.getByText('We couldn’t reach the server')).toBeTruthy();
+    expect(screen.getByText('Try again')).toBeTruthy();
+    expect(screen.queryByTestId('think-feel-game')).toBeNull();
+    expect(navigateMock).not.toHaveBeenCalled();
+  });
+
   it('redirects returning authenticated parents into FTUE when completion is still missing', async () => {
     profileState = {
       ftueRequired: true,
+      ftueCompletionStatus: 'ok',
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
@@ -141,6 +167,7 @@ describe('Index FTUE routing', () => {
   it('does not render the game shell when completion exists but no child profile is hydrated', async () => {
     profileState = {
       ftueRequired: false,
+      ftueCompletionStatus: 'ok',
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
@@ -160,6 +187,7 @@ describe('Index FTUE routing', () => {
   it('routes authenticated parents with no child profile to the parent dashboard', async () => {
     profileState = {
       ftueRequired: false,
+      ftueCompletionStatus: 'ok',
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
@@ -182,6 +210,7 @@ describe('Index FTUE routing', () => {
   it('routes authenticated empty-profile hydration failures to the parent dashboard fail-closed', async () => {
     profileState = {
       ftueRequired: false,
+      ftueCompletionStatus: 'ok',
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
