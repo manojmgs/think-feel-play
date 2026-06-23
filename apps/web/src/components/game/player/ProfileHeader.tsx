@@ -13,13 +13,8 @@
  */
 
 import { useLanguage } from '@/contexts/LanguageContext';
-import type { ProfileMode } from '@/hooks/useProfileMode';
 
-interface ProfileHeaderProps {
-  readonly mode: ProfileMode;
-}
-
-const ProfileHeader = ({ mode }: ProfileHeaderProps) => {
+const ProfileHeader = () => {
   const { t } = useLanguage();
 
   return (
@@ -35,11 +30,11 @@ const ProfileHeader = ({ mode }: ProfileHeaderProps) => {
       </div>
 
       <h2 className="text-kid-xl md:text-kid-2xl font-black text-gradient-fun mb-2">
-        {mode === 'select' ? t('common.welcomeBack') : t('common.createProfile')}
+        {t('common.welcomeBack')}
       </h2>
 
       <p className="text-kid-sm text-muted-foreground mb-6">
-        {mode === 'select' ? t('common.chooseProfile') : t('common.pickNameAvatar')}
+        {t('common.chooseProfile')}
       </p>
     </>
   );

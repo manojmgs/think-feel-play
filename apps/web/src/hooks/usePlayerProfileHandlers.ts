@@ -27,7 +27,6 @@ import {
 } from '@/services/demo/demoModeService';
 import { startKidFtueFromDemo } from '@/components/ftue/ftueState';
 
-import type { ProfileMode } from '@/hooks/useProfileMode';
 import type { PinGatedActionAPI } from '@/hooks/usePinGatedAction';
 import type { ParentAccessState } from '@/hooks/useParentAccess';
 import type { NavigateFunction } from 'react-router-dom';
@@ -40,7 +39,6 @@ interface HandlerContext {
   readonly access:          ParentAccessState;
   readonly isAuthenticated: boolean;
   readonly pinGate:         PinGatedActionAPI;
-  readonly setMode:         (mode: ProfileMode) => void;
   readonly setShowGuestDemo: (show: boolean) => void;
   readonly onContinueAsGuest: () => void;
 }
@@ -82,7 +80,6 @@ export function usePlayerProfileHandlers({
   access,
   isAuthenticated,
   pinGate,
-  setMode,
   setShowGuestDemo,
   onContinueAsGuest,
 }: HandlerContext) {
@@ -91,8 +88,7 @@ export function usePlayerProfileHandlers({
   const handlePinVerified = useCallback(() => {
     const action = pinGate.onVerified();
     if (action === 'parent-portal') navigate('/parent');
-    else if (action === 'create-profile') setMode('create');
-  }, [pinGate, navigate, setMode]);
+  }, [pinGate, navigate]);
 
   const handleGuestDemoComplete = useCallback((role: DemoUserRole) => {
     setShowGuestDemo(false);

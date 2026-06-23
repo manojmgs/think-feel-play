@@ -14,7 +14,7 @@
 
 import { useState, useCallback } from 'react';
 
-export type PinAction = 'parent-portal' | 'create-profile';
+export type PinAction = 'parent-portal';
 
 interface PinGateState {
   readonly action: PinAction;

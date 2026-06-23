@@ -41,15 +41,30 @@ describe('profileEntryAccessService', () => {
     expect(resolution).toEqual({ kind: 'require-pin', pinAction: 'parent-portal' });
   });
 
-  it('navigates profile creation requests to parent setup when the PIN is missing', () => {
+  it('navigates profile creation requests to the parent dashboard when the PIN is missing', () => {
     const resolution = resolve(ProfileEntryAction.CreateProfile, { pinSet: false });
 
     expect(resolution).toEqual({
       kind: 'navigate',
       route: FtueRoute.ParentDashboard,
+      replace: true,
       toast: {
-        title: 'Parent PIN needed',
-        description: 'Open the parent area to set your Parent PIN before creating a profile.',
+        title: 'Add child from the parent dashboard',
+        description: 'Open the parent area to add or manage child profiles.',
+      },
+    });
+  });
+
+  it('does not open the in-game creator for PIN-verified parent accounts', () => {
+    const resolution = resolve(ProfileEntryAction.CreateProfile, { pinSet: true });
+
+    expect(resolution).toEqual({
+      kind: 'navigate',
+      route: FtueRoute.ParentDashboard,
+      replace: true,
+      toast: {
+        title: 'Add child from the parent dashboard',
+        description: 'Open the parent area to add or manage child profiles.',
       },
     });
   });

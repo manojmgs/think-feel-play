@@ -278,8 +278,6 @@ export function ThinkFeelGameView() {
     gamePhase,
     profileRoutesProps: {
       profiles: playerProfile.profiles,
-      avatars: playerProfile.avatars,
-      onCreateProfile: profileFlow.handleCreateProfile,
       onSelectProfile: profileFlow.handleSelectProfile,
       onContinueAsGuest: profileFlow.handleContinueAsGuest,
       onBackFromProfile: () => undefined,

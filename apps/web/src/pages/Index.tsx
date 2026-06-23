@@ -64,8 +64,8 @@ const Index = () => {
     );
   }
 
-  // Anonymous user waiting for FTUE redirect
-  if (profilesHydrated && ftueRequired && !isAuthenticated) {
+  // Any FTUE-required user is leaving `/`; never flash the generic game profile picker.
+  if (profilesHydrated && ftueRequired) {
     return (
       <HydrationLoadingCard
         title="Preparing your first-time setup…"

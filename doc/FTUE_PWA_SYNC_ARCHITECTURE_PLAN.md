@@ -35,6 +35,9 @@ Last updated: 2026-06-23
   - Cloud profile payloads, offline sync replay, cloud hydration, and player repository mirrors now reject blank/default child profiles instead of manufacturing placeholder children.
   - Authenticated profile gating now waits for cloud FTUE completion rather than treating local profile count as completion truth.
   - Legacy profile creation sync now carries DOB, explicit source, and idempotency metadata into the canonical API boundary.
+- Phase 3 stale profile creator removal slice:
+  - Authenticated FTUE-required users now render only a setup handoff while redirecting to `/ftue`, so the generic game profile picker cannot flash after email confirmation.
+  - Removed the in-game `ProfileCreator` create mode and its `useProfileMode` toggle; game profile creation requests now route to the parent dashboard.
 
 ### Tested
 
@@ -46,12 +49,13 @@ Last updated: 2026-06-23
 - Added API/status tests for parent child deferral persistence, no-child completion with/without the deferral fact, and parent status completion from `first_child_deferred_at`.
 - Added API boundary tests for `/api/profiles-create` source validation, required child fields, PIN-gated server insert, and ApiClient serverless routing/default idempotency payload.
 - Added profile-sync hardening tests for malformed local profile pruning, queued placeholder create drops, cloud payload validation, and authenticated FTUE gate behavior.
+- Added regression tests proving authenticated incomplete FTUE does not render the game profile picker and that game profile creation routes to the parent dashboard instead of opening an in-game creator.
 
 ### Still Pending
 
 - App-version enforcement before FTUE/PIN/child/sync writes.
 - Parent FTUE completion transaction guard for full `consent + PIN + child-or-deferred` validation inside `ftue_complete_atomic` once the RPC source is available in repo migrations.
-- Generic authenticated game profile picker redirect/removal and parent dashboard Add child CTA polish.
+- Parent dashboard Add child CTA polish.
 - Consent dual-gate UX wiring and end-to-end latest-app guard coverage.
 
 ## Purpose
