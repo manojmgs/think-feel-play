@@ -1,4 +1,5 @@
-const CACHE_NAME = 'pequemente-assets-v2';
+const ASSET_CACHE_NAME = 'pequemente-assets-v3';
+const NAVIGATION_CACHE_NAME = 'pequemente-navigation-v1';
 const NETWORK_ONLY_PREFIXES = [
   '/api/',
   '/ftue',
@@ -9,19 +10,19 @@ const NETWORK_ONLY_PREFIXES = [
   '/admin',
 ];
 const NO_CACHE_PATHS = new Set([
-  '/',
   '/index.html',
   '/manifest.json',
   '/sw.js',
   '/app-version.json',
 ]);
+const CACHEABLE_PREFIXES = ['/assets/', '/embedded-games/'];
 
 function isProtectedPath(pathname) {
   return NETWORK_ONLY_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 function isCacheableAsset(pathname) {
-  return pathname.startsWith('/assets/');
+  return CACHEABLE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 async function cacheFirst(request) {
@@ -30,10 +31,33 @@ async function cacheFirst(request) {
 
   const fresh = await fetch(request);
   if (fresh.ok) {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await caches.open(ASSET_CACHE_NAME);
     await cache.put(request, fresh.clone());
   }
   return fresh;
+}
+
+async function networkFirstNavigation(request) {
+  try {
+    const fresh = await fetch(request);
+    if (fresh.ok) {
+      const cache = await caches.open(NAVIGATION_CACHE_NAME);
+      await cache.put(request, fresh.clone());
+    }
+    return fresh;
+  } catch (error) {
+    const cached = await caches.match(request);
+    if (cached) {
+      return cached;
+    }
+
+    const rootFallback = await caches.match(new Request(`${self.location.origin}/`));
+    if (rootFallback) {
+      return rootFallback;
+    }
+
+    throw error;
+  }
 }
 
 self.addEventListener('install', () => {
@@ -43,7 +67,11 @@ self.addEventListener('install', () => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.map((key) => (key === CACHE_NAME ? Promise.resolve() : caches.delete(key))),
+      keys.map((key) => (
+        key === ASSET_CACHE_NAME || key === NAVIGATION_CACHE_NAME
+          ? Promise.resolve()
+          : caches.delete(key)
+      )),
     )),
   );
   self.clients.claim();
@@ -62,11 +90,15 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (
-    request.mode === 'navigate'
-    || isProtectedPath(requestUrl.pathname)
+    isProtectedPath(requestUrl.pathname)
     || NO_CACHE_PATHS.has(requestUrl.pathname)
   ) {
     event.respondWith(fetch(request));
+    return;
+  }
+
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirstNavigation(request));
     return;
   }
 

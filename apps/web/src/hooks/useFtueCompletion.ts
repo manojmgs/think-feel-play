@@ -8,6 +8,7 @@ import {
   isFtueRole,
   type FtueRoleValue,
 } from '@/components/ftue/ftue.constants';
+import { readAuthenticatedRuntimeFallback } from '@/hooks/ftueRuntimeFallback';
 
 const COMPLETED_KEY = FTUE_STORAGE_KEYS.completed;
 
@@ -36,13 +37,23 @@ export function useFtueCompletion() {
           const response = await ApiClient.ftue.getStatus();
           if (cancelled) return;
 
+          if (response.error) {
+            const fallback = await readAuthenticatedRuntimeFallback();
+            if (cancelled) return;
+            setIsCompleted(fallback.completed);
+            setRole(fallback.role);
+            return;
+          }
+
           const dbCompleted = response.data?.completed === true;
           setIsCompleted(dbCompleted);
           setRole(isFtueRole(response.data?.role) ? response.data.role : null);
         } catch {
           if (!cancelled) {
-            setIsCompleted(false);
-            setRole(null);
+            const fallback = await readAuthenticatedRuntimeFallback();
+            if (cancelled) return;
+            setIsCompleted(fallback.completed);
+            setRole(fallback.role);
           }
         } finally {
           if (!cancelled) setHydrated(true);

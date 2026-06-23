@@ -16,6 +16,10 @@ Last updated: 2026-06-23
   - Build now generates `apps/web/public/app-version.json` through `scripts/generate-app-version.mjs`.
 - Authenticated bootstrap no longer falls back to local FTUE completion markers when the cloud FTUE check fails or times out.
 - Parent FTUE completion now rejects `childProfile: null` on the server until DB-backed skip-child support exists.
+- Review remediation slice:
+  - Authenticated FTUE/runtime fallback now uses the live `useFtueCompletion` path and only allows offline post-FTUE runtime when the browser is offline, the FTUE completion marker exists, and a trusted mirrored child profile already exists locally.
+  - Service worker now restores network-first navigation with offline fallback for post-FTUE routes while keeping FTUE/auth/parent/admin navigations network-only.
+  - Service worker now caches `/embedded-games/*` as runtime media alongside hashed assets.
 
 ### Tested
 
@@ -23,6 +27,7 @@ Last updated: 2026-06-23
 - Added focused PWA/config policy tests for `apps/web/public/sw.js` and `vercel.json`.
 - Added authenticated bootstrap regression tests covering cloud failure and timeout fallback behavior.
 - Added a parent completion guard test for the no-child server rejection path.
+- Added live-path authenticated FTUE completion hook tests for offline runtime fallback, online fail-closed behavior, and untrusted local-profile rejection.
 
 ### Still Pending
 

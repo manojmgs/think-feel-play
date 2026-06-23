@@ -27,6 +27,7 @@ import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalSt
 import { FTUE_STORAGE_KEYS } from '@/components/ftue/ftue.constants';
 import { ApiClient } from '@/services/api/ApiClient';
 import { toPlayerProfile } from '@/hooks/profile/utils';
+import { readAuthenticatedRuntimeFallback } from '@/hooks/ftueRuntimeFallback';
 
 /** ms to wait before declaring hydration complete even if cloud check hasn't resolved */
 const CLOUD_CHECK_TIMEOUT_MS = 4000;
@@ -57,7 +58,12 @@ function readLocalBootstrapState(): { ftueRequired: boolean; profileCount: numbe
   }
 }
 
-function readAuthenticatedBootstrapFallback(): { ftueRequired: boolean; profileCount: number } {
+async function readAuthenticatedBootstrapFallback(): Promise<{ ftueRequired: boolean; profileCount: number }> {
+  const fallback = await readAuthenticatedRuntimeFallback();
+  if (fallback.completed) {
+    return { ftueRequired: false, profileCount: fallback.profileCount };
+  }
+
   return { ftueRequired: true, profileCount: 0 };
 }
 
@@ -128,9 +134,10 @@ export function useBootstrapGate(): BootstrapGateState {
     const timeoutId = setTimeout(() => {
       if (resolvedRef.current) return;
       if (isAuthenticated && user?.id) {
-        console.warn('[useBootstrapGate] Cloud check timed out for authenticated user - blocking on server truth');
-        const safeFallback = readAuthenticatedBootstrapFallback();
-        resolveState(safeFallback.ftueRequired, safeFallback.profileCount, true);
+        console.warn('[useBootstrapGate] Cloud check timed out for authenticated user - using offline runtime fallback when available');
+        void readAuthenticatedBootstrapFallback().then((safeFallback) => {
+          resolveState(safeFallback.ftueRequired, safeFallback.profileCount, true);
+        });
         return;
       }
 
@@ -154,8 +161,8 @@ export function useBootstrapGate(): BootstrapGateState {
         if (!cancelled) resolveState(cloud.ftueRequired, cloud.profileCount);
       } catch (err) {
         if (!cancelled) {
-          console.warn('[useBootstrapGate] Cloud FTUE check failed for authenticated user - blocking on server truth', err);
-          const safeFallback = readAuthenticatedBootstrapFallback();
+          console.warn('[useBootstrapGate] Cloud FTUE check failed for authenticated user - using offline runtime fallback when available', err);
+          const safeFallback = await readAuthenticatedBootstrapFallback();
           resolveState(safeFallback.ftueRequired, safeFallback.profileCount);
         }
       }
