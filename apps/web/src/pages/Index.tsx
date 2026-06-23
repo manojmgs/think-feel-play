@@ -24,10 +24,12 @@ function hasParentRole(user: { role?: string; activeRole?: string; roles?: strin
 
 const Index = () => {
   const navigate = useNavigate();
-  const { ftueRequired, profiles, currentProfile, profilesHydrated } = usePlayerProfile();
+  const { ftueRequired, profiles, currentProfile, profilesHydrated, profilesHydrationStatus } = usePlayerProfile();
   const { isAuthenticated, user } = useAuth();
   const missingProfileAfterHydration = profilesHydrated && profiles.length === 0 && !currentProfile;
-  const missingProfileRoute = isAuthenticated && hasParentRole(user)
+  const shouldUseParentSetupFallback = isAuthenticated
+    && (hasParentRole(user) || profilesHydrationStatus === 'error');
+  const missingProfileRoute = shouldUseParentSetupFallback
     ? FtueRoute.ParentDashboard
     : FtueRoute.Ftue;
 
@@ -44,6 +46,7 @@ const Index = () => {
     ftueRequired,
     profilesCount: profiles.length,
     currentProfileId: currentProfile?.id ?? null,
+    profilesHydrationStatus,
     localStorage_ftue_completed: browserStorage.getItem(FTUE_STORAGE_KEYS.completed),
     localStorage_parent_redirect: parentFtueRedirect,
   });

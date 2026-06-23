@@ -222,5 +222,6 @@ export const usePlayerProfile = () => {
     ensureDemoProfile: demo.ensureDemoProfile,
     ftueRequired,
     profilesHydrated: profileSystemHydrated,
+    profilesHydrationStatus,
   } as const;
 };

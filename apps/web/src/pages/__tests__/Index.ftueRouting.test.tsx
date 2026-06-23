@@ -12,6 +12,7 @@ let profileState: {
   profiles: Array<{ id: string }>;
   currentProfile: { id: string } | null;
   profilesHydrated: boolean;
+  profilesHydrationStatus: 'ok' | 'error';
 };
 let authState: {
   isAuthenticated: boolean;
@@ -68,6 +69,7 @@ describe('Index FTUE routing', () => {
       profiles: [{ id: '1' }],
       currentProfile: { id: '1' },
       profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
     };
     authState = {
       isAuthenticated: false,
@@ -82,6 +84,7 @@ describe('Index FTUE routing', () => {
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
     };
 
     render(<Index />);
@@ -97,6 +100,7 @@ describe('Index FTUE routing', () => {
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
     };
     authState = {
       isAuthenticated: true,
@@ -140,6 +144,7 @@ describe('Index FTUE routing', () => {
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
     };
 
     render(<Index />);
@@ -158,10 +163,33 @@ describe('Index FTUE routing', () => {
       profiles: [],
       currentProfile: null,
       profilesHydrated: true,
+      profilesHydrationStatus: 'ok',
     };
     authState = {
       isAuthenticated: true,
       user: { role: 'parent', activeRole: 'parent', roles: ['parent'] },
+    };
+
+    render(<Index />);
+
+    expect(screen.queryByTestId('think-feel-game')).toBeNull();
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+    });
+  });
+
+  it('routes authenticated empty-profile hydration failures to the parent dashboard fail-closed', async () => {
+    profileState = {
+      ftueRequired: false,
+      profiles: [],
+      currentProfile: null,
+      profilesHydrated: true,
+      profilesHydrationStatus: 'error',
+    };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent' },
     };
 
     render(<Index />);

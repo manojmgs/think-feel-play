@@ -157,7 +157,7 @@ export async function loadUserProfileRow(authUserId: string): Promise<UserProfil
     .from('user_profiles')
     .select('*')
     .eq('auth_user_id', authUserId)
-    .single();
+    .maybeSingle();
 
   if (error) {
     if (shouldDisableUserProfilesAccess(error)) {
@@ -165,10 +165,7 @@ export async function loadUserProfileRow(authUserId: string): Promise<UserProfil
       return null;
     }
 
-    if (error.code !== 'PGRST116') {
-      // PGRST116 = no rows found — expected for new users
-      console.warn('[SupabaseProfileService] Failed to load user_profiles row:', error.message);
-    }
+    console.warn('[SupabaseProfileService] Failed to load user_profiles row:', error.message);
     return null;
   }
   return data as UserProfileRow;
