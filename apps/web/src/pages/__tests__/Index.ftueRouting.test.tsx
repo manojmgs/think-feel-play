@@ -133,5 +133,44 @@ describe('Index FTUE routing', () => {
     expect(screen.getByTestId('think-feel-game')).toBeTruthy();
     expect(navigateMock).not.toHaveBeenCalled();
   });
+
+  it('does not render the game shell when completion exists but no child profile is hydrated', async () => {
+    profileState = {
+      ftueRequired: false,
+      profiles: [],
+      currentProfile: null,
+      profilesHydrated: true,
+    };
+
+    render(<Index />);
+
+    expect(screen.getByTestId('loading')).toHaveTextContent('Opening setup...');
+    expect(screen.queryByTestId('think-feel-game')).toBeNull();
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/ftue', { replace: true });
+    });
+  });
+
+  it('routes authenticated parents with no child profile to the parent dashboard', async () => {
+    profileState = {
+      ftueRequired: false,
+      profiles: [],
+      currentProfile: null,
+      profilesHydrated: true,
+    };
+    authState = {
+      isAuthenticated: true,
+      user: { role: 'parent', activeRole: 'parent', roles: ['parent'] },
+    };
+
+    render(<Index />);
+
+    expect(screen.queryByTestId('think-feel-game')).toBeNull();
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith('/parent', { replace: true });
+    });
+  });
 });
 
