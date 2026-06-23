@@ -41,6 +41,7 @@ Last updated: 2026-06-23
 - Phase 3 empty-profile root guard slice:
   - Root `/` now treats `ftueRequired: false` with zero hydrated child profiles as a setup handoff, never as permission to render the game profile shell.
   - Authenticated parents with no child profile route to `/parent`; unauthenticated or unknown users route to `/ftue`.
+  - Parent-only authoring routes such as `/parent/eq-upload` require recent Parent PIN verification before rendering parent/child details.
 
 ### Tested
 
@@ -54,6 +55,7 @@ Last updated: 2026-06-23
 - Added profile-sync hardening tests for malformed local profile pruning, queued placeholder create drops, cloud payload validation, and authenticated FTUE gate behavior.
 - Added regression tests proving authenticated incomplete FTUE does not render the game profile picker and that game profile creation routes to the parent dashboard instead of opening an in-game creator.
 - Added regression tests for the exact `ftueRequired:false + profilesCount:0 + currentProfile:null` state so it cannot render the game shell.
+- Added direct-route regression tests proving `/parent/eq-upload` cannot render parent authoring UI before Parent PIN verification.
 
 ### Still Pending
 

@@ -149,7 +149,7 @@ function AppRoutes() {
       <Route
         path="/parent"
         element={(
-          <RequireRoleRoute allowedRoles={['parent']}>
+          <RequireRoleRoute allowedRoles={[AuthRole.Parent, AuthRole.ParentAdmin]}>
             <ParentDashboard />
           </RequireRoleRoute>
         )}
@@ -162,7 +162,7 @@ function AppRoutes() {
       <Route
         path="/parent/eq-upload"
         element={(
-          <RequireRoleRoute allowedRoles={['parent']}>
+          <RequireRoleRoute allowedRoles={[AuthRole.Parent, AuthRole.ParentAdmin]}>
             <ParentEQUploadPage />
           </RequireRoleRoute>
         )}
