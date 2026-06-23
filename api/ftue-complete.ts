@@ -57,7 +57,7 @@ function readChildProfile(value: unknown, fallbackLanguage: string): FtueChildPr
   const child = asRecord(value);
   const name = readString(child.name);
   const avatar = readString(child.avatar);
-  const dob = readString(child.dob);
+  const dob = readString(child.dob ?? child.date_of_birth ?? child.dateOfBirth);
   const age = readAge(child.age);
   if (!name || name.toLowerCase() === 'child' || !avatar || !dob || age === null) return null;
   return {
@@ -168,7 +168,7 @@ function buildRpcChildData(body: FtueCompleteBody, email: string | null | undefi
     language: body.language,
     email: email ?? null,
     childProfile: body.childProfile
-      ? { ...body.childProfile, dateOfBirth: body.childProfile.dob }
+      ? { ...body.childProfile, dateOfBirth: body.childProfile.dob, date_of_birth: body.childProfile.dob }
       : null,
   };
 }
