@@ -11,7 +11,6 @@ import { getAccessTokenSafe, getSessionSafe } from '@/contexts/auth/sessionAcces
 import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
 import { ageFromDob, getAgeBandFromAge, midpointAgeForBand } from '@/config/ageBands';
-import { getMaxChildrenForSubscription } from '@/services/billing/childLimitService';
 
 const SUPABASE_FUNCTIONS_BASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SCHOOL_INVITE_CODE_LENGTH = 6;
@@ -75,8 +74,11 @@ function resolveChildAgeWrite(payload: Record<string, unknown>): { dob?: string 
     : (typeof payload.dob === 'string' && payload.dob ? payload.dob : undefined);
   const explicitBand = String(payload.age_band ?? payload.ageGroup ?? '').trim() || undefined;
   const ageInput = dob ? ageFromDob(dob) : (payload.age != null ? Number(payload.age) : undefined);
+  const ageDerivedDob = !dob && typeof ageInput === 'number' && Number.isFinite(ageInput)
+    ? `${new Date().getFullYear() - ageInput}-01-01`
+    : undefined;
   const ageBand = explicitBand ?? (typeof ageInput === 'number' ? getAgeBandFromAge(ageInput) : undefined);
-  return { dob: dob ?? (payload.date_of_birth === null ? null : undefined), ageBand };
+  return { dob: dob ?? ageDerivedDob ?? (payload.date_of_birth === null ? null : undefined), ageBand };
 }
 
 
@@ -103,6 +105,14 @@ function normalizeChildRow(row: unknown): Record<string, unknown> {
     avatar: (typeof r.avatar_url === 'string' && r.avatar_url.trim() ? r.avatar_url : r.avatar) ?? undefined,
     age,
   };
+}
+
+function createClientActionId(prefix: string): string {
+  try {
+    return `${prefix}:${crypto.randomUUID()}`;
+  } catch {
+    return `${prefix}:${Date.now()}`;
+  }
 }
 
 async function getAuthenticatedUser() {
@@ -539,58 +549,21 @@ export const ApiClient = {
     },
 
     create: async (data: CreateProfileData): Promise<ApiResponse<Profile>> => {
-      const ownerProfile = await getCurrentUserProfile(true);
-      const ownerProfileId = ownerProfile?.id ? String(ownerProfile.id) : null;
-      if (!ownerProfileId) return failure('Unauthorized', 401);
-
       const payload = data as Record<string, unknown>;
-      const name = String(payload.name ?? payload.nickname ?? '').trim();
-      if (!name) return failure('Name is required', 400);
-
-      const countResult = await supabase
-        .from('child_profiles')
-        .select('id', { count: 'exact', head: true })
-        .eq('owner_profile_id', ownerProfileId)
-        .is('deleted_at', null);
-
-      if (countResult.error) return failure(supabaseErrorMessage(countResult.error), 400);
-      const maxChildren = getMaxChildrenForSubscription(
-        typeof ownerProfile?.subscription_status === 'string' ? ownerProfile.subscription_status : undefined,
-      );
-      if ((countResult.count ?? 0) >= maxChildren) {
-        return failure(`Maximum ${maxChildren} profiles allowed per parent`, 409);
-      }
-
       const { dob, ageBand } = resolveChildAgeWrite(payload);
-      const resolvedBand = ageBand ?? '5-7';
+      const response = await serverlessRequest<Record<string, unknown>>('/api/profiles-create', {
+        method: 'POST',
+        body: {
+          ...payload,
+          date_of_birth: dob,
+          age_band: ageBand,
+          source: payload.source ?? payload.created_from ?? 'parent-dashboard',
+          clientActionId: payload.clientActionId ?? payload.client_action_id ?? createClientActionId('child-create'),
+        },
+      });
 
-      const { data: existing, error: existingError } = await supabase
-        .from('child_profiles')
-        .select('*')
-        .eq('owner_profile_id', ownerProfileId)
-        .eq('nickname', name)
-        .is('deleted_at', null)
-        .maybeSingle();
-
-      if (existingError) return failure(supabaseErrorMessage(existingError), 400);
-      if (existing) return success({ ...normalizeChildRow(existing), isDuplicate: true, message: `Profile "${name}" already exists` } as Profile);
-
-      const { data: created, error } = await supabase
-        .from('child_profiles')
-        .insert({
-          owner_profile_id: ownerProfileId,
-          nickname: name,
-          age_band: resolvedBand,
-          avatar_url: (payload.avatar_url ?? payload.avatar ?? null) as string | null,
-          preferred_language: (payload.language as string | undefined) ?? 'en',
-          current_bloom_level: (payload.current_bloom_level ?? 'REMEMBER') as string,
-          date_of_birth: dob ?? null,
-        })
-        .select('*')
-        .single();
-
-      if (error || !created) return failure(supabaseErrorMessage(error), 400);
-      return success(normalizeChildRow(created) as Profile, 201);
+      if (response.error || !response.data) return response as ApiResponse<Profile>;
+      return success(normalizeChildRow(response.data) as Profile, response.status);
     },
 
     update: async (id: number | string, data: Partial<Profile>): Promise<ApiResponse<Profile>> => {

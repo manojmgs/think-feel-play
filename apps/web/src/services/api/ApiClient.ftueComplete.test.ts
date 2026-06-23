@@ -31,7 +31,7 @@ describe('ApiClient.ftue.complete', () => {
     const response = await ApiClient.ftue.complete({
       role: 'parent',
       parentName: 'Parent User',
-      childProfile: { name: 'Child User', avatar: 'lion', age: 6 },
+      childProfile: { name: 'Child User', avatar: 'lion', age: 6, dob: '2020-01-01' },
     });
 
     expect(response.error).toBeNull();

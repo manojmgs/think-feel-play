@@ -88,7 +88,7 @@ describe('[ONLINE] Sprint 10 — Polish & UAT integration', () => {
         status: 400,
       });
 
-      const res = await ApiClient.profiles.create({ name: 'Kid', age: 11, email: 'kid@example.com', avatar: '🦁' });
+      const res = await ApiClient.profiles.create({ name: 'Kid', age: 11, email: 'kid@example.com', avatar: '🦁', dob: '2015-01-01', source: 'parent-dashboard' });
       expect(res.status).toBe(400);
       expect(res.error).toContain('COPPA');
     });

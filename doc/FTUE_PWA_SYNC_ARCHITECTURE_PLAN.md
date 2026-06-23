@@ -26,6 +26,11 @@ Last updated: 2026-06-23
   - Parent effective step and frontend FTUE status now treat `child exists OR first_child_deferred_at exists` as complete only after consent and PIN.
   - `/api/ftue-complete` now accepts parent completion without a child only when the server deferral fact exists.
   - Parent child-profile FTUE UI now offers a server-backed “set up child profile later” path.
+- Phase 3 child creation boundary slice:
+  - Added `created_from` and `client_action_id` child profile columns plus DB guards against blank/default names, missing avatar, and missing DOB.
+  - `/api/profiles-create` now validates allowed creation source, explicit child payload, parent PIN, child limit, duplicate nickname, and clientActionId idempotency before insert.
+  - Browser child creation now routes through `/api/profiles-create` instead of direct browser inserts into `child_profiles`.
+  - Parent FTUE completion now rejects supplied malformed/default child payloads; child setup can still be skipped through the server deferral fact.
 
 ### Tested
 
@@ -35,11 +40,13 @@ Last updated: 2026-06-23
 - Added a parent completion guard test for the no-child server rejection path.
 - Added live-path authenticated FTUE completion hook tests for offline runtime fallback, online fail-closed behavior, and untrusted local-profile rejection.
 - Added API/status tests for parent child deferral persistence, no-child completion with/without the deferral fact, and parent status completion from `first_child_deferred_at`.
+- Added API boundary tests for `/api/profiles-create` source validation, required child fields, PIN-gated server insert, and ApiClient serverless routing/default idempotency payload.
 
 ### Still Pending
 
 - App-version enforcement before FTUE/PIN/child/sync writes.
 - Parent FTUE completion transaction guard for full `consent + PIN + child-or-deferred` validation inside `ftue_complete_atomic` once the RPC source is available in repo migrations.
+- Generic authenticated game profile picker redirect/removal and parent dashboard Add child CTA polish.
 - Consent dual-gate UX wiring and end-to-end latest-app guard coverage.
 
 ## Purpose
