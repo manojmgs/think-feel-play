@@ -26,6 +26,7 @@ export const GAME_FORMAT_TO_MISTAKE_TYPE: Record<LanguageGameType, MistakeType> 
   'mixed-practice':   'recall',
   'rewrite-tone':     'comprehension',
   'argument-debate':  'comprehension',
+  'bee-cafe':         'false-friend',
 };
 
 /** A weak attempt to classify. `qualityRank` 0 = best … 3 = needs scaffolding. */

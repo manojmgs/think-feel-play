@@ -24,13 +24,14 @@ import { MeaningToWordGame } from '@/components/game/languagebee/MeaningToWordGa
 import { SentenceToWordGame } from '@/components/game/languagebee/SentenceToWordGame';
 import { EmotionMatchingGame } from '@/components/game/languagebee/EmotionMatchingGame';
 import { PronunciationGame } from '@/components/game/languagebee/PronunciationGame';
+import { BeeCafeGame } from '@/components/game/languagebee/BeeCafeGame';
 import type { LanguageSessionKey, TargetLanguage, CEFRLevel, SupportLanguage } from '@/components/game/languagebee/types/languageBeeLanguage';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 
 const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
 const TARGETS: TargetLanguage[] = ['en', 'es', 'fr', 'hi'];
 const CEFRS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
-const GAMES: LanguageGameType[] = ['flashcard', 'meaning-to-word', 'sentence-to-word', 'emotion-matching', 'pronunciation'];
+const GAMES: LanguageGameType[] = ['flashcard', 'meaning-to-word', 'sentence-to-word', 'emotion-matching', 'pronunciation', 'bee-cafe'];
 
 function paramOr<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
@@ -68,6 +69,7 @@ export default function LanguageBeeTestHarness() {
       {game === 'sentence-to-word' && <SentenceToWordGame {...gameProps} />}
       {game === 'emotion-matching' && <EmotionMatchingGame {...gameProps} />}
       {game === 'pronunciation' && <PronunciationGame {...gameProps} />}
+      {game === 'bee-cafe' && <BeeCafeGame {...gameProps} />}
     </div>
   );
 }

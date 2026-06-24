@@ -9,6 +9,7 @@
 import { motion } from 'framer-motion';
 import { tUI, type LanguageBeeUIKey } from '../i18n/i18n';
 import type { LanguageWorld } from '../domain/worldRegistry';
+import type { CEFRLevel } from '@pequemente/shared/types/languagebee';
 
 export interface WorldTileProps {
   readonly world: LanguageWorld;
@@ -17,6 +18,8 @@ export interface WorldTileProps {
   readonly index: number;
   readonly large: boolean;
   readonly highMotion: boolean;
+  /** CEFR level that will open this coming-soon world (null = not yet built). */
+  readonly unlockLevel?: CEFRLevel | null;
   readonly onPlay: (world: LanguageWorld) => void;
 }
 
@@ -27,11 +30,15 @@ export function WorldTile({
   index,
   large,
   highMotion,
+  unlockLevel = null,
   onPlay,
 }: WorldTileProps) {
   const name = tUI(world.nameKey as LanguageBeeUIKey, lang);
   const emojiSize = large ? 'text-5xl' : 'text-4xl';
   const pad = large ? 'p-5' : 'p-4';
+  const comingSoonTag = unlockLevel
+    ? `${tUI('homeUnlocksAtLevel', lang)} ${unlockLevel} 🌱`
+    : tUI('homeComingSoonTag', lang);
 
   return (
     <motion.button
@@ -48,7 +55,7 @@ export function WorldTile({
       }}
       whileHover={comingSoon ? undefined : { y: -4, scale: 1.03 }}
       whileTap={comingSoon ? undefined : { scale: 0.97 }}
-      aria-label={comingSoon ? `${name} — ${tUI('homeComingSoonTag', lang)}` : name}
+      aria-label={comingSoon ? `${name} — ${comingSoonTag}` : name}
       className={`relative flex w-full flex-col items-center gap-2 rounded-3xl ${pad} text-center transition-colors ${
         comingSoon ? 'cursor-default opacity-55' : 'cursor-pointer'
       }`}
@@ -70,7 +77,7 @@ export function WorldTile({
           className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
           style={{ background: 'var(--color-card, #fff)', color: 'var(--color-text-secondary, #6b7280)' }}
         >
-          {tUI('homeComingSoonTag', lang)}
+          {comingSoonTag}
         </span>
       )}
     </motion.button>

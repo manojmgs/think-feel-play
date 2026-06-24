@@ -371,19 +371,19 @@ export function FlashcardGame({
                         variant="outline"
                         size="lg"
                         data-testid="lb-choice"
-                        className={`w-full py-6 md:py-8 text-xl md:text-2xl font-bold transition-all ${
+                        className={`w-full h-auto min-h-[3.5rem] whitespace-normal break-words px-4 md:px-8 py-4 md:py-6 text-base sm:text-xl md:text-2xl font-bold leading-snug transition-all ${
                           showResult
                             ? isCorrect
                               ? 'bg-green-100 border-green-500 text-green-700 shadow-lg'
                               : 'bg-red-100 border-red-500 text-red-700'
                             : isSelected
-                            ? 'bg-blue-100 border-blue-500 border-2'
-                            : 'hover:bg-purple-50 hover:border-purple-300 border-2'
+                            ? 'bg-blue-100 border-blue-500 border-2 text-blue-900'
+                            : 'bg-white text-gray-800 hover:bg-purple-50 hover:text-purple-900 hover:border-purple-300 border-2'
                         }`}
                         onClick={() => handleAnswerSelect(choice)}
                         disabled={showFeedback || isBlocking}
                       >
-                        <span className="flex items-center justify-center gap-3">
+                        <span className="flex w-full items-center justify-center gap-3 text-center">
                           {choice}
                         </span>
                       </Button>

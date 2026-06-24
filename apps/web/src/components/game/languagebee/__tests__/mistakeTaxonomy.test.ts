@@ -51,7 +51,7 @@ describe('BrainSkill mapping (AC0.2)', () => {
   const ALL_GAME_TYPES: LanguageGameType[] = [
     'flashcard', 'meaning-to-word', 'sentence-to-word', 'sentence-builder',
     'emotion-matching', 'mixed-practice', 'timed-practice', 'rewrite-tone',
-    'argument-debate', 'pronunciation',
+    'argument-debate', 'pronunciation', 'bee-cafe',
   ];
 
   it('every LanguageGameType resolves to exactly one BrainSkill', () => {

@@ -10,3 +10,4 @@ export * from './classify';
 export * from './route';
 export * from './repair';
 export * from './garden';
+export * from './mistakeMap';

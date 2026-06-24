@@ -21,6 +21,7 @@ export const GAME_TYPE_TO_BRAIN_SKILL: Record<LanguageGameType, BrainSkill> = {
   'mixed-practice':   'recall',
   'rewrite-tone':     'evaluation',
   'argument-debate':  'argumentation',
+  'bee-cafe':         'speaking',
 };
 
 /** Resolve the brain skill a game format trains. */

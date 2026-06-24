@@ -19,6 +19,7 @@ import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { tUI } from '../i18n/i18n';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 import type { LanguageWorld } from '../domain/worldRegistry';
+import { worldUnlockLevel } from '../domain/worldRegistry';
 import type {
   TargetLanguage,
   SupportLanguage,
@@ -166,13 +167,14 @@ export function TodayWithBeeHome({
                   title={tUI('switchSupportLanguage', lang)}
                   className="rounded-full border border-gray-200 bg-gray-100 px-2 py-1 text-sm font-medium text-gray-700 transition-all hover:bg-gray-200"
                 >
-                  {TARGET_LANGUAGES[supportLanguage as TargetLanguage]?.flag ?? '🌐'} {tUI('helpIn', lang)}
+                  {TARGET_LANGUAGES[supportLanguage as TargetLanguage]?.flag ?? '🌐'} {tUI('knownLangTag', lang)}
                 </button>
               )}
               {onLanguageChange && (
                 <LanguageBadge
                   language={activeLanguage}
                   cefrLevel={currentLevel ?? 'A1'}
+                  label={tUI('practiceLangTag', lang)}
                   onClick={() => { setSelectorMode('target'); setShowLangSelector(true); }}
                 />
               )}
@@ -240,6 +242,7 @@ export function TodayWithBeeHome({
                 index={index}
                 large={large}
                 highMotion={false}
+                unlockLevel={worldUnlockLevel(world, ageBand, model.cefr)}
                 onPlay={playWorld}
               />
             ))}

@@ -323,14 +323,14 @@ export function MeaningToWordGame({
                         variant="outline"
                         onClick={() => handleAnswerSelect(choice)}
                         disabled={showFeedback || isBlocking}
-                        className={`w-full text-lg md:text-xl py-6 md:py-8 rounded-xl border-2 font-bold transition-all ${
+                        className={`w-full h-auto min-h-[3.5rem] whitespace-normal break-words text-base sm:text-lg md:text-xl px-4 md:px-6 py-4 md:py-6 rounded-xl border-2 font-bold leading-snug transition-all ${
                           isSelected
                             ? showResult
                               ? isCorrect
                                 ? 'bg-green-100 border-green-400 text-green-800'
                                 : 'bg-orange-100 border-orange-400 text-orange-800'
                               : 'bg-purple-100 border-purple-400 text-purple-800'
-                            : 'bg-white border-gray-200 hover:border-purple-300 hover:bg-purple-50'
+                            : 'bg-white text-gray-800 border-gray-200 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-900'
                         }`}
                       >
                         {choice}

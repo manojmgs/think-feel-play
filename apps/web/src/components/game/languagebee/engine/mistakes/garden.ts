@@ -35,8 +35,12 @@ export function isGardenVisible(openMistakes: readonly MistakeEvent[]): boolean 
   return openMistakes.some(e => !e.repaired);
 }
 
-/** Most-failed first, then most overdue (oldest last-failed). Stable for ties. */
-function byPriority(a: MistakeEvent, b: MistakeEvent): number {
+/**
+ * Most-failed first, then most overdue (oldest last-failed). Stable for ties.
+ * Shared by the garden and the Revision Queue (DRY: one canonical "what hurts
+ * most, first" order).
+ */
+export function byMistakePriority(a: MistakeEvent, b: MistakeEvent): number {
   if (b.failCount !== a.failCount) return b.failCount - a.failCount;
   return a.lastFailedAt.localeCompare(b.lastFailedAt);
 }
@@ -52,6 +56,6 @@ export function selectGardenPlants(
   return openMistakes
     .filter(e => !e.repaired)
     .slice()
-    .sort(byPriority)
+    .sort(byMistakePriority)
     .slice(0, gardenPlantCap(ageBand));
 }

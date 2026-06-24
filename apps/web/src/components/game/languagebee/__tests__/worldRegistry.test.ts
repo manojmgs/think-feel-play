@@ -6,6 +6,7 @@ import {
   WORLD_TILE_CAP_BY_BAND,
   classifyWorld,
   selectWorlds,
+  worldUnlockLevel,
   type LanguageWorld,
 } from '../domain/worldRegistry';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
@@ -80,5 +81,22 @@ describe('selectWorlds — caps & ordering (AC1.2)', () => {
     const { comingSoon } = selectWorlds('14-17', 'A1');
     // At A1, the higher-CEFR expression worlds are eligible but not yet reached.
     expect(comingSoon.length).toBeGreaterThan(0);
+  });
+});
+
+describe('worldUnlockLevel — gentle "grows at" hint', () => {
+  it('reports the CEFR floor when CEFR is the sole remaining gate', () => {
+    // Fill-the-Blank is built + age-eligible at 8-10; only A2 remains.
+    expect(worldUnlockLevel(world('sentence-to-word'), '8-10', 'A1')).toBe('A2');
+  });
+
+  it('returns null for unbuilt worlds (honest "more coming", no false promise)', () => {
+    // Sentence Builder is eligible but not yet built — no level will open it.
+    expect(worldUnlockLevel(world('sentence-builder'), '5-7', 'A2')).toBeNull();
+  });
+
+  it('returns null once the world is already playable', () => {
+    expect(worldUnlockLevel(world('sentence-to-word'), '8-10', 'A2')).toBeNull();
+    expect(worldUnlockLevel(world('flashcard'), '3-5', 'A1')).toBeNull();
   });
 });

@@ -29,6 +29,7 @@ const ALL_GAME_TYPES: LanguageGameType[] = [
   'rewrite-tone',
   'argument-debate',
   'pronunciation',
+  'bee-cafe',
 ];
 
 const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
