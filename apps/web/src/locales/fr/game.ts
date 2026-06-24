@@ -224,6 +224,12 @@ export const game = {
       menu: 'Menu',
       howToGet100: 'Comment obtenir 100% d’efficacité',
       delivering: '🚀 En cours de livraison...',
+      chooseRide: 'Choisis ton véhicule',
+      time: 'Temps',
+      coins: 'Pièces',
+      best: 'Idéal',
+      coinsLeft: 'Pièces restantes',
+      coinsSaved: 'Pièces économisées !',
     },
 
     hints: {

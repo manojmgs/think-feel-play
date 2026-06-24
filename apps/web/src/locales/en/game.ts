@@ -253,6 +253,12 @@ export const game = {
       menu: 'Menu',
       howToGet100: 'How to Get 100% Efficiency',
       delivering: '🚀 Delivering...',
+      chooseRide: 'Choose your ride',
+      time: 'Time',
+      coins: 'Coins',
+      best: 'Best',
+      coinsLeft: 'Coins left',
+      coinsSaved: 'Coins saved!',
     },
 
     hints: {

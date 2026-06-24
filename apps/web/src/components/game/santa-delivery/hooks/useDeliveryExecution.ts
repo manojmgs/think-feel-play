@@ -15,6 +15,7 @@ import {
   computeEffectiveTime,
   resolveEdgeForHop,
   calculateOverallEfficiency,
+  VEHICLES,
 } from '../engine';
 import type { SantaLevel, SantaGameState, SantaGameResult, SantaStartOptions, VehicleType } from '../types';
 
@@ -61,7 +62,7 @@ async function executeHop(
 
   const stepTime = Math.max(1, Math.round(computeEffectiveTime(edge, ctx.activeVehicle)));
   const newTime = ctx.totalTime + stepTime;
-  const newCost = ctx.totalCost + edge.cost;
+  const newCost = ctx.totalCost + edge.cost + (VEHICLES[ctx.activeVehicle]?.costPerMove ?? 0);
 
   await new Promise<void>(resolve => setTimeout(resolve, Math.max(500, stepTime * 50)));
 
@@ -181,7 +182,7 @@ export function useDeliveryExecution({
     }
 
     const deliveredGifts = housesDeliveredSet.size;
-    const completed = isLevelComplete(level, gameState.selectedPath, totalTime, totalCost);
+    const completed = isLevelComplete(level, gameState.selectedPath);
 
     setIsAnimating(false);
     setGameState(prev => ({ ...prev, phase: completed ? 'complete' : 'failed', emotion: completed ? 'proud' : 'tired' }));

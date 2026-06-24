@@ -86,46 +86,44 @@ describe('state transitions: initial state', () => {
 describe('state transitions: isLevelComplete', () => {
   it('returns false when only start node visited', () => {
     const level = ALL_LEVELS[0];
-    expect(isLevelComplete(level, ['start'], 0)).toBe(false);
+    expect(isLevelComplete(level, ['start'])).toBe(false);
   });
 
-  it('returns true when all houses visited and within time/budget', () => {
+  it('returns true when all houses visited', () => {
     const level = ALL_LEVELS[0];
     const allNodes = level.nodes.map(n => n.id);
-    expect(isLevelComplete(level, allNodes, 0)).toBe(true);
+    expect(isLevelComplete(level, allNodes)).toBe(true);
   });
 
-  it('returns false when time exceeded', () => {
+  it('stays complete when time is exceeded (time is not a completion gate)', () => {
     const timedLevel = ALL_LEVELS.find(l => l.timeLimit !== null)!;
     if (!timedLevel) return;
     const allNodes = timedLevel.nodes.map(n => n.id);
-    expect(isLevelComplete(timedLevel, allNodes, timedLevel.timeLimit! + 1)).toBe(false);
+    expect(isLevelComplete(timedLevel, allNodes)).toBe(true);
   });
 
-  it('returns false when budget exceeded', () => {
+  it('stays complete when budget is exceeded (budget is not a completion gate)', () => {
     const budgetedLevel = ALL_LEVELS.find(l => l.budget !== null)!;
     if (!budgetedLevel) return;
     const allNodes = budgetedLevel.nodes.map(n => n.id);
-    expect(isLevelComplete(budgetedLevel, allNodes, 0, budgetedLevel.budget! + 1)).toBe(false);
+    expect(isLevelComplete(budgetedLevel, allNodes)).toBe(true);
   });
 });
 
 // ── Full pipeline across all authored levels ──────────────────────────────────
 
 describe('state transitions: optimal-route pipeline produces rank 3', () => {
-  // challenger-1 uses subset-selection design; the standard completion
-  // contract does not apply until a separate mechanic is implemented.
-  // optimizer-2 has a tight budget/time constraint that only resolves when
-  // the optimal vehicle (not just vehiclesAvailable[0]) is selected.
-  // Both waived pending MODULE_BIBLE §7 "Completion contract" refinement.
-  const WAIVED = new Set(['challenger-1', 'optimizer-2']);
+  // challenger-1 uses subset-selection design ("you may not have time for all
+  // houses"), so the deliver-all completion contract intentionally does not
+  // apply. Waived pending a dedicated subset-delivery mechanic.
+  const WAIVED = new Set(['challenger-1']);
 
   ALL_LEVELS
     .filter(l => !WAIVED.has(l.id))
     .forEach(level => {
       it(`${level.id}: walk optimal route → isLevelComplete = true`, () => {
-        const { finalPath, totalTime, totalCost } = simulateOptimalDelivery(level);
-        expect(isLevelComplete(level, finalPath, totalTime, totalCost)).toBe(true);
+        const { finalPath } = simulateOptimalDelivery(level);
+        expect(isLevelComplete(level, finalPath)).toBe(true);
       });
 
       it(`${level.id}: optimal delivery produces qualityRank ≥ 1`, () => {

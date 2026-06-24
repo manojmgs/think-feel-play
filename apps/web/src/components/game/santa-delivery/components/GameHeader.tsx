@@ -44,7 +44,6 @@ interface CapsuleProps {
 }
 
 function StatsCapsuleContent({ level, gameState, santaEmotion, language, isExplorer, isPlanner, showLiveTimer, t }: CapsuleProps) {
-  const isLowTime = gameState.timeRemaining !== null && gameState.timeRemaining < 10;
   return (
     <div className="flex items-center gap-0.5 bg-white/80 backdrop-blur-md p-1 pl-1.5 rounded-full shadow-lg border border-white/40 ring-1 ring-black/5 mx-auto">
       {/* Emotional avatar */}
@@ -62,7 +61,7 @@ function StatsCapsuleContent({ level, gameState, santaEmotion, language, isExplo
         <div className="flex items-center gap-2 px-2 border-l border-gray-200 ml-1">
           {showLiveTimer && level.timeLimit !== null && (
             <>
-              <div className={cn('flex items-center gap-1 font-mono font-bold text-sm', isLowTime ? 'text-red-600 animate-pulse' : 'text-slate-600')}>
+              <div className="flex items-center gap-1 font-mono font-bold text-sm text-slate-600">
                 <Clock className="h-3.5 w-3.5" />
                 {gameState.timeRemaining ?? level.timeLimit}
               </div>
