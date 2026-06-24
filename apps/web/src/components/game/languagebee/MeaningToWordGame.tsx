@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Home, Brain } from 'lucide-react';
+import { Sparkles, Home, Brain, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -28,6 +28,7 @@ import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/w
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
 import { bloomForGameType } from './engine/bloom';
+import { usePromptTts } from './hooks/usePromptTts';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -232,6 +233,13 @@ export function MeaningToWordGame({
   const currentQuestion = questions[currentIndex];
   const progress = questions.length ? ((currentIndex + 1) / questions.length) * 100 : 0;
 
+  // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  const { isBlocking, replay: replayPrompt } = usePromptTts(
+    ageBand,
+    currentQuestion?.prompt ?? '',
+    instructionLang,
+  );
+
   if (!currentQuestion) {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
@@ -284,6 +292,19 @@ export function MeaningToWordGame({
                 <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
                   {currentQuestion.prompt}
                 </p>
+                <div className="mt-3 text-center">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-testid="lb-hear-prompt"
+                    onClick={replayPrompt}
+                    aria-label={tUI('hearAgain', normalizedUiLang)}
+                    className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-700"
+                  >
+                    <Volume2 className="w-5 h-5" />
+                    <span>{tUI('hearAgain', normalizedUiLang)}</span>
+                  </Button>
+                </div>
               </div>
 
               <div className="space-y-3 md:space-y-4">
@@ -301,7 +322,7 @@ export function MeaningToWordGame({
                       <Button
                         variant="outline"
                         onClick={() => handleAnswerSelect(choice)}
-                        disabled={showFeedback}
+                        disabled={showFeedback || isBlocking}
                         className={`w-full text-lg md:text-xl py-6 md:py-8 rounded-xl border-2 font-bold transition-all ${
                           isSelected
                             ? showResult
