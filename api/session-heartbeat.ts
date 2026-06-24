@@ -10,8 +10,7 @@
  */
 
 import { verifyRequest, jsonError } from './_lib/auth';
-
-const FREE_TIER_LIMIT_MINUTES = 30;
+import { isPremium, FREE_TIER_LIMIT_MINUTES } from './_lib/entitlements';
 
 function failOpenHeartbeatResponse(): Response {
   return Response.json({ unlimited: true });
@@ -39,22 +38,12 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   try {
-    // Read subscription_status from user_profiles
-    const { data: fullProfile, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('subscription_status')
-      .eq('id', profile.id)
-      .single();
-
-    if (profileError) {
-      console.error('[session-heartbeat] profile lookup error', profileError);
-      return failOpenHeartbeatResponse();
-    }
-
-    const isPremium = fullProfile?.subscription_status === 'active';
+    // Premium is resolved once during verifyRequest (subscription_status is
+    // selected there) — no second profile query needed here.
+    const premium = isPremium(profile);
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
 
-    if (isPremium) {
+    if (premium) {
       // Premium: just touch last_active_at, return unlimited
       const { error: upsertError } = await supabase
         .from('session_windows')

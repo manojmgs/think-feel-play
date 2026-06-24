@@ -12,6 +12,7 @@
  */
 
 import { verifyRequest, jsonError } from './_lib/auth';
+import { isPremium } from './_lib/entitlements';
 
 interface RegisterSessionBody {
   deviceHint?: string;
@@ -46,16 +47,11 @@ export default async function handler(req: Request): Promise<Response> {
 
   const deviceHint = body.deviceHint ?? null;
 
-  // Read subscription_status
-  const { data: fullProfile } = await supabase
-    .from('user_profiles')
-    .select('subscription_status')
-    .eq('id', profile.id)
-    .single();
+  // Premium is resolved once during verifyRequest (subscription_status is
+  // selected there) — no second profile query needed here.
+  const premium = isPremium(profile);
 
-  const isPremium = fullProfile?.subscription_status === 'active';
-
-  if (!isPremium) {
+  if (!premium) {
     // Free: invalidate all existing active sessions (single-device rule)
     await supabase
       .from('auth_sessions')
@@ -65,18 +61,22 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   // Register the new session
-  const { error: insertError } = await supabase.from('auth_sessions').insert({
-    user_profile_id: profile.id,
-    device_hint: deviceHint,
-    last_active_at: new Date().toISOString(),
-  });
+  const { data: inserted, error: insertError } = await supabase
+    .from('auth_sessions')
+    .insert({
+      user_profile_id: profile.id,
+      device_hint: deviceHint,
+      last_active_at: new Date().toISOString(),
+    })
+    .select('id')
+    .single();
 
   if (insertError) {
     console.error('[register-session] insert error', insertError);
     return Response.json({ error: 'Failed to register session' }, { status: 500 });
   }
 
-  return Response.json({ registered: true, multiDevice: isPremium });
+  return Response.json({ registered: true, multiDevice: premium, sessionId: inserted?.id ?? null });
 }
 
 

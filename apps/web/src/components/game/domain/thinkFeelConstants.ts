@@ -58,12 +58,3 @@ export const MIN_CORRECT_SCORE = 10;
 /** Approximate Sudoku game duration for session recording (seconds). */
 export const SUDOKU_APPROX_DURATION_SEC = 300;
 
-// ── Premium roles ─────────────────────────────────────────────────────────────
-
-/** Subscription statuses and roles that bypass the free-tier session timeout. */
-export const PREMIUM_ROLES: ReadonlySet<string> = new Set([
-  'teacherAdmin', 'collegeAdmin', 'premiumPlayer',
-]);
-
-export const PREMIUM_SUB_STATUS = 'active';
-

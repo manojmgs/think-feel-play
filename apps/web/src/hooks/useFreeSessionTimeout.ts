@@ -18,8 +18,12 @@ import { toast } from 'sonner';
 export interface FreeSessionTimeoutConfig {
   /** Profile ID for playtime tracking */
   profileId: string;
-  /** Whether the user has a premium/teacher/college subscription */
-  isPremium: boolean;
+  /**
+   * Skip the localStorage timeout entirely. True for authenticated
+   * (server-tracked) sessions where session_windows is canonical; the local
+   * timeout then governs guest/demo sessions only.
+   */
+  disabled: boolean;
   /** Callback invoked when the session times out (e.g., redirect to login) */
   onTimeout: () => void;
   /** Whether the session is currently active (in a playing phase) */
@@ -31,7 +35,7 @@ export interface FreeSessionTimeoutConfig {
 const WARNING_THRESHOLD_SECONDS = 5 * 60;
 
 export function useFreeSessionTimeout(config: FreeSessionTimeoutConfig) {
-  const { profileId, isPremium, onTimeout, isActive } = config;
+  const { profileId, disabled, onTimeout, isActive } = config;
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const warningShownRef = useRef(false);
   const elapsedRef = useRef(0);
@@ -49,8 +53,9 @@ export function useFreeSessionTimeout(config: FreeSessionTimeoutConfig) {
   }, [profileId]);
 
   useEffect(() => {
-    // Premium users are exempt from session timeout
-    if (isPremium || !isActive) {
+    // Server-tracked (authenticated) or otherwise exempt sessions skip the
+    // local timeout — session_windows is canonical for them.
+    if (disabled || !isActive) {
       cleanup();
       warningShownRef.current = false;
       return;
@@ -108,13 +113,13 @@ export function useFreeSessionTimeout(config: FreeSessionTimeoutConfig) {
     }, 1000);
 
     return cleanup;
-  }, [profileId, isPremium, isActive, onTimeout, cleanup]);
+  }, [profileId, disabled, isActive, onTimeout, cleanup]);
 
   return {
     /** Remaining seconds for this profile's daily session */
     remaining: remainingSeconds(profileId),
     /** Whether the free-tier timeout is active */
-    isTracking: !isPremium && isActive,
+    isTracking: !disabled && isActive,
   };
 }
 
