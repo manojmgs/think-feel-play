@@ -87,3 +87,7 @@ export {
 } from './storyBeats';
 export type { StoryPhase, StoryBeat } from './storyBeats';
 
+// Mission Intro cutscene script (rich scripted opening)
+export { getCutsceneScript } from './cutsceneScript';
+export type { CutsceneScript } from './cutsceneScript';
+
