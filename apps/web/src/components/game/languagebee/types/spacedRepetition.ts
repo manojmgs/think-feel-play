@@ -22,6 +22,23 @@
  *   D3  Play tab NEVER calls SRRepository — zero SR impact from Play sessions
  *   D4  SRRepository replaces planned progressSyncService.ts (Phase 4)
  *   D5  conceptId retrofitted onto LangWord data in Phase 1 (no runtime adapter debt)
+ *
+ * Decision recorded 2026-06-24:
+ *   D6  Repair-to-SR Verification Policy (extends D3; reviewed as child
+ *       psychologist + teacher + brain trainer + architect).
+ *       - Practice never touches SR (noise protection).
+ *       - Repair writes ONLY to the Play-side mistakeRepository for immediate
+ *         emotional closure ("you fixed it"). Repair completion is NOT SR mastery.
+ *       - A same-session repair is massed retrieval — it proves the error is
+ *         corrected now, not durable recall later. So it must never promote SR.
+ *       - When the Learn tab/SR is live, it INGESTS open mistakes + repair
+ *         evidence (failCount, lastFailedAt, repairSuccesses) as low-confidence,
+ *         DELAYED verification candidates requiring independent recall in a
+ *         varied context. Only a delayed independent success advances mastery —
+ *         by ONE step (capped), and the original miss registers as a lapse.
+ *       - SR stays the single writer; Play NEVER calls SRRepository (D3 holds).
+ *       - No Repair Policy Adapter is built until SR is actually wired (YAGNI);
+ *         mistakeRepository already is the candidate evidence store.
  */
 
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
