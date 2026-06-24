@@ -7,7 +7,6 @@
 
 // ── Components ──────────────────────────────────────────────────────────────
 export { LanguageBee } from './LanguageBee';
-export { LanguageBeeHome } from './LanguageBeeHome';
 export { LanguageBeeResults } from './LanguageBeeResults';
 export { FlashcardGame } from './FlashcardGame';
 export { MeaningToWordGame } from './MeaningToWordGame';
