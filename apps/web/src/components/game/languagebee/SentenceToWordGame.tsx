@@ -49,7 +49,43 @@ import type {
   LanguageGameResults,
   AgeBand
 } from '@pequemente/shared/types/languagebee';
-import type { LanguageSessionKey } from './types/languageBeeLanguage';
+import type { LangWord, LanguageSessionKey } from './types/languageBeeLanguage';
+
+/**
+ * CEFR cloze builder: blanks the target word inside its example sentence so the
+ * task becomes "usage/context → pick word" (distinct from Meaning→Word recall).
+ * Case-insensitive, punctuation-preserving. Returns null when the word cannot be
+ * located, so the caller can fall back to a meaning-hint cloze.
+ */
+function buildCefrClozePrompt(sentence: string, targetWord: string): string | null {
+  if (!sentence || !targetWord) return null;
+  const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const matcher = new RegExp(escaped, 'i');
+  if (!matcher.test(sentence)) return null;
+  return sentence.replace(matcher, '____');
+}
+
+/** Builds the CEFR cloze prompt for a word, falling back to a meaning-hint cloze. */
+function buildCefrSentencePrompt(
+  langWord: LangWord,
+  targetLanguage: string,
+  definitionText: string,
+): string {
+  const exampleText = langWord.target.exampleSentence
+    ? tField(langWord.target.exampleSentence, targetLanguage)
+    : '';
+  return buildCefrClozePrompt(exampleText, langWord.target.word) ?? `____ — ${definitionText}`;
+}
+
+/** Selects the CEFR word pool: repair-focused ids when present, else level words. */
+function selectCefrSessionWords(
+  sessionKey: LanguageSessionKey,
+  focusWordIds: readonly string[] | undefined,
+  count: number,
+): LangWord[] {
+  if (focusWordIds?.length) return getWordsByIds(focusWordIds);
+  return getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, undefined, count);
+}
 
 interface SentenceToWordGameProps {
   profileId: string;
@@ -89,21 +125,14 @@ export function SentenceToWordGame({
 
   const initializeGame = useCallback(() => {
     if (sessionKey) {
-      const langWords = focusWordIds?.length
-        ? getWordsByIds(focusWordIds)
-        : getWordsByTarget(
-            sessionKey.language,
-            sessionKey.cefrLevel,
-            sessionKey.ageBand,
-            undefined,
-            SESSION_CONFIG.questionCount,
-          );
+      const langWords = selectCefrSessionWords(sessionKey, focusWordIds, SESSION_CONFIG.questionCount);
 
       const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
         const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
         const wrongChoices = distractors.map((word) => word.target.word);
         const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
         const definitionText = tField(langWord.target.definition, instructionLang);
+        const clozePrompt = buildCefrSentencePrompt(langWord, sessionKey.language, definitionText);
         return {
           id: `sentence-${Date.now()}-${idx}`,
           type: 'sentence-to-word',
@@ -113,7 +142,7 @@ export function SentenceToWordGame({
             definition: definitionText,
             primarySkill: LOGIC_SUB_SKILLS.CAUSE_EFFECT,
           },
-          prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
+          prompt: clozePrompt,
           choices: allChoices,
           correctAnswer: langWord.target.word,
           primarySubSkill: LOGIC_SUB_SKILLS.CAUSE_EFFECT,
