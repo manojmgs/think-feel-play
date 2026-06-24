@@ -4,6 +4,7 @@ import {
   loadMistakes,
   getOpenMistakes,
   recordMistake,
+  recordSessionMistakes,
   markRepaired,
   applyRepairAttempt,
   type MistakeRepoDeps,
@@ -121,6 +122,64 @@ describe('mistakeRepository', () => {
     const after = await recordMistake(storage, input(), deps);
     expect(after.filter(e => !e.repaired)).toHaveLength(1);
     expect(after).toHaveLength(2); // one closed + one fresh
+  });
+
+  describe('recordSessionMistakes (session-end wire-up)', () => {
+    it('plants only weak attempts and classifies them by game format', async () => {
+      const events = await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'flashcard',
+          targetLanguage: 'es',
+          attempts: [
+            { conceptId: 'water', qualityRank: 0 }, // strong → ignored
+            { conceptId: 'fire', qualityRank: 3 },  // weak → planted
+            { conceptId: 'leg', qualityRank: 2 },   // weak → planted
+          ],
+        },
+        deps,
+      );
+      expect(events).toHaveLength(2);
+      expect(events.every(e => e.mistakeType === 'meaning')).toBe(true); // flashcard → meaning
+      expect(events.map(e => e.conceptId).sort()).toEqual(['fire', 'leg']);
+    });
+
+    it('folds a repeated concept within one session into a single plant (D-M4)', async () => {
+      const events = await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'pronunciation',
+          targetLanguage: 'es',
+          attempts: [
+            { conceptId: 'water', qualityRank: 3 },
+            { conceptId: 'water', qualityRank: 2 },
+          ],
+        },
+        deps,
+      );
+      expect(events).toHaveLength(1);
+      expect(events[0].failCount).toBe(2);
+      expect(events[0].mistakeType).toBe('pronunciation');
+    });
+
+    it('records nothing when every attempt is strong', async () => {
+      await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'flashcard',
+          targetLanguage: 'es',
+          attempts: [{ conceptId: 'water', qualityRank: 0 }],
+        },
+        deps,
+      );
+      expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);
+    });
   });
 
   describe('applyRepairAttempt (D-M6 bloom orchestration)', () => {
