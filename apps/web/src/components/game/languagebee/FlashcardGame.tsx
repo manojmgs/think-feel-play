@@ -28,7 +28,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Star, ArrowRight, Home } from 'lucide-react';
+import { Sparkles, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -273,7 +273,6 @@ export function FlashcardGame({
 
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;
-  const correctSoFar = results.filter(r => r.qualityRank === 0).length;
 
   if (!currentQuestion) {
     return (
@@ -367,9 +366,6 @@ export function FlashcardGame({
                       >
                         <span className="flex items-center justify-center gap-3">
                           {choice}
-                          {showResult && isCorrect && (
-                            <Star className="w-6 h-6 fill-current animate-bounce" />
-                          )}
                         </span>
                       </Button>
                     </motion.div>
@@ -388,19 +384,6 @@ export function FlashcardGame({
             </Card>
           </motion.div>
         </AnimatePresence>
-
-        {/* Score Display (positive only) */}
-        <div className="flex justify-center gap-6 text-lg md:text-xl font-bold">
-          <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-full">
-            <Star className="w-5 h-5 fill-current" />
-            <span>{correctSoFar} {tUI('correct', normalizedUiLang)}</span>
-          </div>
-          <div className="text-gray-400 flex items-center">•</div>
-          <div className="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-full">
-            <ArrowRight className="w-5 h-5" />
-            <span>{results.length} {tUI('tried', normalizedUiLang)}</span>
-          </div>
-        </div>
       </div>
     </div>
   );
