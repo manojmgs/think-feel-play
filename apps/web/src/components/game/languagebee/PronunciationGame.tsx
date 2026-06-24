@@ -27,7 +27,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, Volume2, Star, ArrowRight, Home, StopCircle } from 'lucide-react';
+import { Mic, Volume2, Home, StopCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -619,7 +619,6 @@ export function PronunciationGame({
 
   const currentQuestion = questions[currentIndex];
   const progress = questions.length > 0 ? ((currentIndex + 1) / questions.length) * 100 : 0;
-  const correctSoFar = results.filter(r => r.isCorrect).length;
 
   if (!currentQuestion) {
     return (
@@ -755,19 +754,6 @@ export function PronunciationGame({
             </Card>
           </motion.div>
         </AnimatePresence>
-
-        {/* Score Display */}
-        <div className="flex justify-center gap-6 text-lg md:text-xl font-bold">
-          <div className="flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-full">
-            <Star className="w-5 h-5 fill-current" />
-            <span>{correctSoFar} Correct</span>
-          </div>
-          <div className="text-gray-400 flex items-center">•</div>
-          <div className="flex items-center gap-2 text-blue-600 bg-blue-50 px-4 py-2 rounded-full">
-            <ArrowRight className="w-5 h-5" />
-            <span>{results.length} Tried</span>
-          </div>
-        </div>
       </div>
     </div>
   );
