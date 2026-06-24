@@ -48,6 +48,8 @@ import {
 import { shouldOfferPlacement } from './engine/placement';
 import { resolvePracticeMode, shouldRecordAdaptiveProgress } from './engine/practiceFocus';
 import { buildReviewWords, type LanguageBeeReviewWord } from './engine/reviewWords';
+import { recordSessionMistakes } from './domain/mistakeRepository';
+import { offlineKv } from '@/services/storage/offlineDb';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { ReflectionStep } from './ReflectionStep';
 import { shouldReflect, type ReflectionResult } from './engine/reflection';
@@ -232,7 +234,21 @@ export function LanguageBee({
     setMultiLangState(nextMultiLang);
     if (leveledUp) setLeveledUpTo(newLevel);
 
-    // ── Unified session + reflection (unchanged) ────────────────────────────
+    // ── Mistake Garden: plant this session's weak attempts (offline-first) ───
+    // Persisted to the same IndexedDB the home reads, so "plants to tend" and the
+    // session-end garden reflect real misses. Never blocks gameplay (§4) — a
+    // failed write just leaves the plant unrecorded until next time.
+    void recordSessionMistakes(offlineKv, {
+      profileId,
+      sessionId: results.sessionId,
+      gameFormat: results.gameType,
+      targetLanguage: activeLanguage,
+      attempts: results.questionResults.map(r => ({
+        conceptId: r.wordId,
+        qualityRank: r.qualityRank,
+      })),
+    }).catch(() => undefined);
+
     void persistThenReflect({
       persist: () => {
         const gameName = getGameName(results.gameType);

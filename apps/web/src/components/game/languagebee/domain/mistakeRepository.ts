@@ -19,11 +19,13 @@
  */
 import type {
   MistakeEvent,
+  MistakeQualityRank,
   MistakeStoragePort,
   RecordMistakeInput,
 } from '../types/mistakes';
 import { openMistakeIdentity } from '../types/mistakes';
-import type { AgeBand, TargetLanguage } from '@pequemente/shared/types/languagebee';
+import type { AgeBand, LanguageGameType, TargetLanguage } from '@pequemente/shared/types/languagebee';
+import { classify, isMistake } from '../engine/mistakes/classify';
 import { repairOutcome, type RepairAttempt } from '../engine/mistakes/repair';
 
 const KEY_PREFIX = 'languagebee_mistakes_v1:';
@@ -125,6 +127,54 @@ export async function recordMistake(
   const trimmed = trim(next);
   await storage.setItem(keyFor(input.profileId, input.targetLanguage), trimmed);
   return trimmed;
+}
+
+/** One question outcome from a finished session (concept + how it went). */
+export interface SessionAttempt {
+  readonly conceptId: string;
+  readonly qualityRank: number;
+}
+
+/** Everything needed to plant a session's misses in the garden. */
+export interface SessionMistakesInput {
+  readonly profileId: string;
+  readonly sessionId: string;
+  readonly gameFormat: LanguageGameType;
+  readonly targetLanguage: TargetLanguage;
+  readonly attempts: readonly SessionAttempt[];
+}
+
+/**
+ * Plant every *weak* attempt from a finished session as a mistake (Phase 3 wire-
+ * up). The engine classifies each weak attempt (`isMistake` → qualityRank ≥ 2)
+ * into its mistake type; the repo's D-M4 anti-flood then folds repeats into one
+ * plant. Strong attempts are ignored. Sequential so the anti-flood invariant
+ * holds across same-concept repeats within one session. Returns the final list.
+ */
+export async function recordSessionMistakes(
+  storage: MistakeStoragePort,
+  input: SessionMistakesInput,
+  deps: MistakeRepoDeps = defaultDeps,
+): Promise<MistakeEvent[]> {
+  let latest = await loadMistakes(storage, input.profileId, input.targetLanguage);
+  for (const attempt of input.attempts) {
+    const signal = { gameFormat: input.gameFormat, qualityRank: attempt.qualityRank };
+    if (!isMistake(signal)) continue;
+    latest = await recordMistake(
+      storage,
+      {
+        profileId: input.profileId,
+        conceptId: attempt.conceptId,
+        targetLanguage: input.targetLanguage,
+        mistakeType: classify(signal),
+        gameFormat: input.gameFormat,
+        qualityRank: attempt.qualityRank as MistakeQualityRank,
+        sessionId: input.sessionId,
+      },
+      deps,
+    );
+  }
+  return latest;
 }
 
 /**
