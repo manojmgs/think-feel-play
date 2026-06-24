@@ -2,7 +2,7 @@ import { createSupabaseAdminClient } from './supabaseAdmin';
 
 export type VerifiedRequestContext = {
   user: { id: string; email?: string | null };
-  profile: { id: string; roles: string[] | null; active_role: string | null } | null;
+  profile: { id: string; roles: string[] | null; active_role: string | null; subscription_status: string | null } | null;
   supabase: ReturnType<typeof createSupabaseAdminClient>;
 };
 
@@ -17,7 +17,7 @@ export async function verifyRequest(req: Request): Promise<VerifiedRequestContex
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('id, roles, active_role')
+    .select('id, roles, active_role, subscription_status')
     .eq('auth_user_id', user.id)
     .single();
 

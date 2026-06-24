@@ -27,6 +27,7 @@ import React, { useEffect } from 'react';
 import { ParentPinSyncBootstrap } from '@/components/parent/ParentPinSyncBootstrap';
 import { OfflineSyncBootstrap } from '@/components/offline/OfflineSyncBootstrap';
 import { OfflineBanner } from '@/components/offline/OfflineBanner';
+import { useDeviceSessionGuard } from '@/hooks/useDeviceSessionGuard';
 import SharedGamesHub from '@/pages/SharedGamesHub';
 import SharedGamePage from '@/pages/SharedGamePage';
 // Dev/test-only — clock accuracy harness at /hora-clock-test
@@ -124,6 +125,7 @@ function handleAdminLogout(): void {
 }
 
 function AppRoutes() {
+  useDeviceSessionGuard();
   return (
     <Routes>
       <Route path="/" element={<Index />} />

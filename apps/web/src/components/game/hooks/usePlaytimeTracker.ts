@@ -25,17 +25,31 @@ export interface UsePlaytimeTrackerParams {
   readonly isPlaying: boolean;
   /** Called when the daily playtime limit is reached */
   readonly onLimitReached: () => void;
+  /**
+   * Skip local enforcement entirely. True for authenticated (server-tracked)
+   * sessions where session_windows is the canonical cross-device counter, so
+   * localStorage is a cache only. Local enforcement runs for guest/demo only.
+   */
+  readonly disabled: boolean;
 }
 
 export function usePlaytimeTracker({
   profileId,
   isPlaying,
   onLimitReached,
+  disabled,
 }: UsePlaytimeTrackerParams): void {
   const accumulatedRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    // Server-tracked (authenticated) or otherwise exempt: do not enforce the
+    // localStorage limit here — the server session_windows counter is canonical.
+    if (disabled) {
+      flushAndStop(intervalRef, accumulatedRef, profileId);
+      return;
+    }
+
     if (!isPlaying) {
       flushAndStop(intervalRef, accumulatedRef, profileId);
       return;
@@ -59,7 +73,7 @@ export function usePlaytimeTracker({
     }, TICK_INTERVAL_MS);
 
     return () => flushAndStop(intervalRef, accumulatedRef, profileId);
-  }, [isPlaying, profileId, onLimitReached]);
+  }, [isPlaying, profileId, onLimitReached, disabled]);
 }
 
 /** Stop the interval and flush any remaining accumulated seconds. */

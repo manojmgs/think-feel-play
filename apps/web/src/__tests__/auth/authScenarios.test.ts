@@ -287,6 +287,8 @@ describe('Session windows — free tier (integration)', () => {
 });
 
 describe('Multi-device (integration)', () => {
+  // Covered by apps/web/src/hooks/__tests__/useDeviceSessionGuard.test.tsx:
+  // free device polls auth_sessions and self-signs-out when invalidated_at is set.
   it.todo('Free user: second device login invalidates first session via /api/register-session');
   it.todo('Premium user: two devices can be active simultaneously');
 });

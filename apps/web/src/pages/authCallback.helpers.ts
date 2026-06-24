@@ -16,6 +16,9 @@ const CALLBACK_WAIT_MS = 1500;
 const CALLBACK_EXCHANGE_WAIT_MS = 2500;
 const POLL_INTERVAL_MS = 150;
 
+/** safeStorage key holding this device's auth_sessions row id (single-device guard). */
+export const DEVICE_SESSION_ID_KEY = 'device_session_id';
+
 /** Resolve a simple device hint from the current user agent. */
 export function getDeviceHint(): string {
   const ua = navigator.userAgent;
@@ -29,11 +32,17 @@ export function getDeviceHint(): string {
 /** Best-effort device session registration; auth still succeeds if this fails. */
 export async function registerDeviceSession(accessToken: string): Promise<void> {
   try {
-    await fetch('/api/register-session', {
+    const res = await fetch('/api/register-session', {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ deviceHint: getDeviceHint() }),
     });
+    // Persist this device's session id so useDeviceSessionGuard can detect
+    // when it is invalidated by a login on another device (single-device rule).
+    const data = (await res.json().catch(() => null)) as { sessionId?: string | null } | null;
+    if (data?.sessionId) {
+      safeStorage.set(DEVICE_SESSION_ID_KEY, data.sessionId);
+    }
   } catch (error) {
     console.warn('[AuthCallback] register-session failed', error);
   }

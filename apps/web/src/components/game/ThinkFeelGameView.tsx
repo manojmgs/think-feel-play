@@ -19,8 +19,6 @@ import ComingSoonCard from './ComingSoonCard';
 import type { PlayerStats, SkillTotals } from './domain/thinkFeelTypes';
 import {
   ACTIVE_PLAYING_PHASES,
-  PREMIUM_ROLES,
-  PREMIUM_SUB_STATUS,
 } from './domain/thinkFeelConstants';
 import { useThinkFeelGameState } from './hooks/useThinkFeelGameState';
 import { useThinkFeelProfileFlow } from './hooks/useThinkFeelProfileFlow';
@@ -36,7 +34,7 @@ import { buildThinkFeelShellProps } from './buildThinkFeelShellProps';
 export function ThinkFeelGameView() {
   const navigate = useNavigate();
   const { language } = useLanguage();
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const playerProfile = usePlayerProfile();
   const sound = useSoundEffects();
   const sessionSync = useSessionEngineSync();
@@ -100,8 +98,10 @@ export function ThinkFeelGameView() {
     unlockedLevels,
   } = state;
 
-  const isPremiumUser = user?.subscriptionStatus === PREMIUM_SUB_STATUS
-    || (!!user && PREMIUM_ROLES.has(user.role));
+  // Authenticated sessions are governed by the server session_windows counter
+  // (useSessionWindow). The localStorage trackers below only enforce for
+  // guest/demo sessions, which have no access token and no server window.
+  const isServerTracked = Boolean(session?.access_token);
   const isInPlayingPhase = ACTIVE_PLAYING_PHASES.has(gamePhase);
   const childAge = currentProfile?.age ?? 8;
   const childName = currentProfile?.name || player1Name;
@@ -165,6 +165,7 @@ export function ThinkFeelGameView() {
     profileId: profileFlow.profileId,
     isPlaying: isInPlayingPhase,
     onLimitReached: navigation.handleLimitReached,
+    disabled: isServerTracked,
   });
 
   useSessionSyncLifecycle(sessionSync, {
@@ -179,7 +180,7 @@ export function ThinkFeelGameView() {
 
   useFreeSessionTimeout({
     profileId: profileFlow.profileId,
-    isPremium: isPremiumUser,
+    disabled: isServerTracked,
     onTimeout: navigation.handleSessionTimeout,
     isActive: isInPlayingPhase,
   });

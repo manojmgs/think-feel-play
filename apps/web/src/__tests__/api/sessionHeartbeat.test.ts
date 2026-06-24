@@ -38,13 +38,10 @@ describe('api/session-heartbeat', () => {
     await expect(response.json()).resolves.toEqual({ unlimited: true });
   });
 
-  it('fails open when subscription lookup throws unexpectedly', async () => {
-    mocks.singleMock.mockRejectedValue(new Error('db unavailable'));
-    mocks.eqMock.mockReturnValue({ single: mocks.singleMock });
-    mocks.selectMock.mockReturnValue({ eq: mocks.eqMock });
-    mocks.fromMock.mockReturnValue({ select: mocks.selectMock });
+  it('fails open when the session-window RPC throws unexpectedly', async () => {
+    mocks.rpcMock.mockRejectedValue(new Error('db unavailable'));
     mocks.verifyRequestMock.mockResolvedValue({
-      profile: { id: 'profile-1' },
+      profile: { id: 'profile-1', subscription_status: 'free' },
       supabase: {
         from: mocks.fromMock,
         rpc: mocks.rpcMock,
