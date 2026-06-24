@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 import { TIER_0_WORD_COUNT } from '@/data/languagebee/foundationWords';
 import { LanguageSelector, LanguageBadge } from './LanguageSelector';
+import { LevelUpCelebration } from './LevelUpCelebration';
 import {
   TARGET_LANGUAGES,
   CEFR_LEVEL_META,
@@ -106,55 +107,6 @@ interface LanguageBeeHomeProps {
   onFocusedCefrLevelChange?: (level: CEFRLevel | null) => void;
   /** UI language for labels (falls back to supportLanguage, then 'en') */
   uiLang?: string;
-}
-
-// ── Level-up celebration overlay ──────────────────────────────────────────────
-
-function LevelUpCelebration({
-  level,
-  language,
-  onDismiss,
-  uiLang,
-}: {
-  level: CEFRLevel;
-  language: TargetLanguage;
-  onDismiss: () => void;
-  uiLang: string;
-}) {
-  const meta = CEFR_LEVEL_META[level];
-  const langMeta = TARGET_LANGUAGES[language];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-6"
-      onClick={onDismiss}
-    >
-      <motion.div
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.8, opacity: 0 }}
-        transition={{ type: 'spring', damping: 15 }}
-        className="bg-white rounded-3xl p-8 text-center max-w-sm w-full shadow-2xl"
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="text-6xl mb-4">🎉</div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-2">{tUI('levelUp', uiLang)}</h2>
-        <p className="text-gray-600 mb-4">
-          {tUI('levelUpBody', uiLang)} <span className="font-bold text-purple-700">{level} {meta.label}</span> in {langMeta.name}!
-        </p>
-        <p className="text-sm text-gray-500 mb-6">{meta.description}</p>
-        <Button
-          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 font-bold py-6 text-lg"
-          onClick={onDismiss}
-        >
-          {tUI('keepGoing', uiLang)}
-        </Button>
-      </motion.div>
-    </motion.div>
-  );
 }
 
 // ── CEFR progress panel ───────────────────────────────────────────────────────

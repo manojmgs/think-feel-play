@@ -106,6 +106,41 @@ export type LanguageBeeUIKey =
   // Session complete
   | 'sessionComplete'
   | 'wordspracticed'
+  // Phase 1 — Today-with-Bee home: regions
+  | 'regionVocabularyValley'
+  | 'regionGrammarGrove'
+  | 'regionChallengePeak'
+  | 'regionExpressionHeights'
+  // Phase 1 — worlds (fantasy names)
+  | 'worldWordGarden'
+  | 'worldSoundHunter'
+  | 'worldFeelingForest'
+  | 'worldMemoryMatch'
+  | 'worldFillTheBlank'
+  | 'worldSentenceBuilder'
+  | 'worldWordChallenge'
+  | 'worldSpeedRound'
+  | 'worldRewriteTone'
+  | 'worldArgueDebate'
+  // Phase 1 — daily mission reasons (Bee's "why")
+  | 'missionBeeWater'
+  | 'missionBeeGarden'
+  | 'missionBeeFriends'
+  | 'missionBeeJourney'
+  // Phase 1 — home chrome
+  | 'homeTodayWithBee'
+  | 'homeStartMission'
+  | 'homeFreePlayTitle'
+  | 'homeFreePlaySubtitle'
+  | 'homeMoreComing'
+  | 'homeComingSoonTag'
+  | 'homeGardenTitle'
+  | 'homeFlowersGrownLabel'
+  | 'homePlantsToTendLabel'
+  | 'homeEmptyGarden'
+  | 'homeWelcomeFresh'
+  | 'homeWelcomeReturning'
+  | 'homeWelcomeBack'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -322,6 +357,105 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   wordspracticed: {
     en: 'words practiced', hi: 'शब्दों का अभ्यास किया', es: 'palabras practicadas', fr: 'mots pratiqués', ar: 'كلمات تدرّبت عليها', de: 'Wörter geübt',
+  },
+
+  // ── Phase 1: Today-with-Bee home ──────────────────────────────────────────
+  // Regions
+  regionVocabularyValley: {
+    en: 'Vocabulary Valley', hi: 'शब्द घाटी', es: 'Valle de Palabras', fr: 'Vallée des Mots', ar: 'وادي المفردات', de: 'Wörtertal',
+  },
+  regionGrammarGrove: {
+    en: 'Grammar Grove', hi: 'व्याकरण उपवन', es: 'Bosque de Gramática', fr: 'Bosquet de Grammaire', ar: 'بستان القواعد', de: 'Grammatikhain',
+  },
+  regionChallengePeak: {
+    en: 'Challenge Peak', hi: 'चुनौती शिखर', es: 'Pico del Desafío', fr: 'Pic du Défi', ar: 'قمة التحدي', de: 'Gipfel der Herausforderung',
+  },
+  regionExpressionHeights: {
+    en: 'Expression Heights', hi: 'अभिव्यक्ति शिखर', es: 'Cumbres de Expresión', fr: 'Hauteurs d’Expression', ar: 'مرتفعات التعبير', de: 'Höhen des Ausdrucks',
+  },
+  // Worlds
+  worldWordGarden: {
+    en: 'Word Garden', hi: 'शब्द बगिया', es: 'Jardín de Palabras', fr: 'Jardin des Mots', ar: 'حديقة الكلمات', de: 'Wörtergarten',
+  },
+  worldSoundHunter: {
+    en: 'Sound Hunter', hi: 'ध्वनि खोजी', es: 'Cazador de Sonidos', fr: 'Chasseur de Sons', ar: 'صائد الأصوات', de: 'Klangjäger',
+  },
+  worldFeelingForest: {
+    en: 'Feeling Forest', hi: 'भावना वन', es: 'Bosque de Emociones', fr: 'Forêt des Émotions', ar: 'غابة المشاعر', de: 'Gefühlswald',
+  },
+  worldMemoryMatch: {
+    en: 'Memory Match', hi: 'याद मिलान', es: 'Juego de Memoria', fr: 'Jeu de Mémoire', ar: 'لعبة الذاكرة', de: 'Gedächtnisspiel',
+  },
+  worldFillTheBlank: {
+    en: 'Fill the Blank', hi: 'खाली जगह भरो', es: 'Completa el Hueco', fr: 'Complète le Vide', ar: 'املأ الفراغ', de: 'Lückenfüller',
+  },
+  worldSentenceBuilder: {
+    en: 'Sentence Builder', hi: 'वाक्य निर्माता', es: 'Constructor de Frases', fr: 'Bâtisseur de Phrases', ar: 'بنّاء الجمل', de: 'Satzbauer',
+  },
+  worldWordChallenge: {
+    en: 'Word Challenge', hi: 'शब्द चुनौती', es: 'Reto de Palabras', fr: 'Défi des Mots', ar: 'تحدي الكلمات', de: 'Wörter-Challenge',
+  },
+  worldSpeedRound: {
+    en: 'Speed Round', hi: 'तेज़ दौर', es: 'Ronda Rápida', fr: 'Manche Rapide', ar: 'جولة سريعة', de: 'Schnellrunde',
+  },
+  worldRewriteTone: {
+    en: 'Rewrite & Tone', hi: 'फिर लिखो और भाव', es: 'Reescribe y Tono', fr: 'Réécris & Ton', ar: 'أعد الصياغة والنبرة', de: 'Umschreiben & Ton',
+  },
+  worldArgueDebate: {
+    en: 'Argue & Debate', hi: 'तर्क और बहस', es: 'Argumenta y Debate', fr: 'Argumente & Débats', ar: 'ناقش وجادل', de: 'Argumentieren & Debattieren',
+  },
+  // Mission reasons (Bee's "why")
+  missionBeeWater: {
+    en: 'Bee needs water for the garden 🌻', hi: 'मधु को बगिया के लिए पानी चाहिए 🌻', es: 'Bee necesita agua para el jardín 🌻', fr: 'Bee a besoin d’eau pour le jardin 🌻', ar: 'النحلة بحاجة إلى ماء للحديقة 🌻', de: 'Bee braucht Wasser für den Garten 🌻',
+  },
+  missionBeeGarden: {
+    en: 'Bee is growing the garden today 🌱', hi: 'मधु आज बगिया उगा रही है 🌱', es: 'Bee hace crecer el jardín hoy 🌱', fr: 'Bee fait pousser le jardin aujourd’hui 🌱', ar: 'النحلة تُنمّي الحديقة اليوم 🌱', de: 'Bee lässt heute den Garten wachsen 🌱',
+  },
+  missionBeeFriends: {
+    en: 'Bee wants to meet new word friends 🐝', hi: 'मधु नए शब्द दोस्तों से मिलना चाहती है 🐝', es: 'Bee quiere conocer nuevas palabras amigas 🐝', fr: 'Bee veut rencontrer de nouveaux mots amis 🐝', ar: 'النحلة تريد مقابلة أصدقاء كلمات جدد 🐝', de: 'Bee möchte neue Wörterfreunde treffen 🐝',
+  },
+  missionBeeJourney: {
+    en: 'Bee is off on a little journey ✨', hi: 'मधु एक छोटी यात्रा पर है ✨', es: 'Bee sale en un pequeño viaje ✨', fr: 'Bee part pour un petit voyage ✨', ar: 'النحلة في رحلة صغيرة ✨', de: 'Bee macht eine kleine Reise ✨',
+  },
+  // Home chrome
+  homeTodayWithBee: {
+    en: 'Today with Bee', hi: 'आज मधु के साथ', es: 'Hoy con Bee', fr: 'Aujourd’hui avec Bee', ar: 'اليوم مع النحلة', de: 'Heute mit Bee',
+  },
+  homeStartMission: {
+    en: 'Let’s go!', hi: 'चलो शुरू करें!', es: '¡Vamos!', fr: 'C’est parti !', ar: 'هيا بنا!', de: 'Los geht’s!',
+  },
+  homeFreePlayTitle: {
+    en: 'Explore on your own', hi: 'अपने मन से खेलो', es: 'Explora a tu manera', fr: 'Explore à ta façon', ar: 'استكشف بنفسك', de: 'Erkunde auf eigene Faust',
+  },
+  homeFreePlaySubtitle: {
+    en: 'Pick any world you like', hi: 'कोई भी दुनिया चुनो', es: 'Elige el mundo que quieras', fr: 'Choisis le monde que tu veux', ar: 'اختر أي عالم تحب', de: 'Wähle eine Welt, die dir gefällt',
+  },
+  homeMoreComing: {
+    en: 'More worlds are growing', hi: 'और दुनियाएँ बढ़ रही हैं', es: 'Más mundos están creciendo', fr: 'D’autres mondes grandissent', ar: 'المزيد من العوالم تنمو', de: 'Weitere Welten wachsen heran',
+  },
+  homeComingSoonTag: {
+    en: 'Coming soon', hi: 'जल्द आ रहा है', es: 'Próximamente', fr: 'Bientôt', ar: 'قريبًا', de: 'Demnächst',
+  },
+  homeGardenTitle: {
+    en: 'Your Garden', hi: 'तुम्हारी बगिया', es: 'Tu Jardín', fr: 'Ton Jardin', ar: 'حديقتك', de: 'Dein Garten',
+  },
+  homeFlowersGrownLabel: {
+    en: 'flowers grown', hi: 'फूल उगे', es: 'flores crecidas', fr: 'fleurs poussées', ar: 'أزهار نمت', de: 'Blumen gewachsen',
+  },
+  homePlantsToTendLabel: {
+    en: 'plants to tend', hi: 'पौधे संभालने हैं', es: 'plantas por cuidar', fr: 'plantes à soigner', ar: 'نباتات تحتاج رعاية', de: 'Pflanzen zu pflegen',
+  },
+  homeEmptyGarden: {
+    en: 'Your garden is ready to grow 🌱', hi: 'तुम्हारी बगिया उगने को तैयार है 🌱', es: 'Tu jardín está listo para crecer 🌱', fr: 'Ton jardin est prêt à pousser 🌱', ar: 'حديقتك جاهزة لتنمو 🌱', de: 'Dein Garten ist bereit zu wachsen 🌱',
+  },
+  homeWelcomeFresh: {
+    en: 'Welcome back!', hi: 'फिर से स्वागत है!', es: '¡Bienvenido de nuevo!', fr: 'Bon retour !', ar: 'مرحبًا بعودتك!', de: 'Willkommen zurück!',
+  },
+  homeWelcomeReturning: {
+    en: 'Bee missed you!', hi: 'मधु ने तुम्हें याद किया!', es: '¡Bee te echó de menos!', fr: 'Bee s’est ennuyée de toi !', ar: 'اشتاقت إليك النحلة!', de: 'Bee hat dich vermisst!',
+  },
+  homeWelcomeBack: {
+    en: 'So good to see you again!', hi: 'तुम्हें फिर देखकर बहुत अच्छा लगा!', es: '¡Qué bueno verte otra vez!', fr: 'Quel plaisir de te revoir !', ar: 'سعيدة برؤيتك مجددًا!', de: 'Schön, dich wiederzusehen!',
   },
 };
 

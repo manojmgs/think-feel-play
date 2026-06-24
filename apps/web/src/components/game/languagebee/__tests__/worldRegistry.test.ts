@@ -1,0 +1,84 @@
+// @languagebee-mode
+import { describe, it, expect } from 'vitest';
+import {
+  LANGUAGE_WORLDS,
+  REGION_ORDER,
+  WORLD_TILE_CAP_BY_BAND,
+  classifyWorld,
+  selectWorlds,
+  type LanguageWorld,
+} from '../domain/worldRegistry';
+import type { AgeBand } from '@pequemente/shared/types/languagebee';
+
+const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+
+function world(id: LanguageWorld['id']): LanguageWorld {
+  const w = LANGUAGE_WORLDS.find(x => x.id === id);
+  if (!w) throw new Error(`missing world ${id}`);
+  return w;
+}
+
+describe('worldRegistry — structure', () => {
+  it('every world belongs to a known region', () => {
+    for (const w of LANGUAGE_WORLDS) {
+      expect(REGION_ORDER).toContain(w.region);
+    }
+  });
+
+  it('every world has a non-empty i18n name key and emoji', () => {
+    for (const w of LANGUAGE_WORLDS) {
+      expect(w.nameKey.length).toBeGreaterThan(0);
+      expect(w.emoji.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('classifyWorld — gating (AC1.3, AC1.5)', () => {
+  it('hides Debate from young children entirely (above the Bloom ceiling)', () => {
+    expect(classifyWorld(world('argument-debate'), '5-7', 'A1')).toBe('hidden');
+    expect(classifyWorld(world('argument-debate'), '8-10', 'A1')).toBe('hidden');
+    expect(classifyWorld(world('rewrite-tone'), '8-10', 'A1')).toBe('hidden');
+  });
+
+  it('shows Sentence Builder as "coming soon" to a 7-year-old (eligible but unbuilt)', () => {
+    expect(classifyWorld(world('sentence-builder'), '5-7', 'A2')).toBe('coming-soon');
+  });
+
+  it('marks built, age-eligible, CEFR-reached worlds as playable', () => {
+    expect(classifyWorld(world('flashcard'), '3-5', 'A1')).toBe('playable');
+    expect(classifyWorld(world('pronunciation'), '3-5', 'A1')).toBe('playable');
+  });
+
+  it('holds a world as coming-soon until its CEFR floor is reached', () => {
+    // Fill-the-Blank needs A2; at A1 it is not yet playable.
+    expect(classifyWorld(world('sentence-to-word'), '8-10', 'A1')).toBe('coming-soon');
+    expect(classifyWorld(world('sentence-to-word'), '8-10', 'A2')).toBe('playable');
+  });
+});
+
+describe('selectWorlds — caps & ordering (AC1.2)', () => {
+  it('never exceeds the working-memory tile cap for any band', () => {
+    for (const band of ALL_BANDS) {
+      const { playable } = selectWorlds(band, 'A2');
+      expect(playable.length).toBeLessThanOrEqual(WORLD_TILE_CAP_BY_BAND[band]);
+    }
+  });
+
+  it('caps the 3-5 band at 3 playable worlds', () => {
+    const { playable } = selectWorlds('3-5', 'A1');
+    expect(playable.length).toBe(3);
+  });
+
+  it('orders playable worlds by region then cognitive depth', () => {
+    const { playable } = selectWorlds('14-17', 'C1');
+    const regionIdx = playable.map(w => REGION_ORDER.indexOf(w.region));
+    const sorted = [...regionIdx].sort((a, b) => a - b);
+    expect(regionIdx).toEqual(sorted);
+  });
+
+  it('coming-soon worlds are not subject to the playable cap', () => {
+    const { comingSoon } = selectWorlds('14-17', 'A1');
+    // At A1, the higher-CEFR expression worlds are eligible but not yet reached.
+    expect(comingSoon.length).toBeGreaterThan(0);
+  });
+});

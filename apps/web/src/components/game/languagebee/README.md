@@ -2,6 +2,20 @@
 
 Self-contained language learning module following the Hora Española pattern.
 
+## Game-Core Direction (read before building features)
+
+LanguageBee is a **game first** — Bee guides the child through *worlds* and *missions*,
+not a quiz with game paint. The module instantiates the platform arc
+**Learn → Remember → Express → Evolve** on a constant floor of **Safety + Joy**.
+
+- Canonical product spec: [`doc/languagebee/LANGUAGE_BEE_GAME_CORE_PRD.md`](../../../../../../doc/languagebee/LANGUAGE_BEE_GAME_CORE_PRD.md)
+- Implementation plan + acceptance criteria: [`doc/languagebee/LANGUAGE_BEE_IMPLEMENTATION_PLAN.md`](../../../../../../doc/languagebee/LANGUAGE_BEE_IMPLEMENTATION_PLAN.md)
+
+Non-negotiables: no quiz/XP/scores; consequence scenarios only; Bloom + age + working-memory
+gates apply to **all** content (including parent/teacher custom words); reflection is a
+first-class engine step; adaptive difficulty + CEFR are silent/bidirectional, world unlocks
+are one-way and celebrated (never re-locked).
+
 ## Folder Layout
 
 | Folder / File | Contents |
