@@ -56,10 +56,6 @@ import type { LangWord, LanguageSessionKey, WordTopic } from './types/languageBe
 
 const EMOTION_PRACTICE_TOPICS: readonly WordTopic[] = ['feelings', 'relationships', 'identity', 'health'];
 
-function formatEmotionChoice(word: LangWord): string {
-  return `${word.emoji ?? ''} ${word.target.word}`.trim();
-}
-
 function selectEmotionPracticeWords(sessionKey: LanguageSessionKey, count: number): LangWord[] {
   const topicWords = EMOTION_PRACTICE_TOPICS.flatMap((topic) =>
     getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, topic),
@@ -106,24 +102,27 @@ export function EmotionMatchingGame({
     if (sessionKey) {
       const langWords = selectEmotionPracticeWords(sessionKey, SESSION_CONFIG.questionCount);
       const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
+        // Word/emoji → meaning recognition (distinct from Meaning→Word recall).
         const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
-        const wrongChoices = distractors.map(formatEmotionChoice);
-        const correctChoice = formatEmotionChoice(langWord);
-        const allChoices = [correctChoice, ...wrongChoices].sort(() => Math.random() - 0.5);
-        const definitionText = tField(langWord.target.definition, instructionLang);
+        const correctMeaning = tField(langWord.target.definition, instructionLang);
+        const wrongMeanings = distractors
+          .map((word) => tField(word.target.definition, instructionLang))
+          .filter((meaning) => meaning !== correctMeaning);
+        const allChoices = [correctMeaning, ...wrongMeanings].sort(() => Math.random() - 0.5);
+        const promptWord = `${langWord.emoji ?? ''} ${langWord.target.word}`.trim();
         return {
           id: `emotion-${Date.now()}-${idx}`,
           type: 'emotion-matching',
           word: {
             id: langWord.id,
             term: langWord.target.word,
-            definition: definitionText,
+            definition: correctMeaning,
             category: 'emotion',
             primarySkill: EQ_SUB_SKILLS.EMOTION_AWARENESS,
           },
-          prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
+          prompt: `${tUI('whatDoesThisMean', instructionLang)} ${promptWord}`,
           choices: allChoices,
-          correctAnswer: correctChoice,
+          correctAnswer: correctMeaning,
           primarySubSkill: EQ_SUB_SKILLS.EMOTION_AWARENESS,
           ageBand,
           difficulty: 'easy',
