@@ -64,6 +64,7 @@ const _idx = {
     built: false,
     byLevel: new Map<string, LangWord[]>(),
     byTopic: new Map<string, LangWord[]>(),
+    byId: new Map<string, LangWord>(),
 };
 function ensureIndex(): void {
     if (_idx.built)
@@ -77,6 +78,7 @@ function ensureIndex(): void {
         if (!_idx.byTopic.has(kTopic))
             _idx.byTopic.set(kTopic, []);
         _idx.byTopic.get(kTopic)!.push(word);
+        _idx.byId.set(word.id, word);
     }
     _idx.built = true;
 }
@@ -104,6 +106,18 @@ export function getWordsByTarget(language: TargetLanguage, cefrLevel: CEFRLevel,
         return pool;
     const shuffled = [...pool].sort(() => Math.random() - 0.5);
     return shuffled.slice(0, Math.min(count, shuffled.length));
+}
+/**
+ * Get specific words by id, preserving the requested order. Skips ids that are
+ * no longer in the pool. Used by the Mistake Garden to build a repair session
+ * focused on exactly the concept(s) the child missed.
+ */
+export function getWordsByIds(ids: readonly string[]): LangWord[] {
+    ensureIndex();
+    return ids.flatMap(id => {
+        const word = _idx.byId.get(id);
+        return word ? [word] : [];
+    });
 }
 /**
  * Get distractors (wrong-answer choices) for a given word.

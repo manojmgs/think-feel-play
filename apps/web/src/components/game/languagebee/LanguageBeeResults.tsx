@@ -14,7 +14,7 @@
  */
 
 import { motion } from 'framer-motion';
-import { Star, Sparkles, Trophy, ArrowRight, Home, RotateCcw } from 'lucide-react';
+import { Star, Sparkles, Trophy, ArrowRight, Home, RotateCcw, Sprout } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -28,6 +28,10 @@ interface LanguageBeeResultsProps {
   gameName: string;
   reviewWords?: readonly LanguageBeeReviewWord[];
   uiLang?: string;
+  /** Open plants the child can tend right now (Mistake Garden). */
+  openPlantCount?: number;
+  /** Open the session-end garden. Shown only when openPlantCount > 0. */
+  onTendGarden?: () => void;
   onPlayAgain: () => void;
   onChooseGame: () => void;
   onExit: () => void;
@@ -38,6 +42,8 @@ export function LanguageBeeResults({
   gameName,
   reviewWords = [],
   uiLang = 'en',
+  openPlantCount = 0,
+  onTendGarden,
   onPlayAgain,
   onChooseGame,
   onExit,
@@ -204,6 +210,17 @@ export function LanguageBeeResults({
               transition={{ delay: 0.8 }}
               className="space-y-3"
             >
+              {openPlantCount > 0 && onTendGarden && (
+                <Button
+                  onClick={onTendGarden}
+                  size="lg"
+                  className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-lg py-6"
+                >
+                  <Sprout className="w-5 h-5 mr-2" />
+                  {tUI('gardenTendCta', uiLang)}
+                </Button>
+              )}
+
               <Button
                 onClick={onPlayAgain}
                 size="lg"

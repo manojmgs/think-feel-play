@@ -35,7 +35,7 @@ import { toast } from 'sonner';
 
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
-import { getWordsByTarget } from './data/words';
+import { getWordsByTarget, getWordsByIds } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { TARGET_LANGUAGES } from './types/languageBeeLanguage';
 import type {
@@ -52,6 +52,8 @@ interface PronunciationGameProps {
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
   sessionKey?: LanguageSessionKey;
+  /** Mistake Garden repair: when set, the session targets exactly these concepts. */
+  focusWordIds?: readonly string[];
   uiLang?: string;
 }
 
@@ -63,6 +65,7 @@ export function PronunciationGame({
   onComplete,
   onExit,
   sessionKey,
+  focusWordIds,
   uiLang = 'en',
 }: PronunciationGameProps) {
   const targetLanguage = sessionKey?.language ?? 'en';
@@ -219,9 +222,11 @@ export function PronunciationGame({
   const analyzeRef = useRef<(t: string) => void | null>(null);
 
   const initializeGame = useCallback(() => {
-    const langWords = sessionKey
-      ? getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, undefined, QUESTION_COUNT)
-      : getWordsByTarget('en', 'A1', ageBand, undefined, QUESTION_COUNT);
+    const langWords = focusWordIds?.length
+      ? getWordsByIds(focusWordIds)
+      : sessionKey
+        ? getWordsByTarget(sessionKey.language, sessionKey.cefrLevel, sessionKey.ageBand, undefined, QUESTION_COUNT)
+        : getWordsByTarget('en', 'A1', ageBand, undefined, QUESTION_COUNT);
 
     const generatedQuestions: LanguageGameQuestion[] = langWords.map((word, idx) => ({
       id: `pronunciation-${Date.now()}-${idx}`,
@@ -246,7 +251,7 @@ export function PronunciationGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand, instructionLang, sessionKey]);
+  }, [ageBand, instructionLang, sessionKey, focusWordIds]);
 
   useEffect(() => {
     initializeGame();

@@ -141,6 +141,14 @@ export type LanguageBeeUIKey =
   | 'homeWelcomeFresh'
   | 'homeWelcomeReturning'
   | 'homeWelcomeBack'
+  | 'gardenTendTitle'
+  | 'gardenTendHint'
+  | 'gardenTendCta'
+  | 'gardenSkipCta'
+  | 'gardenDoneCta'
+  | 'gardenAllTended'
+  | 'gardenPlantBloomed'
+  | 'gardenPlantHint'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -456,6 +464,30 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   homeWelcomeBack: {
     en: 'So good to see you again!', hi: 'तुम्हें फिर देखकर बहुत अच्छा लगा!', es: '¡Qué bueno verte otra vez!', fr: 'Quel plaisir de te revoir !', ar: 'سعيدة برؤيتك مجددًا!', de: 'Schön, dich wiederzusehen!',
+  },
+  gardenTendTitle: {
+    en: "Let's revisit with Bee 🐝", hi: 'मधु के साथ फिर से देखें 🐝', es: 'Repasemos con Bee 🐝', fr: 'Revoyons avec Bee 🐝', ar: 'لنراجع مع النحلة 🐝', de: 'Schauen wir noch mal mit Bee 🐝',
+  },
+  gardenTendHint: {
+    en: 'Tap a plant to help it grow.', hi: 'पौधे को उगाने में मदद के लिए उस पर टैप करें।', es: 'Toca una planta para ayudarla a crecer.', fr: 'Touche une plante pour l’aider à pousser.', ar: 'انقر على نبتة لمساعدتها على النمو.', de: 'Tippe auf eine Pflanze, damit sie wächst.',
+  },
+  gardenTendCta: {
+    en: 'Tend your garden', hi: 'अपनी बगिया संभालें', es: 'Cuida tu jardín', fr: 'Soigne ton jardin', ar: 'اعتنِ بحديقتك', de: 'Pflege deinen Garten',
+  },
+  gardenSkipCta: {
+    en: 'Maybe later', hi: 'शायद बाद में', es: 'Quizás más tarde', fr: 'Peut-être plus tard', ar: 'ربما لاحقًا', de: 'Vielleicht später',
+  },
+  gardenDoneCta: {
+    en: 'All done', hi: 'हो गया', es: 'Listo', fr: 'Terminé', ar: 'تم', de: 'Fertig',
+  },
+  gardenAllTended: {
+    en: 'Every plant is growing — lovely work! 🌻', hi: 'हर पौधा बढ़ रहा है — बहुत बढ़िया! 🌻', es: 'Cada planta está creciendo, ¡buen trabajo! 🌻', fr: 'Chaque plante pousse — beau travail ! 🌻', ar: 'كل نبتة تنمو — عمل رائع! 🌻', de: 'Jede Pflanze wächst — tolle Arbeit! 🌻',
+  },
+  gardenPlantBloomed: {
+    en: 'It bloomed! 🌻', hi: 'यह खिल गया! 🌻', es: '¡Floreció! 🌻', fr: 'Elle a fleuri ! 🌻', ar: 'لقد أزهرت! 🌻', de: 'Sie ist erblüht! 🌻',
+  },
+  gardenPlantHint: {
+    en: 'needs a little care', hi: 'थोड़ी देखभाल चाहिए', es: 'necesita un poco de cuidado', fr: 'a besoin d’un peu de soin', ar: 'تحتاج بعض العناية', de: 'braucht etwas Pflege',
   },
 };
 

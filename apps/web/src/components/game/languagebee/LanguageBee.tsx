@@ -48,7 +48,10 @@ import {
 import { shouldOfferPlacement } from './engine/placement';
 import { resolvePracticeMode, shouldRecordAdaptiveProgress } from './engine/practiceFocus';
 import { buildReviewWords, type LanguageBeeReviewWord } from './engine/reviewWords';
-import { recordSessionMistakes } from './domain/mistakeRepository';
+import { recordSessionMistakes, applyRepairAttempt } from './domain/mistakeRepository';
+import { selectGardenPlants, routeToWorld } from './engine/mistakes';
+import { getWordsByIds } from './data/words';
+import { SessionEndGarden, type GardenPlant } from './SessionEndGarden';
 import { offlineKv } from '@/services/storage/offlineDb';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
 import { ReflectionStep } from './ReflectionStep';
@@ -58,10 +61,11 @@ import { persistThenReflect } from '@/components/game/reflection/reflectAfterPer
 
 import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
 import type { TargetLanguage, CEFRLevel, LanguageSessionKey, SupportLanguage } from './types/languageBeeLanguage';
+import type { MistakeEvent } from './types/mistakes';
 import { tUI } from './i18n/i18n';
 import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
 
-type Screen = 'home' | 'game' | 'results';
+type Screen = 'home' | 'game' | 'results' | 'garden';
 
 interface LanguageBeeProps {
   profileId: string;
@@ -92,6 +96,13 @@ export function LanguageBee({
     cefrLevel: CEFRLevel;
   } | null>(null);
   const [leveledUpTo, setLeveledUpTo] = useState<CEFRLevel | null>(null);
+
+  // ── Mistake Garden (Phase 3) ───────────────────────────────────────────────
+  // Open plants for the active language, the plant currently being repaired, and
+  // the word that just bloomed (for a gentle celebration line).
+  const [gardenPlants, setGardenPlants] = useState<MistakeEvent[]>([]);
+  const [repairTarget, setRepairTarget] = useState<{ eventId: string; conceptId: string } | null>(null);
+  const [bloomedWord, setBloomedWord] = useState<string | null>(null);
 
   const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
 
@@ -247,7 +258,9 @@ export function LanguageBee({
         conceptId: r.wordId,
         qualityRank: r.qualityRank,
       })),
-    }).catch(() => undefined);
+    })
+      .then(all => setGardenPlants(all.filter(e => !e.repaired)))
+      .catch(() => undefined);
 
     void persistThenReflect({
       persist: () => {
@@ -311,6 +324,64 @@ export function LanguageBee({
     setReviewWords([]);
   };
 
+  // ── Mistake Garden handlers (Phase 3) ──────────────────────────────────────
+
+  /** Open the session-end garden (from the results CTA). */
+  const handleOpenGarden = useCallback(() => {
+    setBloomedWord(null);
+    setCurrentScreen('garden');
+  }, []);
+
+  /** Leave the garden and return home. */
+  const handleGardenDone = useCallback(() => {
+    setBloomedWord(null);
+    setRepairTarget(null);
+    setSelectedGame(null);
+    setGameResults(null);
+    setReviewWords([]);
+    setCurrentScreen('home');
+  }, []);
+
+  /** Tap a plant → launch a short, different-format repair focused on it. */
+  const handleTendPlant = useCallback((event: MistakeEvent) => {
+    setRepairTarget({ eventId: event.id, conceptId: event.conceptId });
+    setBloomedWord(null);
+    setSelectedGame(routeToWorld(event.mistakeType, event.gameFormat));
+    setCurrentScreen('game');
+  }, []);
+
+  /** Repair finished → score the attempt via the engine, then back to the garden. */
+  const handleRepairComplete = useCallback((results: LanguageGameResults) => {
+    const target = repairTarget;
+    if (!target) {
+      handleExitToHome();
+      return;
+    }
+    const attempt = results.questionResults.find(r => r.wordId === target.conceptId);
+    void applyRepairAttempt(
+      offlineKv,
+      profileId,
+      activeLanguage,
+      target.eventId,
+      { format: results.gameType, qualityRank: attempt?.qualityRank ?? 3 },
+      ageBand,
+    )
+      .then(outcome => {
+        setGardenPlants(outcome.events.filter(e => !e.repaired));
+        setBloomedWord(
+          outcome.bloomed
+            ? getWordsByIds([target.conceptId])[0]?.target.word ?? null
+            : null,
+        );
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setRepairTarget(null);
+        setSelectedGame(null);
+        setCurrentScreen('garden');
+      });
+  }, [repairTarget, profileId, activeLanguage, ageBand]);
+
   // ── Build sessionKey for game components ────────────────────────────────────
   const activeLangProgress = multiLangState.languageProgress[activeLanguage];
   const currentCEFRLevel = activeLangProgress?.currentLevel ?? 'A1';
@@ -330,6 +401,24 @@ export function LanguageBee({
     onComplete: handleGameComplete,
     onExit: handleExitToHome,
   };
+
+  // Repair override: when tending a plant, the routed game targets exactly that
+  // concept and reports back through the repair handler (spread onto the 3
+  // repair-capable games only).
+  const repairProps = repairTarget
+    ? { focusWordIds: [repairTarget.conceptId], onComplete: handleRepairComplete }
+    : {};
+
+  // Plants to surface at session end: band-capped, most-failed/overdue first,
+  // enriched with their word label (skip any whose word is no longer in the pool).
+  const gardenItems: GardenPlant[] = useMemo(
+    () =>
+      selectGardenPlants(gardenPlants, ageBand).flatMap(event => {
+        const word = getWordsByIds([event.conceptId])[0];
+        return word ? [{ event, word: word.target.word }] : [];
+      }),
+    [gardenPlants, ageBand],
+  );
 
   // ── Screen routing ─────────────────────────────────────────────────────────
   let mainContent: JSX.Element | null = null;
@@ -367,16 +456,16 @@ export function LanguageBee({
   } else if (currentScreen === 'game' && selectedGame) {
     switch (selectedGame) {
       case 'flashcard':
-        mainContent = <FlashcardGame {...gameProps} />;
+        mainContent = <FlashcardGame {...gameProps} {...repairProps} />;
         break;
       case 'meaning-to-word':
-        mainContent = <MeaningToWordGame {...gameProps} />;
+        mainContent = <MeaningToWordGame {...gameProps} {...repairProps} />;
         break;
       case 'sentence-to-word':
         mainContent = <SentenceToWordGame {...gameProps} />;
         break;
       case 'pronunciation':
-        mainContent = <PronunciationGame {...gameProps} />;
+        mainContent = <PronunciationGame {...gameProps} {...repairProps} />;
         break;
       case 'emotion-matching':
         mainContent = <EmotionMatchingGame {...gameProps} />;
@@ -405,9 +494,21 @@ export function LanguageBee({
         gameName={getGameName(selectedGame)}
         reviewWords={reviewWords}
         uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
+        openPlantCount={gardenItems.length}
+        onTendGarden={handleOpenGarden}
         onPlayAgain={handlePlayAgain}
         onChooseGame={handleChooseGame}
         onExit={onExit}
+      />
+    );
+  } else if (currentScreen === 'garden') {
+    mainContent = (
+      <SessionEndGarden
+        plants={gardenItems}
+        uiLang={multiLangState.supportLanguage ?? normalizedUiLang}
+        justBloomedWord={bloomedWord}
+        onTend={handleTendPlant}
+        onDone={handleGardenDone}
       />
     );
   }
