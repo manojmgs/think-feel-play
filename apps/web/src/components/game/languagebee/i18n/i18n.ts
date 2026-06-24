@@ -74,7 +74,8 @@ export type LanguageBeeUIKey =
   | 'upToForYourAge'
   // Support language switcher
   | 'switchSupportLanguage'
-  | 'helpIn'
+  | 'knownLangTag'
+  | 'practiceLangTag'
   // Level-up celebration
   | 'levelUp'
   | 'levelUpBody'
@@ -123,6 +124,9 @@ export type LanguageBeeUIKey =
   | 'worldSpeedRound'
   | 'worldRewriteTone'
   | 'worldArgueDebate'
+  | 'worldBeeCafe'
+  | 'beeCafeReplyPrompt'
+  | 'beeCafeLangComingSoon'
   // Phase 1 — daily mission reasons (Bee's "why")
   | 'missionBeeWater'
   | 'missionBeeGarden'
@@ -135,6 +139,7 @@ export type LanguageBeeUIKey =
   | 'homeFreePlaySubtitle'
   | 'homeMoreComing'
   | 'homeComingSoonTag'
+  | 'homeUnlocksAtLevel'
   | 'homeGardenTitle'
   | 'homeFlowersGrownLabel'
   | 'homePlantsToTendLabel'
@@ -151,6 +156,20 @@ export type LanguageBeeUIKey =
   | 'gardenPlantBloomed'
   | 'gardenPlantHint'
   | 'gardenPlantGrowing'
+  // Mistake Map Lite — the "Grow" home tab (PRD §9.3)
+  | 'homeTabToday'
+  | 'homeTabGrow'
+  | 'mmTitle'
+  | 'mmSubtitle'
+  | 'mmEmptyTitle'
+  | 'mmEmptyBody'
+  | 'mmCatWords'
+  | 'mmCatGrammar'
+  | 'mmCatSounds'
+  | 'mmCatSentences'
+  | 'mmCount'
+  | 'mmQueueTitle'
+  | 'mmPractice'
   | 'learnTitle'
   | 'learnBuilding'
   | 'learnEmpty'
@@ -298,8 +317,11 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   switchSupportLanguage: {
     en: 'Change help language', hi: 'मदद की भाषा बदलें', es: 'Cambiar idioma de ayuda', fr: "Changer la langue d'aide", ar: 'تغيير لغة المساعدة', de: 'Hilfssprache wechseln',
   },
-  helpIn: {
-    en: 'Help', hi: 'मदद', es: 'Ayuda', fr: 'Aide', ar: 'مساعدة', de: 'Hilfe',
+  knownLangTag: {
+    en: 'I know', hi: 'मेरी भाषा', es: 'Yo sé', fr: 'Je sais', ar: 'أعرف', de: 'Ich kann',
+  },
+  practiceLangTag: {
+    en: 'Learning', hi: 'सीख रहे', es: 'Aprendo', fr: "J'apprends", ar: 'أتعلّم', de: 'Lerne',
   },
   levelUp: {
     en: 'Level up!', hi: 'स्तर ऊपर!', es: '¡Subiste de nivel!', fr: 'Niveau suivant !', ar: 'ترقية المستوى!', de: 'Level Up!',
@@ -428,6 +450,15 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   worldArgueDebate: {
     en: 'Argue & Debate', hi: 'तर्क और बहस', es: 'Argumenta y Debate', fr: 'Argumente & Débats', ar: 'ناقش وجادل', de: 'Argumentieren & Debattieren',
   },
+  worldBeeCafe: {
+    en: 'Bee Café', hi: 'बी कैफ़़े', es: 'Café de Bee', fr: 'Café de Bee', ar: 'مقهى بي', de: 'Bee-Café',
+  },
+  beeCafeReplyPrompt: {
+    en: 'What does Bee say?', hi: 'बी क्या कहती है?', es: '¿Qué dice Bee?', fr: 'Que dit Bee ?', ar: 'ماذا تقول بي؟', de: 'Was sagt Bee?',
+  },
+  beeCafeLangComingSoon: {
+    en: 'Bee Café is coming soon in this language.', hi: 'इस भाषा में बी कैफ़़े जल्द आ रहा है।', es: 'El Café de Bee llegará pronto en este idioma.', fr: 'Le Café de Bee arrive bientôt dans cette langue.', ar: 'مقهى بي قادم قريبًا بهذه اللغة.', de: 'Bee-Café kommt bald in dieser Sprache.',
+  },
   // Mission reasons (Bee's "why")
   missionBeeWater: {
     en: 'Bee needs water for the garden 🌻', hi: 'मधु को बगिया के लिए पानी चाहिए 🌻', es: 'Bee necesita agua para el jardín 🌻', fr: 'Bee a besoin d’eau pour le jardin 🌻', ar: 'النحلة بحاجة إلى ماء للحديقة 🌻', de: 'Bee braucht Wasser für den Garten 🌻',
@@ -459,6 +490,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   homeComingSoonTag: {
     en: 'Coming soon', hi: 'जल्द आ रहा है', es: 'Próximamente', fr: 'Bientôt', ar: 'قريبًا', de: 'Demnächst',
+  },
+  homeUnlocksAtLevel: {
+    en: 'Grows at', hi: 'इस स्तर पर खिलेगा', es: 'Florece en', fr: 'Fleurit au niveau', ar: 'يزدهر عند', de: 'Erblüht ab',
   },
   homeGardenTitle: {
     en: 'Your Garden', hi: 'तुम्हारी बगिया', es: 'Tu Jardín', fr: 'Ton Jardin', ar: 'حديقتك', de: 'Dein Garten',
@@ -507,6 +541,46 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   gardenPlantGrowing: {
     en: 'growing nicely 🌿', hi: 'अच्छे से बढ़ रहा है 🌿', es: 'creciendo bien 🌿', fr: 'pousse bien 🌿', ar: 'تنمو بشكل جميل 🌿', de: 'wächst schön 🌿',
+  },
+  // Mistake Map Lite — "Grow" home tab
+  homeTabToday: {
+    en: 'Today', hi: 'आज', es: 'Hoy', fr: 'Aujourd’hui', ar: 'اليوم', de: 'Heute',
+  },
+  homeTabGrow: {
+    en: 'Grow', hi: 'बढ़ो', es: 'Crecer', fr: 'Grandir', ar: 'انمُ', de: 'Wachsen',
+  },
+  mmTitle: {
+    en: 'Let’s grow together 🌱', hi: 'चलो साथ बढ़ें 🌱', es: 'Crezcamos juntos 🌱', fr: 'Grandissons ensemble 🌱', ar: 'لننمُ معًا 🌱', de: 'Lass uns zusammen wachsen 🌱',
+  },
+  mmSubtitle: {
+    en: 'A few things to practice with Bee', hi: 'मधु के साथ अभ्यास की कुछ बातें', es: 'Algunas cosas para practicar con Bee', fr: 'Quelques choses à pratiquer avec Bee', ar: 'بعض الأشياء لتتدرب عليها مع النحلة', de: 'Ein paar Dinge zum Üben mit Bee',
+  },
+  mmEmptyTitle: {
+    en: 'Nothing to grow right now 🌟', hi: 'अभी कुछ बढ़ाने को नहीं 🌟', es: 'Nada que cultivar ahora 🌟', fr: 'Rien à faire pousser pour l’instant 🌟', ar: 'لا شيء لتنميته الآن 🌟', de: 'Gerade nichts zu pflegen 🌟',
+  },
+  mmEmptyBody: {
+    en: 'You tended everything — come back after you play!', hi: 'सब संभाल लिया — खेलने के बाद फिर आना!', es: '¡Cuidaste todo, vuelve después de jugar!', fr: 'Tu as tout soigné — reviens après avoir joué !', ar: 'لقد اعتنيت بكل شيء — عُد بعد اللعب!', de: 'Du hast alles gepflegt — komm nach dem Spielen wieder!',
+  },
+  mmCatWords: {
+    en: 'Words to grow', hi: 'शब्द बढ़ाने हैं', es: 'Palabras por crecer', fr: 'Mots à faire pousser', ar: 'كلمات لتنميتها', de: 'Wörter zum Wachsen',
+  },
+  mmCatGrammar: {
+    en: 'Sentence patterns', hi: 'वाक्य के पैटर्न', es: 'Patrones de frases', fr: 'Schémas de phrases', ar: 'أنماط الجُمل', de: 'Satzmuster',
+  },
+  mmCatSounds: {
+    en: 'Sounds to tune', hi: 'ध्वनियाँ सुधारनी हैं', es: 'Sonidos por afinar', fr: 'Sons à affiner', ar: 'أصوات لضبطها', de: 'Laute zum Feinschliff',
+  },
+  mmCatSentences: {
+    en: 'Sentences to build', hi: 'वाक्य बनाने हैं', es: 'Frases por construir', fr: 'Phrases à construire', ar: 'جُمل لبنائها', de: 'Sätze zum Bauen',
+  },
+  mmCount: {
+    en: 'to grow', hi: 'बढ़ाने को', es: 'por crecer', fr: 'à cultiver', ar: 'لتنميتها', de: 'zu pflegen',
+  },
+  mmQueueTitle: {
+    en: 'Practice next with Bee', hi: 'मधु के साथ आगे अभ्यास', es: 'Practica lo siguiente con Bee', fr: 'Pratique la suite avec Bee', ar: 'تدرّب تاليًا مع النحلة', de: 'Übe als Nächstes mit Bee',
+  },
+  mmPractice: {
+    en: 'Practice', hi: 'अभ्यास', es: 'Practicar', fr: 'Pratiquer', ar: 'تدرّب', de: 'Üben',
   },
   learnTitle: {
     en: 'Learning with Bee 🐝', hi: 'मधु के साथ सीखना 🐝', es: 'Aprende con Bee 🐝', fr: 'Apprendre avec Bee 🐝', ar: 'تعلّم مع النحلة 🐝', de: 'Lernen mit Bee 🐝',

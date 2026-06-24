@@ -91,7 +91,8 @@ export const LANGUAGE_WORLDS: readonly LanguageWorld[] = [
   { id: 'meaning-to-word',  nameKey: 'worldMemoryMatch',    emoji: '🧠', region: 'vocabulary-valley', minAge: 5,  available: true },
   { id: 'sentence-to-word', nameKey: 'worldFillTheBlank',   emoji: '📝', region: 'grammar-grove',     minAge: 6,  minCEFR: 'A2', available: true },
   { id: 'sentence-builder', nameKey: 'worldSentenceBuilder', emoji: '🏗️', region: 'grammar-grove',    minAge: 7,  minCEFR: 'A2', available: false },
-  { id: 'mixed-practice',   nameKey: 'worldWordChallenge',  emoji: '⚡', region: 'challenge-peak',     minAge: 8,  minCEFR: 'A2', available: false },
+  { id: 'bee-cafe',         nameKey: 'worldBeeCafe',        emoji: '☕', region: 'grammar-grove',     minAge: 5,  available: true },
+  { id: 'mixed-practice',   nameKey: 'worldWordChallenge',  emoji: '⚡', region: 'challenge-peak',     minAge: 8,  minCEFR: 'A2', available: true },
   { id: 'timed-practice',   nameKey: 'worldSpeedRound',     emoji: '⏱️', region: 'challenge-peak',     minAge: 8,  minCEFR: 'A2', available: false },
   { id: 'rewrite-tone',     nameKey: 'worldRewriteTone',    emoji: '🎭', region: 'expression-heights', minAge: 11, minCEFR: 'B2', available: false },
   { id: 'argument-debate',  nameKey: 'worldArgueDebate',    emoji: '💬', region: 'expression-heights', minAge: 13, minCEFR: 'C1', available: false },
@@ -123,6 +124,22 @@ export function classifyWorld(
   if (!world.available) return 'coming-soon';
   if (world.minCEFR && cefrRank(world.minCEFR) > cefrRank(cefr)) return 'coming-soon';
   return 'playable';
+}
+
+/**
+ * The CEFR level that will open a coming-soon world — but ONLY when the engine
+ * is built and CEFR is the *sole* remaining gate. Returns null when the world
+ * is not yet built (honest "more coming", no false promise), already open, or
+ * has no CEFR floor. Pure; mirrors `classifyWorld` so the two never disagree.
+ */
+export function worldUnlockLevel(
+  world: LanguageWorld,
+  ageBand: AgeBand,
+  cefr: CEFRLevel,
+): CEFRLevel | null {
+  if (classifyWorld(world, ageBand, cefr) !== 'coming-soon') return null;
+  if (!world.available) return null;
+  return world.minCEFR ?? null;
 }
 
 export interface WorldSelection {

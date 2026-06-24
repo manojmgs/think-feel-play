@@ -87,6 +87,7 @@ export type LanguageGameType =
   | 'timed-practice'
   | 'rewrite-tone'
   | 'argument-debate'
+  | 'bee-cafe' // Phase 2: consequence-based café roleplay (speaking / APPLY)
   | 'pronunciation'; // NEW: Expert-recommended (HIGHEST PRIORITY)
 
 /**

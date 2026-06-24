@@ -15,14 +15,18 @@
  * logic are unchanged. New language props are additive.
  */
 
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import { TodayWithBeeHome } from './home-v2/TodayWithBeeHome';
+import { HomeTabBar, type HomeTab } from './home-v2/HomeTabBar';
+import { MistakeMapHome, type MistakeMapQueueItem } from './home-v2/MistakeMapHome';
 import { PlacementCheck } from './PlacementCheck';
 import { FlashcardGame } from './FlashcardGame';
 import { SentenceToWordGame } from './SentenceToWordGame';
 import { PronunciationGame } from './PronunciationGame';
 import { EmotionMatchingGame } from './EmotionMatchingGame';
 import { MeaningToWordGame } from './MeaningToWordGame';
+import { WordChallengeGame } from './WordChallengeGame';
+import { BeeCafeGame } from './BeeCafeGame';
 import { LanguageBeeResults } from './LanguageBeeResults';
 import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
 import {
@@ -46,10 +50,12 @@ import {
   type MultiLangProgressState,
 } from './domain/multiLangProgressRepository';
 import { shouldOfferPlacement } from './engine/placement';
+import { shouldOfferBrainBreak } from './engine/brainBreak';
+import { RegulationAnchor } from '@/components/game/regulation/RegulationAnchor';
 import { resolvePracticeMode, shouldRecordAdaptiveProgress } from './engine/practiceFocus';
 import { buildReviewWords, type LanguageBeeReviewWord } from './engine/reviewWords';
-import { recordSessionMistakes, applyRepairAttempt } from './domain/mistakeRepository';
-import { selectGardenPlants, routeToWorld } from './engine/mistakes';
+import { recordSessionMistakes, applyRepairAttempt, getOpenMistakes } from './domain/mistakeRepository';
+import { selectGardenPlants, routeToWorld, buildMistakeMap, buildRevisionQueue, gardenPlantCap } from './engine/mistakes';
 import { getWordsByIds } from './data/words';
 import { SessionEndGarden, type GardenPlant } from './SessionEndGarden';
 import { offlineKv } from '@/services/storage/offlineDb';
@@ -65,7 +71,7 @@ import type { MistakeEvent } from './types/mistakes';
 import { tUI } from './i18n/i18n';
 import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
 
-type Screen = 'home' | 'game' | 'results' | 'garden';
+type Screen = 'home' | 'game' | 'brain-break' | 'results' | 'garden' | 'mistake-map';
 
 interface LanguageBeeProps {
   profileId: string;
@@ -101,7 +107,11 @@ export function LanguageBee({
   // Open plants for the active language, the plant currently being repaired, and
   // the word that just bloomed (for a gentle celebration line).
   const [gardenPlants, setGardenPlants] = useState<MistakeEvent[]>([]);
-  const [repairTarget, setRepairTarget] = useState<{ eventId: string; conceptId: string } | null>(null);
+  const [repairTarget, setRepairTarget] = useState<{
+    eventId: string;
+    conceptId: string;
+    origin: Extract<Screen, 'garden' | 'mistake-map'>;
+  } | null>(null);
   const [bloomedWord, setBloomedWord] = useState<string | null>(null);
 
   const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
@@ -127,6 +137,18 @@ export function LanguageBee({
   const activeLanguage = multiLangState.activeLanguage;
   const isFirstLaunch = multiLangState.startedLanguages.length === 0
     || !loadMultiLangState(storage, profileId);
+
+  // ── Mistake Garden: hydrate open plants for the active language ─────────────
+  // The "Grow" home tab and the session-end garden both read these. Loaded
+  // offline-first from the same IndexedDB the session writes; a failed read just
+  // leaves the tab empty until next time (never blocks the home).
+  useEffect(() => {
+    let cancelled = false;
+    void getOpenMistakes(offlineKv, profileId, activeLanguage)
+      .then(open => { if (!cancelled) setGardenPlants(open); })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [profileId, activeLanguage]);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
 
@@ -176,6 +198,7 @@ export function LanguageBee({
       'rewrite-tone': 'Rewrite & Tone',
       'argument-debate': 'Argument & Debate',
       'sentence-builder': 'Sentence Builder',
+      'bee-cafe': 'Bee Café',
     };
     return names[gameType] || 'Language Game';
   }, []);
@@ -193,7 +216,10 @@ export function LanguageBee({
 
   const handleGameComplete = useCallback((results: LanguageGameResults) => {
     setGameResults(results);
-    setCurrentScreen('results');
+    // Emotional-Safety (Pillar 8 / §19): after a genuinely hard stretch, offer a
+    // shame-free breathing buddy BEFORE results — never framed around failure.
+    const struggled = shouldOfferBrainBreak(results.questionResults.map(r => r.qualityRank));
+    setCurrentScreen(struggled ? 'brain-break' : 'results');
 
     // ── Original progress tracking (unchanged) ──────────────────────────────
     const newProgress = recordGameSession(storage, profileId, results);
@@ -310,6 +336,11 @@ export function LanguageBee({
     setReviewWords([]);
   };
 
+  /** Brain-break finished — continue to the normal results screen. Never blocks. */
+  const handleBrainBreakComplete = useCallback(() => {
+    setCurrentScreen('results');
+  }, []);
+
   const handleChooseGame = () => {
     setCurrentScreen('home');
     setSelectedGame(null);
@@ -344,11 +375,15 @@ export function LanguageBee({
 
   /** Tap a plant → launch a short, different-format repair focused on it. */
   const handleTendPlant = useCallback((event: MistakeEvent) => {
-    setRepairTarget({ eventId: event.id, conceptId: event.conceptId });
+    setRepairTarget({
+      eventId: event.id,
+      conceptId: event.conceptId,
+      origin: currentScreen === 'mistake-map' ? 'mistake-map' : 'garden',
+    });
     setBloomedWord(null);
     setSelectedGame(routeToWorld(event.mistakeType, event.gameFormat));
     setCurrentScreen('game');
-  }, []);
+  }, [currentScreen]);
 
   /** Repair finished → score the attempt via the engine, then back to the garden. */
   const handleRepairComplete = useCallback((results: LanguageGameResults) => {
@@ -376,9 +411,9 @@ export function LanguageBee({
       })
       .catch(() => undefined)
       .finally(() => {
-        setRepairTarget(null);
         setSelectedGame(null);
-        setCurrentScreen('garden');
+        setCurrentScreen(target.origin);
+        setRepairTarget(null);
       });
   }, [repairTarget, profileId, activeLanguage, ageBand]);
 
@@ -420,6 +455,28 @@ export function LanguageBee({
     [gardenPlants, ageBand],
   );
 
+  // ── Mistake Map Lite ("Grow" tab): buckets + a band-capped "practice next"
+  // queue, each enriched with its word label (skip concepts no longer in pool).
+  const mistakeMapCategories = useMemo(
+    () => buildMistakeMap(gardenPlants),
+    [gardenPlants],
+  );
+  const revisionQueue: MistakeMapQueueItem[] = useMemo(
+    () =>
+      buildRevisionQueue(gardenPlants)
+        .flatMap(item => {
+          const word = getWordsByIds([item.event.conceptId])[0];
+          return word ? [{ ...item, word: word.target.word }] : [];
+        })
+        .slice(0, gardenPlantCap(ageBand)),
+    [gardenPlants, ageBand],
+  );
+
+  /** Switch between the "Today" home and the "Grow" (Mistake Map) tab. */
+  const handleSelectTab = useCallback((tab: HomeTab) => {
+    setCurrentScreen(tab === 'today' ? 'home' : 'mistake-map');
+  }, []);
+
   // ── Screen routing ─────────────────────────────────────────────────────────
   let mainContent: JSX.Element | null = null;
 
@@ -435,23 +492,48 @@ export function LanguageBee({
         onSkip={handlePlacementSkip}
       />
     ) : (
-      <TodayWithBeeHome
-        profileId={profileId}
-        childName={childName}
-        ageBand={ageBand}
-        lang={multiLangState.supportLanguage ?? normalizedUiLang}
-        onPlayWorld={handleSelectGame}
-        activeLanguage={activeLanguage}
-        currentLevel={currentCEFRLevel}
-        languageProgress={multiLangState.languageProgress}
-        supportLanguage={multiLangState.supportLanguage ?? 'en'}
-        onLanguageChange={handleLanguageChange}
-        onSupportLanguageChange={handleSupportLanguageChange}
-        showLanguageOnboarding={isFirstLaunch}
-        justLeveledUpTo={leveledUpTo}
-        onDismissLevelUp={() => setLeveledUpTo(null)}
-        onExit={onExit}
-      />
+      <>
+        <HomeTabBar
+          active="today"
+          lang={multiLangState.supportLanguage ?? normalizedUiLang}
+          growCount={gardenPlants.length}
+          onSelect={handleSelectTab}
+        />
+        <TodayWithBeeHome
+          profileId={profileId}
+          childName={childName}
+          ageBand={ageBand}
+          lang={multiLangState.supportLanguage ?? normalizedUiLang}
+          onPlayWorld={handleSelectGame}
+          activeLanguage={activeLanguage}
+          currentLevel={currentCEFRLevel}
+          languageProgress={multiLangState.languageProgress}
+          supportLanguage={multiLangState.supportLanguage ?? 'en'}
+          onLanguageChange={handleLanguageChange}
+          onSupportLanguageChange={handleSupportLanguageChange}
+          showLanguageOnboarding={isFirstLaunch}
+          justLeveledUpTo={leveledUpTo}
+          onDismissLevelUp={() => setLeveledUpTo(null)}
+          onExit={onExit}
+        />
+      </>
+    );
+  } else if (currentScreen === 'mistake-map') {
+    mainContent = (
+      <>
+        <HomeTabBar
+          active="grow"
+          lang={multiLangState.supportLanguage ?? normalizedUiLang}
+          growCount={gardenPlants.length}
+          onSelect={handleSelectTab}
+        />
+        <MistakeMapHome
+          categories={mistakeMapCategories}
+          queue={revisionQueue}
+          lang={multiLangState.supportLanguage ?? normalizedUiLang}
+          onPractice={handleTendPlant}
+        />
+      </>
     );
   } else if (currentScreen === 'game' && selectedGame) {
     switch (selectedGame) {
@@ -470,6 +552,12 @@ export function LanguageBee({
       case 'emotion-matching':
         mainContent = <EmotionMatchingGame {...gameProps} />;
         break;
+      case 'mixed-practice':
+        mainContent = <WordChallengeGame {...gameProps} />;
+        break;
+      case 'bee-cafe':
+        mainContent = <BeeCafeGame {...gameProps} />;
+        break;
       default:
         mainContent = (
           <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
@@ -487,6 +575,19 @@ export function LanguageBee({
         );
         break;
     }
+  } else if (currentScreen === 'brain-break') {
+    // Shame-free regulation break (platform RegulationAnchor) offered after a hard
+    // stretch. Age-tuned breathing/grounding; its onComplete is the only exit.
+    mainContent = (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-purple-50 to-blue-50 p-4">
+        <RegulationAnchor
+          ageBand={ageBand}
+          childName={childName}
+          language={multiLangState.supportLanguage ?? normalizedUiLang}
+          onComplete={handleBrainBreakComplete}
+        />
+      </div>
+    );
   } else if (currentScreen === 'results' && gameResults && selectedGame) {
     mainContent = (
       <LanguageBeeResults
@@ -516,7 +617,7 @@ export function LanguageBee({
   return (
     <>
       {mainContent}
-      {showReflectionGate && reflectionContext && (
+      {showReflectionGate && reflectionContext && currentScreen !== 'brain-break' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <ReflectionStep
             ageBand={ageBand}

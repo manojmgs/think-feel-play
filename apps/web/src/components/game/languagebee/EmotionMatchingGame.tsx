@@ -401,22 +401,22 @@ export function EmotionMatchingGame({
                       <Button
                         variant="outline"
                         size="lg"
-                        className={`w-full py-6 md:py-8 text-xl md:text-2xl font-bold transition-all ${
+                        className={`w-full h-auto min-h-[3.5rem] whitespace-normal break-words px-4 md:px-8 py-4 md:py-8 text-base sm:text-xl md:text-2xl font-bold leading-snug transition-all ${
                           showResult
                             ? isCorrect
                               ? 'bg-green-100 border-green-500 text-green-700 shadow-lg'
                               : 'bg-red-100 border-red-500 text-red-700'
                             : isSelected
-                            ? 'bg-pink-100 border-pink-500 border-2'
-                            : 'hover:bg-pink-50 hover:border-pink-300 border-2'
+                            ? 'bg-pink-100 border-pink-500 border-2 text-pink-900'
+                            : 'bg-white text-gray-800 hover:bg-pink-50 hover:text-pink-900 hover:border-pink-300 border-2'
                         }`}
                         onClick={() => handleAnswerSelect(choice)}
                         disabled={showFeedback || isBlocking}
                       >
-                        <span className="flex items-center justify-center gap-3">
+                        <span className="flex w-full items-center justify-center gap-3 text-center">
                           {choice}
                           {showResult && isCorrect && (
-                            <Heart className="w-6 h-6 fill-current animate-bounce" />
+                            <Heart className="w-6 h-6 shrink-0 fill-current animate-bounce" />
                           )}
                         </span>
                       </Button>

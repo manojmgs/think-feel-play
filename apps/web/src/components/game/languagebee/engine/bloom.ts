@@ -43,6 +43,7 @@ export const GAME_TYPE_TO_BLOOM: Record<LanguageGameType, BloomLevel> = {
   'mixed-practice': 'REMEMBER',
   'rewrite-tone': 'EVALUATE',
   'argument-debate': 'EVALUATE',
+  'bee-cafe': 'APPLY',
 };
 
 /** Resolve the Bloom level a game format trains. */

@@ -277,9 +277,11 @@ interface LanguageBadgeProps {
   language: TargetLanguage;
   cefrLevel: CEFRLevel;
   onClick: () => void;
+  /** Optional role label (e.g. "Learning") shown before the CEFR level. */
+  label?: string;
 }
 
-export function LanguageBadge({ language, cefrLevel, onClick }: LanguageBadgeProps) {
+export function LanguageBadge({ language, cefrLevel, onClick, label }: LanguageBadgeProps) {
   const meta = TARGET_LANGUAGES[language];
   const c = LEVEL_COLORS[cefrLevel];
 
@@ -293,6 +295,7 @@ export function LanguageBadge({ language, cefrLevel, onClick }: LanguageBadgePro
       `}
     >
       <span className="text-base leading-none">{meta.flag}</span>
+      {label && <span className="font-semibold">{label}</span>}
       <span>{cefrLevel}</span>
     </button>
   );
