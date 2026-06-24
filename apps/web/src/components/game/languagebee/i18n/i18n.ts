@@ -157,6 +157,10 @@ export type LanguageBeeUIKey =
   | 'learnNewLabel'
   | 'learnReason_review'
   | 'learnReason_new'
+  | 'learnStartCta'
+  | 'learnDoneTitle'
+  | 'learnDoneBody'
+  | 'learnAgainCta'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -520,6 +524,18 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   learnReason_new: {
     en: 'New', hi: 'नया', es: 'Nueva', fr: 'Nouveau', ar: 'جديد', de: 'Neu',
+  },
+  learnStartCta: {
+    en: 'Start with Bee 🐝', hi: 'मधु के साथ शुरू करें 🐝', es: 'Empieza con Bee 🐝', fr: 'Commence avec Bee 🐝', ar: 'ابدأ مع النحلة 🐝', de: 'Mit Bee starten 🐝',
+  },
+  learnDoneTitle: {
+    en: 'Session complete! 🌟', hi: 'सत्र पूरा हुआ! 🌟', es: '¡Sesión completa! 🌟', fr: 'Séance terminée ! 🌟', ar: 'انتهت الجلسة! 🌟', de: 'Sitzung fertig! 🌟',
+  },
+  learnDoneBody: {
+    en: 'Bee saved your progress. See you next time!', hi: 'मधु ने आपकी प्रगति सहेजी। अगली बार मिलते हैं!', es: 'Bee guardó tu progreso. ¡Hasta la próxima!', fr: 'Bee a enregistré tes progrès. À la prochaine !', ar: 'حفظت النحلة تقدمك. إلى اللقاء!', de: 'Bee hat deinen Fortschritt gespeichert. Bis bald!',
+  },
+  learnAgainCta: {
+    en: 'Learn again', hi: 'फिर से सीखें', es: 'Aprender otra vez', fr: 'Apprendre encore', ar: 'تعلّم مرة أخرى', de: 'Nochmal lernen',
   },
 };
 
