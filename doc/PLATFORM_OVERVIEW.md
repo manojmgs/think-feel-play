@@ -149,7 +149,7 @@ endSession()
   → SessionSummary               → parent dashboard
 ```
 
-→ **Reference:** `doc/UNIFIED_SESSION_ARCHITECTURE.md`, `packages/pedagogy/src/session-engine/`
+→ **Reference:** `doc/architecture/PLATFORM_RUNTIME_ARCHITECTURE.md`, `packages/pedagogy/src/session-engine/`
 
 ---
 
@@ -180,7 +180,7 @@ The `AdaptiveEngine` decides **what to teach next**, in priority order:
 >
 > Reference implementation: `apps/web/src/components/game/languagebee/{types/mistakes.ts, domain/mistakeRepository.ts}` + `packages/shared/src/types/languagebee.ts` (`MistakeType`, `MISTAKE_TYPE_DETECTABLE_FROM`). **Do not** duplicate the SR mastery signal — the repair log records *what* went wrong; the adaptive engine still owns *which* item is weak.
 
-→ **Reference:** `doc/UNIFIED_SESSION_ARCHITECTURE.md`, `packages/pedagogy/src/adaptive-engine/`
+→ **Reference:** `doc/architecture/PLATFORM_RUNTIME_ARCHITECTURE.md`, `packages/pedagogy/src/adaptive-engine/`
 
 ---
 
@@ -218,7 +218,7 @@ Exit options:
   course  → targeted course redirect (skill+subSkill, never generic)
 ```
 
-→ **Reference:** `doc/REFLECTION_GATE_SPECIFICATION_V1.1.md`, `doc/THINKING_OS_DESIGN_MASTER.md §8`
+→ **Reference:** `doc/REFLECTION_GATE_SPECIFICATION_V1.1.md`
 
 ---
 
