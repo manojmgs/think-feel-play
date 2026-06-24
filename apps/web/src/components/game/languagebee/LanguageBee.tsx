@@ -17,6 +17,7 @@
 
 import { useState, useCallback, useMemo } from 'react';
 import { LanguageBeeHome } from './LanguageBeeHome';
+import { TodayWithBeeHome } from './home-v2/TodayWithBeeHome';
 import { PlacementCheck } from './PlacementCheck';
 import { FlashcardGame } from './FlashcardGame';
 import { SentenceToWordGame } from './SentenceToWordGame';
@@ -68,6 +69,12 @@ interface LanguageBeeProps {
   onExit: () => void;
   /** UI language for labels (default: 'en') */
   uiLang?: string;
+  /**
+   * Home surface (default: 'today-with-bee' = Phase 1 mission home).
+   * First launch always uses the 'classic' home so language onboarding runs.
+   * Pass 'classic' to force the legacy home.
+   */
+  homeVariant?: 'classic' | 'today-with-bee';
 }
 
 export function LanguageBee({
@@ -76,6 +83,7 @@ export function LanguageBee({
   ageBand,
   onExit,
   uiLang = 'en',
+  homeVariant = 'today-with-bee',
 }: LanguageBeeProps) {
   const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
@@ -329,7 +337,27 @@ export function LanguageBee({
         onComplete={handlePlacementComplete}
         onSkip={handlePlacementSkip}
       />
+    ) : homeVariant === 'today-with-bee' ? (
+      <TodayWithBeeHome
+        profileId={profileId}
+        childName={childName}
+        ageBand={ageBand}
+        lang={multiLangState.supportLanguage ?? normalizedUiLang}
+        onPlayWorld={handleSelectGame}
+        activeLanguage={activeLanguage}
+        currentLevel={currentCEFRLevel}
+        languageProgress={multiLangState.languageProgress}
+        supportLanguage={multiLangState.supportLanguage ?? 'en'}
+        onLanguageChange={handleLanguageChange}
+        onSupportLanguageChange={handleSupportLanguageChange}
+        showLanguageOnboarding={isFirstLaunch}
+        justLeveledUpTo={leveledUpTo}
+        onDismissLevelUp={() => setLeveledUpTo(null)}
+        onExit={onExit}
+      />
     ) : (
+        // homeVariant='classic' — the legacy home.
+
         <LanguageBeeHome
           profileId={profileId}
           childName={childName}

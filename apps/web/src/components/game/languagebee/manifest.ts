@@ -23,6 +23,11 @@ export const languageBeeManifest: ModuleManifest = {
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-purple-400 to-pink-500',
+  companion: {
+    name: 'Bee',
+    avatar: '🐝',
+    persona: 'A warm, encouraging guide who needs the child\'s help',
+  },
   component: () =>
     import('./LanguageBee').then((m) => ({
       default: m.LanguageBee as unknown as ComponentType<GameModuleProps>,

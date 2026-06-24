@@ -77,3 +77,13 @@ export {
   SR_SESSION_CONFIG_BY_AGE_BAND,
   CEFR_RECOMMENDED_MIN_AGE_BAND,
 } from './spacedRepetition';
+
+// ── Mistake Garden types (Phase 0) ───────────────────────────────────────────
+export type {
+  MistakeEvent,
+  MistakeQualityRank,
+  RecordMistakeInput,
+  MistakeStoragePort,
+} from './mistakes';
+
+export { openMistakeIdentity } from './mistakes';
