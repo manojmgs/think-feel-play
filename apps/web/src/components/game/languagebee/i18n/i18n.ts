@@ -150,6 +150,13 @@ export type LanguageBeeUIKey =
   | 'gardenPlantBloomed'
   | 'gardenPlantHint'
   | 'gardenPlantGrowing'
+  | 'learnTitle'
+  | 'learnBuilding'
+  | 'learnEmpty'
+  | 'learnReviewsLabel'
+  | 'learnNewLabel'
+  | 'learnReason_review'
+  | 'learnReason_new'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -492,6 +499,27 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   gardenPlantGrowing: {
     en: 'growing nicely 🌿', hi: 'अच्छे से बढ़ रहा है 🌿', es: 'creciendo bien 🌿', fr: 'pousse bien 🌿', ar: 'تنمو بشكل جميل 🌿', de: 'wächst schön 🌿',
+  },
+  learnTitle: {
+    en: 'Learning with Bee 🐝', hi: 'मधु के साथ सीखना 🐝', es: 'Aprende con Bee 🐝', fr: 'Apprendre avec Bee 🐝', ar: 'تعلّم مع النحلة 🐝', de: 'Lernen mit Bee 🐝',
+  },
+  learnBuilding: {
+    en: 'Bee is choosing your words…', hi: 'मधु आपके शब्द चुन रही है…', es: 'Bee está eligiendo tus palabras…', fr: 'Bee choisit tes mots…', ar: 'النحلة تختار كلماتك…', de: 'Bee wählt deine Wörter…',
+  },
+  learnEmpty: {
+    en: 'All caught up — come back soon! 🌟', hi: 'सब हो गया — जल्दी फिर आना! 🌟', es: '¡Todo al día, vuelve pronto! 🌟', fr: 'Tout est à jour — reviens bientôt ! 🌟', ar: 'كل شيء مكتمل — عُد قريبًا! 🌟', de: 'Alles erledigt — komm bald wieder! 🌟',
+  },
+  learnReviewsLabel: {
+    en: 'to revisit', hi: 'फिर से देखने के लिए', es: 'para repasar', fr: 'à revoir', ar: 'للمراجعة', de: 'zum Wiederholen',
+  },
+  learnNewLabel: {
+    en: 'new', hi: 'नए', es: 'nuevas', fr: 'nouveaux', ar: 'جديدة', de: 'neu',
+  },
+  learnReason_review: {
+    en: 'Revisit', hi: 'फिर देखें', es: 'Repasar', fr: 'Revoir', ar: 'مراجعة', de: 'Wiederholen',
+  },
+  learnReason_new: {
+    en: 'New', hi: 'नया', es: 'Nueva', fr: 'Nouveau', ar: 'جديد', de: 'Neu',
   },
 };
 
