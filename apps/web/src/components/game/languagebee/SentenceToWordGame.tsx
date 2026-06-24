@@ -21,7 +21,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Home, BookOpen } from 'lucide-react';
+import { Sparkles, Home, BookOpen, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -35,6 +35,7 @@ import {
 } from '@/data/languagebee/sentenceTemplates';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
+import { usePromptTts } from './hooks/usePromptTts';
 import { getWordsByTarget, getDistractorsForWord, getWordsByIds } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI } from './i18n/i18n';
@@ -284,6 +285,13 @@ export function SentenceToWordGame({
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;
 
+  // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  const { isBlocking, replay: replayPrompt } = usePromptTts(
+    ageBand,
+    currentQuestion?.prompt ?? '',
+    instructionLang,
+  );
+
   if (!currentQuestion) {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-blue-50 to-purple-50">
@@ -346,6 +354,19 @@ export function SentenceToWordGame({
                 <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
                   {currentQuestion.prompt}
                 </p>
+                <div className="mt-3 text-center">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    data-testid="lb-hear-prompt"
+                    onClick={replayPrompt}
+                    aria-label={tUI('hearAgain', normalizedUiLang)}
+                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700"
+                  >
+                    <Volume2 className="w-5 h-5" />
+                    <span>{tUI('hearAgain', normalizedUiLang)}</span>
+                  </Button>
+                </div>
               </div>
 
               {/* Choices */}
@@ -374,7 +395,7 @@ export function SentenceToWordGame({
                             : 'hover:bg-blue-50 hover:border-blue-300 border-2'
                         }`}
                         onClick={() => handleAnswerSelect(choice)}
-                        disabled={showFeedback}
+                        disabled={showFeedback || isBlocking}
                       >
                         <span className="flex items-center justify-center gap-3">
                           {choice}

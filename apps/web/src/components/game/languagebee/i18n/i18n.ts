@@ -101,6 +101,7 @@ export type LanguageBeeUIKey =
   | 'correct'
   | 'tried'
   | 'loading'
+  | 'hearAgain'
   | 'nextBandLocked'
   | 'toUnlockGet80'
   // Session complete
@@ -365,6 +366,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   loading: {
     en: 'Loading words...', hi: 'शब्द लोड हो रहे हैं...', es: 'Cargando palabras...', fr: 'Chargement des mots...', ar: 'جارٍ تحميل الكلمات...', de: 'Wörter werden geladen...',
+  },
+  hearAgain: {
+    en: 'Hear again', hi: 'फिर से सुनो', es: 'Escuchar otra vez', fr: 'Écouter à nouveau', ar: 'استمع مرة أخرى', de: 'Nochmal hören',
   },
   nextBandLocked: {
     en: 'Next Level (Locked)', hi: 'अगला स्तर (बंद)', es: 'Siguiente nivel (bloqueado)', fr: 'Niveau suivant (Verrouillé)', ar: 'المستوى التالي (مقفل)', de: 'Nächstes Level (gesperrt)',

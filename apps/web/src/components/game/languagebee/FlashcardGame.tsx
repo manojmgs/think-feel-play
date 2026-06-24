@@ -28,7 +28,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Home } from 'lucide-react';
+import { Sparkles, Home, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -51,6 +51,7 @@ import type {
 } from '@pequemente/shared/types/languagebee';
 import type { LanguageSessionKey, TargetLanguage } from './types/languageBeeLanguage';
 import { bloomForGameType } from './engine/bloom';
+import { usePromptTts } from './hooks/usePromptTts';
 
 interface FlashcardGameProps {
   profileId: string;
@@ -274,6 +275,13 @@ export function FlashcardGame({
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;
 
+  // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  const { isBlocking, replay: replayPrompt } = usePromptTts(
+    ageBand,
+    currentQuestion?.prompt ?? '',
+    instructionLang,
+  );
+
   if (!currentQuestion) {
     return (
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-purple-50 to-blue-50">
@@ -333,6 +341,17 @@ export function FlashcardGame({
                 >
                   {currentQuestion.prompt}
                 </h2>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  data-testid="lb-hear-prompt"
+                  onClick={replayPrompt}
+                  aria-label={tUI('hearAgain', normalizedUiLang)}
+                  className="mt-3 inline-flex items-center gap-2 text-purple-600 hover:text-purple-700"
+                >
+                  <Volume2 className="w-5 h-5" />
+                  <span>{tUI('hearAgain', normalizedUiLang)}</span>
+                </Button>
               </div>
 
               {/* Choices */}
@@ -362,7 +381,7 @@ export function FlashcardGame({
                             : 'hover:bg-purple-50 hover:border-purple-300 border-2'
                         }`}
                         onClick={() => handleAnswerSelect(choice)}
-                        disabled={showFeedback}
+                        disabled={showFeedback || isBlocking}
                       >
                         <span className="flex items-center justify-center gap-3">
                           {choice}
