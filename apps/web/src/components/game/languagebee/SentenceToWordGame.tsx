@@ -35,7 +35,7 @@ import {
 } from '@/data/languagebee/sentenceTemplates';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
-import { getWordsByTarget, getDistractorsForWord } from './data/words';
+import { getWordsByTarget, getDistractorsForWord, getWordsByIds } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI } from './i18n/i18n';
 import {
@@ -56,6 +56,8 @@ interface SentenceToWordGameProps {
   onComplete: (results: LanguageGameResults) => void;
   onExit: () => void;
   sessionKey?: LanguageSessionKey;
+  /** Mistake Garden / SR repair: when set, the session targets exactly these concepts. */
+  focusWordIds?: readonly string[];
   uiLang?: string;
 }
 
@@ -65,6 +67,7 @@ export function SentenceToWordGame({
   onComplete,
   onExit,
   sessionKey,
+  focusWordIds,
   uiLang = 'en',
 }: SentenceToWordGameProps) {
   const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
@@ -85,13 +88,15 @@ export function SentenceToWordGame({
 
   const initializeGame = useCallback(() => {
     if (sessionKey) {
-      const langWords = getWordsByTarget(
-        sessionKey.language,
-        sessionKey.cefrLevel,
-        sessionKey.ageBand,
-        undefined,
-        SESSION_CONFIG.questionCount,
-      );
+      const langWords = focusWordIds?.length
+        ? getWordsByIds(focusWordIds)
+        : getWordsByTarget(
+            sessionKey.language,
+            sessionKey.cefrLevel,
+            sessionKey.ageBand,
+            undefined,
+            SESSION_CONFIG.questionCount,
+          );
 
       const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
         const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
@@ -176,7 +181,7 @@ export function SentenceToWordGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand, instructionLang, sessionKey]);
+  }, [ageBand, instructionLang, sessionKey, focusWordIds]);
 
   useEffect(() => {
     initializeGame();

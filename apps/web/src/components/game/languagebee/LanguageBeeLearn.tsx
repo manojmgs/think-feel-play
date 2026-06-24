@@ -17,6 +17,7 @@ import { CEFR_LEVELS_ORDER } from './types/languageBeeLanguage';
 import { getWordsByTarget } from './data/words';
 import { langWordsToConcepts } from './domain/conceptAdapter';
 import { srRepository } from './domain/srBootstrap';
+import { LearnSessionRunner } from './LearnSessionRunner';
 import type { BuildSessionQueueOutput } from './engine/SREngine';
 import { tUI } from './i18n/i18n';
 
@@ -34,8 +35,12 @@ function collectConcepts(language: TargetLanguage, ageBand: AgeBand) {
   return langWordsToConcepts(words);
 }
 
+type Phase = 'preview' | 'playing' | 'done';
+
 export function LanguageBeeLearn({ profileId, ageBand, language, uiLang }: LanguageBeeLearnProps) {
   const [session, setSession] = useState<BuildSessionQueueOutput | null>(null);
+  const [phase, setPhase] = useState<Phase>('preview');
+  const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -44,13 +49,42 @@ export function LanguageBeeLearn({ profileId, ageBand, language, uiLang }: Langu
       .buildSession(profileId, ageBand, language, concepts)
       .then(result => { if (active) setSession(result); });
     return () => { active = false; };
-  }, [profileId, ageBand, language]);
+  }, [profileId, ageBand, language, nonce]);
 
   if (!session) {
     return <p style={styles.status}>{tUI('learnBuilding', uiLang)}</p>;
   }
 
   const { queue, summary } = session;
+
+  if (phase === 'playing') {
+    return (
+      <LearnSessionRunner
+        profileId={profileId}
+        ageBand={ageBand}
+        language={language}
+        uiLang={uiLang}
+        queue={queue}
+        onFinish={() => setPhase('done')}
+      />
+    );
+  }
+
+  if (phase === 'done') {
+    return (
+      <section data-testid="lb-learn-done" style={styles.wrap}>
+        <h1 style={styles.title}>{tUI('learnDoneTitle', uiLang)}</h1>
+        <p style={styles.summary}>{tUI('learnDoneBody', uiLang)}</p>
+        <button
+          type="button"
+          style={styles.startCta}
+          onClick={() => { setSession(null); setPhase('preview'); setNonce(n => n + 1); }}
+        >
+          {tUI('learnAgainCta', uiLang)}
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section data-testid="lb-learn" style={styles.wrap}>
@@ -80,6 +114,9 @@ export function LanguageBeeLearn({ profileId, ageBand, language, uiLang }: Langu
               );
             })}
           </ul>
+          <button type="button" style={styles.startCta} onClick={() => setPhase('playing')}>
+            {tUI('learnStartCta', uiLang)}
+          </button>
         </>
       )}
     </section>
@@ -106,5 +143,11 @@ const styles: Record<string, React.CSSProperties> = {
   badgeNew: {
     fontSize: 13, fontWeight: 600, color: '#1f7a4d',
     background: '#dcf5e7', borderRadius: 999, padding: '4px 10px',
+  },
+  startCta: {
+    marginTop: 20, width: '100%', padding: '14px 18px',
+    fontSize: 18, fontWeight: 700, color: '#fff', cursor: 'pointer',
+    background: 'linear-gradient(135deg, #2bb673, #1f7a4d)',
+    border: 'none', borderRadius: 16, boxShadow: '0 4px 12px rgba(31,122,77,0.3)',
   },
 };
