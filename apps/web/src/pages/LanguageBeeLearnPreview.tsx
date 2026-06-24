@@ -16,7 +16,7 @@ import { LanguageBeeLearn } from '@/components/game/languagebee/LanguageBeeLearn
 import type { AgeBand, TargetLanguage } from '@pequemente/shared/types/languagebee';
 
 const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
-const LANGUAGES: TargetLanguage[] = ['en', 'es', 'fr', 'de', 'hi', 'ar'];
+const LANGUAGES: TargetLanguage[] = ['en', 'es', 'fr', 'hi'];
 
 function paramOr<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
