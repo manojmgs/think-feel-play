@@ -7,6 +7,8 @@ import { offlineSyncQueue } from "./services/storage/OfflineSyncQueue";
 import { registerAllSyncHandlers } from "./services/storage/syncHandlers";
 import { hydrateRuntimeOfflineWrites } from './runtime/hydration/hydrateRuntimeOfflineWrites';
 import { getCanonicalHostRedirectUrl } from './services/routing/canonicalHost';
+// Side-effect import: registers `beforeinstallprompt` capture before React mounts.
+import './pwa/useInstallPrompt';
 
 async function cleanupDevServiceWorkerState(): Promise<void> {
   if (!import.meta.env.DEV) return;

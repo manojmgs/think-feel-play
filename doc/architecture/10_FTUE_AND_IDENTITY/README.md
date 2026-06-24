@@ -1,5 +1,7 @@
 # 10 — FTUE and Identity
 
+> **Canonical FTUE package:** [`doc/ftue/`](../../ftue/README.md) (merged FTUE reference + [`TODO.md`](../../ftue/TODO.md) + auth/session companions). This domain README owns the architectural contract; the package owns the runtime reference and backlog.
+
 ## Purpose
 
 This domain defines onboarding, authentication, identity boundaries, view context, session context, permission boundaries, demo isolation, and FTUE routing.

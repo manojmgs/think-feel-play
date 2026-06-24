@@ -170,6 +170,16 @@ The `AdaptiveEngine` decides **what to teach next**, in priority order:
 - **Fallback:** failure rate ≥ 60% → `hard` sets from previous band
 - UI NEVER reveals band changes to the child
 
+> **Maturing capability — error-type-aware repair (honest status).** Today the adaptive engine reschedules *weak concepts* (it knows *that* a skill is weak). It does **not yet** classify *what kind* of error occurred. LanguageBee pioneers this in V1 via the Mistake Garden (`recall` / `meaning` / `pronunciation`), with richer error types (word-order, agreement) activating as production engines ship. The long-term Thinking-OS vision is platform-wide error-type-aware repair — see `doc/languagebee/LANGUAGE_BEE_GAME_CORE_PRD.md §10.1–10.2`.
+
+> **Reusable pattern — Mistake-Repair Loop (cross-module).** The LanguageBee mistake model is deliberately built to be **module-agnostic** so other modules (Logic Detectives, Tower of Hanoi, Think-Feel, etc.) can adopt it where a "specific repairable error" exists. A module opts in by supplying four things; everything else is shared shape:
+> 1. a module `MistakeType` set, each tagged with a `detectableFrom` engine so only deterministically-detectable types are emitted (no hollow detection);
+> 2. a durable, **data-minimized** `MistakeEvent` log (offline-first: IndexedDB → SyncQueue → Cloud) — concept/skill IDs + type only, never child free text/audio;
+> 3. the **anti-flood invariant** — one open event per `(item × mistakeType)`, repeats bump `failCount`, garden capped by the working-memory band;
+> 4. **meaningful-only repair** — surfaced only when ≥1 open item exists, repaired in a *different format* than the one that failed, bloom earned (2 good repairs for 8+, 1 for 3–7).
+>
+> Reference implementation: `apps/web/src/components/game/languagebee/{types/mistakes.ts, domain/mistakeRepository.ts}` + `packages/shared/src/types/languagebee.ts` (`MistakeType`, `MISTAKE_TYPE_DETECTABLE_FROM`). **Do not** duplicate the SR mastery signal — the repair log records *what* went wrong; the adaptive engine still owns *which* item is weak.
+
 → **Reference:** `doc/UNIFIED_SESSION_ARCHITECTURE.md`, `packages/pedagogy/src/adaptive-engine/`
 
 ---

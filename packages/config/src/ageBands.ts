@@ -27,9 +27,11 @@ export function isYoungerAgeBand(band: AgeBand): boolean {
   return band === AGE_BANDS.TINY_EXPLORERS || band === AGE_BANDS.EARLY_EXPLORERS;
 }
 
-export const AGE_BAND_INFO: Readonly<Record<AgeBand, { minAge: number; maxAge: number; label: string }>> = {
+export type AgeBandInfo = Readonly<{ minAge: number; maxAge: number; label: string }>;
+
+export const AGE_BAND_INFO: Readonly<Record<AgeBand, AgeBandInfo>> = {
   [AGE_BANDS.TINY_EXPLORERS]: { minAge: 3, maxAge: 5, label: '3–5' },
-  [AGE_BANDS.EARLY_EXPLORERS]: { minAge: 5, maxAge: 7, label: '5–7' },
+  [AGE_BANDS.EARLY_EXPLORERS]: { minAge: 6, maxAge: 7, label: '6–7' },
   [AGE_BANDS.YOUNG_THINKERS]: { minAge: 8, maxAge: 10, label: '8–10' },
   [AGE_BANDS.PRETEENS]: { minAge: 11, maxAge: 13, label: '11–13' },
   [AGE_BANDS.TEENS]: { minAge: 14, maxAge: 17, label: '14–17' },
@@ -70,7 +72,7 @@ export function ageFromDob(dob: string | null | undefined, now: Date = new Date(
 
 /** Representative age (band midpoint) for a band — used only for legacy rows lacking a DOB. */
 export function midpointAgeForBand(band: string): number | undefined {
-  const info = (AGE_BAND_INFO as Record<string, { minAge: number; maxAge: number }>)[band];
+  const info = (AGE_BAND_INFO as Readonly<Record<string, AgeBandInfo>>)[band];
   if (!info) return undefined;
   return Math.round((info.minAge + info.maxAge) / 2);
 }

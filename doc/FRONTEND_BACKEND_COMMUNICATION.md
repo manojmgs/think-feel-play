@@ -297,7 +297,7 @@ DNS / CDN:
 
 | Document | Location |
 |----------|----------|
-| FTUE Cloud Architecture | `doc/CLOUD_FIRST_FTUE_ARCHITECTURE.md` |
+| FTUE Final Architecture | `doc/ftue/README.md` |
 | Offline First Design | `docs/STORAGE_POLICY.md` |
 | Role System | `doc/architecture/10_FTUE_AND_IDENTITY/README.md` |
 | Permission Matrix | `doc/architecture/07_SECURITY_PRIVACY_COMPLIANCE/README.md` |

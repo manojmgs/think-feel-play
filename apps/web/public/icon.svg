@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PequeMente">
+  <defs>
+    <linearGradient id="pm-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <!-- Full-bleed background keeps the mark inside the maskable safe zone -->
+  <rect width="512" height="512" rx="120" fill="url(#pm-bg)"/>
+  <!-- Primary 4-point spark: curiosity / a growing mind -->
+  <path fill="#ffffff" d="M256 116c14 70 46 102 116 116-70 14-102 46-116 116-14-70-46-102-116-116 70-14 102-46 116-116Z"/>
+  <!-- Secondary spark -->
+  <path fill="#ffffff" fill-opacity="0.85" d="M372 300c6 30 20 44 50 50-30 6-44 20-50 50-6-30-20-44-50-50 30-6 44-20 50-50Z"/>
+</svg>

@@ -51,6 +51,7 @@ import SyncIndicator from '@/components/ui/SyncIndicator';
 import { MissionAuthorModal } from '@/components/dashboard/parent/MissionAuthorModal';
 import { LogoutDialog } from '@/components/dashboard/LogoutDialog';
 import { ModeSwitch } from '@/components/auth/ModeSwitch';
+import { InstallAppButton } from '@/pwa/InstallAppButton';
 import { PinGate } from '@/components/auth/PinGate';
 import { useChildRealtime } from '@/hooks/useChildRealtime';
 import type { MissionSpec } from '@pequemente/pedagogy';
@@ -298,6 +299,7 @@ export function ParentDashboard({
       {/* Sync Status & Controls */}
       <div className="max-w-6xl mx-auto px-4 py-2 flex items-center gap-4">
         <ModeSwitch />
+        <InstallAppButton />
         {latestRealtimeAt ? (
           <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
             Live child updates • {latestRealtimeAt}

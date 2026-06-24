@@ -34,7 +34,9 @@
       "@pequemente/content": ["../../packages/content/src/index.ts"],
       "@pequemente/content/*": ["../../packages/content/src/*"],
       "@pequemente/analytics": ["../../packages/analytics/src/index.ts"],
-      "@pequemente/analytics/*": ["../../packages/analytics/src/*"]
+      "@pequemente/analytics/*": ["../../packages/analytics/src/*"],
+      "@pequemente/compliance": ["../../packages/compliance/src/index.ts"],
+      "@pequemente/compliance/*": ["../../packages/compliance/src/*"]
     },
     "resolveJsonModule": true,
     "esModuleInterop": true

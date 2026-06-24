@@ -90,6 +90,84 @@ export type LanguageGameType =
   | 'pronunciation'; // NEW: Expert-recommended (HIGHEST PRIORITY)
 
 /**
+ * BrainSkill — the cognitive faculty a game format trains.
+ *
+ * Foundational vocabulary (sibling of CEFRLevel/BloomLevel). Derived faithfully
+ * from the PRD "Engine ↔ skill ↔ CEFR coverage" table — the union is the full
+ * skill map; the GAME_TYPE → skill *mapping* is module-owned in
+ * `engine/brainSkill.ts` (mirrors how `engine/bloom.ts` owns the Bloom mapping).
+ */
+export type BrainSkill =
+  | 'recognition'    // vocabulary recognition (flashcard)
+  | 'listening'      // listening / phonology (pronunciation)
+  | 'recall'         // active recall (meaning-to-word, matching)
+  | 'grammar'        // grammar / syntax (sentence builder, fill-the-blank)
+  | 'comprehension'  // reading / comprehension (Story Path)
+  | 'speaking'       // speaking / interaction (Bee Café)
+  | 'evaluation'     // register / evaluation (rewrite & tone)
+  | 'argumentation'  // argue & debate
+  | 'creation'       // creation / output (Creator Studio, 14+)
+  | 'flexibility';   // cognitive flexibility (Language Switch)
+
+/**
+ * MistakeType — WHAT kind of error a child made (NOT "wrong"; mistakes are data).
+ *
+ * The full taxonomy is declared here, but a type is only *recorded* when a live
+ * engine can detect it deterministically (see MISTAKE_TYPE_DETECTABLE_FROM).
+ * Per PRD §10.1 D-M2: V1 emits only `recall` / `meaning` / `pronunciation`;
+ * the richer types activate automatically when their engines ship — no migration.
+ */
+export type MistakeType =
+  | 'recall'          // could not retrieve the word
+  | 'meaning'         // confused the meaning / chose the wrong sense
+  | 'pronunciation'   // form known, spoken/heard form wrong
+  | 'word-order'      // syntax / sequencing error
+  | 'gender-article'  // agreement: gender, article, plural
+  | 'false-friend'    // misled by a similar-looking word
+  | 'comprehension';  // misunderstood a passage / context
+
+/**
+ * The engine that can deterministically detect a given MistakeType.
+ * Existing engines align with LanguageGameType; `bee-cafe` / `story-path`
+ * are future production engines (added to LanguageGameType when built).
+ */
+export type MistakeDetectorEngine =
+  | 'flashcard'
+  | 'meaning-to-word'
+  | 'pronunciation'
+  | 'sentence-builder'
+  | 'bee-cafe'
+  | 'story-path';
+
+/** Detector engines that exist in production today (so V1 may emit their types). */
+export const V1_LIVE_DETECTOR_ENGINES: readonly MistakeDetectorEngine[] = [
+  'flashcard',
+  'meaning-to-word',
+  'pronunciation',
+] as const;
+
+/** Each MistakeType → the engine that detects it. (AC0.4: every type declares one.) */
+export const MISTAKE_TYPE_DETECTABLE_FROM: Record<MistakeType, MistakeDetectorEngine> = {
+  recall:           'flashcard',
+  meaning:          'meaning-to-word',
+  pronunciation:    'pronunciation',
+  'word-order':     'sentence-builder',
+  'gender-article': 'sentence-builder',
+  'false-friend':   'bee-cafe',
+  comprehension:    'story-path',
+};
+
+/** True when the type's detector engine ships today (i.e. emittable in V1). */
+export function isMistakeTypeDetectableInV1(type: MistakeType): boolean {
+  return V1_LIVE_DETECTOR_ENGINES.includes(MISTAKE_TYPE_DETECTABLE_FROM[type]);
+}
+
+/** The V1-detectable subset — exactly `recall` / `meaning` / `pronunciation`. */
+export const V1_DETECTABLE_MISTAKE_TYPES: readonly MistakeType[] = (
+  Object.keys(MISTAKE_TYPE_DETECTABLE_FROM) as MistakeType[]
+).filter(isMistakeTypeDetectableInV1);
+
+/**
  * Foundation word structure
  */
 export interface FoundationWord {

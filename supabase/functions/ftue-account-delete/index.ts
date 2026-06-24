@@ -77,6 +77,21 @@ serve(async (req) => {
 
     if (auditError) return Response.json({ error: auditError.message }, { status: 400 });
 
+    // Record the erasure request so the scheduled purge job (purge_expired_deletions)
+    // hard-deletes the soft-deleted data once the 72h grace window elapses, and so
+    // there is an auditable, schedulable trail that outlives the deleted auth user.
+    const gracePeriodHours = 72;
+    const scheduledPurgeAt = new Date(Date.now() + gracePeriodHours * 60 * 60 * 1000).toISOString();
+    const { error: deletionRequestError } = await supabase.from('deletion_requests').insert({
+      auth_user_id: user.id,
+      profile_id: profile.id,
+      requested_at: now,
+      scheduled_purge_at: scheduledPurgeAt,
+      status: 'pending',
+      reason: 'user_requested_account_erasure',
+    });
+    if (deletionRequestError) return Response.json({ error: deletionRequestError.message }, { status: 400 });
+
     const { error: deleteUserError } = await supabase.auth.admin.deleteUser(user.id);
     if (deleteUserError) return Response.json({ error: deleteUserError.message }, { status: 400 });
 
@@ -84,7 +99,7 @@ serve(async (req) => {
       success: true,
       message: 'Account scheduled for deletion within 72 hours.',
       scheduledAt: now,
-      gracePeriodHours: 72,
+      gracePeriodHours,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Internal Server Error';

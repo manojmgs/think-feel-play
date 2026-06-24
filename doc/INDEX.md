@@ -65,9 +65,16 @@
 
 (Legacy docs archived: `archive/ADAPTIVE_LOGIC_ELITE.md` · `archive/DATA_ARCHITECTURE_AND_MISSION_ENGINE_GUIDE.md` · `archive/UNIFIED_SESSION_ARCHITECTURE.md` · `archive/STORAGE_SYNC_ARCHITECTURE.md` · `archive/DATA_MODELS_V2.md` · `archive/FIREBASE_READ_WRITE_AUDIT.md`)
 
+## 📦 Doc Packages
+
+| Package | Contents |
+|---------|----------|
+| `ftue/` | Canonical FTUE/onboarding/identity reference (`README.md`), backlog (`TODO.md`), auth/session (`AUTH_SESSION.md`), auth callback fix (`AUTH_CALLBACK_FIX.md`) |
+| `compliance/` | GDPR/COPPA compliance report (`README.md`) + compliance backlog (`TODO.md`) |
+
 ## 👪 Dashboards
 
-`PARENT_DASHBOARD_SPEC.md` · `PARENT_DASHBOARD_GAME_SKILL_MAPPING.md` · `PARENT_PIN_*.md` · `TEACHER_DASHBOARD_*.md` · `TEACHER_QUESTION_CREATION_GUIDE.md` · `FTUE_ROUTING_ARCHITECTURE.md`
+`PARENT_DASHBOARD_SPEC.md` · `PARENT_DASHBOARD_GAME_SKILL_MAPPING.md` · `PARENT_PIN_*.md` · `TEACHER_DASHBOARD_*.md` · `TEACHER_QUESTION_CREATION_GUIDE.md` · `ftue/README.md`
 
 ## ✍️ EQ Question Upload
 
