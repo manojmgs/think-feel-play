@@ -45,6 +45,13 @@ export interface MistakeEvent {
   readonly qualityRank: MistakeQualityRank;
   /** How many times this same (concept × type) has failed while open (D-M4). */
   failCount: number;
+  /**
+   * Successful repairs accumulated so far (D-M6). A repair counts only when it is
+   * `qualityRank` 0–1 AND served in a format different from `gameFormat`. The plant
+   * blooms (`repaired = true`) once this reaches the age-band threshold
+   * (2 for 8+, 1 for 3–7) — the Phase 3 engine owns that rule.
+   */
+  repairSuccesses: number;
   /** ISO datetime of the most recent failure. */
   lastFailedAt: string;
   /** ISO datetime first recorded (append-only origin). */

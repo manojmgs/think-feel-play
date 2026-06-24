@@ -5,6 +5,7 @@ import {
   getOpenMistakes,
   recordMistake,
   markRepaired,
+  applyRepairAttempt,
   type MistakeRepoDeps,
 } from '../domain/mistakeRepository';
 import type { MistakeStoragePort, RecordMistakeInput } from '../types/mistakes';
@@ -61,11 +62,12 @@ describe('mistakeRepository', () => {
       [
         'conceptId', 'createdAtIso', 'failCount', 'gameFormat', 'id',
         'lastFailedAt', 'mistakeType', 'profileId', 'qualityRank',
-        'repaired', 'repairedAtIso', 'sessionId', 'targetLanguage',
+        'repaired', 'repairedAtIso', 'repairSuccesses', 'sessionId', 'targetLanguage',
       ].sort(),
     );
     expect(event.repaired).toBe(false);
     expect(event.failCount).toBe(1);
+    expect(event.repairSuccesses).toBe(0);
   });
 
   it('D-M4 anti-flood: a repeat (concept × type) bumps failCount, not a new plant', async () => {
@@ -119,5 +121,61 @@ describe('mistakeRepository', () => {
     const after = await recordMistake(storage, input(), deps);
     expect(after.filter(e => !e.repaired)).toHaveLength(1);
     expect(after).toHaveLength(2); // one closed + one fresh
+  });
+
+  describe('applyRepairAttempt (D-M6 bloom orchestration)', () => {
+    it('8+ band: blooms after 2 good repairs in a different format', async () => {
+      const [event] = await recordMistake(storage, input(), deps); // failed format: flashcard
+      const first = await applyRepairAttempt(
+        storage, PROFILE, 'es', event.id,
+        { format: 'meaning-to-word', qualityRank: 1 }, '8-10', deps,
+      );
+      expect(first.counted).toBe(true);
+      expect(first.bloomed).toBe(false);
+      expect((await getOpenMistakes(storage, PROFILE, 'es'))).toHaveLength(1);
+
+      const second = await applyRepairAttempt(
+        storage, PROFILE, 'es', event.id,
+        { format: 'meaning-to-word', qualityRank: 0 }, '8-10', deps,
+      );
+      expect(second.bloomed).toBe(true);
+      expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);
+    });
+
+    it('3–7 band: a single good repair blooms the plant', async () => {
+      const [event] = await recordMistake(storage, input(), deps);
+      const outcome = await applyRepairAttempt(
+        storage, PROFILE, 'es', event.id,
+        { format: 'meaning-to-word', qualityRank: 1 }, '5-7', deps,
+      );
+      expect(outcome.bloomed).toBe(true);
+      expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);
+    });
+
+    it('AC3.7: a weak or same-format attempt does not count toward bloom', async () => {
+      const [event] = await recordMistake(storage, input(), deps); // flashcard
+      const sameFormat = await applyRepairAttempt(
+        storage, PROFILE, 'es', event.id,
+        { format: 'flashcard', qualityRank: 0 }, '8-10', deps,
+      );
+      expect(sameFormat.counted).toBe(false);
+      const weak = await applyRepairAttempt(
+        storage, PROFILE, 'es', event.id,
+        { format: 'meaning-to-word', qualityRank: 2 }, '8-10', deps,
+      );
+      expect(weak.counted).toBe(false);
+      expect(weak.bloomed).toBe(false);
+      expect((await loadMistakes(storage, PROFILE, 'es'))[0].repairSuccesses).toBe(0);
+    });
+
+    it('is a no-op for unknown ids', async () => {
+      await recordMistake(storage, input(), deps);
+      const outcome = await applyRepairAttempt(
+        storage, PROFILE, 'es', 'nope',
+        { format: 'meaning-to-word', qualityRank: 0 }, '8-10', deps,
+      );
+      expect(outcome.counted).toBe(false);
+      expect(outcome.bloomed).toBe(false);
+    });
   });
 });

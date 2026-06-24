@@ -11,7 +11,8 @@
  *     concept × type; repeats bump `failCount`).
  *   - Pedagogy rules (classify → route, bloom thresholds 2-vs-1, garden trigger)
  *     live in `engine/mistakes/` (Phase 3). The repo never decides *when* to
- *     repair — it only stores what it is told.
+ *     repair — `applyRepairAttempt` delegates that call to the pure
+ *     `repairOutcome` engine and only persists the result.
  *
  * Storage key: `languagebee_mistakes_v1:{profileId}:{targetLanguage}`
  *   Mistakes are independent per target language (one child, many languages).
@@ -22,7 +23,8 @@ import type {
   RecordMistakeInput,
 } from '../types/mistakes';
 import { openMistakeIdentity } from '../types/mistakes';
-import type { TargetLanguage } from '@pequemente/shared/types/languagebee';
+import type { AgeBand, TargetLanguage } from '@pequemente/shared/types/languagebee';
+import { repairOutcome, type RepairAttempt } from '../engine/mistakes/repair';
 
 const KEY_PREFIX = 'languagebee_mistakes_v1:';
 /** Bound durable storage; OPEN events are never dropped — only old repaired ones. */
@@ -110,6 +112,7 @@ export async function recordMistake(
       gameFormat: input.gameFormat,
       qualityRank: input.qualityRank,
       failCount: 1,
+      repairSuccesses: 0,
       lastFailedAt: now,
       createdAtIso: now,
       sessionId: input.sessionId,
@@ -143,4 +146,42 @@ export async function markRepaired(
   target.repairedAtIso = deps.now();
   await storage.setItem(keyFor(profileId, language), all);
   return all;
+}
+
+/** Result of applying one repair attempt against an open plant. */
+export interface ApplyRepairResult {
+  readonly events: MistakeEvent[];
+  /** This attempt counted toward the bloom threshold (D-M6). */
+  readonly counted: boolean;
+  /** The plant bloomed (reached the age-band threshold) on this attempt. */
+  readonly bloomed: boolean;
+}
+
+/**
+ * Apply one repair attempt. Delegates the *pedagogy* decision (does it count,
+ * has it bloomed) to the pure `repairOutcome` engine, then persists the result:
+ * bumps `repairSuccesses`, and closes the plant when it blooms (D-M6 / AC3.7).
+ * Idempotent for unknown / already-repaired ids.
+ */
+export async function applyRepairAttempt(
+  storage: MistakeStoragePort,
+  profileId: string,
+  language: TargetLanguage,
+  eventId: string,
+  attempt: RepairAttempt,
+  ageBand: AgeBand,
+  deps: MistakeRepoDeps = defaultDeps,
+): Promise<ApplyRepairResult> {
+  const all = await loadMistakes(storage, profileId, language);
+  const target = all.find(e => e.id === eventId && !e.repaired);
+  if (!target) return { events: all, counted: false, bloomed: false };
+
+  const outcome = repairOutcome(target, attempt, ageBand);
+  target.repairSuccesses = outcome.repairSuccesses;
+  if (outcome.bloomed) {
+    target.repaired = true;
+    target.repairedAtIso = deps.now();
+  }
+  await storage.setItem(keyFor(profileId, language), all);
+  return { events: all, counted: outcome.counted, bloomed: outcome.bloomed };
 }
