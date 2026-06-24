@@ -149,6 +149,7 @@ export type LanguageBeeUIKey =
   | 'gardenAllTended'
   | 'gardenPlantBloomed'
   | 'gardenPlantHint'
+  | 'gardenPlantGrowing'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -488,6 +489,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   gardenPlantHint: {
     en: 'needs a little care', hi: 'थोड़ी देखभाल चाहिए', es: 'necesita un poco de cuidado', fr: 'a besoin d’un peu de soin', ar: 'تحتاج بعض العناية', de: 'braucht etwas Pflege',
+  },
+  gardenPlantGrowing: {
+    en: 'growing nicely 🌿', hi: 'अच्छे से बढ़ रहा है 🌿', es: 'creciendo bien 🌿', fr: 'pousse bien 🌿', ar: 'تنمو بشكل جميل 🌿', de: 'wächst schön 🌿',
   },
 };
 
