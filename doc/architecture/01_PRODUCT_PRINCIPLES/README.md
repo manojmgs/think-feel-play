@@ -36,6 +36,23 @@ The system **is**:
 
 Make cognitive development visible, measurable, and magical for children ages 3-17 without shaming, manipulating, ranking, or exploiting them.
 
+## Learning Model — Learn → Remember → Express → Evolve
+
+Every learning experience moves through one four-beat arc, grown in a constant soil of **Safety** and **Joy**:
+
+| Beat | Mechanism (evidence) | Child experience |
+|------|----------------------|------------------|
+| **Learn** | Comprehensible input slightly above level (Krashen i+1) | "I met something new" |
+| **Remember** | Retrieval practice + spaced repetition (Ebbinghaus) | it resurfaces and sticks |
+| **Express** | Output + transfer (Swain output hypothesis; relatedness — SDT) | "I used it to act, tell, create" |
+| **Evolve** | Bloom ladder + adaptive difficulty + capability unlocks; growth mindset; identity | "I am becoming a thinker" |
+
+**The soil (constant, not a stage):**
+- **Safety** — shame-free, confidence-before-correctness; a low affective filter is a precondition for encoding, not a courtesy.
+- **Joy / Play** — play is the developmental engine; intrinsic motivation outlasts extrinsic reward (why XP/streaks/badges are forbidden).
+
+`Express` is the pivotal beat a knowledge-only model omits: a concept *remembered* but never *used* is inert, and transfer + relatedness are where competence becomes identity. Any module-level model (e.g. LanguageBee) must instantiate this arc, never replace it.
+
 ## Stakeholder Promise
 
 | Stakeholder | Promise |

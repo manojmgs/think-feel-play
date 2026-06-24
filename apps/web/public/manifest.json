@@ -1,12 +1,24 @@
 {
-  "name": "PEqUEMENTE",
-  "short_name": "PEqUEMENTE",
-  "description": "Growing Little Minds - Educational Game",
+  "name": "PequeMente — Thinking OS",
+  "short_name": "PequeMente",
+  "description": "Learn, Remember, Express, Evolve — a shame-free thinking game for kids.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
+  "lang": "en",
   "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "categories": ["education", "games", "kids"],
   "background_color": "#ffffff",
   "theme_color": "#4f46e5",
   "icons": [
+    {
+      "src": "icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any maskable"
+    },
     {
       "src": "favicon.ico",
       "sizes": "64x64 32x32 24x24 16x16",

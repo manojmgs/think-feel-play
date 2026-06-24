@@ -26,7 +26,9 @@ import { usePlayerProfile } from '@/hooks/usePlayerProfile';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { ModuleRenderer } from '@/runtime/ModuleRenderer';
 import { resolveAgeGroup } from '@/components/game/_platform/types/ageBands';
-import { ModuleRegistry } from '@/components/game/_platform/registry/ModuleRegistry';
+import { HomeHub } from '@/platform/home/HomeHub';
+// Side-effect import: self-registers every module manifest into ModuleRegistry.
+import '@/components/game/_platform/registry/loadAllModules';
 import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
@@ -59,11 +61,6 @@ export function ThinkFeelGameViewV2() {
   const childAge = currentProfile?.age ?? 8;
   const childName = currentProfile?.name ?? 'Player';
   const ageGroup = resolveAgeGroup(childAge);
-
-  // Get modules available for this age band
-  const availableModules = ModuleRegistry.getAvailable().filter(
-    (m) => m.ageBands.includes(ageGroup),
-  );
 
   const handleSelectModule = useCallback((moduleId: string) => {
     setActiveModuleId(moduleId);
@@ -103,44 +100,23 @@ export function ThinkFeelGameViewV2() {
     );
   }
 
-  // Module selection grid
+  // Module selection — registry-driven Home Hub (swappable layout strategy)
   return (
     <>
       <LanguageSwitcherFloat />
-      <div className="min-h-screen bg-gradient-to-b from-indigo-50 to-white p-4 sm:p-6">
-        <header className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-gray-800">
-            Hi {childName}! What shall we practice?
-          </h1>
-        </header>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-lg mx-auto">
-          {availableModules.map((module) => (
-            <button
-              key={module.id}
-              onClick={() => handleSelectModule(module.id)}
-              className={`
-                ${module.color} rounded-2xl p-4 text-white text-center
-                min-h-[100px] min-w-[48px]
-                flex flex-col items-center justify-center gap-2
-                shadow-md hover:shadow-lg transition-shadow
-                active:scale-95 transform
-              `}
-            >
-              <span className="text-3xl">{module.emoji}</span>
-              <span className="text-sm font-medium leading-tight">{module.name}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="text-center mt-8">
-          <button
-            onClick={handleGoHome}
-            className="text-gray-500 underline text-sm min-w-[48px] min-h-[48px]"
-          >
-            Back to home
-          </button>
-        </div>
+      <HomeHub
+        childName={childName}
+        childAge={childAge}
+        ageGroup={ageGroup}
+        onSelect={handleSelectModule}
+      />
+      <div className="text-center pb-6">
+        <button
+          onClick={handleGoHome}
+          className="text-gray-500 underline text-sm min-w-[48px] min-h-[48px]"
+        >
+          Back to home
+        </button>
       </div>
     </>
   );

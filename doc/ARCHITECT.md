@@ -38,7 +38,8 @@ The architecture has been split from one monolithic bible into bounded-context d
 4. `doc/AGE_COGNITIVE_PROFILES.md` — cognitive limits and TTS rules.
 5. `doc/architecture/README.md` — enterprise architecture index.
 6. Relevant `doc/architecture/<DOMAIN>/README.md` document.
-7. Relevant module doc in `doc/modules/`.
+7. `doc/ftue/README.md` — canonical FTUE runtime truth when working on onboarding, identity setup, consent, PIN, child creation, demo handoff, or persona routing.
+8. Relevant module doc in `doc/modules/`.
 
 ---
 
@@ -58,7 +59,7 @@ Start here: [`doc/architecture/README.md`](architecture/README.md)
 | [`07_SECURITY_PRIVACY_COMPLIANCE`](architecture/07_SECURITY_PRIVACY_COMPLIANCE/README.md) | COPPA/GDPR/FERPA, consent, audit, retention, minimization |
 | [`08_DATA_AND_ANALYTICS`](architecture/08_DATA_AND_ANALYTICS/README.md) | Data models, child-safe analytics, telemetry pipeline |
 | [`09_GAME_ENGINEERING`](architecture/09_GAME_ENGINEERING/README.md) | Module contracts, no-MCQ gameplay, engine purity, required tests |
-| [`10_FTUE_AND_IDENTITY`](architecture/10_FTUE_AND_IDENTITY/README.md) | Immutable identity, view/session/permission contexts, FTUE |
+| [`10_FTUE_AND_IDENTITY`](architecture/10_FTUE_AND_IDENTITY/README.md) + [`ftue/README`](ftue/README.md) | Immutable identity, view/session/permission contexts, FTUE |
 | [`11_DEMO_MODE`](architecture/11_DEMO_MODE/README.md) | Demo isolation, reset, conversion, privilege safety |
 | [`12_CONTENT_SYSTEM`](architecture/12_CONTENT_SYSTEM/README.md) | Content registry, question sets, localization, validation |
 | [`13_SAAS_MULTI_TENANT`](architecture/13_SAAS_MULTI_TENANT/README.md) | Tenant isolation, institutional deployment, feature flags |

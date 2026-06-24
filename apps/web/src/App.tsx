@@ -35,6 +35,8 @@ import ClockTestHarness from '@/pages/ClockTestHarness';
 import LanguageBeeTestHarness from '@/pages/LanguageBeeTestHarness';
 import LanguageBeeHomeV2Preview from '@/pages/LanguageBeeHomeV2Preview';
 import LanguageBeeLearnPreview from '@/pages/LanguageBeeLearnPreview';
+// Beta — registry-driven Home Hub preview at /play-v2
+import { ThinkFeelGameViewV2 } from '@/components/game/ThinkFeelGameView.v2';
 import ParentEQUploadPage from '@/pages/ParentEQUploadPage';
 // Sprint 5 — Billing
 import BillingPage from '@/pages/BillingPage';
@@ -163,6 +165,7 @@ function AppRoutes() {
       <Route path="/languagebee-test" element={<LanguageBeeTestHarness />} />
       <Route path="/languagebee-v2" element={<LanguageBeeHomeV2Preview />} />
       <Route path="/languagebee-learn" element={<LanguageBeeLearnPreview />} />
+      <Route path="/play-v2" element={<ThinkFeelGameViewV2 />} />
       <Route
         path="/parent/eq-upload"
         element={(

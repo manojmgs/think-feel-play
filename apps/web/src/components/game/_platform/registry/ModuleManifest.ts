@@ -14,6 +14,21 @@ export interface GameModuleProps {
 }
 
 /**
+ * Optional in-module guide character that fills the platform game-shell
+ * companion slot (e.g. Bee for LanguageBee). Additive/optional — modules
+ * without a companion render the neutral shell. The character is per-module;
+ * only the slot is platform-wide.
+ */
+export interface ModuleCompanion {
+  /** Character name shown and spoken to the child (e.g. 'Bee'). */
+  readonly name: string;
+  /** Emoji/visual token used until full character art ships. */
+  readonly avatar: string;
+  /** One-line persona steering TTS voice tone and copy. */
+  readonly persona?: string;
+}
+
+/**
  * Module Manifest — the registration entry every module exports.
  *
  * Factory pattern: the registry holds manifests and lazily creates components.
@@ -51,6 +66,12 @@ export interface ModuleManifest {
 
   /** Tailwind gradient class for the card. */
   readonly color: string;
+
+  /**
+   * Optional guide character filling the platform game-shell companion slot.
+   * Additive/optional — non-companion modules render the neutral shell.
+   */
+  readonly companion?: ModuleCompanion;
 
   /** Lazy-load the module's root component. */
   readonly component: () => Promise<{ default: ComponentType<GameModuleProps> }>;

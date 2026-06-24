@@ -67,6 +67,7 @@ pequeMente/
 | [doc/SUPABASE_CLIENT_AND_MIGRATIONS.md](./doc/SUPABASE_CLIENT_AND_MIGRATIONS.md) | Canonical Supabase clients, FTUE migration checks, remote apply steps |
 | [doc/ARCHITECT.md](./doc/ARCHITECT.md) | Engineering architecture reference |
 | [doc/INDEX.md](./doc/INDEX.md) | Full documentation index |
-| [doc/auth/03_auth_session_architecture.md](./doc/auth/03_auth_session_architecture.md) | Auth & session strategy |
+| [doc/ftue/README.md](./doc/ftue/README.md) | FTUE, onboarding & auth/session architecture (package) |
+| [doc/compliance/README.md](./doc/compliance/README.md) | GDPR/COPPA compliance report (package) |
 | [.github/MODULE_BIBLE.md](./.github/MODULE_BIBLE.md) | Module development standards |
 | [.github/TEST_BIBLE.md](./.github/TEST_BIBLE.md) | Testing standards |

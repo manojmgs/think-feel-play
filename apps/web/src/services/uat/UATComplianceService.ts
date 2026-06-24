@@ -7,90 +7,22 @@
  * @module services/uat/UATComplianceService
  */
 
-// ── COPPA ─────────────────────────────────────────────────────────────────────
+// ── GDPR & COPPA ──────────────────────────────────────────────────────────────
+// Canonical home is the @pequemente/compliance package. Re-exported here so the
+// existing app/test import paths keep working (DRY: one source of truth).
 
-export interface CoppaCheckResult {
-  compliant: boolean;
-  reason?: string;
-}
+import {
+  validateCoppaCompliance,
+  validateGdprConsent,
+  canSendAnalytics,
+  canShowAiInsights,
+  type CoppaCheckResult,
+  type GdprConsentRecord,
+  type GdprCheckResult,
+} from '@pequemente/compliance';
 
-/**
- * COPPA compliance check:
- *   - Child under 13 MUST NOT have email collected.
- *   - Child must not receive targeted advertising.
- */
-export function validateCoppaCompliance(
-  childAge: number,
-  childEmailProvided: boolean,
-): CoppaCheckResult {
-  if (childAge < 13 && childEmailProvided) {
-    return {
-      compliant: false,
-      reason: 'Child email must not be collected for users under 13 (COPPA)',
-    };
-  }
-  if (childAge < 3 || childAge > 17) {
-    return {
-      compliant: false,
-      reason: `Child age ${childAge} is outside the supported range 3–17`,
-    };
-  }
-  return { compliant: true };
-}
-
-// ── GDPR ──────────────────────────────────────────────────────────────────────
-
-export interface GdprConsentRecord {
-  essential: true;           // Always required
-  analytics: boolean;
-  aiInsights: boolean;
-  consentVersion: string;
-  locale: string;
-  acceptedAt: string;        // ISO timestamp
-}
-
-export interface GdprCheckResult {
-  compliant: boolean;
-  missingFields: string[];
-}
-
-/**
- * Verify a GDPR consent record has all mandatory fields.
- * Essential consent must be true. Analytics/AI may be false.
- */
-export function validateGdprConsent(record: Partial<GdprConsentRecord>): GdprCheckResult {
-  const missing: string[] = [];
-
-  if (record.essential !== true) missing.push('essential');
-  if (!record.consentVersion) missing.push('consentVersion');
-  if (!record.locale) missing.push('locale');
-  if (!record.acceptedAt) missing.push('acceptedAt');
-
-  // Validate ISO date
-  if (record.acceptedAt) {
-    try {
-      new Date(record.acceptedAt).toISOString();
-    } catch {
-      missing.push('acceptedAt (invalid ISO format)');
-    }
-  }
-
-  return { compliant: missing.length === 0, missingFields: missing };
-}
-
-/**
- * Analytics must not be sent if analytics consent is false.
- */
-export function canSendAnalytics(consent: Pick<GdprConsentRecord, 'analytics'>): boolean {
-  return consent.analytics === true;
-}
-
-/**
- * AI insights must be hidden if aiInsights consent is false.
- */
-export function canShowAiInsights(consent: Pick<GdprConsentRecord, 'aiInsights'>): boolean {
-  return consent.aiInsights === true;
-}
+export { validateCoppaCompliance, validateGdprConsent, canSendAnalytics, canShowAiInsights };
+export type { CoppaCheckResult, GdprConsentRecord, GdprCheckResult };
 
 // ── Performance baseline ──────────────────────────────────────────────────────
 

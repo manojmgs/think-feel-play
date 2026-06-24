@@ -12,7 +12,7 @@
  * Based on guidelines Section 4: Parental Rights
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft, Download, Trash2, Eye, Settings,
@@ -23,6 +23,30 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
+import { consentStore } from '@/services/storage/consentStore';
+import {
+  applyOptionalConsent,
+  withdrawAllOptionalConsent,
+} from '@/services/consent/consentManagement';
+import type { OptionalConsentFlags } from '@pequemente/compliance';
+
+/** Local toggle state for the parent privacy panel. */
+interface PrivacyToggleState {
+  weeklyReports: boolean;
+  schoolSharing: boolean;
+  futureAI: boolean;
+  analytics: boolean;
+}
+
+/** Map the parent-facing toggles to canonical optional-consent flags. */
+function toOptionalFlags(state: PrivacyToggleState): OptionalConsentFlags {
+  return {
+    analytics: state.analytics,
+    aiInsights: state.futureAI,
+    marketingEmail: state.weeklyReports,
+    schoolSharing: state.schoolSharing,
+  };
+}
 
 interface ParentDataRightsProps {
   childName: string;
@@ -171,12 +195,31 @@ export function ParentDataRights({
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
-  // Privacy toggles (in production, sync with Firebase)
-  const [privacySettings, setPrivacySettings] = useState({
-    weeklyReports: true,
+  // Privacy toggles — canonical state lives in the cloud (consent_records +
+  // immutable consent_audit_log); this local mirror is hydrated from the
+  // IndexedDB consent record on mount and kept in sync on every change.
+  const [privacySettings, setPrivacySettings] = useState<PrivacyToggleState>({
+    weeklyReports: false,
     schoolSharing: false,
     futureAI: false,
+    analytics: false,
   });
+  const [isSavingPrivacy, setIsSavingPrivacy] = useState(false);
+  const locale = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+
+  useEffect(() => {
+    let active = true;
+    consentStore.load().then((record) => {
+      if (!active || !record) return;
+      setPrivacySettings({
+        weeklyReports: record.marketingEmail ?? false,
+        schoolSharing: record.schoolSharing ?? false,
+        futureAI: record.aiInsightsEnabled ?? false,
+        analytics: record.analyticsEnabled ?? false,
+      });
+    }).catch((err) => console.error('[ParentDataRights] consent load failed', err));
+    return () => { active = false; };
+  }, []);
 
   const handleDownloadData = async () => {
     feedbackClick();
@@ -229,19 +272,11 @@ export function ParentDataRights({
     setIsDeleting(true);
 
     try {
-      // In production:
-      // 1. Mark account for deletion in Firebase
-      // 2. Send confirmation email
-      // 3. Schedule data deletion within 30 days
-      // 4. Clear local storage
-
-      localStorage.removeItem('pequemente_consent_settings');
-      localStorage.removeItem('pequemente_ftue_state');
-      localStorage.removeItem('pequemente_ftue_completed');
-
+      // Cloud erasure is performed by the parent (onDeleteAccount) which calls
+      // the cloud soft-delete; the scheduled purge job (purge_expired_deletions)
+      // hard-deletes the data after the 72h grace window. We only trigger the
+      // navigation/cleanup callback here.
       feedbackSuccess();
-
-      // Wait a moment then trigger callback
       setTimeout(() => {
         onDeleteAccount?.();
       }, 2000);
@@ -252,10 +287,45 @@ export function ParentDataRights({
     }
   };
 
-  const handlePrivacyToggle = (setting: keyof typeof privacySettings) => {
+  const persistPrivacy = async (next: PrivacyToggleState, previous: PrivacyToggleState) => {
+    setIsSavingPrivacy(true);
+    try {
+      await applyOptionalConsent(toOptionalFlags(next), locale);
+      feedbackSuccess();
+    } catch (error) {
+      console.error('[ParentDataRights] consent update failed', error);
+      setPrivacySettings(previous); // revert optimistic update
+      feedbackError();
+    } finally {
+      setIsSavingPrivacy(false);
+    }
+  };
+
+  const handlePrivacyToggle = (setting: keyof PrivacyToggleState) => {
+    if (isSavingPrivacy) return;
     feedbackClick();
-    setPrivacySettings(prev => ({ ...prev, [setting]: !prev[setting] }));
-    // In production, sync to Firebase
+    const previous = privacySettings;
+    const next = { ...previous, [setting]: !previous[setting] };
+    setPrivacySettings(next);
+    void persistPrivacy(next, previous);
+  };
+
+  const handleWithdrawAllConsent = async () => {
+    if (isSavingPrivacy) return;
+    feedbackClick();
+    const previous = privacySettings;
+    setIsSavingPrivacy(true);
+    try {
+      await withdrawAllOptionalConsent(locale);
+      setPrivacySettings({ weeklyReports: false, schoolSharing: false, futureAI: false, analytics: false });
+      feedbackSuccess();
+    } catch (error) {
+      console.error('[ParentDataRights] withdraw-all failed', error);
+      setPrivacySettings(previous);
+      feedbackError();
+    } finally {
+      setIsSavingPrivacy(false);
+    }
   };
 
   return (
@@ -334,11 +404,23 @@ export function ParentDataRights({
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
+                      <p className="font-medium text-sm text-slate-700">Learning Analytics</p>
+                      <p className="text-xs text-slate-500">Track skill development to personalise sessions</p>
+                    </div>
+                    <Switch
+                      checked={privacySettings.analytics}
+                      disabled={isSavingPrivacy}
+                      onCheckedChange={() => handlePrivacyToggle('analytics')}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
                       <p className="font-medium text-sm text-slate-700">Weekly Email Reports</p>
                       <p className="text-xs text-slate-500">Receive progress summaries</p>
                     </div>
                     <Switch
                       checked={privacySettings.weeklyReports}
+                      disabled={isSavingPrivacy}
                       onCheckedChange={() => handlePrivacyToggle('weeklyReports')}
                     />
                   </div>
@@ -349,6 +431,7 @@ export function ParentDataRights({
                     </div>
                     <Switch
                       checked={privacySettings.schoolSharing}
+                      disabled={isSavingPrivacy}
                       onCheckedChange={() => handlePrivacyToggle('schoolSharing')}
                     />
                   </div>
@@ -359,8 +442,26 @@ export function ParentDataRights({
                     </div>
                     <Switch
                       checked={privacySettings.futureAI}
+                      disabled={isSavingPrivacy}
                       onCheckedChange={() => handlePrivacyToggle('futureAI')}
                     />
+                  </div>
+                  <div className="pt-2 border-t border-slate-100">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={isSavingPrivacy}
+                      onClick={handleWithdrawAllConsent}
+                      className="w-full text-slate-600 hover:text-red-600"
+                    >
+                      {isSavingPrivacy ? (
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      ) : null}
+                      Withdraw all optional consent
+                    </Button>
+                    <p className="text-xs text-slate-400 mt-1 text-center">
+                      Turns off analytics, emails, sharing and AI features. Essential data stays to keep the account working.
+                    </p>
                   </div>
                 </CardContent>
               </Card>

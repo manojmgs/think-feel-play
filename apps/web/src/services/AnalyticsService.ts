@@ -18,8 +18,6 @@ interface GameDetails {
   [key: string]: any;
 }
 
-const ANALYTICS_ENDPOINT = 'http://localhost:4000/api/log';
-
 // Essential events that are always logged when activity logging is enabled
 const ESSENTIAL_EVENTS = new Set([
   'GAME_START',
@@ -97,23 +95,8 @@ export const AnalyticsService = {
         // ignore supabase init errors
       }
 
-      // Check if we are in a browser environment to avoid "network error" spam in non-server contexts
-      // Also handle the 404 from the local API endpoint gracefully
-      if (typeof window !== 'undefined') {
-          // Only attempt fetch if we actually have a backend listening, which we might not in this client-only demo
-          // The error "POST http://localhost:4000/api/log 404" suggests the endpoint doesn't exist.
-          // We should rely on Firestore for analytics or suppress the fetch error if it's just a placeholder.
-
-          /*
-          await fetch(ANALYTICS_ENDPOINT, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          */
-          // Commenting out the fetch call to localhost:4000 to prevent 404 errors as requested.
-          // Real analytics are flowing to Firestore.
-      }
+      // Analytics persists only to Supabase audit_logs (EU region). There is no
+      // external analytics endpoint and no third-party analytics provider.
     } catch (e) {
       console.error('[Analytics] Failed to send event:', e);
     }
@@ -202,8 +185,8 @@ export default AnalyticsService;
 
 /*
 Notes / Next steps:
-- For accurate geo and IP data we resolve the client's IP on the server side (mock-server does this). This avoids client-side rate limits and keeps API keys/secrets safe.
+- For accurate geo and IP data we resolve the client's IP on the server side. This avoids client-side rate limits and keeps API keys/secrets safe.
 - The server expects callers to include precise timestamps when they want duration measured; the helpers above include start/end and derived timeSpentSeconds.
-- For Firebase integration later: replace the POST to ANALYTICS_ENDPOINT with a call to a Firebase Cloud Function, or write to Firestore directly. Keep the same payload shape (event, userId, details, meta) so the server-side aggregation logic remains unchanged.
+- Analytics persists only to Supabase `audit_logs` (EU region). There is no external analytics provider; keep the payload shape (event, userId, details, meta) so server-side aggregation stays stable.
 - The sessionStorage-based start timestamp is a convenience to survive page reloads; in a multi-tab environment you may want to include per-tab session ids.
 */

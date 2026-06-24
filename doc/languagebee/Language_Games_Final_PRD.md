@@ -1,6 +1,12 @@
 # ExamPro – Language Games PRD
 ## Reusable Language Game Template (Ages 3–17)
 
+> **Note:** The canonical LanguageBee product spec is now
+> [`LANGUAGE_BEE_GAME_CORE_PRD.md`](./LANGUAGE_BEE_GAME_CORE_PRD.md)
+> (game-core experience, Learn → Remember → Express → Evolve, custom content,
+> reflection, reporting). This document is retained for its skill/sub-skill
+> taxonomy and age-band reference only.
+
 ---
 
 ## 1. Executive Summary

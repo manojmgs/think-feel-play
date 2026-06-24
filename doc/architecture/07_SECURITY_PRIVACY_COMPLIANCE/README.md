@@ -1,5 +1,7 @@
 # 07 — Security, Privacy, and Compliance
 
+> **Canonical compliance package:** [`doc/compliance/`](../../compliance/README.md) (GDPR/COPPA report + [`TODO.md`](../../compliance/TODO.md)). This domain README owns the architectural contract; the package owns the audit report and backlog.
+
 ## Purpose
 
 Compliance is infrastructure. It is not a legal appendix, launch checklist, or after-the-fact review. PequeMente handles child data; therefore privacy, consent, deletion, auditability, and minimization must be built into identity, storage, analytics, AI, content, and operations.

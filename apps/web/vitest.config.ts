@@ -13,6 +13,7 @@ export default defineConfig({
       '@pequemente/config': path.resolve(__dirname, '../../packages/config/src'),
       '@pequemente/content': path.resolve(__dirname, '../../packages/content/src'),
       '@pequemente/analytics': path.resolve(__dirname, '../../packages/analytics/src'),
+      '@pequemente/compliance': path.resolve(__dirname, '../../packages/compliance/src'),
     },
   },
   test: {
