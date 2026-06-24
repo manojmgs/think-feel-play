@@ -56,6 +56,12 @@ function PlannerExtras({ result, level, efficiencyHint }: PlannerExtrasProps) {
 
 /** 2-column stat-card grid, with optional planner extras below. */
 export function WinMetricsGrid({ result, level, isPlannerTier, efficiencyHint, t }: WinMetricsGridProps) {
+  // Wallet levels (Optimizer/Master) reward the coins NOT spent — the leftover
+  // reindeer-feed is the payoff for an efficient time↔money plan. Per-level
+  // only; never an accumulating currency (Commandment #3 / §14).
+  const isWalletLevel = level?.budget != null && (level?.vehiclesAvailable.length ?? 0) > 1;
+  const coinsSaved = isWalletLevel ? (level!.budget! - result.costUsed) : null;
+  const showCostCard = result.costUsed > 0 || isWalletLevel;
   return (
     <>
       <div className="grid grid-cols-2 gap-4 mb-8">
@@ -85,7 +91,7 @@ export function WinMetricsGrid({ result, level, isPlannerTier, efficiencyHint, t
         <div
           className={cn(
             'relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-purple-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform',
-            result.costUsed === 0 ? 'col-span-2' : '',
+            !showCostCard ? 'col-span-2' : '',
           )}
         >
           <div className="absolute top-0 right-0 p-1 opacity-10"><TrendingUp className="h-16 w-16" /></div>
@@ -93,12 +99,17 @@ export function WinMetricsGrid({ result, level, isPlannerTier, efficiencyHint, t
           <div className="text-4xl font-black text-purple-700 drop-shadow-sm">{Math.round(result.overallEfficiency)}%</div>
         </div>
 
-        {/* Cost (conditional) */}
-        {result.costUsed > 0 && (
+        {/* Cost / coins-saved (conditional) */}
+        {showCostCard && (
           <div className="relative overflow-hidden bg-white rounded-2xl p-4 shadow-[0_4px_0_0_rgba(0,0,0,0.05)] border-2 border-yellow-100 flex flex-col items-center justify-center group hover:scale-[1.02] transition-transform">
             <div className="absolute top-0 right-0 p-1 opacity-10"><Coins className="h-16 w-16" /></div>
             <div className="text-yellow-600 font-bold mb-1 uppercase tracking-wider text-xs">{t('game.stats.cost')}</div>
             <div className="text-3xl font-black text-yellow-700">{result.costUsed}</div>
+            {coinsSaved !== null && coinsSaved >= 0 && (
+              <div className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full mt-1 font-bold">
+                🪙 {t('game.santa.ui.coinsSaved')} {coinsSaved}
+              </div>
+            )}
           </div>
         )}
       </div>

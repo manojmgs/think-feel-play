@@ -8,7 +8,9 @@ export {
   findConnectingEdges,
   resolveEdgeForHop,
   isLevelComplete,
+  projectRouteCost,
 } from './santaEngine';
+export type { RouteProjection } from './santaEngine';
 
 // Efficiency calculator
 export {

@@ -7,6 +7,7 @@ import {
   findConnectingEdges,
   resolveEdgeForHop,
   isLevelComplete,
+  projectRouteCost,
 } from '../engine/santaEngine';
 import { getLevelById, ALL_LEVELS, getNextLevel } from '../engine/levels';
 import {
@@ -75,19 +76,48 @@ describe('resolveEdgeForHop', () => {
 });
 
 describe('isLevelComplete', () => {
-  it('returns true when all houses visited within time', () => {
+  it('returns true when all houses visited', () => {
     const level = getLevelById('explorer-1')!;
-    expect(isLevelComplete(level, ['start', 'house1'], 5)).toBe(true);
+    expect(isLevelComplete(level, ['start', 'house1'])).toBe(true);
   });
 
-  it('returns false when time exceeded', () => {
+  it('stays complete even when over the time budget (deliver-all = success)', () => {
     const level = getLevelById('strategist-1')!;
-    expect(isLevelComplete(level, ['start', 'house1', 'house2', 'house3'], 25)).toBe(false);
+    const allNodes = level.nodes.map(n => n.id);
+    expect(isLevelComplete(level, allNodes)).toBe(true);
   });
 
   it('returns false when not all houses visited', () => {
     const level = getLevelById('explorer-2')!;
-    expect(isLevelComplete(level, ['start', 'house1'], 4)).toBe(false);
+    expect(isLevelComplete(level, ['start', 'house1'])).toBe(false);
+  });
+});
+
+describe('projectRouteCost', () => {
+  // optimizer-2: start→house1→house3→house2, three clear 6s hops.
+  const level = getLevelById('optimizer-2')!;
+  const route = ['start', 'house1', 'house3', 'house2'];
+
+  it('a faster vehicle lowers time but raises cost (the trade-off is real)', () => {
+    // walk: 6+6+6 = 18s, no per-move cost
+    expect(projectRouteCost(level, route, [], 'walk')).toEqual({ time: 18, cost: 0 });
+    // slowSleigh ×1.5: 4+4+4 = 12s, costPerMove 1 × 3 hops = 3
+    expect(projectRouteCost(level, route, [], 'slowSleigh')).toEqual({ time: 12, cost: 3 });
+  });
+
+  it('matches the authored par on the optimal vehicle (honest meter)', () => {
+    const p = projectRouteCost(level, route, [], 'slowSleigh');
+    expect(p.time).toBe(level.optimalTime);
+    expect(p.cost).toBe(level.optimalCost);
+  });
+
+  it('honours the explicitly selected edge on parallel routes', () => {
+    // optimizer-1: toll (4s/5🪙, ×1.5) vs snowy (10s/0🪙, ×0.7)
+    const opt1 = getLevelById('optimizer-1')!;
+    const toll = projectRouteCost(opt1, ['start', 'house1'], ['e2'], 'walk');
+    const snow = projectRouteCost(opt1, ['start', 'house1'], ['e1'], 'walk');
+    expect(toll).toEqual({ time: 3, cost: 5 });
+    expect(snow).toEqual({ time: 14, cost: 0 });
   });
 });
 

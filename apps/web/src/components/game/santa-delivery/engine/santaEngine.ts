@@ -5,7 +5,9 @@
  * No side effects, no UI, no React.
  */
 
-import type { SantaLevel, SantaGameState, MapEdge } from '../types/core';
+import type { SantaLevel, SantaGameState, MapEdge, VehicleType } from '../types/core';
+import { computeEffectiveTime } from './graphAlgorithms';
+import { VEHICLES } from './constants';
 
 // ── Factory ─────────────────────────────────────────────────────────────────
 
@@ -64,30 +66,54 @@ export const resolveEdgeForHop = (
 // ── Completion check ────────────────────────────────────────────────────────
 
 /**
- * A level is complete iff:
- *   1. every non-start node has been visited at least once,
- *   2. total elapsed time ≤ `timeLimit` (if set), and
- *   3. total cost ≤ `budget` (if set).
+ * Completion contract: delivering every gift = success, full stop.
  *
- * `totalCost` is optional for backward compatibility — when omitted the
- * budget constraint is not enforced (legacy callers).
- *
- * @complexity O(V)
+ * Time and budget are NOT completion gates — they feed efficiency only. A child
+ * who reaches every house has succeeded even if they went over the time budget.
+ * Penalising that with a "failed" state contradicts pedagogy §22.2 (self-paced,
+ * no timer pressure) and Commandment #4 (enable failure, never punish).
  */
 export const isLevelComplete = (
   level: SantaLevel,
   selectedPath: readonly string[],
-  totalTime: number,
-  totalCost?: number,
-): boolean => {
-  const allHousesVisited = level.nodes
+): boolean =>
+  level.nodes
     .filter(n => n.type !== 'start')
     .every(n => selectedPath.includes(n.id));
 
-  const withinTime = level.timeLimit === null || totalTime <= level.timeLimit;
-  const withinBudget =
-    level.budget === null || totalCost === undefined || totalCost <= level.budget;
+// ── Route cost projection (live planning meter) ─────────────────────────────
 
-  return allHousesVisited && withinTime && withinBudget;
+export interface RouteProjection {
+  readonly time: number;
+  readonly cost: number;
+}
+
+/**
+ * Project travel time + coin cost of a planned route under a vehicle, mirroring
+ * the runtime delivery maths exactly so the live planning meter never lies:
+ *   - time: per-hop rounded effective time (vehicle + edge speed multipliers)
+ *   - cost: edge toll + vehicle `costPerMove`
+ *
+ * This is what makes the time↔money trade-off real: a faster vehicle lowers
+ * `time` but raises `cost` via `costPerMove`.
+ *
+ * @complexity O(P · E) where P = path length.
+ */
+export const projectRouteCost = (
+  level: SantaLevel,
+  selectedPath: readonly string[],
+  selectedEdges: readonly string[],
+  vehicle: VehicleType,
+): RouteProjection => {
+  const perMove = VEHICLES[vehicle]?.costPerMove ?? 0;
+  let time = 0;
+  let cost = 0;
+  for (let i = 1; i < selectedPath.length; i++) {
+    const edge = resolveEdgeForHop(level.edges, selectedPath[i - 1], selectedPath[i], selectedEdges[i - 1]);
+    if (!edge) continue;
+    time += Math.max(1, Math.round(computeEffectiveTime(edge, vehicle)));
+    cost += edge.cost + perMove;
+  }
+  return { time, cost };
 };
 

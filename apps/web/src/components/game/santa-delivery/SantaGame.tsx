@@ -13,7 +13,7 @@
  *   components/GameHeader.tsx      — top chrome
  *   components/GameFooter.tsx      — sticky CTA + context menu
  */
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { HowToPlayModal } from './HowToPlayModal';
 import { MobilePerformanceMonitor, SwipeableRoutePlanner, useSantaMobile } from './SantaMobileSystem';
@@ -26,12 +26,15 @@ import { MissionIntro } from './components/cutscene/MissionIntro';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHeader } from './components/GameHeader';
 import { GameFooter } from './components/GameFooter';
+import { VehicleDock } from './components/VehicleDock';
+import { RouteCostMeter } from './components/RouteCostMeter';
 import { useDeliveryExecution } from './hooks/useDeliveryExecution';
 import { useRouteBuilder } from './hooks/useRouteBuilder';
+import { projectRouteCost } from './engine';
 import type { StoryPhase } from './engine';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { useLanguage } from '@/contexts/LanguageContext';
-import type { SantaLevel, SantaGameState, SantaGameResult, SantaStartOptions, SantaEmotion } from './types';
+import type { SantaLevel, SantaGameState, SantaGameResult, SantaStartOptions, SantaEmotion, VehicleType } from './types';
 
 interface SantaGameProps {
   options: SantaStartOptions;
@@ -118,23 +121,32 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
   const isPlanner = level.tier === 'planner';
   const showLiveTimer = level.tier === 'strategist' || level.tier === 'optimizer' || level.tier === 'master';
 
-  // Countdown timer for strategist+ tiers (paused while the intro plays)
-  useEffect(() => {
-    if (showIntro) return;
-    if (gameState.phase === 'complete' || gameState.phase === 'failed') return;
-    const interval = setInterval(() => {
-      if (level.timeLimit !== null && gameState.timeRemaining !== null) {
-        setGameState(prev => ({ ...prev, timeRemaining: prev.timeRemaining !== null ? Math.max(0, prev.timeRemaining - 1) : null }));
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [showIntro, gameState.phase, level.timeLimit, gameState.timeRemaining]);
+  // The time↔money trade-off (vehicle dock + live meter) lights up only where
+  // the level data actually offers a choice: a budget AND >1 vehicle. That
+  // naturally scopes it to Optimizer (11-13) + Master (14-17); younger tiers
+  // (walk-only, no budget) are untouched. No per-age special-casing needed.
+  const isWalletTier = level.vehiclesAvailable.length > 1 && level.budget !== null;
+
+  const projection = useMemo(
+    () => projectRouteCost(level, gameState.selectedPath, gameState.selectedEdges, gameState.currentVehicle),
+    [level, gameState.selectedPath, gameState.selectedEdges, gameState.currentVehicle],
+  );
+
+  const handleSelectVehicle = useCallback((vehicle: VehicleType) => {
+    if (gameState.phase !== 'planning' || isAnimating) return;
+    triggerHaptic({ type: 'selection' });
+    playClick();
+    setGameState(prev => ({ ...prev, currentVehicle: vehicle }));
+  }, [gameState.phase, isAnimating, triggerHaptic, playClick]);
+
+  // Note: planning is self-paced (pedagogy §22.2). The timer is informational
+  // only — travel time is modelled per-hop during delivery, never a wall-clock
+  // drain on thinking, and never a fail state.
 
   const getSantaEmotion = useCallback((): SantaEmotion => {
     if (gameState.phase === 'complete') return 'proud';
     if (gameState.phase === 'failed') return 'tired';
     if (gameState.phase === 'executing') return 'excited';
-    if (gameState.timeRemaining !== null && gameState.timeRemaining < 10) return 'worried';
     if (gameState.selectedPath.length > 3) return 'thinking';
     return 'happy';
   }, [gameState]);
@@ -174,9 +186,31 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
             </div>
           </div>
 
-          <GameFooter gameState={gameState} isAnimating={isAnimating} canStartDelivery={canStartDelivery} isMenuOpen={isMenuOpen} onStartDelivery={handleStartDelivery} onReset={handleResetRoute} onShowHelp={() => setShowHowToPlay(true)} triggerHaptic={triggerHaptic} t={t} />
-        </div>
+          {/* Bottom group: live trade-off controls (wallet tiers) + sticky CTA */}
+          <div className="flex flex-col">
+            {isWalletTier && gameState.phase === 'planning' && (
+              <div className="flex flex-col gap-1 pb-1">
+                <RouteCostMeter
+                  time={projection.time}
+                  cost={projection.cost}
+                  optimalTime={level.optimalTime}
+                  optimalCost={level.optimalCost}
+                  coinsLeft={(level.budget ?? 0) - projection.cost}
+                  t={t}
+                />
+                <VehicleDock
+                  vehicles={level.vehiclesAvailable}
+                  current={gameState.currentVehicle}
+                  disabled={isAnimating}
+                  onSelect={handleSelectVehicle}
+                  t={t}
+                />
+              </div>
+            )}
 
+            <GameFooter gameState={gameState} isAnimating={isAnimating} canStartDelivery={canStartDelivery} isMenuOpen={isMenuOpen} onStartDelivery={handleStartDelivery} onReset={handleResetRoute} onShowHelp={() => setShowHowToPlay(true)} triggerHaptic={triggerHaptic} t={t} />
+          </div>
+        </div>
         {/* Rich scripted opening cutscene — first-ever attempt only */}
         {showIntro && (
           <MissionIntro ageBand={level.ageGroup} playerAge={playerAge} onComplete={handleIntroComplete} />
