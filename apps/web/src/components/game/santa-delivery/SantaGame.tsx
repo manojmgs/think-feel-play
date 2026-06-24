@@ -21,7 +21,8 @@ import { initializeSantaSounds, getSantaSoundSystem } from './engine/santaSounds
 import type { SantaSoundEffect } from './engine/santaSounds';
 import { getLevelById, createInitialState } from './engine';
 import { useSantaTTS } from './hooks/useSantaTTS';
-import { StoryNarrator } from './components/StoryNarrator';
+import { SantaSaysChip } from './components/SantaSaysChip';
+import { MissionIntro } from './components/cutscene/MissionIntro';
 import { GameCanvas } from './components/GameCanvas';
 import { GameHeader } from './components/GameHeader';
 import { GameFooter } from './components/GameFooter';
@@ -65,10 +66,19 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
   const [isAnimating, setIsAnimating] = useState(false);
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const [soundSystemReady, setSoundSystemReady] = useState(false);
-  const [planningStartTime] = useState(Date.now());
+  const [planningStartTime, setPlanningStartTime] = useState(Date.now());
   const [pathsConsidered, setPathsConsidered] = useState(0);
   const [routeChanges, setRouteChanges] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  // Rich scripted opening — first-ever attempt only; auto-skips on replay.
+  const [showIntro, setShowIntro] = useState(attempts <= 1);
+
+  // Reset the planning clock when the cutscene ends so intro time isn't
+  // counted as planning time (keeps planningTimeMs honest).
+  const handleIntroComplete = useCallback(() => {
+    setShowIntro(false);
+    setPlanningStartTime(Date.now());
+  }, []);
 
   const { triggerHaptic, isLowEndDevice } = useSantaMobile();
 
@@ -108,8 +118,9 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
   const isPlanner = level.tier === 'planner';
   const showLiveTimer = level.tier === 'strategist' || level.tier === 'optimizer' || level.tier === 'master';
 
-  // Countdown timer for strategist+ tiers
+  // Countdown timer for strategist+ tiers (paused while the intro plays)
   useEffect(() => {
+    if (showIntro) return;
     if (gameState.phase === 'complete' || gameState.phase === 'failed') return;
     const interval = setInterval(() => {
       if (level.timeLimit !== null && gameState.timeRemaining !== null) {
@@ -117,7 +128,7 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
       }
     }, 1000);
     return () => clearInterval(interval);
-  }, [gameState.phase, level.timeLimit, gameState.timeRemaining]);
+  }, [showIntro, gameState.phase, level.timeLimit, gameState.timeRemaining]);
 
   const getSantaEmotion = useCallback((): SantaEmotion => {
     if (gameState.phase === 'complete') return 'proud';
@@ -153,15 +164,23 @@ function SantaGameInner({ level, options, attempts, playerAge, onWin, onBack }: 
 
         {/* Layer 2: UI chrome */}
         <div className="absolute inset-0 pointer-events-none z-10 flex flex-col justify-between safe-area-inset">
-          <GameHeader level={level} gameState={gameState} santaEmotion={santaEmotion} isMenuOpen={isMenuOpen} language={language} isExplorer={isExplorer} isPlanner={isPlanner} showLiveTimer={showLiveTimer} onBack={onBack} onMenuToggle={() => setIsMenuOpen(o => !o)} t={t} />
+          {/* Top group: header + docked narration (no longer floats over the map) */}
+          <div className="flex flex-col">
+            <GameHeader level={level} gameState={gameState} santaEmotion={santaEmotion} isMenuOpen={isMenuOpen} language={language} isExplorer={isExplorer} isPlanner={isPlanner} showLiveTimer={showLiveTimer} onBack={onBack} onMenuToggle={() => setIsMenuOpen(o => !o)} t={t} />
 
-          {/* Story strip — full-width below header, closes gap S-01..S-04 */}
-          <div className="pointer-events-auto px-3 pb-2">
-            <StoryNarrator phase={storyPhase} ageBand={level.ageGroup} playerAge={playerAge} variant="compact" className="w-full max-w-full" />
+            {/* Story chip — compact, docked under the header, never covers the board */}
+            <div className="pointer-events-auto px-3 pt-1 flex justify-center">
+              <SantaSaysChip phase={storyPhase} ageBand={level.ageGroup} playerAge={playerAge} />
+            </div>
           </div>
 
           <GameFooter gameState={gameState} isAnimating={isAnimating} canStartDelivery={canStartDelivery} isMenuOpen={isMenuOpen} onStartDelivery={handleStartDelivery} onReset={handleResetRoute} onShowHelp={() => setShowHowToPlay(true)} triggerHaptic={triggerHaptic} t={t} />
         </div>
+
+        {/* Rich scripted opening cutscene — first-ever attempt only */}
+        {showIntro && (
+          <MissionIntro ageBand={level.ageGroup} playerAge={playerAge} onComplete={handleIntroComplete} />
+        )}
 
         <HowToPlayModal isOpen={showHowToPlay} onClose={() => setShowHowToPlay(false)} />
       </SwipeableRoutePlanner>
