@@ -58,6 +58,16 @@ export {
 } from './graphAlgorithms';
 export type { Adjacency, AdjacencyEntry, RouteEvaluation } from './graphAlgorithms';
 
+// Map geometry (pure SVG math)
+export {
+  getEdgePath,
+  segmentDrawLength,
+  computeDecorationPoint,
+  computeViewBox,
+  isEdgeInRoute,
+  findEdgeBetween,
+} from './mapGeometry';
+
 // QualityRank (MODULE_BIBLE §7)
 export { deriveQualityRank, shouldTriggerReflectionGate } from './qualityRank';
 export type { QualityRank, QualityRankInput } from './qualityRank';
