@@ -1,0 +1,197 @@
+{
+  "context": "cafe",
+  "cefr": "A2",
+  "languagePair": {
+    "support": "en",
+    "target": "es"
+  },
+  "ageBands": ["6-7", "8-10", "11-13", "14-18"],
+  "scenarioId": "cafe-order-a2",
+  "beats": [
+    {
+      "id": "greet",
+      "intent": "Bee greets the barista politely at the café in Spain.",
+      "choices": [
+        {
+          "id": "greet-warm",
+          "conceptId": "cafe-greet",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Good morning! How are you?",
+            "es": "¡Buenos días! ¿Qué tal?"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "greet-neutral",
+          "conceptId": "cafe-greet",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "Hello.",
+            "es": "Hola."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "greet-shy",
+          "conceptId": "cafe-greet",
+          "warmth": "shy",
+          "phrase": {
+            "en": "Um… good morning.",
+            "es": "Eh… buenos días."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "intent": "Bee orders a warm drink and asks for one polite adjustment.",
+      "choices": [
+        {
+          "id": "order-warm",
+          "conceptId": "cafe-order",
+          "warmth": "warm",
+          "phrase": {
+            "en": "A small cocoa with extra warm milk, please!",
+            "es": "Un cacao pequeño con leche caliente, ¡por favor!"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "order-neutral",
+          "conceptId": "cafe-order",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "A small cocoa with less sugar, please.",
+            "es": "Un cacao pequeño con menos azúcar, por favor."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "order-shy",
+          "conceptId": "cafe-order",
+          "warmth": "shy",
+          "phrase": {
+            "en": "Um… a small cocoa, not too sweet?",
+            "es": "Eh… ¿un cacao pequeño, con poco azúcar?"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "order-iced-lemonade",
+          "conceptId": "cafe-order-wrong-item",
+          "warmth": "shy",
+          "phrase": {
+            "en": "An iced lemonade, please.",
+            "es": "Una limonada con hielo, por favor."
+          },
+          "outcome": {
+            "kind": "off-target",
+            "mistakeType": "comprehension",
+            "repair": {
+              "en": "Bee feels a little cold today and is dreaming of a warm cocoa. You can try again or keep it.",
+              "es": "Bee tiene un poco de frío hoy y sueña con un cacao caliente. Puedes intentarlo otra vez o quedarte con esto."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirm",
+      "intent": "Bee confirms the order is correct when the barista repeats it back.",
+      "choices": [
+        {
+          "id": "confirm-warm",
+          "conceptId": "cafe-confirm",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Yes, that's perfect, thank you!",
+            "es": "Sí, perfecto, ¡gracias!"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "confirm-neutral",
+          "conceptId": "cafe-confirm",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "Yes, that's right.",
+            "es": "Sí, eso es."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "confirm-shy",
+          "conceptId": "cafe-confirm",
+          "warmth": "shy",
+          "phrase": {
+            "en": "Um… yes, that's it.",
+            "es": "Eh… sí, eso mismo."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thank",
+      "intent": "Bee thanks the barista politely and says goodbye.",
+      "choices": [
+        {
+          "id": "thank-warm",
+          "conceptId": "cafe-thanks",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Thank you so much! Goodbye!",
+            "es": "¡Muchas gracias! ¡Hasta luego!"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "thank-neutral",
+          "conceptId": "cafe-thanks",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "Thank you. Goodbye.",
+            "es": "Gracias. Hasta luego."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "thank-shy",
+          "conceptId": "cafe-thanks",
+          "warmth": "shy",
+          "phrase": {
+            "en": "…thank you. Bye.",
+            "es": "…gracias. Hasta luego."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        }
+      ]
+    }
+  ]
+}

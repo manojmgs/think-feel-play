@@ -5,6 +5,7 @@
 **Status:** Locked for V1 build
 **Supersedes (framing):** `doc/languagebee/Language_Games_Final_PRD.md` (ExamPro template — kept for taxonomy reference)
 **Authority:** Subordinate to `.github/copilot-instructions.md` (The Ten Commandments) and `doc/architecture/01_PRODUCT_PRINCIPLES/README.md`. Where any conflict exists, the more restrictive rule wins.
+**See also:** `doc/languagebee/BEE_CAFE_ADAPTIVE_SPEC.md` — adaptive, mistake-aware Bee Café roleplay (scenario catalog, age/CEFR variants, repair-in-conversation, future scenario backlog).
 
 > This PRD reconciles the *Language Bee Kids & Teens — Brain-Trainer* addendum to the PequeMente Thinking OS doctrines. It captures decisions locked in product discussion: game-core experience, A1→C2 coverage, three-loop adaptivity, custom parent/teacher content, the unified learning loop, reflection, and reporting.
 
