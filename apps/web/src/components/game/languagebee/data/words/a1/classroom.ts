@@ -8,7 +8,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_CLASSROOM_WORDS: LangWord[] = [
-    ...concept4('a1-class-book', 'classroom', ['3-5', '5-7'], '📚', 'A1', {
+    ...concept4('a1-class-book', 'classroom', ['3-5', '6-7'], '📚', 'A1', {
         en: { word: 'book' },
         es: { word: 'libro', gender: 'M', article: 'el' },
         fr: { word: 'livre', gender: 'M', article: 'le' },
@@ -21,7 +21,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'many pages with words and pictures that you read',
         de: 'many pages with words and pictures that you read'
     }),
-    ...concept4('a1-class-pencil', 'classroom', ['3-5', '5-7'], '✏️', 'A1', {
+    ...concept4('a1-class-pencil', 'classroom', ['3-5', '6-7'], '✏️', 'A1', {
         en: { word: 'pencil' },
         es: { word: 'lápiz', gender: 'M', article: 'el', audioSuffix: 'lapiz' },
         fr: { word: 'crayon', gender: 'M', article: 'le' },
@@ -34,7 +34,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'a thin stick you use to write and draw',
         de: 'a thin stick you use to write and draw'
     }),
-    ...concept4('a1-class-school', 'classroom', ['3-5', '5-7'], '🏫', 'A1', {
+    ...concept4('a1-class-school', 'classroom', ['3-5', '6-7'], '🏫', 'A1', {
         en: { word: 'school' },
         es: { word: 'escuela', gender: 'F', article: 'la' },
         fr: { word: 'école', gender: 'F', article: "l'", audioSuffix: 'ecole' },
@@ -47,7 +47,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'a place where children go to learn',
         de: 'a place where children go to learn'
     }),
-    ...concept4('a1-class-teacher', 'classroom', ['3-5', '5-7'], '👩‍🏫', 'A1', {
+    ...concept4('a1-class-teacher', 'classroom', ['3-5', '6-7'], '👩‍🏫', 'A1', {
         en: { word: 'teacher' },
         es: { word: 'maestro', gender: 'M', article: 'el' },
         fr: { word: 'professeur', gender: 'M', article: 'le' },
@@ -60,7 +60,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'a person who helps children learn at school',
         de: 'a person who helps children learn at school'
     }),
-    ...concept4('a1-class-chair', 'classroom', ['3-5', '5-7'], '🪑', 'A1', {
+    ...concept4('a1-class-chair', 'classroom', ['3-5', '6-7'], '🪑', 'A1', {
         en: { word: 'chair' },
         es: { word: 'silla', gender: 'F', article: 'la' },
         fr: { word: 'chaise', gender: 'F', article: 'la' },
@@ -73,7 +73,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'a seat with a back that you sit on',
         de: 'a seat with a back that you sit on'
     }),
-    ...concept4('a1-class-table', 'classroom', ['3-5', '5-7'], '🛒', 'A1', {
+    ...concept4('a1-class-table', 'classroom', ['3-5', '6-7'], '🛒', 'A1', {
         en: { word: 'table' },
         es: { word: 'mesa', gender: 'F', article: 'la' },
         fr: { word: 'table', gender: 'F', article: 'la' },
@@ -86,7 +86,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'a flat surface with legs where you work and eat',
         de: 'a flat surface with legs where you work and eat'
     }),
-    ...concept4('a1-class-bag', 'classroom', ['3-5', '5-7'], '🎒', 'A1', {
+    ...concept4('a1-class-bag', 'classroom', ['3-5', '6-7'], '🎒', 'A1', {
         en: { word: 'bag' },
         es: { word: 'mochila', gender: 'F', article: 'la' },
         fr: { word: 'cartable', gender: 'M', article: 'le' },
@@ -99,7 +99,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
         ar: 'something you carry your school things in',
         de: 'something you carry your school things in'
     }),
-    ...concept4('a1-class-pen', 'classroom', ['3-5', '5-7'], '🖊️', 'A1', {
+    ...concept4('a1-class-pen', 'classroom', ['3-5', '6-7'], '🖊️', 'A1', {
         en: { word: 'pen' },
         es: { word: 'bolígrafo', gender: 'M', article: 'el', audioSuffix: 'boligrafo' },
         fr: { word: 'stylo', gender: 'M', article: 'le' },

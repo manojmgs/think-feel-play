@@ -24,7 +24,7 @@ import type {
   RecordMistakeInput,
 } from '../types/mistakes';
 import { openMistakeIdentity } from '../types/mistakes';
-import type { AgeBand, LanguageGameType, TargetLanguage } from '@pequemente/shared/types/languagebee';
+import type { AgeBand, LanguageGameType, MistakeType, TargetLanguage } from '@pequemente/shared/types/languagebee';
 import { classify, isMistake } from '../engine/mistakes/classify';
 import { repairOutcome, type RepairAttempt } from '../engine/mistakes/repair';
 
@@ -133,6 +133,13 @@ export async function recordMistake(
 export interface SessionAttempt {
   readonly conceptId: string;
   readonly qualityRank: number;
+  /**
+   * Explicit Mistake-Garden signal for two-axis games (e.g. Bee Café). When
+   * PRESENT it overrides the qualityRank plant gate: a `MistakeType` plants that
+   * exact type; `null` is never a plant (an on-target but shy line). ABSENT ⇒
+   * legacy: plant iff `isMistake` (qualityRank ≥ 2), type via `classify`.
+   */
+  readonly mistakeType?: MistakeType | null;
 }
 
 /** Everything needed to plant a session's misses in the garden. */
@@ -158,15 +165,22 @@ export async function recordSessionMistakes(
 ): Promise<MistakeEvent[]> {
   let latest = await loadMistakes(storage, input.profileId, input.targetLanguage);
   for (const attempt of input.attempts) {
-    const signal = { gameFormat: input.gameFormat, qualityRank: attempt.qualityRank };
-    if (!isMistake(signal)) continue;
+    // Two-axis games may carry an explicit signal that overrides the qualityRank
+    // gate: `null` ⇒ on-target, never a plant; a type ⇒ plant exactly that type.
+    const hasExplicitSignal = attempt.mistakeType !== undefined;
+    const mistakeType = hasExplicitSignal
+      ? attempt.mistakeType
+      : isMistake({ gameFormat: input.gameFormat, qualityRank: attempt.qualityRank })
+        ? classify({ gameFormat: input.gameFormat, qualityRank: attempt.qualityRank })
+        : null;
+    if (mistakeType === null) continue;
     latest = await recordMistake(
       storage,
       {
         profileId: input.profileId,
         conceptId: attempt.conceptId,
         targetLanguage: input.targetLanguage,
-        mistakeType: classify(signal),
+        mistakeType,
         gameFormat: input.gameFormat,
         qualityRank: attempt.qualityRank as MistakeQualityRank,
         sessionId: input.sessionId,

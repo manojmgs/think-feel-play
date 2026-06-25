@@ -65,10 +65,10 @@ export const WORD_CHALLENGE_FORMATS_BY_CEFR: Record<CEFRLevel, readonly WordChal
  */
 export const WORD_CHALLENGE_CHOICES_BY_BAND: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 3,
+  '6-7': 3,
   '8-10': 4,
   '11-13': 4,
-  '14-17': 4,
+  '14-18': 4,
 };
 
 /** Deterministic PRNG (mulberry32) — pure, seedable, no global state. */

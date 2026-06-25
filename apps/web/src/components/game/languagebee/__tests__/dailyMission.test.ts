@@ -9,7 +9,7 @@ import {
 import { selectWorlds } from '../domain/worldRegistry';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 describe('composeDailyMission — shape & bounds (AC1.1)', () => {
   it('gives a 3-5 child a single-world mission', () => {

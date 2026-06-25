@@ -11,7 +11,7 @@ import {
 } from '../domain/worldRegistry';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 function world(id: LanguageWorld['id']): LanguageWorld {
   const w = LANGUAGE_WORLDS.find(x => x.id === id);
@@ -36,13 +36,13 @@ describe('worldRegistry — structure', () => {
 
 describe('classifyWorld — gating (AC1.3, AC1.5)', () => {
   it('hides Debate from young children entirely (above the Bloom ceiling)', () => {
-    expect(classifyWorld(world('argument-debate'), '5-7', 'A1')).toBe('hidden');
+    expect(classifyWorld(world('argument-debate'), '6-7', 'A1')).toBe('hidden');
     expect(classifyWorld(world('argument-debate'), '8-10', 'A1')).toBe('hidden');
     expect(classifyWorld(world('rewrite-tone'), '8-10', 'A1')).toBe('hidden');
   });
 
   it('shows Sentence Builder as "coming soon" to a 7-year-old (eligible but unbuilt)', () => {
-    expect(classifyWorld(world('sentence-builder'), '5-7', 'A2')).toBe('coming-soon');
+    expect(classifyWorld(world('sentence-builder'), '6-7', 'A2')).toBe('coming-soon');
   });
 
   it('marks built, age-eligible, CEFR-reached worlds as playable', () => {
@@ -71,14 +71,14 @@ describe('selectWorlds — caps & ordering (AC1.2)', () => {
   });
 
   it('orders playable worlds by region then cognitive depth', () => {
-    const { playable } = selectWorlds('14-17', 'C1');
+    const { playable } = selectWorlds('14-18', 'C1');
     const regionIdx = playable.map(w => REGION_ORDER.indexOf(w.region));
     const sorted = [...regionIdx].sort((a, b) => a - b);
     expect(regionIdx).toEqual(sorted);
   });
 
   it('coming-soon worlds are not subject to the playable cap', () => {
-    const { comingSoon } = selectWorlds('14-17', 'A1');
+    const { comingSoon } = selectWorlds('14-18', 'A1');
     // At A1, the higher-CEFR expression worlds are eligible but not yet reached.
     expect(comingSoon.length).toBeGreaterThan(0);
   });
@@ -92,7 +92,7 @@ describe('worldUnlockLevel — gentle "grows at" hint', () => {
 
   it('returns null for unbuilt worlds (honest "more coming", no false promise)', () => {
     // Sentence Builder is eligible but not yet built — no level will open it.
-    expect(worldUnlockLevel(world('sentence-builder'), '5-7', 'A2')).toBeNull();
+    expect(worldUnlockLevel(world('sentence-builder'), '6-7', 'A2')).toBeNull();
   });
 
   it('returns null once the world is already playable', () => {

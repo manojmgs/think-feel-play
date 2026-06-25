@@ -283,6 +283,7 @@ export function LanguageBee({
       attempts: results.questionResults.map(r => ({
         conceptId: r.wordId,
         qualityRank: r.qualityRank,
+        mistakeType: r.mistakeType,
       })),
     })
       .then(all => setGardenPlants(all.filter(e => !e.repaired)))

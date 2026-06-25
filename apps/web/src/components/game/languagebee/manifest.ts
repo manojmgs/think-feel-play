@@ -19,7 +19,7 @@ export const languageBeeManifest: ModuleManifest = {
   description: 'Learn new words through fun language games!',
   route: 'languagebee',
   skillPillars: ['LOGIC', 'EQ'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-purple-400 to-pink-500',

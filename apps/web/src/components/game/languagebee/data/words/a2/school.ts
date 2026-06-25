@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_SCHOOL_WORDS: LangWord[] = [
-    ...concept4('a2-school-pencil', 'school', ['5-7', '8-10'], '✏️', 'A2', {
+    ...concept4('a2-school-pencil', 'school', ['6-7', '8-10'], '✏️', 'A2', {
         en: { word: 'pencil' },
         es: { word: 'lápiz', gender: 'M', article: 'el', audioSuffix: 'lapiz' },
         fr: { word: 'crayon', gender: 'M', article: 'le' },
@@ -24,7 +24,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a thin stick used for writing or drawing, with a grey tip',
         de: 'a thin stick used for writing or drawing, with a grey tip'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-book', 'school', ['5-7', '8-10'], '📚', 'A2', {
+    ...concept4('a2-school-book', 'school', ['6-7', '8-10'], '📚', 'A2', {
         en: { word: 'book' },
         es: { word: 'libro', gender: 'M', article: 'el' },
         fr: { word: 'livre', gender: 'M', article: 'le' },
@@ -37,7 +37,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a set of pages with writing or pictures, bound together',
         de: 'a set of pages with writing or pictures, bound together'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-bag', 'school', ['5-7', '8-10'], '🎒', 'A2', {
+    ...concept4('a2-school-bag', 'school', ['6-7', '8-10'], '🎒', 'A2', {
         en: { word: 'bag' },
         es: { word: 'mochila', gender: 'F', article: 'la' },
         fr: { word: 'sac', gender: 'M', article: 'le' },
@@ -50,7 +50,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a container you carry your school things in',
         de: 'a container you carry your school things in'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-teacher', 'school', ['5-7', '8-10'], '👩‍🏫', 'A2', {
+    ...concept4('a2-school-teacher', 'school', ['6-7', '8-10'], '👩‍🏫', 'A2', {
         en: { word: 'teacher' },
         es: { word: 'maestro', gender: 'M', article: 'el' },
         fr: { word: 'professeur', gender: 'M', article: 'le' },
@@ -63,7 +63,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a person whose job is to help children learn at school',
         de: 'a person whose job is to help children learn at school'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-desk', 'school', ['5-7', '8-10'], '🪑', 'A2', {
+    ...concept4('a2-school-desk', 'school', ['6-7', '8-10'], '🪑', 'A2', {
         en: { word: 'desk' },
         es: { word: 'escritorio', gender: 'M', article: 'el' },
         fr: { word: 'bureau', gender: 'M', article: 'le' },
@@ -76,7 +76,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a flat table where you sit and do your schoolwork',
         de: 'a flat table where you sit and do your schoolwork'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-ruler', 'school', ['5-7', '8-10'], '📏', 'A2', {
+    ...concept4('a2-school-ruler', 'school', ['6-7', '8-10'], '📏', 'A2', {
         en: { word: 'ruler' },
         es: { word: 'regla', gender: 'F', article: 'la' },
         fr: { word: 'règle', gender: 'F', article: 'la', audioSuffix: 'regle' },
@@ -89,7 +89,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a straight flat tool used to measure length or draw lines',
         de: 'a straight flat tool used to measure length or draw lines'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-eraser', 'school', ['5-7', '8-10'], '🧹', 'A2', {
+    ...concept4('a2-school-eraser', 'school', ['6-7', '8-10'], '🧹', 'A2', {
         en: { word: 'eraser' },
         es: { word: 'goma', gender: 'F', article: 'la' },
         fr: { word: 'gomme', gender: 'F', article: 'la' },
@@ -102,7 +102,7 @@ export const A2_SCHOOL_WORDS: LangWord[] = [
         ar: 'a small rubber block used to remove pencil marks from paper',
         de: 'a small rubber block used to remove pencil marks from paper'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-school-notebook', 'school', ['5-7', '8-10'], '📓', 'A2', {
+    ...concept4('a2-school-notebook', 'school', ['6-7', '8-10'], '📓', 'A2', {
         en: { word: 'notebook' },
         es: { word: 'cuaderno', gender: 'M', article: 'el' },
         fr: { word: 'cahier', gender: 'M', article: 'le' },

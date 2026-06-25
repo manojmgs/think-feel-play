@@ -11,7 +11,7 @@
  * Non-breaking: the production LanguageBeeHome is untouched; this renders behind
  * a preview route.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { getAgeExperience } from '@/modules/kid-theme';
@@ -19,7 +19,7 @@ import { useSoundEffects } from '@/hooks/useSoundEffects';
 import { tUI } from '../i18n/i18n';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 import type { LanguageWorld } from '../domain/worldRegistry';
-import { worldUnlockLevel } from '../domain/worldRegistry';
+import { classifyWorld, LANGUAGE_WORLDS, worldUnlockLevel } from '../domain/worldRegistry';
 import type {
   TargetLanguage,
   SupportLanguage,
@@ -34,6 +34,7 @@ import { MissionHeroCard } from './MissionHeroCard';
 import { RegionRow } from './RegionRow';
 import { WorldTile } from './WorldTile';
 import { LivingGardenStrip } from './LivingGardenStrip';
+import { BeeCafeFeaturedTile } from './BeeCafeFeaturedTile';
 
 export interface TodayWithBeeHomeProps {
   readonly profileId: string;
@@ -86,6 +87,14 @@ export function TodayWithBeeHome({
 
   const large = ageExp.preferredCardSize === 'large';
   const highMotion = ageExp.allowHighMotion && ageExp.motionLevel !== 'very-low';
+
+  // Flagship Bee Café spotlight — only when age/CEFR-eligible to play (never for 3–5).
+  const beeCafeWorld = useMemo(
+    () => LANGUAGE_WORLDS.find((w) => w.id === 'bee-cafe') ?? null,
+    [],
+  );
+  const beeCafePlayable =
+    beeCafeWorld !== null && classifyWorld(beeCafeWorld, ageBand, model.cefr) === 'playable';
 
   const handleLanguageSelect = useCallback(
     (selected: TargetLanguage) => {
@@ -201,6 +210,16 @@ export function TodayWithBeeHome({
           showMascot={ageExp.showMascotGreeting}
           highMotion={highMotion}
           onStart={startMission}
+        />
+      )}
+
+      {beeCafeWorld && beeCafePlayable && (
+        <BeeCafeFeaturedTile
+          world={beeCafeWorld}
+          lang={lang}
+          large={large}
+          highMotion={highMotion}
+          onPlay={playWorld}
         />
       )}
 

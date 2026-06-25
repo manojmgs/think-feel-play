@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_FEELINGS_WORDS: LangWord[] = [
-    ...concept4('a2-feel-happy', 'feelings', ['5-7', '8-10'], '😊', 'A2', {
+    ...concept4('a2-feel-happy', 'feelings', ['6-7', '8-10'], '😊', 'A2', {
         en: { word: 'happy' },
         es: { word: 'feliz' },
         fr: { word: 'heureux', gender: 'M' },
@@ -24,7 +24,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling very pleased and full of joy',
         de: 'feeling very pleased and full of joy'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-sad', 'feelings', ['5-7', '8-10'], '😢', 'A2', {
+    ...concept4('a2-feel-sad', 'feelings', ['6-7', '8-10'], '😢', 'A2', {
         en: { word: 'sad' },
         es: { word: 'triste' },
         fr: { word: 'triste' },
@@ -37,7 +37,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling unhappy because something went wrong',
         de: 'feeling unhappy because something went wrong'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-angry', 'feelings', ['5-7', '8-10'], '😠', 'A2', {
+    ...concept4('a2-feel-angry', 'feelings', ['6-7', '8-10'], '😠', 'A2', {
         en: { word: 'angry' },
         es: { word: 'enojado', gender: 'M' },
         fr: { word: 'en colère', audioSuffix: 'en_colere' },
@@ -50,7 +50,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling very upset and cross about something',
         de: 'feeling very upset and cross about something'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-scared', 'feelings', ['5-7', '8-10'], '😨', 'A2', {
+    ...concept4('a2-feel-scared', 'feelings', ['6-7', '8-10'], '😨', 'A2', {
         en: { word: 'scared' },
         es: { word: 'asustado', gender: 'M' },
         fr: { word: 'effrayé', gender: 'M', audioSuffix: 'effraye' },
@@ -63,7 +63,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling afraid because something seems dangerous or frightening',
         de: 'feeling afraid because something seems dangerous or frightening'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-tired', 'feelings', ['5-7', '8-10'], '😴', 'A2', {
+    ...concept4('a2-feel-tired', 'feelings', ['6-7', '8-10'], '😴', 'A2', {
         en: { word: 'tired' },
         es: { word: 'cansado', gender: 'M' },
         fr: { word: 'fatigué', gender: 'M', audioSuffix: 'fatigue' },
@@ -76,7 +76,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling like you need to rest or sleep',
         de: 'feeling like you need to rest or sleep'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-excited', 'feelings', ['5-7', '8-10'], '🤩', 'A2', {
+    ...concept4('a2-feel-excited', 'feelings', ['6-7', '8-10'], '🤩', 'A2', {
         en: { word: 'excited' },
         es: { word: 'emocionado', gender: 'M' },
         fr: { word: 'excité', gender: 'M', audioSuffix: 'excite' },
@@ -89,7 +89,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'feeling very enthusiastic and eager about something',
         de: 'feeling very enthusiastic and eager about something'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-hungry', 'feelings', ['5-7', '8-10'], '🤤', 'A2', {
+    ...concept4('a2-feel-hungry', 'feelings', ['6-7', '8-10'], '🤤', 'A2', {
         en: { word: 'hungry' },
         es: { word: 'hambriento', gender: 'M' },
         fr: { word: 'affamé', gender: 'M', audioSuffix: 'affame' },
@@ -102,7 +102,7 @@ export const A2_FEELINGS_WORDS: LangWord[] = [
         ar: 'needing food because your stomach is empty',
         de: 'needing food because your stomach is empty'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-feel-surprised', 'feelings', ['5-7', '8-10'], '😲', 'A2', {
+    ...concept4('a2-feel-surprised', 'feelings', ['6-7', '8-10'], '😲', 'A2', {
         en: { word: 'surprised' },
         es: { word: 'sorprendido', gender: 'M' },
         fr: { word: 'surpris', gender: 'M' },

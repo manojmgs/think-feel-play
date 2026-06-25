@@ -12,7 +12,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
-    ...concept4('a2-food-bread', 'food-extended', ['5-7', '8-10'], '🍞', 'A2', {
+    ...concept4('a2-food-bread', 'food-extended', ['6-7', '8-10'], '🍞', 'A2', {
         en: { word: 'bread' },
         es: { word: 'pan', gender: 'M', article: 'el' },
         fr: { word: 'pain', gender: 'M', article: 'le' },
@@ -25,7 +25,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'a food made from baked dough that you eat with meals',
         de: 'a food made from baked dough that you eat with meals'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-milk', 'food-extended', ['5-7', '8-10'], '🥛', 'A2', {
+    ...concept4('a2-food-milk', 'food-extended', ['6-7', '8-10'], '🥛', 'A2', {
         en: { word: 'milk' },
         es: { word: 'leche', gender: 'F', article: 'la' },
         fr: { word: 'lait', gender: 'M', article: 'le' },
@@ -38,7 +38,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'a white drink that comes from cows and is good for your bones',
         de: 'a white drink that comes from cows and is good for your bones'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-juice', 'food-extended', ['5-7', '8-10'], '🥤', 'A2', {
+    ...concept4('a2-food-juice', 'food-extended', ['6-7', '8-10'], '🥤', 'A2', {
         en: { word: 'juice' },
         es: { word: 'jugo', gender: 'M', article: 'el' },
         fr: { word: 'jus', gender: 'M', article: 'le' },
@@ -51,7 +51,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'a drink made by squeezing fruit',
         de: 'a drink made by squeezing fruit'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-rice', 'food-extended', ['5-7', '8-10'], '🍚', 'A2', {
+    ...concept4('a2-food-rice', 'food-extended', ['6-7', '8-10'], '🍚', 'A2', {
         en: { word: 'rice' },
         es: { word: 'arroz', gender: 'M', article: 'el' },
         fr: { word: 'riz', gender: 'M', article: 'le' },
@@ -64,7 +64,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'small white or brown grains that are cooked and eaten as a main meal',
         de: 'small white or brown grains that are cooked and eaten as a main meal'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-soup', 'food-extended', ['5-7', '8-10'], '🍲', 'A2', {
+    ...concept4('a2-food-soup', 'food-extended', ['6-7', '8-10'], '🍲', 'A2', {
         en: { word: 'soup' },
         es: { word: 'sopa', gender: 'F', article: 'la' },
         fr: { word: 'soupe', gender: 'F', article: 'la' },
@@ -77,7 +77,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'a warm liquid food made by cooking vegetables or meat in water',
         de: 'a warm liquid food made by cooking vegetables or meat in water'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-pasta', 'food-extended', ['5-7', '8-10'], '🍝', 'A2', {
+    ...concept4('a2-food-pasta', 'food-extended', ['6-7', '8-10'], '🍝', 'A2', {
         en: { word: 'pasta' },
         es: { word: 'pasta', gender: 'F', article: 'la' },
         fr: { word: 'pâtes', gender: 'F', article: 'les', audioSuffix: 'pates' },
@@ -90,7 +90,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'an Italian food made from flour and water, like spaghetti or noodles',
         de: 'an Italian food made from flour and water, like spaghetti or noodles'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-egg', 'food-extended', ['5-7', '8-10'], '🥚', 'A2', {
+    ...concept4('a2-food-egg', 'food-extended', ['6-7', '8-10'], '🥚', 'A2', {
         en: { word: 'egg' },
         es: { word: 'huevo', gender: 'M', article: 'el' },
         fr: { word: 'œuf', gender: 'M', article: "l'", audioSuffix: 'oeuf' },
@@ -103,7 +103,7 @@ export const A2_FOOD_EXTENDED_WORDS: LangWord[] = [
         ar: 'an oval food from a hen that can be boiled, fried, or scrambled',
         de: 'an oval food from a hen that can be boiled, fried, or scrambled'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-food-cake', 'food-extended', ['5-7', '8-10'], '🎂', 'A2', {
+    ...concept4('a2-food-cake', 'food-extended', ['6-7', '8-10'], '🎂', 'A2', {
         en: { word: 'cake' },
         es: { word: 'pastel', gender: 'M', article: 'el' },
         fr: { word: 'gâteau', gender: 'M', article: 'le', audioSuffix: 'gateau' },

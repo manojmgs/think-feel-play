@@ -165,7 +165,7 @@ describe('CEFR_RECOMMENDED_MIN_AGE_BAND', () => {
     expect(CEFR_RECOMMENDED_MIN_AGE_BAND['A1']).toBe('3-5');
   });
   it('C1 requires 14-17 (Piaget Formal Ops)', () => {
-    expect(CEFR_RECOMMENDED_MIN_AGE_BAND['C1']).toBe('14-17');
+    expect(CEFR_RECOMMENDED_MIN_AGE_BAND['C1']).toBe('14-18');
   });
   it('all 5 CEFR levels have a min age band', () => {
     const levels = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
@@ -320,7 +320,7 @@ describe('pickFormat', () => {
   });
   it('never picks sentence-to-word for age 5-7', () => {
     const state = makeSRState('c1', { seenInFormats: ['flashcard', 'meaning-to-word', 'pronunciation'] });
-    expect(pickFormat(state, '5-7')).not.toBe('sentence-to-word');
+    expect(pickFormat(state, '6-7')).not.toBe('sentence-to-word');
   });
   it('falls back gracefully when all formats recently seen for 3-5', () => {
     const state = makeSRState('c1', { seenInFormats: ['flashcard', 'pronunciation'] });

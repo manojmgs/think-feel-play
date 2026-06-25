@@ -42,7 +42,7 @@ describe('buildReviewWords', () => {
       ]),
       'es',
       'B1',
-      '14-17',
+      '14-18',
       'en',
     );
 
@@ -60,7 +60,7 @@ describe('buildReviewWords', () => {
       session([result('b1-comm-volunteer-es', 0), result('b1-comm-market-es', 1)]),
       'es',
       'B1',
-      '14-17',
+      '14-18',
       'en',
     );
 

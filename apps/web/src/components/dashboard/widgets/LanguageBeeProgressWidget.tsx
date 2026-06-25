@@ -13,15 +13,15 @@ import {
   type LanguageBeeKeyValueStoragePort,
 } from '@/components/game/languagebee/domain/languageBeeUnlockRepository';
 
-const AGE_BANDS_ORDER: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const AGE_BANDS_ORDER: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 function bandLabel(band: AgeBand): string {
   const map: Record<AgeBand, string> = {
     '3-5': '3–5 (Starter)',
-    '5-7': '5–7 (Builder)',
+    '6-7': '5–7 (Builder)',
     '8-10': '8–10 (Confident)',
     '11-13': '11–13 (Strong)',
-    '14-17': '14–17 (Advanced)',
+    '14-18': '14–17 (Advanced)',
   };
   return map[band] || band;
 }

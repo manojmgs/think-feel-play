@@ -12,7 +12,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_NUMBERS_WORDS: LangWord[] = [
-    ...concept4('a1-num-one', 'numbers', ['3-5', '5-7'], '1️⃣', 'A1', {
+    ...concept4('a1-num-one', 'numbers', ['3-5', '6-7'], '1️⃣', 'A1', {
         en: { word: 'one' },
         es: { word: 'uno' },
         fr: { word: 'un', gender: 'M' },
@@ -25,7 +25,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'the very first number, 1',
         de: 'the very first number, 1'
     }),
-    ...concept4('a1-num-two', 'numbers', ['3-5', '5-7'], '2️⃣', 'A1', {
+    ...concept4('a1-num-two', 'numbers', ['3-5', '6-7'], '2️⃣', 'A1', {
         en: { word: 'two' },
         es: { word: 'dos' },
         fr: { word: 'deux' },
@@ -38,7 +38,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'one more than one, 2',
         de: 'one more than one, 2'
     }),
-    ...concept4('a1-num-three', 'numbers', ['3-5', '5-7'], '3️⃣', 'A1', {
+    ...concept4('a1-num-three', 'numbers', ['3-5', '6-7'], '3️⃣', 'A1', {
         en: { word: 'three' },
         es: { word: 'tres' },
         fr: { word: 'trois' },
@@ -51,7 +51,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'the count of wheels on a tricycle, 3',
         de: 'the count of wheels on a tricycle, 3'
     }),
-    ...concept4('a1-num-four', 'numbers', ['3-5', '5-7'], '4️⃣', 'A1', {
+    ...concept4('a1-num-four', 'numbers', ['3-5', '6-7'], '4️⃣', 'A1', {
         en: { word: 'four' },
         es: { word: 'cuatro' },
         fr: { word: 'quatre' },
@@ -64,7 +64,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'the count of legs on a dog, 4',
         de: 'the count of legs on a dog, 4'
     }),
-    ...concept4('a1-num-five', 'numbers', ['3-5', '5-7'], '5️⃣', 'A1', {
+    ...concept4('a1-num-five', 'numbers', ['3-5', '6-7'], '5️⃣', 'A1', {
         en: { word: 'five' },
         es: { word: 'cinco' },
         fr: { word: 'cinq' },
@@ -77,7 +77,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'the count of fingers on one hand, 5',
         de: 'the count of fingers on one hand, 5'
     }),
-    ...concept4('a1-num-six', 'numbers', ['3-5', '5-7'], '6️⃣', 'A1', {
+    ...concept4('a1-num-six', 'numbers', ['3-5', '6-7'], '6️⃣', 'A1', {
         en: { word: 'six' },
         es: { word: 'seis' },
         fr: { word: 'six' },
@@ -90,7 +90,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'one more than five, 6',
         de: 'one more than five, 6'
     }),
-    ...concept4('a1-num-seven', 'numbers', ['3-5', '5-7'], '7️⃣', 'A1', {
+    ...concept4('a1-num-seven', 'numbers', ['3-5', '6-7'], '7️⃣', 'A1', {
         en: { word: 'seven' },
         es: { word: 'siete' },
         fr: { word: 'sept' },
@@ -103,7 +103,7 @@ export const A1_NUMBERS_WORDS: LangWord[] = [
         ar: 'the count of colours in a rainbow, 7',
         de: 'the count of colours in a rainbow, 7'
     }),
-    ...concept4('a1-num-eight', 'numbers', ['3-5', '5-7'], '8️⃣', 'A1', {
+    ...concept4('a1-num-eight', 'numbers', ['3-5', '6-7'], '8️⃣', 'A1', {
         en: { word: 'eight' },
         es: { word: 'ocho' },
         fr: { word: 'huit' },

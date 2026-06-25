@@ -123,7 +123,7 @@ describe('recordLangSession — gentle step-down', () => {
     const result = recordLangSession(storage, state, {
       language: 'es',
       cefrLevel: 'A1',
-      ageBand: '5-7',
+      ageBand: '6-7',
       wordsCorrect: 0,
       accuracyPercent: 10,
     });
@@ -166,7 +166,7 @@ describe('recordLangSession — level-up still works and is mutually exclusive',
     const result = recordLangSession(storage, state, {
       language: 'es',
       cefrLevel: 'A1',
-      ageBand: '5-7',
+      ageBand: '6-7',
       wordsCorrect: 5,
       accuracyPercent: meta.accuracyThreshold + 5,
     });

@@ -5,9 +5,12 @@ import {
   type BeeCafeScenario,
   BEE_CAFE_BLOOM,
   BEE_CAFE_CHOICES_BY_BAND,
+  BEE_CAFE_BEATS_BY_BAND,
+  BEE_CAFE_RETRY_LIMIT,
   WARMTH_TO_QUALITY_RANK,
   isBeeCafeAvailable,
   cappedChoices,
+  cappedBeats,
   startScenario,
   currentBeat,
   chooseOption,
@@ -32,7 +35,7 @@ function scene(): BeeCafeScenario {
       shy: { warmth: 'shy' as const, reaction: `Bee smiles gently (react shy ${n}).` },
     },
   });
-  return { id: 'cafe-order', theme: 'order', targetLanguage: 'es', minCefr: 'A1', beats: [beat(1), beat(2)] };
+  return { id: 'cafe-order', context: 'cafe', targetLanguage: 'es', minCefr: 'A1', beats: [beat(1), beat(2)] };
 }
 
 describe('Bee Café — availability & Bloom gate (AC2 / §15)', () => {
@@ -42,7 +45,7 @@ describe('Bee Café — availability & Bloom gate (AC2 / §15)', () => {
 
   it('is not served to the 3–5 band (APPLY floor), but is from 5–7 up', () => {
     expect(isBeeCafeAvailable('3-5')).toBe(false);
-    (['5-7', '8-10', '11-13', '14-17'] as AgeBand[]).forEach((band) =>
+    (['6-7', '8-10', '11-13', '14-18'] as AgeBand[]).forEach((band) =>
       expect(isBeeCafeAvailable(band)).toBe(true),
     );
   });
@@ -59,8 +62,8 @@ describe('Bee Café — working-memory choice cap (AC2.3 / §17)', () => {
   });
 
   it('currentBeat returns choices already capped for the band', () => {
-    const state = startScenario(scene(), '5-7');
-    expect(currentBeat(state)?.choices).toHaveLength(BEE_CAFE_CHOICES_BY_BAND['5-7']);
+    const state = startScenario(scene(), '6-7');
+    expect(currentBeat(state)?.choices).toHaveLength(BEE_CAFE_CHOICES_BY_BAND['6-7']);
   });
 });
 
@@ -118,5 +121,134 @@ describe('Bee Café — guard rails', () => {
     state = chooseOption(state, 'b1-warm').state;
     state = chooseOption(state, 'b2-warm').state;
     expect(() => chooseOption(state, 'b3-warm')).toThrow(/already complete/);
+  });
+});
+
+/** A long six-beat scene to exercise per-band beat capping. */
+function longScene(): BeeCafeScenario {
+  const beat = (n: number) => ({
+    id: `beat-${n}`,
+    prompt: `Moment ${n}.`,
+    choices: [
+      { id: `b${n}-warm`, conceptId: `c-${n}`, phrase: `phrase ${n}`, warmth: 'warm' as const },
+    ],
+    consequenceByWarmth: {
+      warm: { warmth: 'warm' as const, reaction: `react warm ${n}` },
+      neutral: { warmth: 'neutral' as const, reaction: `react neutral ${n}` },
+      shy: { warmth: 'shy' as const, reaction: `react shy ${n}` },
+    },
+  });
+  return {
+    id: 'cafe-order',
+    context: 'cafe',
+    targetLanguage: 'es',
+    minCefr: 'A1',
+    beats: [beat(1), beat(2), beat(3), beat(4), beat(5), beat(6)],
+  };
+}
+
+describe('Bee Café — attention-span beat cap (§17 / SPEC §5)', () => {
+  it('caps beats to the band ceiling', () => {
+    const beats = longScene().beats;
+    (Object.keys(BEE_CAFE_BEATS_BY_BAND) as AgeBand[]).forEach((band) => {
+      expect(cappedBeats(beats, band)).toHaveLength(
+        Math.min(beats.length, BEE_CAFE_BEATS_BY_BAND[band]),
+      );
+    });
+  });
+
+  it('startScenario trims the scene to the band beat ceiling', () => {
+    expect(startScenario(longScene(), '6-7').scenario.beats).toHaveLength(3);
+    expect(startScenario(longScene(), '14-18').scenario.beats).toHaveLength(6);
+  });
+});
+
+/** A scene whose second choice is an off-target (wrong product) miss. */
+function mistakeScene(): BeeCafeScenario {
+  return {
+    id: 'cafe-order',
+    context: 'cafe',
+    targetLanguage: 'es',
+    minCefr: 'A1',
+    beats: [
+      {
+        id: 'order',
+        prompt: 'Bee wants a cocoa.',
+        choices: [
+          { id: 'ok', conceptId: 'cafe-cocoa', phrase: 'un cacao', warmth: 'warm' as const },
+          {
+            id: 'miss',
+            conceptId: 'cafe-cocoa',
+            phrase: 'un zumo',
+            warmth: 'neutral' as const,
+            outcome: {
+              kind: 'off-target' as const,
+              mistakeType: 'comprehension' as const,
+              repair: 'Oh — a juice? Bee was dreaming of cocoa. Try again, or keep it!',
+            },
+          },
+        ],
+        consequenceByWarmth: {
+          warm: { warmth: 'warm' as const, reaction: 'Cocoa, yum!' },
+          neutral: { warmth: 'neutral' as const, reaction: 'A cocoa, noted.' },
+          shy: { warmth: 'shy' as const, reaction: 'Take your time.' },
+        },
+      },
+    ],
+  };
+}
+
+describe('Bee Café — mistake-aware repair (SPEC §4, Commandment #4)', () => {
+  it('a retry limit of one is configured', () => {
+    expect(BEE_CAFE_RETRY_LIMIT).toBe(1);
+  });
+
+  it('an on-target choice advances and is not a retry', () => {
+    const r = chooseOption(startScenario(mistakeScene(), '8-10'), 'ok');
+    expect(r.retry).toBe(false);
+    expect(r.done).toBe(true);
+    expect(r.state.beatIndex).toBe(1);
+    expect(r.consequence.reaction).toBe('Cocoa, yum!');
+  });
+
+  it('an off-target choice offers a retry — stays on the beat, never a dead-end', () => {
+    const r = chooseOption(startScenario(mistakeScene(), '8-10'), 'miss');
+    expect(r.retry).toBe(true);
+    expect(r.done).toBe(false);
+    expect(r.state.beatIndex).toBe(0); // stayed put
+    expect(r.state.beatAttempts).toBe(1);
+    expect(r.consequence.reaction).toMatch(/Try again/);
+  });
+
+  it('a soft miss scores qualityRank 2; an accepted miss scores 3', () => {
+    const first = chooseOption(startScenario(mistakeScene(), '8-10'), 'miss');
+    expect(first.state.transcript[0].qualityRank).toBe(2);
+    // second off-target attempt: retry limit reached → accept and advance
+    const second = chooseOption(first.state, 'miss');
+    expect(second.retry).toBe(false);
+    expect(second.done).toBe(true);
+    expect(second.state.transcript[1].qualityRank).toBe(3);
+  });
+
+  it('the child can repair: retry then pick the on-target choice', () => {
+    const miss = chooseOption(startScenario(mistakeScene(), '8-10'), 'miss');
+    const fixed = chooseOption(miss.state, 'ok');
+    expect(fixed.retry).toBe(false);
+    expect(fixed.done).toBe(true);
+    expect(fixed.consequence.reaction).toBe('Cocoa, yum!');
+    // transcript carries the miss (rank 2) then the repair (warm, rank 0)
+    expect(toSrSignals(fixed.state)).toEqual([
+      { conceptId: 'cafe-cocoa', qualityRank: 2 },
+      { conceptId: 'cafe-cocoa', qualityRank: 0 },
+    ]);
+  });
+
+  it('off-target turns carry the mistakeType for the Mistake Garden', () => {
+    const r = chooseOption(startScenario(mistakeScene(), '8-10'), 'miss');
+    const turn = r.state.transcript[0];
+    expect(turn.outcome.kind).toBe('off-target');
+    if (turn.outcome.kind === 'off-target') {
+      expect(turn.outcome.mistakeType).toBe('comprehension');
+    }
   });
 });

@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_SPORTS_WORDS: LangWord[] = [
-    ...concept4('a2-sports-football', 'sports', ['5-7', '8-10'], '⚽', 'A2', {
+    ...concept4('a2-sports-football', 'sports', ['6-7', '8-10'], '⚽', 'A2', {
         en: { word: 'football' },
         es: { word: 'fútbol', gender: 'M', article: 'el', audioSuffix: 'futbol' },
         fr: { word: 'football', gender: 'M', article: 'le' },
@@ -24,7 +24,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'a team sport where you kick a round ball into a goal',
         de: 'a team sport where you kick a round ball into a goal'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-swimming', 'sports', ['5-7', '8-10'], '🏊', 'A2', {
+    ...concept4('a2-sports-swimming', 'sports', ['6-7', '8-10'], '🏊', 'A2', {
         en: { word: 'swimming' },
         es: { word: 'natación', gender: 'F', article: 'la', audioSuffix: 'natacion' },
         fr: { word: 'natation', gender: 'F', article: 'la' },
@@ -37,7 +37,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'moving through water using your arms and legs',
         de: 'moving through water using your arms and legs'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-running', 'sports', ['5-7', '8-10'], '🏃', 'A2', {
+    ...concept4('a2-sports-running', 'sports', ['6-7', '8-10'], '🏃', 'A2', {
         en: { word: 'running' },
         es: { word: 'carrera', gender: 'F', article: 'la' },
         fr: { word: 'course', gender: 'F', article: 'la' },
@@ -50,7 +50,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'moving your legs fast to travel from one place to another quickly',
         de: 'moving your legs fast to travel from one place to another quickly'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-cricket', 'sports', ['5-7', '8-10'], '🏏', 'A2', {
+    ...concept4('a2-sports-cricket', 'sports', ['6-7', '8-10'], '🏏', 'A2', {
         en: { word: 'cricket' },
         es: { word: 'críquet', gender: 'M', article: 'el', audioSuffix: 'criquet' },
         fr: { word: 'cricket', gender: 'M', article: 'le' },
@@ -63,7 +63,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'a bat-and-ball team sport played on a large oval field',
         de: 'a bat-and-ball team sport played on a large oval field'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-bicycle', 'sports', ['5-7', '8-10'], '🚴', 'A2', {
+    ...concept4('a2-sports-bicycle', 'sports', ['6-7', '8-10'], '🚴', 'A2', {
         en: { word: 'bicycle' },
         es: { word: 'bicicleta', gender: 'F', article: 'la' },
         fr: { word: 'vélo', gender: 'M', article: 'le', audioSuffix: 'velo' },
@@ -76,7 +76,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'a two-wheeled vehicle that you pedal with your feet',
         de: 'a two-wheeled vehicle that you pedal with your feet'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-team', 'sports', ['5-7', '8-10'], '👥', 'A2', {
+    ...concept4('a2-sports-team', 'sports', ['6-7', '8-10'], '👥', 'A2', {
         en: { word: 'team' },
         es: { word: 'equipo', gender: 'M', article: 'el' },
         fr: { word: 'équipe', gender: 'F', article: "l'", audioSuffix: 'equipe' },
@@ -89,7 +89,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'a group of people who play together on the same side in a sport',
         de: 'a group of people who play together on the same side in a sport'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-ball', 'sports', ['5-7', '8-10'], '🏀', 'A2', {
+    ...concept4('a2-sports-ball', 'sports', ['6-7', '8-10'], '🏀', 'A2', {
         en: { word: 'ball' },
         es: { word: 'pelota', gender: 'F', article: 'la' },
         fr: { word: 'ballon', gender: 'M', article: 'le' },
@@ -102,7 +102,7 @@ export const A2_SPORTS_WORDS: LangWord[] = [
         ar: 'a round object used in many sports and games',
         de: 'a round object used in many sports and games'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-sports-game', 'sports', ['5-7', '8-10'], '🎮', 'A2', {
+    ...concept4('a2-sports-game', 'sports', ['6-7', '8-10'], '🎮', 'A2', {
         en: { word: 'game' },
         es: { word: 'juego', gender: 'M', article: 'el' },
         fr: { word: 'jeu', gender: 'M', article: 'le' },

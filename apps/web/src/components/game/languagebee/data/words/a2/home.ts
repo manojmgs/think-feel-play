@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_HOME_WORDS: LangWord[] = [
-    ...concept4('a2-home-door', 'home', ['5-7', '8-10'], '🚪', 'A2', {
+    ...concept4('a2-home-door', 'home', ['6-7', '8-10'], '🚪', 'A2', {
         en: { word: 'door' },
         es: { word: 'puerta', gender: 'F', article: 'la' },
         fr: { word: 'porte', gender: 'F', article: 'la' },
@@ -24,7 +24,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'a flat panel that opens and closes to let you enter or leave a room',
         de: 'a flat panel that opens and closes to let you enter or leave a room'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-window', 'home', ['5-7', '8-10'], '🪟', 'A2', {
+    ...concept4('a2-home-window', 'home', ['6-7', '8-10'], '🪟', 'A2', {
         en: { word: 'window' },
         es: { word: 'ventana', gender: 'F', article: 'la' },
         fr: { word: 'fenêtre', gender: 'F', article: 'la', audioSuffix: 'fenetre' },
@@ -37,7 +37,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'a clear opening in a wall that lets in light and air',
         de: 'a clear opening in a wall that lets in light and air'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-table', 'home', ['5-7', '8-10'], '🪑', 'A2', {
+    ...concept4('a2-home-table', 'home', ['6-7', '8-10'], '🪑', 'A2', {
         en: { word: 'table' },
         es: { word: 'mesa', gender: 'F', article: 'la' },
         fr: { word: 'table', gender: 'F', article: 'la' },
@@ -50,7 +50,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'a flat surface on legs used for eating, working, or placing things',
         de: 'a flat surface on legs used for eating, working, or placing things'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-chair', 'home', ['5-7', '8-10'], '🪑', 'A2', {
+    ...concept4('a2-home-chair', 'home', ['6-7', '8-10'], '🪑', 'A2', {
         en: { word: 'chair' },
         es: { word: 'silla', gender: 'F', article: 'la' },
         fr: { word: 'chaise', gender: 'F', article: 'la' },
@@ -63,7 +63,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'a seat with a back that one person sits on',
         de: 'a seat with a back that one person sits on'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-bed', 'home', ['5-7', '8-10'], '🛏️', 'A2', {
+    ...concept4('a2-home-bed', 'home', ['6-7', '8-10'], '🛏️', 'A2', {
         en: { word: 'bed' },
         es: { word: 'cama', gender: 'F', article: 'la' },
         fr: { word: 'lit', gender: 'M', article: 'le' },
@@ -76,7 +76,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'a piece of furniture you sleep on at night',
         de: 'a piece of furniture you sleep on at night'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-kitchen', 'home', ['5-7', '8-10'], '🍳', 'A2', {
+    ...concept4('a2-home-kitchen', 'home', ['6-7', '8-10'], '🍳', 'A2', {
         en: { word: 'kitchen' },
         es: { word: 'cocina', gender: 'F', article: 'la' },
         fr: { word: 'cuisine', gender: 'F', article: 'la' },
@@ -89,7 +89,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'the room in a house where food is cooked',
         de: 'the room in a house where food is cooked'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-bathroom', 'home', ['5-7', '8-10'], '🚿', 'A2', {
+    ...concept4('a2-home-bathroom', 'home', ['6-7', '8-10'], '🚿', 'A2', {
         en: { word: 'bathroom' },
         es: { word: 'baño', gender: 'M', article: 'el', audioSuffix: 'banio' },
         fr: { word: 'salle de bain', gender: 'F', article: 'la', audioSuffix: 'salle_de_bain' },
@@ -102,7 +102,7 @@ export const A2_HOME_WORDS: LangWord[] = [
         ar: 'the room in a house with a shower or bath, and a sink',
         de: 'the room in a house with a shower or bath, and a sink'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-home-garden', 'home', ['5-7', '8-10'], '🌻', 'A2', {
+    ...concept4('a2-home-garden', 'home', ['6-7', '8-10'], '🌻', 'A2', {
         en: { word: 'garden' },
         es: { word: 'jardín', gender: 'M', article: 'el', audioSuffix: 'jardin' },
         fr: { word: 'jardin', gender: 'M', article: 'le' },

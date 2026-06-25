@@ -11,10 +11,10 @@
  *
  * Piaget bands:
  *   Age  4 → '3-5'   Preoperational
- *   Age  6 → '5-7'   Pre→Concrete
+ *   Age  6 → '6-7'   Pre→Concrete
  *   Age  9 → '8-10'  Concrete Operational
  *   Age 12 → '11-13' Concrete→Formal
- *   Age 16 → '14-17' Formal Operational
+ *   Age 16 → '14-18' Formal Operational
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -53,14 +53,14 @@ function createStorage(): ProgressStoragePort & { store: Map<string, string> } {
 /** TEST_BIBLE Rule 2 — representative age per Piaget stage */
 const PIAGET_REPRESENTATIVES: Array<{ age: number; band: AgeBand }> = [
   { age: 4,  band: '3-5'   },
-  { age: 6,  band: '5-7'   },
+  { age: 6,  band: '6-7'   },
   { age: 9,  band: '8-10'  },
   { age: 12, band: '11-13' },
-  { age: 16, band: '14-17' },
+  { age: 16, band: '14-18' },
 ];
 
 /** All 5 bands in progression order */
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. DEFAULT STATE — correct initial state per band
@@ -111,7 +111,7 @@ describe('State serialization — JSON round-trip (TEST_BIBLE Rule 7)', () => {
 
   it('unlock state survives JSON serialize + deserialize', () => {
     const original = defaultUnlockState('child-rt');
-    original.unlockedAgeBands = ['3-5', '5-7', '8-10'];
+    original.unlockedAgeBands = ['3-5', '6-7', '8-10'];
     persistLanguageBeeUnlockState(storage, original);
 
     const restored = loadLanguageBeeUnlockState(storage, 'child-rt');
@@ -149,12 +149,12 @@ describe('Full unlock journey — all 5 bands (TEST_BIBLE Rule 2)', () => {
       gameType: 'pronunciation',
       accuracyPercent: 85,
     });
-    expect(state.unlockedAgeBands).toContain('5-7');
-    expect(getHighestUnlockedBand(state)).toBe('5-7');
+    expect(state.unlockedAgeBands).toContain('6-7');
+    expect(getHighestUnlockedBand(state)).toBe('6-7');
 
     // Step 2: 5-7 → 8-10 (requires flashcard ≥ 80%)
     state = recordSessionResultAndMaybeUnlock(storage, state, {
-      playedBand: '5-7',
+      playedBand: '6-7',
       gameType: 'flashcard',
       accuracyPercent: 83,
     });
@@ -176,8 +176,8 @@ describe('Full unlock journey — all 5 bands (TEST_BIBLE Rule 2)', () => {
       gameType: 'sentence-to-word',
       accuracyPercent: 88,
     });
-    expect(state.unlockedAgeBands).toContain('14-17');
-    expect(getHighestUnlockedBand(state)).toBe('14-17');
+    expect(state.unlockedAgeBands).toContain('14-18');
+    expect(getHighestUnlockedBand(state)).toBe('14-18');
 
     // All 5 bands unlocked
     expect(state.unlockedAgeBands).toHaveLength(5);
@@ -195,7 +195,7 @@ describe('Full unlock journey — all 5 bands (TEST_BIBLE Rule 2)', () => {
       gameType: 'pronunciation',
       accuracyPercent: 75, // below 80%
     });
-    expect(state.unlockedAgeBands).not.toContain('5-7');
+    expect(state.unlockedAgeBands).not.toContain('6-7');
     expect(getHighestUnlockedBand(state)).toBe('3-5');
   });
 
@@ -207,7 +207,7 @@ describe('Full unlock journey — all 5 bands (TEST_BIBLE Rule 2)', () => {
       gameType: 'flashcard',
       accuracyPercent: 100,
     });
-    expect(next.unlockedAgeBands).not.toContain('5-7');
+    expect(next.unlockedAgeBands).not.toContain('6-7');
   });
 });
 
@@ -284,7 +284,7 @@ describe('UNLOCK_REQUIREMENTS — complete for all 5 bands (AGE_COGNITIVE_PROFIL
   });
 
   it('5-7 requires flashcard (word matching — concrete operations beginning)', () => {
-    expect(UNLOCK_REQUIREMENTS['5-7']).toContain('flashcard');
+    expect(UNLOCK_REQUIREMENTS['6-7']).toContain('flashcard');
   });
 
   it('8-10 requires meaning-to-word (recall — concrete operational)', () => {
@@ -296,7 +296,7 @@ describe('UNLOCK_REQUIREMENTS — complete for all 5 bands (AGE_COGNITIVE_PROFIL
   });
 
   it('14-17 has empty requirements (highest band — no further unlock)', () => {
-    expect(UNLOCK_REQUIREMENTS['14-17']).toEqual([]);
+    expect(UNLOCK_REQUIREMENTS['14-18']).toEqual([]);
   });
 });
 
@@ -350,7 +350,7 @@ describe('Cross-profile isolation (no data leakage)', () => {
   it('unlock state is separate per profile', () => {
     const storage = createStorage();
     const stateA = defaultUnlockState('profile-A');
-    stateA.unlockedAgeBands = ['3-5', '5-7', '8-10'];
+    stateA.unlockedAgeBands = ['3-5', '6-7', '8-10'];
     persistLanguageBeeUnlockState(storage, stateA);
 
     const stateB = defaultUnlockState('profile-B');

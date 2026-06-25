@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_WEATHER_WORDS: LangWord[] = [
-    ...concept4('a2-weather-sunny', 'weather', ['5-7', '8-10'], '☀️', 'A2', {
+    ...concept4('a2-weather-sunny', 'weather', ['6-7', '8-10'], '☀️', 'A2', {
         en: { word: 'sunny' },
         es: { word: 'soleado', gender: 'M' },
         fr: { word: 'ensoleillé', gender: 'M', audioSuffix: 'ensoleille' },
@@ -24,7 +24,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'bright and warm with plenty of sunshine',
         de: 'bright and warm with plenty of sunshine'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-rainy', 'weather', ['5-7', '8-10'], '🌧️', 'A2', {
+    ...concept4('a2-weather-rainy', 'weather', ['6-7', '8-10'], '🌧️', 'A2', {
         en: { word: 'rainy' },
         es: { word: 'lluvioso', gender: 'M' },
         fr: { word: 'pluvieux', gender: 'M' },
@@ -37,7 +37,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'when water falls from clouds in drops',
         de: 'when water falls from clouds in drops'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-cold', 'weather', ['5-7', '8-10'], '🥶', 'A2', {
+    ...concept4('a2-weather-cold', 'weather', ['6-7', '8-10'], '🥶', 'A2', {
         en: { word: 'cold' },
         es: { word: 'frío', gender: 'M', audioSuffix: 'frio' },
         fr: { word: 'froid', gender: 'M' },
@@ -50,7 +50,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'having a low temperature; the opposite of hot',
         de: 'having a low temperature; the opposite of hot'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-hot', 'weather', ['5-7', '8-10'], '🌡️', 'A2', {
+    ...concept4('a2-weather-hot', 'weather', ['6-7', '8-10'], '🌡️', 'A2', {
         en: { word: 'hot' },
         es: { word: 'caliente' },
         fr: { word: 'chaud', gender: 'M' },
@@ -63,7 +63,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'having a high temperature; the opposite of cold',
         de: 'having a high temperature; the opposite of cold'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-cloudy', 'weather', ['5-7', '8-10'], '☁️', 'A2', {
+    ...concept4('a2-weather-cloudy', 'weather', ['6-7', '8-10'], '☁️', 'A2', {
         en: { word: 'cloudy' },
         es: { word: 'nublado', gender: 'M' },
         fr: { word: 'nuageux', gender: 'M' },
@@ -76,7 +76,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'when the sky is covered with clouds and not much sun',
         de: 'when the sky is covered with clouds and not much sun'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-windy', 'weather', ['5-7', '8-10'], '💨', 'A2', {
+    ...concept4('a2-weather-windy', 'weather', ['6-7', '8-10'], '💨', 'A2', {
         en: { word: 'windy' },
         es: { word: 'ventoso', gender: 'M' },
         fr: { word: 'venteux', gender: 'M' },
@@ -89,7 +89,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'when there is a strong wind blowing',
         de: 'when there is a strong wind blowing'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-stormy', 'weather', ['5-7', '8-10'], '⛈️', 'A2', {
+    ...concept4('a2-weather-stormy', 'weather', ['6-7', '8-10'], '⛈️', 'A2', {
         en: { word: 'stormy' },
         es: { word: 'tormentoso', gender: 'M' },
         fr: { word: 'orageux', gender: 'M' },
@@ -102,7 +102,7 @@ export const A2_WEATHER_WORDS: LangWord[] = [
         ar: 'with strong winds, heavy rain, thunder, and lightning',
         de: 'with strong winds, heavy rain, thunder, and lightning'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-weather-snowy', 'weather', ['5-7', '8-10'], '❄️', 'A2', {
+    ...concept4('a2-weather-snowy', 'weather', ['6-7', '8-10'], '❄️', 'A2', {
         en: { word: 'snowy' },
         es: { word: 'nevado', gender: 'M' },
         fr: { word: 'neigeux', gender: 'M' },

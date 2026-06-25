@@ -10,7 +10,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_COLOURS_WORDS: LangWord[] = [
-    ...concept4('a1-colour-red', 'colours', ['3-5', '5-7'], '🔴', 'A1', {
+    ...concept4('a1-colour-red', 'colours', ['3-5', '6-7'], '🔴', 'A1', {
         en: { word: 'red' },
         es: { word: 'rojo', gender: 'M', article: 'el' },
         fr: { word: 'rouge' },
@@ -23,7 +23,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of fire and apples',
         de: 'the colour of fire and apples'
     }),
-    ...concept4('a1-colour-blue', 'colours', ['3-5', '5-7'], '🔵', 'A1', {
+    ...concept4('a1-colour-blue', 'colours', ['3-5', '6-7'], '🔵', 'A1', {
         en: { word: 'blue' },
         es: { word: 'azul' },
         fr: { word: 'bleu', gender: 'M' },
@@ -36,7 +36,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of the sky and the sea',
         de: 'the colour of the sky and the sea'
     }),
-    ...concept4('a1-colour-yellow', 'colours', ['3-5', '5-7'], '🟡', 'A1', {
+    ...concept4('a1-colour-yellow', 'colours', ['3-5', '6-7'], '🟡', 'A1', {
         en: { word: 'yellow' },
         es: { word: 'amarillo', gender: 'M' },
         fr: { word: 'jaune' },
@@ -49,7 +49,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of the sun and bananas',
         de: 'the colour of the sun and bananas'
     }),
-    ...concept4('a1-colour-green', 'colours', ['3-5', '5-7'], '🟢', 'A1', {
+    ...concept4('a1-colour-green', 'colours', ['3-5', '6-7'], '🟢', 'A1', {
         en: { word: 'green' },
         es: { word: 'verde' },
         fr: { word: 'vert', gender: 'M' },
@@ -62,7 +62,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of grass and leaves',
         de: 'the colour of grass and leaves'
     }),
-    ...concept4('a1-colour-white', 'colours', ['3-5', '5-7'], '⚪', 'A1', {
+    ...concept4('a1-colour-white', 'colours', ['3-5', '6-7'], '⚪', 'A1', {
         en: { word: 'white' },
         es: { word: 'blanco', gender: 'M' },
         fr: { word: 'blanc', gender: 'M' },
@@ -75,7 +75,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of snow and clouds',
         de: 'the colour of snow and clouds'
     }),
-    ...concept4('a1-colour-black', 'colours', ['3-5', '5-7'], '⚫', 'A1', {
+    ...concept4('a1-colour-black', 'colours', ['3-5', '6-7'], '⚫', 'A1', {
         en: { word: 'black' },
         es: { word: 'negro', gender: 'M' },
         fr: { word: 'noir', gender: 'M' },
@@ -88,7 +88,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of night and coal',
         de: 'the colour of night and coal'
     }),
-    ...concept4('a1-colour-orange', 'colours', ['3-5', '5-7'], '🟠', 'A1', {
+    ...concept4('a1-colour-orange', 'colours', ['3-5', '6-7'], '🟠', 'A1', {
         en: { word: 'orange' },
         es: { word: 'naranja' },
         fr: { word: 'orange' },
@@ -101,7 +101,7 @@ export const A1_COLOURS_WORDS: LangWord[] = [
         ar: 'the colour of oranges and carrots',
         de: 'the colour of oranges and carrots'
     }),
-    ...concept4('a1-colour-pink', 'colours', ['3-5', '5-7'], '🩷', 'A1', {
+    ...concept4('a1-colour-pink', 'colours', ['3-5', '6-7'], '🩷', 'A1', {
         en: { word: 'pink' },
         es: { word: 'rosa' },
         fr: { word: 'rose' },

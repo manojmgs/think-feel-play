@@ -23,10 +23,10 @@ import type { ReflectionTriggerInput } from './types';
  */
 export const REFLECTION_CADENCE: Record<AgeBand, number> = {
   '3-5': 1,
-  '5-7': 1,
+  '6-7': 1,
   '8-10': 2,
   '11-13': 3,
-  '14-17': 3,
+  '14-18': 3,
 };
 
 /**

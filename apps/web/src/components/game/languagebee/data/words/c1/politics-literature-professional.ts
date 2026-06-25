@@ -6,7 +6,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const C1_POLITICS_WORDS: LangWord[] = [
-    ...concept4('c1-pol-sovereignty', 'politics', ['14-17'], '👑', 'C1', {
+    ...concept4('c1-pol-sovereignty', 'politics', ['14-18'], '👑', 'C1', {
         en: { word: 'sovereignty' },
         es: { word: 'soberanía', gender: 'F', article: 'la', audioSuffix: 'soberania' },
         fr: { word: 'souveraineté', gender: 'F', article: 'la', audioSuffix: 'souverainete' },
@@ -19,7 +19,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'the full authority of a state to govern itself without outside interference',
         de: 'the full authority of a state to govern itself without outside interference'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-diplomacy', 'politics', ['14-17'], '🤝', 'C1', {
+    ...concept4('c1-pol-diplomacy', 'politics', ['14-18'], '🤝', 'C1', {
         en: { word: 'diplomacy' },
         es: { word: 'diplomacia', gender: 'F', article: 'la' },
         fr: { word: 'diplomatie', gender: 'F', article: 'la' },
@@ -32,7 +32,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'the management of international relations through negotiation',
         de: 'the management of international relations through negotiation'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-ideology', 'politics', ['14-17'], '📜', 'C1', {
+    ...concept4('c1-pol-ideology', 'politics', ['14-18'], '📜', 'C1', {
         en: { word: 'ideology' },
         es: { word: 'ideología', gender: 'F', article: 'la', audioSuffix: 'ideologia' },
         fr: { word: 'idéologie', gender: 'F', article: 'l\'', audioSuffix: 'ideologie' },
@@ -45,7 +45,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'a system of ideas and ideals that forms the basis of a political movement',
         de: 'a system of ideas and ideals that forms the basis of a political movement'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-constitution', 'politics', ['14-17'], '📄', 'C1', {
+    ...concept4('c1-pol-constitution', 'politics', ['14-18'], '📄', 'C1', {
         en: { word: 'constitution' },
         es: { word: 'constitución', gender: 'F', article: 'la', audioSuffix: 'constitucion' },
         fr: { word: 'constitution', gender: 'F', article: 'la' },
@@ -58,7 +58,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'the fundamental set of laws that defines how a country is governed',
         de: 'the fundamental set of laws that defines how a country is governed'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-referendum', 'politics', ['14-17'], '🗳️', 'C1', {
+    ...concept4('c1-pol-referendum', 'politics', ['14-18'], '🗳️', 'C1', {
         en: { word: 'referendum' },
         es: { word: 'referéndum', gender: 'M', article: 'el', audioSuffix: 'referendum' },
         fr: { word: 'référendum', gender: 'M', article: 'le', audioSuffix: 'referendum' },
@@ -71,7 +71,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'a public vote on a single political question',
         de: 'a public vote on a single political question'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-legislation', 'politics', ['14-17'], '⚖️', 'C1', {
+    ...concept4('c1-pol-legislation', 'politics', ['14-18'], '⚖️', 'C1', {
         en: { word: 'legislation' },
         es: { word: 'legislación', gender: 'F', article: 'la', audioSuffix: 'legislacion' },
         fr: { word: 'législation', gender: 'F', article: 'la', audioSuffix: 'legislation' },
@@ -84,7 +84,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'laws that have been made by a government or parliament',
         de: 'laws that have been made by a government or parliament'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-alliance', 'politics', ['14-17'], '🔗', 'C1', {
+    ...concept4('c1-pol-alliance', 'politics', ['14-18'], '🔗', 'C1', {
         en: { word: 'alliance' },
         es: { word: 'alianza', gender: 'F', article: 'la' },
         fr: { word: 'alliance', gender: 'F', article: 'l\'', audioSuffix: 'alliance' },
@@ -97,7 +97,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
         ar: 'a formal agreement between countries or groups to work together',
         de: 'a formal agreement between countries or groups to work together'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pol-sanction', 'politics', ['14-17'], '🚫', 'C1', {
+    ...concept4('c1-pol-sanction', 'politics', ['14-18'], '🚫', 'C1', {
         en: { word: 'sanction' },
         es: { word: 'sanción', gender: 'F', article: 'la', audioSuffix: 'sancion' },
         fr: { word: 'sanction', gender: 'F', article: 'la' },
@@ -112,7 +112,7 @@ export const C1_POLITICS_WORDS: LangWord[] = [
     }, { setId: 'c1-set-01' }),
 ];
 export const C1_LITERATURE_WORDS: LangWord[] = [
-    ...concept4('c1-lit-metaphor', 'literature', ['14-17'], '🎭', 'C1', {
+    ...concept4('c1-lit-metaphor', 'literature', ['14-18'], '🎭', 'C1', {
         en: { word: 'metaphor' },
         es: { word: 'metáfora', gender: 'F', article: 'la', audioSuffix: 'metafora' },
         fr: { word: 'métaphore', gender: 'F', article: 'la', audioSuffix: 'metaphore' },
@@ -125,7 +125,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'a figure of speech that describes something by calling it something else',
         de: 'a figure of speech that describes something by calling it something else'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-narrative', 'literature', ['14-17'], '📖', 'C1', {
+    ...concept4('c1-lit-narrative', 'literature', ['14-18'], '📖', 'C1', {
         en: { word: 'narrative' },
         es: { word: 'narrativa', gender: 'F', article: 'la' },
         fr: { word: 'narration', gender: 'F', article: 'la' },
@@ -138,7 +138,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'a spoken or written account that tells a story of connected events',
         de: 'a spoken or written account that tells a story of connected events'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-symbolism', 'literature', ['14-17'], '🔮', 'C1', {
+    ...concept4('c1-lit-symbolism', 'literature', ['14-18'], '🔮', 'C1', {
         en: { word: 'symbolism' },
         es: { word: 'simbolismo', gender: 'M', article: 'el' },
         fr: { word: 'symbolisme', gender: 'M', article: 'le' },
@@ -151,7 +151,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'the use of symbols to represent deeper meanings or ideas',
         de: 'the use of symbols to represent deeper meanings or ideas'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-irony', 'literature', ['14-17'], '🙃', 'C1', {
+    ...concept4('c1-lit-irony', 'literature', ['14-18'], '🙃', 'C1', {
         en: { word: 'irony' },
         es: { word: 'ironía', gender: 'F', article: 'la', audioSuffix: 'ironia' },
         fr: { word: 'ironie', gender: 'F', article: 'l\'', audioSuffix: 'ironie' },
@@ -164,7 +164,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'the use of words to convey a meaning that is opposite to their literal sense',
         de: 'the use of words to convey a meaning that is opposite to their literal sense'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-protagonist', 'literature', ['14-17'], '⭐', 'C1', {
+    ...concept4('c1-lit-protagonist', 'literature', ['14-18'], '⭐', 'C1', {
         en: { word: 'protagonist' },
         es: { word: 'protagonista', article: 'el/la' },
         fr: { word: 'protagoniste', article: 'le/la' },
@@ -177,7 +177,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'the main character in a story, around whom the plot revolves',
         de: 'the main character in a story, around whom the plot revolves'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-genre', 'literature', ['14-17'], '📚', 'C1', {
+    ...concept4('c1-lit-genre', 'literature', ['14-18'], '📚', 'C1', {
         en: { word: 'genre' },
         es: { word: 'género', gender: 'M', article: 'el', audioSuffix: 'genero' },
         fr: { word: 'genre', gender: 'M', article: 'le' },
@@ -190,7 +190,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'a category of artistic work defined by its style and form',
         de: 'a category of artistic work defined by its style and form'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-theme', 'literature', ['14-17'], '💡', 'C1', {
+    ...concept4('c1-lit-theme', 'literature', ['14-18'], '💡', 'C1', {
         en: { word: 'theme' },
         es: { word: 'tema', gender: 'M', article: 'el' },
         fr: { word: 'thème', gender: 'M', article: 'le', audioSuffix: 'theme' },
@@ -203,7 +203,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
         ar: 'the central idea or underlying message of a literary work',
         de: 'the central idea or underlying message of a literary work'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-lit-allegory', 'literature', ['14-17'], '🏰', 'C1', {
+    ...concept4('c1-lit-allegory', 'literature', ['14-18'], '🏰', 'C1', {
         en: { word: 'allegory' },
         es: { word: 'alegoría', gender: 'F', article: 'la', audioSuffix: 'alegoria' },
         fr: { word: 'allégorie', gender: 'F', article: 'l\'', audioSuffix: 'allegorie' },
@@ -218,7 +218,7 @@ export const C1_LITERATURE_WORDS: LangWord[] = [
     }, { setId: 'c1-set-01' }),
 ];
 export const C1_PROFESSIONAL_WORDS: LangWord[] = [
-    ...concept4('c1-pro-negotiation', 'professional', ['14-17'], '🤝', 'C1', {
+    ...concept4('c1-pro-negotiation', 'professional', ['14-18'], '🤝', 'C1', {
         en: { word: 'negotiation' },
         es: { word: 'negociación', gender: 'F', article: 'la', audioSuffix: 'negociacion' },
         fr: { word: 'négociation', gender: 'F', article: 'la', audioSuffix: 'negociation' },
@@ -231,7 +231,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'a discussion aimed at reaching an agreement between two parties',
         de: 'a discussion aimed at reaching an agreement between two parties'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-entrepreneurship', 'professional', ['14-17'], '🚀', 'C1', {
+    ...concept4('c1-pro-entrepreneurship', 'professional', ['14-18'], '🚀', 'C1', {
         en: { word: 'entrepreneurship' },
         es: { word: 'emprendimiento', gender: 'M', article: 'el' },
         fr: { word: 'entrepreneuriat', gender: 'M', article: 'l\'', audioSuffix: 'entrepreneuriat' },
@@ -244,7 +244,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'the activity of setting up and running a business, taking financial risks',
         de: 'the activity of setting up and running a business, taking financial risks'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-innovation', 'professional', ['14-17'], '💡', 'C1', {
+    ...concept4('c1-pro-innovation', 'professional', ['14-18'], '💡', 'C1', {
         en: { word: 'innovation' },
         es: { word: 'innovación', gender: 'F', article: 'la', audioSuffix: 'innovacion' },
         fr: { word: 'innovation', gender: 'F', article: 'l\'', audioSuffix: 'innovation' },
@@ -257,7 +257,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'the introduction of a new idea, method, or product',
         de: 'the introduction of a new idea, method, or product'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-leadership', 'professional', ['14-17'], '🌟', 'C1', {
+    ...concept4('c1-pro-leadership', 'professional', ['14-18'], '🌟', 'C1', {
         en: { word: 'leadership' },
         es: { word: 'liderazgo', gender: 'M', article: 'el' },
         fr: { word: 'leadership', gender: 'M', article: 'le' },
@@ -270,7 +270,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'the ability to guide and inspire others towards a shared goal',
         de: 'the ability to guide and inspire others towards a shared goal'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-strategy', 'professional', ['14-17'], '♟️', 'C1', {
+    ...concept4('c1-pro-strategy', 'professional', ['14-18'], '♟️', 'C1', {
         en: { word: 'strategy' },
         es: { word: 'estrategia', gender: 'F', article: 'la' },
         fr: { word: 'stratégie', gender: 'F', article: 'la', audioSuffix: 'strategie' },
@@ -283,7 +283,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'a plan designed to achieve a long-term or overall goal',
         de: 'a plan designed to achieve a long-term or overall goal'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-collaboration', 'professional', ['14-17'], '🤜', 'C1', {
+    ...concept4('c1-pro-collaboration', 'professional', ['14-18'], '🤜', 'C1', {
         en: { word: 'collaboration' },
         es: { word: 'colaboración', gender: 'F', article: 'la', audioSuffix: 'colaboracion' },
         fr: { word: 'collaboration', gender: 'F', article: 'la' },
@@ -296,7 +296,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'working jointly with others to produce or create something',
         de: 'working jointly with others to produce or create something'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-presentation', 'professional', ['14-17'], '🎤', 'C1', {
+    ...concept4('c1-pro-presentation', 'professional', ['14-18'], '🎤', 'C1', {
         en: { word: 'presentation' },
         es: { word: 'presentación', gender: 'F', article: 'la', audioSuffix: 'presentacion' },
         fr: { word: 'présentation', gender: 'F', article: 'la', audioSuffix: 'presentation' },
@@ -309,7 +309,7 @@ export const C1_PROFESSIONAL_WORDS: LangWord[] = [
         ar: 'a talk or display given to an audience to share information',
         de: 'a talk or display given to an audience to share information'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-pro-deadline', 'professional', ['14-17'], '⏰', 'C1', {
+    ...concept4('c1-pro-deadline', 'professional', ['14-18'], '⏰', 'C1', {
         en: { word: 'deadline' },
         es: { word: 'fecha límite', gender: 'F', article: 'la', audioSuffix: 'fecha_limite' },
         fr: { word: 'délai', gender: 'M', article: 'le', audioSuffix: 'delai' },

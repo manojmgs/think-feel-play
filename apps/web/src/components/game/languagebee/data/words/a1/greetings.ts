@@ -10,7 +10,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_GREETINGS_WORDS: LangWord[] = [
-    ...concept4('a1-greet-hello', 'greetings', ['3-5', '5-7'], '👋', 'A1', {
+    ...concept4('a1-greet-hello', 'greetings', ['3-5', '6-7'], '👋', 'A1', {
         en: { word: 'hello' },
         es: { word: 'hola' },
         fr: { word: 'bonjour' },
@@ -23,7 +23,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a friendly word you say when you meet someone',
         de: 'a friendly word you say when you meet someone'
     }),
-    ...concept4('a1-greet-goodbye', 'greetings', ['3-5', '5-7'], '🙋', 'A1', {
+    ...concept4('a1-greet-goodbye', 'greetings', ['3-5', '6-7'], '🙋', 'A1', {
         en: { word: 'goodbye' },
         es: { word: 'adiós', audioSuffix: 'adios' },
         fr: { word: 'au revoir', audioSuffix: 'au_revoir' },
@@ -36,7 +36,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'what you say when you leave someone',
         de: 'what you say when you leave someone'
     }),
-    ...concept4('a1-greet-please', 'greetings', ['3-5', '5-7'], '🙏', 'A1', {
+    ...concept4('a1-greet-please', 'greetings', ['3-5', '6-7'], '🙏', 'A1', {
         en: { word: 'please' },
         es: { word: 'por favor', audioSuffix: 'por_favor' },
         fr: { word: "s'il te plaît", audioSuffix: 'sil_te_plait' },
@@ -49,7 +49,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a polite word you use when asking for something',
         de: 'a polite word you use when asking for something'
     }),
-    ...concept4('a1-greet-thankyou', 'greetings', ['3-5', '5-7'], '💝', 'A1', {
+    ...concept4('a1-greet-thankyou', 'greetings', ['3-5', '6-7'], '💝', 'A1', {
         en: { word: 'thank you', audioSuffix: 'thank_you' },
         es: { word: 'gracias' },
         fr: { word: 'merci' },
@@ -62,7 +62,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a kind word to show you are grateful',
         de: 'a kind word to show you are grateful'
     }),
-    ...concept4('a1-greet-sorry', 'greetings', ['3-5', '5-7'], '😔', 'A1', {
+    ...concept4('a1-greet-sorry', 'greetings', ['3-5', '6-7'], '😔', 'A1', {
         en: { word: 'sorry' },
         es: { word: 'lo siento', audioSuffix: 'lo_siento' },
         fr: { word: 'pardon' },
@@ -75,7 +75,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a word to say when you have done something you regret',
         de: 'a word to say when you have done something you regret'
     }),
-    ...concept4('a1-greet-yes', 'greetings', ['3-5', '5-7'], '✅', 'A1', {
+    ...concept4('a1-greet-yes', 'greetings', ['3-5', '6-7'], '✅', 'A1', {
         en: { word: 'yes' },
         es: { word: 'sí', audioSuffix: 'si' },
         fr: { word: 'oui' },
@@ -88,7 +88,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a word that means you agree or it is true',
         de: 'a word that means you agree or it is true'
     }),
-    ...concept4('a1-greet-no', 'greetings', ['3-5', '5-7'], '❌', 'A1', {
+    ...concept4('a1-greet-no', 'greetings', ['3-5', '6-7'], '❌', 'A1', {
         en: { word: 'no' },
         es: { word: 'no' },
         fr: { word: 'non' },
@@ -101,7 +101,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         ar: 'a word that means you do not agree or it is not true',
         de: 'a word that means you do not agree or it is not true'
     }),
-    ...concept4('a1-greet-goodmorning', 'greetings', ['3-5', '5-7'], '🌅', 'A1', {
+    ...concept4('a1-greet-goodmorning', 'greetings', ['3-5', '6-7'], '🌅', 'A1', {
         en: { word: 'good morning', audioSuffix: 'good_morning' },
         es: { word: 'buenos días', audioSuffix: 'buenos_dias' },
         fr: { word: 'bonjour', audioSuffix: 'bonjour_matin' },

@@ -8,7 +8,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_FAMILY_WORDS: LangWord[] = [
-    ...concept4('a1-family-mother', 'family', ['3-5', '5-7'], '👩', 'A1', {
+    ...concept4('a1-family-mother', 'family', ['3-5', '6-7'], '👩', 'A1', {
         en: { word: 'mother' },
         es: { word: 'madre', gender: 'F', article: 'la' },
         fr: { word: 'mère', gender: 'F', article: 'la', audioSuffix: 'mere' },
@@ -21,7 +21,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'the woman who gave birth to you and takes care of you',
         de: 'the woman who gave birth to you and takes care of you'
     }),
-    ...concept4('a1-family-father', 'family', ['3-5', '5-7'], '👨', 'A1', {
+    ...concept4('a1-family-father', 'family', ['3-5', '6-7'], '👨', 'A1', {
         en: { word: 'father' },
         es: { word: 'padre', gender: 'M', article: 'el' },
         fr: { word: 'père', gender: 'M', article: 'le', audioSuffix: 'pere' },
@@ -34,7 +34,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'the man who is your parent and takes care of you',
         de: 'the man who is your parent and takes care of you'
     }),
-    ...concept4('a1-family-sister', 'family', ['3-5', '5-7'], '👧', 'A1', {
+    ...concept4('a1-family-sister', 'family', ['3-5', '6-7'], '👧', 'A1', {
         en: { word: 'sister' },
         es: { word: 'hermana', gender: 'F', article: 'la' },
         fr: { word: 'sœur', gender: 'F', article: 'la', audioSuffix: 'soeur' },
@@ -47,7 +47,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'a girl who has the same parents as you',
         de: 'a girl who has the same parents as you'
     }),
-    ...concept4('a1-family-brother', 'family', ['3-5', '5-7'], '👦', 'A1', {
+    ...concept4('a1-family-brother', 'family', ['3-5', '6-7'], '👦', 'A1', {
         en: { word: 'brother' },
         es: { word: 'hermano', gender: 'M', article: 'el' },
         fr: { word: 'frère', gender: 'M', article: 'le', audioSuffix: 'frere' },
@@ -60,7 +60,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'a boy who has the same parents as you',
         de: 'a boy who has the same parents as you'
     }),
-    ...concept4('a1-family-grandmother', 'family', ['3-5', '5-7'], '👵', 'A1', {
+    ...concept4('a1-family-grandmother', 'family', ['3-5', '6-7'], '👵', 'A1', {
         en: { word: 'grandmother' },
         es: { word: 'abuela', gender: 'F', article: 'la' },
         fr: { word: 'grand-mère', gender: 'F', article: 'la', audioSuffix: 'grand_mere' },
@@ -73,7 +73,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'the mother of your mother or father',
         de: 'the mother of your mother or father'
     }),
-    ...concept4('a1-family-grandfather', 'family', ['3-5', '5-7'], '👴', 'A1', {
+    ...concept4('a1-family-grandfather', 'family', ['3-5', '6-7'], '👴', 'A1', {
         en: { word: 'grandfather' },
         es: { word: 'abuelo', gender: 'M', article: 'el' },
         fr: { word: 'grand-père', gender: 'M', article: 'le', audioSuffix: 'grand_pere' },
@@ -86,7 +86,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'the father of your mother or father',
         de: 'the father of your mother or father'
     }),
-    ...concept4('a1-family-baby', 'family', ['3-5', '5-7'], '👶', 'A1', {
+    ...concept4('a1-family-baby', 'family', ['3-5', '6-7'], '👶', 'A1', {
         en: { word: 'baby' },
         es: { word: 'bebé', gender: 'M', article: 'el', audioSuffix: 'bebe' },
         fr: { word: 'bébé', gender: 'M', article: 'le', audioSuffix: 'bebe' },
@@ -99,7 +99,7 @@ export const A1_FAMILY_WORDS: LangWord[] = [
         ar: 'a very young child who cannot yet walk or talk',
         de: 'a very young child who cannot yet walk or talk'
     }),
-    ...concept4('a1-family-family', 'family', ['3-5', '5-7'], '👨‍👩‍👧‍👦', 'A1', {
+    ...concept4('a1-family-family', 'family', ['3-5', '6-7'], '👨‍👩‍👧‍👦', 'A1', {
         en: { word: 'family' },
         es: { word: 'familia', gender: 'F', article: 'la' },
         fr: { word: 'famille', gender: 'F', article: 'la' },

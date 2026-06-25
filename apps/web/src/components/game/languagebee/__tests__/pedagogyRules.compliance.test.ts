@@ -43,10 +43,10 @@ const PIAGET_REPRESENTATIVES = [4, 6, 9, 12, 16] as const;
 
 function ageBandFromAge(age: number): string {
   if (age <= 5)  return '3-5';
-  if (age <= 7)  return '5-7';
+  if (age <= 7)  return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 const ALL_WORDS = [...A1_WORDS, ...A2_WORDS];
@@ -270,18 +270,18 @@ describe('Commandment #6: No peer comparison', () => {
 describe('Commandment #7: Age-appropriate content gates', () => {
   it('B2 content locked for ages 3-5 and 5-7 (concrete bands)', () => {
     expect(isLevelAllowedForAge('B2', '3-5')).toBe(false);
-    expect(isLevelAllowedForAge('B2', '5-7')).toBe(false);
+    expect(isLevelAllowedForAge('B2', '6-7')).toBe(false);
     expect(isLevelAllowedForAge('B2', '8-10')).toBe(false);
   });
 
   it('C1 content locked for all bands below 14-17', () => {
-    ['3-5', '5-7', '8-10', '11-13'].forEach(band => {
+    ['3-5', '6-7', '8-10', '11-13'].forEach(band => {
       expect(isLevelAllowedForAge('C1', band), `C1 should be locked for band "${band}"`).toBe(false);
     });
   });
 
   it('A1 accessible to all ages (inclusive starter level)', () => {
-    ['3-5', '5-7', '8-10', '11-13', '14-17'].forEach(band => {
+    ['3-5', '6-7', '8-10', '11-13', '14-18'].forEach(band => {
       expect(isLevelAllowedForAge('A1', band)).toBe(true);
     });
   });
@@ -297,7 +297,7 @@ describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
     const banned: ReadonlyArray<ReturnType<typeof bloomForGameType>> = [
       'ANALYZE', 'EVALUATE', 'CREATE',
     ];
-    (['3-5', '5-7'] as const).forEach(band => {
+    (['3-5', '6-7'] as const).forEach(band => {
       allowedGameTypesForAge(band).forEach(game => {
         expect(
           banned,
@@ -308,7 +308,7 @@ describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
   });
 
   it('never offers EVALUATE+ depth before age 11', () => {
-    (['3-5', '5-7', '8-10'] as const).forEach(band => {
+    (['3-5', '6-7', '8-10'] as const).forEach(band => {
       allowedGameTypesForAge(band).forEach(game => {
         expect(
           ['EVALUATE', 'CREATE'],
@@ -319,7 +319,7 @@ describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
   });
 
   it('never offers CREATE depth before age 14', () => {
-    (['3-5', '5-7', '8-10', '11-13'] as const).forEach(band => {
+    (['3-5', '6-7', '8-10', '11-13'] as const).forEach(band => {
       allowedGameTypesForAge(band).forEach(game => {
         expect(bloomForGameType(game)).not.toBe('CREATE');
       });
@@ -391,28 +391,28 @@ describe('CEFR level-up logic — shouldLevelUp()', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 10; // A1 requires 30
     progress.recentAccuracies = [80, 80, 80];
-    expect(shouldLevelUp(progress, '5-7')).toBe(false);
+    expect(shouldLevelUp(progress, '6-7')).toBe(false);
   });
 
   it('does NOT level up with insufficient sessions (below consecutive threshold)', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 30;
     progress.recentAccuracies = [80]; // A1 requires 3 consecutive sessions
-    expect(shouldLevelUp(progress, '5-7')).toBe(false);
+    expect(shouldLevelUp(progress, '6-7')).toBe(false);
   });
 
   it('does NOT level up with insufficient accuracy', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 30;
     progress.recentAccuracies = [60, 60, 60]; // below 75% threshold
-    expect(shouldLevelUp(progress, '5-7')).toBe(false);
+    expect(shouldLevelUp(progress, '6-7')).toBe(false);
   });
 
   it('DOES level up when all A1 thresholds met (30 words, 75% × 3 sessions)', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 30;
     progress.recentAccuracies = [76, 80, 85]; // all ≥ 75%
-    expect(shouldLevelUp(progress, '5-7')).toBe(true);
+    expect(shouldLevelUp(progress, '6-7')).toBe(true);
   });
 
   it('does NOT level up from A1 for 3-5 band (ceiling is A1 — nowhere to go)', () => {
@@ -427,7 +427,7 @@ describe('CEFR level-up logic — shouldLevelUp()', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 30;
     progress.recentAccuracies = [80, 80, 80];
-    expect(shouldLevelUp(progress, '5-7')).toBe(true);
+    expect(shouldLevelUp(progress, '6-7')).toBe(true);
     expect(shouldLevelUp(progress, '8-10')).toBe(true);
   });
 });
