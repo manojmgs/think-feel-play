@@ -22,10 +22,10 @@ import type { AgeBand } from '@pequemente/shared/schemas/eqUploadSchema';
 
 function ageToAgeBand(age: number): AgeBand {
   if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
+  if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 interface ChildProfile {
@@ -93,7 +93,7 @@ export default function ParentEQUploadPage() {
     }
   }, [childId]);
 
-  const ageBand: AgeBand = child ? ageToAgeBand(child.age) : '5-7';
+  const ageBand: AgeBand = child ? ageToAgeBand(child.age) : '6-7';
 
   if (!hasParentPin) {
     return (

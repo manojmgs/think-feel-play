@@ -187,7 +187,7 @@ export class BandPromotionStrategy {
     const band = state.currentBand as AgeBand;
 
     // Guard: no promotion from highest band
-    if (band === '14-17') {
+    if (band === '14-18') {
       return { action: 'continue', reason: 'Already at highest band' };
     }
 

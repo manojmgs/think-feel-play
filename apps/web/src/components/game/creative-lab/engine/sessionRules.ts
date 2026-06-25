@@ -20,10 +20,10 @@ import type { QualityRank } from './evaluator';
 /** Maximum prompts per session, by age band. Source: AGE_COGNITIVE_PROFILES.md */
 export const SESSION_MAX_PROMPTS: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 5,
   '11-13': 5,
-  '14-17': 6,
+  '14-18': 6,
 };
 
 /** Minimum seconds between same sub-skill re-appearance (rotation rule). */

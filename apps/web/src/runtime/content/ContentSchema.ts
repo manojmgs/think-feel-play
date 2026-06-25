@@ -152,7 +152,7 @@ export function validateQuestion(q: ContentQuestion): ContentValidationError[] {
   }
 
   // TTS check
-  const shouldRequireTTS = q.ageBand === '3-5' || q.ageBand === '5-7';
+  const shouldRequireTTS = q.ageBand === '3-5' || q.ageBand === '6-7';
   if (shouldRequireTTS && !q.ttsRequired) {
     errors.push({
       field: 'ttsRequired',
@@ -204,10 +204,10 @@ export function validateQuestionSet(set: ContentQuestionSet): ContentValidationE
 
 const BLOOM_AGE_GATES: Record<AgeGroup, readonly BloomLevel[]> = {
   '3-5': ['REMEMBER', 'UNDERSTAND'],
-  '5-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 function isBloomAgeValid(bloom: BloomLevel, ageBand: AgeGroup): boolean {
@@ -244,7 +244,7 @@ export function enumerateGenerationTargets(
   setsPerTarget: number = 5,
 ): ContentGenerationTarget[] {
   const targets: ContentGenerationTarget[] = [];
-  const ageBands: AgeGroup[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+  const ageBands: AgeGroup[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
   for (const subSkill of subSkills) {
     for (const competency of competencies) {

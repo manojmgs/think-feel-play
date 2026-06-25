@@ -27,7 +27,7 @@ function basePayload() {
     timeSpentMs: 3200,
     reflectionGateFired: false,
     reflectionExit: null,
-    ageBandAtTime: '5-7',
+    ageBandAtTime: '6-7',
   };
 }
 

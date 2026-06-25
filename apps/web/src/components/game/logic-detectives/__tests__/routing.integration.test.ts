@@ -22,7 +22,7 @@ import { getThemesByDifficulty, sudokuGridSizes } from '@/data/contentTemplates'
 import type { DifficultyLevel } from '@/data/contentTemplates';
 
 // ── FIXED: AgeBand mapping ─────────────────────────────────────────────────
-// The API now maps canonical bands ('8-10', '11-13', '14-17') to internal
+// The API now maps canonical bands ('8-10', '11-13', '14-18') to internal
 // storage bands ('8-12', '12-15') so useGameSetup gets results.
 describe('REGRESSION FIX: ageBand mapping (was causing blank screen)', () => {
   it('ScenarioQuestionsAPI now returns questions for canonical ageBand "8-10" (was 0 before fix)', () => {
@@ -37,8 +37,8 @@ describe('REGRESSION FIX: ageBand mapping (was causing blank screen)', () => {
     expect(query.length).toBeGreaterThan(0);
   });
 
-  it('ScenarioQuestionsAPI returns questions for canonical ageBand "14-17"', () => {
-    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17' });
+  it('ScenarioQuestionsAPI returns questions for canonical ageBand "14-18"', () => {
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-18' });
     expect(query.length).toBeGreaterThan(0);
   });
 
@@ -53,12 +53,12 @@ describe('REGRESSION FIX: ageBand mapping (was causing blank screen)', () => {
   });
 
   it('difficulty "expert" falls back to "hard" — no blank screen for age 14+', () => {
-    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17', difficulty: 'expert' });
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-18', difficulty: 'expert' });
     expect(query.length).toBeGreaterThan(0);
   });
 
   it('difficulty "hard" returns questions for age 14-17', () => {
-    const query = ScenarioQuestionsAPI.list({ ageBand: '14-17', difficulty: 'hard' });
+    const query = ScenarioQuestionsAPI.list({ ageBand: '14-18', difficulty: 'hard' });
     expect(query.length).toBeGreaterThan(0);
   });
 });
@@ -100,7 +100,7 @@ describe('Logic Detectives data pool coverage by age band', () => {
   });
 
   it('5-7 puzzle pool is non-empty', () => {
-    const pool = allLogicPuzzles.filter(q => q.ageBand === '5-7');
+    const pool = allLogicPuzzles.filter(q => q.ageBand === '6-7');
     expect(pool.length).toBeGreaterThanOrEqual(MIN_QUESTIONS);
   });
 

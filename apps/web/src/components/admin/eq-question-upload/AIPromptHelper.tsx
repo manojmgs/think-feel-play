@@ -47,7 +47,7 @@ function buildPrompt(
 ## REQUIREMENTS (NON-NEGOTIABLE)
 1. The scenario must feature a relatable child character in a realistic everyday social situation (school, home, playground).
 2. Write in 3 languages: English, Hindi (हिंदी), and Spanish (Español). All fields must have all three.
-3. Provide exactly ${ageBand === '3-5' ? 3 : ageBand === '5-7' ? 4 : 4} choices.
+3. Provide exactly ${ageBand === '3-5' ? 3 : ageBand === '6-7' ? 4 : 4} choices.
 4. Every choice MUST have:
    - action: what the character chooses to do (verb-first)
    - consequence.immediate: what happens as a direct result (observable)

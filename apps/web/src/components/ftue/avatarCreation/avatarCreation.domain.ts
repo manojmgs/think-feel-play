@@ -29,13 +29,13 @@ export const ACCESSORIES = ['🎀', '🎩', '👑', '🧢', '🎭', '🌟', '✨
 /** Base avatars by age band, with a safe default band. */
 export const BASE_AVATARS: Record<string, readonly string[]> = {
   '3-5': ['🐰', '🐻', '🦊', '🐱', '🐶', '🐼'],
-  '5-7': ['🧒', '👧', '👦', '🧒🏽', '👧🏾', '👦🏻'],
+  '6-7': ['🧒', '👧', '👦', '🧒🏽', '👧🏾', '👦🏻'],
   '8-10': ['🧑', '👩', '👨', '🧑🏽', '👩🏾', '👨🏻'],
   '11-13': ['🧑', '👩', '👨', '🧑🏽', '👩🏾', '👨🏻'],
-  '14-17': ['🧑‍💻', '👩‍🎨', '👨‍🔬', '🧑‍🎤', '👩‍💼', '👨‍🎓'],
+  '14-18': ['🧑‍💻', '👩‍🎨', '👨‍🔬', '🧑‍🎤', '👩‍💼', '👨‍🎓'],
 };
 
-const DEFAULT_AGE_BAND = '5-7';
+const DEFAULT_AGE_BAND = '6-7';
 
 export const NAME_MAX_LENGTH = 12;
 

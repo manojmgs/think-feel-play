@@ -86,7 +86,7 @@ export function createInitialSessionState(
 }
 
 function pickQuestions(ageBand: LogicAgeBand, count: number): LogicQuestion[] {
-  const isPuzzle = ageBand === '3-5' || ageBand === '5-7';
+  const isPuzzle = ageBand === '3-5' || ageBand === '6-7';
   let pool: LogicQuestion[];
 
   if (isPuzzle) {
@@ -100,7 +100,7 @@ function pickQuestions(ageBand: LogicAgeBand, count: number): LogicQuestion[] {
     const bandMap: Record<string, string> = {
       '8-10': '8-12',
       '11-13': '8-12',
-      '14-17': '12-15',
+      '14-18': '12-15',
     };
     const targetBand = bandMap[ageBand] ?? ageBand;
     pool = allLogicScenarios.filter(q => q.ageBand === targetBand);
@@ -146,7 +146,7 @@ export function submitAnswer(
 ): LogicSessionState {
   const newAttempt = state.attemptCount + 1;
   const answered = [...state.answered, { questionId: currentQuestion(state)?.id ?? '', choiceId, qualityRank }];
-  const shouldReflect = qualityRank >= 3 && newAttempt >= 4 && state.ageBand !== '3-5' && state.ageBand !== '5-7';
+  const shouldReflect = qualityRank >= 3 && newAttempt >= 4 && state.ageBand !== '3-5' && state.ageBand !== '6-7';
 
   return {
     ...state,
@@ -188,6 +188,6 @@ export function returnToHome(state: LogicSessionState): LogicSessionState {
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function isPuzzleBand(ageBand: LogicAgeBand): boolean {
-  return ageBand === '3-5' || ageBand === '5-7';
+  return ageBand === '3-5' || ageBand === '6-7';
 }
 

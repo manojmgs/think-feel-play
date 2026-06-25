@@ -172,7 +172,7 @@ vi.mock('../AgeSelection', () => ({
   AgeSelection: ({ role, onComplete }: { role: 'parent' | 'user'; onComplete: (age: number, ageGroup: string) => void }) => (
     <div>
       <div>{`age selection role:${role}`}</div>
-      <button type="button" onClick={() => onComplete(6, '5-7')}>finish age selection</button>
+      <button type="button" onClick={() => onComplete(6, '6-7')}>finish age selection</button>
     </div>
   ),
 }));
@@ -185,7 +185,7 @@ vi.mock('../ParentPinSetup', () => ({
 
 vi.mock('../ParentChildProfileStep', () => ({
   ParentChildProfileStep: ({ onComplete }: { onComplete: (profile: { name: string; avatar: string; age: number; ageGroup: string; dob: string }) => void }) => (
-    <button type="button" onClick={() => onComplete({ name: 'Demo Child', avatar: '🧒', age: 6, ageGroup: '5-7', dob: '2018-01-01' })}>finish child profile</button>
+    <button type="button" onClick={() => onComplete({ name: 'Demo Child', avatar: '🧒', age: 6, ageGroup: '6-7', dob: '2018-01-01' })}>finish child profile</button>
   ),
 }));
 

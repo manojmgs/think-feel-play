@@ -42,16 +42,16 @@ export const divergentSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const reframingSets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'CREATE_REFRAMING', '5-7', 0),
-    moduleId: MODULE_ID, subSkillId: 'CREATE_REFRAMING', ageBand: '5-7',
+    id: generateSetId(MODULE_ID, 'CREATE_REFRAMING', '6-7', 0),
+    moduleId: MODULE_ID, subSkillId: 'CREATE_REFRAMING', ageBand: '6-7',
     difficulty: 'easy', setIndex: 0, theme: { en: 'The Other Side' },
     cognitiveObjective: { en: 'See the same story/event from a different viewpoint' },
     questionIds: ['cl-ref-5-7-s1-q1','cl-ref-5-7-s1-q2','cl-ref-5-7-s1-q3','cl-ref-5-7-s1-q4','cl-ref-5-7-s1-q5'],
     pedagogyTags: ['cognitive-reframing', 'perspective-flip', 'storytelling'],
   },
   {
-    id: generateSetId(MODULE_ID, 'CREATE_REFRAMING', '5-7', 1),
-    moduleId: MODULE_ID, subSkillId: 'CREATE_REFRAMING', ageBand: '5-7',
+    id: generateSetId(MODULE_ID, 'CREATE_REFRAMING', '6-7', 1),
+    moduleId: MODULE_ID, subSkillId: 'CREATE_REFRAMING', ageBand: '6-7',
     difficulty: 'easy', setIndex: 1, theme: { en: 'Bright Side Finder' },
     cognitiveObjective: { en: 'Reframe a setback or an apparent negative as useful or interesting' },
     questionIds: ['cl-ref-5-7-s2-q1','cl-ref-5-7-s2-q2','cl-ref-5-7-s2-q3','cl-ref-5-7-s2-q4','cl-ref-5-7-s2-q5'],
@@ -65,16 +65,16 @@ export const reframingSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const combinationSets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'CREATE_COMBINATION', '5-7', 0),
-    moduleId: MODULE_ID, subSkillId: 'CREATE_COMBINATION', ageBand: '5-7',
+    id: generateSetId(MODULE_ID, 'CREATE_COMBINATION', '6-7', 0),
+    moduleId: MODULE_ID, subSkillId: 'CREATE_COMBINATION', ageBand: '6-7',
     difficulty: 'easy', setIndex: 0, theme: { en: 'Mash-Up Lab' },
     cognitiveObjective: { en: 'Combine two unrelated objects into a novel third thing' },
     questionIds: ['cl-com-5-7-s1-q1','cl-com-5-7-s1-q2','cl-com-5-7-s1-q3','cl-com-5-7-s1-q4','cl-com-5-7-s1-q5'],
     pedagogyTags: ['bisociation', 'synthesis', 'novel-objects'],
   },
   {
-    id: generateSetId(MODULE_ID, 'CREATE_COMBINATION', '5-7', 1),
-    moduleId: MODULE_ID, subSkillId: 'CREATE_COMBINATION', ageBand: '5-7',
+    id: generateSetId(MODULE_ID, 'CREATE_COMBINATION', '6-7', 1),
+    moduleId: MODULE_ID, subSkillId: 'CREATE_COMBINATION', ageBand: '6-7',
     difficulty: 'easy', setIndex: 1, theme: { en: 'Wild Inventions' },
     cognitiveObjective: { en: 'Combine two objects with different functions into a new invention' },
     questionIds: ['cl-com-5-7-s2-q1','cl-com-5-7-s2-q2','cl-com-5-7-s2-q3','cl-com-5-7-s2-q4','cl-com-5-7-s2-q5'],

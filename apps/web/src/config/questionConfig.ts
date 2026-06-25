@@ -80,10 +80,10 @@ export const CATEGORY_COLORS: Record<QuestionCategoryValue, string> = {
  */
 export const AGE_GROUPS = {
   TINY_EXPLORERS: '3-5',
-  EARLY_EXPLORERS: '5-7',
+  EARLY_EXPLORERS: '6-7',
   YOUNG_THINKERS: '8-10',
   PRETEENS: '11-13',
-  TEENS: '14-17',
+  TEENS: '14-18',
 } as const;
 
 export type AgeGroupValue = typeof AGE_GROUPS[keyof typeof AGE_GROUPS];

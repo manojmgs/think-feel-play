@@ -25,10 +25,10 @@ import type { SkillMastery } from '../adaptive-engine/types';
 
 /** Bloom levels per band (for readiness checking) */
 const NEXT_BAND_MAP: Record<string, string> = {
-  '3-5': '5-7',
-  '5-7': '8-10',
+  '3-5': '6-7',
+  '6-7': '8-10',
   '8-10': '11-13',
-  '11-13': '14-17',
+  '11-13': '14-18',
 };
 
 export class PredictivePromotionEngine {

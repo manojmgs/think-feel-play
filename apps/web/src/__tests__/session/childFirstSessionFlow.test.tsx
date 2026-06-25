@@ -135,7 +135,7 @@ describe('ChildFirstSessionFlow', () => {
 
   it('q2 bloom level is REMEMBER for all age bands', () => {
     // Test all age bands
-    const bands = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+    const bands = ['3-5', '6-7', '8-10', '11-13', '14-18'];
     // bloomLevel for q2 is always REMEMBER per spec
     bands.forEach((band) => {
       // getLowestEligibleBloom is always REMEMBER

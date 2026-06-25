@@ -87,10 +87,10 @@ ${ideasBlock}
 
 const AGE_EXPECTATIONS: Record<AgeBand, string> = {
   '3-5': '2-3 ideas typical. Single words or simple phrases for explanations. Categories limited to immediate experience (food, toys, animals). Originality = any non-obvious answer.',
-  '5-7': '3-4 ideas typical. Short sentences for explanations. Can cross 2-3 categories. Originality = unexpected combinations.',
+  '6-7': '3-4 ideas typical. Short sentences for explanations. Can cross 2-3 categories. Originality = unexpected combinations.',
   '8-10': '4-5 ideas expected. Multi-sentence explanations. Should span 3+ categories. Originality = ideas that go beyond the immediate context.',
   '11-13': '5+ ideas expected. Detailed explanations with reasoning. Should span 4+ categories including abstract ones. Originality = systemic or counter-intuitive ideas.',
-  '14-17': '5+ ideas with depth. Analytical explanations. Should demonstrate domain-crossing and abstract thinking. Originality = ideas that challenge assumptions.',
+  '14-18': '5+ ideas with depth. Analytical explanations. Should demonstrate domain-crossing and abstract thinking. Originality = ideas that challenge assumptions.',
 };
 
 /* ── Parent report prompt ─────────────────────────────────────────────── */

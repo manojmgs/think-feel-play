@@ -48,10 +48,10 @@ export function getMaxAllowedLevel(playerAge: number): ClockMasterLevel {
  * Per MASTER_DESIGN_FRAMEWORK §TTS_CONFIG.speedByAge.
  */
 export function getAgeGroup(playerAge: number): string {
-  if (playerAge < 5) return '3-5';
-  if (playerAge < 8) return '5-7';
+  if (playerAge < 6) return '3-5';
+  if (playerAge < 8) return '6-7';
   if (playerAge < 11) return '8-10';
   if (playerAge < 14) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 

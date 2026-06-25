@@ -130,7 +130,7 @@ describe('Logic Detectives — Question Set Continuity', () => {
     for (const age of testAges) {
       it(`age ${age}: can resolve age band and filter eligible sets`, () => {
         const band = resolveAgeBand(age);
-        expect(['3-5', '5-7', '8-10', '11-13', '14-17']).toContain(band);
+        expect(['3-5', '6-7', '8-10', '11-13', '14-18']).toContain(band);
 
         const eligible = filterEligibleSets(QUESTION_SET_DEFINITIONS, age, SUBSKILL_MIN_AGE);
         for (const set of eligible) {

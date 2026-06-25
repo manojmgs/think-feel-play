@@ -131,7 +131,7 @@ function ComplianceChecklist({ state }: { state: WizardState }) {
     { label: 'All choices have qualityRank', pass: state.choices.every(c => c.qualityRank !== null) },
     { label: 'All choices have helpfulness', pass: state.choices.every(c => c.helpfulness !== null) },
     { label: 'No isCorrect field', pass: state.choices.every(c => !('isCorrect' in c)) },
-    { label: 'Reflection present (8+)', pass: ['8-10', '11-13', '14-17'].includes(state.metadata.ageBand as string) ? !!(state.reflection.prompt as any)?.en : true },
+    { label: 'Reflection present (8+)', pass: ['8-10', '11-13', '14-18'].includes(state.metadata.ageBand as string) ? !!(state.reflection.prompt as any)?.en : true },
   ];
 
   const allPass = checks.every(c => c.pass);

@@ -7,15 +7,15 @@ describe('getAgeBandFromAge', () => {
     [0, '3-5'],
     [3, '3-5'],
     [5, '3-5'],
-    [6, '5-7'],
-    [7, '5-7'],
+    [6, '6-7'],
+    [7, '6-7'],
     [8, '8-10'],
     [10, '8-10'],
     [11, '11-13'],
     [13, '11-13'],
-    [14, '14-17'],
-    [17, '14-17'],
-    [18, '14-17'],
+    [14, '14-18'],
+    [17, '14-18'],
+    [18, '14-18'],
   ] as const)('maps age %d to %s', (age, expectedBand) => {
     expect(getAgeBandFromAge(age)).toBe(expectedBand);
   });
@@ -50,10 +50,10 @@ describe('AGE_BAND_INFO', () => {
 describe('midpointAgeForBand', () => {
   it.each([
     ['3-5', 4],
-    ['5-7', 7],
+    ['6-7', 7],
     ['8-10', 9],
     ['11-13', 12],
-    ['14-17', 16],
+    ['14-18', 16],
   ] as const)('returns midpoint for %s', (ageBand, midpoint) => {
     expect(midpointAgeForBand(ageBand)).toBe(midpoint);
   });

@@ -55,7 +55,7 @@ function createParentCompletionState(): FTUEState {
     language: 'en',
     age: 6,
     childDob: '2020-01-01',
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     avatar: {
       name: 'E2E Child',
       emoji: '🧒',

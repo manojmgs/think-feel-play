@@ -26,7 +26,7 @@ export function tLS(field: LS, lang: SupportedLanguage): string {
 
 // ── Age band label ─────────────────────────────────────────────────────────────
 
-export type InsightAgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type InsightAgeBand = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 // ── Child-facing: how to play, per age band ────────────────────────────────────
 
@@ -74,14 +74,14 @@ export interface ModuleInsight {
 
 // ── Age band resolver ─────────────────────────────────────────────────────────
 
-const BAND_ORDER: InsightAgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const BAND_ORDER: InsightAgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 export function resolveInsightBand(age: number): InsightAgeBand {
   if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
+  if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 /** Find the best matching band from available keys (falls back to nearest lower) */

@@ -37,7 +37,7 @@ const VALID_CHOICE_BASE = {
 };
 
 const VALID_PAYLOAD = {
-  ageBand: '5-7' as const,
+  ageBand: '6-7' as const,
   subSkill: 'EQ_EMPATHY' as const,
   bloomLevel: 'APPLY' as const,
   competencyId: 'EQ_EMPATHY.EMOTION_RECOGNITION',
@@ -52,7 +52,7 @@ const VALID_PAYLOAD = {
       { ...VALID_CHOICE_BASE, id: 'b', helpfulness: 2 as const, qualityRank: 1 as const },
     ],
     skill: 'empathy',
-    ageGroup: '5-7' as const,
+    ageGroup: '6-7' as const,
     difficulty: 'easy' as const,
     mainSkill: 'EQ' as const,
     subSkill: 'EQ_EMPATHY',
@@ -108,11 +108,11 @@ describe('P0: Bloom level age gating', () => {
   it('allows CREATE for age band 14-17', () => {
     const result = validateEQUpload({
       ...VALID_PAYLOAD,
-      ageBand: '14-17',
+      ageBand: '14-18',
       bloomLevel: 'CREATE',
       questionData: {
         ...VALID_PAYLOAD.questionData,
-        ageGroup: '14-17',
+        ageGroup: '14-18',
         reflection: { prompt: VALID_LOCALIZED, insightToReveal: VALID_LOCALIZED },
       },
     });

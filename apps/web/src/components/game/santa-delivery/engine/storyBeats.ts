@@ -83,37 +83,37 @@ const BEATS: readonly StoryBeat[] = [
   } },
 
   // ── 5-7 ──
-  { phase: 'mission_intro', ageBand: '5-7', icon: '🎅', text: {
+  { phase: 'mission_intro', ageBand: '6-7', icon: '🎅', text: {
       en: "It's Christmas night and the village is waiting. Help Santa visit every house.",
       hi: 'क्रिसमस की रात है और गाँव इंतज़ार कर रहा है। सांता को हर घर तक पहुँचाओ।',
       es: 'Es Nochebuena y el pueblo espera. Ayuda a Santa a visitar cada casa.',
   } },
-  { phase: 'planning', ageBand: '5-7', icon: '🗺️', text: {
+  { phase: 'planning', ageBand: '6-7', icon: '🗺️', text: {
       en: 'Tap houses in the order you want to visit. Watch the path numbers.',
       hi: 'जिस क्रम में जाना है उन घरों पर टैप करो। रास्तों के नंबर देखो।',
       es: 'Toca las casas en el orden que quieras visitarlas. Mira los números de los caminos.',
   } },
-  { phase: 'executing', ageBand: '5-7', icon: '🛷', text: {
+  { phase: 'executing', ageBand: '6-7', icon: '🛷', text: {
       en: 'Off goes the sleigh! Watch where it lands.',
       hi: 'स्लीघ चली! देखो कहाँ रुकती है।',
       es: '¡Allá va el trineo! Mira dónde aterriza.',
   } },
-  { phase: 'success', ageBand: '5-7', icon: '🎁', text: {
+  { phase: 'success', ageBand: '6-7', icon: '🎁', text: {
       en: 'Brilliant planning! Every house has a gift.',
       hi: 'बहुत बढ़िया योजना! हर घर में तोहफा है।',
       es: '¡Plan brillante! Cada casa tiene un regalo.',
   } },
-  { phase: 'try_again', ageBand: '5-7', icon: '✨', text: {
+  { phase: 'try_again', ageBand: '6-7', icon: '✨', text: {
       en: "Some houses are still waiting. Try a new path!",
       hi: 'कुछ घर अब भी इंतज़ार कर रहे हैं। नया रास्ता चुनो!',
       es: 'Algunas casas siguen esperando. ¡Prueba otro camino!',
   } },
-  { phase: 'reflection', ageBand: '5-7', icon: '🤔', text: {
+  { phase: 'reflection', ageBand: '6-7', icon: '🤔', text: {
       en: 'Pause and think — which path took the longest? What would you change?',
       hi: 'रुको और सोचो — कौन सा रास्ता सबसे लंबा था? क्या बदलोगे?',
       es: 'Para y piensa — ¿qué camino tomó más tiempo? ¿Qué cambiarías?',
   } },
-  { phase: 'personal_best', ageBand: '5-7', icon: '⭐', text: {
+  { phase: 'personal_best', ageBand: '6-7', icon: '⭐', text: {
       en: "You're faster than your last try. Real growth!",
       hi: 'तुम पिछली बार से तेज़ हो। असली प्रगति!',
       es: '¡Más rápido que la vez pasada! Eso es crecer.',
@@ -194,37 +194,37 @@ const BEATS: readonly StoryBeat[] = [
   } },
 
   // ── 14-17 ──
-  { phase: 'mission_intro', ageBand: '14-17', icon: '🎅', text: {
+  { phase: 'mission_intro', ageBand: '14-18', icon: '🎅', text: {
       en: "Tonight is a real-world TSP problem. Time-budget, cost-budget, weighted edges. Find an elegant path.",
       hi: 'आज रात असली TSP समस्या है। समय-बजट, लागत-बजट, weighted edges। एक elegant रास्ता खोजो।',
       es: 'Esta noche es un problema TSP real. Presupuesto de tiempo, de coste, aristas ponderadas. Encuentra un camino elegante.',
   } },
-  { phase: 'planning', ageBand: '14-17', icon: '🗺️', text: {
+  { phase: 'planning', ageBand: '14-18', icon: '🗺️', text: {
       en: 'Plan with intent. Greedy choices are fast — but rarely optimal on weighted graphs.',
       hi: 'इरादे से योजना बनाओ। Greedy तेज़ है — पर weighted graphs पर शायद ही optimal।',
       es: 'Planea con intención. Las decisiones voraces son rápidas — rara vez óptimas en grafos ponderados.',
   } },
-  { phase: 'executing', ageBand: '14-17', icon: '🛷', text: {
+  { phase: 'executing', ageBand: '14-18', icon: '🛷', text: {
       en: 'Run the plan.',
       hi: 'योजना चलाओ।',
       es: 'Ejecuta el plan.',
   } },
-  { phase: 'success', ageBand: '14-17', icon: '🎁', text: {
+  { phase: 'success', ageBand: '14-18', icon: '🎁', text: {
       en: 'Solved. The metrics tell the story of your decisions.',
       hi: 'हल हो गया। मेट्रिक्स तुम्हारे निर्णयों की कहानी कहते हैं।',
       es: 'Resuelto. Las métricas cuentan la historia de tus decisiones.',
   } },
-  { phase: 'try_again', ageBand: '14-17', icon: '✨', text: {
+  { phase: 'try_again', ageBand: '14-18', icon: '✨', text: {
       en: 'Constraints not met. Identify which constraint broke first and re-plan around it.',
       hi: 'Constraints पूरी नहीं हुईं। पहचानो कौन सी पहले टूटी और उसके आसपास योजना बनाओ।',
       es: 'Restricciones no cumplidas. Identifica cuál se rompió primero y replantea alrededor.',
   } },
-  { phase: 'reflection', ageBand: '14-17', icon: '🧠', text: {
+  { phase: 'reflection', ageBand: '14-18', icon: '🧠', text: {
       en: 'Reflect: would Dijkstra-style nearest-first have helped, or did the cost constraint dominate?',
       hi: 'सोचो: Dijkstra-शैली nearest-first मदद करती, या cost constraint ने सब तय किया?',
       es: 'Reflexiona: ¿habría ayudado un enfoque tipo Dijkstra, o dominó la restricción de coste?',
   } },
-  { phase: 'personal_best', ageBand: '14-17', icon: '⭐', text: {
+  { phase: 'personal_best', ageBand: '14-18', icon: '⭐', text: {
       en: 'New best. Document what worked — that is how mastery compounds.',
       hi: 'नया best। नोट करो क्या काम आया — इसी तरह mastery बढ़ती है।',
       es: 'Nuevo récord. Anota qué funcionó — así se acumula la maestría.',
@@ -278,9 +278,9 @@ export const REQUIRED_PHASES: readonly StoryPhase[] = [
 /** All age bands that must have full beat coverage. */
 export const REQUIRED_BANDS: readonly SantaAgeGroup[] = [
   '3-5',
-  '5-7',
+  '6-7',
   '8-10',
   '11-13',
-  '14-17',
+  '14-18',
 ];
 

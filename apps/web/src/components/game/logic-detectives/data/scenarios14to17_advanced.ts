@@ -1,17 +1,17 @@
 /**
  * Logic Detectives — Advanced Scenarios: Ages 14-17 (Set 0 Completions + Set 1 Starts)
  *
- * ageBand: '12-15' — maps to system band '14-17' (see SCENARIO_BAND_MAP in data/index.ts)
+ * ageBand: '12-15' — maps to system band '14-18' (see SCENARIO_BAND_MAP in data/index.ts)
  *
  * Contains:
- *  LOGIC_STRATEGIC Q2–Q5 (ld-strat-1215-002 → 005) — completes Set 0 for '14-17'
+ *  LOGIC_STRATEGIC Q2–Q5 (ld-strat-1215-002 → 005) — completes Set 0 for '14-18'
  *    Sources: logic_strategic_1215_completion.ts
  *    Q2: Nash equilibrium / prisoner's dilemma
  *    Q3: Second-order thinking / unintended consequences
  *    Q4: Pre-mortem analysis / anticipating failure
  *    Q5: Commitment devices / Odysseus contract
  *
- *  LOGIC_DEDUCTIVE Q2–Q3 (ld-ded-1517-002 → 003) — begins Set 1 for '14-17'
+ *  LOGIC_DEDUCTIVE Q2–Q3 (ld-ded-1517-002 → 003) — begins Set 1 for '14-18'
  *    Sources: 15 17.txt
  *    Q2: Modus tollens — CRP drug trial + Popperian falsifiability
  *    Q3: Kant's Categorical Imperative as deductive moral test
@@ -712,7 +712,7 @@ const baseLogicStrategicAdvanced: ScenarioQuestion[] = [
     },
 ];
 // ── LOGIC_DEDUCTIVE — 14-17 — Set 1 starts (Q2–Q3 of ld-ded-1517) ─────────────
-// ageBand '12-15' used here to match system SCENARIO_BAND_MAP → '14-17'
+// ageBand '12-15' used here to match system SCENARIO_BAND_MAP → '14-18'
 // These are SET 1 questions (more advanced than Set 0 / ld-ded-1215-XXX series)
 export const logicDeductiveAdvanced: ScenarioQuestion[] = [
     // Q2 — Modus tollens: CRP drug trial + Popperian falsifiability

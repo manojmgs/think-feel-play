@@ -132,10 +132,10 @@ describe('thinkFeelManifest ageBands', () => {
   it('covers all 5 Piaget age bands', () => {
     const bands = thinkFeelManifest.ageBands ?? [];
     expect(bands).toContain('3-5');
-    expect(bands).toContain('5-7');
+    expect(bands).toContain('6-7');
     expect(bands).toContain('8-10');
     expect(bands).toContain('11-13');
-    expect(bands).toContain('14-17');
+    expect(bands).toContain('14-18');
   });
 });
 

@@ -5,11 +5,11 @@
 import type { CreativePrompt } from '../types/core';
 
 export const reframingPrompts: CreativePrompt[] = [
-  // ── 6-8 lives in '5-7' band; Set 1 fully authored ─────────────────────────
+  // ── 6-8 lives in '6-7' band; Set 1 fully authored ─────────────────────────
   {
     id: 'cl-ref-5-7-s1-q1',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set1',
     setIndex: 1,
     prompt: {
@@ -22,7 +22,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s1-q2',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set1',
     setIndex: 2,
     prompt: {
@@ -35,7 +35,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s1-q3',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set1',
     setIndex: 3,
     prompt: {
@@ -48,7 +48,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s1-q4',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set1',
     setIndex: 4,
     prompt: {
@@ -61,7 +61,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s1-q5',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set1',
     setIndex: 5,
     prompt: {
@@ -76,7 +76,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s2-q1',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set2',
     setIndex: 1,
     prompt: {
@@ -89,7 +89,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s2-q2',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set2',
     setIndex: 2,
     prompt: {
@@ -102,7 +102,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s2-q3',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set2',
     setIndex: 3,
     prompt: {
@@ -115,7 +115,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s2-q4',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set2',
     setIndex: 4,
     prompt: {
@@ -128,7 +128,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-5-7-s2-q5',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-reframing-5-7-set2',
     setIndex: 5,
     prompt: {
@@ -346,7 +346,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-14-17-s1-q1',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-reframing-14-17-set1',
     setIndex: 1,
     prompt: {
@@ -359,7 +359,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-14-17-s1-q2',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-reframing-14-17-set1',
     setIndex: 2,
     prompt: {
@@ -372,7 +372,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-14-17-s1-q3',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-reframing-14-17-set1',
     setIndex: 3,
     prompt: {
@@ -385,7 +385,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-14-17-s1-q4',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-reframing-14-17-set1',
     setIndex: 4,
     prompt: {
@@ -398,7 +398,7 @@ export const reframingPrompts: CreativePrompt[] = [
   {
     id: 'cl-ref-14-17-s1-q5',
     subSkill: 'CREATE_REFRAMING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-reframing-14-17-set1',
     setIndex: 5,
     prompt: {

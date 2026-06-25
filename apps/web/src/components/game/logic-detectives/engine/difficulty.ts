@@ -18,8 +18,8 @@ const CONFIGS: Record<LogicAgeBand, DifficultyConfig> = {
     sessionLimitMinutes: 15,
     questionsPerSession: 3,
   },
-  '5-7': {
-    ageBand: '5-7',
+  '6-7': {
+    ageBand: '6-7',
     questionFamily: 'puzzle',
     maxChoices: 4,
     ttsMode: 'auto',
@@ -54,8 +54,8 @@ const CONFIGS: Record<LogicAgeBand, DifficultyConfig> = {
     sessionLimitMinutes: 30,
     questionsPerSession: 6,
   },
-  '14-17': {
-    ageBand: '14-17',
+  '14-18': {
+    ageBand: '14-18',
     questionFamily: 'scenario',
     maxChoices: 7,
     ttsMode: 'off',

@@ -15,7 +15,7 @@ export const yogaManifest: ModuleManifest = {
   description: 'Breathe, stretch, and learn with yoga poses!',
   route: 'yoga',
   skillPillars: ['EQ'],
-  ageBands: ['3-5', '5-7', '8-10'],
+  ageBands: ['3-5', '6-7', '8-10'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-green-300 to-emerald-500',

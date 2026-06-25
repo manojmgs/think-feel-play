@@ -26,13 +26,13 @@ interface IMissionContentPool {
 
 const SCENARIO_BAND_MAP: Readonly<Record<string, readonly string[]>> = {
   '3-5': ['3-5'],
-  '5-7': ['5-7'],
+  '6-7': ['6-7'],
   '8-10': ['8-12'],
   '11-13': ['8-12'],
-  '14-17': ['12-15', '15-17'],
+  '14-18': ['12-15', '15-17'],
 };
 
-const YOUNG_BANDS = new Set(['3-5', '5-7']);
+const YOUNG_BANDS = new Set(['3-5', '6-7']);
 
 /** Logic content pool — queries canonical logic-detectives data for the Mission Engine */
 export class LogicMissionContentPool implements IMissionContentPool {

@@ -11,7 +11,7 @@ import {
 
 describe('avatarCreation.domain', () => {
   it('falls back to the default band for unknown ages', () => {
-    expect(getAvatarsForAge('99-100')).toBe(BASE_AVATARS['5-7']);
+    expect(getAvatarsForAge('99-100')).toBe(BASE_AVATARS['6-7']);
     expect(getAvatarsForAge('3-5')).toBe(BASE_AVATARS['3-5']);
   });
 
@@ -37,8 +37,8 @@ describe('avatarCreation.domain', () => {
   });
 
   it('reports completion only when a non-empty trimmed name exists', () => {
-    expect(isAvatarComplete(createInitialConfig('5-7'))).toBe(false);
-    expect(isAvatarComplete({ ...createInitialConfig('5-7'), name: '  ' })).toBe(false);
-    expect(isAvatarComplete({ ...createInitialConfig('5-7'), name: 'Mia' })).toBe(true);
+    expect(isAvatarComplete(createInitialConfig('6-7'))).toBe(false);
+    expect(isAvatarComplete({ ...createInitialConfig('6-7'), name: '  ' })).toBe(false);
+    expect(isAvatarComplete({ ...createInitialConfig('6-7'), name: 'Mia' })).toBe(true);
   });
 });

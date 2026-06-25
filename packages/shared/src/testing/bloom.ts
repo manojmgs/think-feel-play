@@ -79,9 +79,9 @@ function getSubSkill(q: BloomTaggedQuestion): string | undefined {
 }
 
 const FORBIDDEN_BY_AGE: Array<{ level: BloomLevel; bands: AgeBand[] }> = [
-  { level: 'CREATE',   bands: ['3-5', '5-7', '8-10', '11-13'] },
-  { level: 'EVALUATE', bands: ['3-5', '5-7', '8-10'] },
-  { level: 'ANALYZE',  bands: ['3-5', '5-7'] },
+  { level: 'CREATE',   bands: ['3-5', '6-7', '8-10', '11-13'] },
+  { level: 'EVALUATE', bands: ['3-5', '6-7', '8-10'] },
+  { level: 'ANALYZE',  bands: ['3-5', '6-7'] },
   { level: 'APPLY',    bands: ['3-5'] },
 ];
 

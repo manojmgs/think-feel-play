@@ -142,7 +142,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-5-7-s1-q1',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-narrative-5-7-set1',
     setIndex: 1,
     prompt: {
@@ -155,7 +155,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-5-7-s1-q2',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-narrative-5-7-set1',
     setIndex: 2,
     prompt: {
@@ -168,7 +168,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-5-7-s1-q3',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-narrative-5-7-set1',
     setIndex: 3,
     prompt: {
@@ -181,7 +181,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-5-7-s1-q4',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-narrative-5-7-set1',
     setIndex: 4,
     prompt: {
@@ -194,7 +194,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-5-7-s1-q5',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-narrative-5-7-set1',
     setIndex: 5,
     prompt: {
@@ -343,7 +343,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-14-17-s1-q1',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-narrative-14-17-set1',
     setIndex: 1,
     prompt: {
@@ -356,7 +356,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-14-17-s1-q2',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-narrative-14-17-set1',
     setIndex: 2,
     prompt: {
@@ -369,7 +369,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-14-17-s1-q3',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-narrative-14-17-set1',
     setIndex: 3,
     prompt: {
@@ -382,7 +382,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-14-17-s1-q4',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-narrative-14-17-set1',
     setIndex: 4,
     prompt: {
@@ -395,7 +395,7 @@ export const narrativePrompts: CreativePrompt[] = [
   {
     id: 'cl-nar-14-17-s1-q5',
     subSkill: 'CREATE_NARRATIVE',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-narrative-14-17-set1',
     setIndex: 5,
     prompt: {

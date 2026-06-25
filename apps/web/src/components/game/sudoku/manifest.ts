@@ -15,7 +15,7 @@ export const sudokuManifest: ModuleManifest = {
   description: 'Learn Spanish words with sudoku puzzles!',
   route: 'sudoku',
   skillPillars: ['LOGIC'],
-  ageBands: ['5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-green-400 to-teal-500',

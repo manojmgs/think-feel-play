@@ -28,10 +28,10 @@ import { AGE_BAND_ORDER, getAgeBandFromAge } from '@pequemente/config/ageBands';
 /** Standard age bands used across all modules */
 const AGE_BAND_RANGES: Record<string, { min: number; max: number }> = {
   '3-5':   { min: 3, max: 5 },
-  '5-7':   { min: 5, max: 7 },
+  '6-7':   { min: 6, max: 7 },
   '8-10':  { min: 8, max: 10 },
   '11-13': { min: 11, max: 13 },
-  '14-17': { min: 14, max: 17 },
+  '14-18': { min: 14, max: 18 },
 };
 
 // Ordered age bands for progression navigation are imported from the canonical package
@@ -65,8 +65,8 @@ const COOLDOWN_REPLAY_MS = 30 * 24 * 60 * 60 * 1000;
  * Used when: all sets for a sub-skill in current age-band are exhausted
  * (child has mastered all content at this level).
  *
- * @param currentAgeBand - Current age band (e.g., '5-7')
- * @returns Next age band (e.g., '8-10'), or null if at '14-17'
+ * @param currentAgeBand - Current age band (e.g., '6-7')
+ * @returns Next age band (e.g., '8-10'), or null if at '14-18'
  */
 export function getNextAgeBand(currentAgeBand: string): string | null {
   const idx = AGE_BAND_ORDER.indexOf(currentAgeBand as typeof AGE_BAND_ORDER[number]);
@@ -82,7 +82,7 @@ export function getNextAgeBand(currentAgeBand: string): string | null {
  * → fall back to harder difficulty of previous age-band.
  *
  * @param currentAgeBand - Current age band (e.g., '8-10')
- * @returns Previous age band (e.g., '5-7'), or null if at '3-5'
+ * @returns Previous age band (e.g., '6-7'), or null if at '3-5'
  */
 export function getPreviousAgeBand(currentAgeBand: string): string | null {
   const idx = AGE_BAND_ORDER.indexOf(currentAgeBand as typeof AGE_BAND_ORDER[number]);

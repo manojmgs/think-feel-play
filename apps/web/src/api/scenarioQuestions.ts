@@ -11,7 +11,7 @@ import type { AgeBand } from '@pequemente/config/ageBands';
 export type ScenarioQuestionsQuery = {
   /** Which ScenarioQuestions pack to use (defaults to logic-detectives for now). */
   packId?: ScenarioQuestionsPackId;
-  /** Canonical age band — '3-5' | '5-7' | '8-10' | '11-13' | '14-17' */
+  /** Canonical age band — '3-5' | '6-7' | '8-10' | '11-13' | '14-18' */
   ageBand?: AgeBand | string;
   difficulty?: 'easy' | 'medium' | 'hard' | 'expert';
   count?: number;
@@ -29,14 +29,14 @@ function resolvePackId(requested?: ScenarioQuestionsPackId): ScenarioQuestionsPa
 }
 
 /**
- * Map canonical age bands (e.g. '8-10', '11-13', '14-17') to internal
+ * Map canonical age bands (e.g. '8-10', '11-13', '14-18') to internal
  * storage bands used by logic-detectives scenario data files.
  * Logic-detectives data uses '8-12' for ages 8-13 and '12-15' for ages 14+.
  */
 const CANONICAL_TO_INTERNAL_BAND: Record<string, string> = {
   '8-10':  '8-12',
   '11-13': '8-12',
-  '14-17': '12-15',
+  '14-18': '12-15',
 };
 
 /**

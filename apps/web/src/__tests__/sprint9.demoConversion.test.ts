@@ -36,7 +36,7 @@ function buildSession(overrides: Partial<DemoKidSession> = {}): DemoKidSession {
     id: 'demo_test_001',
     mode: 'demo',
     childName: 'Aria',
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     sessions: [],
     ftueStep: 0,
     conversionAttempts: 0,

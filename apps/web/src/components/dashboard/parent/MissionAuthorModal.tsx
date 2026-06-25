@@ -27,7 +27,7 @@ import { BLOOM_GATING_BY_AGE, WM_LOAD_BY_AGE } from '@pequemente/pedagogy';
 
 // ── Static option lists ────────────────────────────────────────────────────────
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 
 const EQ_SUB_SKILLS = [
   { id: 'EQ_EMOTION_AWARENESS', label: 'Emotion Awareness' },
@@ -122,7 +122,7 @@ interface MissionFormState {
 
 const DEFAULT_FORM: MissionFormState = {
   pillar: 'EQ',
-  ageBand: '5-7',
+  ageBand: '6-7',
   storyTitle: '',
   narrative: '',
   characterName: '',

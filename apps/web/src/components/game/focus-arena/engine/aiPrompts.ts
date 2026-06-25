@@ -100,10 +100,10 @@ ${choicesBlock}
 
 const EF_EXPECTATIONS: Record<AgeBand, string> = {
   '3-5': 'Just learning to START tasks. Any independent first-step choice is developmentally appropriate. Reasoning = pointing, naming, or simple "because". Decision time 5-15s is normal.',
-  '5-7': 'Can identify simple sequences (2-3 steps). Reasoning shows basic cause-effect ("I do this first because then I can..."). Decision time 4-10s is typical.',
+  '6-7': 'Can identify simple sequences (2-3 steps). Reasoning shows basic cause-effect ("I do this first because then I can..."). Decision time 4-10s is typical.',
   '8-10': 'Should show awareness of prerequisites. Reasoning demonstrates "if-then" logic. Can explain trade-offs between steps. Decision time 3-8s is typical.',
   '11-13': 'Expected to think about dependencies and parallel paths. Reasoning should show multi-step planning. Can handle ambiguity ("both could work, but X is more efficient because..."). Decision time 3-6s.',
-  '14-17': 'Abstract planning expected. Reasoning should demonstrate systems thinking: dependencies, critical path, reversibility. Decision time 2-5s. Should articulate trade-offs explicitly.',
+  '14-18': 'Abstract planning expected. Reasoning should demonstrate systems thinking: dependencies, critical path, reversibility. Decision time 2-5s. Should articulate trade-offs explicitly.',
 };
 
 /* ── Parent report prompt ─────────────────────────────────────────────── */

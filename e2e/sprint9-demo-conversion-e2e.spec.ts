@@ -46,7 +46,7 @@ async function seedDemoSession(page: Page, sessionCount = 3, daysUntilExpiry = 6
       id: 'demo_e2e_001',
       mode: 'demo',
       childName: 'Aria',
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       sessions,
       ftueStep: 0,
       conversionAttempts: 0,
@@ -167,7 +167,7 @@ test.describe('Sprint 9 — Demo Conversion E2E: ONLINE mode', () => {
         body: JSON.stringify({
           success: true,
           user: { id: 1, authUid: 'uid_test', role: 'parent' },
-          profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '5-7' },
+          profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '6-7' },
           message: 'FTUE completed',
         }),
       });

@@ -1,9 +1,9 @@
 export const AGE_BANDS = {
   TINY_EXPLORERS: '3-5',
-  EARLY_EXPLORERS: '5-7',
+  EARLY_EXPLORERS: '6-7',
   YOUNG_THINKERS: '8-10',
   PRETEENS: '11-13',
-  TEENS: '14-17',
+  TEENS: '14-18',
 } as const;
 
 export type AgeBand = typeof AGE_BANDS[keyof typeof AGE_BANDS];
@@ -34,7 +34,7 @@ export const AGE_BAND_INFO: Readonly<Record<AgeBand, AgeBandInfo>> = {
   [AGE_BANDS.EARLY_EXPLORERS]: { minAge: 6, maxAge: 7, label: '6–7' },
   [AGE_BANDS.YOUNG_THINKERS]: { minAge: 8, maxAge: 10, label: '8–10' },
   [AGE_BANDS.PRETEENS]: { minAge: 11, maxAge: 13, label: '11–13' },
-  [AGE_BANDS.TEENS]: { minAge: 14, maxAge: 17, label: '14–17' },
+  [AGE_BANDS.TEENS]: { minAge: 14, maxAge: 18, label: '14–18' },
 };
 
 // ── Date of birth ↔ age ─────────────────────────────────────────────────────

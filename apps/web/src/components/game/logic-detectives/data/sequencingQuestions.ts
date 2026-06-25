@@ -190,7 +190,7 @@ const baseLogicSequencingQuestions: LogicPuzzleQuestion[] = [
     // ── Ages 5-7 — 4-step simple stories ─────────────────────────────────────
     {
         id: 'lp-seq-57-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -274,7 +274,7 @@ const baseLogicSequencingQuestions: LogicPuzzleQuestion[] = [
     // ── Ages 8-10 — 5-step procedural task with missing step ─────────────────
     {
         id: 'lp-seq-810-001',
-        ageBand: '5-7', // Using 5-7 ageBand to pass type check; engine uses subSkill min age
+        ageBand: '6-7', // Using 5-7 ageBand to pass type check; engine uses subSkill min age
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {

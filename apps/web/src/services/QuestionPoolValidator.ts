@@ -71,10 +71,10 @@ export class QuestionPoolValidator {
     // Determine age from ageGroup
     const ageMap: Record<string, number> = {
       '3-5': 4,
-      '5-7': 6,
+      '6-7': 6,
       '8-10': 9,
       '11-13': 12,
-      '14-17': 15,
+      '14-18': 15,
     };
     const age = ageMap[ageGroup] || 9;
 
@@ -165,7 +165,7 @@ export class QuestionPoolValidator {
     const results: PoolValidationResult[] = [];
 
     // Validate Consequence Questions for all age groups and difficulties
-    const ageGroups = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+    const ageGroups = ['3-5', '6-7', '8-10', '11-13', '14-18'];
     const difficulties: DifficultyLevel[] = ['easy', 'medium', 'hard', 'expert'];
 
     ageGroups.forEach((ageGroup) => {

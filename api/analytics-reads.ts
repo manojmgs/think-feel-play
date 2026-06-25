@@ -1,4 +1,4 @@
-﻿import { verifyRequest, jsonError } from './_lib/auth';
+import { verifyRequest, jsonError } from './_lib/auth';
 
 type SessionAnswerRow = {
   child_profile_id: string;
@@ -76,7 +76,7 @@ export default async function handler(req: Request) {
       }));
 
       return Response.json({
-        profile: { id: Number(profileId), name: child.nickname, age: Number(child.age_band === '3-5' ? 4 : child.age_band === '5-7' ? 6 : child.age_band === '8-10' ? 9 : child.age_band === '11-13' ? 12 : 15), ageGroup: child.age_band },
+        profile: { id: Number(profileId), name: child.nickname, age: Number(child.age_band === '3-5' ? 4 : child.age_band === '6-7' ? 6 : child.age_band === '8-10' ? 9 : child.age_band === '11-13' ? 12 : 15), ageGroup: child.age_band },
         period: `Last ${days} days`,
         totalSessions: new Set(childRows.map((row) => row.session_id)).size,
         totalTimeMinutes,

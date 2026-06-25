@@ -18,7 +18,7 @@ export const legoManifest: ModuleManifest = {
   description: 'Build magical worlds block by block!',
   route: 'lego',
   skillPillars: ['LOGIC', 'EQ'],
-  ageBands: ['3-5', '5-7', '8-10'],
+  ageBands: ['3-5', '6-7', '8-10'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-yellow-400 to-orange-500',

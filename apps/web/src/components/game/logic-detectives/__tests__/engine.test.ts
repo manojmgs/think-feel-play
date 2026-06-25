@@ -102,13 +102,13 @@ describe('evaluatePuzzleChoice', () => {
   });
 
   it('qualityRank 1 → outcomeTag near-optimal (not suboptimal — Decision D1)', () => {
-    const r = evaluatePuzzleChoice(1, '5-7', 'LOGIC_PATTERNS');
+    const r = evaluatePuzzleChoice(1, '6-7', 'LOGIC_PATTERNS');
     expect(r.qualityRank).toBe(1);
     expect(r.outcomeTag).toBe('near-optimal');
   });
 
   it('qualityRank 3 → outcomeTag risky', () => {
-    const r = evaluatePuzzleChoice(3, '5-7', 'LOGIC_PATTERNS');
+    const r = evaluatePuzzleChoice(3, '6-7', 'LOGIC_PATTERNS');
     expect(r.outcomeTag).toBe('risky');
   });
 });
@@ -215,10 +215,10 @@ describe('learningCycle', () => {
 // ── Difficulty Config ─────────────────────────────────────────────────────────
 describe('getDifficultyConfig', () => {
   it('3-5: maxChoices <= 3', () => expect(getMaxChoices('3-5')).toBeLessThanOrEqual(3));
-  it('5-7: maxChoices <= 4', () => expect(getMaxChoices('5-7')).toBeLessThanOrEqual(4));
+  it('5-7: maxChoices <= 4', () => expect(getMaxChoices('6-7')).toBeLessThanOrEqual(4));
   it('8-10: planning tokens disabled', () => expect(isPlanningTokensEnabled('8-10')).toBe(false));
   it('11-13: planning tokens disabled', () => expect(isPlanningTokensEnabled('11-13')).toBe(false));
-  it('14-17: planning tokens enabled', () => expect(isPlanningTokensEnabled('14-17')).toBe(true));
+  it('14-17: planning tokens enabled', () => expect(isPlanningTokensEnabled('14-18')).toBe(true));
 
   it('3-5: questionFamily is puzzle', () => {
     expect(getDifficultyConfig('3-5').questionFamily).toBe('puzzle');

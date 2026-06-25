@@ -116,7 +116,7 @@ const buildDashboardState = (overrides: Record<string, unknown> = {}) => ({
   childName: 'Demo Child',
   childAvatar: '🧒',
   childAge: 6,
-  childAgeBand: '5-7',
+  childAgeBand: '6-7',
   focusCards: [],
   pillarsData: [],
   weekHighlights: [],
@@ -163,7 +163,7 @@ describe('ParentDashboard demo parent access', () => {
     useParentDashboardMock.mockReturnValueOnce(buildDashboardState({
       showPinSetup: false,
       hasChildren: true,
-      allChildren: [{ id: 'child-1', name: 'Demo Child', avatar: '🧒', age: 6, ageBand: '5-7' }],
+      allChildren: [{ id: 'child-1', name: 'Demo Child', avatar: '🧒', age: 6, ageBand: '6-7' }],
       selectedChildId: 'child-1',
       recentSessions: [{ id: 'session-1', gameType: 'think-feel', date: '2026-05-23T10:00:00.000Z', duration: 300, score: 9 }],
       conversationStarters: ['What was Demo Child’s favorite part of the game today?'],

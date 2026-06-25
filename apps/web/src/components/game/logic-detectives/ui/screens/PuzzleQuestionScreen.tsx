@@ -96,7 +96,7 @@ export function PuzzleQuestionScreen({
   useEffect(() => {
     if (!onSpeak) return;
     clearTtsTimers();
-    const delayFirst = ageBand === '5-7' ? 500 : 300;
+    const delayFirst = ageBand === '6-7' ? 500 : 300;
     const t1 = setTimeout(() => {
       speakHighlighted(scenarioText, 'scenario');
       const scenarioDur = estimateTtsDuration(scenarioText);

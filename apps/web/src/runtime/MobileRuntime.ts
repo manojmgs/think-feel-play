@@ -119,10 +119,10 @@ export function getAnimationBudget(device: DeviceProfile): AnimationBudget {
 /** Minimum touch target sizes per age band (in px). */
 export const MIN_TOUCH_TARGETS: Readonly<Record<AgeGroup, number>> = {
   '3-5': 64,   // Extra large for small/imprecise fingers
-  '5-7': 56,   // Large
+  '6-7': 56,   // Large
   '8-10': 48,  // Standard (WCAG minimum)
   '11-13': 44, // Standard
-  '14-17': 44, // Standard
+  '14-18': 44, // Standard
 };
 
 /** Get minimum touch target for an age group. */
@@ -135,19 +135,19 @@ export function getMinTouchTarget(ageGroup: AgeGroup): number {
 /** Maximum simultaneous UI items per age band. */
 export const MAX_UI_ITEMS: Readonly<Record<AgeGroup, number>> = {
   '3-5': 3,   // Pre-operational: minimal choices
-  '5-7': 4,   // Transitional: limited working memory
+  '6-7': 4,   // Transitional: limited working memory
   '8-10': 5,  // Concrete: expanding capacity
   '11-13': 6, // Formal-emerging: more options manageable
-  '14-17': 8, // Formal: full working memory
+  '14-18': 8, // Formal: full working memory
 };
 
 /** Maximum text length (characters) for on-screen prompts per age band. */
 export const MAX_PROMPT_LENGTH: Readonly<Record<AgeGroup, number>> = {
   '3-5': 40,    // Very short (TTS handles complexity)
-  '5-7': 80,    // Short
+  '6-7': 80,    // Short
   '8-10': 150,  // Medium
   '11-13': 250, // Full
-  '14-17': 400, // Extended
+  '14-18': 400, // Extended
 };
 
 // ─── LAYOUT CONTRACTS ─────────────────────────────────────────────────────────
@@ -187,10 +187,10 @@ export function getLayoutContract(screenWidth: number): LayoutContract {
 /** Feedback timing requirements per age band (in ms). */
 export const FEEDBACK_TIMING: Readonly<Record<AgeGroup, { maxDelayMs: number; displayMs: number }>> = {
   '3-5': { maxDelayMs: 1500, displayMs: 3000 },  // Immediate, long display
-  '5-7': { maxDelayMs: 2000, displayMs: 2500 },  // Fast, visible
+  '6-7': { maxDelayMs: 2000, displayMs: 2500 },  // Fast, visible
   '8-10': { maxDelayMs: 2500, displayMs: 2000 }, // Standard
   '11-13': { maxDelayMs: 3000, displayMs: 1500 }, // Can wait briefly
-  '14-17': { maxDelayMs: 3000, displayMs: 1500 }, // Standard adult-like
+  '14-18': { maxDelayMs: 3000, displayMs: 1500 }, // Standard adult-like
 };
 
 // ─── ORIENTATION LOCK ─────────────────────────────────────────────────────────

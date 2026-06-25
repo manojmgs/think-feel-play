@@ -11,7 +11,7 @@ import { getCutsceneScript } from '../engine/cutsceneScript';
 import { isLocalizationComplete } from '@pequemente/shared/types/localizedString';
 import type { SantaAgeGroup } from '../types/core';
 
-const BANDS: readonly SantaAgeGroup[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const BANDS: readonly SantaAgeGroup[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 describe('cutsceneScript', () => {
   it.each(BANDS)('provides at least one line for band %s', (band) => {
@@ -43,11 +43,11 @@ describe('cutsceneScript', () => {
     expect(getCutsceneScript('3-5').lines.length).toBeLessThanOrEqual(2);
     // Younger CTA is the warm "Let's go!", older is mission framing.
     expect(getCutsceneScript('3-5').startLabel.en).toBe("Let's go!");
-    expect(getCutsceneScript('14-17').startLabel.en).toBe('Start mission');
+    expect(getCutsceneScript('14-18').startLabel.en).toBe('Start mission');
   });
 
   it('paces younger bands slower than older bands', () => {
-    expect(getCutsceneScript('3-5').dwellMs).toBeGreaterThan(getCutsceneScript('14-17').dwellMs);
+    expect(getCutsceneScript('3-5').dwellMs).toBeGreaterThan(getCutsceneScript('14-18').dwellMs);
   });
 
   it('contains no banned outcome language', () => {

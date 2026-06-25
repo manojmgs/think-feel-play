@@ -20,7 +20,7 @@ import { contentRepository } from '@/services/storage/contentRepository';
  */
 
 // Age group type for timer visibility
-type AgeGroup = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+type AgeGroup = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 // Timer display mode based on age
 type TimerDisplayMode = 'hidden' | 'progress-bar' | 'numeric';
@@ -55,14 +55,14 @@ const QuestionCard = ({
   const timerDisplayMode: TimerDisplayMode = useMemo(() => {
     switch (ageGroup) {
       case '3-5':
-      case '5-7':
+      case '6-7':
         // Framework: "Ages 5-7: ❌ DON'T Add time pressure or racing mechanics"
         return 'hidden';
       case '8-10':
         // Progress bar visible but no numbers - less pressure
         return 'progress-bar';
       case '11-13':
-      case '14-17':
+      case '14-18':
       default:
         // Full timer for older kids who can handle it
         return 'numeric';

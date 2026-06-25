@@ -62,7 +62,7 @@ afterEach(() => {
 
 describe('UAC 1 — Session persists after browser close (IndexedDB)', () => {
   it('creates a DemoKidSession in IndexedDB immediately', async () => {
-    const session = await createDemoKidSession('Emma', '5-7');
+    const session = await createDemoKidSession('Emma', '6-7');
     expect(session.id).toMatch(/^demo_/);
     expect(session.childName).toBe('Emma');
     expect(session.version).toBe(2);
@@ -70,7 +70,7 @@ describe('UAC 1 — Session persists after browser close (IndexedDB)', () => {
   });
 
   it('loads the session back from IndexedDB', async () => {
-    await createDemoKidSession('Emma', '5-7');
+    await createDemoKidSession('Emma', '6-7');
     const loaded = await loadDemoKidSession();
     expect(loaded).not.toBeNull();
     expect(loaded!.childName).toBe('Emma');
@@ -84,7 +84,7 @@ describe('UAC 1 — Session persists after browser close (IndexedDB)', () => {
   });
 
   it('answer written immediately to IndexedDB on selection', async () => {
-    await createDemoKidSession('Maya', '5-7');
+    await createDemoKidSession('Maya', '6-7');
     const record: DemoSessionRecord = {
       sessionId: 'sess_001',
       answeredAt: new Date().toISOString(),
@@ -119,7 +119,7 @@ describe('UAC 2 — Offline resilience: session continues when network drops', (
   });
 
   it('syncedToCloud is always false for demo sessions (never synced automatically)', async () => {
-    const session = await createDemoKidSession('Oliver', '5-7');
+    const session = await createDemoKidSession('Oliver', '6-7');
     expect(session.syncedToCloud).toBe(false);
     const loaded = await loadDemoKidSession();
     expect(loaded!.syncedToCloud).toBe(false);
@@ -198,7 +198,7 @@ describe('UAC 4 — DemoParent Layer 1 absent when DemoKid skipped', () => {
 
 describe('UAC 5 — DemoTeacher heatmap data available (synthetic, immediate)', () => {
   it('getDemoKidQuestions returns 3 questions for any age group', () => {
-    for (const ageGroup of ['3-5', '5-7', '8-10', '11-13', '14-17'] as const) {
+    for (const ageGroup of ['3-5', '6-7', '8-10', '11-13', '14-18'] as const) {
       const questions = getDemoKidQuestions(ageGroup);
       expect(questions).toHaveLength(3);
       expect(questions[0].purpose).toBe('regulation');
@@ -225,7 +225,7 @@ describe('UAC 6 — Choice limits per age band (MODULE_BIBLE rules)', () => {
   });
 
   it('never >4 choices for ages 5-7', () => {
-    const max = getMaxChoicesForAge('5-7');
+    const max = getMaxChoicesForAge('6-7');
     expect(max).toBeLessThanOrEqual(4);
   });
 
@@ -241,7 +241,7 @@ describe('UAC 6 — Choice limits per age band (MODULE_BIBLE rules)', () => {
 
 describe('UAC 7 — 7-day TTL: data clears after expiry', () => {
   it('getDemoExpiryDaysRemaining returns ~7 for a fresh session', async () => {
-    await createDemoKidSession('Zara', '5-7');
+    await createDemoKidSession('Zara', '6-7');
     const days = await getDemoExpiryDaysRemaining();
     expect(days).toBeGreaterThanOrEqual(6);
     expect(days).toBeLessThanOrEqual(7);
@@ -249,7 +249,7 @@ describe('UAC 7 — 7-day TTL: data clears after expiry', () => {
 
   it('expired session is auto-cleared on load', async () => {
     // Create a session, then advance time past 7 days
-    await createDemoKidSession('Leo', '5-7');
+    await createDemoKidSession('Leo', '6-7');
 
     // Advance time to 8 days in the future
     vi.advanceTimersByTime(8 * 24 * 60 * 60 * 1000);
@@ -301,7 +301,7 @@ describe('demoInsightEngine — rule-based offline insights', () => {
         thinkingPattern: 'Help-seeking',
       },
     ];
-    const pattern = generateDemoInsight(answers, '5-7');
+    const pattern = generateDemoInsight(answers, '6-7');
     const msg = formatInsightForCard('Zara', pattern, answers);
     expect(msg).not.toMatch(/great job/i);
     expect(msg).not.toMatch(/well done/i);
@@ -326,7 +326,7 @@ describe('demoInsightEngine — rule-based offline insights', () => {
   });
 
   it('uses explorer pattern as safe default for empty answers', () => {
-    const pattern = generateDemoInsight([], '5-7');
+    const pattern = generateDemoInsight([], '6-7');
     expect(pattern.name).toBeTruthy();
     expect(pattern.emoji).toBeTruthy();
   });
@@ -365,7 +365,7 @@ describe('demoExpiryService — re-engagement prompts', () => {
   });
 
   it('re-engagement message does NOT use fear language or countdown phrasing', async () => {
-    await createDemoKidSession('Kai', '5-7');
+    await createDemoKidSession('Kai', '6-7');
     for (let i = 0; i < 3; i++) {
       await appendDemoSessionRecord({
         sessionId: `s${i}`,

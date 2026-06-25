@@ -1,4 +1,4 @@
-﻿import { verifyRequest, jsonError } from './_lib/auth';
+import { verifyRequest, jsonError } from './_lib/auth';
 
 export const config = { runtime: 'edge' };
 
@@ -53,7 +53,7 @@ export default async function handler(req: Request) {
     return Response.json({
       profileId: child.id,
       name: child.nickname,
-      age: Number(child.age_band === '3-5' ? 4 : child.age_band === '5-7' ? 6 : child.age_band === '8-10' ? 9 : child.age_band === '11-13' ? 12 : 15),
+      age: Number(child.age_band === '3-5' ? 4 : child.age_band === '6-7' ? 6 : child.age_band === '8-10' ? 9 : child.age_band === '11-13' ? 12 : 15),
       age_band: child.age_band,
       totalAnswers,
       totalSessions: sessionsCount ?? 0,

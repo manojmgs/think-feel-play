@@ -8,10 +8,10 @@
  *
  * TTS Speed Configuration (ARCHITECT.md §20):
  *   '3-5':  0.75
- *   '5-7':  0.85
+ *   '6-7':  0.85
  *   '8-10': 1.0
  *   '11-13':1.0
- *   '14-17':1.0
+ *   '14-18':1.0
  */
 
 import { useState, useCallback, useRef, useEffect, useContext } from 'react';
@@ -22,10 +22,10 @@ import type { ITTSPort } from '@pequemente/shared/ports/ITTSPort';
 
 const TTS_SPEED_BY_AGE: Record<string, number> = {
   '3-5': 0.75,
-  '5-7': 0.85,
+  '6-7': 0.85,
   '8-10': 1.0,
   '11-13': 1.0,
-  '14-17': 1.0,
+  '14-18': 1.0,
 };
 
 interface UseTTSOptions {

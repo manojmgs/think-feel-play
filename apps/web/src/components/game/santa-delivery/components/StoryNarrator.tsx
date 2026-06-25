@@ -37,10 +37,10 @@ interface StoryNarratorProps {
 
 const TOUCH_TARGET_BY_BAND: Record<SantaAgeGroup, string> = {
   '3-5': 'min-h-[60px] text-lg sm:text-xl',
-  '5-7': 'min-h-[52px] text-base sm:text-lg',
+  '6-7': 'min-h-[52px] text-base sm:text-lg',
   '8-10': 'min-h-[48px] text-base',
   '11-13': 'min-h-[44px] text-sm sm:text-base',
-  '14-17': 'min-h-[44px] text-sm sm:text-base',
+  '14-18': 'min-h-[44px] text-sm sm:text-base',
 };
 
 export function StoryNarrator({

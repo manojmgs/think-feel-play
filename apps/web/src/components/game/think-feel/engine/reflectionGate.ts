@@ -12,7 +12,7 @@
  *   Step 3 INVITE:   curiosity hook
  *
  * Under-7 Active Reflection Rule (MODULE_BIBLE §6):
- *   '3-5' and '5-7' MUST be interactive (tap/choose).
+ *   '3-5' and '6-7' MUST be interactive (tap/choose).
  *
  * @see doc/modules/THINK_FEEL_MODULE.md §6
  * @see doc/REFLECTION_GATE_SPECIFICATION_V1.1.md
@@ -43,7 +43,7 @@ export interface ReflectionGateOutput {
   readonly gateLanguage: ReflectionGateLanguage;
   readonly exits: readonly GateExit[];
   readonly courseTarget: { readonly skill: string; readonly subSkill: string } | null;
-  /** true for '3-5' and '5-7' — gate must render interactive UI */
+  /** true for '3-5' and '6-7' — gate must render interactive UI */
   readonly isInteractive: boolean;
 }
 
@@ -64,15 +64,15 @@ export interface ReflectionEvent {
 const GATE_FIRE_THRESHOLD: QualityRank = 2;
 
 /** Age bands that REQUIRE interactive reflection (MODULE_BIBLE §6). */
-const INTERACTIVE_BANDS: ReadonlySet<AgeBand> = new Set<AgeBand>(['3-5', '5-7']);
+const INTERACTIVE_BANDS: ReadonlySet<AgeBand> = new Set<AgeBand>(['3-5', '6-7']);
 
 /** Gate language tone per age band — pure data dispatch (no inline branches in JSX). */
 const GATE_TONE_BY_BAND: Record<AgeBand, { character: string | null; style: string }> = {
   '3-5':   { character: 'Benny Bear', style: 'animal-curiosity' },
-  '5-7':   { character: 'Luna Owl',   style: 'character-story' },
+  '6-7':   { character: 'Luna Owl',   style: 'character-story' },
   '8-10':  { character: 'Maya',       style: 'human-consequence' },
   '11-13': { character: null,         style: 'peer-framing' },
-  '14-17': { character: null,         style: 'insight-first' },
+  '14-18': { character: null,         style: 'insight-first' },
 };
 
 /** Localised templates per age band. en + hi + es required (MODULE_BIBLE §13.2). */
@@ -94,7 +94,7 @@ const GATE_TEMPLATES: Record<AgeBand, ReflectionGateLanguage> = {
       es: '¿Probamos juntos una forma amable?',
     },
   },
-  '5-7': {
+  '6-7': {
     validate: {
       en: 'Luna Owl noticed your choice.',
       hi: 'लूना उल्लू ने तुम्हारा चुनाव देखा।',
@@ -145,7 +145,7 @@ const GATE_TEMPLATES: Record<AgeBand, ReflectionGateLanguage> = {
       es: '¿Qué enfoque les daría espacio a los dos?',
     },
   },
-  '14-17': {
+  '14-18': {
     validate: {
       en: 'You acted on a clear intention.',
       hi: 'तुमने एक स्पष्ट इरादे पर काम किया।',
@@ -167,10 +167,10 @@ const GATE_TEMPLATES: Record<AgeBand, ReflectionGateLanguage> = {
 /** Exits available per age band — younger bands get fewer choices. */
 const EXITS_BY_BAND: Record<AgeBand, readonly GateExit[]> = {
   '3-5':   ['retry'],
-  '5-7':   ['retry', 'micro'],
+  '6-7':   ['retry', 'micro'],
   '8-10':  ['retry', 'micro', 'course'],
   '11-13': ['retry', 'micro', 'course'],
-  '14-17': ['retry', 'micro', 'course'],
+  '14-18': ['retry', 'micro', 'course'],
 };
 
 /**

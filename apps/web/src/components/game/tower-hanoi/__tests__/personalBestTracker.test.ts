@@ -39,7 +39,7 @@ describe('personalBestTracker', () => {
     });
 
     it('returns time-based message for ages 5-7', () => {
-      const msg = getPlanningInsight(5000, '5-7');
+      const msg = getPlanningInsight(5000, '6-7');
       expect(msg).toContain('5 seconds');
     });
 

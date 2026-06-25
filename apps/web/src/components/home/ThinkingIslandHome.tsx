@@ -93,7 +93,7 @@ export function ThinkingIslandHome({
   const [showRecommendation, setShowRecommendation] = useState(true);
   const [activeNav, setActiveNav] = useState<'home' | 'games' | 'progress' | 'friends' | 'settings'>('home');
 
-  const showFriends = ageGroup !== '3-5' && ageGroup !== '5-7'; // Only 8+ can see friends
+  const showFriends = ageGroup !== '3-5' && ageGroup !== '6-7'; // Only 8+ can see friends
 
   const bridges: Bridge[] = [
     { id: 1, stars: 3, completed: true, locked: false },

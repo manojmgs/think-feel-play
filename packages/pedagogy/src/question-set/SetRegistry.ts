@@ -45,7 +45,7 @@ function resolvePriority(set: QuestionSetDefinition): number {
  * registry.registerModuleSets('think-feel', EQ_SETS);
  * registry.registerCustomSets(teacherSets); // from ICustomSetStore
  *
- * const eligible = registry.getEligibleSets('logic-detectives', '5-7', completedIds);
+ * const eligible = registry.getEligibleSets('logic-detectives', '6-7', completedIds);
  * ```
  */
 export class SetRegistry {

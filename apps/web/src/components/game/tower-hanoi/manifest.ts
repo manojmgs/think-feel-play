@@ -17,7 +17,7 @@ export const towerHanoiManifest: ModuleManifest = {
   description: "Move bricks to build the tower — big can't go on small!",
   route: 'hanoi',
   skillPillars: ['EQ', 'LOGIC'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-rose-400 to-fuchsia-600',

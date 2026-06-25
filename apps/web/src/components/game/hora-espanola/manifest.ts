@@ -15,7 +15,7 @@ export const horaEspanolaManifest: ModuleManifest = {
   description: 'Learn to tell time in Spanish with an interactive analog clock!',
   route: 'clock-playing',
   skillPillars: ['LOGIC'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-amber-400 to-orange-600',

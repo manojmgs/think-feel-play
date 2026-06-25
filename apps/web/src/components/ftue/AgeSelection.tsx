@@ -41,7 +41,7 @@ const avatarsByAge: Record<string, AvatarConfig> = {
   '6-7': { emoji: '🧒', label: 'Adventure Kid', description: 'Young explorer' },
   '8-10': { emoji: '🎒', label: 'Smart Explorer', description: 'Curious learner' },
   '11-13': { emoji: '🤖', label: 'Tech Genius', description: 'Future inventor' },
-  '14-17': { emoji: '🧠', label: 'Strategic Mind', description: 'Big thinker' },
+  '14-18': { emoji: '🧠', label: 'Strategic Mind', description: 'Big thinker' },
 };
 
 function getAvatarKey(age: number): string {
@@ -49,7 +49,7 @@ function getAvatarKey(age: number): string {
   if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 // Using getAgeBandFromAge from @/config/ageBands - single source of truth

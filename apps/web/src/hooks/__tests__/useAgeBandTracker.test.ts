@@ -62,7 +62,7 @@ describe('AgeBandAdvisor — initial age band selection', () => {
 
   it('age 6 → 5-7 band, easy difficulty', () => {
     const start = advisor.getStartingDifficulty(6);
-    expect(start.ageBand).toBe('5-7');
+    expect(start.ageBand).toBe('6-7');
     expect(start.difficulty).toBe('easy');
   });
 
@@ -80,7 +80,7 @@ describe('AgeBandAdvisor — initial age band selection', () => {
 
   it('age 16 → 14-17 band, medium difficulty', () => {
     const start = advisor.getStartingDifficulty(16);
-    expect(start.ageBand).toBe('14-17');
+    expect(start.ageBand).toBe('14-18');
     expect(start.difficulty).toBe('medium');
   });
 
@@ -191,13 +191,13 @@ describe('Reflection gate — consecutive struggles', () => {
 describe('AgeBandAdvisor — per-module age banding', () => {
   it('Logic Detectives: age 6 → 5-7 band (not hardcoded 8-12)', () => {
     const band = advisor.ageBandForAge(6);
-    expect(band).toBe('5-7');
+    expect(band).toBe('6-7');
     expect(band).not.toBe('8-12'); // old hardcoded value
   });
 
   it('Logic Detectives: age 14 → 14-17 band (not hardcoded 12-15)', () => {
     const band = advisor.ageBandForAge(14);
-    expect(band).toBe('14-17');
+    expect(band).toBe('14-18');
     expect(band).not.toBe('12-15'); // old hardcoded value
   });
 
@@ -207,10 +207,10 @@ describe('AgeBandAdvisor — per-module age banding', () => {
 
   it('Think & Feel: all 5 bands covered', () => {
     expect(advisor.ageBandForAge(3)).toBe('3-5');
-    expect(advisor.ageBandForAge(6)).toBe('5-7');
+    expect(advisor.ageBandForAge(6)).toBe('6-7');
     expect(advisor.ageBandForAge(9)).toBe('8-10');
     expect(advisor.ageBandForAge(12)).toBe('11-13');
-    expect(advisor.ageBandForAge(15)).toBe('14-17');
+    expect(advisor.ageBandForAge(15)).toBe('14-18');
   });
 });
 

@@ -54,9 +54,9 @@ function makeSet(
 
 const COMPLETE_SET_35_SORTING = makeSet({ subSkillId: 'LOGIC_SORTING', ageBand: '3-5' });
 const COMPLETE_SET_35_PATTERNS = makeSet({ subSkillId: 'LOGIC_PATTERNS', ageBand: '3-5', setIndex: 0, questionIds: ['p1', 'p2', 'p3', 'p4', 'p5'] });
-const COMPLETE_SET_57_SORTING = makeSet({ subSkillId: 'LOGIC_SORTING', ageBand: '5-7', questionIds: ['s1', 's2', 's3', 's4', 's5'] });
+const COMPLETE_SET_57_SORTING = makeSet({ subSkillId: 'LOGIC_SORTING', ageBand: '6-7', questionIds: ['s1', 's2', 's3', 's4', 's5'] });
 const COMPLETE_SET_1113_DEDUCTIVE = makeSet({ subSkillId: 'LOGIC_DEDUCTIVE', ageBand: '11-13', difficulty: 'medium', questionIds: ['d1', 'd2', 'd3', 'd4', 'd5'] });
-const COMPLETE_SET_1417_CRITICAL = makeSet({ subSkillId: 'LOGIC_CRITICAL', ageBand: '14-17', difficulty: 'hard', questionIds: ['c1', 'c2', 'c3', 'c4', 'c5'] });
+const COMPLETE_SET_1417_CRITICAL = makeSet({ subSkillId: 'LOGIC_CRITICAL', ageBand: '14-18', difficulty: 'hard', questionIds: ['c1', 'c2', 'c3', 'c4', 'c5'] });
 const INCOMPLETE_SET = makeSet({ subSkillId: 'LOGIC_SORTING', ageBand: '3-5', setIndex: 1, questionIds: ['x1', 'x2'] }); // Only 2 questions
 
 const ALL_SETS: QuestionSetDefinition[] = [
@@ -73,12 +73,13 @@ const ALL_SETS: QuestionSetDefinition[] = [
 describe('resolveAgeBand', () => {
   it('maps age 3 → 3-5', () => expect(resolveAgeBand(3)).toBe('3-5'));
   it('maps age 4 → 3-5', () => expect(resolveAgeBand(4)).toBe('3-5'));
-  it('maps age 5 → 5-7', () => expect(resolveAgeBand(5)).toBe('5-7'));
-  it('maps age 7 → 5-7', () => expect(resolveAgeBand(7)).toBe('5-7'));
+  it('maps age 5 → 3-5', () => expect(resolveAgeBand(5)).toBe('3-5'));
+  it('maps age 6 → 6-7', () => expect(resolveAgeBand(6)).toBe('6-7'));
+  it('maps age 7 → 6-7', () => expect(resolveAgeBand(7)).toBe('6-7'));
   it('maps age 8 → 8-10', () => expect(resolveAgeBand(8)).toBe('8-10'));
   it('maps age 11 → 11-13', () => expect(resolveAgeBand(11)).toBe('11-13'));
-  it('maps age 14 → 14-17', () => expect(resolveAgeBand(14)).toBe('14-17'));
-  it('maps age 17 → 14-17', () => expect(resolveAgeBand(17)).toBe('14-17'));
+  it('maps age 14 → 14-18', () => expect(resolveAgeBand(14)).toBe('14-18'));
+  it('maps age 18 → 14-18', () => expect(resolveAgeBand(18)).toBe('14-18'));
   it('floors decimal ages', () => expect(resolveAgeBand(4.9)).toBe('3-5'));
 });
 
@@ -159,7 +160,7 @@ describe('selectNextSet', () => {
   it('Rule 2 — journey age 6: returns 5-7 band sets only', () => {
     const result = selectNextSet(ALL_SETS, [], 6, MOCK_SUBSKILL_MIN_AGE);
     expect(result).not.toBeNull();
-    expect(result!.ageBand).toBe('5-7');
+    expect(result!.ageBand).toBe('6-7');
   });
 
   it('Rule 2 — journey age 12: returns 11-13 band sets only', () => {
@@ -171,7 +172,7 @@ describe('selectNextSet', () => {
   it('Rule 2 — journey age 16: returns 14-17 band sets only', () => {
     const result = selectNextSet(ALL_SETS, [], 16, MOCK_SUBSKILL_MIN_AGE);
     expect(result).not.toBeNull();
-    expect(result!.ageBand).toBe('14-17');
+    expect(result!.ageBand).toBe('14-18');
   });
 });
 

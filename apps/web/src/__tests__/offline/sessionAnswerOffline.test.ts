@@ -22,7 +22,7 @@ const mockAnswer = {
   context: 'free_play' as const,
   source: 'platform' as const,
   classId: null,
-  ageBandAtTime: '5-7',
+  ageBandAtTime: '6-7',
 };
 
 describe('session answer — offline-first', () => {

@@ -22,7 +22,7 @@ export interface Question {
   subSkills?: string[];
 
   difficulty: 'easy' | 'medium' | 'hard' | 'expert';
-  ageGroup?: '3-5' | '5-7' | '8-10' | '11-13' | '14-17' | 'college' | string;
+  ageGroup?: '3-5' | '6-7' | '8-10' | '11-13' | '14-18' | 'college' | string;
   isPremium?: boolean;
   imageUrl?: string;
   competitionId?: string;

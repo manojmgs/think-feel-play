@@ -55,10 +55,10 @@ export const AGE_BANDS: AgeBand[] = AGE_BAND_ORDER;
 /** Human-readable labels for each age band. */
 export const AGE_BAND_LABELS: Record<AgeBand, string> = {
   '3-5': 'Explorers (3-5)',
-  '5-7': 'Causal Thinkers (5-7)',
+  '6-7': 'Causal Thinkers (5-7)',
   '8-10': 'Strategic Planners (8-10)',
   '11-13': 'Systems Thinkers (11-13)',
-  '14-17': 'Mastery (14-17)',
+  '14-18': 'Mastery (14-17)',
 };
 
 

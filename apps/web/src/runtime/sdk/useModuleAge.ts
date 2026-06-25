@@ -56,7 +56,7 @@ export function useModuleAge(playerAge: number): UseModuleAgeReturn {
 
   return useMemo((): UseModuleAgeReturn => {
     const allowedBloomLevels = BLOOM_GATING_BY_AGE[ageGroup];
-    const ttsRequired = ageGroup === '3-5' || ageGroup === '5-7';
+    const ttsRequired = ageGroup === '3-5' || ageGroup === '6-7';
 
     return {
       ageGroup,
@@ -77,19 +77,19 @@ export function useModuleAge(playerAge: number): UseModuleAgeReturn {
 function getFontSize(ageGroup: AgeGroup): number {
   switch (ageGroup) {
     case '3-5': return 24;
-    case '5-7': return 20;
+    case '6-7': return 20;
     case '8-10': return 18;
     case '11-13': return 16;
-    case '14-17': return 16;
+    case '14-18': return 16;
   }
 }
 
 function getLineHeight(ageGroup: AgeGroup): number {
   switch (ageGroup) {
     case '3-5': return 1.8;
-    case '5-7': return 1.6;
+    case '6-7': return 1.6;
     case '8-10': return 1.5;
     case '11-13': return 1.5;
-    case '14-17': return 1.4;
+    case '14-18': return 1.4;
   }
 }

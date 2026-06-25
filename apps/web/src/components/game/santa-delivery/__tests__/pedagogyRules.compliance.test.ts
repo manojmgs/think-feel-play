@@ -35,10 +35,10 @@ const EXTRINSIC_REWARD_WORDS = [
 /** Bloom levels allowed per age band (cumulative gates from BLOOM_TAXONOMY_LAYER.md). */
 const ALLOWED_BLOOM: Record<SantaAgeGroup, string[]> = {
   '3-5':  ['REMEMBER', 'UNDERSTAND'],
-  '5-7':  ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7':  ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13':['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17':['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18':['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 // ── qualityRank contract ───────────────────────────────────────────────────────

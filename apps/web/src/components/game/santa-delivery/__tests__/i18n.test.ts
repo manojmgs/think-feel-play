@@ -10,7 +10,7 @@ import { ALL_LEVELS } from '../engine/levels';
 import { getLevelHint, getLevelName } from '../engine/i18n';
 import { isLocalizationComplete } from '@pequemente/shared/types/localizedString';
 
-const TTS_REQUIRED_BANDS = new Set(['3-5', '5-7']);
+const TTS_REQUIRED_BANDS = new Set(['3-5', '6-7']);
 
 describe('LocalizedString coverage', () => {
   ALL_LEVELS

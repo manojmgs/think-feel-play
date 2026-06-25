@@ -4,11 +4,11 @@
 import type { Quest } from '../types/core';
 
 export const allQuests: Quest[] = [
-  // ── Flow 1 — Help Bear Cross the River (6-8 → '5-7' band) ──
+  // ── Flow 1 — Help Bear Cross the River (6-8 → '6-7' band) ──
   {
     id: 'qb-bear-river-5-7',
     title: { en: 'Help Bear Cross the River', hi: 'भालू को नदी पार करवाओ', es: 'Ayuda al oso a cruzar el río' },
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'qb-river-5-7-set1', setIndex: 1,
     subSkills: ['CREATE_DIVERGENT', 'LOGIC_CAUSE_EFFECT', 'EXEC_COMPLETION'],
     phases: [

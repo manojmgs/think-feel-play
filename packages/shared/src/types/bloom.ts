@@ -53,10 +53,10 @@ export function isDeeperThan(a: BloomLevel, b: BloomLevel): boolean {
  */
 export const BLOOM_GATING_BY_AGE: Record<AgeBand, readonly BloomLevel[]> = {
   '3-5':   ['REMEMBER', 'UNDERSTAND'],
-  '5-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10':  ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 /** True if the given Bloom level is age-appropriate for the band. */

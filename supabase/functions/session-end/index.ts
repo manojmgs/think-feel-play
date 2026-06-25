@@ -7,14 +7,14 @@ import { createSupabaseAdminClient } from '../_shared/supabaseAdmin.ts';
 const ZPD_ABOVE_THRESHOLD = 0.85;
 const ZPD_BELOW_THRESHOLD = 0.55;
 const SPACED_REP_INTERVALS_DAYS = [1, 3, 7, 14, 30];
-const AGE_BAND_ORDER = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BAND_ORDER = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 const BLOOM_ORDER = ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'] as const;
 const AGE_BAND_MAX_BLOOM: Record<(typeof AGE_BAND_ORDER)[number], (typeof BLOOM_ORDER)[number]> = {
   '3-5': 'UNDERSTAND',
-  '5-7': 'APPLY',
+  '6-7': 'APPLY',
   '8-10': 'ANALYZE',
   '11-13': 'EVALUATE',
-  '14-17': 'CREATE',
+  '14-18': 'CREATE',
 };
 
 type SessionAnswerRow = {

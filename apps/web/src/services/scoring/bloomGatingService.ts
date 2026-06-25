@@ -16,10 +16,10 @@ export type BloomLevel = typeof BLOOM_ORDER[number];
 
 const BLOOM_ELIGIBLE_BY_AGE: Record<string, BloomLevel[]> = {
   '3-5':   ['REMEMBER', 'UNDERSTAND'],
-  '5-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10':  ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 /**

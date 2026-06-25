@@ -55,10 +55,10 @@ const THUMBS_UP_LABELS = {
 function getIdentityMessage(ageBand: LogicAgeBand, lang: string): string {
   const msgs: Record<LogicAgeBand, Record<string, string>> = {
     '3-5':   { en: 'You ARE a great thinker!', hi: 'तुम एक शानदार सोचने वाले हो!', es: '¡Eres un gran pensador!', fr: 'Tu es un grand penseur !', ar: 'أنت مفكر رائع!', de: 'Du bist ein großartiger Denker!' },
-    '5-7':   { en: 'You ARE a clever detective!', hi: 'तुम एक चतुर जासूस हो!', es: '¡Eres un detective inteligente!', fr: 'Tu es un détective malin !', ar: 'أنت محقق ذكي!', de: 'Du bist ein schlauer Ermittler!' },
+    '6-7':   { en: 'You ARE a clever detective!', hi: 'तुम एक चतुर जासूस हो!', es: '¡Eres un detective inteligente!', fr: 'Tu es un détective malin !', ar: 'أنت محقق ذكي!', de: 'Du bist ein schlauer Ermittler!' },
     '8-10':  { en: 'You ARE a logical thinker!', hi: 'तुम एक तार्किक विचारक हो!', es: '¡Eres un pensador lógico!', fr: 'Tu es un penseur logique !', ar: 'أنت مفكر منطقي!', de: 'Du bist ein logischer Denker!' },
     '11-13': { en: 'You ARE reasoning at a high level!', hi: 'तुम उच्च स्तर पर तर्क कर रहे हो!', es: '¡Estás razonando a un nivel alto!', fr: 'Tu raisonnes à un haut niveau !', ar: 'أنت تفكر بمستوى عالٍ!', de: 'Du argumentierst auf hohem Niveau!' },
-    '14-17': { en: 'You ARE thinking with precision!', hi: 'तुम सटीक तरीके से सोच रहे हो!', es: '¡Estás pensando con precisión!', fr: 'Tu penses avec précision !', ar: 'أنت تفكر بدقة!', de: 'Du denkst mit Präzision!' },
+    '14-18': { en: 'You ARE thinking with precision!', hi: 'तुम सटीक तरीके से सोच रहे हो!', es: '¡Estás pensando con precisión!', fr: 'Tu penses avec précision !', ar: 'أنت تفكر بدقة!', de: 'Du denkst mit Präzision!' },
   };
   const l = resolveSupportedLanguage(lang);
   return msgs[ageBand][l] ?? msgs[ageBand].en;
@@ -72,10 +72,10 @@ function getBestQualityRank(answered: AnsweredQuestion[]): QualityRank {
 
 const BAND_EMOJI: Record<LogicAgeBand, string> = {
   '3-5':   '🌟🐣',
-  '5-7':   '🌟🐥',
+  '6-7':   '🌟🐥',
   '8-10':  '🎯🦉',
   '11-13': '🧩🦅',
-  '14-17': '🔭💡',
+  '14-18': '🔭💡',
 };
 
 export function SessionCompleteScreen({
@@ -95,10 +95,10 @@ export function SessionCompleteScreen({
   // Age-banded encouragement
   const encouragement: Record<LogicAgeBand, Record<string, string>> = {
     '3-5':   { en: 'You explored and figured things out!', hi: 'तुमने खोज की और चीजें समझीं!', es: '¡Exploraste y resolviste las cosas!', fr: 'Tu as exploré et trouvé des solutions !', ar: 'استكشفت وفهمت الأمور!', de: 'Du hast Dinge erforscht und herausgefunden!' },
-    '5-7':   { en: 'You noticed patterns and made smart choices!', hi: 'तुमने पैटर्न देखे और स्मार्ट चुनाव किए!', es: '¡Notaste patrones e hiciste elecciones inteligentes!', fr: 'Tu as remarqué des schémas et fait de bons choix !', ar: 'لاحظت الأنماط واتخذت خيارات ذكية!', de: 'Du hast Muster erkannt und kluge Entscheidungen getroffen!' },
+    '6-7':   { en: 'You noticed patterns and made smart choices!', hi: 'तुमने पैटर्न देखे और स्मार्ट चुनाव किए!', es: '¡Notaste patrones e hiciste elecciones inteligentes!', fr: 'Tu as remarqué des schémas et fait de bons choix !', ar: 'لاحظت الأنماط واتخذت خيارات ذكية!', de: 'Du hast Muster erkannt und kluge Entscheidungen getroffen!' },
     '8-10':  { en: 'You applied logic to real situations!', hi: 'तुमने असली स्थितियों में तर्क लगाया!', es: '¡Aplicaste la lógica a situaciones reales!', fr: 'Tu as appliqué la logique à des situations réelles !', ar: 'طبقت المنطق على مواقف حقيقية!', de: 'Du hast Logik auf echte Situationen angewendet!' },
     '11-13': { en: 'You analysed and weighed the evidence!', hi: 'तुमने साक्ष्यों का विश्लेषण और मूल्यांकन किया!', es: '¡Analizaste y sopesaste la evidencia!', fr: 'Tu as analysé et pesé les preuves !', ar: 'حللت الأدلة ووازنتها!', de: 'Du hast die Beweise analysiert und abgewogen!' },
-    '14-17': { en: 'You reasoned systematically and caught hidden flaws!', hi: 'तुमने व्यवस्थित रूप से तर्क किया और छिपी खामियाँ पकड़ीं!', es: '¡Razonaste sistemáticamente y detectaste errores ocultos!', fr: 'Tu as raisonné systématiquement et trouvé les failles cachées !', ar: 'استنتجت بشكل منهجي واكتشفت العيوب الخفية!', de: 'Du hast systematisch argumentiert und verborgene Schwächen entdeckt!' },
+    '14-18': { en: 'You reasoned systematically and caught hidden flaws!', hi: 'तुमने व्यवस्थित रूप से तर्क किया और छिपी खामियाँ पकड़ीं!', es: '¡Razonaste sistemáticamente y detectaste errores ocultos!', fr: 'Tu as raisonné systématiquement et trouvé les failles cachées !', ar: 'استنتجت بشكل منهجي واكتشفت العيوب الخفية!', de: 'Du hast systematisch argumentiert und verborgene Schwächen entdeckt!' },
   };
   const encourage = encouragement[ageBand][uiLang] ?? encouragement[ageBand].en;
 

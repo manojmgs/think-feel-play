@@ -9,10 +9,10 @@ import type { CreativePrompt } from '../types/core';
 
 function ageBand(age?: number): string {
   if (!age || age < 6) return '3-5';
-  if (age < 8) return '5-7';
+  if (age < 8) return '6-7';
   if (age < 11) return '8-10';
   if (age < 14) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 /** Can the child type? MODULE_BIBLE: NEVER text input for ages < 8. */

@@ -42,8 +42,8 @@ export interface ModuleValidationConfig {
 /** Default EQ module config */
 export const EQ_VALIDATION_CONFIG: ModuleValidationConfig = {
   moduleName: 'Think-Feel (EQ)',
-  maxChoicesByAge: { '3-5': 3, '5-7': 4, '8-10': 4, '11-13': 5, '14-17': 5 },
-  reflectionRequiredBands: ['8-10', '11-13', '14-17'],
+  maxChoicesByAge: { '3-5': 3, '6-7': 4, '8-10': 4, '11-13': 5, '14-18': 5 },
+  reflectionRequiredBands: ['8-10', '11-13', '14-18'],
   allowedSubSkills: [
     'EQ_EMOTION_AWARENESS', 'EQ_SELF_AWARENESS', 'EQ_EMOTION_UNDERSTANDING',
     'EQ_SELF_REGULATION', 'EQ_EMPATHY', 'EQ_SOCIAL_SKILLS',

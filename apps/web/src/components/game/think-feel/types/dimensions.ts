@@ -12,7 +12,7 @@
 import type { LocalizedString } from '@pequemente/shared/types/localizedString';
 
 /** Convenience re-export — AgeBand string union (string literals, never enums). */
-export type AgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeBand = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 /** Social context of the scenario. 'online' is gated to ages 8+ only. */
 export type QuestionContext =

@@ -8,7 +8,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s1-q1',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set1',
     setIndex: 1,
     prompt: {
@@ -21,7 +21,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s1-q2',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set1',
     setIndex: 2,
     prompt: {
@@ -34,7 +34,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s1-q3',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set1',
     setIndex: 3,
     prompt: {
@@ -47,7 +47,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s1-q4',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set1',
     setIndex: 4,
     prompt: {
@@ -60,7 +60,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s1-q5',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set1',
     setIndex: 5,
     prompt: {
@@ -75,7 +75,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s2-q1',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set2',
     setIndex: 1,
     prompt: {
@@ -88,7 +88,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s2-q2',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set2',
     setIndex: 2,
     prompt: {
@@ -101,7 +101,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s2-q3',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set2',
     setIndex: 3,
     prompt: {
@@ -114,7 +114,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s2-q4',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set2',
     setIndex: 4,
     prompt: {
@@ -127,7 +127,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-5-7-s2-q5',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-combination-5-7-set2',
     setIndex: 5,
     prompt: {
@@ -343,7 +343,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-14-17-s1-q1',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-combination-14-17-set1',
     setIndex: 1,
     prompt: {
@@ -356,7 +356,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-14-17-s1-q2',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-combination-14-17-set1',
     setIndex: 2,
     prompt: {
@@ -369,7 +369,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-14-17-s1-q3',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-combination-14-17-set1',
     setIndex: 3,
     prompt: {
@@ -382,7 +382,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-14-17-s1-q4',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-combination-14-17-set1',
     setIndex: 4,
     prompt: {
@@ -395,7 +395,7 @@ export const combinationPrompts: CreativePrompt[] = [
   {
     id: 'cl-com-14-17-s1-q5',
     subSkill: 'CREATE_COMBINATION',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-combination-14-17-set1',
     setIndex: 5,
     prompt: {

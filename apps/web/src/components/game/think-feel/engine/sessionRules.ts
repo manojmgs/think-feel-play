@@ -14,7 +14,7 @@
  *         ('mindfulness' in Slot 1 is neutral and does not count)
  *
  * Age-band constraints enforced here (not in UI):
- * - 'online' context: blocked for '3-5' and '5-7'
+ * - 'online' context: blocked for '3-5' and '6-7'
  * - 'self' proximity: blocked for '3-5'
  * - SESSION_MAX_QUESTIONS enforced per band
  *
@@ -31,10 +31,10 @@ import type {
 /** Maximum questions per age band — source: doc/AGE_COGNITIVE_PROFILES.md */
 export const SESSION_MAX_QUESTIONS: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 5,
   '11-13': 6,
-  '14-17': 6,
+  '14-18': 6,
 } as const;
 
 /** Sliding window size for sub-skill exclusion (Rule 4). */
@@ -68,7 +68,7 @@ export const INITIAL_SESSION_STATE: SessionSequenceState = {
 // ── Age-band guards ─────────────────────────────────────────────────────────
 
 function isOnlineAllowedForBand(band: AgeBand): boolean {
-  return band !== '3-5' && band !== '5-7';
+  return band !== '3-5' && band !== '6-7';
 }
 
 function isSelfProximityAllowedForBand(band: AgeBand): boolean {

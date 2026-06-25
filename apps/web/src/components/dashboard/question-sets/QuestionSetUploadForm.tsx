@@ -25,15 +25,15 @@ const EQ_SUB_SKILLS = [
   { id: 'EQ_RESILIENCE', label: 'Resilience' },
 ] as const;
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 const DIFFICULTIES = ['easy', 'medium', 'hard', 'expert'] as const;
 
 const BLOOM_BY_BAND: Record<string, string[]> = {
   '3-5': ['REMEMBER', 'UNDERSTAND'],
-  '5-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 /** Words that must NEVER appear in any child-facing text. */
@@ -140,12 +140,12 @@ export const QuestionSetUploadForm: React.FC<QuestionSetUploadFormProps> = ({
 }) => {
   const [formData, setFormData] = useState<FormData>({
     subSkillId: initialData?.subSkillId ?? 'EQ_EMPATHY',
-    ageBand: initialData?.ageBand ?? '5-7',
+    ageBand: initialData?.ageBand ?? '6-7',
     difficulty: initialData?.difficulty ?? 'easy',
     setIndex: initialData?.setIndex ?? 0,
     theme: initialData?.theme ?? '',
     cognitiveObjective: initialData?.cognitiveObjective ?? '',
-    questions: initialData?.questions ?? Array.from({ length: 5 }, () => createEmptyQuestion('5-7')),
+    questions: initialData?.questions ?? Array.from({ length: 5 }, () => createEmptyQuestion('6-7')),
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -509,7 +509,7 @@ export const QuestionSetUploadForm: React.FC<QuestionSetUploadFormProps> = ({
             <p style={{ fontSize: 12, color: '#666', margin: '4px 0 8px' }}>
               After the child sees the outcome, we ask a gentle question that helps them think deeper.
               {formData.ageBand === '3-5' && ' For ages 3-5, keep it very simple (yes/no or 2-choice).'}
-              {formData.ageBand === '5-7' && ' For ages 5-7, use simple language with one warm question.'}
+              {formData.ageBand === '6-7' && ' For ages 5-7, use simple language with one warm question.'}
             </p>
             <label>
               Reflection Prompt (English) — "What did you notice about...?"

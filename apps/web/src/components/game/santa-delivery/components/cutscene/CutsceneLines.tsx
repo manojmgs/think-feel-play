@@ -29,10 +29,10 @@ interface CutsceneLinesProps {
 
 const CTA_SIZE_BY_BAND: Record<SantaAgeGroup, string> = {
   '3-5': 'min-h-[60px] text-xl px-8',
-  '5-7': 'min-h-[52px] text-lg px-7',
+  '6-7': 'min-h-[52px] text-lg px-7',
   '8-10': 'min-h-[48px] text-base px-6',
   '11-13': 'min-h-[48px] text-base px-6',
-  '14-17': 'min-h-[48px] text-base px-6',
+  '14-18': 'min-h-[48px] text-base px-6',
 };
 
 export function CutsceneLines({

@@ -58,7 +58,7 @@ export type FtueSeedState = {
   consentSettings: null;
   language: string;
   age: number;
-  ageGroup: '3-5' | '5-7';
+  ageGroup: '3-5' | '6-7';
   avatar: null;
   parentSettings: null;
   tutorialCompleted: false;
@@ -144,7 +144,7 @@ export async function startKidFtueFromDemo(options?: { language?: string; age?: 
     consentSettings: null,
     language: options?.language ?? 'en',
     age: options?.age ?? 6,
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     avatar: null,
     parentSettings: null,
     tutorialCompleted: false,

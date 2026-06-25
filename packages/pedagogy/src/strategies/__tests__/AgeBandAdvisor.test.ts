@@ -99,15 +99,15 @@ describe('ageBandForAge — boundary mapping (B1 audit)', () => {
     { age: 3, band: '3-5', label: 'age 3 → 3-5 (lower bound)' },
     { age: 4, band: '3-5', label: 'age 4 → 3-5 (middle)' },
     { age: 5, band: '3-5', label: 'age 5 → 3-5 (CRITICAL BOUNDARY — current impl uses <=5)' },
-    { age: 6, band: '5-7', label: 'age 6 → 5-7' },
-    { age: 7, band: '5-7', label: 'age 7 → 5-7 (upper bound)' },
+    { age: 6, band: '6-7', label: 'age 6 → 6-7' },
+    { age: 7, band: '6-7', label: 'age 7 → 6-7 (upper bound)' },
     { age: 8, band: '8-10', label: 'age 8 → 8-10 (lower bound)' },
     { age: 10, band: '8-10', label: 'age 10 → 8-10 (upper bound)' },
     { age: 11, band: '11-13', label: 'age 11 → 11-13 (lower bound)' },
     { age: 13, band: '11-13', label: 'age 13 → 11-13 (upper bound)' },
-    { age: 14, band: '14-17', label: 'age 14 → 14-17 (lower bound)' },
-    { age: 17, band: '14-17', label: 'age 17 → 14-17 (upper bound)' },
-    { age: 20, band: '14-17', label: 'age 20 → 14-17 (above range → clamps)' },
+    { age: 14, band: '14-18', label: 'age 14 → 14-17 (lower bound)' },
+    { age: 17, band: '14-18', label: 'age 17 → 14-17 (upper bound)' },
+    { age: 20, band: '14-18', label: 'age 20 → 14-17 (above range → clamps)' },
   ];
 
   EXPECTED_MAPPINGS.forEach(({ age, band, label }) => {
@@ -138,10 +138,10 @@ describe('getStartingDifficulty', () => {
 
   it('returns correct age band for each age', () => {
     expect(advisor.getStartingDifficulty(4).ageBand).toBe('3-5');
-    expect(advisor.getStartingDifficulty(6).ageBand).toBe('5-7');
+    expect(advisor.getStartingDifficulty(6).ageBand).toBe('6-7');
     expect(advisor.getStartingDifficulty(9).ageBand).toBe('8-10');
     expect(advisor.getStartingDifficulty(12).ageBand).toBe('11-13');
-    expect(advisor.getStartingDifficulty(16).ageBand).toBe('14-17');
+    expect(advisor.getStartingDifficulty(16).ageBand).toBe('14-18');
   });
 
   it('provides a reason string for every band', () => {
@@ -293,7 +293,7 @@ describe('B2 audit — no upward age-band promotion path', () => {
     const history = makeGoodHistory(10, 'expert');
     const rec = advisor.recommend(9, history);
     // The advisor uses ageBandForAge(9) → '8-10' as the current band.
-    // But if the child was DEMOTED, the hook tracks '5-7' independently.
+    // But if the child was DEMOTED, the hook tracks '6-7' independently.
     // The advisor itself doesn't know about the demotion — it only sees the child's age.
     // This means re-promotion depends on the HOOK resetting the band, not the advisor.
     expect(rec.targetAgeBand).toBe('8-10'); // Advisor always targets natural band
@@ -309,7 +309,7 @@ describe('B2 audit — no upward age-band promotion path', () => {
     expect(rec4.targetAgeBand).toBe('3-5');
 
     const rec15 = advisor.recommend(15, []);
-    expect(rec15.targetAgeBand).toBe('14-17');
+    expect(rec15.targetAgeBand).toBe('14-18');
   });
 });
 
@@ -319,7 +319,7 @@ describe('B2 audit — no upward age-band promotion path', () => {
 
 describe('Simulated journeys — 5 age bands (TEST_BIBLE Rule 2)', () => {
   const JOURNEY_AGES = [4, 6, 9, 12, 16] as const;
-  const EXPECTED_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+  const EXPECTED_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 
   JOURNEY_AGES.forEach((age, idx) => {
     it(`age ${age}: starts → good performance → recommendation is coherent`, () => {

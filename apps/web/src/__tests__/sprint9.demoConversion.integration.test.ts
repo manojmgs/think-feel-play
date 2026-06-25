@@ -41,7 +41,7 @@ function buildSession(overrides: Partial<DemoKidSession> = {}): DemoKidSession {
     id: 'demo_integration_001',
     mode: 'demo',
     childName: 'Aria',
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     sessions: [],
     ftueStep: 0,
     conversionAttempts: 0,
@@ -85,7 +85,7 @@ describe('[ONLINE] Sprint 9 — Demo Conversion Engine integration', () => {
       const res = await ApiClient.ftue.migrateDemo({
         childProfileId: 42,
         childName: 'Aria',
-        ageGroup: '5-7',
+        ageGroup: '6-7',
         demoSessions: [buildSessionRecord('s1'), buildSessionRecord('s2'), buildSessionRecord('s3')],
         demoCreatedAt: new Date().toISOString(),
       });
@@ -196,7 +196,7 @@ describe('[ONLINE] Sprint 9 — Demo Conversion Engine integration', () => {
         data: {
           success: true,
           user: { id: 1, authUid: 'uid_test', email: 'parent@example.com', displayName: 'Alice', role: 'parent' },
-          profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '5-7' },
+          profile: { id: 42, name: 'Aria', avatar: '🦁', age: 6, ageGroup: '6-7' },
           message: 'FTUE completed successfully',
         },
         error: null,
@@ -222,7 +222,7 @@ describe('[ONLINE] Sprint 9 — Demo Conversion Engine integration', () => {
       const migrateRes = await ApiClient.ftue.migrateDemo({
         childProfileId: profileId,
         childName: 'Aria',
-        ageGroup: '5-7',
+        ageGroup: '6-7',
         demoSessions: [buildSessionRecord('s1'), buildSessionRecord('s2'), buildSessionRecord('s3')],
         demoCreatedAt: new Date().toISOString(),
       });
@@ -251,7 +251,7 @@ describe('[OFFLINE] Sprint 9 — Demo Conversion Engine: graceful degradation', 
       const res = await ApiClient.ftue.migrateDemo({
         childProfileId: 42,
         childName: 'Aria',
-        ageGroup: '5-7',
+        ageGroup: '6-7',
         demoSessions: [buildSessionRecord('s1')],
         demoCreatedAt: new Date().toISOString(),
       });
@@ -281,7 +281,7 @@ describe('[OFFLINE] Sprint 9 — Demo Conversion Engine: graceful degradation', 
       const res = await ApiClient.ftue.migrateDemo({
         childProfileId: 42,
         childName: 'Aria',
-        ageGroup: '5-7',
+        ageGroup: '6-7',
         demoSessions: [buildSessionRecord('s1')],
         demoCreatedAt: new Date().toISOString(),
       });
@@ -319,7 +319,7 @@ describe('[OFFLINE] Sprint 9 — Demo Conversion Engine: graceful degradation', 
       const payload = {
         childProfileId: 42,
         childName: 'Aria',
-        ageGroup: '5-7',
+        ageGroup: '6-7',
         demoSessions: [buildSessionRecord('s1'), buildSessionRecord('s2'), buildSessionRecord('s3')],
         demoCreatedAt: new Date().toISOString(),
       };

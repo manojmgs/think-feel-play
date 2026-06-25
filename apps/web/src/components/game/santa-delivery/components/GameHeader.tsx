@@ -104,7 +104,7 @@ export function GameHeader({ level, gameState, santaEmotion, isMenuOpen, languag
         aria-label={t('common.back') || 'Back'}
         className={cn(
           'bg-white/60 hover:bg-white/80 backdrop-blur-md shadow-md rounded-full text-slate-700 active:scale-95 transition-transform',
-          level.ageGroup === '3-5' ? 'h-[60px] w-[60px]' : level.ageGroup === '5-7' ? 'h-12 w-12' : 'h-11 w-11',
+          level.ageGroup === '3-5' ? 'h-[60px] w-[60px]' : level.ageGroup === '6-7' ? 'h-12 w-12' : 'h-11 w-11',
         )}
       >
         <ArrowLeft className={cn(level.ageGroup === '3-5' ? 'h-8 w-8' : 'h-6 w-6')} />

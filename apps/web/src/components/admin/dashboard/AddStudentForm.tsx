@@ -15,7 +15,7 @@ interface AddStudentFormProps {
 export const AddStudentForm: React.FC<AddStudentFormProps> = ({ onAdd, isLoading }) => {
   const { t } = useLanguage();
   const [name, setName] = useState('');
-  const [ageGroup, setAgeGroup] = useState('5-7');
+  const [ageGroup, setAgeGroup] = useState('6-7');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,7 +49,7 @@ export const AddStudentForm: React.FC<AddStudentFormProps> = ({ onAdd, isLoading
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="3-5">{t('admin.dashboard.ageOption_3_5')}</SelectItem>
-            <SelectItem value="5-7">{t('admin.dashboard.ageOption_5_7')}</SelectItem>
+            <SelectItem value="6-7">{t('admin.dashboard.ageOption_5_7')}</SelectItem>
             <SelectItem value="8-10">{t('admin.dashboard.ageOption_8_10')}</SelectItem>
             <SelectItem value="10+">{t('admin.dashboard.ageOption_10_plus')}</SelectItem>
           </SelectContent>

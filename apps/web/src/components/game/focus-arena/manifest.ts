@@ -14,7 +14,7 @@ export const focusArenaManifest: ModuleManifest = {
   description: 'Start, focus, finish. Train the brain that gets things done.',
   route: 'focus-arena',
   skillPillars: ['EXEC'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: false,
   color: 'bg-gradient-to-br from-emerald-400 to-teal-700',

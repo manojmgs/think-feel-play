@@ -34,7 +34,7 @@ interface DragSortCanvasProps {
   /** Player language for localized text. */
   lang: string;
   /** Player age band — enforces max-choices rule. */
-  ageBand: '3-5' | '5-7';
+  ageBand: '3-5' | '6-7';
   /** Called when the child drops the item into a bucket. */
   onChoiceSelect: (choiceId: string, qualityRank: QualityRank) => void;
   /** Whether any choice has been made already (disables further drops). */
@@ -188,7 +188,7 @@ export function DragSortCanvas({
         >
           {itemEmoji}
         </motion.div>
-        {itemLabel && ageBand === '5-7' && (
+        {itemLabel && ageBand === '6-7' && (
           <span className="text-sm font-semibold text-slate-700">{itemLabel}</span>
         )}
       </div>

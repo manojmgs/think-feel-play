@@ -94,10 +94,10 @@ export const inhibitionSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const focusSets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'EXEC_FOCUS', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'EXEC_FOCUS', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_FOCUS',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: { en: 'Attention Trainer' },
@@ -109,10 +109,10 @@ export const focusSets: QuestionSetDefinition[] = [
     pedagogyTags: ['sustained-attention', 'distractor-resistance'],
   },
   {
-    id: generateSetId(MODULE_ID, 'EXEC_FOCUS', '5-7', 1),
+    id: generateSetId(MODULE_ID, 'EXEC_FOCUS', '6-7', 1),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_FOCUS',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 1,
     theme: { en: 'Listen & Spot' },
@@ -131,10 +131,10 @@ export const focusSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const completionSets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'EXEC_COMPLETION', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'EXEC_COMPLETION', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_COMPLETION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: { en: 'Finish Line' },
@@ -146,10 +146,10 @@ export const completionSets: QuestionSetDefinition[] = [
     pedagogyTags: ['follow-through', 'task-closure', 'boring-middle'],
   },
   {
-    id: generateSetId(MODULE_ID, 'EXEC_COMPLETION', '5-7', 1),
+    id: generateSetId(MODULE_ID, 'EXEC_COMPLETION', '6-7', 1),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_COMPLETION',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 1,
     theme: { en: 'Finish What You Started' },
@@ -168,10 +168,10 @@ export const completionSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const planningSets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'EXEC_PLANNING', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'EXEC_PLANNING', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_PLANNING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: { en: 'Step by Step' },
@@ -183,10 +183,10 @@ export const planningSets: QuestionSetDefinition[] = [
     pedagogyTags: ['planning', 'sequencing', 'goal-decomposition'],
   },
   {
-    id: generateSetId(MODULE_ID, 'EXEC_PLANNING', '5-7', 1),
+    id: generateSetId(MODULE_ID, 'EXEC_PLANNING', '6-7', 1),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_PLANNING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 1,
     theme: { en: 'Adventure Planner' },
@@ -205,10 +205,10 @@ export const planningSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const flexibilitySets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'EXEC_FLEXIBILITY', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'EXEC_FLEXIBILITY', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_FLEXIBILITY',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: { en: 'Switch!' },
@@ -220,10 +220,10 @@ export const flexibilitySets: QuestionSetDefinition[] = [
     pedagogyTags: ['cognitive-flexibility', 'rule-switching', 'plan-B'],
   },
   {
-    id: generateSetId(MODULE_ID, 'EXEC_FLEXIBILITY', '5-7', 1),
+    id: generateSetId(MODULE_ID, 'EXEC_FLEXIBILITY', '6-7', 1),
     moduleId: MODULE_ID,
     subSkillId: 'EXEC_FLEXIBILITY',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 1,
     theme: { en: 'Change the Rules' },

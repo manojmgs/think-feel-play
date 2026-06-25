@@ -100,20 +100,20 @@ function buildQ(spec: QSpec): EQQuestionDimensions {
 
 const CONTEXTS_BY_BAND: Record<AgeBand, EQQuestionDimensions['context'][]> = {
   '3-5':   ['playground', 'classroom', 'home', 'new-place'],
-  '5-7':   ['playground', 'classroom', 'home', 'new-place'],
+  '6-7':   ['playground', 'classroom', 'home', 'new-place'],
   '8-10':  ['playground', 'classroom', 'home', 'new-place', 'online'],
   '11-13': ['playground', 'classroom', 'home', 'new-place', 'online'],
-  '14-17': ['playground', 'classroom', 'home', 'new-place', 'online'],
+  '14-18': ['playground', 'classroom', 'home', 'new-place', 'online'],
 };
 
 const PERSPECTIVES: EQQuestionDimensions['perspective'][] = ['actor', 'observer', 'recipient', 'bystander'];
 
 const PROXIMITIES_BY_BAND: Record<AgeBand, EQQuestionDimensions['emotionalProximity'][]> = {
   '3-5':   ['stranger', 'friend', 'family'],           // no 'self' for 3-5
-  '5-7':   ['stranger', 'friend', 'family', 'self'],
+  '6-7':   ['stranger', 'friend', 'family', 'self'],
   '8-10':  ['stranger', 'friend', 'family', 'self'],
   '11-13': ['stranger', 'friend', 'family', 'self'],
-  '14-17': ['stranger', 'friend', 'family', 'self'],
+  '14-18': ['stranger', 'friend', 'family', 'self'],
 };
 
 // ── Question content per sub-skill × age band ──────────────────────────────
@@ -214,7 +214,7 @@ function getCharacterStyle(band: AgeBand): CharStyle {
       nameDe: ['Benny Bär', 'Lola Häsin', 'Milo Maus', 'Kiki Katze', 'Dodo Ente'],
       tone: 'animal-curiosity',
     };
-    case '5-7': return {
+    case '6-7': return {
       names: ['Luna', 'Ravi', 'Mia', 'Sam', 'Zoe'],
       nameHi: ['लूना', 'रवि', 'मिया', 'सैम', 'ज़ोई'],
       nameEs: ['Luna', 'Ravi', 'Mía', 'Sam', 'Zoe'],
@@ -241,7 +241,7 @@ function getCharacterStyle(band: AgeBand): CharStyle {
       nameDe: ['Taylor', 'Jordan', 'Alex', 'Riley', 'Morgan'],
       tone: 'peer-framing',
     };
-    case '14-17': return {
+    case '14-18': return {
       names: ['Kai', 'Noor', 'Sage', 'Rohan', 'Ivy'],
       nameHi: ['काई', 'नूर', 'सेज', 'रोहन', 'आइवी'],
       nameEs: ['Kai', 'Noor', 'Sage', 'Rohan', 'Ivy'],
@@ -271,7 +271,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       // set 4
       'morning-feelings', 'after-a-problem', 'when-something-is-funny', 'too-much-noise', 'need-a-hug',
     ],
-    '5-7':   [
+    '6-7':   [
       'emotion-words-with-reasons', 'naming-feelings', 'feeling-intensity', 'why-I-feel-this', 'emotion-diary',
       'spotting-worry', 'big-and-small-feelings', 'proud-moment', 'embarrassed-at-school', 'jealousy-basics',
       'lonely-in-a-crowd', 'excited-vs-nervous', 'feeling-misunderstood', 'happy-for-a-friend', 'angry-but-not-mean',
@@ -292,7 +292,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'emotional-numbness', 'overwhelm-signals', 'emotion-and-identity', 'feeling-seen', 'emotional-courage',
       'compassion-as-choice', 'emotional-intelligence-in-practice', 'vulnerability-as-strength', 'authentic-expression', 'digital-emotional-cues',
     ],
-    '14-17': [
+    '14-18': [
       'emotional-granularity', 'naming-subtle-states', 'meta-emotion', 'cultural-emotion', 'affect-labelling',
       'existential-emotion', 'collective-grief', 'post-traumatic-growth-emotion', 'emotional-legacy', 'anticipatory-grief',
       'romantic-emotion-complexity', 'identity-emotion-interplay', 'philosophical-emotion', 'ennui-and-meaning', 'transcendent-emotion',
@@ -308,7 +308,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'when-I-feel-proud', 'when-I-feel-shy', 'I-need-space', 'my-body-tells-me', 'I-am-trying-my-best',
       'noticing-when-I-am-tired', 'big-feelings-in-my-body', 'I-can-calm-down', 'knowing-what-I-need', 'I-am-safe',
     ],
-    '5-7':   [
+    '6-7':   [
       'confidence-building', 'kind-inner-voice', 'trying-new-things', 'I-am-brave', 'celebrating-effort',
       'noticing-my-mistakes', 'learning-from-falling-down', 'my-values-basics', 'what-makes-me-me', 'I-can-change',
       'peer-comparison-basics', 'being-different-is-okay', 'my-feelings-matter', 'self-care-basics', 'what-I-need-today',
@@ -329,7 +329,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'self-advocacy-in-school', 'handling-labels-others-put-on-me', 'self-monitoring-in-social-settings', 'purpose-exploration', 'self-disclosure-decisions',
       'who-am-I-becoming', 'values-under-pressure', 'self-worth-without-performance', 'emotional-autobiography', 'self-compassion-practice',
     ],
-    '14-17': [
+    '14-18': [
       'integrating-self-worth', 'personal-values', 'identity-evolution', 'inner-critic', 'self-compassion',
       'philosophical-self-question', 'identity-and-culture', 'spiritual-self-awareness', 'shadow-self', 'integration-of-past-present',
       'vocational-identity', 'values-alignment', 'self-sabotage-patterns', 'imposter-syndrome', 'existential-self-questioning',
@@ -345,7 +345,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'when-the-toy-broke', 'missing-a-friend', 'excited-about-a-trip', 'understanding-a-tantrum', 'kindness-and-feelings',
       'why-do-feelings-happen', 'when-something-is-not-fair', 'feeling-after-sharing', 'feelings-at-bedtime', 'what-is-anger-about',
     ],
-    '5-7':   [
+    '6-7':   [
       'mixed-feelings', 'same-event-different-feelings', 'emotion-words-reasons', 'feeling-chain', 'predict-feeling',
       'why-did-I-feel-that', 'when-feelings-change-fast', 'noticing-others-emotions', 'how-emotions-spread', 'feelings-about-rules',
       'jealousy-and-what-it-means', 'why-arguments-make-me-sad', 'worry-about-something-new', 'excited-but-nervous', 'understanding-disappointment',
@@ -366,7 +366,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'digital-emotion-misreading', 'emotion-and-trust', 'why-betrayal-hurts-deeply', 'emotional-complexity-in-conflict', 'love-and-its-varieties',
       'what-grief-teaches', 'why-anger-is-protective', 'emotion-and-memory', 'emotional-patterns-in-family', 'cultural-emotion-rules',
     ],
-    '14-17': [
+    '14-18': [
       'long-term-consequences', 'emotional-complexity', 'relational-emotions', 'philosophical-feelings', 'emotional-wisdom',
       'psychology-of-emotion', 'attachment-and-emotion', 'emotion-and-neuroscience', 'historical-collective-emotion', 'artistic-emotional-expression',
       'intergenerational-emotion', 'emotion-in-political-movements', 'romantic-emotion-psychology', 'grief-and-growth', 'emotional-legacy',
@@ -382,7 +382,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'feeling-silly-on-purpose', 'drinking-water-when-upset', 'drawing-my-feelings', 'animal-breathing', 'muscle-relaxation-game',
       'notice-and-name-to-tame', 'pretend-to-be-a-tree', 'counting-breaths', 'hug-myself', 'slow-down-like-a-turtle',
     ],
-    '5-7':   [
+    '6-7':   [
       'basic-self-control', 'simple-strategies', 'stop-and-think', 'turtle-technique', 'feelings-thermometer',
       'anger-cool-down-plan', 'when-I-want-something-now', 'sharing-even-when-hard', 'waiting-for-a-turn', 'noticing-the-feeling-first',
       'rainbow-breathing', 'movement-break', 'squeezing-out-stress', 'positive-self-talk-when-angry', 'choosing-calm',
@@ -403,7 +403,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'emotion-coaching-self', 'when-emotions-flood', 'planning-and-emotion', 'mindfulness-intro', 'journaling-as-regulation',
       'checking-in-before-reacting', 'avoiding-avoidance', 'distress-tolerance-skills', 'half-smile-technique', 'grounding-in-crisis',
     ],
-    '14-17': [
+    '14-18': [
       'advanced-stress-regulation', 'academic-pressure', 'social-pressure', 'mindful-response', 'emotional-agility',
       'chronic-stress-management', 'burnout-prevention', 'emotion-in-performance', 'regulatory-failure-and-repair', 'regulation-under-uncertainty',
       'autonomic-regulation-awareness', 'window-of-tolerance', 'trauma-and-regulation', 'somatic-regulation', 'cognitive-regulation-deep',
@@ -419,7 +419,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'apologising-with-care', 'making-someone-feel-welcome', 'sharing-your-snack', 'helping-at-home', 'listening-when-a-friend-speaks',
       'giving-a-compliment', 'checking-on-a-lonely-pet', 'care-for-nature', 'empathy-as-a-superpower', 'understanding-without-words',
     ],
-    '5-7':   [
+    '6-7':   [
       'perspective-taking', 'how-would-you-feel', 'walking-in-shoes', 'friend-in-need', 'noticing-others',
       'if-I-were-them', 'being-a-supportive-friend', 'when-classmate-struggles', 'noticing-feeling-without-asking', 'responding-to-tears',
       'helping-new-student', 'standing-up-for-a-friend', 'not-laughing-at-others', 'listening-without-interrupting', 'thinking-before-I-speak',
@@ -440,7 +440,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'empathy-and-social-media', 'when-to-step-in', 'community-care', 'nuanced-understanding-of-others', 'empathy-and-justice',
       'when-empathy-drains-me', 'restorative-empathy', 'empathic-confrontation', 'cross-cultural-friendship', 'empathy-in-family',
     ],
-    '14-17': [
+    '14-18': [
       'cross-cultural-empathy', 'systemic-empathy', 'empathy-in-conflict', 'compassion-vs-pity', 'empathic-boundaries',
       'political-empathy', 'empathy-and-privilege', 'historical-empathy', 'compassion-in-leadership', 'empathy-in-healthcare',
       'moral-empathy', 'grief-solidarity', 'intergenerational-empathy', 'empathy-for-the-environment', 'empathy-and-dehumanisation',
@@ -456,7 +456,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'asking-permission-to-borrow', 'being-a-good-game-partner', 'telling-the-truth-kindly', 'helping-with-a-task', 'cheering-for-others',
       'notice-when-to-stop', 'understanding-no', 'group-play-rules', 'play-fair', 'friendly-voice',
     ],
-    '5-7':   [
+    '6-7':   [
       'gratitude', 'friend-dynamics', 'joining-play', 'group-rules', 'being-a-good-sport',
       'saying-thank-you-meaningfully', 'making-new-friends', 'staying-friendly-after-conflict', 'encouraging-others', 'being-inclusive',
       'asking-good-questions', 'giving-compliments', 'accepting-compliments', 'handling-teasing', 'listening-vs-waiting-to-talk',
@@ -477,7 +477,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'democratic-decision-making', 'inclusive-leadership', 'conflict-navigation-in-friend-groups', 'balancing-social-circles', 'social-media-etiquette',
       'asking-for-help-from-adults', 'supporting-a-struggling-friend', 'graceful-exit-from-conversation', 'handling-exclusion', 'leading-by-example',
     ],
-    '14-17': [
+    '14-18': [
       'advocacy', 'social-pressure-navigation', 'networking', 'community-building', 'mentorship',
       'professional-communication', 'cross-cultural-social-skills', 'authentic-networking', 'managing-social-anxiety', 'leadership-communication',
       'constructive-feedback-giving', 'receiving-feedback-well', 'building-meaningful-community', 'navigating-power-dynamics', 'digital-identity-and-impact',
@@ -493,7 +493,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'when-we-both-want-the-same-thing', 'asking-teacher-for-help', 'drawing-to-make-peace', 'hugging-after-conflict', 'understanding-why-we-fought',
       'different-opinions-are-okay', 'finding-a-fair-solution', 'cooling-down-first', 'what-hurts-my-friend', 'step-away-and-come-back',
     ],
-    '5-7':   [
+    '6-7':   [
       'structured-resolution', 'I-statements', 'listening-before-talking', 'fair-solutions', 'taking-turns-talking',
       'how-do-I-feel-first', 'saying-what-I-want', 'noticing-the-other-side', 'no-yelling-agreement', 'compromise-basics',
       'asking-what-they-need', 'calm-conversation', 'problem-solving-steps', 'deciding-together', 'fair-turn-taking',
@@ -514,7 +514,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'long-standing-grudge', 'conflict-and-forgiveness', 'structural-injustice-in-conflict', 'intercultural-conflict', 'online-harassment-response',
       'repair-after-bullying', 'accountability-without-punishment', 'healing-circles', 'bystander-in-conflict', 'post-conflict-growth',
     ],
-    '14-17': [
+    '14-18': [
       'serious-repair', 'systemic-conflict', 'advocacy-vs-aggression', 'reconciliation', 'conflict-in-relationships',
       'nonviolent-communication', 'restorative-justice-deep', 'social-justice-conflict', 'political-activism-conflict', 'romantic-conflict-resolution',
       'intergenerational-conflict', 'workplace-conflict-preview', 'moral-conflict', 'value-based-disagreement', 'peace-building',
@@ -530,7 +530,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'being-there-for-a-friend', 'my-special-people', 'enjoying-time-together', 'drawing-my-family', 'growing-friendships',
       'learning-about-others', 'when-I-miss-my-friend', 'welcome-new-people', 'trust-in-family', 'warmth-and-belonging',
     ],
-    '5-7':   [
+    '6-7':   [
       'friend-group-dynamics', 'best-friends', 'including-others', 'sharing-secrets', 'trust-basics',
       'making-and-keeping-friends', 'when-friendships-change', 'what-is-a-best-friend', 'telling-a-secret', 'when-I-trust-someone',
       'inviting-a-shy-person', 'group-friendship-basics', 'loyalty-basics', 'showing-I-care', 'conflict-in-friendship',
@@ -551,7 +551,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'relationship-red-flags', 'healthy-communication', 'setting-limits-in-relationships', 'vulnerability-in-friendship', 'trust-and-repair',
       'friendship-after-conflict', 'supporting-mental-health-in-friendship', 'balancing-relationships', 'relationship-and-identity', 'belonging-vs-conforming',
     ],
-    '14-17': [
+    '14-18': [
       'romantic-boundaries', 'consent', 'healthy-relationships', 'attachment-styles', 'emotional-independence',
       'relationship-readiness', 'communication-in-romance', 'safe-relationships', 'recognising-coercion', 'healthy-attachment',
       'independence-and-intimacy', 'friendship-in-adulthood', 'family-relationship-evolution', 'mentorship-as-relationship', 'professional-relationships',
@@ -567,7 +567,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'treating-everyone-equally', 'kindness-is-always-right', 'asking-before-taking', 'following-rules-even-alone', 'giving-back-what-is-not-mine',
       'when-being-fair-is-hard', 'truth-even-when-scary', 'including-everyone-is-fair', 'respecting-differences', 'being-the-bigger-person',
     ],
-    '5-7':   [
+    '6-7':   [
       'responsibility', 'honesty', 'keeping-promises', 'owning-mistakes', 'helping-the-group',
       'doing-my-part', 'owning-up-to-error', 'following-through-on-a-promise', 'doing-the-right-thing-quietly', 'helping-without-reward',
       'understanding-responsibility', 'learning-from-mistakes', 'honesty-and-trust', 'keeping-a-secret-vs-truth', 'being-responsible-for-property',
@@ -588,7 +588,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'ethics-of-speech', 'digital-privacy-ethics', 'environmental-justice', 'allyship-ethics', 'power-and-responsibility',
       'moral-fatigue', 'when-rules-are-unjust', 'whistleblowing-costs', 'ethics-of-silence', 'community-accountability',
     ],
-    '14-17': [
+    '14-18': [
       'values-advocacy', 'consent-ethics', 'social-justice', 'moral-complexity', 'ethical-leadership',
       'political-ethics', 'environmental-ethics-advanced', 'AI-ethics', 'economic-ethics', 'global-justice',
       'utilitarian-vs-deontological', 'trolley-problem-thinking', 'corporate-ethics', 'media-ethics', 'ethics-of-influence',
@@ -604,7 +604,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'when-I-do-not-get-chosen', 'being-brave-enough-to-try', 'feeling-better-after-a-fall', 'believing-in-myself', 'trying-something-hard',
       'it-is-okay-to-not-be-perfect', 'I-can-learn-from-mistakes', 'everyone-fails-sometimes', 'keep-going', 'growing-even-when-it-hurts',
     ],
-    '5-7':   [
+    '6-7':   [
       'growth-mindset', 'learning-from-errors', 'not-yet-mindset', 'courage-to-try', 'celebrating-effort',
       'when-I-do-not-understand-yet', 'what-did-I-learn-from-this', 'trying-even-when-scared', 'I-did-not-give-up', 'praising-effort-not-result',
       'brain-grows-when-I-try', 'making-mistakes-is-part-of-learning', 'I-can-get-better', 'challenges-make-me-stronger', 'asking-for-help-is-smart',
@@ -625,7 +625,7 @@ const SUBSKILL_TOPICS_BY_BAND: Record<SubSkill, Record<AgeBand, string[]>> = {
       'growth-after-disappointment', 'resilience-and-purpose', 'recovering-from-bullying', 'persistence-in-creative-work', 'navigating-parental-pressure',
       'adaptive-coping', 'resilience-and-meaning', 'inner-strength-development', 'handling-external-criticism', 'identity-and-setback',
     ],
-    '14-17': [
+    '14-18': [
       'mental-health-awareness', 'stress-resilience', 'post-failure-growth', 'seeking-professional-help', 'building-support-systems',
       'crisis-resilience', 'academic-stress-and-recovery', 'identity-resilience-in-chaos', 'resilience-and-mental-health', 'post-traumatic-growth',
       'building-healthy-habits', 'resilience-as-lifestyle', 'recovery-from-trauma-basics', 'seeking-therapy-awareness', 'resilience-and-purpose',
@@ -801,7 +801,7 @@ function createContentRow(
 
 // ── Build the full pool ────────────────────────────────────────────────────
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 const ALL_SET_INDICES = [0, 1, 2, 3, 4, 5] as const;
 
 /** All dimensioned EQ questions — 10 sub-skills × 5 bands × 6 sets × 5 Qs = 1,500 */

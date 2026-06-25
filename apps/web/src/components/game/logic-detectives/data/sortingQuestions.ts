@@ -274,7 +274,7 @@ const baseLogicSortingQuestions: LogicPuzzleQuestion[] = [
     // ── Ages 5-7 — drag-to-sort, 2 rules, land vs water animals ──────────────
     {
         id: 'lp-sort-57-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {

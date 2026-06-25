@@ -20,10 +20,10 @@ export type { AgeBand } from '@pequemente/config/ageBands';
 
 const AGE_BAND_LABELS: Record<AgeBand, { label: string; hint: string }> = {
   '3-5': { label: '🧒 Tiny Explorers (3–5)', hint: 'Concrete, 2-3 choices max, TTS required' },
-  '5-7': { label: '🌱 Early Explorers (5–7)', hint: '3-4 choices, arrange-before-go' },
+  '6-7': { label: '🌱 Early Explorers (6–7)', hint: '3-4 choices, arrange-before-go' },
   '8-10': { label: '🌿 Growing Minds (8–10)', hint: '4-5 choices, ANALYZE unlocked' },
   '11-13': { label: '🌳 Rising Thinkers (11–13)', hint: '4-6 choices, EVALUATE unlocked' },
-  '14-17': { label: '🎓 Young Strategists (14–17)', hint: '4-6 choices, CREATE unlocked' },
+  '14-18': { label: '🎓 Young Strategists (14–18)', hint: '4-6 choices, CREATE unlocked' },
 };
 
 interface AgeBandSelectorProps {

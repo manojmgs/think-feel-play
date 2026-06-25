@@ -22,7 +22,7 @@ interface ReflectionFieldGroupProps {
   disabled?: boolean;
 }
 
-const REQUIRED_BANDS: AgeBand[] = ['8-10', '11-13', '14-17'];
+const REQUIRED_BANDS: AgeBand[] = ['8-10', '11-13', '14-18'];
 
 export function ReflectionFieldGroup({ ageBand, value, onChange, disabled }: ReflectionFieldGroupProps) {
   const isRequired = ageBand ? REQUIRED_BANDS.includes(ageBand as AgeBand) : false;

@@ -63,10 +63,10 @@ function toSubSkillId(skill: string, subSkill?: string): string {
 function toAgeBand(ageGroup?: string): AgeBand {
   if (!ageGroup) return '8-10';
   const map: Record<string, AgeBand> = {
-    '3-5': '3-5', '5-7': '5-7', '8-10': '8-10',
-    '11-13': '11-13', '14-17': '14-17',
+    '3-5': '3-5', '5-7': '6-7', '6-7': '6-7', '8-10': '8-10',
+    '11-13': '11-13', '14-17': '14-18', '14-18': '14-18',
     '8-12': '8-10', '12-15': '11-13',
-    'college': '14-17',
+    'college': '14-18',
   };
   return map[ageGroup] ?? '8-10';
 }

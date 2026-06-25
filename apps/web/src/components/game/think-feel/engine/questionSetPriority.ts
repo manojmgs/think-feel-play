@@ -192,7 +192,7 @@ function validateSetMetadata(set: QuestionSetDefinition, errors: string[]): void
   if (!set.subSkillId || !set.subSkillId.startsWith('EQ_')) {
     errors.push('subSkillId must be a valid EQ_* identifier');
   }
-  const validBands = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+  const validBands = ['3-5', '6-7', '8-10', '11-13', '14-18'];
   if (!validBands.includes(set.ageBand)) {
     errors.push(`ageBand must be one of: ${validBands.join(', ')}`);
   }

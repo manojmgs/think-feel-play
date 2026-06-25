@@ -105,7 +105,7 @@ function getAgeBandDifficulty(age: number): DifficultyLevel {
  */
 function getAgeGroupFromAge(age: number): string {
   const band: AgeBand = getAgeBandFromAge(age);
-  return band; // '3-5', '5-7', '8-10', '11-13', '14-17'
+  return band; // '3-5', '6-7', '8-10', '11-13', '14-18'
 }
 
 export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
@@ -362,7 +362,7 @@ export function useGameSetup(params: UseGameSetupParams): UseGameSetupReturn {
 
       if (useConsequenceMode) {
         // Age-band driven — no hardcoded difficulty→ageGroup map
-        const ageGroups = playerAge <= 5 ? ['3-5', '5-7'] : [ageGroup];
+        const ageGroups = playerAge <= 5 ? ['3-5', '6-7'] : [ageGroup];
 
         let allConsequenceQs = ConsequenceQuestionsAPI.listLocalized(language, {
            ageGroup: ageGroups[0],

@@ -97,10 +97,10 @@ export const sequencingSets: QuestionSetDefinition[] = [
 // ─────────────────────────────────────────────────────────────────────────────
 export const causeEffectSets: QuestionSetDefinition[] = [
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_CAUSE_EFFECT', '5-7', 0),
+        id: generateSetId(MODULE_ID, 'LOGIC_CAUSE_EFFECT', '6-7', 0),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_CAUSE_EFFECT',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         setIndex: 0,
         theme: { en: 'What Happens When...' },
@@ -158,10 +158,10 @@ export const deductiveSets: QuestionSetDefinition[] = [
         pedagogyTags: ['formal-operational', 'modus-ponens', 'rule-application'],
     },
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_DEDUCTIVE', '14-17', 0),
+        id: generateSetId(MODULE_ID, 'LOGIC_DEDUCTIVE', '14-18', 0),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_DEDUCTIVE',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'hard',
         setIndex: 0,
         theme: { en: 'Logic Lab — Proof & Contradiction' },
@@ -178,10 +178,10 @@ export const deductiveSets: QuestionSetDefinition[] = [
     // Set 1: Expert-level — Popperian falsifiability + Kantian moral deduction
     // Q2-Q3 authored (scenarios14to17_advanced.ts). Q1, Q4, Q5 still needed.
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_DEDUCTIVE', '14-17', 1),
+        id: generateSetId(MODULE_ID, 'LOGIC_DEDUCTIVE', '14-18', 1),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_DEDUCTIVE',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'expert',
         setIndex: 1,
         theme: { en: 'Science & Ethics Lab — When Logic Meets Reality' },
@@ -219,10 +219,10 @@ export const criticalThinkingSets: QuestionSetDefinition[] = [
         pedagogyTags: ['fallacy-detection', 'argumentation', 'media-literacy'],
     },
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_CRITICAL', '14-17', 0),
+        id: generateSetId(MODULE_ID, 'LOGIC_CRITICAL', '14-18', 0),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_CRITICAL',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'hard',
         setIndex: 0,
         theme: { en: 'Evidence Evaluator — Sources & Claims' },
@@ -238,10 +238,10 @@ export const criticalThinkingSets: QuestionSetDefinition[] = [
     },
     // Set 1: 1517-series (expert) — authored in scenarios14to17_advanced.ts when complete
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_CRITICAL', '14-17', 1),
+        id: generateSetId(MODULE_ID, 'LOGIC_CRITICAL', '14-18', 1),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_CRITICAL',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'expert',
         setIndex: 1,
         theme: { en: 'Fallacy Lab — Philosophy & Media Literacy' },
@@ -279,10 +279,10 @@ export const strategicSets: QuestionSetDefinition[] = [
         pedagogyTags: ['decision-analysis', 'opportunity-cost', 'delayed-gratification'],
     },
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_STRATEGIC', '14-17', 0),
+        id: generateSetId(MODULE_ID, 'LOGIC_STRATEGIC', '14-18', 0),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_STRATEGIC',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'hard',
         setIndex: 0,
         theme: { en: 'Game Theory for Life — Social Dilemmas' },
@@ -298,10 +298,10 @@ export const strategicSets: QuestionSetDefinition[] = [
     },
     // Set 1: 1517-series (expert) — to be authored in scenarios14to17_advanced.ts
     {
-        id: generateSetId(MODULE_ID, 'LOGIC_STRATEGIC', '14-17', 1),
+        id: generateSetId(MODULE_ID, 'LOGIC_STRATEGIC', '14-18', 1),
         moduleId: MODULE_ID,
         subSkillId: 'LOGIC_STRATEGIC',
-        ageBand: '14-17',
+        ageBand: '14-18',
         difficulty: 'expert',
         setIndex: 1,
         theme: { en: 'Strategic Systems — Ethics, Power, and Complex Trade-offs' },

@@ -8,10 +8,10 @@ import { createSupabaseAdminClient } from '../_shared/supabaseAdmin.ts';
 
 function getAgeBand(age: number): string {
   if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
+  if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 serve(async (req) => {

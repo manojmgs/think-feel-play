@@ -6,7 +6,7 @@
  */
 
 export type DifficultyLevel = 'easy' | 'medium' | 'hard' | 'expert';
-export type AgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeBand = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 export type SkillPillar = 'EQ' | 'LOGIC' | 'FIN' | 'LIFE' | 'TECH' | 'CIVIC';
 export type QuestionType = 'consequence' | 'scenario' | 'sorting' | 'matching' | 'open-ended';
 export type ContentSource = 'static' | 'teacher' | 'ai-generated';

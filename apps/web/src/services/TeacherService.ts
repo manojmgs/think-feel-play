@@ -47,7 +47,7 @@ export const TeacherService = {
       return (data ?? []).map((row: any) => ({
         id: row.child_profiles?.id ?? row.child_profile_id,
         name: row.child_profiles?.nickname ?? 'Unknown',
-        ageGroup: row.child_profiles?.age_band ?? '5-7',
+        ageGroup: row.child_profiles?.age_band ?? '6-7',
         assignedTeacher: teacherProfileId,
         premiumAttempts: 0,
       }));

@@ -33,7 +33,7 @@ export interface MultiLangQuestion {
 
   // Difficulty and age metadata
   difficulty: 'easy' | 'medium' | 'hard' | 'expert';
-  ageGroup?: string;                // use flexible age group IDs like '3-5', '5-7', etc.
+  ageGroup?: string;                // use flexible age group IDs like '3-5', '6-7', etc.
   isPremium?: boolean;
   imageUrl?: string;
   competitionId?: string;

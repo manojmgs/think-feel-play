@@ -430,10 +430,10 @@ export function TeacherQuestionManager({
                   <SelectContent>
                     <SelectItem value="all">All Ages</SelectItem>
                     <SelectItem value="3-5">Ages 3-5</SelectItem>
-                    <SelectItem value="5-7">Ages 5-7</SelectItem>
+                    <SelectItem value="6-7">Ages 5-7</SelectItem>
                     <SelectItem value="8-10">Ages 8-10</SelectItem>
                     <SelectItem value="11-13">Ages 11-13</SelectItem>
-                    <SelectItem value="14-17">Ages 14-17</SelectItem>
+                    <SelectItem value="14-18">Ages 14-17</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

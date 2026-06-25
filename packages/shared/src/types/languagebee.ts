@@ -14,6 +14,10 @@
 // Bloom's Taxonomy depth axis (doc/BLOOM_TAXONOMY_LAYER.md, P0 binding).
 import type { BloomLevel } from './bloom';
 
+// Age band identity is owned by @pequemente/config/ageBands (single source of truth).
+// Imported for in-file use and re-exported below — never redeclared here.
+import type { AgeBand } from '@pequemente/config/ageBands';
+
 // Note: French ('fr') staged for future release. Remove from active supported
 // languages until content translations are available to avoid widespread
 // missing-key compile errors. Add back 'fr' only when translation coverage is
@@ -70,9 +74,10 @@ export type WordCategory =
 export type ContentSource = 'built-in' | 'parent' | 'teacher' | 'ai-assisted';
 
 /**
- * Age bands with cognitive constraints
+ * Age bands with cognitive constraints.
+ * Canonical source of truth: @pequemente/config/ageBands (re-exported, not redeclared).
  */
-export type AgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type { AgeBand } from '@pequemente/config/ageBands';
 
 /**
  * Game types (age-gated)
@@ -279,6 +284,16 @@ export interface QuestionResult {
   learningStage: LearningStage;
   primarySubSkill: string;
   secondarySubSkill?: string;
+  /**
+   * Explicit Mistake-Garden signal for two-axis games (e.g. Bee Café), where a
+   * weak `qualityRank` is NOT necessarily a plantable mistake (a gentle, shy but
+   * on-target line is rank 2 yet is not an error — Commandment #4). When this
+   * property is PRESENT it OVERRIDES the qualityRank-based plant gate:
+   *   - a MistakeType ⇒ plant exactly this type;
+   *   - null          ⇒ never a plant (on-target, regardless of qualityRank).
+   * ABSENT ⇒ legacy behaviour: plant iff qualityRank ≥ 2, type via `classify`.
+   */
+  mistakeType?: MistakeType | null;
 }
 
 /**

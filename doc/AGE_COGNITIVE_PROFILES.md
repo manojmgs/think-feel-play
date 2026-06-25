@@ -1,7 +1,7 @@
 # 👶🧒👦👧🧑 AGE-SPECIFIC COGNITIVE PROFILES
 ## Think-Feel-Play — What Children Can (and Can't) Do at Each Age
 
-**Version:** 2.0  
+**Version:** 2.1  
 **Created:** February 1, 2026  
 **Updated:** June 24, 2026  
 **Status:** Active — Binding Developmental Reference  
@@ -46,14 +46,19 @@
 
 ---
 
+> **Change log (v2.0 → v2.1 — June 2026):**
+> 1. **Canonical age-band alignment** with `@pequemente/config/ageBands` (single source of truth): `5–7` renamed to `6–7`, `14–17` extended to `14–18`.
+> 2. **Labels aligned** to Tiny Explorers / Early Explorers / Growing Minds / Rising Thinkers / Young Strategists.
+> 3. Developmental examples (e.g. conservation "number ~5-6", "volume ~7-8", working-memory item counts, session-minute ranges) are unchanged — only age-band labels were updated.
+
 ## 📋 TABLE OF CONTENTS
 
 1. [Overview & Age Bands](#1-overview--age-bands)
 2. [Ages 3-5: Tiny Explorers](#2-ages-3-5-tiny-explorers)
-3. [Ages 5-7: Early Explorers](#3-ages-5-7-early-explorers)
-4. [Ages 8-10: Young Thinkers](#4-ages-8-10-young-thinkers)
-5. [Ages 11-13: Preteens](#5-ages-11-13-preteens)
-6. [Ages 14-17: Teens](#6-ages-14-17-teens)
+3. [Ages 6-7: Early Explorers](#3-ages-6-7-early-explorers)
+4. [Ages 8-10: Growing Minds](#4-ages-8-10-growing-minds)
+5. [Ages 11-13: Rising Thinkers](#5-ages-11-13-rising-thinkers)
+6. [Ages 14-18: Young Strategists](#6-ages-14-18-young-strategists)
 7. [Cross-Age Comparison Table](#7-cross-age-comparison-table)
 8. [Cross-Cutting Matrices](#8-cross-cutting-matrices) *(NEW v2.0)*
 9. [Design Decision Matrix](#9-design-decision-matrix)
@@ -68,10 +73,10 @@
 | Band | Age Range | Label | Piaget Stage | Key Transition |
 |------|-----------|-------|--------------|----------------|
 | 1 | 3-5 | Tiny Explorers | Preoperational | Language explosion, symbolic thought |
-| 2 | 5-7 | Early Explorers | Preop → Concrete Op | Beginning logical thought |
-| 3 | 8-10 | Young Thinkers | Concrete Operational | Logical reasoning mastery |
-| 4 | 11-13 | Preteens | Concrete → Formal | Abstract thinking emerges |
-| 5 | 14-17 | Teens | Formal Operational | Advanced reasoning, identity formation |
+| 2 | 6-7 | Early Explorers | Preop → Concrete Op | Beginning logical thought |
+| 3 | 8-10 | Growing Minds | Concrete Operational | Logical reasoning mastery |
+| 4 | 11-13 | Rising Thinkers | Concrete → Formal | Abstract thinking emerges |
+| 5 | 14-18 | Young Strategists | Formal Operational | Advanced reasoning, identity formation |
 
 > For Erikson psychosocial stage mapping, see Pedagogy Reference §2.2.  
 > For Theory of Mind stages, see Pedagogy Reference §2.3 (Wellman & Liu, 2004 5-stage scale).
@@ -312,7 +317,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ---
 
-# 3. AGES 5-7: EARLY EXPLORERS
+# 3. AGES 6-7: EARLY EXPLORERS
 
 ### Anchor References
 - Piaget (1952) — preoperational → concrete operational transition
@@ -394,7 +399,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 3.5 CASEL Focus *(NEW v2.0)*
 
-| CASEL Competency | Available at 5-7? |
+| CASEL Competency | Available at 6-7? |
 |------------------|--------------------|
 | **Self-Awareness** | ✅ Naming felt emotion in language |
 | **Self-Management** | ✅ Simple strategies (breath, count, ask) |
@@ -425,7 +430,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 3.8 Safety Notes *(NEW v2.0)*
 
-| Safety Concern | Status at 5-7 |
+| Safety Concern | Status at 6-7 |
 |----------------|---------------|
 | Open input (text/voice) | 🚫 Disabled for free-form; allowed for closed-answer voice |
 | Peer contact | 🚫 None |
@@ -434,7 +439,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 | PII redaction | Not applicable |
 | Privacy education | Through parent |
 
-## 3.9 Design Implications for Ages 5-7
+## 3.9 Design Implications for Ages 6-7
 
 ### Allowed Question Types
 ✅ `image-choice`  
@@ -489,7 +494,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 ❌ Hypotheticals ("What if you were on the moon?")  
 ❌ Multi-variable optimization
 
-## 3.10 Banned Words / Patterns for 5-7 *(NEW v2.0)*
+## 3.10 Banned Words / Patterns for 6-7 *(NEW v2.0)*
 
 🚫 "What would happen if..." (hypothetical)  
 🚫 "Why did you choose that?" (introspection still too abstract)  
@@ -503,7 +508,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 🚫 Public score or leaderboard  
 🚫 Ethical dilemmas with no clear concrete consequence
 
-## 3.11 Common Design Mistakes for Ages 5-7
+## 3.11 Common Design Mistakes for Ages 6-7
 
 | ❌ MISTAKE | ✅ FIX |
 |-----------|--------|
@@ -515,7 +520,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ---
 
-# 4. AGES 8-10: YOUNG THINKERS
+# 4. AGES 8-10: GROWING MINDS
 
 ### Anchor References
 - Piaget (1952) — concrete operational mastery
@@ -719,7 +724,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ---
 
-# 5. AGES 11-13: PRETEENS
+# 5. AGES 11-13: RISING THINKERS
 
 ### Anchor References
 - Piaget (1952) — concrete → formal operational transition
@@ -916,7 +921,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ---
 
-# 6. AGES 14-17: TEENS
+# 6. AGES 14-18: YOUNG STRATEGISTS
 
 ### Anchor References
 - Piaget (1952) — formal operational mastery
@@ -1003,7 +1008,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 6.5 CASEL Focus *(NEW v2.0)*
 
-| CASEL Competency | Available at 14-17? |
+| CASEL Competency | Available at 14-18? |
 |------------------|----------------------|
 | **Self-Awareness** | ✅ Bias awareness, identity, values |
 | **Self-Management** | ✅ Mindfulness, long-term goals, stress strategies |
@@ -1025,7 +1030,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 6.7 Safety Notes *(NEW v2.0)*
 
-| Safety Concern | Status at 14-17 |
+| Safety Concern | Status at 14-18 |
 |----------------|------------------|
 | Open input (text/voice) | ✅ Full essay-length |
 | Disclosure-of-harm protocol | 🔴 **MUST BE LIVE** |
@@ -1036,7 +1041,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 | Digital footprint | Awareness curriculum appropriate |
 | Identity & UNCRC Art. 12 | Strong voice; opt-in to parent visibility levels |
 
-## 6.8 Design Implications for Ages 14-17
+## 6.8 Design Implications for Ages 14-18
 
 ### Allowed Question Types
 ✅ ALL question types including:  
@@ -1089,7 +1094,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 ❌ Condescension (treat as adults)  
 ❌ Oversimplification (they can handle complexity)
 
-## 6.9 Banned Words / Patterns for 14-17 *(NEW v2.0)*
+## 6.9 Banned Words / Patterns for 14-18 *(NEW v2.0)*
 
 🚫 Childish visuals / language  
 🚫 Trait praise  
@@ -1101,7 +1106,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 🚫 Behavioural ads  
 🚫 Dark-pattern engagement loops
 
-## 6.10 Common Design Mistakes for Ages 14-17
+## 6.10 Common Design Mistakes for Ages 14-18
 
 | ❌ MISTAKE | ✅ FIX |
 |-----------|--------|
@@ -1116,7 +1121,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 # 7. CROSS-AGE COMPARISON TABLE
 
-| Capability | Ages 3-5 | Ages 5-7 | Ages 8-10 | Ages 11-13 | Ages 14-17 |
+| Capability | Ages 3-5 | Ages 6-7 | Ages 8-10 | Ages 11-13 | Ages 14-18 |
 |------------|----------|----------|-----------|------------|------------|
 | **Working Memory (Cowan)** | 2-3 items | 3-4 items | ~5 items | 4-6 items | 4-6 items (adult) |
 | **Attention Span** | 5-10 min | 10-15 min | 15-25 min | 20-30 min | 30-45 min |
@@ -1149,7 +1154,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 > Cross-link: `doc/BLOOM_TAXONOMY_LAYER.md` is the authoritative spec. This table is the at-a-glance reference.
 
-| Bloom Level | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 |
+| Bloom Level | 3-5 | 6-7 | 8-10 | 11-13 | 14-18 |
 |-------------|-----|-----|------|-------|-------|
 | REMEMBER    | ✅  | ✅  | ✅   | ✅    | ✅    |
 | UNDERSTAND  | ✅  | ✅  | ✅   | ✅    | ✅    |
@@ -1162,7 +1167,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 8.2 Executive Function × Age
 
-| EF Component | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 |
+| EF Component | 3-5 | 6-7 | 8-10 | 11-13 | 14-18 |
 |--------------|-----|-----|------|-------|-------|
 | **Working Memory** | 2-3 | 3-4 | ~5 | 4-6 | 4-6 (adult) |
 | **Inhibitory Control** | Emerging (5-10s, with modelling) | 10-15s | Sustained | Adult-like (calm) | Adult* |
@@ -1175,7 +1180,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## 8.3 Modality × Age
 
-| Modality | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 |
+| Modality | 3-5 | 6-7 | 8-10 | 11-13 | 14-18 |
 |----------|-----|-----|------|-------|-------|
 | Audio (TTS) | **MANDATORY** | **MANDATORY** | Optional | Optional | Rarely needed |
 | Visual | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** | **REQUIRED** |
@@ -1193,7 +1198,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 
 ## Quick Reference: Can I Use This Feature for This Age?
 
-| Feature | 3-5 | 5-7 | 8-10 | 11-13 | 14-17 |
+| Feature | 3-5 | 6-7 | 8-10 | 11-13 | 14-18 |
 |---------|-----|-----|------|-------|-------|
 | **Drag-and-drop** | ✅ (2-3 categories) | ✅ (4-5 categories) | ✅ | ✅ | ✅ |
 | **If-then reasoning** | ❌ | ✅ (simple) | ✅ | ✅ | ✅ |
@@ -1243,7 +1248,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 - [ ] Multisensory: audio + visual + gesture
 - [ ] No open input (text or free voice)
 
-### Ages 5-7
+### Ages 6-7
 - [ ] Max 4 choices
 - [ ] Max 5 steps in sequence
 - [ ] All text has TTS (auto-play after 3s pause)
@@ -1285,7 +1290,7 @@ Per Diamond (2013), the three core EF components emerge as follows at 3-5:
 - [ ] Teen-controlled visibility of reflections (UNCRC Art. 12)
 - [ ] No surveillance-style parent dashboard
 
-### Ages 14-17
+### Ages 14-18
 - [ ] No arbitrary limits (adult cognition)
 - [ ] Complex ethics, formal logic OK
 - [ ] Future planning (years ahead)

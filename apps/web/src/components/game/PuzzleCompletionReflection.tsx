@@ -32,7 +32,7 @@ import { speakText, stopSpeaking } from '@/lib/tts';
 // =============================================================================
 
 export type PuzzleGameType = 'tower-hanoi' | 'sudoku' | 'santa-delivery';
-export type AgeBand = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeBand = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 export interface PuzzleResult {
   gameType: PuzzleGameType;
@@ -109,10 +109,10 @@ const GAME_SKILLS: Record<PuzzleGameType, { id: string; name: string; emoji: str
 
 function getAgeBand(age: number): AgeBand {
   if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
+  if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 const CELEBRATION_MESSAGES: Record<AgeBand, Record<'bronze' | 'silver' | 'gold' | 'perfect', string>> = {
@@ -122,7 +122,7 @@ const CELEBRATION_MESSAGES: Record<AgeBand, Record<'bronze' | 'silver' | 'gold' 
     gold: 'Amazing! You are super smart! 🌟',
     perfect: 'Perfect! You are a puzzle champion! 🏆',
   },
-  '5-7': {
+  '6-7': {
     bronze: 'Great job finishing the puzzle! Keep practicing! 🎉',
     silver: 'Wonderful work! You solved it really well! ⭐',
     gold: 'Fantastic! Your brain is getting stronger! 🌟',
@@ -140,7 +140,7 @@ const CELEBRATION_MESSAGES: Record<AgeBand, Record<'bronze' | 'silver' | 'gold' 
     gold: 'Impressive strategic thinking!',
     perfect: 'Masterful performance! Optimal solution achieved.',
   },
-  '14-17': {
+  '14-18': {
     bronze: 'Challenge completed. Analyze what could improve.',
     silver: 'Good execution. Strong logical reasoning shown.',
     gold: 'Excellent efficiency and planning.',
@@ -168,7 +168,7 @@ function getReflectionQuestions(gameType: PuzzleGameType, ageBand: AgeBand): Ref
   }
 
   // Ages 5-7: Two simple questions
-  if (ageBand === '5-7') {
+  if (ageBand === '6-7') {
     const questions: ReflectionQuestion[] = [
       {
         id: 'feeling',
@@ -276,7 +276,7 @@ function calculateSkillAwards(
   ageBand: AgeBand
 ): SkillAward[] {
   const gameSkills = GAME_SKILLS[result.gameType];
-  const maxPointsPerSkill = ageBand === '3-5' ? 10 : ageBand === '5-7' ? 15 : 20;
+  const maxPointsPerSkill = ageBand === '3-5' ? 10 : ageBand === '6-7' ? 15 : 20;
 
   return gameSkills.map(skill => {
     let points: number;
@@ -286,7 +286,7 @@ function calculateSkillAwards(
       points = result.completed ? maxPointsPerSkill : Math.round(maxPointsPerSkill * 0.7);
     }
     // Ages 5-7: Mostly completion, small bonus for efficiency
-    else if (ageBand === '5-7') {
+    else if (ageBand === '6-7') {
       const completionPoints = result.completed ? maxPointsPerSkill * 0.8 : maxPointsPerSkill * 0.5;
       const efficiencyBonus = Math.round((result.score / 100) * (maxPointsPerSkill * 0.2));
       points = Math.round(completionPoints + efficiencyBonus);

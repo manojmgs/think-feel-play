@@ -28,22 +28,22 @@ const EQ_SUB_SKILLS_META = [
   { id: 'EQ_RESILIENCE', label: 'Resilience', description: 'Bouncing back from setbacks with a growth mindset', competencies: ['perseverance', 'help-seeking', 'adaptive-thinking'] },
 ] as const;
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 
 const BLOOM_BY_BAND: Record<string, string[]> = {
   '3-5': ['REMEMBER', 'UNDERSTAND'],
-  '5-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 const CHARACTER_RULES: Record<string, string> = {
   '3-5': 'Use animal characters: Benny Bear, Sofia Squirrel, Milo Mouse, Priya Parrot, Omar Otter. Spread ≥3 species across 5 questions.',
-  '5-7': 'Named human children: Ravi, Ananya, Sofia, Mateo, Liam, Emma, Mei, Amara, Kofi, Noor, Layla. Use ≥3 cultural pools per set.',
+  '6-7': 'Named human children: Ravi, Ananya, Sofia, Mateo, Liam, Emma, Mei, Amara, Kofi, Noor, Layla. Use ≥3 cultural pools per set.',
   '8-10': 'Same diversity pools as 5-7 but older contexts (tweens, not young children). Maya, Aarav, Sofia, Liam, Priya.',
   '11-13': 'Gender-neutral names welcome: Taylor, Jordan, Alex, Riley, Morgan. Peer and digital scenarios.',
-  '14-17': 'Mature characters: Kai, Noor, Sage, Rohan, Ivy. Complex dilemmas, philosophical depth.',
+  '14-18': 'Mature characters: Kai, Noor, Sage, Rohan, Ivy. Complex dilemmas, philosophical depth.',
 };
 
 interface AIPromptAssistantProps {
@@ -57,7 +57,7 @@ export const AIPromptAssistant: React.FC<AIPromptAssistantProps> = ({
   userRole,
 }) => {
   const [selectedSkill, setSelectedSkill] = useState('EQ_EMPATHY');
-  const [selectedBand, setSelectedBand] = useState('5-7');
+  const [selectedBand, setSelectedBand] = useState('6-7');
   const [setIndex, setSetIndex] = useState(0);
   const [theme, setTheme] = useState('');
   const [copied, setCopied] = useState(false);
@@ -90,7 +90,7 @@ TARGET:
 - Sub-skill: ${selectedSkill} (${skill?.description})
 - Core competencies: ${skill?.competencies.join(', ')}
 - Age band: ${selectedBand}
-- Difficulty: ${selectedBand === '3-5' || selectedBand === '5-7' ? 'easy' : selectedBand === '8-10' ? 'medium' : 'hard'}
+- Difficulty: ${selectedBand === '3-5' || selectedBand === '6-7' ? 'easy' : selectedBand === '8-10' ? 'medium' : 'hard'}
 - Set index: ${setIndex}
 - Theme: "${themeStr}"
 
@@ -129,7 +129,7 @@ Generate exactly 5 questions. Each question object:
   ageBand: '${selectedBand}',
   bloomLevel: '...', // from allowed levels
   competencyId: '...', // from: ${skill?.competencies.join(', ')}
-  context: 'playground' | 'classroom' | 'home' | 'new-place'${selectedBand !== '3-5' && selectedBand !== '5-7' ? " | 'online'" : ''},
+  context: 'playground' | 'classroom' | 'home' | 'new-place'${selectedBand !== '3-5' && selectedBand !== '6-7' ? " | 'online'" : ''},
   perspective: 'actor' | 'observer' | 'recipient' | 'bystander',
   emotionalProximity: 'stranger' | 'friend' | 'family'${selectedBand !== '3-5' ? " | 'self'" : ''},
   regulationRequired: 1 | 2, // never 3 for first question
@@ -257,7 +257,7 @@ Sub-skill: ${skill?.label} | Ages: ${selectedBand} | Bloom: ${bloomLevels.join('
           <strong>📏 Constraints</strong>
           <p style={{ margin: '4px 0 0', fontSize: 13 }}>
             {maxChoices} choices per question • {selectedBand === '3-5' ? 'No self-proximity' : 'All proximities'} •
-            {selectedBand === '3-5' || selectedBand === '5-7' ? ' No online context' : ' Online allowed'}
+            {selectedBand === '3-5' || selectedBand === '6-7' ? ' No online context' : ' Online allowed'}
           </p>
         </div>
       </div>

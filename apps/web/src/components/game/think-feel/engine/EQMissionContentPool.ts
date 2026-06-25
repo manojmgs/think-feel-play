@@ -27,10 +27,10 @@ interface IMissionContentPool {
 /** Age band normalization for EQ data */
 const LEGACY_AGE_GROUP_MAP: Readonly<Record<string, string>> = {
   '3-5': '3-5',
-  '5-7': '5-7',
+  '6-7': '6-7',
   '8-10': '8-10',
   '11-13': '11-13',
-  '14-17': '14-17',
+  '14-18': '14-18',
 };
 
 /** EQ content pool — queries canonical think-feel data for the Mission Engine */

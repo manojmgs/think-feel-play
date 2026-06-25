@@ -22,7 +22,7 @@ describe('pacingScore', () => {
 
 describe('scoreChallenge — full composition', () => {
   const challenge: ExecChallenge = {
-    id: 't', subSkill: 'EXEC_INITIATION', ageBand: '5-7',
+    id: 't', subSkill: 'EXEC_INITIATION', ageBand: '6-7',
     setId: 's', setIndex: 1,
     prompt: { en: 'x', hi: 'x', es: 'x' },
     timeBoxMs: 60_000, requiredSteps: 1,

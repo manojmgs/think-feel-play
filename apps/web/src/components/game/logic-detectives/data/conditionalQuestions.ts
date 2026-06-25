@@ -21,14 +21,14 @@ import { applyPuzzleLocaleOverrides } from './puzzleLocales';
 import { logicConditionalQuestionsLocaleOverrides } from './conditionalQuestionsLocales';
 // ─────────────────────────────────────────────────────────────────────────────
 // Ages 5-7 (age 7) — Simple daily-life conditionals, max 3 choices
-// LogicPuzzleQuestion format (ageBand: '5-7')
+// LogicPuzzleQuestion format (ageBand: '6-7')
 // TODO: Add Q3/5, Q4/5, Q5/5 — LOGIC_CONDITIONAL 5-7
 // ─────────────────────────────────────────────────────────────────────────────
 const baseLogicConditionalPuzzles: LogicPuzzleQuestion[] = [
     // Q1/5
     {
         id: 'lp-cond-57-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -113,7 +113,7 @@ const baseLogicConditionalPuzzles: LogicPuzzleQuestion[] = [
     // Q2/5
     {
         id: 'lp-cond-57-002',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -197,7 +197,7 @@ const baseLogicConditionalPuzzles: LogicPuzzleQuestion[] = [
     },
     {
         id: "lp-cond-57-003",
-        ageBand: "5-7",
+        ageBand: "6-7",
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -239,7 +239,7 @@ const baseLogicConditionalPuzzles: LogicPuzzleQuestion[] = [
     },
     {
         id: "lp-cond-57-004",
-        ageBand: "5-7",
+        ageBand: "6-7",
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -281,7 +281,7 @@ const baseLogicConditionalPuzzles: LogicPuzzleQuestion[] = [
     },
     {
         id: "lp-cond-57-005",
-        ageBand: "5-7",
+        ageBand: "6-7",
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {

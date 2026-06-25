@@ -26,7 +26,7 @@ describe('LegacyQuestionAdapter', () => {
         ],
         skill: 'emotion' as const,
         difficulty: 'easy' as const,
-        ageGroup: '5-7',
+        ageGroup: '6-7',
       };
 
       const result = convertBasicQuestion(legacy);
@@ -34,7 +34,7 @@ describe('LegacyQuestionAdapter', () => {
       expect(result.id).toBe('test-basic-1');
       expect(result.pillar).toBe('EQ');
       expect(result.subSkillId).toBe('eq.emotion-awareness');
-      expect(result.ageBand).toBe('5-7');
+      expect(result.ageBand).toBe('6-7');
       expect(result.difficulty).toBe('easy');
       expect(result.questionType).toBe('consequence');
       expect(result.scenario.title).toBe('How does Tommy feel?');
@@ -76,7 +76,7 @@ describe('LegacyQuestionAdapter', () => {
           { id: 'b', action: 'Grab toy back', helpfulness: 2 as const, consequence: { immediate: 'Both upset.', characterReaction: 'frustrated' as const, situationChange: 'worsens' as const }, thinkingPattern: 'Reactive', emoji: '👋' },
         ],
         skill: 'empathy' as const,
-        ageGroup: '5-7' as const,
+        ageGroup: '6-7' as const,
         difficulty: 'easy' as const,
         tags: ['conflict'],
       };
