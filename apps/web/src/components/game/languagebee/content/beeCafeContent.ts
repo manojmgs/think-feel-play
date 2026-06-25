@@ -371,6 +371,121 @@ const CAFE_ORDER_A2: ScenarioPack = {
 };
 
 /**
+ * Café Order B1: the café family's top tier. Bee greets, orders with a small
+ * adjustment, confirms, thanks, then handles a small real-world choice
+ * (here vs. takeaway). Five beats; the trailing beats trim for younger bands.
+ * Spanish keeps the café-family convention "el camarero" (EN: "barista").
+ */
+const CAFE_ORDER_B1: ScenarioPack = {
+  id: 'cafe-order-b1',
+  context: SCENARIO_CONTEXT.cafe,
+  cefr: 'B1',
+  ageBands: A2_BANDS,
+  languages: SUPPORTED,
+  beats: [
+    {
+      id: 'greet',
+      prompt: {
+        en: 'Bee enters a warm café in Spain.',
+        es: 'Bee entra en una cafetería acogedora en España.',
+      },
+      reactions: {
+        warm: { en: 'The barista smiles at Bee.', es: 'El camarero sonríe a Bee.' },
+        neutral: { en: 'The barista is ready to listen.', es: 'El camarero está listo para escuchar.' },
+        shy: { en: 'The barista waits kindly.', es: 'El camarero espera con amabilidad.' },
+      },
+      choices: [
+        { id: 'greet-warm', conceptId: 'cafe-greet', warmth: 'warm', phrase: { en: 'Good morning! How are you today?', es: '¡Buenos días! ¿Qué tal hoy?' } },
+        { id: 'greet-neutral', conceptId: 'cafe-greet', warmth: 'neutral', phrase: { en: 'Good morning.', es: 'Buenos días.' } },
+        { id: 'greet-shy', conceptId: 'cafe-greet', warmth: 'shy', phrase: { en: 'Hi… good morning.', es: 'Hola… buenos días.' } },
+      ],
+    },
+    {
+      id: 'order',
+      prompt: {
+        en: 'Bee wants a warm drink for the table.',
+        es: 'Bee quiere una bebida caliente para la mesa.',
+      },
+      reactions: {
+        warm: { en: 'The barista writes the order.', es: 'El camarero apunta el pedido.' },
+        neutral: { en: 'The café feels calm.', es: 'La cafetería está tranquila.' },
+        shy: { en: 'Bee speaks softly and clearly.', es: 'Bee habla bajito y claro.' },
+      },
+      choices: [
+        { id: 'order-warm', conceptId: 'cafe-order', warmth: 'warm', phrase: { en: 'I would like a warm cacao, please, but with little sugar.', es: 'Quisiera un cacao caliente, por favor, pero con poco azúcar.' } },
+        { id: 'order-neutral', conceptId: 'cafe-order', warmth: 'neutral', phrase: { en: 'A warm cacao with little sugar, please.', es: 'Un cacao caliente con poco azúcar, por favor.' } },
+        { id: 'order-shy', conceptId: 'cafe-order', warmth: 'shy', phrase: { en: 'A cacao, please… with little sugar.', es: 'Un cacao, por favor… con poco azúcar.' } },
+      ],
+    },
+    {
+      id: 'confirm',
+      prompt: {
+        en: 'The barista repeats the order.',
+        es: 'El camarero repite el pedido.',
+      },
+      reactions: {
+        warm: { en: 'The order is clear.', es: 'El pedido queda claro.' },
+        neutral: { en: 'The barista checks the cup.', es: 'El camarero revisa la taza.' },
+        shy: { en: 'Bee nods gently.', es: 'Bee asiente con calma.' },
+      },
+      choices: [
+        { id: 'confirm-warm', conceptId: 'cafe-confirm', warmth: 'warm', phrase: { en: 'Yes, that is right. Thank you.', es: 'Sí, eso está bien. Gracias.' } },
+        { id: 'confirm-neutral', conceptId: 'cafe-confirm', warmth: 'neutral', phrase: { en: 'Yes, a warm cacao with little sugar.', es: 'Sí, un cacao caliente con poco azúcar.' } },
+        { id: 'confirm-shy', conceptId: 'cafe-confirm', warmth: 'shy', phrase: { en: "Yes… that's it.", es: 'Sí… eso es.' } },
+      ],
+    },
+    {
+      id: 'thank',
+      prompt: {
+        en: 'Bee wants to be polite.',
+        es: 'Bee quiere ser amable.',
+      },
+      reactions: {
+        warm: { en: 'The barista feels happy to help.', es: 'El camarero se alegra de ayudar.' },
+        neutral: { en: 'The barista prepares the cacao.', es: 'El camarero prepara el cacao.' },
+        shy: { en: 'Bee smiles softly.', es: 'Bee sonríe con suavidad.' },
+      },
+      choices: [
+        { id: 'thank-warm', conceptId: 'cafe-thanks', warmth: 'warm', phrase: { en: 'Thank you very much. It smells great.', es: 'Muchas gracias. Huele genial.' } },
+        { id: 'thank-neutral', conceptId: 'cafe-thanks', warmth: 'neutral', phrase: { en: 'Thank you.', es: 'Gracias.' } },
+        { id: 'thank-shy', conceptId: 'cafe-thanks', warmth: 'shy', phrase: { en: 'Thanks… it looks nice.', es: 'Gracias… tiene buena pinta.' } },
+      ],
+    },
+    {
+      id: 'small-problem',
+      prompt: {
+        en: 'The barista asks if Bee wants it here or takeaway.',
+        es: 'El camarero pregunta si Bee lo quiere para tomar aquí o para llevar.',
+      },
+      reactions: {
+        warm: { en: 'The barista waits with the cup.', es: 'El camarero espera con la taza.' },
+        neutral: { en: 'Bee looks at the table.', es: 'Bee mira la mesa.' },
+        shy: { en: 'Bee thinks for a moment.', es: 'Bee piensa un momento.' },
+      },
+      choices: [
+        { id: 'small-problem-warm', conceptId: 'cafe-small-problem', warmth: 'warm', phrase: { en: 'For here, please, because I will sit with my friend.', es: 'Para tomar aquí, por favor, porque voy a sentarme con mi amigo.' } },
+        { id: 'small-problem-neutral', conceptId: 'cafe-small-problem', warmth: 'neutral', phrase: { en: 'For here, please.', es: 'Para tomar aquí, por favor.' } },
+        { id: 'small-problem-shy', conceptId: 'cafe-small-problem', warmth: 'shy', phrase: { en: 'Here, please… at the table.', es: 'Aquí, por favor… en la mesa.' } },
+        {
+          id: 'small-problem-large',
+          conceptId: 'cafe-small-problem-wrong-item',
+          warmth: 'neutral',
+          phrase: { en: 'A large cacao, please.', es: 'Un cacao grande, por favor.' },
+          outcome: {
+            kind: 'off-target',
+            mistakeType: 'comprehension',
+            repair: {
+              en: 'The barista is asking where Bee will drink it. You can try again or keep it.',
+              es: 'El camarero pregunta dónde tomará Bee el cacao. Puedes probar otra vez o seguir.',
+            },
+          },
+        },
+      ],
+    },
+  ],
+};
+
+/**
  * School Day A1: Bee needs a pencil and asks a classmate for help.
  * Beats: ask → receive → thank. The trailing thank-you beat is droppable so the
  * scene stays coherent when `cappedBeats` trims for the 3–5 / 5–7 bands.
@@ -574,6 +689,7 @@ const BIRTHDAY_GIFT_A1: ScenarioPack = {
 export const SCENARIO_CATALOG: readonly ScenarioPack[] = [
   CAFE_ORDER_A1,
   CAFE_ORDER_A2,
+  CAFE_ORDER_B1,
   SCHOOL_PENCIL_A1,
   BIRTHDAY_GIFT_A1,
 ];
