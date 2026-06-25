@@ -18,7 +18,9 @@ import {
 
 describe('Bee Café content — buildBeeCafeScenario', () => {
   it('builds the café scene for an English target', () => {
-    const scene = buildBeeCafeScenario('en', 'en');
+    // Pin to the A2 café tier — asserts scene shape, not tier selection (a B1
+    // café pack now sits above A2 and would otherwise be the default ceiling).
+    const scene = buildBeeCafeScenario('en', 'en', { cefrLevel: 'A2' });
     expect(scene).not.toBeNull();
     expect(scene?.targetLanguage).toBe('en');
     expect(scene?.beats).toHaveLength(4);
@@ -35,7 +37,8 @@ describe('Bee Café content — buildBeeCafeScenario', () => {
   });
 
   it('serves Spanish narration when the support language is Spanish', () => {
-    const scene = buildBeeCafeScenario('es', 'es')!;
+    // Pin to A2 — its greet narration names "el camarero"; asserts ES narration.
+    const scene = buildBeeCafeScenario('es', 'es', { cefrLevel: 'A2' })!;
     expect(scene.beats[0].prompt).toContain('camarero');
   });
 
@@ -61,7 +64,9 @@ describe('Bee Café content — buildBeeCafeScenario', () => {
 
   it('plays end-to-end through the real scene and emits one SR signal per beat', () => {
     const scene = buildBeeCafeScenario('es', 'en')!;
-    let state = startScenario(scene, '8-10');
+    // Use the 14-18 band so the default (B1, 5 beats) plays untrimmed and the
+    // SR-signal-per-beat invariant holds against the full scene length.
+    let state = startScenario(scene, '14-18');
     let done = false;
     while (!done) {
       const beat = currentBeat(state)!;
@@ -92,9 +97,9 @@ describe('Bee Café catalog — selectScenarioPack', () => {
   });
 
   it('serves the highest authored café tier within the child CEFR ceiling', () => {
-    // A café pack is authored at A1 and A2. A B2 child has no B2 pack, so the
-    // selector serves the closest appropriate challenge in reach — the A2 tier.
-    expect(selectScenarioPack('es', { cefrLevel: 'B2' })?.cefr).toBe('A2');
+    // Café packs are authored at A1, A2 and B1. A B2 child has no B2 pack, so the
+    // selector serves the closest appropriate challenge in reach — the B1 tier.
+    expect(selectScenarioPack('es', { cefrLevel: 'B2' })?.cefr).toBe('B1');
   });
 
   it('excludes packs not written for the child age band', () => {
@@ -195,6 +200,48 @@ describe('Bee Café catalog — School Day A1 pack (Step 5.2)', () => {
     expect((eraser.outcome as Record<string, unknown>).reaction).toBeUndefined();
   });
 });
+
+describe('Bee Café catalog — Café Order B1 pack (Step C1)', () => {
+  it('registers a cafe-order-b1 pack at CEFR B1 with five beats', () => {
+    const b1 = SCENARIO_CATALOG.find((pack) => pack.id === 'cafe-order-b1');
+    expect(b1).toBeDefined();
+    expect(b1?.context).toBe(SCENARIO_CONTEXT.cafe);
+    expect(b1?.cefr).toBe('B1');
+    expect(b1?.ageBands).toEqual(['6-7', '8-10', '11-13', '14-18']);
+    expect(b1?.beats.map((beat) => beat.id)).toEqual(['greet', 'order', 'confirm', 'thank', 'small-problem']);
+  });
+
+  it('selects the B1 café pack for a B1 child and still serves A2 for an A2 child', () => {
+    const b1 = selectScenarioPack('es', { context: SCENARIO_CONTEXT.cafe, cefrLevel: 'B1', ageBand: '11-13' });
+    expect(b1?.id).toBe('cafe-order-b1');
+    expect(b1?.cefr).toBe('B1');
+
+    const a2 = selectScenarioPack('es', { context: SCENARIO_CONTEXT.cafe, cefrLevel: 'A2', ageBand: '11-13' });
+    expect(a2?.id).toBe('cafe-order-a2');
+  });
+
+  it('maps the large-cacao off-target into an engine off-target outcome (comprehension)', () => {
+    const b1 = SCENARIO_CATALOG.find((pack) => pack.id === 'cafe-order-b1')!;
+    const scene = toScenario(b1, 'es', 'en', 'es');
+    const smallProblem = scene.beats.find((beat) => beat.id === 'small-problem')!;
+    const large = smallProblem.choices.find((choice) => choice.id === 'small-problem-large')!;
+    expect(large.outcome?.kind).toBe('off-target');
+    if (large.outcome?.kind === 'off-target') {
+      expect(large.outcome.mistakeType).toBe('comprehension');
+    }
+  });
+
+  it('keeps the café-family Spanish convention "el camarero" (not "barista")', () => {
+    const b1 = SCENARIO_CATALOG.find((pack) => pack.id === 'cafe-order-b1')!;
+    const spanishNarration = b1.beats.flatMap((beat) => [
+      beat.prompt.es,
+      ...Object.values(beat.reactions).map((reaction) => reaction.es),
+    ]);
+    expect(spanishNarration.some((line) => /camarero/i.test(line))).toBe(true);
+    expect(spanishNarration.some((line) => /barista/i.test(line))).toBe(false);
+  });
+});
+
 
 describe('Bee Café content — authored off-target outcomes (outer-AI content contract)', () => {
   // The Café A1 pack now ships one authored off-target choice (order-juice). The
