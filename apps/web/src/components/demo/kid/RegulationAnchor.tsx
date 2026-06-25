@@ -27,7 +27,7 @@ function getAnchordConfig(ageGroup: AgeGroup) {
   if (ageGroup === '3-5') {
     return { type: 'belly' as const, tapsRequired: 3, label: 'Belly Breathing' };
   }
-  if (ageGroup === '5-7') {
+  if (ageGroup === '6-7') {
     return { type: 'count' as const, tapsRequired: 4, label: 'Counting Breaths' };
   }
   return { type: 'box' as const, tapsRequired: 4, label: 'Box Breathing' };

@@ -28,10 +28,10 @@ type DemoLookupState = 'idle' | 'checking' | 'error';
 
 const AGE_BAND_LABELS: Record<DemoAgeBand, string> = {
   '3-5': 'Ages 3–5',
-  '5-7': 'Ages 5–7',
+  '6-7': 'Ages 6–7',
   '8-10': 'Ages 8–10',
   '11-13': 'Ages 11–13',
-  '14-17': 'Ages 14–17',
+  '14-18': 'Ages 14–18',
 };
 
 /** First screen for kid demo starts, including optional email-based restore. */
@@ -41,7 +41,7 @@ export const DemoStartScreen = ({ onStart, onBack }: DemoStartScreenProps) => (
 
 function DemoStartScreenContainer({ onStart, onBack }: DemoStartScreenProps) {
   const [childNickname, setChildNickname] = useState('');
-  const [ageBand, setAgeBand] = useState<DemoAgeBand>('5-7');
+  const [ageBand, setAgeBand] = useState<DemoAgeBand>('6-7');
   const [email, setEmail] = useState('');
   const [crossDeviceConsent, setCrossDeviceConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);

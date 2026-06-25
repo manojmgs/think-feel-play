@@ -58,17 +58,17 @@ interface PersonaliseStepProps {
 
 const AGE_TO_GROUP: Record<number, AgeGroup> = {
   3: '3-5', 4: '3-5', 5: '3-5',
-  6: '5-7', 7: '5-7',
+  6: '6-7', 7: '6-7',
   8: '8-10', 9: '8-10', 10: '8-10',
   11: '11-13', 12: '11-13', 13: '11-13',
-  14: '14-17', 15: '14-17', 16: '14-17', 17: '14-17',
+  14: '14-18', 15: '14-18', 16: '14-18', 17: '14-18',
 };
 
 function PersonaliseStep({ onComplete }: PersonaliseStepProps) {
   const [name, setName] = useState('');
   const [age, setAge] = useState(7);
 
-  const ageGroup = AGE_TO_GROUP[age] ?? '5-7';
+  const ageGroup = AGE_TO_GROUP[age] ?? '6-7';
 
   const handleSubmit = () => {
     if (!name.trim()) return;
@@ -157,7 +157,7 @@ function CharacterIntroStep({
   ageGroup: AgeGroup;
   onNext: () => void;
 }) {
-  const isYoung = ageGroup === '3-5' || ageGroup === '5-7' || ageGroup === '8-10';
+  const isYoung = ageGroup === '3-5' || ageGroup === '6-7' || ageGroup === '8-10';
   const character = isYoung ? '🐻' : '🧑';
   const characterName = isYoung ? 'Bear' : 'Alex';
 
@@ -462,7 +462,7 @@ export function DemoKidFlow({ onConvert, onContinueLocal }: DemoKidFlowProps) {
   const [step, setStep] = useState<FlowStep>('personalise');
   const [childName, setChildName] = useState('');
   const [age, setAge] = useState(7);
-  const [ageGroup, setAgeGroup] = useState<AgeGroup>('5-7');
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>('6-7');
   const [collectedAnswers, setCollectedAnswers] = useState<DemoQuestionAnswer[]>([]);
   const [currentQuestion, setCurrentQuestion] = useState<QuestionDelivery | null>(null);
   const [demoProfileId, setDemoProfileId] = useState('');
