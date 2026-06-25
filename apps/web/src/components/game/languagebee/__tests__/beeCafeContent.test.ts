@@ -177,6 +177,25 @@ describe('Bee Café catalog — Café Order A2 pack (Step 5.1)', () => {
   });
 });
 
+describe('Bee Café catalog — School Day A1 pack (Step 5.2)', () => {
+  it('ships the ask-eraser off-target repair on the school-pencil ask beat', () => {
+    const school = SCENARIO_CATALOG.find((pack) => pack.id === 'school-pencil')!;
+    expect(school.context).toBe(SCENARIO_CONTEXT.school);
+
+    const ask = school.beats.find((beat) => beat.id === 'ask')!;
+    const eraser = ask.choices.find((choice) => choice.id === 'ask-eraser')!;
+    expect(eraser.conceptId).toBe('school-pencil-wrong-item');
+    expect(eraser.outcome?.kind).toBe('off-target');
+    if (eraser.outcome?.kind === 'off-target') {
+      expect(eraser.outcome.mistakeType).toBe('comprehension');
+      expect(eraser.outcome.repair.en).toBeTruthy();
+      expect(eraser.outcome.repair.es).toBeTruthy();
+    }
+    // Off-target is repair-only for now — no acknowledgement reaction authored.
+    expect((eraser.outcome as Record<string, unknown>).reaction).toBeUndefined();
+  });
+});
+
 describe('Bee Café content — authored off-target outcomes (outer-AI content contract)', () => {
   // The Café A1 pack now ships one authored off-target choice (order-juice). The
   // fixture test below still proves the DATA→ENGINE retry/plant wiring end-to-end.
