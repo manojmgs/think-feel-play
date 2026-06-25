@@ -1,0 +1,30 @@
+{
+  "context": "cafe",
+  "cefr": "A1",
+  "languagePair": {
+    "support": "en",
+    "target": "es"
+  },
+  "ageBands": ["3-5", "6-7", "8-10", "11-13", "14-18"],
+  "scenarioId": "cafe-order",
+  "beatId": "order",
+  "choices": [
+    {
+      "id": "order-juice",
+      "conceptId": "cafe-order-wrong-item",
+      "warmth": "shy",
+      "phrase": {
+        "en": "I want a juice, please.",
+        "es": "Quiero un zumo, por favor."
+      },
+      "outcome": {
+        "kind": "off-target",
+        "mistakeType": "comprehension",
+        "repair": {
+          "en": "Bee peeks at the warm drinks. Today Bee dreams of a cozy cocoa — you can try again or keep it.",
+          "es": "Bee mira las bebidas calientes. Hoy Bee sueña con un cacao calentito. Puedes intentarlo otra vez o quedarte con esto."
+        }
+      }
+    }
+  ]
+}
