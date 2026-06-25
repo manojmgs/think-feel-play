@@ -1,0 +1,209 @@
+{
+  "context": "school",
+  "cefr": "A1",
+  "languagePair": {
+    "support": "en",
+    "target": "es"
+  },
+  "ageBands": ["3-5", "6-7", "8-10", "11-13", "14-18"],
+  "scenarioId": "school-pencil",
+  "beats": [
+    {
+      "id": "ask",
+      "intent": "Ask a classmate for a pencil during drawing time.",
+      "prompt": {
+        "en": "Bee needs a pencil for drawing.",
+        "es": "Bee necesita un lápiz para dibujar."
+      },
+      "reactions": {
+        "warm": {
+          "en": "The classmate smiles and listens.",
+          "es": "El compañero sonríe y escucha."
+        },
+        "neutral": {
+          "en": "The classmate looks at Bee.",
+          "es": "El compañero mira a Bee."
+        },
+        "shy": {
+          "en": "The classmate waits kindly.",
+          "es": "El compañero espera con cariño."
+        }
+      },
+      "choices": [
+        {
+          "id": "ask-warm",
+          "conceptId": "school-pencil-ask",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Do you have a pencil, please?",
+            "es": "¿Tienes un lápiz, por favor?"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "ask-neutral",
+          "conceptId": "school-pencil-ask",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "I need a pencil.",
+            "es": "Necesito un lápiz."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "ask-shy",
+          "conceptId": "school-pencil-ask",
+          "warmth": "shy",
+          "phrase": {
+            "en": "Um… a pencil?",
+            "es": "Eh… ¿un lápiz?"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "ask-eraser",
+          "conceptId": "school-pencil-wrong-item",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "Do you have an eraser, please?",
+            "es": "¿Tienes una goma, por favor?"
+          },
+          "outcome": {
+            "kind": "off-target",
+            "mistakeType": "comprehension",
+            "repair": {
+              "en": "Bee needs a pencil for drawing today. You can try again or keep it.",
+              "es": "Bee necesita un lápiz para dibujar hoy. Puedes probar otra vez o seguir."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "receive",
+      "intent": "Accept the pencil from the classmate.",
+      "prompt": {
+        "en": "The classmate gives Bee a pencil.",
+        "es": "El compañero da un lápiz a Bee."
+      },
+      "reactions": {
+        "warm": {
+          "en": "The pencil is ready for drawing.",
+          "es": "El lápiz está listo para dibujar."
+        },
+        "neutral": {
+          "en": "Bee takes the pencil.",
+          "es": "Bee coge el lápiz."
+        },
+        "shy": {
+          "en": "Bee takes it gently.",
+          "es": "Bee lo coge con cuidado."
+        }
+      },
+      "choices": [
+        {
+          "id": "receive-warm",
+          "conceptId": "school-pencil-take",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Thank you. I can draw now.",
+            "es": "Gracias. Ya puedo dibujar."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "receive-neutral",
+          "conceptId": "school-pencil-take",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "I have a pencil.",
+            "es": "Tengo un lápiz."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "receive-shy",
+          "conceptId": "school-pencil-take",
+          "warmth": "shy",
+          "phrase": {
+            "en": "A pencil… thanks.",
+            "es": "Un lápiz… gracias."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        }
+      ]
+    },
+    {
+      "id": "thank",
+      "intent": "Thank the classmate politely.",
+      "prompt": {
+        "en": "Bee wants to thank the classmate.",
+        "es": "Bee quiere dar las gracias al compañero."
+      },
+      "reactions": {
+        "warm": {
+          "en": "The classmate feels happy to help.",
+          "es": "El compañero se alegra de ayudar."
+        },
+        "neutral": {
+          "en": "The classmate nods.",
+          "es": "El compañero asiente."
+        },
+        "shy": {
+          "en": "The classmate smiles softly.",
+          "es": "El compañero sonríe suave."
+        }
+      },
+      "choices": [
+        {
+          "id": "thank-warm",
+          "conceptId": "school-thanks",
+          "warmth": "warm",
+          "phrase": {
+            "en": "Thank you for the pencil!",
+            "es": "¡Gracias por el lápiz!"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "thank-neutral",
+          "conceptId": "school-thanks",
+          "warmth": "neutral",
+          "phrase": {
+            "en": "Thank you.",
+            "es": "Gracias."
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        },
+        {
+          "id": "thank-shy",
+          "conceptId": "school-thanks",
+          "warmth": "shy",
+          "phrase": {
+            "en": "Thanks…",
+            "es": "Gracias…"
+          },
+          "outcome": {
+            "kind": "on-target"
+          }
+        }
+      ]
+    }
+  ]
+}

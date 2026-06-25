@@ -406,6 +406,20 @@ const SCHOOL_PENCIL_A1: ScenarioPack = {
         { id: 'ask-warm', conceptId: 'school-pencil-ask', warmth: 'warm', phrase: { en: 'Do you have a pencil, please?', es: '¿Tienes un lápiz, por favor?' } },
         { id: 'ask-neutral', conceptId: 'school-pencil-ask', warmth: 'neutral', phrase: { en: 'I need a pencil.', es: 'Necesito un lápiz.' } },
         { id: 'ask-shy', conceptId: 'school-pencil-ask', warmth: 'shy', phrase: { en: 'Um… a pencil?', es: 'Eh… ¿un lápiz?' } },
+        {
+          id: 'ask-eraser',
+          conceptId: 'school-pencil-wrong-item',
+          warmth: 'neutral',
+          phrase: { en: 'Do you have an eraser, please?', es: '¿Tienes una goma, por favor?' },
+          outcome: {
+            kind: 'off-target',
+            mistakeType: 'comprehension',
+            repair: {
+              en: 'Bee needs a pencil for drawing today. You can try again or keep it.',
+              es: 'Bee necesita un lápiz para dibujar hoy. Puedes probar otra vez o seguir.',
+            },
+          },
+        },
       ],
     },
     {
