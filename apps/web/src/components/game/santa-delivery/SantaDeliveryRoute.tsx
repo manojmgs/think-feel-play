@@ -51,7 +51,7 @@ export function SantaDeliveryRoute({ onBackToModes, playerAge }: SantaDeliveryRo
    * non-readers (ages 3-7).
    */
   const AGE_GROUP_LOWER_BOUND: Record<string, number> = {
-    '3-5': 4, '5-7': 6, '8-10': 9, '11-13': 12, '14-17': 15,
+    '3-5': 4, '6-7': 6, '8-10': 9, '11-13': 12, '14-18': 15,
   };
   const resolvedPlayerAge: number = (() => {
     if (playerAge !== undefined) return playerAge;

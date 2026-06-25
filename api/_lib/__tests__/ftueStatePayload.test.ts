@@ -57,7 +57,7 @@ describe('ftueStatePayload', () => {
           consentSettings: { isParentGuardian: true },
           childDob: '2019-01-01',
           age: 7,
-          ageGroup: '5-7',
+          ageGroup: '6-7',
           avatar: { name: 'Maya', emoji: '🦊' },
         },
       },
@@ -73,7 +73,7 @@ describe('ftueStatePayload', () => {
       language: 'en',
       childDob: '2019-01-01',
       age: 7,
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       avatar: { name: 'Maya', emoji: '🦊' },
     }));
   });

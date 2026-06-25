@@ -52,7 +52,7 @@ describe('Journey: age 4 (Tiny Explorer)', () => {
 // ── Age 6 (level 1, 5-7 band) ────────────────────────────────────────────────
 describe('Journey: age 6 (Early Explorer)', () => {
   it('gets level 1', () => expect(simulateSession(6).level).toBe(1));
-  it('gets 5-7 band', () => expect(simulateSession(6).ageBand).toBe('5-7'));
+  it('gets 5-7 band', () => expect(simulateSession(6).ageBand).toBe('6-7'));
   it('question family is puzzle', () => expect(simulateSession(6).config.questionFamily).toBe('puzzle'));
   it('max 4 choices', () => expect(simulateSession(6).config.maxChoices).toBeLessThanOrEqual(4));
   it('level 2 is LOCKED for age 6', () => expect(isLevelAllowed(2, 6)).toBe(false));
@@ -94,7 +94,7 @@ describe('Journey: age 12 (Preteen)', () => {
 // ── Age 16 (level 4, 14-17 band) ─────────────────────────────────────────────
 describe('Journey: age 16 (Teen)', () => {
   it('gets level 4', () => expect(simulateSession(16).level).toBe(4));
-  it('gets 14-17 band', () => expect(simulateSession(16).ageBand).toBe('14-17'));
+  it('gets 14-17 band', () => expect(simulateSession(16).ageBand).toBe('14-18'));
   it('tokens enabled', () => expect(simulateSession(16).tokens).not.toBeNull());
   it('postSolutionAnalysis available', () => {
     expect(simulateSession(16).config.enablePostSolutionAnalysis).toBe(true);

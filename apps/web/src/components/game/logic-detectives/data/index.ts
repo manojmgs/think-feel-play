@@ -101,7 +101,7 @@ export function getLogicQuestions(options?: {
     if (options?.ageBand) {
         const band = options.ageBand;
         const ageBandMap: Record<string, string> = {
-            '8-10': '8-12', '11-13': '8-12', '14-17': '12-15',
+            '8-10': '8-12', '11-13': '8-12', '14-18': '12-15',
         };
         // Note: '15-17' data ageBand also stored as '12-15' to match SCENARIO_BAND_MAP
         const scenarioBand = ageBandMap[band] ?? band;
@@ -148,10 +148,10 @@ export function getQuestionsBySubSkill(subSkillId: string, _playerAge?: number):
 export function getSubSkillCoverageAudit(): Record<string, Record<string, number>> {
     const audit: Record<string, Record<string, number>> = {};
     // Module age bands used in coverage requirements
-    const MODULE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+    const MODULE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
     const SCENARIO_BAND_MAP: Record<string, string[]> = {
         '8-12': ['8-10', '11-13'],
-        '12-15': ['14-17'],
+        '12-15': ['14-18'],
     };
     allLogicDetectiveQuestions.forEach((q: {
         subSkill?: string;

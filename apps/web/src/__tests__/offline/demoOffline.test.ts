@@ -19,7 +19,7 @@ describe('demo session — offline-first', () => {
   });
 
   it('demo session survives browser refresh', async () => {
-    await demoKidStore.create('Alex', '5-7');
+    await demoKidStore.create('Alex', '6-7');
     await demoKidStore.recordAnswer(mockDemoAnswer);
 
     const restored = await loadDemoKidSession();
@@ -27,7 +27,7 @@ describe('demo session — offline-first', () => {
   });
 
   it('demo data survives remount because it is mirrored to localStorage', async () => {
-    await demoKidStore.create('Alex', '5-7');
+    await demoKidStore.create('Alex', '6-7');
     await demoKidStore.recordAnswer(mockDemoAnswer);
     const raw = localStorage.getItem('demo:kid');
     expect(raw).not.toBeNull();
@@ -39,7 +39,7 @@ describe('demo session — offline-first', () => {
       id: 'demo_expired',
       mode: 'demo',
       childName: 'Alex',
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       sessions: [],
       ftueStep: 0,
       conversionAttempts: 0,
@@ -53,7 +53,7 @@ describe('demo session — offline-first', () => {
   });
 
   it('originalRole is set at creation and never mutated', async () => {
-    const meta = await persistDemoSessionMetadata(FtueRole.Kid, 6, '5-7');
+    const meta = await persistDemoSessionMetadata(FtueRole.Kid, 6, '6-7');
     localStorage.setItem(
       FTUE_STORAGE_KEYS.demoMetadata,
       JSON.stringify({ ...meta, currentView: FtueRole.Parent, role: FtueRole.Parent }),

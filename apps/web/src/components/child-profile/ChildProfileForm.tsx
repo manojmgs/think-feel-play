@@ -52,7 +52,7 @@ function buildBirthDateLimit(age: number): string {
 
 const MIN_CHILD_DOB = buildBirthDateLimit(17);
 const MAX_CHILD_DOB = buildBirthDateLimit(3);
-const DEFAULT_AGE_GROUP: AgeGroup = '5-7';
+const DEFAULT_AGE_GROUP: AgeGroup = '6-7';
 
 export function ChildProfileForm({
   title,

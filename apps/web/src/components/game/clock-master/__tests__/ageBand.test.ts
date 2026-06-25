@@ -157,13 +157,14 @@ describe('getMaxAllowedLevel — ceiling per age', () => {
 describe('getAgeGroup — TTS speed configuration', () => {
   it('age 3 → "3-5"', () => expect(getAgeGroup(3)).toBe('3-5'));
   it('age 4 → "3-5"', () => expect(getAgeGroup(4)).toBe('3-5'));
-  it('age 5 → "5-7"', () => expect(getAgeGroup(5)).toBe('5-7'));
-  it('age 7 → "5-7"', () => expect(getAgeGroup(7)).toBe('5-7'));
+  it('age 5 → "3-5"', () => expect(getAgeGroup(5)).toBe('3-5'));
+  it('age 6 → "6-7"', () => expect(getAgeGroup(6)).toBe('6-7'));
+  it('age 7 → "6-7"', () => expect(getAgeGroup(7)).toBe('6-7'));
   it('age 8 → "8-10"', () => expect(getAgeGroup(8)).toBe('8-10'));
   it('age 10 → "8-10"', () => expect(getAgeGroup(10)).toBe('8-10'));
   it('age 11 → "11-13"', () => expect(getAgeGroup(11)).toBe('11-13'));
   it('age 13 → "11-13"', () => expect(getAgeGroup(13)).toBe('11-13'));
-  it('age 14 → "14-17"', () => expect(getAgeGroup(14)).toBe('14-17'));
-  it('age 17 → "14-17"', () => expect(getAgeGroup(17)).toBe('14-17'));
+  it('age 14 → "14-18"', () => expect(getAgeGroup(14)).toBe('14-18'));
+  it('age 17 → "14-18"', () => expect(getAgeGroup(17)).toBe('14-18'));
 });
 

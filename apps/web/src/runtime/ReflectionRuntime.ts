@@ -101,8 +101,8 @@ export const REFLECTION_PROMPT_BANK: ReadonlyArray<ReflectionPrompt> = [
   { id: 'mr-3-5-2', type: 'mistake-reframe', ageGroup: '3-5', prompt: 'Ooh, that was a tricky one! Your brain is getting stronger.' },
 
   // Mistake reframe — ages 5-7
-  { id: 'mr-5-7-1', type: 'mistake-reframe', ageGroup: '5-7', prompt: 'That\'s interesting! Your brain tried a different path. What do you think happened?' },
-  { id: 'mr-5-7-2', type: 'mistake-reframe', ageGroup: '5-7', prompt: 'You tried something brave! What would you do differently next time?' },
+  { id: 'mr-5-7-1', type: 'mistake-reframe', ageGroup: '6-7', prompt: 'That\'s interesting! Your brain tried a different path. What do you think happened?' },
+  { id: 'mr-5-7-2', type: 'mistake-reframe', ageGroup: '6-7', prompt: 'You tried something brave! What would you do differently next time?' },
 
   // Mistake reframe — ages 8-10
   { id: 'mr-8-10-1', type: 'mistake-reframe', ageGroup: '8-10', prompt: 'That answer tells me something about your thinking. What strategy were you using?' },
@@ -113,12 +113,12 @@ export const REFLECTION_PROMPT_BANK: ReadonlyArray<ReflectionPrompt> = [
   { id: 'mr-11-13-2', type: 'mistake-reframe', ageGroup: '11-13', prompt: 'Your brain chose a path. Let\'s examine why. What assumption did you make?' },
 
   // Mistake reframe — ages 14-17
-  { id: 'mr-14-17-1', type: 'mistake-reframe', ageGroup: '14-17', prompt: 'Interesting cognitive choice. What bias might have influenced your thinking here?' },
-  { id: 'mr-14-17-2', type: 'mistake-reframe', ageGroup: '14-17', prompt: 'Let\'s analyze this: what was your reasoning process, and where did it diverge?' },
+  { id: 'mr-14-17-1', type: 'mistake-reframe', ageGroup: '14-18', prompt: 'Interesting cognitive choice. What bias might have influenced your thinking here?' },
+  { id: 'mr-14-17-2', type: 'mistake-reframe', ageGroup: '14-18', prompt: 'Let\'s analyze this: what was your reasoning process, and where did it diverge?' },
 
   // Metacognition — ages 5-7
-  { id: 'mc-5-7-1', type: 'metacognition', ageGroup: '5-7', prompt: 'How did you figure that out?' },
-  { id: 'mc-5-7-2', type: 'metacognition', ageGroup: '5-7', prompt: 'What helped you think about that?' },
+  { id: 'mc-5-7-1', type: 'metacognition', ageGroup: '6-7', prompt: 'How did you figure that out?' },
+  { id: 'mc-5-7-2', type: 'metacognition', ageGroup: '6-7', prompt: 'What helped you think about that?' },
 
   // Metacognition — ages 8-10
   { id: 'mc-8-10-1', type: 'metacognition', ageGroup: '8-10', prompt: 'What strategy did you use to solve that?' },
@@ -135,19 +135,19 @@ export const REFLECTION_PROMPT_BANK: ReadonlyArray<ReflectionPrompt> = [
   { id: 'sa-11-13-1', type: 'self-awareness', ageGroup: '11-13', prompt: 'How did your emotional state affect your thinking today?' },
 
   // Self-awareness — ages 14-17
-  { id: 'sa-14-17-1', type: 'self-awareness', ageGroup: '14-17', prompt: 'What patterns do you notice in how you approach challenges? Is that serving you?' },
+  { id: 'sa-14-17-1', type: 'self-awareness', ageGroup: '14-18', prompt: 'What patterns do you notice in how you approach challenges? Is that serving you?' },
 
   // Celebration (identity-building) — all ages
   { id: 'cel-3-5-1', type: 'celebration', ageGroup: '3-5', prompt: 'You ARE a careful thinker!' },
-  { id: 'cel-5-7-1', type: 'celebration', ageGroup: '5-7', prompt: 'You kept trying even when it was hard. That makes you a strong thinker!' },
+  { id: 'cel-5-7-1', type: 'celebration', ageGroup: '6-7', prompt: 'You kept trying even when it was hard. That makes you a strong thinker!' },
   { id: 'cel-8-10-1', type: 'celebration', ageGroup: '8-10', prompt: 'You showed real persistence today. That\'s a sign of a growing mind.' },
   { id: 'cel-11-13-1', type: 'celebration', ageGroup: '11-13', prompt: 'Your willingness to think deeply is building real cognitive strength.' },
-  { id: 'cel-14-17-1', type: 'celebration', ageGroup: '14-17', prompt: 'You engaged with complexity today. That\'s rare and valuable.' },
+  { id: 'cel-14-17-1', type: 'celebration', ageGroup: '14-18', prompt: 'You engaged with complexity today. That\'s rare and valuable.' },
 
   // Transfer — ages 8+
   { id: 'tr-8-10-1', type: 'transfer', ageGroup: '8-10', prompt: 'Where else in your life could you use this kind of thinking?' },
   { id: 'tr-11-13-1', type: 'transfer', ageGroup: '11-13', prompt: 'How might this thinking skill help you at school or with friends?' },
-  { id: 'tr-14-17-1', type: 'transfer', ageGroup: '14-17', prompt: 'How does this cognitive pattern connect to challenges outside this platform?' },
+  { id: 'tr-14-17-1', type: 'transfer', ageGroup: '14-18', prompt: 'How does this cognitive pattern connect to challenges outside this platform?' },
 ];
 
 /**
@@ -158,7 +158,7 @@ export function getReflectionPrompt(
   type: ReflectionPrompt['type'],
   ageGroup: AgeGroup,
 ): ReflectionPrompt | null {
-  const AGE_PRIORITY: readonly AgeGroup[] = ['14-17', '11-13', '8-10', '5-7', '3-5'];
+  const AGE_PRIORITY: readonly AgeGroup[] = ['14-18', '11-13', '8-10', '6-7', '3-5'];
   const startIdx = AGE_PRIORITY.indexOf(ageGroup);
 
   // Try exact match first, then fall back to younger bands

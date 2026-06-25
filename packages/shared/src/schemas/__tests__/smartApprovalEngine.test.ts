@@ -10,7 +10,7 @@ import { runSmartApproval, EQ_VALIDATION_CONFIG } from '../smartApprovalEngine';
 const LS = { en: 'English text', hi: 'हिंदी', es: 'Texto español' };
 
 const VALID_PAYLOAD = {
-  ageBand: '5-7',
+  ageBand: '6-7',
   subSkill: 'EQ_EMPATHY',
   bloomLevel: 'APPLY',
   competencyId: 'EQ_EMPATHY.CORE',
@@ -23,7 +23,7 @@ const VALID_PAYLOAD = {
       { id: 'b', action: LS, consequence: { immediate: LS, characterReaction: 'sad', situationChange: 'worsens' }, thinkingPattern: 'Reactive', helpfulness: 2, qualityRank: 1 },
     ],
     skill: 'empathy',
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     mainSkill: 'EQ',
     subSkill: 'EQ_EMPATHY',
     source: 'teacher',

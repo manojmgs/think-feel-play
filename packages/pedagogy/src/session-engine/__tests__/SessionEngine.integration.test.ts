@@ -195,7 +195,7 @@ describe('SessionEngine Integration', () => {
       moduleId: 'test',
       profileId: 'kid-1',
       age: 6,
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       language: 'en',
       maxQuestions: 5,
     });
@@ -254,7 +254,7 @@ describe('SessionEngine Integration', () => {
       moduleId: 'eq',
       profileId: 'kid-3',
       age: 7,
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       language: 'en',
       maxQuestions: 1,
     });

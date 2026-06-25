@@ -23,18 +23,18 @@ interface HomeScreenProps {
 
 const AGE_BAND_EMOJI: Record<LogicAgeBand, string> = {
   '3-5':   '🐣',
-  '5-7':   '🐥',
+  '6-7':   '🐥',
   '8-10':  '🦉',
   '11-13': '🦅',
-  '14-17': '🔭',
+  '14-18': '🔭',
 };
 
 const AGE_BAND_COLOR: Record<LogicAgeBand, string> = {
   '3-5':   'from-yellow-400 via-orange-400 to-pink-400',
-  '5-7':   'from-green-400 via-teal-400 to-cyan-400',
+  '6-7':   'from-green-400 via-teal-400 to-cyan-400',
   '8-10':  'from-blue-500 via-indigo-500 to-violet-500',
   '11-13': 'from-purple-500 via-fuchsia-500 to-pink-500',
-  '14-17': 'from-slate-700 via-slate-600 to-indigo-700',
+  '14-18': 'from-slate-700 via-slate-600 to-indigo-700',
 };
 
 /** Age-band player label keys */

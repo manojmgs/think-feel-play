@@ -7,14 +7,14 @@ describe('Demo kid SessionEngine wiring', () => {
   });
 
   it('serves the stranger question first with the lowest eligible bloom level', async () => {
-    const engine = createDemoKidSessionEngine('demo-profile-1', '5-7');
-    expect(getDemoSessionQuestions('5-7')).toHaveLength(2);
+    const engine = createDemoKidSessionEngine('demo-profile-1', '6-7');
+    expect(getDemoSessionQuestions('6-7')).toHaveLength(2);
 
     await engine.startSession({
       moduleId: 'demo-kid',
       profileId: 'demo-profile-1',
       age: 6,
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       language: 'en',
       maxQuestions: 2,
     });

@@ -81,7 +81,7 @@ vi.mock('../RoleSelection', () => ({
 }));
 
 vi.mock('../demo/DemoStartScreen', () => ({
-  DemoStartScreen: ({ onStart, onBack }: { onStart: (payload: { childNickname: string; ageBand: '3-5' | '5-7' | '8-10' | '11-13' | '14-17'; email?: string; crossDeviceConsent: boolean; marketingConsent: boolean }) => void; onBack: () => void }) => (
+  DemoStartScreen: ({ onStart, onBack }: { onStart: (payload: { childNickname: string; ageBand: '3-5' | '6-7' | '8-10' | '11-13' | '14-18'; email?: string; crossDeviceConsent: boolean; marketingConsent: boolean }) => void; onBack: () => void }) => (
     <div>
       <button type="button" onClick={() => onStart({ childNickname: 'Emma', ageBand: '3-5', email: 'sarah.johnson@test.com', crossDeviceConsent: true, marketingConsent: false })}>start kid demo</button>
       <button type="button" onClick={onBack}>back</button>

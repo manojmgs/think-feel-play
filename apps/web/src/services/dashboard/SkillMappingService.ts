@@ -63,10 +63,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Understanding and managing emotions, empathy, and social skills',
     ageAppropriate: {
       '3-5': { visible: true, label: 'Feelings Explorer', description: 'Learning about emotions' },
-      '5-7': { visible: true, label: 'Emotion Detective', description: 'Understanding emotions' },
+      '6-7': { visible: true, label: 'Emotion Detective', description: 'Understanding emotions' },
       '8-10': { visible: true, label: 'Empathy Builder', description: 'Understanding others' },
       '11-13': { visible: true, label: 'Social Navigator', description: 'Managing social situations' },
-      '14-17': { visible: true, label: 'EQ Master', description: 'Emotional leadership' },
+      '14-18': { visible: true, label: 'EQ Master', description: 'Emotional leadership' },
     },
   },
   'logical-reasoning': {
@@ -77,10 +77,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Problem-solving, pattern recognition, and deductive thinking',
     ageAppropriate: {
       '3-5': { visible: true, label: 'Pattern Finder', description: 'Spotting patterns' },
-      '5-7': { visible: true, label: 'Logic Starter', description: 'Understanding cause-effect' },
+      '6-7': { visible: true, label: 'Logic Starter', description: 'Understanding cause-effect' },
       '8-10': { visible: true, label: 'Strategic Thinker', description: 'Planning ahead' },
       '11-13': { visible: true, label: 'Systems Thinker', description: 'Complex systems' },
-      '14-17': { visible: true, label: 'Logic Master', description: 'Critical thinking' },
+      '14-18': { visible: true, label: 'Logic Master', description: 'Critical thinking' },
     },
   },
   'language': {
@@ -91,10 +91,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Vocabulary, pronunciation, reading, and expression',
     ageAppropriate: {
       '3-5': { visible: true, label: 'Word Explorer', description: 'Building vocabulary' },
-      '5-7': { visible: true, label: 'Word Builder', description: 'Expanding vocabulary' },
+      '6-7': { visible: true, label: 'Word Builder', description: 'Expanding vocabulary' },
       '8-10': { visible: true, label: 'Language Artist', description: 'Mastering expression' },
       '11-13': { visible: true, label: 'Word Master', description: 'Advanced vocabulary' },
-      '14-17': { visible: true, label: 'Communication Expert', description: 'Eloquence & rhetoric' },
+      '14-18': { visible: true, label: 'Communication Expert', description: 'Eloquence & rhetoric' },
     },
   },
   'creative-thinking': {
@@ -105,10 +105,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Innovation, problem-solving, and strategic planning',
     ageAppropriate: {
       '3-5': { visible: false, label: 'Imagination Starter', description: 'Creative expression' },
-      '5-7': { visible: true, label: 'Creative Explorer', description: 'New problem solutions' },
+      '6-7': { visible: true, label: 'Creative Explorer', description: 'New problem solutions' },
       '8-10': { visible: true, label: 'Innovation Builder', description: 'Unique strategies' },
       '11-13': { visible: true, label: 'Strategic Creator', description: 'Advanced planning' },
-      '14-17': { visible: true, label: 'Innovation Master', description: 'Breakthrough thinking' },
+      '14-18': { visible: true, label: 'Innovation Master', description: 'Breakthrough thinking' },
     },
   },
   'life-skills': {
@@ -119,10 +119,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Financial literacy, time management, health',
     ageAppropriate: {
       '3-5': { visible: false, label: 'Daily Helper', description: 'Basic self-care' },
-      '5-7': { visible: false, label: 'Responsibility Builder', description: 'Simple tasks' },
+      '6-7': { visible: false, label: 'Responsibility Builder', description: 'Simple tasks' },
       '8-10': { visible: true, label: 'Life Skills Explorer', description: 'Money & time' },
       '11-13': { visible: true, label: 'Independence Builder', description: 'Financial planning' },
-      '14-17': { visible: true, label: 'Life Mastery', description: 'Complete independence' },
+      '14-18': { visible: true, label: 'Life Mastery', description: 'Complete independence' },
     },
   },
   'digital-civic': {
@@ -133,10 +133,10 @@ export const PILLAR_DEFINITIONS: Record<PillarId, PillarDefinition> = {
     description: 'Digital literacy and citizenship',
     ageAppropriate: {
       '3-5': { visible: false, label: 'Tech Starter', description: 'Basic digital' },
-      '5-7': { visible: false, label: 'Digital Explorer', description: 'Technology basics' },
+      '6-7': { visible: false, label: 'Digital Explorer', description: 'Technology basics' },
       '8-10': { visible: true, label: 'Digital Citizen', description: 'Online safety' },
       '11-13': { visible: true, label: 'Tech & Society', description: 'Media literacy' },
-      '14-17': { visible: true, label: 'Digital Leader', description: 'Digital leadership' },
+      '14-18': { visible: true, label: 'Digital Leader', description: 'Digital leadership' },
     },
   },
 };

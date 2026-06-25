@@ -39,15 +39,15 @@ import {
 } from '../data';
 import { QUESTION_SET_DEFINITIONS, EQ_SUBSKILL_MIN_AGE } from '../data/sets';
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 const TEST_AGES = [4, 6, 9, 12, 16];
 
 function ageToBand(age: number): AgeBand {
-  if (age < 5) return '3-5';
-  if (age < 8) return '5-7';
+  if (age < 6) return '3-5';
+  if (age < 8) return '6-7';
   if (age < 11) return '8-10';
   if (age < 14) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 // ── Coverage tests ──────────────────────────────────────────────────────────
@@ -140,7 +140,7 @@ describe('EQ Dimensioned Question Pool — Coverage', () => {
 
   it('no 3-5 or 5-7 question uses online context', () => {
     const young = EQ_DIMENSIONED_QUESTIONS.filter(
-      q => q.ageBand === '3-5' || q.ageBand === '5-7',
+      q => q.ageBand === '3-5' || q.ageBand === '6-7',
     );
     for (const q of young) {
       expect(q.context, q.id).not.toBe('online');
@@ -291,7 +291,7 @@ describe('Reflection gate per age band', () => {
 
       it('isInteractive matches under-7 rule', () => {
         const result = evaluateReflectionGate(makeInput(2));
-        const expectedInteractive = band === '3-5' || band === '5-7';
+        const expectedInteractive = band === '3-5' || band === '6-7';
         expect(result.isInteractive).toBe(expectedInteractive);
       });
 
@@ -321,7 +321,7 @@ describe('Age-band promotion and demotion', () => {
    * - If child answers qualityRank 0 consistently → promote (increase difficulty)
    * - If child answers qualityRank 2-3 consistently → demote (decrease difficulty)
    */
-  const BAND_ORDER: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+  const BAND_ORDER: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
   function nextBand(band: AgeBand): AgeBand | null {
     const idx = BAND_ORDER.indexOf(band);
@@ -352,10 +352,10 @@ describe('Age-band promotion and demotion', () => {
     const answers: QualityRank[] = [0, 0, 0]; // all best answers
     expect(shouldPromote(answers)).toBe(true);
     const promoted = nextBand('3-5');
-    expect(promoted).toBe('5-7');
+    expect(promoted).toBe('6-7');
 
     // Verify the promoted band has questions available
-    const promotedPool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === '5-7');
+    const promotedPool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === '6-7');
     expect(promotedPool.length).toBeGreaterThan(0);
   });
 
@@ -363,9 +363,9 @@ describe('Age-band promotion and demotion', () => {
     const answers: QualityRank[] = [2, 3, 2, 3, 2]; // mostly poor
     expect(shouldDemote(answers)).toBe(true);
     const demoted = prevBand('8-10');
-    expect(demoted).toBe('5-7');
+    expect(demoted).toBe('6-7');
 
-    const demotedPool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === '5-7');
+    const demotedPool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === '6-7');
     expect(demotedPool.length).toBeGreaterThan(0);
   });
 
@@ -378,7 +378,7 @@ describe('Age-band promotion and demotion', () => {
   it('child at 14-17 excelling cannot promote further', () => {
     const answers: QualityRank[] = [0, 0, 0, 0, 0, 0];
     expect(shouldPromote(answers)).toBe(true);
-    expect(nextBand('14-17')).toBeNull();
+    expect(nextBand('14-18')).toBeNull();
   });
 
   it('mixed answers do not trigger promotion or demotion', () => {
@@ -388,7 +388,7 @@ describe('Age-band promotion and demotion', () => {
   });
 
   it('after promotion, reflection gate still works in new band', () => {
-    const newBand: AgeBand = '5-7';
+    const newBand: AgeBand = '6-7';
     const pool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === newBand);
     const sampleQ = pool[0];
 
@@ -406,7 +406,7 @@ describe('Age-band promotion and demotion', () => {
   });
 
   it('after demotion, session uses correct maxQ', () => {
-    const demotedBand: AgeBand = '5-7';
+    const demotedBand: AgeBand = '6-7';
     expect(SESSION_MAX_QUESTIONS[demotedBand]).toBe(4);
 
     const pool = EQ_DIMENSIONED_QUESTIONS.filter(q => q.ageBand === demotedBand);
@@ -452,10 +452,10 @@ describe('Gamification config per band', () => {
 
   it('ttsAutoPlay true only for 3-5 and 5-7', () => {
     expect(GAMIFICATION_CONFIG['3-5'].ttsAutoPlay).toBe(true);
-    expect(GAMIFICATION_CONFIG['5-7'].ttsAutoPlay).toBe(true);
+    expect(GAMIFICATION_CONFIG['6-7'].ttsAutoPlay).toBe(true);
     expect(GAMIFICATION_CONFIG['8-10'].ttsAutoPlay).toBe(false);
     expect(GAMIFICATION_CONFIG['11-13'].ttsAutoPlay).toBe(false);
-    expect(GAMIFICATION_CONFIG['14-17'].ttsAutoPlay).toBe(false);
+    expect(GAMIFICATION_CONFIG['14-18'].ttsAutoPlay).toBe(false);
   });
 });
 

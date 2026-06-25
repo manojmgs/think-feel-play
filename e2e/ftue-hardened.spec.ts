@@ -53,7 +53,7 @@ const BASE_FTUE_STATE: SeededFtueState = {
   consentLocale: null,
   language: 'en',
   age: 6,
-  ageGroup: '5-7',
+  ageGroup: '6-7',
   avatar: null,
   parentSettings: null,
   tutorialCompleted: false,

@@ -49,7 +49,7 @@ const thinkFeel: ModuleInsight = {
         es: '¡Cada sentimiento tiene un nombre — los estás aprendiendo todos! 💜',
       },
     },
-    '5-7': {
+    '6-7': {
       tagline: {
         en: 'Feelings have REASONS — let\'s find them! 🔍',
         hi: 'भावनाओं के कारण होते हैं — चलो ढूंढें! 🔍',
@@ -103,7 +103,7 @@ const thinkFeel: ModuleInsight = {
         es: 'Conocer tus valores hace más clara cada elección difícil 🌟',
       },
     },
-    '14-17': {
+    '14-18': {
       tagline: {
         en: 'Advanced empathy: see it from every angle 🔭',
         hi: 'उन्नत सहानुभूति: हर कोण से देखें 🔭',
@@ -185,7 +185,7 @@ const creativeLab: ModuleInsight = {
       ],
       cheer: { en: 'YOU are a creative thinker — your brain makes amazing things! 💡', hi: 'तुम एक रचनात्मक विचारक हो — तुम्हारा दिमाग अद्भुत चीजें बनाता है! 💡', es: '¡TÚ eres un pensador creativo — ¡tu cerebro crea cosas increíbles! 💡' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Mix two things to make something brand new! 🌀', hi: 'दो चीजें मिलाकर एक नई चीज़ बनाओ! 🌀', es: '¡Mezcla dos cosas para crear algo completamente nuevo! 🌀' },
       steps: [
         { en: '👁️ Look at the two ideas given', hi: '👁️ दिए गए दो विचारों को देखो', es: '👁️ Mira las dos ideas que se dan' },
@@ -279,7 +279,7 @@ const focusArena: ModuleInsight = {
       ],
       cheer: { en: 'You ARE someone who starts things — and that\'s everything! 🌟', hi: 'तुम वह हो जो चीजें शुरू करता है — और यही सब कुछ है! 🌟', es: '¡TÚ eres alguien que empieza las cosas — y eso lo es todo! 🌟' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Stay focused — you can do it! 🎯', hi: 'ध्यान दो — तुम कर सकते हो! 🎯', es: '¡Mantén el enfoque — puedes hacerlo! 🎯' },
       steps: [
         { en: '👀 Read what you need to finish', hi: '👀 पढ़ो क्या पूरा करना है', es: '👀 Lee qué necesitas terminar' },
@@ -353,7 +353,7 @@ const questBuilder: ModuleInsight = {
     es: 'Aventuras de múltiples pasos que usan TODAS tus habilidades de pensamiento juntas',
   },
   childContent: {
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Every big problem has steps — let\'s find them! 🗺️', hi: 'हर बड़ी समस्या के कदम होते हैं — चलो ढूंढें! 🗺️', es: '¡Todo gran problema tiene pasos — vamos a encontrarlos! 🗺️' },
       steps: [
         { en: '📖 Read the quest — what problem needs solving?', hi: '📖 क्वेस्ट पढ़ो — कौन सी समस्या हल करनी है?', es: '📖 Lee la aventura — ¿qué problema hay que resolver?' },
@@ -447,7 +447,7 @@ const logicDetectives: ModuleInsight = {
       ],
       cheer: { en: 'You ARE a pattern-finder — your brain loves puzzles! 🧩', hi: 'तुम एक पैटर्न खोजने वाले हो — तुम्हारे दिमाग को पहेलियाँ पसंद हैं! 🧩', es: '¡TÚ eres un buscador de patrones — ¡a tu cerebro le encantan los puzzles! 🧩' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Think like a detective — find the clues! 🕵️', hi: 'जासूस की तरह सोचो — सुराग ढूंढो! 🕵️', es: '¡Piensa como un detective — encuentra las pistas! 🕵️' },
       steps: [
         { en: '🔍 Read the clues one by one', hi: '🔍 एक-एक करके सुराग पढ़ो', es: '🔍 Lee las pistas una por una' },
@@ -526,7 +526,7 @@ const clockMaster: ModuleInsight = {
       ],
       cheer: { en: 'You ARE a time reader — every clock has a secret for you! 🌟', hi: 'तुम एक समय पढ़ने वाले हो — हर घड़ी में तुम्हारे लिए एक राज़ है! 🌟', es: '¡TÚ eres un lector del tiempo — ¡cada reloj tiene un secreto para ti! 🌟' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Master "quarter past", "half past" and more! ⏱️', hi: '"सवा", "आधा" और और भी पर महारत हासिल करो! ⏱️', es: '¡Domina "cuarto pasado", "media" y más! ⏱️' },
       steps: [
         { en: '👁️ Look at where BOTH hands point', hi: '👁️ देखो दोनों सुइयाँ कहाँ इशारा करती हैं', es: '👁️ Mira adónde apuntan AMBOS punteros' },
@@ -605,7 +605,7 @@ const horaEspanola: ModuleInsight = {
       ],
       cheer: { en: 'YOU are a Spanish time explorer — keep going! 🌟', hi: 'तुम एक स्पेनिश समय खोजकर्ता हो — आगे बढ़ते रहो! 🌟', es: '¡TÚ eres un explorador del tiempo en español — sigue adelante! 🌟' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Say "las tres" and "las siete" like a pro! 🗣️', hi: '"लास त्रेस" और "लास सिएते" एक प्रो की तरह बोलो! 🗣️', es: '¡Di "las tres" y "las siete" como un profesional! 🗣️' },
       steps: [
         { en: '👁️ Look at the clock question carefully', hi: '👁️ घड़ी का सवाल ध्यान से देखो', es: '👁️ Mira la pregunta del reloj con cuidado' },
@@ -684,7 +684,7 @@ const languageBee: ModuleInsight = {
     es: 'Amplía tu vocabulario con imágenes, sonidos y frases reales',
   },
   childContent: {
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Match the word to the picture — you\'re a word detective! 🐝', hi: 'शब्द को तस्वीर से मिलाओ — तुम एक शब्द जासूस हो! 🐝', es: '¡Empareja la palabra con la imagen — eres un detective de palabras! 🐝' },
       steps: [
         { en: '👀 Look at the picture carefully', hi: '👀 तस्वीर ध्यान से देखो', es: '👀 Mira la imagen con cuidado' },
@@ -773,7 +773,7 @@ const legoBuilder: ModuleInsight = {
       ],
       cheer: { en: 'YOU are a real builder — builders make the world! 🏗️', hi: 'तुम एक असली निर्माता हो — निर्माता दुनिया बनाते हैं! 🏗️', es: '¡TÚ eres un constructor real — los constructores hacen el mundo! 🏗️' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Follow the guide — but YOUR version is special 🌟', hi: 'गाइड का पालन करो — लेकिन तुम्हारा संस्करण ख़ास है 🌟', es: 'Sigue la guía — pero TU versión es especial 🌟' },
       steps: [
         { en: '👁️ Study the target design first', hi: '👁️ पहले लक्ष्य डिज़ाइन का अध्ययन करो', es: '👁️ Estudia primero el diseño objetivo' },
@@ -852,7 +852,7 @@ const yogaKids: ModuleInsight = {
       ],
       cheer: { en: 'Your body is amazing and it does amazing things! 🧘✨', hi: 'तुम्हारा शरीर अद्भुत है और यह अद्भुत चीजें करता है! 🧘✨', es: '¡Tu cuerpo es increíble y hace cosas increíbles! 🧘✨' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Name the pose AND feel it in your body 🧘', hi: 'पोज़ का नाम जानो और इसे अपने शरीर में महसूस करो 🧘', es: 'Nombra la postura Y siéntela en tu cuerpo 🧘' },
       steps: [
         { en: '🌿 See the yoga character holding a pose', hi: '🌿 योगा पात्र को पोज़ में देखो', es: '🌿 Ve al personaje de yoga sosteniendo una postura' },
@@ -931,7 +931,7 @@ const santaDelivery: ModuleInsight = {
       ],
       cheer: { en: 'You ARE a great helper — Santa needed you today! 🎄', hi: 'तुम एक महान सहायक हो — सांता को आज तुम्हारी ज़रूरत थी! 🎄', es: '¡TÚ eres un gran ayudante — ¡Papá Noel te necesitaba hoy! 🎄' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Find the shortest path — try different routes! 🗺️', hi: 'सबसे छोटा रास्ता खोजो — अलग-अलग रास्ते आज़माओ! 🗺️', es: '¡Encuentra el camino más corto — prueba rutas diferentes! 🗺️' },
       steps: [
         { en: '👀 Look at ALL the houses before starting', hi: '👀 शुरू करने से पहले सभी घरों को देखो', es: '👀 Mira TODAS las casas antes de empezar' },
@@ -1010,7 +1010,7 @@ const spanishSudoku: ModuleInsight = {
     es: 'Rellena la cuadrícula con palabras en español — lógica + idioma en un solo puzzle',
   },
   childContent: {
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Each Spanish word goes in only ONE place — find it! 🧩', hi: 'हर स्पेनिश शब्द केवल एक जगह जाता है — इसे ढूंढो! 🧩', es: '¡Cada palabra española va en UN solo lugar — encuéntralo! 🧩' },
       steps: [
         { en: '👀 Look at the words already in the grid', hi: '👀 ग्रिड में पहले से मौजूद शब्द देखो', es: '👀 Mira las palabras que ya están en la cuadrícula' },
@@ -1099,7 +1099,7 @@ const timeQuest: ModuleInsight = {
       ],
       cheer: { en: 'YOU are a Time Traveller — every world needs you! ⏳', hi: 'तुम एक टाइम ट्रैवेलर हो — हर दुनिया को तुम्हारी ज़रूरत है! ⏳', es: '¡TÚ eres un Viajero del Tiempo — ¡cada mundo te necesita! ⏳' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'The Clock Kingdom awaits — read the time, save the day! 🏰', hi: 'क्लॉक किंगडम इंतज़ार कर रहा है — समय पढ़ो, दिन बचाओ! 🏰', es: '¡El Reino del Reloj te espera — lee la hora, ¡salva el día! 🏰' },
       steps: [
         { en: '🏰 Enter the Clock Kingdom — meet your guide', hi: '🏰 क्लॉक किंगडम में प्रवेश करो — अपने गाइड से मिलो', es: '🏰 Entra al Reino del Reloj — conoce a tu guía' },
@@ -1188,7 +1188,7 @@ const towerHanoi: ModuleInsight = {
       ],
       cheer: { en: 'YOU are a careful planner — every good builder thinks first! 🏗️', hi: 'तुम एक सावधान योजनाकार हो — हर अच्छा निर्माता पहले सोचता है! 🏗️', es: '¡TÚ eres un planificador cuidadoso — ¡todo buen constructor piensa primero! 🏗️' },
     },
-    '5-7': {
+    '6-7': {
       tagline: { en: 'Plan 3 moves ahead — that\'s the secret! 🔮', hi: '3 कदम आगे की योजना बनाओ — यही रहस्य है! 🔮', es: '¡Planifica 3 movimientos hacia adelante — ese es el secreto! 🔮' },
       steps: [
         { en: '🔮 Before any move, ask: what does this make possible NEXT?', hi: '🔮 किसी भी कदम से पहले पूछो: यह आगे क्या संभव बनाता है?', es: '🔮 Antes de cualquier movimiento, pregunta: ¿qué hace posible esto en el SIGUIENTE?' },

@@ -53,7 +53,7 @@ export const AGE_EXPERIENCE: Record<AgeBand, AgeExperienceConfig> = {
   [AGE_BANDS.EARLY_EXPLORERS]: {
     ageBand: AGE_BANDS.EARLY_EXPLORERS,
     label: 'Early Explorers (5-7)',
-    shortLabel: '5-7',
+    shortLabel: '6-7',
     themePickerTitle: 'Choose Your Adventure',
     themePickerSubtitle: 'Where do you want to learn today?',
     themePickerResetLabel: 'Use my best world',
@@ -110,7 +110,7 @@ export const AGE_EXPERIENCE: Record<AgeBand, AgeExperienceConfig> = {
   [AGE_BANDS.TEENS]: {
     ageBand: AGE_BANDS.TEENS,
     label: 'Teens (14-17)',
-    shortLabel: '14-17',
+    shortLabel: '14-18',
     themePickerTitle: 'Choose Your Focus Mode',
     themePickerSubtitle: 'Set up a space that helps you learn better.',
     themePickerResetLabel: 'Reset to recommended',

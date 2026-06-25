@@ -11,7 +11,7 @@ import {
   stringParam,
 } from './_lib/questions';
 
-const VALID_AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const VALID_AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 const TEACHER_PRIORITY = 3;
 const PARENT_PRIORITY = 2;
 

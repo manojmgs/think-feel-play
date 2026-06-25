@@ -14,10 +14,10 @@ import type { QualityRank } from './evaluator';
 
 export const SESSION_MAX_CHALLENGES: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 5,
   '11-13': 5,
-  '14-17': 6,
+  '14-18': 6,
 };
 
 /* ── Exec difficulty levels ───────────────────────────────────────────── */

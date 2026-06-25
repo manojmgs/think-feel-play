@@ -43,7 +43,7 @@ export interface AgeDesign {
   allowTextInput:   boolean;
 
   // ── Metadata ─────────────────────────────────────────────────
-  ageBand:      '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+  ageBand:      '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
   ageBandLabel: string;
 }
 
@@ -103,7 +103,7 @@ export function useAgeDesign(age: number): AgeDesign {
       useVoiceFirst:  true,
       showEmoji:      true,
       allowTextInput: false,
-      ageBand:        '5-7',
+      ageBand:        '6-7',
       ageBandLabel:   'Explorer',
     };
   }
@@ -175,7 +175,7 @@ export function useAgeDesign(age: number): AgeDesign {
     useVoiceFirst:  false,
     showEmoji:      false,
     allowTextInput: true,
-    ageBand:        '14-17',
+    ageBand:        '14-18',
     ageBandLabel:   'Independent Thinker',
   };
 }

@@ -76,7 +76,7 @@ export function BloomLevelSelector({ ageBand, value, onChange, disabled }: Bloom
                   </span>
                   {!isAllowed && (
                     <Badge variant="secondary" className="text-xs ml-auto">
-                      🔒 {ageBand === '3-5' ? '8+' : ageBand === '5-7' ? '8+' : '11+'} only
+                      🔒 {ageBand === '3-5' ? '8+' : ageBand === '6-7' ? '8+' : '11+'} only
                     </Badge>
                   )}
                 </div>

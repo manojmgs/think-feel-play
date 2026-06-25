@@ -16,7 +16,7 @@ export const logicDetectivesManifest: ModuleManifest = {
   description: 'Build critical thinking and reasoning skills through real-world detective challenges!',
   route: 'logic-detectives',
   skillPillars: ['LOGIC'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-blue-500 to-indigo-700',

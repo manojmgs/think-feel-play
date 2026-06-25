@@ -52,14 +52,14 @@ export function useModuleTTS(playerAge: number, language: string = 'en'): UseMod
   const delayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const ageGroup = resolveAgeGroup(playerAge);
-  const isAutoPlay = ageGroup === '3-5' || ageGroup === '5-7';
+  const isAutoPlay = ageGroup === '3-5' || ageGroup === '6-7';
   const shouldBlock = isAutoPlay; // Block gameplay for ages 3-7
 
   const speak = useCallback(async (text: string): Promise<void> => {
     if (!tts.isAvailable()) return;
 
     // Age 5-7: delay 3 seconds before auto-play
-    const delay = ageGroup === '5-7' ? 3000 : 0;
+    const delay = ageGroup === '6-7' ? 3000 : 0;
 
     if (delay > 0) {
       await new Promise<void>((resolve) => {
@@ -73,7 +73,7 @@ export function useModuleTTS(playerAge: number, language: string = 'en'): UseMod
     try {
       await tts.speak(text, {
         language,
-        rate: ageGroup === '3-5' ? 0.8 : ageGroup === '5-7' ? 0.9 : 1.0,
+        rate: ageGroup === '3-5' ? 0.8 : ageGroup === '6-7' ? 0.9 : 1.0,
         onEnd: () => {
           setIsSpeaking(false);
           setIsBlocking(false);

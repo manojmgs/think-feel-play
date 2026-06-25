@@ -110,12 +110,12 @@ export function getLogicLevel(playerAge: number): LogicLevel {
 }
 
 /** Map player age to the module's age band string */
-export function getAgeBand(playerAge: number): '3-5' | '5-7' | '8-10' | '11-13' | '14-17' {
+export function getAgeBand(playerAge: number): '3-5' | '6-7' | '8-10' | '11-13' | '14-18' {
   const age = Math.floor(playerAge);
-  if (age >= 14) return '14-17';
+  if (age >= 14) return '14-18';
   if (age >= 11) return '11-13';
   if (age >= 8)  return '8-10';
-  if (age >= 5)  return '5-7';
+  if (age >= 6)  return '6-7';
   return '3-5';
 }
 
@@ -127,34 +127,34 @@ export function getAgeBand(playerAge: number): '3-5' | '5-7' | '8-10' | '11-13' 
  * @see copilot-instructions.md §CONTENT_COVERAGE_GOLDEN_RULE
  */
 export const SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
-  LOGIC_SORTING:            ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_PATTERNS:           ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_COMPARING:          ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_SEQUENCING:         ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_CAUSE_EFFECT:       ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_CLASSIFICATION:     ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_CONDITIONAL:        ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_PROBLEM_SOLVING:    ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_PERSPECTIVE_SHIFT:  ['8-10', '11-13', '14-17'],
-  LOGIC_HYPOTHESIS:         ['8-10', '11-13', '14-17'],
-  LOGIC_SYSTEMS:            ['8-10', '11-13', '14-17'],
-  LOGIC_DEDUCTIVE:          ['11-13', '14-17'],
-  LOGIC_INDUCTIVE:          ['11-13', '14-17'],
-  LOGIC_CRITICAL:           ['11-13', '14-17'],
-  LOGIC_STRATEGIC:          ['11-13', '14-17'],
-  LOGIC_METACOGNITION:      ['11-13', '14-17'],
-  LOGIC_FORMAL:             ['11-13', '14-17'],
-  LOGIC_ARGUMENTATION:      ['8-10', '11-13', '14-17'],
+  LOGIC_SORTING:            ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_PATTERNS:           ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_COMPARING:          ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_SEQUENCING:         ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_CAUSE_EFFECT:       ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_CLASSIFICATION:     ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_CONDITIONAL:        ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_PROBLEM_SOLVING:    ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_PERSPECTIVE_SHIFT:  ['8-10', '11-13', '14-18'],
+  LOGIC_HYPOTHESIS:         ['8-10', '11-13', '14-18'],
+  LOGIC_SYSTEMS:            ['8-10', '11-13', '14-18'],
+  LOGIC_DEDUCTIVE:          ['11-13', '14-18'],
+  LOGIC_INDUCTIVE:          ['11-13', '14-18'],
+  LOGIC_CRITICAL:           ['11-13', '14-18'],
+  LOGIC_STRATEGIC:          ['11-13', '14-18'],
+  LOGIC_METACOGNITION:      ['11-13', '14-18'],
+  LOGIC_FORMAL:             ['11-13', '14-18'],
+  LOGIC_ARGUMENTATION:      ['8-10', '11-13', '14-18'],
   // v1.4 additions — per user feedback May 2026
-  LOGIC_NEXT_PATTERNS:      ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_ODD_ONE_OUT:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  LOGIC_ANALOGIES:          ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_BLOOD_RELATIONS:    ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_SYLLOGISM:          ['11-13', '14-17'],
-  LOGIC_SPATIAL:            ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_CODING_LOGIC:       ['5-7', '8-10', '11-13', '14-17'],
-  LOGIC_DATA_READING:       ['8-10', '11-13', '14-17'],
-  LOGIC_DECISION_TREE:      ['8-10', '11-13', '14-17'],
+  LOGIC_NEXT_PATTERNS:      ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_ODD_ONE_OUT:        ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  LOGIC_ANALOGIES:          ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_BLOOD_RELATIONS:    ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_SYLLOGISM:          ['11-13', '14-18'],
+  LOGIC_SPATIAL:            ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_CODING_LOGIC:       ['6-7', '8-10', '11-13', '14-18'],
+  LOGIC_DATA_READING:       ['8-10', '11-13', '14-18'],
+  LOGIC_DECISION_TREE:      ['8-10', '11-13', '14-18'],
 };
 
 /** Minimum questions per sub-skill per age band (Golden Rule) */

@@ -15,10 +15,10 @@ import { ALL_LEVELS } from './levels';
 
 const BAND_MIN_AGE: Readonly<Record<SantaAgeGroup, number>> = {
   '3-5': 3,
-  '5-7': 5,
+  '6-7': 5,
   '8-10': 8,
   '11-13': 11,
-  '14-17': 14,
+  '14-18': 14,
 };
 
 /**

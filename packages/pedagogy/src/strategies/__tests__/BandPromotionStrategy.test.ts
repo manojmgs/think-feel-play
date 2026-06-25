@@ -112,7 +112,7 @@ describe('BandPromotionStrategy.evaluateDemotion()', () => {
     expect(result.action).toBe('demote');
     if (result.action === 'demote') {
       expect(result.from).toBe('8-10');
-      expect(result.to).toBe('5-7');
+      expect(result.to).toBe('6-7');
       expect(result.failedSetIds).toHaveLength(3);
     }
   });
@@ -191,7 +191,7 @@ describe('BandPromotionStrategy.evaluatePromotion()', () => {
   });
 
   it('returns continue for 14-17 band (already highest)', () => {
-    const state = makeState({ currentBand: '14-17' });
+    const state = makeState({ currentBand: '14-18' });
     const result = strategy.evaluatePromotion(state, []);
     expect(result.action).toBe('continue');
   });

@@ -6,7 +6,7 @@ import type { AdaptiveInput, SkillMastery, SkillState, UserState, SessionContext
 
 function makeUser(overrides: Partial<UserState> = {}): UserState {
   return {
-    profileId: 'p1', age: 6, ageGroup: '5-7',
+    profileId: 'p1', age: 6, ageGroup: '6-7',
     totalSessionsCompleted: 3, avgSessionDurationMs: 300_000,
     preferredDifficulty: 'easy', ...overrides,
   };

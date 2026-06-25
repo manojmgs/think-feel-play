@@ -92,7 +92,7 @@ export const getEfficiencyHint = (
 
   const hints: string[] = [];
 
-  if (level.ageGroup === '5-7') {
+  if (level.ageGroup === '6-7') {
     if (timeDiff > 0) hints.push(`⏱️ Your time: ${result.timeUsed}s. For 100%, try: ${result.optimalTime}s.`);
     if (timeDiff > 0 && timeDiff <= 4) hints.push(`🌟 So close! You can save ${timeDiff} seconds with a better route.`);
     else if (timeDiff > 4) hints.push(`🌟 You can save ${timeDiff} seconds! Let's find the fastest way.`);
@@ -109,7 +109,7 @@ export const getEfficiencyHint = (
     if (result.route.length > level.optimalRoute.length) hints.push(`📍 Route length: ${result.route.length} stops (optimal: ${level.optimalRoute.length})`);
     if (level.ageGroup === '8-10') hints.push(`💡 Tip: Plan your whole route before starting!`);
     else if (level.ageGroup === '11-13') hints.push(`💡 Tip: Balance time vs cost - sometimes paying saves time!`);
-    else if (level.ageGroup === '14-17') hints.push(`💡 Tip: Consider all trade-offs between time, cost, and distance.`);
+    else if (level.ageGroup === '14-18') hints.push(`💡 Tip: Consider all trade-offs between time, cost, and distance.`);
   }
 
   return hints.length === 0 ? null : hints.join('\n\n');

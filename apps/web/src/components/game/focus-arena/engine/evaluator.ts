@@ -47,12 +47,12 @@ export interface ExecEvalResult {
 
 /** Fast decision threshold per age band (ms). */
 const FAST_THRESHOLD: Record<AgeBand, number> = {
-  '3-5': 8_000, '5-7': 6_000, '8-10': 5_000, '11-13': 4_000, '14-17': 3_000,
+  '3-5': 8_000, '6-7': 6_000, '8-10': 5_000, '11-13': 4_000, '14-18': 3_000,
 };
 
 /** Slow decision threshold per age band (ms). */
 const SLOW_THRESHOLD: Record<AgeBand, number> = {
-  '3-5': 30_000, '5-7': 25_000, '8-10': 20_000, '11-13': 15_000, '14-17': 12_000,
+  '3-5': 30_000, '6-7': 25_000, '8-10': 20_000, '11-13': 15_000, '14-18': 12_000,
 };
 
 /* ── Evaluator ────────────────────────────────────────────────────────── */
@@ -109,31 +109,31 @@ function computeRank(speed: 'fast' | 'moderate' | 'slow', depth: 'deep' | 'surfa
 const SUPPORT: Record<QualityRank, Record<AgeBand, LocalizedString>> = {
   0: {
     '3-5':   { en: 'You picked the first step right away AND explained why! You ARE a planner!', hi: 'Pehla qadam turant chuna AUR bataya kyun! Tum ek planner ho!', es: 'Elegiste el primer paso de inmediato Y explicaste por que! ERES un planificador!' },
-    '5-7':   { en: 'Fast decision AND great reasoning! Your brain is learning to plan ahead.', hi: 'Turant faisla AUR acchhi soch! Tumhara dimaag plan karna seekh raha hai.', es: 'Decision rapida Y gran razonamiento! Tu cerebro esta aprendiendo a planificar.' },
+    '6-7':   { en: 'Fast decision AND great reasoning! Your brain is learning to plan ahead.', hi: 'Turant faisla AUR acchhi soch! Tumhara dimaag plan karna seekh raha hai.', es: 'Decision rapida Y gran razonamiento! Tu cerebro esta aprendiendo a planificar.' },
     '8-10':  { en: 'Quick initiation with clear reasoning. That combination is rare — it shows executive function at work.', hi: 'Turant shuruat clear reasoning ke saath. Ye rare combination executive function dikhata hai.', es: 'Iniciacion rapida con razonamiento claro. Esa combinacion es rara — muestra la funcion ejecutiva en accion.' },
     '11-13': { en: 'You demonstrated decisive action with justified reasoning. That is strategic thinking.', hi: 'Tumne decisive action demonstrated ki justified reasoning ke saath. Yahi strategic thinking hai.', es: 'Demostraste accion decisiva con razonamiento justificado. Eso es pensamiento estrategico.' },
-    '14-17': { en: 'Efficient prioritization with articulated rationale. You ARE someone who starts AND finishes.', hi: 'Efficient prioritization articulated rationale ke saath. Tum woh ho jo shuru bhi karta hai AUR finish bhi.', es: 'Priorizacion eficiente con justificacion articulada. ERES alguien que empieza Y termina.' },
+    '14-18': { en: 'Efficient prioritization with articulated rationale. You ARE someone who starts AND finishes.', hi: 'Efficient prioritization articulated rationale ke saath. Tum woh ho jo shuru bhi karta hai AUR finish bhi.', es: 'Priorizacion eficiente con justificacion articulada. ERES alguien que empieza Y termina.' },
   },
   1: {
     '3-5':   { en: 'You picked a step and thought about it! Good thinking!', hi: 'Tumne step chuna aur uske baare mein socha! Achhi soch!', es: 'Elegiste un paso y pensaste en el! Buen pensamiento!' },
-    '5-7':   { en: 'Nice choice! Next time, try to tell me WHY even faster.', hi: 'Acchha choice! Agali baar aur jaldi batao KYUN.', es: 'Buena eleccion! La proxima vez intenta decirme POR QUE aun mas rapido.' },
+    '6-7':   { en: 'Nice choice! Next time, try to tell me WHY even faster.', hi: 'Acchha choice! Agali baar aur jaldi batao KYUN.', es: 'Buena eleccion! La proxima vez intenta decirme POR QUE aun mas rapido.' },
     '8-10':  { en: 'Solid first step. To sharpen: can you think of WHY before you tap?', hi: 'Achha pehla qadam. Sharp karne ke liye: tap karne se pehle KYUN soch sakte ho?', es: 'Buen primer paso. Para afinar: puedes pensar en POR QUE antes de tocar?' },
     '11-13': { en: 'Good prioritization. Try articulating the trade-off: why THIS step before the others?', hi: 'Acchhi prioritization. Trade-off articulate karo: ye step pehle KYUN?', es: 'Buena priorizacion. Intenta articular: POR QUE este paso antes que los demas?' },
-    '14-17': { en: 'Sound decision. Consider building a mental model: what is the dependency chain?', hi: 'Achha faisla. Mental model banao: dependency chain kya hai?', es: 'Decision solida. Considera construir un modelo mental: cual es la cadena de dependencias?' },
+    '14-18': { en: 'Sound decision. Consider building a mental model: what is the dependency chain?', hi: 'Achha faisla. Mental model banao: dependency chain kya hai?', es: 'Decision solida. Considera construir un modelo mental: cual es la cadena de dependencias?' },
   },
   2: {
     '3-5':   { en: 'You chose a step — that is a start! Which one felt most important?', hi: 'Tumne step chuna — shuruat hai! Kaunsa sabse important laga?', es: 'Elegiste un paso — es un comienzo! Cual se sintio mas importante?' },
-    '5-7':   { en: 'Good try! Think about what happens FIRST in real life.', hi: 'Acchhi koshish! Real life mein PEHLE kya hota hai socho.', es: 'Buen intento! Piensa en que pasa PRIMERO en la vida real.' },
+    '6-7':   { en: 'Good try! Think about what happens FIRST in real life.', hi: 'Acchhi koshish! Real life mein PEHLE kya hota hai socho.', es: 'Buen intento! Piensa en que pasa PRIMERO en la vida real.' },
     '8-10':  { en: 'You picked a step. Think about: what MUST happen before anything else?', hi: 'Step chuna. Socho: kisi bhi cheez se PEHLE kya hona zaroori hai?', es: 'Elegiste un paso. Piensa: que DEBE pasar antes que todo lo demas?' },
     '11-13': { en: 'Interesting choice. Try sequencing: if you skip this step, what breaks?', hi: 'Dilchasp choice. Sequencing try karo: agar ye skip karo toh kya tootega?', es: 'Eleccion interesante. Intenta secuenciar: si saltas este paso, que se rompe?' },
-    '14-17': { en: 'Consider the prerequisite chain: which step has ZERO dependencies?', hi: 'Prerequisite chain consider karo: kaunse step ki ZERO dependencies hain?', es: 'Considera la cadena de prerequisitos: que paso tiene CERO dependencias?' },
+    '14-18': { en: 'Consider the prerequisite chain: which step has ZERO dependencies?', hi: 'Prerequisite chain consider karo: kaunse step ki ZERO dependencies hain?', es: 'Considera la cadena de prerequisitos: que paso tiene CERO dependencias?' },
   },
   3: {
     '3-5':   { en: 'No worries! Choosing what to do first is tricky. Want to try with help?', hi: 'Koi baat nahi! Pehle kya karein ye tricky hai. Help ke saath try karein?', es: 'No te preocupes! Elegir que hacer primero es complicado. Quieres intentar con ayuda?' },
-    '5-7':   { en: 'Thinking about steps is hard! Let me help: what is the TINIEST thing you could do?', hi: 'Steps ke baare mein sochna hard hai! SABSE CHHOTII cheez kya kar sakte ho?', es: 'Pensar en pasos es dificil! Cual es la cosa MAS PEQUENA que podrias hacer?' },
+    '6-7':   { en: 'Thinking about steps is hard! Let me help: what is the TINIEST thing you could do?', hi: 'Steps ke baare mein sochna hard hai! SABSE CHHOTII cheez kya kar sakte ho?', es: 'Pensar en pasos es dificil! Cual es la cosa MAS PEQUENA que podrias hacer?' },
     '8-10':  { en: 'Sometimes starting is the hardest part. Try: what is the ONE thing that takes under 30 seconds?', hi: 'Kabhi shuru karna sabse mushkil hota hai. Try: 30 seconds se kam mein kya ho sakta hai?', es: 'A veces empezar es lo mas dificil. Intenta: que cosa toma menos de 30 segundos?' },
     '11-13': { en: 'Initiation is an executive function skill. Strategy: make the first step SO small it feels effortless.', hi: 'Initiation ek executive function skill hai. Strategy: pehla step ITNA chhota banao ki effortless lage.', es: 'La iniciacion es una habilidad ejecutiva. Estrategia: haz el primer paso TAN pequeño que se sienta sin esfuerzo.' },
-    '14-17': { en: 'Task initiation difficulty is well-researched. Proven strategy: 2-minute rule — if it takes under 2 minutes, start NOW.', hi: '2-minute rule: agar 2 minute se kam lagta hai, ABHI shuru karo.', es: 'Estrategia probada: regla de 2 minutos — si toma menos de 2 minutos, empieza AHORA.' },
+    '14-18': { en: 'Task initiation difficulty is well-researched. Proven strategy: 2-minute rule — if it takes under 2 minutes, start NOW.', hi: '2-minute rule: agar 2 minute se kam lagta hai, ABHI shuru karo.', es: 'Estrategia probada: regla de 2 minutos — si toma menos de 2 minutos, empieza AHORA.' },
   },
 };
 

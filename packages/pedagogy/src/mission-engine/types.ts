@@ -34,19 +34,19 @@ export type BloomLevel =
 /** Bloom levels allowed per age band (cumulative) */
 export const BLOOM_GATING_BY_AGE: Readonly<Record<string, readonly BloomLevel[]>> = {
   '3-5': ['REMEMBER', 'UNDERSTAND'],
-  '5-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7': ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 /** Working-memory max choices per age band */
 export const WM_LOAD_BY_AGE: Readonly<Record<string, number>> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 5,
   '11-13': 6,
-  '14-17': 6,
+  '14-18': 6,
 };
 
 // ── Mission Source ────────────────────────────────────────────────────────────

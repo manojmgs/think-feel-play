@@ -9,7 +9,7 @@
 
 // TODO: Move these to shared config instead of web app config
 export type DifficultyLevelValue = 'easy' | 'medium' | 'hard' | 'expert';
-export type AgeGroupValue = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeGroupValue = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 export type MainSkillId = string;
 export type SubSkillId = string;
 export type EQSubSkillId = string;
@@ -436,10 +436,10 @@ export type QuestionPresentationType =
  */
 export const QUESTION_TYPES_BY_AGE: Record<AgeGroupValue, QuestionPresentationType[]> = {
   '3-5': ['image-choice', 'drag-drop', 'yes-no', 'emotion-face'],
-  '5-7': ['scenario-choice', 'sequence-ordering', 'pattern-completion', 'what-next'],
+  '6-7': ['scenario-choice', 'sequence-ordering', 'pattern-completion', 'what-next'],
   '8-10': ['multi-step', 'open-response', 'strategy-game', 'what-would-you-do'],
   '11-13': ['case-study', 'debate', 'system-diagram', 'evidence-evaluation'],
-  '14-17': ['ethical-dilemma', 'multi-variable', 'source-evaluation', 'argument-construction'],
+  '14-18': ['ethical-dilemma', 'multi-variable', 'source-evaluation', 'argument-construction'],
 };
 
 /**

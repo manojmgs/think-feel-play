@@ -97,7 +97,7 @@ export const getEfficiencyHint = (
   const optimalUsesHub = level.optimalRoute.filter(n => n === 'start').length > 1;
   const playerUsesHub = result.route.filter(n => n === 'start').length > 1;
 
-  if (level.ageGroup === '5-7') {
+  if (level.ageGroup === '6-7') {
     buildPlannerHints(hints, timeDiff, result, level, optimalUsesHub, playerUsesHub, playerUsedSnowyPaths);
   } else {
     buildAdvancedHints(hints, timeDiff, costDiff, result, level, optimalUsesHub, playerUsesHub, playerUsedSnowyPaths);
@@ -204,7 +204,7 @@ function appendAgeSpecificTip(hints: string[], ageGroup: SantaAgeGroup): void {
   const tips: Partial<Record<SantaAgeGroup, string>> = {
     '8-10': '💡 Tip: Plan your whole route before starting!',
     '11-13': '💡 Tip: Balance time vs cost - sometimes paying saves time!',
-    '14-17': '💡 Tip: Consider all trade-offs between time, cost, and distance.',
+    '14-18': '💡 Tip: Consider all trade-offs between time, cost, and distance.',
   };
   const tip = tips[ageGroup];
   if (tip) hints.push(tip);

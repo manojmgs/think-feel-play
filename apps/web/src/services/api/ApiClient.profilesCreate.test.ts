@@ -26,7 +26,7 @@ describe('ApiClient.profiles.create', () => {
       id: 'child-1',
       nickname: 'Ava',
       avatar_url: 'fox',
-      age_band: '5-7',
+      age_band: '6-7',
       date_of_birth: '2020-01-01',
     }), {
       status: 201,

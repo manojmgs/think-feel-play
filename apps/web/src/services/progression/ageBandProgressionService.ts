@@ -23,7 +23,7 @@ import { createSupabaseAdminClient } from '../../../../../api/_lib/supabaseAdmin
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 type AgeBand = typeof AGE_BANDS[number];
 
 const PROMOTION_THRESHOLD = 0.8;  // 80% of sub-skills proficient → band up

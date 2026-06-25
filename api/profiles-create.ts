@@ -1,4 +1,4 @@
-﻿import { verifyRequest, jsonError } from './_lib/auth';
+import { verifyRequest, jsonError } from './_lib/auth';
 import { jsonNoStore } from './_lib/httpCache';
 
 type SupabaseAdminClient = Awaited<ReturnType<typeof verifyRequest>>['supabase'];
@@ -17,12 +17,12 @@ interface ValidChildCreateBody {
 }
 
 function ageBandFromAge(age?: number): string {
-  if (age == null || Number.isNaN(age)) return '5-7';
+  if (age == null || Number.isNaN(age)) return '6-7';
   if (age <= 5) return '3-5';
-  if (age <= 7) return '5-7';
+  if (age <= 7) return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 /** Whole-year age from a `YYYY-MM-DD` date of birth, or undefined when unparseable. */

@@ -55,10 +55,10 @@ describe('isLevelAllowed (Piaget boundaries)', () => {
 
 const MAX_DEGREE_BY_BAND: Readonly<Record<SantaAgeGroup, number>> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 6,
   '11-13': 8,
-  '14-17': 99,
+  '14-18': 99,
 };
 
 const outDegree = (levelId: string, nodeId: string): number => {

@@ -11,7 +11,7 @@ function makeQ(overrides: Partial<QuestionDefinition> = {}): QuestionDefinition 
     source: 'static',
     pillar: 'EQ',
     subSkillId: 'eq-empathy-01',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     questionType: 'consequence',
     scenario: { title: `T${counter}`, description: `D${counter}` },
@@ -52,9 +52,9 @@ describe('ContentRegistry', () => {
 
   it('find() filters by pillar, questionType, source, ageBand', () => {
     registry.addBatch([
-      makeQ({ pillar: 'EQ', questionType: 'consequence', source: 'static', ageBand: '5-7' }),
+      makeQ({ pillar: 'EQ', questionType: 'consequence', source: 'static', ageBand: '6-7' }),
       makeQ({ pillar: 'LOGIC', questionType: 'sorting', source: 'teacher', ageBand: '8-10' }),
-      makeQ({ pillar: 'EQ', questionType: 'scenario', source: 'static', ageBand: '5-7' }),
+      makeQ({ pillar: 'EQ', questionType: 'scenario', source: 'static', ageBand: '6-7' }),
     ]);
 
     expect(registry.find({ pillar: 'EQ' })).toHaveLength(2);

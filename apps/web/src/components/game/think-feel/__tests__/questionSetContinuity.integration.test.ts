@@ -23,11 +23,11 @@ import type { AgeBand } from '../types/dimensions';
 /** Local resolveAgeBand — avoids broken import from pedagogy package. */
 function resolveAgeBand(age: number): AgeBand {
   const a = Math.floor(age);
-  if (a < 5) return '3-5';
-  if (a < 8) return '5-7';
+  if (a < 6) return '3-5';
+  if (a < 8) return '6-7';
   if (a < 11) return '8-10';
   if (a < 14) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────

@@ -18,7 +18,7 @@ import { EQ_SUB_SKILLS } from '../types/dimensions';
 import type { AgeBand } from '../types/dimensions';
 import { getEQQuestions } from '../data/eqDimensionedQuestions';
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 const ALL_SET_INDICES = [0, 1, 2, 3, 4, 5] as const;
 
 export interface GapEntry {

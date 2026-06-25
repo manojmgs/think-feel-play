@@ -63,7 +63,7 @@ function makeQuestion(opts: QOpts = {}): EQQuestionDimensions {
   };
 }
 
-const ALL_BANDS: readonly AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: readonly AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 // ── SESSION_MAX_QUESTIONS ────────────────────────────────────────────────────
 
@@ -73,10 +73,10 @@ describe('SESSION_MAX_QUESTIONS', () => {
   });
   it('respects AGE_COGNITIVE_PROFILES limits', () => {
     expect(SESSION_MAX_QUESTIONS['3-5']).toBe(3);
-    expect(SESSION_MAX_QUESTIONS['5-7']).toBe(4);
+    expect(SESSION_MAX_QUESTIONS['6-7']).toBe(4);
     expect(SESSION_MAX_QUESTIONS['8-10']).toBe(5);
     expect(SESSION_MAX_QUESTIONS['11-13']).toBe(6);
-    expect(SESSION_MAX_QUESTIONS['14-17']).toBe(6);
+    expect(SESSION_MAX_QUESTIONS['14-18']).toBe(6);
   });
 });
 
@@ -89,7 +89,7 @@ describe('age-band gates', () => {
   });
   it('blocks online context for 5-7', () => {
     const q = makeQuestion({ context: 'online', track: 'mindfulness' });
-    expect(isEligibleForSlot(q, INITIAL_SESSION_STATE, '5-7')).toBe(false);
+    expect(isEligibleForSlot(q, INITIAL_SESSION_STATE, '6-7')).toBe(false);
   });
   it('allows online context for 8-10', () => {
     // Use slot 0 mindfulness so slot constraint is satisfied
@@ -262,7 +262,7 @@ describe('reflection gate', () => {
       evaluateReflectionGate({ ...baseGateInput, ageBand: '3-5', qualityRank: 2 }).isInteractive,
     ).toBe(true);
     expect(
-      evaluateReflectionGate({ ...baseGateInput, ageBand: '5-7', qualityRank: 2 }).isInteractive,
+      evaluateReflectionGate({ ...baseGateInput, ageBand: '6-7', qualityRank: 2 }).isInteractive,
     ).toBe(true);
     expect(
       evaluateReflectionGate({ ...baseGateInput, ageBand: '8-10', qualityRank: 2 }).isInteractive,
@@ -311,12 +311,12 @@ describe('GAMIFICATION_CONFIG', () => {
 
   it('ttsAutoPlay true for 3-5 and 5-7', () => {
     expect(GAMIFICATION_CONFIG['3-5'].ttsAutoPlay).toBe(true);
-    expect(GAMIFICATION_CONFIG['5-7'].ttsAutoPlay).toBe(true);
+    expect(GAMIFICATION_CONFIG['6-7'].ttsAutoPlay).toBe(true);
   });
 
   it('maxChoices respects AGE_COGNITIVE_PROFILES (3 for 3-5, 4 for 5-7)', () => {
     expect(GAMIFICATION_CONFIG['3-5'].maxChoices).toBe(3);
-    expect(GAMIFICATION_CONFIG['5-7'].maxChoices).toBe(4);
+    expect(GAMIFICATION_CONFIG['6-7'].maxChoices).toBe(4);
   });
 });
 

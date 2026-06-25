@@ -101,10 +101,10 @@ export class AgeBandAdvisor {
     // Lookup table — replaces nested if/else (lower cyclomatic complexity)
     const startMap: Record<string, { difficulty: DifficultyLevel; reason: string }> = {
       '3-5':   { difficulty: 'easy',   reason: 'Young children start with simple, foundational content' },
-      '5-7':   { difficulty: 'easy',   reason: 'Building confidence with age-appropriate easy content' },
+      '6-7':   { difficulty: 'easy',   reason: 'Building confidence with age-appropriate easy content' },
       '8-10':  { difficulty: 'easy',   reason: 'Starting at easy to assess baseline, will quickly adapt' },
       '11-13': { difficulty: 'medium', reason: 'Preteens start at medium with option to adjust' },
-      '14-17': { difficulty: 'medium', reason: 'Teens start at medium, adapt to hard/expert based on performance' },
+      '14-18': { difficulty: 'medium', reason: 'Teens start at medium, adapt to hard/expert based on performance' },
     };
 
     const entry = startMap[ageBand] ?? startMap['8-10'];

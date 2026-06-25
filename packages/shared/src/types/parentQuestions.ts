@@ -103,7 +103,7 @@ export interface ChildProfile {
   avatar: string; // emoji or image URL
 
   // Settings
-  ageGroup: string; // '3-5', '5-7', '8-10', '11-13', '14-17'
+  ageGroup: string; // '3-5', '6-7', '8-10', '11-13', '14-18'
   preferredLanguage: string; // 'en', 'es', 'hi', etc.
 
   // Learning preferences

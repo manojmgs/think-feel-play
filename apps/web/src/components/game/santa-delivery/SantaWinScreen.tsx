@@ -55,7 +55,7 @@ export function SantaWinScreen({
   const isPlannerTier = result.tier === 'planner';
 
   const level = getLevelById(result.levelId);
-  const ageBand = (level?.ageGroup ?? '8-10') as '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+  const ageBand = (level?.ageGroup ?? '8-10') as '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
   const efficiencyInfo = getEfficiencyMessage(result.overallEfficiency, result.completed);
   const efficiencyHint = getEfficiencyHint(result, level);
 

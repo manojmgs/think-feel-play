@@ -209,8 +209,8 @@ export function asNumber(value: unknown, fallback: number): number {
 }
 
 export function gapForAgeBand(ageBand: string | null): number {
-  if (ageBand === '3-5' || ageBand === '5-7') return 5;
-  if (ageBand === '14-17') return 20;
+  if (ageBand === '3-5' || ageBand === '6-7') return 5;
+  if (ageBand === '14-18') return 20;
   return 10;
 }
 

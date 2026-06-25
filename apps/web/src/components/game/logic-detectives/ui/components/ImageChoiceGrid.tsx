@@ -24,7 +24,7 @@ import { tField } from '../../i18n/i18n';
 interface ImageChoiceGridProps {
   choices: LogicPuzzleChoice[];
   lang: string;
-  ageBand: '3-5' | '5-7';
+  ageBand: '3-5' | '6-7';
   onChoiceSelect: (choiceId: string, qualityRank: QualityRank) => void;
   /** Lock after first answer */
   answered: boolean;
@@ -80,7 +80,7 @@ export function ImageChoiceGrid({
             >
               <span className="text-3xl leading-none">{choice.emoji}</span>
               {/* Show text for 5-7, emoji-only for 3-5 */}
-              {ageBand === '5-7' && (
+              {ageBand === '6-7' && (
                 <span className="text-center text-xs font-bold leading-tight text-slate-800">
                   {tField(choice.text, lang)}
                 </span>

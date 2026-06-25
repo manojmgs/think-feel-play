@@ -13,7 +13,7 @@ export const questBuilderManifest: ModuleManifest = {
   description: 'End-to-end challenges that move from idea → choice → ship.',
   route: 'quest-builder',
   skillPillars: ['CREATIVITY', 'LOGIC', 'EXEC'],
-  ageBands: ['5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: false,
   color: 'bg-gradient-to-br from-fuchsia-500 to-amber-500',

@@ -28,10 +28,10 @@ describe('bloomGatingService', () => {
     expect(isBloomAllowedForAge('UNDERSTAND', '3-5')).toBe(true));
 
   it('5-7 can access APPLY', () =>
-    expect(isBloomAllowedForAge('APPLY', '5-7')).toBe(true));
+    expect(isBloomAllowedForAge('APPLY', '6-7')).toBe(true));
 
   it('5-7 cannot access ANALYZE', () =>
-    expect(isBloomAllowedForAge('ANALYZE', '5-7')).toBe(false));
+    expect(isBloomAllowedForAge('ANALYZE', '6-7')).toBe(false));
 
   it('8-10 can access ANALYZE', () =>
     expect(isBloomAllowedForAge('ANALYZE', '8-10')).toBe(true));
@@ -46,7 +46,7 @@ describe('bloomGatingService', () => {
     expect(isBloomAllowedForAge('CREATE', '11-13')).toBe(false));
 
   it('14-17 can access CREATE', () =>
-    expect(isBloomAllowedForAge('CREATE', '14-17')).toBe(true));
+    expect(isBloomAllowedForAge('CREATE', '14-18')).toBe(true));
 
   // ── Unknown band defaults to REMEMBER-only ────────────────────────────
 
@@ -59,7 +59,7 @@ describe('bloomGatingService', () => {
   // ── getLowestEligibleBloom ─────────────────────────────────────────────
 
   it('getLowestEligibleBloom always returns REMEMBER for all bands', () => {
-    ['3-5', '5-7', '8-10', '11-13', '14-17'].forEach((band) =>
+    ['3-5', '6-7', '8-10', '11-13', '14-18'].forEach((band) =>
       expect(getLowestEligibleBloom(band)).toBe('REMEMBER'),
     );
   });
@@ -70,7 +70,7 @@ describe('bloomGatingService', () => {
     expect(getEligibleBlooms('3-5')).toEqual(['REMEMBER', 'UNDERSTAND']));
 
   it('getEligibleBlooms returns correct set for 5-7', () =>
-    expect(getEligibleBlooms('5-7')).toEqual(['REMEMBER', 'UNDERSTAND', 'APPLY']));
+    expect(getEligibleBlooms('6-7')).toEqual(['REMEMBER', 'UNDERSTAND', 'APPLY']));
 
   it('getEligibleBlooms returns correct set for 8-10', () =>
     expect(getEligibleBlooms('8-10')).toEqual(['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE']));
@@ -81,7 +81,7 @@ describe('bloomGatingService', () => {
     ]));
 
   it('getEligibleBlooms returns full set for 14-17', () =>
-    expect(getEligibleBlooms('14-17')).toEqual([
+    expect(getEligibleBlooms('14-18')).toEqual([
       'REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE',
     ]));
 
@@ -94,6 +94,6 @@ describe('bloomGatingService', () => {
     expect(getHighestEligibleBloom('3-5')).toBe('UNDERSTAND'));
 
   it('getHighestEligibleBloom for 14-17 is CREATE', () =>
-    expect(getHighestEligibleBloom('14-17')).toBe('CREATE'));
+    expect(getHighestEligibleBloom('14-18')).toBe('CREATE'));
 });
 

@@ -118,7 +118,7 @@ export function getImprovementMessage(
 export function getPlanningInsight(planningTimeMs: number, ageGroup = '8-10'): string {
   const seconds = Math.round(planningTimeMs / 1000);
 
-  if (ageGroup === '5-7' || ageGroup === '3-5') {
+  if (ageGroup === '6-7' || ageGroup === '3-5') {
     return seconds < 3
       ? 'You jumped right in!'
       : `You thought for ${seconds} seconds before starting.`;

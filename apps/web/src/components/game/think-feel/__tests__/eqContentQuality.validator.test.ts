@@ -67,18 +67,18 @@ const BANNED_WORDS = [
 /** Bloom levels allowed per age band (cumulative). */
 const BLOOM_GATES: Record<AgeBand, string[]> = {
   '3-5':   ['REMEMBER', 'UNDERSTAND'],
-  '5-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
+  '6-7':   ['REMEMBER', 'UNDERSTAND', 'APPLY'],
   '8-10':  ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'],
   '11-13': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'],
-  '14-17': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
+  '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
 const MAX_CHOICES_BY_BAND: Record<AgeBand, number> = {
   '3-5':   3,
-  '5-7':   4,
+  '6-7':   4,
   '8-10':  4,
   '11-13': 4, // EQ module caps at 4 per MODULE_BIBLE
-  '14-17': 4,
+  '14-18': 4,
 };
 
 const REQUIRED_LOCALE_KEYS = ['en', 'hi', 'es'] as const;
@@ -199,10 +199,10 @@ describe('P0 — qualityRank is 0|1|2|3, never isCorrect', () => {
 describe('P0 — Choice count limits per age band', () => {
   it.each<[AgeBand, number]>([
     ['3-5', 3],
-    ['5-7', 4],
+    ['6-7', 4],
     ['8-10', 4],
     ['11-13', 4],
-    ['14-17', 4],
+    ['14-18', 4],
   ])('age band %s: ≤ %d choices', (band, max) => {
     const violations = EQ_DIMENSIONED_QUESTIONS
       .filter(q => q.ageBand === band && q.choices.length > max)
@@ -307,13 +307,13 @@ describe('P1 — Age-band gated fields', () => {
 
   it('3-5 and 5-7 questions never use context="online"', () => {
     const violations = EQ_DIMENSIONED_QUESTIONS
-      .filter(q => ['3-5', '5-7'].includes(q.ageBand) && q.context === 'online')
+      .filter(q => ['3-5', '6-7'].includes(q.ageBand) && q.context === 'online')
       .map(q => `${q.id}: ${q.ageBand} question uses context=online (forbidden)`);
     expect(violations, violations.join('\n')).toHaveLength(0);
   });
 
   it('all questions have a valid ageBand', () => {
-    const valid = new Set<AgeBand>(['3-5', '5-7', '8-10', '11-13', '14-17']);
+    const valid = new Set<AgeBand>(['3-5', '6-7', '8-10', '11-13', '14-18']);
     const violations = EQ_DIMENSIONED_QUESTIONS
       .filter(q => !valid.has(q.ageBand))
       .map(q => `${q.id}: invalid ageBand="${q.ageBand}"`);
@@ -474,7 +474,7 @@ describe('P2 — Cultural diversity across sub-skill × band', () => {
   it.skipIf(!AUTHORED_CONTENT_ONLY)('ages 5-17: scenarios use names from ≥3 cultural pools per sub-skill × band', () => {
     const violations: string[] = [];
     for (const sk of EQ_SUB_SKILLS) {
-      for (const band of ['5-7', '8-10', '11-13', '14-17'] as AgeBand[]) {
+      for (const band of ['6-7', '8-10', '11-13', '14-18'] as AgeBand[]) {
         const qs = EQ_DIMENSIONED_QUESTIONS.filter(q => q.subSkill === sk && q.ageBand === band);
         if (qs.length === 0) continue;
         const allText = qs.flatMap(q => allLangTexts(q.scenario.text as Parameters<typeof allLangTexts>[0])).join(' ');
@@ -539,7 +539,7 @@ describe('Coverage — EQ_CANONICAL_COVERAGE sanity', () => {
   it.skipIf(!AUTHORED_CONTENT_ONLY)('every sub-skill × band has at least 5 questions', () => {
     const violations: string[] = [];
     for (const sk of EQ_SUB_SKILLS) {
-      for (const band of ['3-5', '5-7', '8-10', '11-13', '14-17'] as AgeBand[]) {
+      for (const band of ['3-5', '6-7', '8-10', '11-13', '14-18'] as AgeBand[]) {
         const count = EQ_DIMENSIONED_QUESTIONS.filter(
           q => q.subSkill === sk && q.ageBand === band,
         ).length;

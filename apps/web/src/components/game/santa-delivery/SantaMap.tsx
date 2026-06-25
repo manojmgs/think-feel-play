@@ -33,10 +33,10 @@ interface SantaMapProps {
 // Touch targets per AGE_COGNITIVE_PROFILES.md (3-5 ≥60px → r=36; 5-7 ≥48px → r=32).
 const NODE_RADIUS_BY_BAND: Record<string, number> = {
   '3-5': 36,
-  '5-7': 32,
+  '6-7': 32,
   '8-10': 30,
   '11-13': 28,
-  '14-17': 28,
+  '14-18': 28,
 };
 
 export function SantaMap({
@@ -50,7 +50,7 @@ export function SantaMap({
 }: SantaMapProps) {
   const reducedMotion = useReducedMotion() ?? false;
   const nodeRadius = NODE_RADIUS_BY_BAND[level.ageGroup] ?? 30;
-  const edgeHitSlop = level.ageGroup === '3-5' ? 36 : level.ageGroup === '5-7' ? 30 : 24;
+  const edgeHitSlop = level.ageGroup === '3-5' ? 36 : level.ageGroup === '6-7' ? 30 : 24;
   const viewBox = useMemo(() => computeViewBox(level.nodes), [level.nodes]);
 
   const lastSelected = gameState.selectedPath[gameState.selectedPath.length - 1];

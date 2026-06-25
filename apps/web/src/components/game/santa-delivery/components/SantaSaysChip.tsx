@@ -37,18 +37,18 @@ interface SantaSaysChipProps {
 /** How long the line stays expanded before auto-collapsing (ms). */
 const DWELL_BY_BAND: Record<SantaAgeGroup, number> = {
   '3-5': 7000,
-  '5-7': 6000,
+  '6-7': 6000,
   '8-10': 4500,
   '11-13': 4000,
-  '14-17': 4000,
+  '14-18': 4000,
 };
 
 const TOUCH_BY_BAND: Record<SantaAgeGroup, string> = {
   '3-5': 'min-h-[60px] text-base',
-  '5-7': 'min-h-[52px] text-base',
+  '6-7': 'min-h-[52px] text-base',
   '8-10': 'min-h-[44px] text-sm',
   '11-13': 'min-h-[44px] text-sm',
-  '14-17': 'min-h-[44px] text-sm',
+  '14-18': 'min-h-[44px] text-sm',
 };
 
 export function SantaSaysChip({ phase, ageBand, playerAge, className }: SantaSaysChipProps) {

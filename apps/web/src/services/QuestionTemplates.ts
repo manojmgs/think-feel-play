@@ -44,7 +44,7 @@ export const CONSEQUENCE_QUESTION_TEMPLATE: Partial<ConsequenceQuestion> = {
     insightToReveal: "Key learning insight",
   },
   skill: "empathy", // empathy, emotion, problem-solving, logic
-  ageGroup: "5-7", // 3-5, 5-7, 8-10, 11-13, 14-17
+  ageGroup: "6-7", // 3-5, 5-7, 8-10, 11-13, 14-17
   difficulty: "easy", // easy, medium, hard, expert
   tags: ["tag1", "tag2"], // For filtering and organization
   optimalTimeSeconds: 60, // Expected time to complete
@@ -137,7 +137,7 @@ export const AGE_SPECIFIC_RULES = {
     required: ['emoji', 'consequence.immediate', 'consequence.characterReaction'],
     optional: ['consequence.longTermHint', 'reflection'],
   },
-  '5-7': {
+  '6-7': {
     name: 'Early Explorers',
     choices: { min: 3, max: 4 },
     complexity: 'Sequential logic, 2 steps',
@@ -177,7 +177,7 @@ export const AGE_SPECIFIC_RULES = {
     required: ['consequence.longTermHint', 'reflection'],
     optional: [],
   },
-  '14-17': {
+  '14-18': {
     name: 'Teens',
     choices: { min: 4, max: 5 },
     complexity: 'Ethical dilemmas, meta-cognition',
@@ -282,12 +282,12 @@ export class QuestionValidator {
     });
 
     // Age-specific validation
-    if (ageGroup === '14-17' && question.scenario?.character !== 'You') {
+    if (ageGroup === '14-18' && question.scenario?.character !== 'You') {
       warnings.push('For ages 14-17, use "You" (2nd person) instead of character names');
     }
 
     if (
-      (ageGroup === '11-13' || ageGroup === '14-17') &&
+      (ageGroup === '11-13' || ageGroup === '14-18') &&
       rules.required.includes('consequence.longTermHint')
     ) {
       const hasLongTerm = question.choices?.some((c) => c.consequence?.longTermHint);

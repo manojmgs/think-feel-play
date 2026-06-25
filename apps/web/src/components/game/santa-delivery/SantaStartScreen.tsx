@@ -55,7 +55,7 @@ const TIER_CARDS: TierCard[] = [
   },
   {
     tier: 'planner',
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     emoji: '❄️',
     icon: <Snowflake className="h-6 w-6" />,
     gradient: 'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)',
@@ -79,7 +79,7 @@ const TIER_CARDS: TierCard[] = [
   },
   {
     tier: 'master',
-    ageGroup: '14-17',
+    ageGroup: '14-18',
     emoji: '🏆',
     icon: <Trophy className="h-6 w-6" />,
     gradient: 'linear-gradient(135deg, #f87171 0%, #dc2626 100%)',

@@ -43,7 +43,7 @@ export interface ChildSessionProfile {
   name: string;
   nickname?: string;
   age?: number;
-  /** Age band — e.g. '3-5', '5-7', '8-10', '11-13', '14-17' */
+  /** Age band — e.g. '3-5', '6-7', '8-10', '11-13', '14-18' */
   ageGroup: string;
   preferredLanguage?: string;
   /** Number of completed sessions — used for isFirstSession check */
@@ -109,7 +109,7 @@ function getQ2Prompt(t: any, ageBand: string): Q2Prompt {
         text: t('game.firstSession.q2.stranger.3_5'),
         subSkill: 'emotion_recognition_stranger',
       };
-    case '5-7':
+    case '6-7':
       return {
         questionId: 'q2_stranger_5_7',
         text: t('game.firstSession.q2.stranger.5_7'),
@@ -127,7 +127,7 @@ function getQ2Prompt(t: any, ageBand: string): Q2Prompt {
         text: t('game.firstSession.q2.stranger.11_13'),
         subSkill: 'perspective_taking_stranger',
       };
-    case '14-17':
+    case '14-18':
       return {
         questionId: 'q2_stranger_14_17',
         text: t('game.firstSession.q2.stranger.14_17'),
@@ -152,7 +152,7 @@ function getQ3Prompt(t: any, ageBand: string): Q2Prompt {
         text: t('game.firstSession.q3.reflection.3_5'),
         subSkill: 'self_reflection',
       };
-    case '5-7':
+    case '6-7':
       return {
         questionId: 'q3_reflection_5_7',
         text: t('game.firstSession.q3.reflection.5_7'),
@@ -170,7 +170,7 @@ function getQ3Prompt(t: any, ageBand: string): Q2Prompt {
         text: t('game.firstSession.q3.reflection.11_13'),
         subSkill: 'honest_reflection',
       };
-    case '14-17':
+    case '14-18':
       return {
         questionId: 'q3_reflection_14_17',
         text: t('game.firstSession.q3.reflection.14_17'),
@@ -196,7 +196,7 @@ interface AnswerOption {
 function getAnswerOptions(questionId: string, ageBand: string): AnswerOption[] {
   // Use questionId as salt but options are age-appropriate open-ended
   void questionId;
-  if (['3-5', '5-7'].includes(ageBand)) {
+  if (['3-5', '6-7'].includes(ageBand)) {
     return [
       { id: 'opt_a', text: '😢 Sad', helpfulnessScore: 4 },
       { id: 'opt_b', text: '😠 Upset', helpfulnessScore: 4 },
@@ -388,7 +388,7 @@ function QuestionScreen({
   };
 
   // Minimum tap target: 80x80px for ages 3-7, 56x56px for 8+
-  const minSize = ['3-5', '5-7'].includes(ageBand) ? 80 : 56;
+  const minSize = ['3-5', '6-7'].includes(ageBand) ? 80 : 56;
 
   return (
     <div

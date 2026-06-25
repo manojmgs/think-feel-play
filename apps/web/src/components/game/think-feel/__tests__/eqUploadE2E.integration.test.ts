@@ -32,7 +32,7 @@ function makeSet(overrides: Partial<QuestionSetDefinition> = {}): QuestionSetDef
     id: 'think-feel:EQ_EMPATHY:5-7:0',
     moduleId: 'think-feel',
     subSkillId: 'EQ_EMPATHY',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: 'Playground Feelings',
@@ -48,7 +48,7 @@ function makeQuestion(overrides: Partial<EQQuestionDimensions> = {}): EQQuestion
   return {
     id: 'eq-empathy-5-7-s0-1',
     subSkill: 'EQ_EMPATHY',
-    ageBand: '5-7',
+    ageBand: '6-7',
     context: 'playground',
     perspective: 'observer',
     emotionalProximity: 'friend',
@@ -109,11 +109,11 @@ describe('EQ Question Set Upload — E2E Integration', () => {
     });
 
     it('allows 4 choices for age band 5-7', () => {
-      expect(validateChoiceCount('5-7', 4)).toBeNull();
+      expect(validateChoiceCount('6-7', 4)).toBeNull();
     });
 
     it('rejects > 6 choices for any band', () => {
-      expect(validateChoiceCount('14-17', 7)).not.toBeNull();
+      expect(validateChoiceCount('14-18', 7)).not.toBeNull();
     });
 
     it('validates sub-skill must start with EQ_', () => {
@@ -209,7 +209,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
 
       const merged = mergeSystemAndCustomSets(systemSets, [parentSet]);
       const resolved = resolveSetPriority(merged);
-      const nextSet = selectNextSet(resolved, [], '5-7');
+      const nextSet = selectNextSet(resolved, [], '6-7');
 
       expect(nextSet?.source).toBe('parent');
       expect(nextSet?.questionIds).toContain('p1');
@@ -222,7 +222,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
 
       const merged = mergeSystemAndCustomSets([sys], [par, tea]);
       const resolved = resolveSetPriority(merged);
-      const nextSet = selectNextSet(resolved, [], '5-7');
+      const nextSet = selectNextSet(resolved, [], '6-7');
 
       expect(nextSet?.source).toBe('teacher');
       expect(nextSet?.questionIds).toContain('t1');
@@ -236,11 +236,11 @@ describe('EQ Question Set Upload — E2E Integration', () => {
       const resolved = resolveSetPriority([empathySet0, empathySet1, regSet0]);
 
       // First: lowest setIndex across sub-skills
-      const first = selectNextSet(resolved, [], '5-7');
+      const first = selectNextSet(resolved, [], '6-7');
       expect(first?.setIndex).toBe(0);
 
       // After completing both setIndex=0 sets, moves to setIndex=1
-      const afterBoth0 = selectNextSet(resolved, [empathySet0.id, regSet0.id], '5-7');
+      const afterBoth0 = selectNextSet(resolved, [empathySet0.id, regSet0.id], '6-7');
       expect(afterBoth0?.setIndex).toBe(1);
     });
 
@@ -268,7 +268,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
         question: q,
         choiceId: 'c3',
         qualityRank: 2,
-        ageBand: '5-7',
+        ageBand: '6-7',
         profileId: 'child-1',
         sessionId: 'sess-1',
       });
@@ -283,7 +283,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
         question: q,
         choiceId: 'c1',
         qualityRank: 0,
-        ageBand: '5-7',
+        ageBand: '6-7',
         profileId: 'child-1',
         sessionId: 'sess-1',
       });
@@ -346,20 +346,20 @@ describe('EQ Question Set Upload — E2E Integration', () => {
 
     it('returns null when all sets completed for a band', () => {
       const sets = [makeSet()];
-      const result = selectNextSet(sets, [sets[0].id], '5-7');
+      const result = selectNextSet(sets, [sets[0].id], '6-7');
       expect(result).toBeNull();
     });
 
     it('different age bands are isolated', () => {
-      const set57 = makeSet({ ageBand: '5-7' });
+      const set57 = makeSet({ ageBand: '6-7' });
       const set810 = makeSet({ id: 'tf:EQ_EMPATHY:8-10:0', ageBand: '8-10' });
 
       const resolved = resolveSetPriority([set57, set810]);
       expect(resolved).toHaveLength(2);
 
       // Child in band 5-7 only sees 5-7 sets
-      const next = selectNextSet(resolved, [], '5-7');
-      expect(next?.ageBand).toBe('5-7');
+      const next = selectNextSet(resolved, [], '6-7');
+      expect(next?.ageBand).toBe('6-7');
     });
 
     it('same user cannot create two active sets for same slot', () => {
@@ -388,7 +388,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
 
       // After completion, the parent set ID is in completed list
       const completedIds = ['tf:EQ_EMPATHY:5-7:0:parent'];
-      const next = selectNextSet(resolved, completedIds, '5-7');
+      const next = selectNextSet(resolved, completedIds, '6-7');
       expect(next).toBeNull(); // No more sets available
     });
 
@@ -405,7 +405,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
 
       // The teacher set is new (different ID), so it's available
       const resolved = resolveSetPriority([teacherSet]);
-      const next = selectNextSet(resolved, completedIds, '5-7');
+      const next = selectNextSet(resolved, completedIds, '6-7');
       // Teacher set has a different ID, so it ISN'T in completedIds
       expect(next).not.toBeNull();
       expect(next?.source).toBe('teacher');
@@ -431,7 +431,7 @@ describe('EQ Question Set Upload — E2E Integration', () => {
         question: q,
         choiceId: 'c4',
         qualityRank: 3,
-        ageBand: '5-7',
+        ageBand: '6-7',
         profileId: 'child-1',
         sessionId: 'sess-1',
       });

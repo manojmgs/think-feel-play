@@ -16,7 +16,7 @@ function makeMission(overrides: Partial<MissionSpec> = {}): MissionSpec {
     moduleId: 'think-feel',
     story: { title: 'Jungle Adventure', narrative: 'Help the monkey find friends.', theme: 'jungle-adventure' },
     constraints: {
-      ageBand: '5-7',
+      ageBand: '6-7',
       requiredBloomLevels: ['REMEMBER', 'UNDERSTAND'],
       maxChoices: 3,
       minDistinctBloomPerSet: 2,
@@ -138,7 +138,7 @@ describe('MissionEngine', () => {
 
   it('assembled set has correct ID format', () => {
     const result = engine.executeFromPool(makeMission(), new FakeContentPool(5));
-    expect(result.questionSet!.id).toBe('think-feel:EQ_EMPATHY:5-7:0');
+    expect(result.questionSet!.id).toBe('think-feel:EQ_EMPATHY:6-7:0');
   });
 });
 

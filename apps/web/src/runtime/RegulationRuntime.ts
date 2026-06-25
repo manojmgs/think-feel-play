@@ -43,7 +43,7 @@ export const REGULATION_BY_AGE: Readonly<Record<AgeGroup, RegulationConfig>> = {
     interactionType: 'tap',
     description: 'Tap the bear\'s belly 3 times while breathing',
   },
-  '5-7': {
+  '6-7': {
     technique: 'counting-breath',
     minDurationMs: 6000,
     maxDurationMs: 25000,
@@ -70,7 +70,7 @@ export const REGULATION_BY_AGE: Readonly<Record<AgeGroup, RegulationConfig>> = {
     interactionType: 'select',
     description: 'Check in with your body: calm, neutral, or tense',
   },
-  '14-17': {
+  '14-18': {
     technique: 'grounding',
     minDurationMs: 3000,
     maxDurationMs: 15000,

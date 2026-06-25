@@ -189,7 +189,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "Mia just got a puppy! Look at her face. Is she happy, sad, or angry?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Dev fell off his bicycle and hurt his knee. His friends laughed. How do you think Dev feels right now?"
@@ -204,7 +204,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Raj achieved something he worked hard for, but his best friend did not. He feels happy for himself yet awkward around his friend. Which emotion word best describes this mix?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You feel happy that summer has started but also sad because you will miss your school friends. This simultaneous feeling is called what, and how does naming it help you manage it?"
@@ -262,7 +262,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "You drew a picture but it didn't look the way you wanted. What could you say to yourself to feel better?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Aisha is nervous about speaking in class. She thinks 'I can't do this.' What could she say to herself instead?"
@@ -277,7 +277,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Your group of friends all like football but you prefer painting. They tease you for it. How do you stay confident in who you are?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You've changed your opinion on something you used to believe strongly. Does this mean you were wrong before, or does it mean you're growing? What does this say about your identity?"
@@ -335,7 +335,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "Sam's ice cream fell on the floor. How do you think Sam feels? Why?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Lena got invited to a party and is happy, but her best friend was not invited. How might Lena feel about going now? Choose the best words."
@@ -350,7 +350,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Your friend gets angry whenever homework is mentioned. What might be the deeper reason behind this emotional trigger, and how could understanding it change how you talk to them?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You chose to end a friendship to protect your mental health, but now feel guilty. Trace the chain of feelings: what caused the guilt, and what does that tell you about what you value?"
@@ -408,7 +408,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "You really want the red crayon but your friend is using it. Your hands want to grab it. What is a calmer thing to do instead?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Mia is very angry because her brother broke her toy. She wants to shout. What are two things she could do to calm down before she talks to him?"
@@ -423,7 +423,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Every time a certain classmate speaks, you feel your jaw tighten. You realise this is a trigger. What is the first step to managing your response before it becomes a reaction?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You have exams, a friendship problem, and a family disagreement all at once. Your body feels tight and your mind is scattered. Design a personal stress-regulation sequence that works for you. What are the steps?"
@@ -471,7 +471,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "A new child at school is sitting alone at lunch and looks sad. What is a kind thing you could do?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Your friend wanted to play with you but you chose another game. Now your friend looks upset. How do you think your friend feels, and what could you do?"
@@ -486,7 +486,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "A classmate from another culture celebrates differently than your group does. Some people are making jokes about it. What does this feel like from the classmate's perspective, and what would a leader in your group do?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You strongly disagree with a classmate's opinion on a social issue. Before you respond, you try to genuinely understand why they hold that view. What questions would you ask yourself, and how does this change your response?"
@@ -570,7 +570,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "There is only one ball and two children want to play with it. What is a fair thing to do?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Your teacher helped you when you were stuck. What is a good way to show you are thankful?"
@@ -585,7 +585,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Your friend group wants you to post something online that you think is unkind. Everyone is doing it. What do you say, and how do you say it without losing the friendship?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You are selected as team leader for a project. Two teammates clash constantly and won't cooperate. As the leader, what is your approach to make the team function well — without taking sides?"
@@ -644,7 +644,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "You accidentally knocked over your friend's tower of blocks. They look upset. What should you do first?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "You and your friend both want to be the leader in the game. You both feel strongly. What is one fair way you could solve this problem together?"
@@ -659,7 +659,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Two of your close friends are in a serious fight and both want you to take their side. You want to help them resolve it. What is the approach that helps them both without sacrificing any friendship?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "A close friendship was damaged because of something serious you said in anger. You want to repair it. A simple 'sorry' doesn't feel like enough. Design a full repair process — what does genuine repair look like step by step?"
@@ -717,7 +717,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "A child at the park keeps taking your hat without asking. You don't like it. What could you say to them?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "Your best friend now wants to play only with another child and keeps leaving you out. How does this make you feel, and what is one thing you could do or say?"
@@ -732,7 +732,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "Your best friend shares your private messages with others 'as a joke.' You feel your trust has been broken. How do you decide whether to repair the friendship or step back, and what factors matter?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "Someone you are romantically interested in keeps asking for things that make you uncomfortable, but they say everyone does it and you are overreacting. What does this situation tell you about consent and healthy boundaries in a relationship?"
@@ -789,7 +789,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "There are 3 cookies and 4 children. Is it fair if one child takes two? What would be a fairer way to share?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "You broke a classroom rule accidentally. Your teacher does not know. Nobody saw. What do you do, and why?"
@@ -804,7 +804,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "You made a mistake that hurt your friend. You feel terrible — part of you wants to hide from them. The other part knows you should face it. What is the difference between feeling shame (wanting to hide) and taking responsibility (facing it)?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You find out that a product you use was made using child labour in another country. You enjoy the product. You can't change the whole system alone. What is the ethical response available to you, and what does choosing not to act say about your values?"
@@ -860,7 +860,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "You tried to build a tall tower but it fell down. You feel sad. What could you tell yourself, and what could you do next?"
         },
-        "5-7": {
+        "6-7": {
           "choicesMax": 4,
           "scenarioType": "concrete_story",
           "examplePrompt": "You practised a lot for a spelling test but still got some answers wrong. Your friend got them all right. How do you think about this in a way that helps you feel better and try again?"
@@ -875,7 +875,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "interpersonal",
           "examplePrompt": "You are struggling in school and feel embarrassed to ask for help because you worry it makes you look stupid. What is getting in the way of asking for help, and what is the first step to overcome that barrier?"
         },
-        "14-17": {
+        "14-18": {
           "choicesMax": 5,
           "scenarioType": "abstract_reflective",
           "examplePrompt": "You've been feeling low for a few weeks — not a bad day, but a persistent heaviness. You know something is off but you don't know what to do. What does mental health awareness mean in this moment, and what are the concrete steps available to you?"
@@ -930,7 +930,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "concrete_visible",
           "examplePrompt": "Bear has apples, bananas, and carrots. Which ones are fruit? Tap them all."
         },
-        "5-7": {
+        "6-7": {
           "variablesAllowed": 3,
           "groupsAllowed": 2,
           "rulesAllowed": 1,
@@ -986,7 +986,7 @@ export const SKILL_TAXONOMY = {
           "elementsVisible": "all",
           "examplePrompt": "Sun, moon, sun, moon, ___. What comes next?"
         },
-        "5-7": {
+        "6-7": {
           "patternType": "ABC_repeating",
           "elementsVisible": "all",
           "examplePrompt": "Red, blue, green, red, blue, ___. What comes next?"
@@ -1046,7 +1046,7 @@ export const SKILL_TAXONOMY = {
           "objects": 2,
           "examplePrompt": "Fox has 3 acorns. Rabbit has 5 acorns. Who has more?"
         },
-        "5-7": {
+        "6-7": {
           "dimensions": 1,
           "objects": 2,
           "examplePrompt": "The red tower has 6 blocks. The blue tower has 4 blocks. Which is taller? How many more blocks does it have?"
@@ -1108,7 +1108,7 @@ export const SKILL_TAXONOMY = {
           "scenarioType": "familiar_routine",
           "examplePrompt": "Bear wants to make toast. What comes first? [put bread in toaster] [eat the toast] [take toast out]"
         },
-        "5-7": {
+        "6-7": {
           "stepsAllowed": 4,
           "scenarioType": "simple_story",
           "examplePrompt": "Put these 4 steps in order to plant a flower: [water the plant] [dig a hole] [the flower grows] [put the seed in]."
@@ -1174,7 +1174,7 @@ export const SKILL_TAXONOMY = {
         "scenario_choice"
       ],
       "difficulties": {
-        "5-7": {
+        "6-7": {
           "causationType": "immediate_visible",
           "variablesAllowed": 2,
           "examplePrompt": "Mia left her ice cream in the sun. Now it has melted. Why did the ice cream melt?"
@@ -1460,7 +1460,7 @@ export const SKILL_TAXONOMY = {
           "childMustInfer": true,
           "examplePrompt": "A school introduces uniforms. A parent, a teacher, and a student all have different opinions. What information does each person have that the others might not?"
         },
-        "14-17": {
+        "14-18": {
           "informationDifference": "structural",
           "childMustConstruct": true,
           "examplePrompt": "'People who work hard always succeed.' Argue both that this is true and that this is false. Which argument is stronger? Why?"
@@ -1597,7 +1597,7 @@ export const SKILL_TAXONOMY = {
           "feedbackLoopIncluded": false,
           "examplePrompt": "A school closes its tuck shop to improve healthy eating. What might happen to: (1) what children eat, (2) the school budget, (3) how children feel about school?"
         },
-        "14-17": {
+        "14-18": {
           "systemParts": 4,
           "scenarioType": "abstract",
           "feedbackLoopIncluded": true,
@@ -1671,7 +1671,7 @@ export const SKILL_TAXONOMY = {
           "premises": 2,
           "examplePrompt": "Rule: Everyone who studies every day passes the test. Fact: Jess studied every day. What MUST be true?"
         },
-        "14-17": {
+        "14-18": {
           "premises": 3,
           "conflictsWithWorldKnowledge": true,
           "examplePrompt": "All Glorps are Flimps. All Flimps are Zandors. Is a Glorp a Zandor? How do you know — without knowing what any of these words mean?"
@@ -1744,7 +1744,7 @@ export const SKILL_TAXONOMY = {
           "certaintyRequired": false,
           "examplePrompt": "Every time it rains, the school garden floods. It has rained 6 times this term and flooded all 6 times. What can we probably say? Is this a certain fact or a strong pattern? What could prove you wrong?"
         },
-        "14-17": {
+        "14-18": {
           "casesProvided": 3,
           "weakArgumentDetection": true,
           "examplePrompt": "Three students who ate breakfast all got good marks. Does this prove breakfast improves grades? What is missing from this argument? How could you make it stronger?"
@@ -1965,7 +1965,7 @@ export const SKILL_TAXONOMY = {
           "focusOn": "incorrect_confidence",
           "examplePrompt": "You were very sure your answer was right, but it turned out to be wrong. What might have caused you to be so confident? What could you check next time before being that certain?"
         },
-        "14-17": {
+        "14-18": {
           "focusOn": "reasoning_audit",
           "examplePrompt": "Walk me through exactly how you reached that conclusion. What did you assume? At which point might someone reasonable disagree with your reasoning?"
         }

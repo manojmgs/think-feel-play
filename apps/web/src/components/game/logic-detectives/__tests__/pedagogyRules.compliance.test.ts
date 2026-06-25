@@ -54,9 +54,9 @@ describe('Commandment #3 — no extrinsic rewards', () => {
 // ── Commandment #5: Choice limits ────────────────────────────────────────────
 describe('Commandment #5 — choice count limits', () => {
   it('3-5: max 3 choices', () => expect(getMaxChoices('3-5')).toBeLessThanOrEqual(3));
-  it('5-7: max 4 choices', () => expect(getMaxChoices('5-7')).toBeLessThanOrEqual(4));
+  it('5-7: max 4 choices', () => expect(getMaxChoices('6-7')).toBeLessThanOrEqual(4));
   it('8-10: max 5 choices', () => expect(getMaxChoices('8-10')).toBeLessThanOrEqual(6));
-  it('14-17: max 7 choices', () => expect(getMaxChoices('14-17')).toBeLessThanOrEqual(10));
+  it('14-17: max 7 choices', () => expect(getMaxChoices('14-18')).toBeLessThanOrEqual(10));
 });
 
 // ── Commandment (reflection gate) ─────────────────────────────────────────────
@@ -79,16 +79,16 @@ describe('Reflection gate — triggersAfter = 3 canonical', () => {
 // ── Planning tokens — only 14-17 ─────────────────────────────────────────────
 describe('Planning tokens — ages 14-17 only', () => {
   it('NOT enabled for 3-5', () => expect(isPlanningTokensEnabled('3-5')).toBe(false));
-  it('NOT enabled for 5-7', () => expect(isPlanningTokensEnabled('5-7')).toBe(false));
+  it('NOT enabled for 5-7', () => expect(isPlanningTokensEnabled('6-7')).toBe(false));
   it('NOT enabled for 8-10', () => expect(isPlanningTokensEnabled('8-10')).toBe(false));
   it('NOT enabled for 11-13', () => expect(isPlanningTokensEnabled('11-13')).toBe(false));
-  it('ENABLED for 14-17', () => expect(isPlanningTokensEnabled('14-17')).toBe(true));
+  it('ENABLED for 14-17', () => expect(isPlanningTokensEnabled('14-18')).toBe(true));
 });
 
 // ── TTS rules ─────────────────────────────────────────────────────────────────
 describe('TTS rules per age (MODULE_BIBLE §8)', () => {
   it('3-5: TTS is auto', () => expect(getDifficultyConfig('3-5').ttsMode).toBe('auto'));
-  it('5-7: TTS is auto', () => expect(getDifficultyConfig('5-7').ttsMode).toBe('auto'));
+  it('5-7: TTS is auto', () => expect(getDifficultyConfig('6-7').ttsMode).toBe('auto'));
   it('8-10: TTS is on-demand', () => expect(getDifficultyConfig('8-10').ttsMode).toBe('on-demand'));
   it('11-13: TTS is on-demand', () => expect(getDifficultyConfig('11-13').ttsMode).toBe('on-demand'));
 });

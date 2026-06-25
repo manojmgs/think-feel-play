@@ -39,16 +39,16 @@ import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
  * Used by content.compliance.test.ts assertions.
  */
 export const EQ_SUBSKILL_COVERAGE_REQUIREMENT: Record<string, string[]> = {
-  EQ_EMOTION_AWARENESS:    ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_SELF_AWARENESS:       ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_EMOTION_UNDERSTANDING:['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_SELF_REGULATION:      ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_EMPATHY:              ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_SOCIAL_SKILLS:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_CONFLICT_RESOLUTION:  ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_RELATIONSHIPS:        ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_ETHICS:               ['3-5', '5-7', '8-10', '11-13', '14-17'],
-  EQ_RESILIENCE:           ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  EQ_EMOTION_AWARENESS:    ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_SELF_AWARENESS:       ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_EMOTION_UNDERSTANDING:['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_SELF_REGULATION:      ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_EMPATHY:              ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_SOCIAL_SKILLS:        ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_CONFLICT_RESOLUTION:  ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_RELATIONSHIPS:        ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_ETHICS:               ['3-5', '6-7', '8-10', '11-13', '14-18'],
+  EQ_RESILIENCE:           ['3-5', '6-7', '8-10', '11-13', '14-18'],
 };
 
 /** Minimum questions per EQ sub-skill per eligible age band (Golden Rule) */
@@ -214,7 +214,7 @@ export const consequenceQuestionsBase: ConsequenceQuestion[] = [
       },
     },
     skill: "empathy",
-    ageGroup: "5-7",
+    ageGroup: "6-7",
     difficulty: "easy",
     tags: ["friendship", "conflict", "communication"],
   },
@@ -341,7 +341,7 @@ export const consequenceQuestionsBase: ConsequenceQuestion[] = [
       },
     },
     skill: "emotion",
-    ageGroup: "5-7",
+    ageGroup: "6-7",
     difficulty: "easy",
     tags: ["disappointment", "coping", "flexibility"],
   },

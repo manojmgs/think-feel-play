@@ -68,7 +68,7 @@ export function evaluateExecReflection(input: ExecReflectionInput): ExecReflecti
     return { shouldFire: false, gateLanguage: EMPTY_LANG, exits: [], isInteractive: false, breakdownHint: null };
   }
 
-  const isYoung = ageBand === '3-5' || ageBand === '5-7';
+  const isYoung = ageBand === '3-5' || ageBand === '6-7';
   const exits: ExecGateExit[] = isYoung ? ['retry'] : ['retry', 'breakdown', 'easier'];
 
   const scenario: 'skipped' | 'noReason' | 'slow' =
@@ -93,7 +93,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Even picking up ONE thing is a great start.', hi: 'EK cheez uthana bhi acchhi shuruat hai.', es: 'Incluso tomar UNA cosa es un gran comienzo.' },
       invite: { en: 'What is the SMALLEST thing here? Tap it!', hi: 'Yahan SABSE CHHOTI cheez kya hai? Tap karo!', es: 'Cual es la cosa MAS PEQUENA aqui? Tocala!' },
     },
-    '5-7': {
+    '6-7': {
       validate: { en: 'Thinking about what to do first takes practice!', hi: 'Pehle kya karein ye sochna practice chahta hai!', es: 'Pensar en que hacer primero requiere practica!' },
       reframe: { en: 'Every helper starts with just one tiny step.', hi: 'Har helper ek chhote qadam se shuru karta hai.', es: 'Cada ayudante comienza con un paso pequenito.' },
       invite: { en: 'Help me: point to the EASIEST one to start with!', hi: 'Meri help karo: SABSE AASAAN cheez dikhao!', es: 'Ayudame: senala la MAS FACIL para empezar!' },
@@ -108,7 +108,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Executive function research: break the task into 3 steps and ONLY look at step 1.', hi: 'Research: task ko 3 steps mein todo aur SIRF step 1 dekho.', es: 'Investigacion: divide la tarea en 3 pasos y SOLO mira el paso 1.' },
       invite: { en: 'Name the 3 steps out loud. Now tap ONLY step 1.', hi: '3 steps bolke batao. Ab SIRF step 1 tap karo.', es: 'Nombra los 3 pasos en voz alta. Ahora toca SOLO el paso 1.' },
     },
-    '14-17': {
+    '14-18': {
       validate: { en: 'Task avoidance is a well-documented executive function challenge.', hi: 'Task avoidance ek well-documented executive function challenge hai.', es: 'Evitar tareas es un desafio ejecutivo bien documentado.' },
       reframe: { en: 'The 2-minute rule: if the first step takes under 2 minutes, do it NOW.', hi: '2-minute rule: agar pehla step 2 min se kam mein ho, ABHI karo.', es: 'Regla de 2 minutos: si el primer paso toma menos de 2 min, hazlo AHORA.' },
       invite: { en: 'What is the prerequisite with ZERO dependencies? That is your entry point.', hi: 'ZERO dependencies wala prerequisite kya hai? Wahi entry point hai.', es: 'Cual es el prerequisito con CERO dependencias? Ese es tu punto de entrada.' },
@@ -120,7 +120,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Knowing WHY helps your brain remember next time.', hi: 'KYUN jaanna brain ko agali baar yaad rakhne mein help karta hai.', es: 'Saber POR QUE ayuda a tu cerebro recordar la proxima vez.' },
       invite: { en: 'Can you tell a grown-up WHY you picked that one?', hi: 'Kya kisi bade ko bata sakte ho ye KYUN chuna?', es: 'Puedes decirle a un mayor POR QUE elegiste ese?' },
     },
-    '5-7': {
+    '6-7': {
       validate: { en: 'Great — you made a choice!', hi: 'Acchha — tumne choice ki!', es: 'Genial — hiciste una eleccion!' },
       reframe: { en: 'When we say WHY, our brain gets stronger at making good choices.', hi: 'Jab hum KYUN bolte hain, brain better choices karna seekhta hai.', es: 'Cuando decimos POR QUE, nuestro cerebro se fortalece en tomar buenas decisiones.' },
       invite: { en: 'Try again and this time TELL someone why!', hi: 'Dubara try karo aur is baar kisi ko BATAO kyun!', es: 'Intenta de nuevo y esta vez DILE a alguien por que!' },
@@ -135,7 +135,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Leaders explain their reasoning. It builds trust and catches errors early.', hi: 'Leaders apna reasoning explain karte hain. Trust build hota hai aur errors jaldi milte hain.', es: 'Los lideres explican su razonamiento. Construye confianza y detecta errores temprano.' },
       invite: { en: 'What would happen if you did a DIFFERENT step first? Compare.', hi: 'Agar DIFFERENT step pehle karte toh kya hota? Compare karo.', es: 'Que pasaria si hicieras un paso DIFERENTE primero? Compara.' },
     },
-    '14-17': {
+    '14-18': {
       validate: { en: 'You demonstrated decisiveness.', hi: 'Tumne decisiveness demonstrate ki.', es: 'Demostraste capacidad de decision.' },
       reframe: { en: 'Articulating rationale strengthens prefrontal cortex pathways. Written reasoning > unexamined instinct.', hi: 'Rationale articulate karna prefrontal cortex ko strong banata hai.', es: 'Articular la justificacion fortalece las vias del cortex prefrontal.' },
       invite: { en: 'Try: "I chose X because Y, and not Z because W."', hi: 'Try: "X isliye chuna kyunki Y, aur Z nahi kyunki W."', es: 'Intenta: "Elegi X porque Y, y no Z porque W."' },
@@ -147,7 +147,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Next time, try to pick FAST — like a superhero!', hi: 'Agali baar JALDI chuno — superhero ki tarah!', es: 'La proxima vez elige RAPIDO — como un superheroe!' },
       invite: { en: 'Ready? Pick the first thing that feels right. GO!', hi: 'Ready? Jo sahi lage usse chuno. GO!', es: 'Listo? Elige lo primero que se sienta bien. YA!' },
     },
-    '5-7': {
+    '6-7': {
       validate: { en: 'Taking time to decide is thoughtful.', hi: 'Faisla karne mein waqt lena thoughtful hai.', es: 'Tomarse tiempo para decidir es reflexivo.' },
       reframe: { en: 'BUT — sometimes starting FAST is the most important skill.', hi: 'PAR — kabhi FAST start karna sabse important skill hai.', es: 'PERO — a veces empezar RAPIDO es la habilidad mas importante.' },
       invite: { en: 'Challenge: can you pick in 3 seconds? 3... 2... 1... GO!', hi: 'Challenge: 3 seconds mein chun sakte ho? 3... 2... 1... GO!', es: 'Reto: puedes elegir en 3 segundos? 3... 2... 1... YA!' },
@@ -162,7 +162,7 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
       reframe: { en: 'Research: 80% of "first step" decisions are reversible. Start, then iterate.', hi: 'Research: 80% "pehla step" decisions reversible hote hain. Shuru karo, phir iterate karo.', es: 'Investigacion: 80% de decisiones del "primer paso" son reversibles. Empieza, luego itera.' },
       invite: { en: 'Set a 5-second timer in your head. When it expires, TAP.', hi: '5-second timer set karo. Expire hone pe TAP karo.', es: 'Pon un temporizador de 5 segundos. Cuando expire, TOCA.' },
     },
-    '14-17': {
+    '14-18': {
       validate: { en: 'Thorough analysis demonstrated.', hi: 'Thorough analysis demonstrate ki.', es: 'Analisis exhaustivo demostrado.' },
       reframe: { en: 'Perfectionism in initiation is a known executive function trap. "Done > Perfect."', hi: 'Initiation mein perfectionism ek known EF trap hai. "Done > Perfect."', es: 'El perfeccionismo en la iniciacion es una trampa ejecutiva conocida. "Hecho > Perfecto."' },
       invite: { en: 'Commit to 60% confidence. If the step is "good enough," start. Refine in motion.', hi: '60% confidence pe commit karo. "Good enough" ho toh shuru karo. Motion mein refine karo.', es: 'Comprometete al 60% de confianza. Si el paso es "suficientemente bueno", empieza. Refina en movimiento.' },
@@ -172,9 +172,9 @@ const GATE_LANG: Record<Scenario, Record<AgeBand, LangSet>> = {
 
 const BREAKDOWN_HINTS: Record<AgeBand, LocalizedString> = {
   '3-5':   { en: 'Think: what is the TINIEST thing you can do?', hi: 'Socho: SABSE CHHOTI cheez kya kar sakte ho?', es: 'Piensa: cual es la cosa MAS DIMINUTA que puedes hacer?' },
-  '5-7':   { en: 'Break it into 3 tiny pieces. Which piece is first?', hi: 'Ise 3 chhote tukdon mein todo. Pehla tukda kaunsa?', es: 'Dividelo en 3 pedacitos. Cual pedacito va primero?' },
+  '6-7':   { en: 'Break it into 3 tiny pieces. Which piece is first?', hi: 'Ise 3 chhote tukdon mein todo. Pehla tukda kaunsa?', es: 'Dividelo en 3 pedacitos. Cual pedacito va primero?' },
   '8-10':  { en: 'Name 3 steps. Now forget steps 2 and 3. Only do step 1.', hi: '3 steps bolo. Ab steps 2 aur 3 bhool jao. SIRF step 1 karo.', es: 'Nombra 3 pasos. Ahora olvida pasos 2 y 3. SOLO haz el paso 1.' },
   '11-13': { en: 'David Allen approach: What is the very NEXT physical action?', hi: 'David Allen approach: Bilkul AGLA physical action kya hai?', es: 'Enfoque David Allen: Cual es la proxima accion FISICA?' },
-  '14-17': { en: 'Prerequisites first. What has ZERO dependencies? Start there.', hi: 'Pehle prerequisites. ZERO dependencies wala kya hai? Wahan se shuru.', es: 'Prerequisitos primero. Que tiene CERO dependencias? Empieza ahi.' },
+  '14-18': { en: 'Prerequisites first. What has ZERO dependencies? Start there.', hi: 'Pehle prerequisites. ZERO dependencies wala kya hai? Wahan se shuru.', es: 'Prerequisitos primero. Que tiene CERO dependencias? Empieza ahi.' },
 };
 

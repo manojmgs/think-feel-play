@@ -29,7 +29,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
 
   {
     id: 'lp-57-cmp-001',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     interactionType: 'image-choice',
     scenario: {
@@ -108,7 +108,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
   {
     id: 'lp-57-pat-001',
 
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'pattern-completion',
         scenario: {
@@ -186,7 +186,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
     // ── LOGIC_CAUSE_EFFECT — Beach planning ───────────────────────────────────────
     {
         id: 'lp-57-ce-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'scenario-choice',
         scenario: {
@@ -264,7 +264,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
     // ── LOGIC_SEQUENCING — Baking steps ───────────────────────────────────────────
     {
         id: 'lp-57-seq-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'what-next',
         scenario: {
@@ -342,7 +342,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
     // ── LOGIC_SORTING — drag-sort ──────────────────────────────────────────────────
     {
         id: 'lp-57-sort-drag-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'drag-sort',
         scenario: {
@@ -398,7 +398,7 @@ const baseLogicPuzzlesAge5to7: LogicPuzzleQuestion[] = [
     // ── LOGIC_SORTING — drag-match ────────────────────────────────────────────────
     {
         id: 'lp-57-match-drag-001',
-        ageBand: '5-7',
+        ageBand: '6-7',
         difficulty: 'easy',
         interactionType: 'drag-match',
         scenario: {
@@ -471,7 +471,7 @@ export const logicPuzzlesAge5to7 = applyPuzzleLocaleOverrides(
 
 export default logicPuzzlesAge5to7;
 // REMOVED: old ScenarioQuestion content (was using wrong type + ageBand '8-12')
-// ALL questions now use LogicPuzzleQuestion with ageBand '5-7' and qualityRank (not isCorrect).
+// ALL questions now use LogicPuzzleQuestion with ageBand '6-7' and qualityRank (not isCorrect).
 /*
   {
     id: 'easy-logic-size-1',

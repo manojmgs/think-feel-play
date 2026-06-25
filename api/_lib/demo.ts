@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-const DEMO_AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const DEMO_AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 const DEMO_DEVICE_TYPES = ['mobile', 'tablet', 'desktop', 'unknown'] as const;
 const DEMO_TYPES = ['kid', 'parent', 'teacher'] as const;
 const DEMO_EVENT_TYPES = ['demo_started', 'question_answered', 'insight_viewed', 'conversion_viewed', 'converted', 'heartbeat'] as const;

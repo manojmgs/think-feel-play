@@ -28,7 +28,7 @@ export const EQ_SUBSKILL_MIN_AGE: Record<string, number> = Object.fromEntries(
   EQ_SUB_SKILLS.map(id => [id, 3]),
 );
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 /**
  * Set indices 0–5 (6 sets per sub-skill per band).
  * Index 5 = "Bloom Climax Set" (readiness probe for band promotion).
@@ -38,10 +38,10 @@ const ALL_SET_INDICES = [0, 1, 2, 3, 4, 5] as const;
 
 const DIFFICULTY_BY_BAND: Record<AgeBand, 'easy' | 'medium' | 'hard' | 'expert'> = {
   '3-5': 'easy',
-  '5-7': 'easy',
+  '6-7': 'easy',
   '8-10': 'medium',
   '11-13': 'hard',
-  '14-17': 'expert',
+  '14-18': 'expert',
 };
 
 /** Readable sub-skill label for themes. */

@@ -9,7 +9,7 @@ const createTestManifest = (id: string, overrides?: Partial<ModuleManifest>): Mo
   description: `Test module ${id}`,
   route: id,
   skillPillars: ['LOGIC'],
-  ageBands: ['5-7', '8-10'],
+  ageBands: ['6-7', '8-10'],
   tier: 'free',
   available: true,
   color: 'bg-blue-500',

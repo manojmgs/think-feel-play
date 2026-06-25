@@ -176,7 +176,7 @@ function StepMetadata({
             <SelectValue placeholder="Select age band…" />
           </SelectTrigger>
           <SelectContent>
-            {(['3-5', '5-7', '8-10', '11-13', '14-17'] as AgeBand[]).map(band => (
+            {(['3-5', '6-7', '8-10', '11-13', '14-18'] as AgeBand[]).map(band => (
               <SelectItem key={band} value={band}>Ages {band}</SelectItem>
             ))}
           </SelectContent>

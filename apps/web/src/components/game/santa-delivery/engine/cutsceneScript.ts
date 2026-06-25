@@ -47,7 +47,7 @@ const LINES: Record<SantaAgeGroup, readonly LocalizedString[]> = {
     { en: "It's Christmas night, and every house is asleep.", hi: 'क्रिसमस की रात है, और हर घर सो रहा है।', es: 'Es Nochebuena y cada casa duerme.' },
     { en: 'You and Santa will bring a gift to every home. Ready?', hi: 'तुम और सांता हर घर तोहफ़ा पहुँचाओगे। तैयार?', es: 'Tú y Santa llevarán un regalo a cada hogar. ¿Listo?' },
   ],
-  '5-7': [
+  '6-7': [
     { en: 'Snow is falling and the village is quiet.', hi: 'बर्फ़ गिर रही है और गाँव शांत है।', es: 'Cae la nieve y el pueblo está en calma.' },
     { en: 'Every house needs a gift before morning.', hi: 'सुबह से पहले हर घर को तोहफ़ा चाहिए।', es: 'Cada casa necesita un regalo antes del amanecer.' },
     { en: 'Help Santa pick the best path. Ready to fly?', hi: 'सांता को सबसे अच्छा रास्ता चुनने में मदद करो। उड़ने को तैयार?', es: 'Ayuda a Santa a elegir el mejor camino. ¿Listo para volar?' },
@@ -61,7 +61,7 @@ const LINES: Record<SantaAgeGroup, readonly LocalizedString[]> = {
     { en: 'One night. Every house. Limited time and budget.', hi: 'एक रात। हर घर। सीमित समय और बजट।', es: 'Una noche. Cada casa. Tiempo y presupuesto limitados.' },
     { en: 'Find the route that balances time against cost.', hi: 'ऐसा रास्ता खोजो जो समय और लागत के बीच संतुलन बनाए।', es: 'Encuentra la ruta que equilibra tiempo y costo.' },
   ],
-  '14-17': [
+  '14-18': [
     { en: 'The village graph is set and the clock is ticking.', hi: 'गाँव का ग्राफ़ तैयार है और घड़ी चल रही है।', es: 'El grafo del pueblo está listo y el reloj corre.' },
     { en: 'Find the most elegant route — minimise the total cost.', hi: 'सबसे सुंदर रास्ता खोजो — कुल लागत को न्यूनतम करो।', es: 'Encuentra la ruta más elegante — minimiza el costo total.' },
   ],
@@ -69,14 +69,14 @@ const LINES: Record<SantaAgeGroup, readonly LocalizedString[]> = {
 
 const DWELL_MS: Record<SantaAgeGroup, number> = {
   '3-5': 3200,
-  '5-7': 2800,
+  '6-7': 2800,
   '8-10': 2400,
   '11-13': 2200,
-  '14-17': 2000,
+  '14-18': 2000,
 };
 
 /** Ages that read the warm "Let's go!" CTA instead of "Start mission". */
-const YOUNG_BANDS: ReadonlySet<SantaAgeGroup> = new Set(['3-5', '5-7']);
+const YOUNG_BANDS: ReadonlySet<SantaAgeGroup> = new Set(['3-5', '6-7']);
 
 /** Resolve the full cutscene script for an age band. */
 export function getCutsceneScript(ageBand: SantaAgeGroup): CutsceneScript {

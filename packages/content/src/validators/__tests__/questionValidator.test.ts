@@ -8,7 +8,7 @@ function validQuestion() {
     source: 'static',
     pillar: 'EQ',
     subSkillId: 'eq-empathy-01',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     questionType: 'consequence',
     scenario: { title: 'Title', description: 'Description' },

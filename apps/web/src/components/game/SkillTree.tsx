@@ -538,12 +538,12 @@ export function SkillTree({
     switch (ageGroup) {
       case '3-5':
         return <PathOfLights {...props} />;
-      case '5-7':
+      case '6-7':
         return <IslandBridges {...props} />;
       case '8-10':
       case '11-13':
         return <NodeConstellations {...props} />;
-      case '14-17':
+      case '14-18':
         return <CyberSkillGraph {...props} />;
       default:
         return <IslandBridges {...props} />;

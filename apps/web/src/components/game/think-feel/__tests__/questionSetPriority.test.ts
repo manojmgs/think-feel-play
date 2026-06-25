@@ -25,7 +25,7 @@ function makeSet(overrides: Partial<QuestionSetDefinition> = {}): QuestionSetDef
     id: 'think-feel:EQ_EMPATHY:5-7:0',
     moduleId: 'think-feel',
     subSkillId: 'EQ_EMPATHY',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: 'Test Theme',
@@ -150,7 +150,7 @@ describe('questionSetPriority', () => {
       const teacherSet = makeSet({
         id: 'think-feel:EQ_EMPATHY:5-7:0:teacher',
         subSkillId: 'EQ_EMPATHY',
-        ageBand: '5-7',
+        ageBand: '6-7',
         setIndex: 0,
         source: 'teacher',
         priority: 3,
@@ -169,7 +169,7 @@ describe('questionSetPriority', () => {
   describe('selectNextSet', () => {
     it('returns null when all sets completed', () => {
       const sets = [makeSet()];
-      const result = selectNextSet(sets, [sets[0].id], '5-7');
+      const result = selectNextSet(sets, [sets[0].id], '6-7');
       expect(result).toBeNull();
     });
 
@@ -180,7 +180,7 @@ describe('questionSetPriority', () => {
         setIndex: 1,
       });
 
-      const result = selectNextSet([set1, set0], [], '5-7');
+      const result = selectNextSet([set1, set0], [], '6-7');
       expect(result?.setIndex).toBe(0);
     });
 
@@ -191,12 +191,12 @@ describe('questionSetPriority', () => {
         setIndex: 1,
       });
 
-      const result = selectNextSet([set0, set1], [set0.id], '5-7');
+      const result = selectNextSet([set0, set1], [set0.id], '6-7');
       expect(result?.setIndex).toBe(1);
     });
 
     it('filters by age band', () => {
-      const set57 = makeSet({ ageBand: '5-7' });
+      const set57 = makeSet({ ageBand: '6-7' });
       const set810 = makeSet({
         id: 'think-feel:EQ_EMPATHY:8-10:0',
         ageBand: '8-10',
@@ -207,7 +207,7 @@ describe('questionSetPriority', () => {
     });
 
     it('returns null when no sets for band', () => {
-      const set57 = makeSet({ ageBand: '5-7' });
+      const set57 = makeSet({ ageBand: '6-7' });
       const result = selectNextSet([set57], [], '8-10');
       expect(result).toBeNull();
     });
@@ -243,7 +243,7 @@ describe('questionSetPriority', () => {
       const set = makeSet({
         theme: 'Playground Feelings',
         subSkillId: 'EQ_EMPATHY',
-        ageBand: '5-7',
+        ageBand: '6-7',
         setIndex: 0,
         source: 'teacher',
       });
@@ -298,15 +298,15 @@ describe('questionSetPriority', () => {
     });
 
     it('allows 4 choices for 5-7 band', () => {
-      expect(validateChoiceCount('5-7', 4)).toBeNull();
+      expect(validateChoiceCount('6-7', 4)).toBeNull();
     });
 
     it('rejects 5 choices for 5-7 band', () => {
-      expect(validateChoiceCount('5-7', 5)).not.toBeNull();
+      expect(validateChoiceCount('6-7', 5)).not.toBeNull();
     });
 
     it('rejects > 6 choices for any band', () => {
-      expect(validateChoiceCount('14-17', 7)).not.toBeNull();
+      expect(validateChoiceCount('14-18', 7)).not.toBeNull();
     });
   });
 
@@ -347,7 +347,7 @@ describe('questionSetPriority', () => {
       expect(slot1?.source).toBe('system');
 
       // Kid's session: select next set
-      const nextSet = selectNextSet(resolved, [], '5-7');
+      const nextSet = selectNextSet(resolved, [], '6-7');
       expect(nextSet).not.toBeNull();
       expect(nextSet?.setIndex).toBe(0);
       // It's the parent's set!

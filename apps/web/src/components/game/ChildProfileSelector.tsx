@@ -144,7 +144,7 @@ function ChildProfileCard({ profile, onSelect }: ChildProfileCardProps) {
           <span role="img" aria-label="avatar">
             {/* Use age as a simple avatar hint */}
             {['3-5'].includes(profile.ageGroup) ? '🌱' :
-             ['5-7'].includes(profile.ageGroup) ? '🌼' :
+             ['6-7'].includes(profile.ageGroup) ? '🌼' :
              ['8-10'].includes(profile.ageGroup) ? '🌟' :
              ['11-13'].includes(profile.ageGroup) ? '🌙' : '⭐'}
           </span>

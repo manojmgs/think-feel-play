@@ -117,7 +117,7 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     id: 'planner-1',
     name: 'Snowy or Clear?',
     nameI18n: { en: 'Snowy or Clear?', hi: 'बर्फीला या साफ़?', es: '¿Nevado o Despejado?' },
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     tier: 'planner',
     nodes: [
       { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
@@ -144,7 +144,7 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     id: 'planner-2',
     name: 'Triangle Village',
     nameI18n: { en: 'Triangle Village', hi: 'त्रिकोण गाँव', es: 'Pueblo Triángulo' },
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     tier: 'planner',
     nodes: [
       { id: 'start', type: 'start', position: { x: 200, y: 300 }, gifts: 0 },
@@ -173,7 +173,7 @@ export const PLANNER_LEVELS: readonly SantaLevel[] = [
     id: 'planner-3',
     name: 'Four Houses',
     nameI18n: { en: 'Four Houses', hi: 'चार घर', es: 'Cuatro Casas' },
-    ageGroup: '5-7',
+    ageGroup: '6-7',
     tier: 'planner',
     nodes: [
       { id: 'start', type: 'start', position: { x: 200, y: 200 }, gifts: 0 },
@@ -389,11 +389,11 @@ export const OPTIMIZER_LEVELS: readonly SantaLevel[] = [
 
 // === AGES 14-17: CHALLENGER LEVELS (master tier — high pressure) ===
 // Section header was previously "AGES 13-15" which contradicted the
-// `ageGroup: '14-17'` tag below. Aligned to the authored ageGroup.
+// `ageGroup: '14-18'` tag below. Aligned to the authored ageGroup.
 
 export const CHALLENGER_LEVELS: readonly SantaLevel[] = [
   {
-    id: 'challenger-1', name: 'Time Is Running Out!', ageGroup: '14-17', tier: 'master',
+    id: 'challenger-1', name: 'Time Is Running Out!', ageGroup: '14-18', tier: 'master',
     nodes: [
       { id: 'start', type: 'start', position: { x: 100, y: 200 }, gifts: 0 },
       { id: 'house1', type: 'house', position: { x: 200, y: 100 }, gifts: 1 },
@@ -421,7 +421,7 @@ export const CHALLENGER_LEVELS: readonly SantaLevel[] = [
 
 export const MASTER_LEVELS: readonly SantaLevel[] = [
   {
-    id: 'master-1', name: 'Perfect Christmas', ageGroup: '14-17', tier: 'master',
+    id: 'master-1', name: 'Perfect Christmas', ageGroup: '14-18', tier: 'master',
     nodes: [
       { id: 'start', type: 'start', position: { x: 280, y: 200 }, gifts: 0 },
       { id: 'house1', type: 'house', position: { x: 150, y: 100 }, gifts: 1 },

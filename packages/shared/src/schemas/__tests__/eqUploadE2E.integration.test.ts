@@ -45,7 +45,7 @@ const SECOND_CHOICE = {
 
 function makePayload(overrides: Record<string, unknown> = {}, qdOverrides: Record<string, unknown> = {}) {
   return {
-    ageBand: '5-7',
+    ageBand: '6-7',
     subSkill: 'EQ_EMPATHY',
     bloomLevel: 'APPLY',
     difficulty: 'medium',
@@ -57,7 +57,7 @@ function makePayload(overrides: Record<string, unknown> = {}, qdOverrides: Recor
       challenge: LS,
       choices: [VALID_CHOICE, SECOND_CHOICE],
       skill: 'empathy',
-      ageGroup: '5-7',
+      ageGroup: '6-7',
       mainSkill: 'EQ',
       subSkill: 'EQ_EMPATHY',
       source: 'teacher',
@@ -110,9 +110,9 @@ describe('E2E: Admin Persona — Create and Publish', () => {
 
   it('admin creates for age 14-17 at CREATE bloom → approved', () => {
     const payload = makePayload(
-      { ageBand: '14-17', bloomLevel: 'CREATE' },
+      { ageBand: '14-18', bloomLevel: 'CREATE' },
       {
-        ageGroup: '14-17',
+        ageGroup: '14-18',
         reflection: { prompt: LS, insightToReveal: LS },
       },
     );
@@ -289,16 +289,16 @@ describe('E2E: difficulty is a root-level field (not in questionData)', () => {
 describe('E2E: Bloom gating across all age bands', () => {
   const BLOOM_MATRIX: Array<{ age: string; allowed: string[]; forbidden: string[] }> = [
     { age: '3-5', allowed: ['REMEMBER', 'UNDERSTAND'], forbidden: ['APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'] },
-    { age: '5-7', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY'], forbidden: ['ANALYZE', 'EVALUATE', 'CREATE'] },
+    { age: '6-7', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY'], forbidden: ['ANALYZE', 'EVALUATE', 'CREATE'] },
     { age: '8-10', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE'], forbidden: ['EVALUATE', 'CREATE'] },
     { age: '11-13', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE'], forbidden: ['CREATE'] },
-    { age: '14-17', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'], forbidden: [] },
+    { age: '14-18', allowed: ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'], forbidden: [] },
   ];
 
   for (const { age, allowed, forbidden } of BLOOM_MATRIX) {
     for (const bloom of allowed) {
       it(`allows ${bloom} for age ${age}`, () => {
-        const needsReflection = ['8-10', '11-13', '14-17'].includes(age);
+        const needsReflection = ['8-10', '11-13', '14-18'].includes(age);
         const payload = makePayload(
           { ageBand: age, bloomLevel: bloom },
           {

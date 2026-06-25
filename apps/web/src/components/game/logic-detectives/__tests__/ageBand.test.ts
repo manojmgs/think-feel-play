@@ -58,10 +58,11 @@ describe('getLogicLevel', () => {
 
 describe('getAgeBand', () => {
   it('age 3 → 3-5', () => expect(getAgeBand(3)).toBe('3-5'));
-  it('age 5 → 5-7', () => expect(getAgeBand(5)).toBe('5-7'));
+  it('age 5 → 3-5', () => expect(getAgeBand(5)).toBe('3-5'));
+  it('age 6 → 6-7', () => expect(getAgeBand(6)).toBe('6-7'));
   it('age 8 → 8-10', () => expect(getAgeBand(8)).toBe('8-10'));
   it('age 11 → 11-13', () => expect(getAgeBand(11)).toBe('11-13'));
-  it('age 14 → 14-17', () => expect(getAgeBand(14)).toBe('14-17'));
-  it('age 17 → 14-17', () => expect(getAgeBand(17)).toBe('14-17'));
+  it('age 14 → 14-18', () => expect(getAgeBand(14)).toBe('14-18'));
+  it('age 18 → 14-18', () => expect(getAgeBand(18)).toBe('14-18'));
 });
 

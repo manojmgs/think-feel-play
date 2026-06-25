@@ -48,7 +48,7 @@ export type SituationChange = 'improves' | 'stays-same' | 'worsens';
 import type { SkillType } from './skillType';
 
 // Age group for content targeting
-export type AgeGroup = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeGroup = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 // Difficulty level
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'expert';

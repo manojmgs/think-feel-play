@@ -3,10 +3,10 @@ import type { AgeBand } from '@/config/skillsConfig';
 export function getAgeBandLabel(ageBand: AgeBand): string {
   const labels: Record<AgeBand, string> = {
     '3-5': 'Explorer',
-    '5-7': 'Causal Thinker',
+    '6-7': 'Causal Thinker',
     '8-10': 'Strategic Planner',
     '11-13': 'Systems Thinker',
-    '14-17': 'Mastery',
+    '14-18': 'Mastery',
   };
   return labels[ageBand] || ageBand;
 }

@@ -18,7 +18,7 @@ export const timeQuestManifest: ModuleManifest = {
   description: 'Become a Time Architect — journey through 5 worlds from the Rhythm Garden to the Chrono Systems Lab!',
   route: 'time-quest',
   skillPillars: ['LOGIC', 'LIFE'],
-  ageBands: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  ageBands: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   tier: 'free',
   available: true,
   color: 'bg-gradient-to-br from-violet-600 to-indigo-700',

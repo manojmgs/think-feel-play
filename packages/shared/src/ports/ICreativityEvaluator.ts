@@ -7,7 +7,7 @@
 export interface CreativityEvaluationInput {
   /** Sub-skill ID, e.g. 'CREATE_DIVERGENT'. */
   readonly subSkillId: string;
-  /** Age band of the player ('3-5', '5-7', ...). Drives age-banded LLM rubric. */
+  /** Age band of the player ('3-5', '6-7', ...). Drives age-banded LLM rubric. */
   readonly ageBand: string;
   /** Player language for the rubric ('en' | 'hi' | 'es'). */
   readonly language: string;

@@ -33,13 +33,13 @@ describe('BloomLevelSelector — age gating', () => {
   });
 
   it('shows ANALYZE as locked for age band 5-7', () => {
-    render(<BloomLevelSelector ageBand="5-7" value="" onChange={vi.fn()} />);
+    render(<BloomLevelSelector ageBand="6-7" value="" onChange={vi.fn()} />);
     const analyzeRadio = screen.getByRole('radio', { name: /ANALYZE/i });
     expect(analyzeRadio).toBeDisabled();
   });
 
   it('shows all 6 levels for age band 14-17', () => {
-    render(<BloomLevelSelector ageBand="14-17" value="" onChange={vi.fn()} />);
+    render(<BloomLevelSelector ageBand="14-18" value="" onChange={vi.fn()} />);
     const createRadio = screen.getByRole('radio', { name: /CREATE/i });
     expect(createRadio).not.toBeDisabled();
   });

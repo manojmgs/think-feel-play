@@ -152,7 +152,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-5-7-s1-q1',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-questioning-5-7-set1',
     setIndex: 1,
     prompt: {
@@ -166,7 +166,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-5-7-s1-q2',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-questioning-5-7-set1',
     setIndex: 2,
     prompt: {
@@ -180,7 +180,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-5-7-s1-q3',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-questioning-5-7-set1',
     setIndex: 3,
     prompt: {
@@ -194,7 +194,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-5-7-s1-q4',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-questioning-5-7-set1',
     setIndex: 4,
     prompt: {
@@ -208,7 +208,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-5-7-s1-q5',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '5-7',
+    ageBand: '6-7',
     setId: 'cl-questioning-5-7-set1',
     setIndex: 5,
     prompt: {
@@ -368,7 +368,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-14-17-s1-q1',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-questioning-14-17-set1',
     setIndex: 1,
     prompt: {
@@ -382,7 +382,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-14-17-s1-q2',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-questioning-14-17-set1',
     setIndex: 2,
     prompt: {
@@ -396,7 +396,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-14-17-s1-q3',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-questioning-14-17-set1',
     setIndex: 3,
     prompt: {
@@ -410,7 +410,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-14-17-s1-q4',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-questioning-14-17-set1',
     setIndex: 4,
     prompt: {
@@ -424,7 +424,7 @@ export const questioningPrompts: CreativePrompt[] = [
   {
     id: 'cl-qst-14-17-s1-q5',
     subSkill: 'CREATE_QUESTIONING',
-    ageBand: '14-17',
+    ageBand: '14-18',
     setId: 'cl-questioning-14-17-set1',
     setIndex: 5,
     prompt: {

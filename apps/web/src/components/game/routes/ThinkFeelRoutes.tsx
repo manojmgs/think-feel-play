@@ -15,7 +15,7 @@ import type { ConsequenceQuestion } from '@pequemente/shared/types/consequence';
 import type { ScenarioQuestion } from '@pequemente/shared/types/scenarioQuestions';
 import type { PlayerAnswer, PlayerStats } from '../domain/thinkFeelTypes';
 
-type AgeGroup = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+type AgeGroup = '3-5' | '6-7' | '8-10' | '11-13' | '14-18';
 
 export interface ThinkFeelRoutesProps {
   // playing
@@ -71,10 +71,10 @@ export interface ThinkFeelRoutesProps {
 }
 
 const mapDifficultyToAgeGroup = (difficulty: DifficultyLevel): AgeGroup => {
-  if (difficulty === 'easy') return '5-7';
+  if (difficulty === 'easy') return '6-7';
   if (difficulty === 'medium') return '8-10';
   if (difficulty === 'hard') return '11-13';
-  return '14-17';
+  return '14-18';
 };
 
 export function ThinkFeelRoutes(props: ThinkFeelRoutesProps): {

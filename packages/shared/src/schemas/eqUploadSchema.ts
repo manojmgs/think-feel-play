@@ -29,14 +29,14 @@ const AGE_BAND_VALUES = AGE_BANDS as [AgeBand, ...AgeBand[]];
 /** Per MODULE_BIBLE §4.1: max choices per age band */
 export const MAX_CHOICES_BY_AGE: Record<AgeBand, number> = {
   '3-5':   3,
-  '5-7':   4,
+  '6-7':   4,
   '8-10':  4,
   '11-13': 5,
-  '14-17': 5,
+  '14-18': 5,
 };
 
 /** Age bands that REQUIRE a reflection block */
-export const REFLECTION_REQUIRED_BANDS: readonly AgeBand[] = ['8-10', '11-13', '14-17'];
+export const REFLECTION_REQUIRED_BANDS: readonly AgeBand[] = ['8-10', '11-13', '14-18'];
 
 // ─── LocalizedString ──────────────────────────────────────────────────────────
 

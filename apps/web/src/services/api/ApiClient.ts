@@ -678,7 +678,7 @@ export const ApiClient = {
       return success({
         profileId: String(childResult.data.id),
         name: childResult.data.nickname,
-        age: Number(childResult.data.age_band === '3-5' ? 4 : childResult.data.age_band === '5-7' ? 6 : childResult.data.age_band === '8-10' ? 9 : childResult.data.age_band === '11-13' ? 12 : 15),
+        age: Number(childResult.data.age_band === '3-5' ? 4 : childResult.data.age_band === '6-7' ? 6 : childResult.data.age_band === '8-10' ? 9 : childResult.data.age_band === '11-13' ? 12 : 15),
         age_band: childResult.data.age_band,
         totalAnswers: totals.totalAnswers,
         totalSessions: totals.totalSessions,
