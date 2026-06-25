@@ -15,7 +15,7 @@
 import { LanguageBeeLearn } from '@/components/game/languagebee/LanguageBeeLearn';
 import type { AgeBand, TargetLanguage } from '@pequemente/shared/types/languagebee';
 
-const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const AGE_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 const LANGUAGES: TargetLanguage[] = ['en', 'es', 'fr', 'hi'];
 
 function paramOr<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
@@ -24,7 +24,7 @@ function paramOr<T extends string>(value: string | null, allowed: readonly T[], 
 
 export default function LanguageBeeLearnPreview() {
   const params = new URLSearchParams(window.location.search);
-  const ageBand = paramOr(params.get('age'), AGE_BANDS, '5-7');
+  const ageBand = paramOr(params.get('age'), AGE_BANDS, '6-7');
   const language = paramOr(params.get('lang'), LANGUAGES, 'en');
   const uiLang = params.get('ui') ?? language;
   const profileId = params.get('profile') ?? 'preview-child';

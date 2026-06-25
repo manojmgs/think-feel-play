@@ -8,7 +8,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_FOOD_BASICS_WORDS: LangWord[] = [
-    ...concept4('a1-food-apple', 'food-basics', ['3-5', '5-7'], '🍎', 'A1', {
+    ...concept4('a1-food-apple', 'food-basics', ['3-5', '6-7'], '🍎', 'A1', {
         en: { word: 'apple' },
         es: { word: 'manzana', gender: 'F', article: 'la' },
         fr: { word: 'pomme', gender: 'F', article: 'la' },
@@ -21,7 +21,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'a round sweet fruit that can be red or green',
         de: 'a round sweet fruit that can be red or green'
     }),
-    ...concept4('a1-food-banana', 'food-basics', ['3-5', '5-7'], '🍌', 'A1', {
+    ...concept4('a1-food-banana', 'food-basics', ['3-5', '6-7'], '🍌', 'A1', {
         en: { word: 'banana' },
         es: { word: 'plátano', gender: 'M', article: 'el', audioSuffix: 'platano' },
         fr: { word: 'banane', gender: 'F', article: 'la' },
@@ -34,7 +34,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'a long yellow curved fruit that monkeys love',
         de: 'a long yellow curved fruit that monkeys love'
     }),
-    ...concept4('a1-food-milk', 'food-basics', ['3-5', '5-7'], '🥛', 'A1', {
+    ...concept4('a1-food-milk', 'food-basics', ['3-5', '6-7'], '🥛', 'A1', {
         en: { word: 'milk' },
         es: { word: 'leche', gender: 'F', article: 'la' },
         fr: { word: 'lait', gender: 'M', article: 'le' },
@@ -47,7 +47,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'a white drink that comes from cows and is good for bones',
         de: 'a white drink that comes from cows and is good for bones'
     }),
-    ...concept4('a1-food-water', 'food-basics', ['3-5', '5-7'], '💧', 'A1', {
+    ...concept4('a1-food-water', 'food-basics', ['3-5', '6-7'], '💧', 'A1', {
         en: { word: 'water' },
         es: { word: 'agua', gender: 'F', article: 'el' },
         fr: { word: 'eau', gender: 'F', article: "l'", audioSuffix: 'eau' },
@@ -60,7 +60,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'a clear liquid that we drink to stay alive and healthy',
         de: 'a clear liquid that we drink to stay alive and healthy'
     }),
-    ...concept4('a1-food-bread', 'food-basics', ['3-5', '5-7'], '🍞', 'A1', {
+    ...concept4('a1-food-bread', 'food-basics', ['3-5', '6-7'], '🍞', 'A1', {
         en: { word: 'bread' },
         es: { word: 'pan', gender: 'M', article: 'el' },
         fr: { word: 'pain', gender: 'M', article: 'le' },
@@ -73,7 +73,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'a food made from flour that is baked in an oven',
         de: 'a food made from flour that is baked in an oven'
     }),
-    ...concept4('a1-food-rice', 'food-basics', ['3-5', '5-7'], '🍚', 'A1', {
+    ...concept4('a1-food-rice', 'food-basics', ['3-5', '6-7'], '🍚', 'A1', {
         en: { word: 'rice' },
         es: { word: 'arroz', gender: 'M', article: 'el' },
         fr: { word: 'riz', gender: 'M', article: 'le' },
@@ -86,7 +86,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'tiny white grains cooked in water and eaten all over the world',
         de: 'tiny white grains cooked in water and eaten all over the world'
     }),
-    ...concept4('a1-food-egg', 'food-basics', ['3-5', '5-7'], '🥚', 'A1', {
+    ...concept4('a1-food-egg', 'food-basics', ['3-5', '6-7'], '🥚', 'A1', {
         en: { word: 'egg' },
         es: { word: 'huevo', gender: 'M', article: 'el' },
         fr: { word: 'œuf', gender: 'M', article: "l'", audioSuffix: 'oeuf' },
@@ -99,7 +99,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         ar: 'an oval food that comes from a hen',
         de: 'an oval food that comes from a hen'
     }),
-    ...concept4('a1-food-orange', 'food-basics', ['3-5', '5-7'], '🍊', 'A1', {
+    ...concept4('a1-food-orange', 'food-basics', ['3-5', '6-7'], '🍊', 'A1', {
         en: { word: 'orange' },
         es: { word: 'naranja', gender: 'F', article: 'la' },
         fr: { word: 'orange', gender: 'F', article: "l'" },

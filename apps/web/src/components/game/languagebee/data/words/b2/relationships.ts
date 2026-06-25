@@ -6,7 +6,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
-    ...concept4('b2-rel-trust', 'relationships', ['11-13', '14-17'], '🤝', 'B2', {
+    ...concept4('b2-rel-trust', 'relationships', ['11-13', '14-18'], '🤝', 'B2', {
         en: { word: 'trust' },
         es: { word: 'confianza', gender: 'F', article: 'la' },
         fr: { word: 'confiance', gender: 'F', article: 'la' },
@@ -19,7 +19,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'firm belief in the honesty and reliability of someone',
         de: 'firm belief in the honesty and reliability of someone'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-conflict', 'relationships', ['11-13', '14-17'], '⚡', 'B2', {
+    ...concept4('b2-rel-conflict', 'relationships', ['11-13', '14-18'], '⚡', 'B2', {
         en: { word: 'conflict' },
         es: { word: 'conflicto', gender: 'M', article: 'el' },
         fr: { word: 'conflit', gender: 'M', article: 'le' },
@@ -32,7 +32,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'a serious disagreement or struggle between two or more people',
         de: 'a serious disagreement or struggle between two or more people'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-cooperation', 'relationships', ['11-13', '14-17'], '🧩', 'B2', {
+    ...concept4('b2-rel-cooperation', 'relationships', ['11-13', '14-18'], '🧩', 'B2', {
         en: { word: 'cooperation' },
         es: { word: 'cooperación', gender: 'F', article: 'la', audioSuffix: 'cooperacion' },
         fr: { word: 'coopération', gender: 'F', article: 'la', audioSuffix: 'cooperation' },
@@ -45,7 +45,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'working together towards a shared goal',
         de: 'working together towards a shared goal'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-empathy', 'relationships', ['11-13', '14-17'], '💗', 'B2', {
+    ...concept4('b2-rel-empathy', 'relationships', ['11-13', '14-18'], '💗', 'B2', {
         en: { word: 'empathy' },
         es: { word: 'empatía', gender: 'F', article: 'la', audioSuffix: 'empatia' },
         fr: { word: 'empathie', gender: 'F', article: 'l\'', audioSuffix: 'empathie' },
@@ -58,7 +58,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'the ability to understand and share the feelings of others',
         de: 'the ability to understand and share the feelings of others'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-compromise', 'relationships', ['11-13', '14-17'], '⚖️', 'B2', {
+    ...concept4('b2-rel-compromise', 'relationships', ['11-13', '14-18'], '⚖️', 'B2', {
         en: { word: 'compromise' },
         es: { word: 'compromiso', gender: 'M', article: 'el' },
         fr: { word: 'compromis', gender: 'M', article: 'le' },
@@ -71,7 +71,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'an agreement where both sides give up something to reach a solution',
         de: 'an agreement where both sides give up something to reach a solution'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-boundary', 'relationships', ['11-13', '14-17'], '🚧', 'B2', {
+    ...concept4('b2-rel-boundary', 'relationships', ['11-13', '14-18'], '🚧', 'B2', {
         en: { word: 'boundary' },
         es: { word: 'límite', gender: 'M', article: 'el', audioSuffix: 'limite' },
         fr: { word: 'limite', gender: 'F', article: 'la' },
@@ -84,7 +84,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'a personal limit that defines what behaviour is acceptable',
         de: 'a personal limit that defines what behaviour is acceptable'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-respect', 'relationships', ['11-13', '14-17'], '🙏', 'B2', {
+    ...concept4('b2-rel-respect', 'relationships', ['11-13', '14-18'], '🙏', 'B2', {
         en: { word: 'respect' },
         es: { word: 'respeto', gender: 'M', article: 'el' },
         fr: { word: 'respect', gender: 'M', article: 'le' },
@@ -97,7 +97,7 @@ export const B2_RELATIONSHIPS_WORDS: LangWord[] = [
         ar: 'treating someone with care and consideration for their feelings',
         de: 'treating someone with care and consideration for their feelings'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-rel-communication', 'relationships', ['11-13', '14-17'], '💬', 'B2', {
+    ...concept4('b2-rel-communication', 'relationships', ['11-13', '14-18'], '💬', 'B2', {
         en: { word: 'communication' },
         es: { word: 'comunicación', gender: 'F', article: 'la', audioSuffix: 'comunicacion' },
         fr: { word: 'communication', gender: 'F', article: 'la' },

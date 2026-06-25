@@ -8,7 +8,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_BODY_WORDS: LangWord[] = [
-    ...concept4('a1-body-head', 'body', ['3-5', '5-7'], '🧠', 'A1', {
+    ...concept4('a1-body-head', 'body', ['3-5', '6-7'], '🧠', 'A1', {
         en: { word: 'head' },
         es: { word: 'cabeza', gender: 'F', article: 'la' },
         fr: { word: 'tête', gender: 'F', article: 'la', audioSuffix: 'tete' },
@@ -21,7 +21,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the top part of your body where your brain and face are',
         de: 'the top part of your body where your brain and face are'
     }),
-    ...concept4('a1-body-hand', 'body', ['3-5', '5-7'], '🤚', 'A1', {
+    ...concept4('a1-body-hand', 'body', ['3-5', '6-7'], '🤚', 'A1', {
         en: { word: 'hand' },
         es: { word: 'mano', gender: 'F', article: 'la' },
         fr: { word: 'main', gender: 'F', article: 'la' },
@@ -34,7 +34,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the part of your body at the end of your arm with fingers',
         de: 'the part of your body at the end of your arm with fingers'
     }),
-    ...concept4('a1-body-eye', 'body', ['3-5', '5-7'], '👁️', 'A1', {
+    ...concept4('a1-body-eye', 'body', ['3-5', '6-7'], '👁️', 'A1', {
         en: { word: 'eye' },
         es: { word: 'ojo', gender: 'M', article: 'el' },
         fr: { word: 'œil', gender: 'M', article: "l'", audioSuffix: 'oeil' },
@@ -47,7 +47,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the part of your face that you see with',
         de: 'the part of your face that you see with'
     }),
-    ...concept4('a1-body-ear', 'body', ['3-5', '5-7'], '👂', 'A1', {
+    ...concept4('a1-body-ear', 'body', ['3-5', '6-7'], '👂', 'A1', {
         en: { word: 'ear' },
         es: { word: 'oreja', gender: 'F', article: 'la' },
         fr: { word: 'oreille', gender: 'F', article: "l'" },
@@ -60,7 +60,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the part of your body that you hear with',
         de: 'the part of your body that you hear with'
     }),
-    ...concept4('a1-body-mouth', 'body', ['3-5', '5-7'], '👄', 'A1', {
+    ...concept4('a1-body-mouth', 'body', ['3-5', '6-7'], '👄', 'A1', {
         en: { word: 'mouth' },
         es: { word: 'boca', gender: 'F', article: 'la' },
         fr: { word: 'bouche', gender: 'F', article: 'la' },
@@ -73,7 +73,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the part of your face you use to eat and talk',
         de: 'the part of your face you use to eat and talk'
     }),
-    ...concept4('a1-body-nose', 'body', ['3-5', '5-7'], '👃', 'A1', {
+    ...concept4('a1-body-nose', 'body', ['3-5', '6-7'], '👃', 'A1', {
         en: { word: 'nose' },
         es: { word: 'nariz', gender: 'F', article: 'la' },
         fr: { word: 'nez', gender: 'M', article: 'le' },
@@ -86,7 +86,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the part of your face that you smell with',
         de: 'the part of your face that you smell with'
     }),
-    ...concept4('a1-body-foot', 'body', ['3-5', '5-7'], '🦶', 'A1', {
+    ...concept4('a1-body-foot', 'body', ['3-5', '6-7'], '🦶', 'A1', {
         en: { word: 'foot' },
         es: { word: 'pie', gender: 'M', article: 'el' },
         fr: { word: 'pied', gender: 'M', article: 'le' },
@@ -99,7 +99,7 @@ export const A1_BODY_WORDS: LangWord[] = [
         ar: 'the bottom part of your leg that you stand and walk on',
         de: 'the bottom part of your leg that you stand and walk on'
     }),
-    ...concept4('a1-body-leg', 'body', ['3-5', '5-7'], '🦵', 'A1', {
+    ...concept4('a1-body-leg', 'body', ['3-5', '6-7'], '🦵', 'A1', {
         en: { word: 'leg' },
         es: { word: 'pierna', gender: 'F', article: 'la' },
         fr: { word: 'jambe', gender: 'F', article: 'la' },

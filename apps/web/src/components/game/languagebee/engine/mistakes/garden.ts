@@ -20,10 +20,10 @@ import type { MistakeEvent } from '../../types/mistakes';
  */
 export const GARDEN_PLANT_CAP_BY_BAND: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 5,
   '11-13': 6,
-  '14-17': 6,
+  '14-18': 6,
 };
 
 export function gardenPlantCap(ageBand: AgeBand): number {

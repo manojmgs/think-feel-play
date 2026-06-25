@@ -126,6 +126,7 @@ export type LanguageBeeUIKey =
   | 'worldArgueDebate'
   | 'worldBeeCafe'
   | 'beeCafeReplyPrompt'
+  | 'beeCafeTryAgain'
   | 'beeCafeLangComingSoon'
   // Phase 1 — daily mission reasons (Bee's "why")
   | 'missionBeeWater'
@@ -455,8 +456,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   beeCafeReplyPrompt: {
     en: 'What does Bee say?', hi: 'बी क्या कहती है?', es: '¿Qué dice Bee?', fr: 'Que dit Bee ?', ar: 'ماذا تقول بي؟', de: 'Was sagt Bee?',
-  },
-  beeCafeLangComingSoon: {
+  },  beeCafeTryAgain: {
+    en: 'Want to try another way?', hi: 'क्या कोई और तरीका आजमाना चाहोगे?', es: '¿Quieres probar de otra forma?', fr: 'Tu veux essayer autrement ?', ar: 'هل تريد المحاولة بطريقة أخرى؟', de: 'Magst du es anders versuchen?',
+  },  beeCafeLangComingSoon: {
     en: 'Bee Café is coming soon in this language.', hi: 'इस भाषा में बी कैफ़़े जल्द आ रहा है।', es: 'El Café de Bee llegará pronto en este idioma.', fr: 'Le Café de Bee arrive bientôt dans cette langue.', ar: 'مقهى بي قادم قريبًا بهذه اللغة.', de: 'Bee-Café kommt bald in dieser Sprache.',
   },
   // Mission reasons (Bee's "why")
@@ -643,7 +645,7 @@ export function tUI(key: LanguageBeeUIKey, lang: string): string {
  * @param lang - UI language
  */
 export function tFeedback(qualityRank: 0 | 3, ageBand: string, lang: string): string {
-  const bandSuffix = ageBand === '3-5' ? '3to5' : ageBand === '5-7' ? '5to7' : '8plus';
+  const bandSuffix = ageBand === '3-5' ? '3to5' : ageBand === '6-7' ? '5to7' : '8plus';
   const key = qualityRank === 0
     ? (`feedbackQR0_${bandSuffix}` as LanguageBeeUIKey)
     : (`feedbackQR3_${bandSuffix}` as LanguageBeeUIKey);

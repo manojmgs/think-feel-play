@@ -10,10 +10,10 @@
  *
  * Age representatives tested (TEST_BIBLE §5 — ALL 5 Piaget bands):
  *   4  → '3-5'   Preoperational
- *   6  → '5-7'   Pre→Concrete
+ *   6  → '6-7'   Pre→Concrete
  *   9  → '8-10'  Concrete Operational
  *   12 → '11-13' Concrete→Formal
- *   16 → '14-17' Formal Operational
+ *   16 → '14-18' Formal Operational
  */
 
 import { describe, it, expect } from 'vitest';
@@ -32,14 +32,14 @@ const PIAGET_REPRESENTATIVES = [4, 6, 9, 12, 16] as const;
 /** Map representative age → ageBand string */
 function ageBandFromAge(age: number): string {
   if (age <= 5)  return '3-5';
-  if (age <= 7)  return '5-7';
+  if (age <= 7)  return '6-7';
   if (age <= 10) return '8-10';
   if (age <= 13) return '11-13';
-  return '14-17';
+  return '14-18';
 }
 
 /** All 5 age bands — every test using bands must include ALL of these */
-const ALL_AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const ALL_AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 
 // ── TEST_BIBLE §4 — Complete Banned Word Corpus ──────────────────────────────
 //
@@ -391,18 +391,18 @@ describe('Age-band content availability (all 5 bands + all 4 languages)', () => 
   });
 
   it('A2 words available for 5-7 band (earliest A2 band)', () => {
-    const words = getWordsByTarget('en', 'A2', '5-7');
+    const words = getWordsByTarget('en', 'A2', '6-7');
     expect(words.length).toBeGreaterThan(0);
   });
 
   it('A1 words NOT gated — still available for older bands (review access)', () => {
     // A1 review must always be possible regardless of age
-    const words14 = getWordsByTarget('en', 'A1', '14-17');
+    const words14 = getWordsByTarget('en', 'A1', '14-18');
     expect(words14.length).toBeGreaterThan(0);
   });
 
   it('B1 words remain available when older learners are placed at B1', () => {
-    const words14 = getWordsByTarget('es', 'B1', '14-17', undefined, 5);
+    const words14 = getWordsByTarget('es', 'B1', '14-18', undefined, 5);
     expect(words14.length).toBeGreaterThan(0);
     words14.forEach(word => {
       expect(word.cefrLevel).toBe('B1');
@@ -457,7 +457,7 @@ describe('Set integrity — setId partitioning (supports A1-set1/A2-set1 expansi
   });
 
   it('getWordsByTarget() with setId="a2-set1" returns only A2 set1 words', () => {
-    const words = getWordsByTarget('en', 'A2', '5-7', undefined, undefined, 'a2-set1');
+    const words = getWordsByTarget('en', 'A2', '6-7', undefined, undefined, 'a2-set1');
     expect(words.length).toBeGreaterThan(0);
     words.forEach(w => {
       expect(w.setId).toBe('a2-set1');

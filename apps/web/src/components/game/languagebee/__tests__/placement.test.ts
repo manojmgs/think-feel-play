@@ -24,8 +24,8 @@ import {
   type LanguageCEFRProgress,
 } from '../types/languageBeeLanguage';
 
-const ELIGIBLE_BANDS = ['8-10', '11-13', '14-17'];
-const INELIGIBLE_BANDS = ['3-5', '5-7'];
+const ELIGIBLE_BANDS = ['8-10', '11-13', '14-18'];
+const INELIGIBLE_BANDS = ['3-5', '6-7'];
 
 describe('isPlacementAgeEligible', () => {
   it('is true only for bands that can reach B1 (ages 8+)', () => {
@@ -42,7 +42,7 @@ describe('shouldOfferPlacement', () => {
 
   it('never offers for young bands', () => {
     const fresh = defaultLanguageCEFRProgress('es');
-    expect(shouldOfferPlacement('5-7', fresh)).toBe(false);
+    expect(shouldOfferPlacement('6-7', fresh)).toBe(false);
   });
 
   it('does not offer once placement is done', () => {
@@ -78,7 +78,7 @@ describe('buildPlacementProbe', () => {
   });
 
   it('keeps probed levels in ascending CEFR order', () => {
-    const probe = buildPlacementProbe('es', '14-17');
+    const probe = buildPlacementProbe('es', '14-18');
     const order: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
     const indices = probe.map(p => order.indexOf(p.level));
     const sorted = [...indices].sort((a, b) => a - b);
@@ -86,7 +86,7 @@ describe('buildPlacementProbe', () => {
   });
 
   it('includes B1 for 14-17 placement instead of skipping to A1 review only', () => {
-    const levels = buildPlacementProbe('es', '14-17').map(item => item.level);
+    const levels = buildPlacementProbe('es', '14-18').map(item => item.level);
     expect(levels).toContain('B1');
   });
 });
@@ -105,7 +105,7 @@ describe('recommendStartingLevel', () => {
 
   it('caps at the age ceiling when everything probed is known', () => {
     expect(recommendStartingLevel(probed, new Set<CEFRLevel>(['A1', 'A2', 'B1']), '8-10')).toBe('B1');
-    expect(recommendStartingLevel(['A1', 'A2', 'B1', 'B2', 'C1'], new Set<CEFRLevel>(['A1', 'A2', 'B1', 'B2', 'C1']), '14-17')).toBe('C1');
+    expect(recommendStartingLevel(['A1', 'A2', 'B1', 'B2', 'C1'], new Set<CEFRLevel>(['A1', 'A2', 'B1', 'B2', 'C1']), '14-18')).toBe('C1');
   });
 
   it('returns A1 for an empty probe', () => {

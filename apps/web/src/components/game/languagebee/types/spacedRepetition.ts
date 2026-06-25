@@ -71,10 +71,10 @@ export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
  */
 export const CEFR_RECOMMENDED_MIN_AGE_BAND: Record<CEFRLevel, AgeBand> = {
   A1: '3-5',
-  A2: '5-7',
+  A2: '6-7',
   B1: '8-10',
   B2: '11-13',
-  C1: '14-17',
+  C1: '14-18',
 };
 
 // ── SR stage — the 5-stage model ──────────────────────────────────────────────
@@ -179,7 +179,7 @@ export interface ConceptLanguageEntry {
 /** Age-banded definitions in the SUPPORT language (shown as help text). */
 export interface ConceptDefinitionsByAgeBand {
   readonly '3-5':   string;
-  readonly '5-7':   string;
+  readonly '6-7':   string;
   readonly '8-10':  string;
   readonly '11-17': string;
 }
@@ -291,10 +291,10 @@ export const SR_FORMAT_ROTATION: readonly SRGameFormat[] = [
  */
 export const SR_FORMATS_BY_AGE_BAND: Record<AgeBand, readonly SRGameFormat[]> = {
   '3-5':   ['flashcard', 'pronunciation'],
-  '5-7':   ['flashcard', 'meaning-to-word', 'pronunciation'],
+  '6-7':   ['flashcard', 'meaning-to-word', 'pronunciation'],
   '8-10':  ['flashcard', 'meaning-to-word', 'pronunciation', 'sentence-to-word'],
   '11-13': ['flashcard', 'meaning-to-word', 'pronunciation', 'sentence-to-word'],
-  '14-17': ['flashcard', 'meaning-to-word', 'pronunciation', 'sentence-to-word'],
+  '14-18': ['flashcard', 'meaning-to-word', 'pronunciation', 'sentence-to-word'],
 };
 
 // ── Session config — age-band driven ─────────────────────────────────────────
@@ -336,7 +336,7 @@ export const SR_SESSION_CONFIG_BY_AGE_BAND: Record<AgeBand, SRSessionConfig> = {
     choiceCount:         2,
     timerAllowed:        false,
   },
-  '5-7': {
+  '6-7': {
     maxItems:            6,
     maxNewPerSession:    2,
     reShowNewCount:      2,
@@ -366,7 +366,7 @@ export const SR_SESSION_CONFIG_BY_AGE_BAND: Record<AgeBand, SRSessionConfig> = {
     choiceCount:         4,
     timerAllowed:        true,
   },
-  '14-17': {
+  '14-18': {
     maxItems:            12,
     maxNewPerSession:    4,
     reShowNewCount:      1,

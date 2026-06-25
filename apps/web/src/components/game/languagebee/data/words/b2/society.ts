@@ -6,7 +6,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const B2_SOCIETY_WORDS: LangWord[] = [
-    ...concept4('b2-soc-democracy', 'society', ['11-13', '14-17'], '🗳️', 'B2', {
+    ...concept4('b2-soc-democracy', 'society', ['11-13', '14-18'], '🗳️', 'B2', {
         en: { word: 'democracy' },
         es: { word: 'democracia', gender: 'F', article: 'la' },
         fr: { word: 'démocratie', gender: 'F', article: 'la', audioSuffix: 'democratie' },
@@ -19,7 +19,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'a system of government where citizens vote to elect leaders',
         de: 'a system of government where citizens vote to elect leaders'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-economy', 'society', ['11-13', '14-17'], '💹', 'B2', {
+    ...concept4('b2-soc-economy', 'society', ['11-13', '14-18'], '💹', 'B2', {
         en: { word: 'economy' },
         es: { word: 'economía', gender: 'F', article: 'la', audioSuffix: 'economia' },
         fr: { word: 'économie', gender: 'F', article: 'l\'', audioSuffix: 'economie' },
@@ -32,7 +32,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'the system of producing, distributing, and using goods and money in a country',
         de: 'the system of producing, distributing, and using goods and money in a country'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-poverty', 'society', ['11-13', '14-17'], '🏚️', 'B2', {
+    ...concept4('b2-soc-poverty', 'society', ['11-13', '14-18'], '🏚️', 'B2', {
         en: { word: 'poverty' },
         es: { word: 'pobreza', gender: 'F', article: 'la' },
         fr: { word: 'pauvreté', gender: 'F', article: 'la', audioSuffix: 'pauvrete' },
@@ -45,7 +45,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'the state of not having enough money for basic needs',
         de: 'the state of not having enough money for basic needs'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-inequality', 'society', ['11-13', '14-17'], '📊', 'B2', {
+    ...concept4('b2-soc-inequality', 'society', ['11-13', '14-18'], '📊', 'B2', {
         en: { word: 'inequality' },
         es: { word: 'desigualdad', gender: 'F', article: 'la' },
         fr: { word: 'inégalité', gender: 'F', article: 'l\'', audioSuffix: 'inegalite' },
@@ -58,7 +58,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'unfair differences in wealth, rights, or opportunities between groups',
         de: 'unfair differences in wealth, rights, or opportunities between groups'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-reform', 'society', ['11-13', '14-17'], '🔧', 'B2', {
+    ...concept4('b2-soc-reform', 'society', ['11-13', '14-18'], '🔧', 'B2', {
         en: { word: 'reform' },
         es: { word: 'reforma', gender: 'F', article: 'la' },
         fr: { word: 'réforme', gender: 'F', article: 'la', audioSuffix: 'reforme' },
@@ -71,7 +71,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'a change made to improve a system or law',
         de: 'a change made to improve a system or law'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-citizenship', 'society', ['11-13', '14-17'], '🪪', 'B2', {
+    ...concept4('b2-soc-citizenship', 'society', ['11-13', '14-18'], '🪪', 'B2', {
         en: { word: 'citizenship' },
         es: { word: 'ciudadanía', gender: 'F', article: 'la', audioSuffix: 'ciudadania' },
         fr: { word: 'citoyenneté', gender: 'F', article: 'la', audioSuffix: 'citoyennete' },
@@ -84,7 +84,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'the status of being an official member of a country with rights and duties',
         de: 'the status of being an official member of a country with rights and duties'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-migration', 'society', ['11-13', '14-17'], '🚶', 'B2', {
+    ...concept4('b2-soc-migration', 'society', ['11-13', '14-18'], '🚶', 'B2', {
         en: { word: 'migration' },
         es: { word: 'migración', gender: 'F', article: 'la', audioSuffix: 'migracion' },
         fr: { word: 'migration', gender: 'F', article: 'la' },
@@ -97,7 +97,7 @@ export const B2_SOCIETY_WORDS: LangWord[] = [
         ar: 'the movement of people from one place to settle in another',
         de: 'the movement of people from one place to settle in another'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-soc-human-rights', 'society', ['11-13', '14-17'], '✊', 'B2', {
+    ...concept4('b2-soc-human-rights', 'society', ['11-13', '14-18'], '✊', 'B2', {
         en: { word: 'human rights', audioSuffix: 'human_rights' },
         es: { word: 'derechos humanos', gender: 'M', article: 'los', audioSuffix: 'derechos_humanos' },
         fr: { word: 'droits de l\'homme', gender: 'M', article: 'les', audioSuffix: 'droits_homme' },

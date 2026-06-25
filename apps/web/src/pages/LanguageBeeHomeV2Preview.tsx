@@ -18,7 +18,7 @@
 import { LanguageBee } from '@/components/game/languagebee/LanguageBee';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
-const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const AGE_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 function paramOr<T extends string>(value: string | null, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
@@ -26,7 +26,7 @@ function paramOr<T extends string>(value: string | null, allowed: readonly T[], 
 
 export default function LanguageBeeHomeV2Preview() {
   const params = new URLSearchParams(window.location.search);
-  const ageBand = paramOr(params.get('age'), AGE_BANDS, '5-7');
+  const ageBand = paramOr(params.get('age'), AGE_BANDS, '6-7');
   const lang = params.get('lang') ?? 'en';
   const childName = params.get('name') ?? '';
 

@@ -13,7 +13,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_ROUTINES_WORDS: LangWord[] = [
-    ...concept4('a2-routine-breakfast', 'routines', ['5-7', '8-10'], '🌅', 'A2', {
+    ...concept4('a2-routine-breakfast', 'routines', ['6-7', '8-10'], '🌅', 'A2', {
         en: { word: 'breakfast' },
         es: { word: 'desayuno', gender: 'M', article: 'el' },
         fr: { word: 'petit-déjeuner', gender: 'M', article: 'le', audioSuffix: 'petit_dejeuner' },
@@ -26,7 +26,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'the first meal of the day, eaten in the morning',
         de: 'the first meal of the day, eaten in the morning'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-lunch', 'routines', ['5-7', '8-10'], '🌞', 'A2', {
+    ...concept4('a2-routine-lunch', 'routines', ['6-7', '8-10'], '🌞', 'A2', {
         en: { word: 'lunch' },
         es: { word: 'almuerzo', gender: 'M', article: 'el' },
         fr: { word: 'déjeuner', gender: 'M', article: 'le', audioSuffix: 'dejeuner' },
@@ -39,7 +39,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'the meal eaten in the middle of the day',
         de: 'the meal eaten in the middle of the day'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-dinner', 'routines', ['5-7', '8-10'], '🌙', 'A2', {
+    ...concept4('a2-routine-dinner', 'routines', ['6-7', '8-10'], '🌙', 'A2', {
         en: { word: 'dinner' },
         es: { word: 'cena', gender: 'F', article: 'la' },
         fr: { word: 'dîner', gender: 'M', article: 'le', audioSuffix: 'diner' },
@@ -52,7 +52,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'the main meal of the day, usually eaten in the evening',
         de: 'the main meal of the day, usually eaten in the evening'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-bath', 'routines', ['5-7', '8-10'], '🛁', 'A2', {
+    ...concept4('a2-routine-bath', 'routines', ['6-7', '8-10'], '🛁', 'A2', {
         en: { word: 'bath' },
         es: { word: 'baño', gender: 'M', article: 'el', audioSuffix: 'banio' },
         fr: { word: 'bain', gender: 'M', article: 'le' },
@@ -65,7 +65,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'washing your whole body in water to keep clean',
         de: 'washing your whole body in water to keep clean'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-nap', 'routines', ['5-7', '8-10'], '😴', 'A2', {
+    ...concept4('a2-routine-nap', 'routines', ['6-7', '8-10'], '😴', 'A2', {
         en: { word: 'nap' },
         es: { word: 'siesta', gender: 'F', article: 'la' },
         fr: { word: 'sieste', gender: 'F', article: 'la' },
@@ -78,7 +78,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'a short sleep during the day to give you more energy',
         de: 'a short sleep during the day to give you more energy'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-homework', 'routines', ['5-7', '8-10'], '📝', 'A2', {
+    ...concept4('a2-routine-homework', 'routines', ['6-7', '8-10'], '📝', 'A2', {
         en: { word: 'homework' },
         es: { word: 'tarea', gender: 'F', article: 'la' },
         fr: { word: 'devoir', gender: 'M', article: 'le' },
@@ -91,7 +91,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'schoolwork that you do at home after school',
         de: 'schoolwork that you do at home after school'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-walk', 'routines', ['5-7', '8-10'], '🚶', 'A2', {
+    ...concept4('a2-routine-walk', 'routines', ['6-7', '8-10'], '🚶', 'A2', {
         en: { word: 'walk' },
         es: { word: 'paseo', gender: 'M', article: 'el' },
         fr: { word: 'promenade', gender: 'F', article: 'la' },
@@ -104,7 +104,7 @@ export const A2_ROUTINES_WORDS: LangWord[] = [
         ar: 'moving on your feet at an easy pace, often to enjoy fresh air',
         de: 'moving on your feet at an easy pace, often to enjoy fresh air'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-routine-evening', 'routines', ['5-7', '8-10'], '🌆', 'A2', {
+    ...concept4('a2-routine-evening', 'routines', ['6-7', '8-10'], '🌆', 'A2', {
         en: { word: 'evening' },
         es: { word: 'tarde', gender: 'F', article: 'la' },
         fr: { word: 'soirée', gender: 'F', article: 'la', audioSuffix: 'soiree' },

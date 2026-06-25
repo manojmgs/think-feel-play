@@ -28,7 +28,7 @@ import { BeeCafeGame } from '@/components/game/languagebee/BeeCafeGame';
 import type { LanguageSessionKey, TargetLanguage, CEFRLevel, SupportLanguage } from '@/components/game/languagebee/types/languageBeeLanguage';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 
-const AGE_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const AGE_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 const TARGETS: TargetLanguage[] = ['en', 'es', 'fr', 'hi'];
 const CEFRS: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
 const GAMES: LanguageGameType[] = ['flashcard', 'meaning-to-word', 'sentence-to-word', 'emotion-matching', 'pronunciation', 'bee-cafe'];

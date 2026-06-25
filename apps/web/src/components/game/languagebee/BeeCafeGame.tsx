@@ -15,10 +15,11 @@
  */
 import { useCallback, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Coffee, Home, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { Coffee, Home, Volume2, VolumeX, Sparkles, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 import type {
   AgeBand,
@@ -36,7 +37,6 @@ import { playWarmthFeedback } from './feedback';
 import {
   type BeeCafeConsequence,
   type BeeCafeState,
-  WARMTH_TO_QUALITY_RANK,
   startScenario,
   currentBeat,
   chooseOption,
@@ -59,7 +59,7 @@ const REACTION_MS = 2400;
 
 export function BeeCafeGame({
   profileId,
-  ageBand = '5-7',
+  ageBand = '6-7',
   onComplete,
   onExit,
   sessionKey,
@@ -70,8 +70,12 @@ export function BeeCafeGame({
   const supportLanguage = sessionKey?.supportLanguage ?? normalizedUiLang;
 
   const scenario = useMemo(
-    () => buildBeeCafeScenario(targetLanguage, supportLanguage),
-    [targetLanguage, supportLanguage],
+    () =>
+      buildBeeCafeScenario(targetLanguage, supportLanguage, {
+        cefrLevel: sessionKey?.cefrLevel,
+        ageBand,
+      }),
+    [targetLanguage, supportLanguage, sessionKey?.cefrLevel, ageBand],
   );
 
   const [state, setState] = useState<BeeCafeState | null>(() =>
@@ -79,6 +83,10 @@ export function BeeCafeGame({
   );
   const [results, setResults] = useState<QuestionResult[]>([]);
   const [reaction, setReaction] = useState<BeeCafeConsequence | null>(null);
+  /** Tone of the current reaction: a kind success, or a gentle off-target repair. */
+  const [reactionKind, setReactionKind] = useState<'success' | 'repair'>('success');
+  /** True while the child is invited to try the beat again (off-target, retry left). */
+  const [offeringRetry, setOfferingRetry] = useState(false);
   const [beatStartTime, setBeatStartTime] = useState(Date.now());
   const [sessionStartTime] = useState(Date.now());
   const [soundOn, setSoundOn] = useState(true);
@@ -126,7 +134,13 @@ export function BeeCafeGame({
       if (!chosen) return;
 
       const turn = chooseOption(state, choiceId);
-      const qualityRank = WARMTH_TO_QUALITY_RANK[chosen.warmth];
+      // The engine records the canonical attempt (warmth → rank, and the goal-fit
+      // outcome). Plant a Mistake-Garden signal ONLY for an off-target miss — a
+      // gentle, shy but on-target line is never an error (Commandment #4).
+      const recorded = turn.state.transcript[turn.state.transcript.length - 1];
+      const qualityRank = recorded.qualityRank;
+      const mistakeType =
+        recorded.outcome.kind === 'off-target' ? recorded.outcome.mistakeType : null;
       playWarmthFeedback(chosen.warmth, { sound: soundOn, haptics: soundOn });
       const timeSpent = Math.floor((Date.now() - beatStartTime) / 1000);
       const result: QuestionResult = {
@@ -137,10 +151,13 @@ export function BeeCafeGame({
         timeSpent,
         learningStage: 'usage',
         primarySubSkill: SPEAKING_SUBSKILL,
+        mistakeType,
       };
       const updated = [...results, result];
       setResults(updated);
       setReaction(turn.consequence);
+      setReactionKind(recorded.outcome.kind === 'off-target' ? 'repair' : 'success');
+      setOfferingRetry(turn.retry);
 
       window.setTimeout(() => {
         setReaction(null);
@@ -219,7 +236,7 @@ export function BeeCafeGame({
               {/* Bee — alive while idle, reacts by warmth after a choice */}
               <div className="relative flex justify-center mb-2">
                 <BeeCharacter mood={reaction ? reaction.warmth : 'idle'} />
-                {reaction?.warmth === 'warm' && <SparkleBurst />}
+                {reaction?.warmth === 'warm' && reactionKind === 'success' && <SparkleBurst />}
               </div>
               {/* Situation prompt (support-language narration) */}
               <div className="mb-6 text-center">
@@ -242,19 +259,43 @@ export function BeeCafeGame({
                 </Button>
               </div>
 
-              {/* Bee's reaction, shown after a choice (no dead-ends) */}
+              {/* Bee's reaction, shown after a choice (no dead-ends). An off-target
+                  line gets a gentle, curious repair — never a red "wrong" (Commandment #4). */}
               {reaction ? (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.85, y: 8 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{ type: 'spring', stiffness: 320, damping: 18 }}
                   data-testid="lb-reaction"
-                  className="rounded-xl border-2 border-amber-200 bg-amber-50 p-5 text-center"
+                  data-reaction-kind={reactionKind}
+                  className={cn(
+                    'rounded-xl border-2 p-5 text-center',
+                    reactionKind === 'repair'
+                      ? 'border-sky-200 bg-sky-50'
+                      : 'border-amber-200 bg-amber-50',
+                  )}
                 >
-                  <Sparkles className="w-6 h-6 text-amber-500 mx-auto mb-2" />
-                  <p className="text-lg md:text-xl font-medium text-amber-900 leading-snug">
+                  {reactionKind === 'repair' ? (
+                    <Lightbulb className="w-6 h-6 text-sky-500 mx-auto mb-2" />
+                  ) : (
+                    <Sparkles className="w-6 h-6 text-amber-500 mx-auto mb-2" />
+                  )}
+                  <p
+                    className={cn(
+                      'text-lg md:text-xl font-medium leading-snug',
+                      reactionKind === 'repair' ? 'text-sky-900' : 'text-amber-900',
+                    )}
+                  >
                     {reaction.reaction}
                   </p>
+                  {offeringRetry && (
+                    <p
+                      data-testid="lb-try-again"
+                      className="mt-2 text-sm font-semibold text-sky-700"
+                    >
+                      {tUI('beeCafeTryAgain', normalizedUiLang)}
+                    </p>
+                  )}
                 </motion.div>
               ) : (
                 <>

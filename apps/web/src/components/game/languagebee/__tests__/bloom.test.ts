@@ -32,7 +32,7 @@ const ALL_GAME_TYPES: LanguageGameType[] = [
   'bee-cafe',
 ];
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 describe('GAME_TYPE_TO_BLOOM', () => {
   it('maps every LanguageGameType to a Bloom level', () => {
@@ -67,7 +67,7 @@ describe('isLanguageGameAllowedForAge (HARD age-Bloom gate)', () => {
   });
 
   it('serves APPLY games from 5-7 upward', () => {
-    expect(isLanguageGameAllowedForAge('sentence-to-word', '5-7')).toBe(true);
+    expect(isLanguageGameAllowedForAge('sentence-to-word', '6-7')).toBe(true);
     expect(isLanguageGameAllowedForAge('sentence-to-word', '8-10')).toBe(true);
   });
 
@@ -75,7 +75,7 @@ describe('isLanguageGameAllowedForAge (HARD age-Bloom gate)', () => {
     expect(isLanguageGameAllowedForAge('rewrite-tone', '8-10')).toBe(false);
     expect(isLanguageGameAllowedForAge('argument-debate', '8-10')).toBe(false);
     expect(isLanguageGameAllowedForAge('rewrite-tone', '11-13')).toBe(true);
-    expect(isLanguageGameAllowedForAge('argument-debate', '14-17')).toBe(true);
+    expect(isLanguageGameAllowedForAge('argument-debate', '14-18')).toBe(true);
   });
 
   it('mirrors the shared gate exactly for every (game, band) pair', () => {

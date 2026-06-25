@@ -80,9 +80,9 @@ describe('routeToWorld (AC3.1 / AC3.7 / AC3.4)', () => {
 
 describe('repair / bloom (AC3.7)', () => {
   it('threshold is 2 for 8+ and 1 for 3-7', () => {
-    expect(repairThreshold('5-7')).toBe(1);
+    expect(repairThreshold('6-7')).toBe(1);
     expect(repairThreshold('8-10')).toBe(2);
-    expect(repairThreshold('14-17')).toBe(2);
+    expect(repairThreshold('14-18')).toBe(2);
   });
 
   it('a repair counts only when strong AND in a different format', () => {
@@ -102,7 +102,7 @@ describe('repair / bloom (AC3.7)', () => {
 
   it('3-7 blooms on the first good repair', () => {
     const event = plant({ gameFormat: 'flashcard' });
-    const out = repairOutcome(event, { format: 'meaning-to-word', qualityRank: 1 }, '5-7');
+    const out = repairOutcome(event, { format: 'meaning-to-word', qualityRank: 1 }, '6-7');
     expect(out.bloomed).toBe(true);
   });
 
@@ -126,7 +126,7 @@ describe('garden selection (AC3.6)', () => {
       plant({ id: `p${i}`, conceptId: `c${i}`, failCount: 1 }),
     );
     expect(selectGardenPlants(many, '3-5')).toHaveLength(gardenPlantCap('3-5'));
-    expect(selectGardenPlants(many, '14-17')).toHaveLength(gardenPlantCap('14-17'));
+    expect(selectGardenPlants(many, '14-18')).toHaveLength(gardenPlantCap('14-18'));
   });
 
   it('orders most-failed first, then most overdue (oldest last-failed)', () => {

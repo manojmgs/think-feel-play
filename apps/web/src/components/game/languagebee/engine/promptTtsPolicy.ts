@@ -22,10 +22,10 @@ export interface PromptTtsConfig {
 
 const CONFIG_BY_AGE_BAND: Record<AgeBand, PromptTtsConfig> = {
   '3-5': { autoPlay: true, delayMs: 0, blocking: true },
-  '5-7': { autoPlay: true, delayMs: 3000, blocking: true },
+  '6-7': { autoPlay: true, delayMs: 3000, blocking: true },
   '8-10': { autoPlay: false, delayMs: 0, blocking: false },
   '11-13': { autoPlay: false, delayMs: 0, blocking: false },
-  '14-17': { autoPlay: false, delayMs: 0, blocking: false },
+  '14-18': { autoPlay: false, delayMs: 0, blocking: false },
 };
 
 /** Resolve the prompt TTS policy for an age band. Defaults to tap-to-hear (8+). */

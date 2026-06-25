@@ -7,7 +7,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const C1_ETHICS_WORDS: LangWord[] = [
-    ...concept4('c1-eth-integrity', 'ethics', ['14-17'], '⚖️', 'C1', {
+    ...concept4('c1-eth-integrity', 'ethics', ['14-18'], '⚖️', 'C1', {
         en: { word: 'integrity' },
         es: { word: 'integridad', gender: 'F', article: 'la' },
         fr: { word: 'intégrité', gender: 'F', article: 'l\'', audioSuffix: 'integrite' },
@@ -20,7 +20,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'the quality of being honest and having strong moral principles',
         de: 'the quality of being honest and having strong moral principles'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-morality', 'ethics', ['14-17'], '🧭', 'C1', {
+    ...concept4('c1-eth-morality', 'ethics', ['14-18'], '🧭', 'C1', {
         en: { word: 'morality' },
         es: { word: 'moralidad', gender: 'F', article: 'la' },
         fr: { word: 'moralité', gender: 'F', article: 'la', audioSuffix: 'moralite' },
@@ -33,7 +33,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'the principles that guide a person\'s sense of right and wrong',
         de: 'the principles that guide a person\'s sense of right and wrong'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-dilemma', 'ethics', ['14-17'], '❓', 'C1', {
+    ...concept4('c1-eth-dilemma', 'ethics', ['14-18'], '❓', 'C1', {
         en: { word: 'dilemma' },
         es: { word: 'dilema', gender: 'M', article: 'el' },
         fr: { word: 'dilemme', gender: 'M', article: 'le' },
@@ -46,7 +46,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'a situation requiring a difficult choice between two equally undesirable options',
         de: 'a situation requiring a difficult choice between two equally undesirable options'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-accountability', 'ethics', ['14-17'], '📋', 'C1', {
+    ...concept4('c1-eth-accountability', 'ethics', ['14-18'], '📋', 'C1', {
         en: { word: 'accountability' },
         es: { word: 'responsabilidad', gender: 'F', article: 'la' },
         fr: { word: 'responsabilité', gender: 'F', article: 'la', audioSuffix: 'responsabilite' },
@@ -59,7 +59,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'the obligation to explain and justify your actions to others',
         de: 'the obligation to explain and justify your actions to others'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-transparency', 'ethics', ['14-17'], '🔍', 'C1', {
+    ...concept4('c1-eth-transparency', 'ethics', ['14-18'], '🔍', 'C1', {
         en: { word: 'transparency' },
         es: { word: 'transparencia', gender: 'F', article: 'la' },
         fr: { word: 'transparence', gender: 'F', article: 'la' },
@@ -72,7 +72,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'openness and honesty in the way something is done or managed',
         de: 'openness and honesty in the way something is done or managed'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-bias', 'ethics', ['14-17'], '⚡', 'C1', {
+    ...concept4('c1-eth-bias', 'ethics', ['14-18'], '⚡', 'C1', {
         en: { word: 'bias' },
         es: { word: 'sesgo', gender: 'M', article: 'el' },
         fr: { word: 'biais', gender: 'M', article: 'le' },
@@ -85,7 +85,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'an unfair preference for or against something that distorts judgement',
         de: 'an unfair preference for or against something that distorts judgement'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-principle', 'ethics', ['14-17'], '🌐', 'C1', {
+    ...concept4('c1-eth-principle', 'ethics', ['14-18'], '🌐', 'C1', {
         en: { word: 'principle' },
         es: { word: 'principio', gender: 'M', article: 'el' },
         fr: { word: 'principe', gender: 'M', article: 'le' },
@@ -98,7 +98,7 @@ export const C1_ETHICS_WORDS: LangWord[] = [
         ar: 'a fundamental rule or belief that guides behaviour and decision-making',
         de: 'a fundamental rule or belief that guides behaviour and decision-making'
     }, { setId: 'c1-set-01' }),
-    ...concept4('c1-eth-conscience', 'ethics', ['14-17'], '💭', 'C1', {
+    ...concept4('c1-eth-conscience', 'ethics', ['14-18'], '💭', 'C1', {
         en: { word: 'conscience' },
         es: { word: 'conciencia', gender: 'F', article: 'la' },
         fr: { word: 'conscience', gender: 'F', article: 'la' },

@@ -9,15 +9,15 @@ import {
 } from '../engine/reflection';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
-const ALL_BANDS: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 describe('resolveReflectionMode (OS invariant: age → modality)', () => {
   it('maps each age band to its developmentally-correct modality', () => {
     expect(resolveReflectionMode('3-5')).toBe('confidence');
-    expect(resolveReflectionMode('5-7')).toBe('know-guess');
+    expect(resolveReflectionMode('6-7')).toBe('know-guess');
     expect(resolveReflectionMode('8-10')).toBe('strategy');
     expect(resolveReflectionMode('11-13')).toBe('text');
-    expect(resolveReflectionMode('14-17')).toBe('text');
+    expect(resolveReflectionMode('14-18')).toBe('text');
   });
 
   it('resolves a defined mode for every age band', () => {
@@ -30,16 +30,16 @@ describe('resolveReflectionMode (OS invariant: age → modality)', () => {
 describe('shouldAutoPlayReflectionTts (TTS by age)', () => {
   it('auto-plays for pre/early readers (3-7), tap-to-hear for 8+', () => {
     expect(shouldAutoPlayReflectionTts('3-5')).toBe(true);
-    expect(shouldAutoPlayReflectionTts('5-7')).toBe(true);
+    expect(shouldAutoPlayReflectionTts('6-7')).toBe(true);
     expect(shouldAutoPlayReflectionTts('8-10')).toBe(false);
     expect(shouldAutoPlayReflectionTts('11-13')).toBe(false);
-    expect(shouldAutoPlayReflectionTts('14-17')).toBe(false);
+    expect(shouldAutoPlayReflectionTts('14-18')).toBe(false);
   });
 });
 
 describe('shouldReflect (Option A trigger cadence)', () => {
   it('reflects every session for 3-7', () => {
-    for (const band of ['3-5', '5-7'] as AgeBand[]) {
+    for (const band of ['3-5', '6-7'] as AgeBand[]) {
       for (let n = 1; n <= 5; n++) {
         expect(shouldReflect({ ageBand: band, completedSessionCount: n })).toBe(true);
       }
@@ -52,7 +52,7 @@ describe('shouldReflect (Option A trigger cadence)', () => {
   });
 
   it('reflects every 3rd session for 11-17', () => {
-    for (const band of ['11-13', '14-17'] as AgeBand[]) {
+    for (const band of ['11-13', '14-18'] as AgeBand[]) {
       const r = (n: number) => shouldReflect({ ageBand: band, completedSessionCount: n });
       expect([r(1), r(2), r(3), r(6)]).toEqual([false, false, true, true]);
     }

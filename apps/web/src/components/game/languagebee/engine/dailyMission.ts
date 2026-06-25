@@ -20,10 +20,10 @@ import { compareGameBloomDepth } from './bloom';
 /** Worlds per mission by band — bounded by attention span (MODULE_BIBLE §17). */
 export const MISSION_LENGTH_BY_BAND: Record<AgeBand, number> = {
   '3-5': 1,
-  '5-7': 2,
+  '6-7': 2,
   '8-10': 2,
   '11-13': 3,
-  '14-17': 3,
+  '14-18': 3,
 };
 
 /** Pool of Bee mission reasons (i18n keys). Picked deterministically per day. */

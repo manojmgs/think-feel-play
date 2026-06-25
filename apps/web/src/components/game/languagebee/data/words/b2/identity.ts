@@ -6,7 +6,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const B2_IDENTITY_WORDS: LangWord[] = [
-    ...concept4('b2-id-personality', 'identity', ['11-13', '14-17'], '🪞', 'B2', {
+    ...concept4('b2-id-personality', 'identity', ['11-13', '14-18'], '🪞', 'B2', {
         en: { word: 'personality' },
         es: { word: 'personalidad', gender: 'F', article: 'la' },
         fr: { word: 'personnalité', gender: 'F', article: 'la', audioSuffix: 'personnalite' },
@@ -19,7 +19,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'the collection of traits and qualities that make you who you are',
         de: 'the collection of traits and qualities that make you who you are'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-values', 'identity', ['11-13', '14-17'], '💎', 'B2', {
+    ...concept4('b2-id-values', 'identity', ['11-13', '14-18'], '💎', 'B2', {
         en: { word: 'values' },
         es: { word: 'valores', gender: 'M', article: 'los' },
         fr: { word: 'valeurs', gender: 'F', article: 'les' },
@@ -32,7 +32,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'the beliefs and principles that you consider most important in life',
         de: 'the beliefs and principles that you consider most important in life'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-belief', 'identity', ['11-13', '14-17'], '🌟', 'B2', {
+    ...concept4('b2-id-belief', 'identity', ['11-13', '14-18'], '🌟', 'B2', {
         en: { word: 'belief' },
         es: { word: 'creencia', gender: 'F', article: 'la' },
         fr: { word: 'croyance', gender: 'F', article: 'la' },
@@ -45,7 +45,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'something you accept as true or real, even without proof',
         de: 'something you accept as true or real, even without proof'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-heritage', 'identity', ['11-13', '14-17'], '🏰', 'B2', {
+    ...concept4('b2-id-heritage', 'identity', ['11-13', '14-18'], '🏰', 'B2', {
         en: { word: 'heritage' },
         es: { word: 'herencia', gender: 'F', article: 'la' },
         fr: { word: 'héritage', gender: 'M', article: 'l\'', audioSuffix: 'heritage' },
@@ -58,7 +58,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'the traditions, history, and culture passed down from past generations',
         de: 'the traditions, history, and culture passed down from past generations'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-belonging', 'identity', ['11-13', '14-17'], '🤲', 'B2', {
+    ...concept4('b2-id-belonging', 'identity', ['11-13', '14-18'], '🤲', 'B2', {
         en: { word: 'belonging' },
         es: { word: 'pertenencia', gender: 'F', article: 'la' },
         fr: { word: 'appartenance', gender: 'F', article: 'l\'', audioSuffix: 'appartenance' },
@@ -71,7 +71,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'the feeling of being accepted as part of a group or community',
         de: 'the feeling of being accepted as part of a group or community'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-expression', 'identity', ['11-13', '14-17'], '🎭', 'B2', {
+    ...concept4('b2-id-expression', 'identity', ['11-13', '14-18'], '🎭', 'B2', {
         en: { word: 'expression' },
         es: { word: 'expresión', gender: 'F', article: 'la', audioSuffix: 'expresion' },
         fr: { word: 'expression', gender: 'F', article: 'l\'', audioSuffix: 'expression' },
@@ -84,7 +84,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'the act of showing your thoughts or feelings through words or actions',
         de: 'the act of showing your thoughts or feelings through words or actions'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-stereotype', 'identity', ['11-13', '14-17'], '🏷️', 'B2', {
+    ...concept4('b2-id-stereotype', 'identity', ['11-13', '14-18'], '🏷️', 'B2', {
         en: { word: 'stereotype' },
         es: { word: 'estereotipo', gender: 'M', article: 'el' },
         fr: { word: 'stéréotype', gender: 'M', article: 'le', audioSuffix: 'stereotype' },
@@ -97,7 +97,7 @@ export const B2_IDENTITY_WORDS: LangWord[] = [
         ar: 'a fixed idea about a group that ignores individual differences',
         de: 'a fixed idea about a group that ignores individual differences'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-id-perspective', 'identity', ['11-13', '14-17'], '👁️', 'B2', {
+    ...concept4('b2-id-perspective', 'identity', ['11-13', '14-18'], '👁️', 'B2', {
         en: { word: 'perspective' },
         es: { word: 'perspectiva', gender: 'F', article: 'la' },
         fr: { word: 'perspective', gender: 'F', article: 'la' },

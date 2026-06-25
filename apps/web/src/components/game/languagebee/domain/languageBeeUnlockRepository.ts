@@ -30,7 +30,7 @@ type AgeBandUnlockState = {
 
 const STORAGE_PREFIX = 'languagebee_unlock_v1:';
 
-const AGE_BANDS_ORDER: AgeBand[] = ['3-5', '5-7', '8-10', '11-13', '14-17'];
+const AGE_BANDS_ORDER: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 function getNextAgeBand(current: AgeBand): AgeBand | null {
   const idx = AGE_BANDS_ORDER.indexOf(current);
@@ -63,10 +63,10 @@ const LANGUAGEBEE_CONFIG: ModuleProgressionConfig<AgeBand, LanguageGameType> = {
   requirementsByStage: {
     // Required games to unlock the NEXT band (games available at current band)
     '3-5': ['pronunciation'],      // Need Speak & Learn to unlock 5-7
-    '5-7': ['flashcard'],          // Need Word Match to unlock 8-10
+    '6-7': ['flashcard'],          // Need Word Match to unlock 8-10
     '8-10': ['meaning-to-word'],   // Need Word Recall to unlock 11-13
     '11-13': ['sentence-to-word'], // Need Fill the Blank to unlock 14-17
-    '14-17': [],                   // No next level
+    '14-18': [],                   // No next level
   },
   unlockPercentThreshold: 80,
   // Keep current behavior: ALL required modes must hit threshold.

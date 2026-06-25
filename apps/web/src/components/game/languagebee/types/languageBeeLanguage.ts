@@ -122,7 +122,7 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
     level: 'A1',
     label: 'Starter',
     description: 'Colours, numbers, animals, family, greetings',
-    typicalAgeBands: ['3-5', '5-7'],
+    typicalAgeBands: ['3-5', '6-7'],
     wordsToMaster: 30,
     accuracyThreshold: 75,
     consecutiveSessions: 3,
@@ -132,7 +132,7 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
     level: 'A2',
     label: 'Elementary',
     description: 'Routines, food, school, feelings, simple sentences',
-    typicalAgeBands: ['5-7', '8-10'],
+    typicalAgeBands: ['6-7', '8-10'],
     wordsToMaster: 50,
     accuracyThreshold: 75,
     consecutiveSessions: 3,
@@ -152,7 +152,7 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
     level: 'B2',
     label: 'Upper Intermediate',
     description: 'Abstract ideas, idioms, nuanced emotion, argument',
-    typicalAgeBands: ['11-13', '14-17'],
+    typicalAgeBands: ['11-13', '14-18'],
     wordsToMaster: 100,
     accuracyThreshold: 80,
     consecutiveSessions: 4,
@@ -162,7 +162,7 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
     level: 'C1',
     label: 'Advanced',
     description: 'Near-native fluency, register, advanced writing',
-    typicalAgeBands: ['14-17'],
+    typicalAgeBands: ['14-18'],
     wordsToMaster: 120,
     accuracyThreshold: 85,
     consecutiveSessions: 4,
@@ -179,19 +179,19 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
  */
 export const AGE_BAND_CEFR_ACCESS: Record<string, CEFRLevel[]> = {
   '3-5':   ['A1'],
-  '5-7':   ['A1', 'A2'],
+  '6-7':   ['A1', 'A2'],
   '8-10':  ['A1', 'A2', 'B1'],
   '11-13': ['A1', 'A2', 'B1', 'B2'],
-  '14-17': ['A1', 'A2', 'B1', 'B2', 'C1'],
+  '14-18': ['A1', 'A2', 'B1', 'B2', 'C1'],
 };
 
 /** Default CEFR level when a child first picks a new language */
 export const DEFAULT_CEFR_BY_AGE_BAND: Record<string, CEFRLevel> = {
   '3-5':   'A1',
-  '5-7':   'A1',
+  '6-7':   'A1',
   '8-10':  'A1',
   '11-13': 'A1',
-  '14-17': 'A1',
+  '14-18': 'A1',
 };
 
 /** Check if a CEFR level is accessible for a given age band */

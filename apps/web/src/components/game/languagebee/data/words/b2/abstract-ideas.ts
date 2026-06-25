@@ -6,7 +6,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
-    ...concept4('b2-abs-freedom', 'abstract-ideas', ['11-13', '14-17'], '🕊️', 'B2', {
+    ...concept4('b2-abs-freedom', 'abstract-ideas', ['11-13', '14-18'], '🕊️', 'B2', {
         en: { word: 'freedom' },
         es: { word: 'libertad', gender: 'F', article: 'la' },
         fr: { word: 'liberté', gender: 'F', article: 'la', audioSuffix: 'liberte' },
@@ -19,7 +19,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'the state of being able to act without restriction',
         de: 'the state of being able to act without restriction'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-justice', 'abstract-ideas', ['11-13', '14-17'], '⚖️', 'B2', {
+    ...concept4('b2-abs-justice', 'abstract-ideas', ['11-13', '14-18'], '⚖️', 'B2', {
         en: { word: 'justice' },
         es: { word: 'justicia', gender: 'F', article: 'la' },
         fr: { word: 'justice', gender: 'F', article: 'la' },
@@ -32,7 +32,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'fair treatment of people according to the law or moral principles',
         de: 'fair treatment of people according to the law or moral principles'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-equality', 'abstract-ideas', ['11-13', '14-17'], '🟰', 'B2', {
+    ...concept4('b2-abs-equality', 'abstract-ideas', ['11-13', '14-18'], '🟰', 'B2', {
         en: { word: 'equality' },
         es: { word: 'igualdad', gender: 'F', article: 'la' },
         fr: { word: 'égalité', gender: 'F', article: 'l\'', audioSuffix: 'egalite' },
@@ -45,7 +45,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'the state of being equal in rights, opportunities, or status',
         de: 'the state of being equal in rights, opportunities, or status'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-responsibility', 'abstract-ideas', ['11-13', '14-17'], '💼', 'B2', {
+    ...concept4('b2-abs-responsibility', 'abstract-ideas', ['11-13', '14-18'], '💼', 'B2', {
         en: { word: 'responsibility' },
         es: { word: 'responsabilidad', gender: 'F', article: 'la' },
         fr: { word: 'responsabilité', gender: 'F', article: 'la', audioSuffix: 'responsabilite' },
@@ -58,7 +58,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'a duty to deal with something and be accountable for it',
         de: 'a duty to deal with something and be accountable for it'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-diversity', 'abstract-ideas', ['11-13', '14-17'], '🌈', 'B2', {
+    ...concept4('b2-abs-diversity', 'abstract-ideas', ['11-13', '14-18'], '🌈', 'B2', {
         en: { word: 'diversity' },
         es: { word: 'diversidad', gender: 'F', article: 'la' },
         fr: { word: 'diversité', gender: 'F', article: 'la', audioSuffix: 'diversite' },
@@ -71,7 +71,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'the variety of different types of people, ideas, or things',
         de: 'the variety of different types of people, ideas, or things'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-influence', 'abstract-ideas', ['11-13', '14-17'], '🔗', 'B2', {
+    ...concept4('b2-abs-influence', 'abstract-ideas', ['11-13', '14-18'], '🔗', 'B2', {
         en: { word: 'influence' },
         es: { word: 'influencia', gender: 'F', article: 'la' },
         fr: { word: 'influence', gender: 'F', article: 'l\'', audioSuffix: 'influence' },
@@ -84,7 +84,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'the power to have an effect on people or events',
         de: 'the power to have an effect on people or events'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-opportunity', 'abstract-ideas', ['11-13', '14-17'], '🚪', 'B2', {
+    ...concept4('b2-abs-opportunity', 'abstract-ideas', ['11-13', '14-18'], '🚪', 'B2', {
         en: { word: 'opportunity' },
         es: { word: 'oportunidad', gender: 'F', article: 'la' },
         fr: { word: 'opportunité', gender: 'F', article: 'l\'', audioSuffix: 'opportunite' },
@@ -97,7 +97,7 @@ export const B2_ABSTRACT_IDEAS_WORDS: LangWord[] = [
         ar: 'a time or situation that makes it possible to do something',
         de: 'a time or situation that makes it possible to do something'
     }, { setId: 'b2-set-01' }),
-    ...concept4('b2-abs-consequence', 'abstract-ideas', ['11-13', '14-17'], '🔄', 'B2', {
+    ...concept4('b2-abs-consequence', 'abstract-ideas', ['11-13', '14-18'], '🔄', 'B2', {
         en: { word: 'consequence' },
         es: { word: 'consecuencia', gender: 'F', article: 'la' },
         fr: { word: 'conséquence', gender: 'F', article: 'la', audioSuffix: 'consequence' },

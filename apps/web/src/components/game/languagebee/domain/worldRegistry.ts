@@ -77,10 +77,10 @@ export const REGION_NAME_KEYS: Record<WorldRegion, string> = {
  */
 export const WORLD_TILE_CAP_BY_BAND: Record<AgeBand, number> = {
   '3-5': 3,
-  '5-7': 4,
+  '6-7': 4,
   '8-10': 6,
   '11-13': 7,
-  '14-17': 10,
+  '14-18': 10,
 };
 
 /** The canonical worlds (one per engine). Mirrors ALL_GAMES metadata. */

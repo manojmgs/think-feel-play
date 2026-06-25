@@ -17,10 +17,10 @@ import type { MistakeEvent } from '../../types/mistakes';
 /** Successful repairs needed before a plant blooms (D-M6). */
 export const REPAIR_THRESHOLD_BY_BAND: Record<AgeBand, number> = {
   '3-5': 1,
-  '5-7': 1,
+  '6-7': 1,
   '8-10': 2,
   '11-13': 2,
-  '14-17': 2,
+  '14-18': 2,
 };
 
 export function repairThreshold(ageBand: AgeBand): number {

@@ -166,10 +166,10 @@ export const a1Sets: QuestionSetDefinition[] = [
 
   // ── A1 for 5-7 age band (same words, harder game mechanics) ──
   {
-    id: generateSetId(MODULE_ID, 'LANG_VOCAB_A1', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'LANG_VOCAB_A1', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'LANG_VOCAB_A1',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'medium',
     setIndex: 0,
     theme: { en: 'Colour Master — Shades & Tones' },
@@ -189,10 +189,10 @@ export const a1Sets: QuestionSetDefinition[] = [
 
 export const a2Sets: QuestionSetDefinition[] = [
   {
-    id: generateSetId(MODULE_ID, 'LANG_VOCAB_A2', '5-7', 0),
+    id: generateSetId(MODULE_ID, 'LANG_VOCAB_A2', '6-7', 0),
     moduleId: MODULE_ID,
     subSkillId: 'LANG_VOCAB_A2',
-    ageBand: '5-7',
+    ageBand: '6-7',
     difficulty: 'easy',
     setIndex: 0,
     theme: { en: 'Daily Routines — My Day' },
@@ -289,7 +289,7 @@ export function getSetCoverageAudit(): Record<string, Record<string, number>> {
  *   parentWordIds,       // 200 word IDs
  *   'parent-abc123',
  *   'parent',
- *   '5-7',
+ *   '6-7',
  *   'A1',
  * );
  * // Returns 40 sets of 5 words each

@@ -11,7 +11,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from '../a1/helpers';
 export const A2_CLOTHES_WORDS: LangWord[] = [
-    ...concept4('a2-clothes-shirt', 'clothes', ['5-7', '8-10'], '👕', 'A2', {
+    ...concept4('a2-clothes-shirt', 'clothes', ['6-7', '8-10'], '👕', 'A2', {
         en: { word: 'shirt' },
         es: { word: 'camisa', gender: 'F', article: 'la' },
         fr: { word: 'chemise', gender: 'F', article: 'la' },
@@ -24,7 +24,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'a piece of clothing you wear on your upper body',
         de: 'a piece of clothing you wear on your upper body'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-shoes', 'clothes', ['5-7', '8-10'], '👟', 'A2', {
+    ...concept4('a2-clothes-shoes', 'clothes', ['6-7', '8-10'], '👟', 'A2', {
         en: { word: 'shoes' },
         es: { word: 'zapatos', gender: 'M', article: 'los' },
         fr: { word: 'chaussures', gender: 'F', article: 'les' },
@@ -37,7 +37,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'coverings for your feet that you wear outside',
         de: 'coverings for your feet that you wear outside'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-hat', 'clothes', ['5-7', '8-10'], '🧢', 'A2', {
+    ...concept4('a2-clothes-hat', 'clothes', ['6-7', '8-10'], '🧢', 'A2', {
         en: { word: 'hat' },
         es: { word: 'sombrero', gender: 'M', article: 'el' },
         fr: { word: 'chapeau', gender: 'M', article: 'le' },
@@ -50,7 +50,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'something you wear on your head to protect from sun or cold',
         de: 'something you wear on your head to protect from sun or cold'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-jacket', 'clothes', ['5-7', '8-10'], '🧥', 'A2', {
+    ...concept4('a2-clothes-jacket', 'clothes', ['6-7', '8-10'], '🧥', 'A2', {
         en: { word: 'jacket' },
         es: { word: 'chaqueta', gender: 'F', article: 'la' },
         fr: { word: 'veste', gender: 'F', article: 'la' },
@@ -63,7 +63,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'a short coat worn for warmth or style',
         de: 'a short coat worn for warmth or style'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-trousers', 'clothes', ['5-7', '8-10'], '👖', 'A2', {
+    ...concept4('a2-clothes-trousers', 'clothes', ['6-7', '8-10'], '👖', 'A2', {
         en: { word: 'trousers' },
         es: { word: 'pantalones', gender: 'M', article: 'los' },
         fr: { word: 'pantalon', gender: 'M', article: 'le' },
@@ -76,7 +76,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'a piece of clothing that covers both your legs',
         de: 'a piece of clothing that covers both your legs'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-dress', 'clothes', ['5-7', '8-10'], '👗', 'A2', {
+    ...concept4('a2-clothes-dress', 'clothes', ['6-7', '8-10'], '👗', 'A2', {
         en: { word: 'dress' },
         es: { word: 'vestido', gender: 'M', article: 'el' },
         fr: { word: 'robe', gender: 'F', article: 'la' },
@@ -89,7 +89,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'a piece of clothing that covers the body and hangs down',
         de: 'a piece of clothing that covers the body and hangs down'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-socks', 'clothes', ['5-7', '8-10'], '🧦', 'A2', {
+    ...concept4('a2-clothes-socks', 'clothes', ['6-7', '8-10'], '🧦', 'A2', {
         en: { word: 'socks' },
         es: { word: 'calcetines', gender: 'M', article: 'los' },
         fr: { word: 'chaussettes', gender: 'F', article: 'les' },
@@ -102,7 +102,7 @@ export const A2_CLOTHES_WORDS: LangWord[] = [
         ar: 'soft coverings for your feet worn inside shoes',
         de: 'soft coverings for your feet worn inside shoes'
     }, { setId: 'a2-set1' }),
-    ...concept4('a2-clothes-scarf', 'clothes', ['5-7', '8-10'], '🧣', 'A2', {
+    ...concept4('a2-clothes-scarf', 'clothes', ['6-7', '8-10'], '🧣', 'A2', {
         en: { word: 'scarf' },
         es: { word: 'bufanda', gender: 'F', article: 'la' },
         fr: { word: 'écharpe', gender: 'F', article: "l'", audioSuffix: 'echarpe' },

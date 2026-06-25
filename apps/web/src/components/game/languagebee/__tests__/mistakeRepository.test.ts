@@ -180,6 +180,66 @@ describe('mistakeRepository', () => {
       );
       expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);
     });
+
+    it('explicit mistakeType plants that exact type, bypassing the qualityRank gate', async () => {
+      const events = await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'bee-cafe',
+          targetLanguage: 'es',
+          attempts: [
+            // qualityRank 2 alone is weak, but the explicit type is what plants it.
+            { conceptId: 'cafe-cocoa', qualityRank: 2, mistakeType: 'comprehension' },
+            { conceptId: 'cafe-greet', qualityRank: 3, mistakeType: 'gender-article' },
+          ],
+        },
+        deps,
+      );
+      expect(events).toHaveLength(2);
+      expect(events.map(e => e.mistakeType).sort()).toEqual(['comprehension', 'gender-article']);
+    });
+
+    it('explicit null never plants — a shy but on-target line is not a mistake (Commandment #4)', async () => {
+      const events = await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'bee-cafe',
+          targetLanguage: 'es',
+          attempts: [
+            // qualityRank 2 (shy) WOULD plant under the legacy gate — null suppresses it.
+            { conceptId: 'cafe-greet', qualityRank: 2, mistakeType: null },
+            { conceptId: 'cafe-order', qualityRank: 0, mistakeType: null },
+          ],
+        },
+        deps,
+      );
+      expect(events).toHaveLength(0);
+      expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);
+    });
+
+    it('mixes explicit and legacy attempts in one session', async () => {
+      const events = await recordSessionMistakes(
+        storage,
+        {
+          profileId: PROFILE,
+          sessionId: 'sess-1',
+          gameFormat: 'bee-cafe',
+          targetLanguage: 'es',
+          attempts: [
+            { conceptId: 'cafe-cocoa', qualityRank: 3, mistakeType: 'comprehension' }, // explicit → plant
+            { conceptId: 'cafe-greet', qualityRank: 2, mistakeType: null },            // explicit → skip
+            { conceptId: 'cafe-thanks', qualityRank: 3 },                              // legacy → plant (false-friend)
+          ],
+        },
+        deps,
+      );
+      expect(events).toHaveLength(2);
+      expect(events.map(e => e.conceptId).sort()).toEqual(['cafe-cocoa', 'cafe-thanks']);
+    });
   });
 
   describe('applyRepairAttempt (D-M6 bloom orchestration)', () => {
@@ -205,7 +265,7 @@ describe('mistakeRepository', () => {
       const [event] = await recordMistake(storage, input(), deps);
       const outcome = await applyRepairAttempt(
         storage, PROFILE, 'es', event.id,
-        { format: 'meaning-to-word', qualityRank: 1 }, '5-7', deps,
+        { format: 'meaning-to-word', qualityRank: 1 }, '6-7', deps,
       );
       expect(outcome.bloomed).toBe(true);
       expect(await getOpenMistakes(storage, PROFILE, 'es')).toHaveLength(0);

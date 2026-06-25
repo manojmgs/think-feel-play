@@ -12,10 +12,10 @@
  *
  * All 5 Piaget bands tested (TEST_BIBLE Rule 2):
  *   age 4  → '3-5'
- *   age 6  → '5-7'
+ *   age 6  → '6-7'
  *   age 9  → '8-10'
  *   age 12 → '11-13'
- *   age 16 → '14-17'
+ *   age 16 → '14-18'
  */
 
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -120,7 +120,7 @@ describe('Target vs Support language separation', () => {
 // 2. LEARNING MODE GATING (TEST_BIBLE Rule 1)
 // ─────────────────────────────────────────────────────────────────────────────
 
-const AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+const AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 const MODES: LearningMode[] = ['learning', 'compare', 'immersion'];
 
 describe('LearningMode gating (MODULE_BIBLE §4 + AGE_COGNITIVE_PROFILES)', () => {
@@ -132,33 +132,33 @@ describe('LearningMode gating (MODULE_BIBLE §4 + AGE_COGNITIVE_PROFILES)', () =
 
   it('"compare" mode is ONLY allowed for age >= 8', () => {
     expect(isLearningModeAllowed('compare', '3-5')).toBe(false);
-    expect(isLearningModeAllowed('compare', '5-7')).toBe(false);
+    expect(isLearningModeAllowed('compare', '6-7')).toBe(false);
     expect(isLearningModeAllowed('compare', '8-10')).toBe(true);
     expect(isLearningModeAllowed('compare', '11-13')).toBe(true);
-    expect(isLearningModeAllowed('compare', '14-17')).toBe(true);
+    expect(isLearningModeAllowed('compare', '14-18')).toBe(true);
   });
 
   it('"immersion" mode is ONLY allowed for age >= 8', () => {
     expect(isLearningModeAllowed('immersion', '3-5')).toBe(false);
-    expect(isLearningModeAllowed('immersion', '5-7')).toBe(false);
+    expect(isLearningModeAllowed('immersion', '6-7')).toBe(false);
     expect(isLearningModeAllowed('immersion', '8-10')).toBe(true);
     expect(isLearningModeAllowed('immersion', '11-13')).toBe(true);
-    expect(isLearningModeAllowed('immersion', '14-17')).toBe(true);
+    expect(isLearningModeAllowed('immersion', '14-18')).toBe(true);
   });
 
   it('age 3-5 must ALWAYS show support — isSupportAlwaysVisible', () => {
     expect(isSupportAlwaysVisible('3-5')).toBe(true);
-    expect(isSupportAlwaysVisible('5-7')).toBe(false);
+    expect(isSupportAlwaysVisible('6-7')).toBe(false);
     expect(isSupportAlwaysVisible('8-10')).toBe(false);
     expect(isSupportAlwaysVisible('11-13')).toBe(false);
-    expect(isSupportAlwaysVisible('14-17')).toBe(false);
+    expect(isSupportAlwaysVisible('14-18')).toBe(false);
   });
 
   // Gate boundary: minAge-1 = locked, minAge = allowed (TEST_BIBLE Rule 1)
   it('mode gate boundary: age 7 (5-7) cannot compare/immerse; age 8 (8-10) can', () => {
     MODES.forEach(mode => {
       if (mode === 'learning') return;
-      expect(isLearningModeAllowed(mode, '5-7')).toBe(false);
+      expect(isLearningModeAllowed(mode, '6-7')).toBe(false);
       expect(isLearningModeAllowed(mode, '8-10')).toBe(true);
     });
   });
@@ -222,10 +222,10 @@ describe('A1 data integrity — all concepts have en/es/fr/hi', () => {
 describe('Support language display contract (all 5 Piaget bands)', () => {
   const piaget = [
     { age: 4, band: '3-5' },
-    { age: 6, band: '5-7' },
+    { age: 6, band: '6-7' },
     { age: 9, band: '8-10' },
     { age: 12, band: '11-13' },
-    { age: 16, band: '14-17' },
+    { age: 16, band: '14-18' },
   ] as const;
 
   piaget.forEach(({ age, band }) => {
@@ -238,7 +238,7 @@ describe('Support language display contract (all 5 Piaget bands)', () => {
         expect(alwaysVisible).toBe(true);
         expect(canImmerse).toBe(false);
         expect(canCompare).toBe(false);
-      } else if (band === '5-7') {
+      } else if (band === '6-7') {
         expect(alwaysVisible).toBe(false);
         expect(canImmerse).toBe(false);
         expect(canCompare).toBe(false);

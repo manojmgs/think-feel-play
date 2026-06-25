@@ -8,7 +8,7 @@
 import type { LangWord } from '../../../types/languageBeeLanguage';
 import { concept4 } from './helpers';
 export const A1_ANIMALS_WORDS: LangWord[] = [
-    ...concept4('a1-animal-cat', 'animals', ['3-5', '5-7'], '🐱', 'A1', {
+    ...concept4('a1-animal-cat', 'animals', ['3-5', '6-7'], '🐱', 'A1', {
         en: { word: 'cat' },
         es: { word: 'gato', gender: 'M', article: 'el' },
         fr: { word: 'chat', gender: 'M', article: 'le' },
@@ -21,7 +21,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'a soft furry animal that says meow',
         de: 'a soft furry animal that says meow'
     }),
-    ...concept4('a1-animal-dog', 'animals', ['3-5', '5-7'], '🐶', 'A1', {
+    ...concept4('a1-animal-dog', 'animals', ['3-5', '6-7'], '🐶', 'A1', {
         en: { word: 'dog' },
         es: { word: 'perro', gender: 'M', article: 'el' },
         fr: { word: 'chien', gender: 'M', article: 'le' },
@@ -34,7 +34,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'a friendly animal that barks and wags its tail',
         de: 'a friendly animal that barks and wags its tail'
     }),
-    ...concept4('a1-animal-bird', 'animals', ['3-5', '5-7'], '🐦', 'A1', {
+    ...concept4('a1-animal-bird', 'animals', ['3-5', '6-7'], '🐦', 'A1', {
         en: { word: 'bird' },
         es: { word: 'pájaro', gender: 'M', article: 'el', audioSuffix: 'pajaro' },
         fr: { word: 'oiseau', gender: 'M', article: "l'" },
@@ -47,7 +47,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'an animal with wings that can fly',
         de: 'an animal with wings that can fly'
     }),
-    ...concept4('a1-animal-fish', 'animals', ['3-5', '5-7'], '🐟', 'A1', {
+    ...concept4('a1-animal-fish', 'animals', ['3-5', '6-7'], '🐟', 'A1', {
         en: { word: 'fish' },
         es: { word: 'pez', gender: 'M', article: 'el' },
         fr: { word: 'poisson', gender: 'M', article: 'le' },
@@ -60,7 +60,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'an animal that lives in water and breathes through gills',
         de: 'an animal that lives in water and breathes through gills'
     }),
-    ...concept4('a1-animal-rabbit', 'animals', ['3-5', '5-7'], '🐰', 'A1', {
+    ...concept4('a1-animal-rabbit', 'animals', ['3-5', '6-7'], '🐰', 'A1', {
         en: { word: 'rabbit' },
         es: { word: 'conejo', gender: 'M', article: 'el' },
         fr: { word: 'lapin', gender: 'M', article: 'le' },
@@ -73,7 +73,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'a small animal with long ears that hops',
         de: 'a small animal with long ears that hops'
     }),
-    ...concept4('a1-animal-elephant', 'animals', ['3-5', '5-7'], '🐘', 'A1', {
+    ...concept4('a1-animal-elephant', 'animals', ['3-5', '6-7'], '🐘', 'A1', {
         en: { word: 'elephant' },
         es: { word: 'elefante', gender: 'M', article: 'el' },
         fr: { word: 'éléphant', gender: 'M', article: "l'", audioSuffix: 'elephant' },
@@ -86,7 +86,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'a very large animal with a long trunk and big ears',
         de: 'a very large animal with a long trunk and big ears'
     }),
-    ...concept4('a1-animal-lion', 'animals', ['3-5', '5-7'], '🦁', 'A1', {
+    ...concept4('a1-animal-lion', 'animals', ['3-5', '6-7'], '🦁', 'A1', {
         en: { word: 'lion' },
         es: { word: 'león', gender: 'M', article: 'el', audioSuffix: 'leon' },
         fr: { word: 'lion', gender: 'M', article: 'le' },
@@ -99,7 +99,7 @@ export const A1_ANIMALS_WORDS: LangWord[] = [
         ar: 'a large wild cat called the king of the jungle',
         de: 'a large wild cat called the king of the jungle'
     }),
-    ...concept4('a1-animal-butterfly', 'animals', ['3-5', '5-7'], '🦋', 'A1', {
+    ...concept4('a1-animal-butterfly', 'animals', ['3-5', '6-7'], '🦋', 'A1', {
         en: { word: 'butterfly' },
         es: { word: 'mariposa', gender: 'F', article: 'la' },
         fr: { word: 'papillon', gender: 'M', article: 'le' },
