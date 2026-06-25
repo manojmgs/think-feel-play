@@ -49,7 +49,7 @@ export interface SimpleDemoQuestion {
 const Q1_REGULATION: SimpleDemoQuestion = {
   id: 'demo-q1-regulation',
   purpose: 'regulation',
-  eligibleAgeGroups: ['3-5', '5-7', '8-10', '11-13', '14-17'],
+  eligibleAgeGroups: ['3-5', '6-7', '8-10', '11-13', '14-18'],
   bloomLevel: 'UNDERSTAND',
   emotionalProximity: 'self',
   maxChoices: 3,
@@ -68,7 +68,7 @@ const Q1_REGULATION: SimpleDemoQuestion = {
 const Q2_EQ_STRANGER_3_7: SimpleDemoQuestion = {
   id: 'demo-q2-eq-stranger-3-7',
   purpose: 'eq-stranger',
-  eligibleAgeGroups: ['3-5', '5-7'],
+  eligibleAgeGroups: ['3-5', '6-7'],
   bloomLevel: 'UNDERSTAND',
   emotionalProximity: 'stranger',
   maxChoices: 3,
@@ -85,7 +85,7 @@ const Q2_EQ_STRANGER_3_7: SimpleDemoQuestion = {
 const Q2_EQ_STRANGER_8_PLUS: SimpleDemoQuestion = {
   id: 'demo-q2-eq-stranger-8plus',
   purpose: 'eq-stranger',
-  eligibleAgeGroups: ['8-10', '11-13', '14-17'],
+  eligibleAgeGroups: ['8-10', '11-13', '14-18'],
   bloomLevel: 'APPLY',
   emotionalProximity: 'stranger',
   maxChoices: 4,
@@ -105,7 +105,7 @@ const Q2_EQ_STRANGER_8_PLUS: SimpleDemoQuestion = {
 const Q3_REFLECTION_3_7: SimpleDemoQuestion = {
   id: 'demo-q3-reflection-3-7',
   purpose: 'reflection',
-  eligibleAgeGroups: ['3-5', '5-7'],
+  eligibleAgeGroups: ['3-5', '6-7'],
   bloomLevel: 'UNDERSTAND',
   emotionalProximity: 'self',
   maxChoices: 3,
@@ -122,7 +122,7 @@ const Q3_REFLECTION_3_7: SimpleDemoQuestion = {
 const Q3_REFLECTION_8_PLUS: SimpleDemoQuestion = {
   id: 'demo-q3-reflection-8plus',
   purpose: 'reflection',
-  eligibleAgeGroups: ['8-10', '11-13', '14-17'],
+  eligibleAgeGroups: ['8-10', '11-13', '14-18'],
   bloomLevel: 'ANALYZE',
   emotionalProximity: 'self',
   maxChoices: 4,
@@ -144,7 +144,7 @@ const Q3_REFLECTION_8_PLUS: SimpleDemoQuestion = {
  * Returns [Q1 regulation, Q2 EQ stranger, Q3 reflection].
  */
 export function getDemoKidQuestions(ageGroup: AgeGroup): SimpleDemoQuestion[] {
-  const isYoung = ageGroup === '3-5' || ageGroup === '5-7';
+  const isYoung = ageGroup === '3-5' || ageGroup === '6-7';
 
   return [
     Q1_REGULATION,
@@ -156,7 +156,7 @@ export function getDemoKidQuestions(ageGroup: AgeGroup): SimpleDemoQuestion[] {
 /** Maximum number of choices to show for a given age group. */
 export function getMaxChoicesForAge(ageGroup: AgeGroup): 2 | 3 | 4 {
   if (ageGroup === '3-5') return 3;  // MODULE_BIBLE: never >3 choices for 3-5
-  if (ageGroup === '5-7') return 4;  // never >4 for 5-7
+  if (ageGroup === '6-7') return 4;  // never >4 for 6-7
   return 4;
 }
 

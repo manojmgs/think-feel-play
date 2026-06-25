@@ -11,20 +11,22 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import type { AgeBand } from '@pequemente/config/ageBands';
 import { RegulationAnchor } from '../../components/game/regulation/RegulationAnchor';
 
-// ── Mock useTTS ───────────────────────────────────────────────────────────────
+// ── Mock useRegulationVoice ─────────────────────────────────────────────────────
 
-const mockSpeak = vi.fn().mockResolvedValue(undefined);
-const mockStop  = vi.fn();
+const mockPlayVoice = vi.fn().mockResolvedValue(undefined);
+const mockStop      = vi.fn();
 
-vi.mock('@/hooks/useTTS', () => ({
-  useTTS: () => ({ speak: mockSpeak, stop: mockStop, isSpeaking: false, ttsAvailable: true }),
+vi.mock('@/hooks/useRegulationVoice', () => ({
+  useRegulationVoice: () => ({ playVoice: mockPlayVoice, stop: mockStop }),
+  regulationClipUrl: (lang: string, band: string) => `/audio/regulation/${lang}/${band}/calm-start.mp3`,
 }));
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function renderAnchor(ageBand: string, onComplete = vi.fn()) {
+function renderAnchor(ageBand: AgeBand, onComplete = vi.fn()) {
   return {
     onComplete,
     ...render(
@@ -57,8 +59,8 @@ describe('RegulationAnchor', () => {
     expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
   });
 
-  it('renders without a skip button for ages 5-7', () => {
-    renderAnchor('5-7');
+  it('renders without a skip button for ages 6-7', () => {
+    renderAnchor('6-7');
     expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
   });
 
@@ -72,8 +74,8 @@ describe('RegulationAnchor', () => {
     expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
   });
 
-  it('renders without a skip button for ages 14-17', () => {
-    renderAnchor('14-17');
+  it('renders without a skip button for ages 14-18', () => {
+    renderAnchor('14-18');
     expect(screen.queryByRole('button', { name: /skip/i })).toBeNull();
   });
 
@@ -94,8 +96,8 @@ describe('RegulationAnchor', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('onComplete fires after all 4 number taps for ages 5-7', () => {
-    const { onComplete } = renderAnchor('5-7');
+  it('onComplete fires after all 4 number taps for ages 6-7', () => {
+    const { onComplete } = renderAnchor('6-7');
     // Tap 1, 2, 3, 4 in sequence
     for (let n = 1; n <= 4; n++) {
       fireEvent.click(screen.getByRole('button', { name: `Tap ${n}` }));
@@ -111,8 +113,8 @@ describe('RegulationAnchor', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('onComplete fires for ages 14-17 after selecting grounding state', async () => {
-    const { onComplete } = renderAnchor('14-17');
+  it('onComplete fires for ages 14-18 after selecting grounding state', async () => {
+    const { onComplete } = renderAnchor('14-18');
     fireEvent.click(screen.getByRole('button', { name: /present/i }));
     act(() => { vi.advanceTimersByTime(500); });
     expect(onComplete).toHaveBeenCalledTimes(1);
@@ -155,51 +157,51 @@ describe('RegulationAnchor', () => {
     expect(score).toBeLessThanOrEqual(5);
   });
 
-  // ── TTS behaviour by age band ─────────────────────────────────────────
+  // ── Voice playback behaviour by age band ──────────────────────────────
 
-  it('speak called immediately (0ms delay) for ages 3-5', () => {
+  it('voice plays immediately (0ms delay) for ages 3-5', () => {
     renderAnchor('3-5');
-    // No timers run yet — speak should not have been called
-    expect(mockSpeak).not.toHaveBeenCalled();
+    // No timers run yet — playVoice should not have been called
+    expect(mockPlayVoice).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(0); });
-    expect(mockSpeak).toHaveBeenCalledTimes(1);
+    expect(mockPlayVoice).toHaveBeenCalledTimes(1);
   });
 
-  it('speak NOT called before 3000ms for ages 5-7', () => {
-    renderAnchor('5-7');
+  it('voice NOT played before 3000ms for ages 6-7', () => {
+    renderAnchor('6-7');
     act(() => { vi.advanceTimersByTime(2999); });
-    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockPlayVoice).not.toHaveBeenCalled();
   });
 
-  it('speak called after 3000ms delay for ages 5-7', () => {
-    renderAnchor('5-7');
+  it('voice played after 3000ms delay for ages 6-7', () => {
+    renderAnchor('6-7');
     act(() => { vi.advanceTimersByTime(3000); });
-    expect(mockSpeak).toHaveBeenCalledTimes(1);
+    expect(mockPlayVoice).toHaveBeenCalledTimes(1);
   });
 
-  it('speak NOT called on mount for ages 8-10', () => {
+  it('voice NOT auto-played on mount for ages 8-10', () => {
     renderAnchor('8-10');
-    // Only advance briefly — no TTS timer should exist for 8-10
+    // Only advance briefly — no auto-play timer should exist for 8-10
     act(() => { vi.advanceTimersByTime(500); });
-    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockPlayVoice).not.toHaveBeenCalled();
   });
 
-  it('speak NOT called on mount for ages 11-13', () => {
+  it('voice NOT auto-played on mount for ages 11-13', () => {
     renderAnchor('11-13');
     act(() => { vi.advanceTimersByTime(500); });
-    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockPlayVoice).not.toHaveBeenCalled();
   });
 
-  it('speak NOT called on mount for ages 14-17', () => {
-    renderAnchor('14-17');
+  it('voice NOT auto-played on mount for ages 14-18', () => {
+    renderAnchor('14-18');
     act(() => { vi.advanceTimersByTime(500); });
-    expect(mockSpeak).not.toHaveBeenCalled();
+    expect(mockPlayVoice).not.toHaveBeenCalled();
   });
 
-  it('speak called when tap-to-hear button clicked for ages 8-10', () => {
+  it('voice plays when tap-to-hear button clicked for ages 8-10', () => {
     renderAnchor('8-10');
     fireEvent.click(screen.getByRole('button', { name: /tap to hear/i }));
-    expect(mockSpeak).toHaveBeenCalledTimes(1);
+    expect(mockPlayVoice).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -10,7 +10,7 @@ export const DEMO_API_ROUTES = {
   event: '/api/demo-analytics-event',
 } as const;
 
-export const DEMO_AGE_BANDS = ['3-5', '5-7', '8-10', '11-13', '14-17'] as const;
+export const DEMO_AGE_BANDS = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
 export type DemoAgeBand = (typeof DEMO_AGE_BANDS)[number];
 export type DemoDeviceType = 'mobile' | 'tablet' | 'desktop' | 'unknown';
 export type DemoType = 'kid' | 'parent' | 'teacher';
@@ -132,7 +132,7 @@ export function detectCountryCode(): string | undefined {
 /** Map an age band to a representative age for existing FTUE/demo routing helpers. */
 export function getRepresentativeAge(ageBand: DemoAgeBand): number {
   if (ageBand === '3-5') return 5;
-  if (ageBand === '5-7') return 6;
+  if (ageBand === '6-7') return 6;
   if (ageBand === '8-10') return 9;
   if (ageBand === '11-13') return 12;
   return 15;

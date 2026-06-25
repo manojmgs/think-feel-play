@@ -12,10 +12,31 @@
  */
 
 import { offlineKv as kv } from './offlineDb';
+import type { AgeBand } from '@/config/ageBands';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type AgeGroup = '3-5' | '5-7' | '8-10' | '11-13' | '14-17';
+export type AgeGroup = AgeBand;
+
+type LegacyAgeGroup = '5-7' | '14-17';
+
+type StoredDemoKidSession = Omit<DemoKidSession, 'ageGroup'> & {
+  ageGroup: AgeGroup | LegacyAgeGroup;
+};
+
+function normalizeAgeGroup(ageGroup: AgeGroup | LegacyAgeGroup): AgeGroup {
+  if (ageGroup === '5-7') return '6-7';
+  if (ageGroup === '14-17') return '14-18';
+  return ageGroup;
+}
+
+function normalizeDemoKidSession(session: StoredDemoKidSession): DemoKidSession {
+  return {
+    ...session,
+    ageGroup: normalizeAgeGroup(session.ageGroup),
+  };
+}
+
 
 export interface DemoQuestionAnswer {
   /** The question ID from the question bank */
@@ -105,7 +126,7 @@ function writeLocalMirror(session: DemoKidSession): void {
 function readLocalMirror(): DemoKidSession | null {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as DemoKidSession) : null;
+    return raw ? normalizeDemoKidSession(JSON.parse(raw) as StoredDemoKidSession) : null;
   } catch {
     return null;
   }
@@ -118,13 +139,14 @@ export async function createDemoKidSession(
   childName: string,
   ageGroup: AgeGroup,
 ): Promise<DemoKidSession> {
+  const normalizedAgeGroup = normalizeAgeGroup(ageGroup);
   const createdAt = new Date().toISOString();
   const session: DemoKidSession = {
     version: 2,
     id: `demo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
     mode: 'demo',
     childName,
-    ageGroup,
+    ageGroup: normalizedAgeGroup,
     sessions: [],
     ftueStep: 0,
     conversionAttempts: 0,
@@ -143,7 +165,8 @@ export async function createDemoKidSession(
  */
 export async function loadDemoKidSession(): Promise<DemoKidSession | null> {
   try {
-    const session = await kv.getItem<DemoKidSession>(STORE_KEY) ?? readLocalMirror();
+    const storedSession = await kv.getItem<StoredDemoKidSession>(STORE_KEY) ?? readLocalMirror();
+    const session = storedSession ? normalizeDemoKidSession(storedSession) : null;
     if (!session) return null;
 
     if (isExpired(session)) {
@@ -161,8 +184,9 @@ export async function loadDemoKidSession(): Promise<DemoKidSession | null> {
 /** Persist any mutations to the DemoKidSession. */
 export async function saveDemoKidSession(session: DemoKidSession): Promise<void> {
   try {
-    await kv.setItem(STORE_KEY, session);
-    writeLocalMirror(session);
+    const normalizedSession = normalizeDemoKidSession(session);
+    await kv.setItem(STORE_KEY, normalizedSession);
+    writeLocalMirror(normalizedSession);
   } catch (err) {
     console.warn('[demoKidStore] save failed', err);
   }

@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  TEMP preview harness for regulation voice clips (delete when done).
+  Open: http://localhost:8080/audio/regulation/preview.html
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Regulation Voice Preview</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+      h1 { font-size: 1.25rem; }
+      .clip { border: 1px solid #e6e6e6; border-radius: 12px; padding: 1rem; margin: 0.75rem 0; }
+      .band { font-weight: 700; }
+      .voice { color: #464feb; font-size: 0.9rem; }
+      audio { width: 100%; margin-top: 0.5rem; }
+      p.note { color: #666; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Regulation Voice Preview (English)</h1>
+    <p class="note">Pre-rendered ElevenLabs clips. Compare voice feel per age band.</p>
+
+    <div class="clip">
+      <div><span class="band">3–5</span> · <span class="voice">Matilda — warm caregiver / storybook</span></div>
+      <audio controls preload="none" src="/audio/regulation/en/3-5/calm-start.mp3"></audio>
+    </div>
+    <div class="clip">
+      <div><span class="band">6–7</span> · <span class="voice">Jessica — cheerful young guide</span></div>
+      <audio controls preload="none" src="/audio/regulation/en/6-7/calm-start.mp3"></audio>
+    </div>
+    <div class="clip">
+      <div><span class="band">8–10</span> · <span class="voice">George — confident mission narrator</span></div>
+      <audio controls preload="none" src="/audio/regulation/en/8-10/calm-start.mp3"></audio>
+    </div>
+    <div class="clip">
+      <div><span class="band">11–13</span> · <span class="voice">Sarah — supportive older-sibling</span></div>
+      <audio controls preload="none" src="/audio/regulation/en/11-13/calm-start.mp3"></audio>
+    </div>
+    <div class="clip">
+      <div><span class="band">14–18</span> · <span class="voice">Lily — calm coach / meditation</span></div>
+      <audio controls preload="none" src="/audio/regulation/en/14-18/calm-start.mp3"></audio>
+    </div>
+  </body>
+</html>

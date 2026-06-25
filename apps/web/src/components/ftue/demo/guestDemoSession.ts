@@ -14,7 +14,7 @@ import { DEMO_SESSION_SCHEMA_VERSION, type DemoSessionMetadata } from '../ftueSt
 import { browserStorage } from '@/components/game/_platform/infra/BrowserLocalStorageAdapter';
 
 export const DEFAULT_DEMO_AGE = 6;
-export const DEFAULT_DEMO_AGE_GROUP: AgeGroup = '5-7';
+export const DEFAULT_DEMO_AGE_GROUP: AgeGroup = '6-7';
 
 const DEMO_METADATA_KEY = FTUE_STORAGE_KEYS.demoMetadata;
 const DEMO_SESSION_ACTIVE_KEY = FTUE_STORAGE_KEYS.demoSessionActive;

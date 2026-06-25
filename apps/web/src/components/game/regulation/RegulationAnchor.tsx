@@ -7,26 +7,27 @@
  * This component CANNOT be skipped. There is no skip button.
  * onComplete is the only exit — fires after child interaction.
  *
- * Age formats:
+ * Age formats (canonical bands — @pequemente/config/ageBands is the source of truth):
  *   3-5:   BellyBreathing — animated bear belly, child taps 3 times
- *   5-7:   CountingBreath — count 1-2-3-4, child taps each number
+ *   6-7:   CountingBreath — count 1-2-3-4, child taps each number
  *   8-10:  BoxBreathing   — animated box guides inhale/hold/exhale/hold
  *   11-13: BodyCheckIn    — child selects how their body feels (3 options)
- *   14-17: Grounding      — child selects their current state (3 options)
+ *   14-18: Grounding      — child selects their current state (3 options)
  *
- * TTS: auto-play for ages 3-7 (3-5: immediate, 5-7: 3-second delay)
+ * TTS: auto-play for ages 3-7 (3-5: immediate, 6-7: 3-second delay)
  *      tap-to-hear for ages 8+
  *
  * Sprint K1 — Task 2
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useTTS } from '@/hooks/useTTS';
+import { AGE_BAND_ORDER, type AgeBand } from '@pequemente/config/ageBands';
+import { useRegulationVoice } from '@/hooks/useRegulationVoice';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export interface RegulationAnchorProps {
-  ageBand: string;
+  ageBand: AgeBand;
   childName: string;
   language: string;
   onComplete: (regulationScore: number) => void;
@@ -34,15 +35,15 @@ export interface RegulationAnchorProps {
 
 // ── Greeting text by age band ─────────────────────────────────────────────────
 
-function getGreeting(childName: string, ageBand: string): string {
+function getGreeting(childName: string, ageBand: AgeBand): string {
   const name = childName || 'friend';
   switch (ageBand) {
-    case '3-5':   return `Hi ${name}! Let's take a big belly breath together.`;
-    case '5-7':   return `Hi ${name}! We're going to count our breaths. Ready?`;
-    case '8-10':  return `Hi ${name}! Let's do a quick box breathing exercise to get focused.`;
-    case '11-13': return `Hi ${name}! Take a moment to check in with how your body feels right now.`;
-    case '14-17': return `Hey ${name}. Before we begin, notice where you are right now.`;
-    default:      return `Hi ${name}! Let's take a moment to get ready.`;
+    case '3-5':   return `Hi ${name}! Let's power up with three big bear breaths! 🐻`;
+    case '6-7':   return `Hi ${name}! Let's charge up your focus power. Ready? ⚡`;
+    case '8-10':  return `Hi ${name}! Switch on your focus shield with one box breath.`;
+    case '11-13': return `Hi ${name}! Let's load your calm power — tune in to how your body feels.`;
+    case '14-18': return `Hey ${name}. Take a beat to ground your focus before you dive in.`;
+    default:      return `Hi ${name}! Let's power up and get ready.`;
   }
 }
 
@@ -66,7 +67,7 @@ function BellyBreathing({ onDone }: { onDone: (score: number) => void }) {
       <p className="text-2xl font-bold text-center text-purple-700">
         {tapCount < TARGET_TAPS
           ? `Tap the bear ${TARGET_TAPS - tapCount} more time${TARGET_TAPS - tapCount !== 1 ? 's' : ''}!`
-          : '🎉 Great breathing!'}
+          : '🎉 Calm power activated!'}
       </p>
       {/* Bear belly — large tap target (min 80x80px for ages 3-5) */}
       <button
@@ -98,7 +99,7 @@ function BellyBreathing({ onDone }: { onDone: (score: number) => void }) {
 }
 
 /**
- * 5-7: CountingBreath — count 1-2-3-4, child taps each number
+ * 6-7: CountingBreath — count 1-2-3-4, child taps each number
  */
 function CountingBreath({ onDone }: { onDone: (score: number) => void }) {
   const counts = [1, 2, 3, 4];
@@ -115,7 +116,7 @@ function CountingBreath({ onDone }: { onDone: (score: number) => void }) {
   return (
     <div className="flex flex-col items-center gap-6" aria-label="Counting breath exercise">
       <p className="text-xl font-semibold text-center text-blue-700">
-        {done ? '✨ You did it! Nice breathing!' : `Tap number ${current + 1}`}
+        {done ? '✨ Focus power charged!' : `Tap number ${current + 1}`}
       </p>
       <div className="flex gap-4">
         {counts.map((n, i) => (
@@ -219,7 +220,7 @@ function BoxBreathing({ onDone }: { onDone: (score: number) => void }) {
   return (
     <div className="flex flex-col items-center gap-6" aria-label="Box breathing exercise">
       <p className="text-xl font-semibold text-center text-teal-700">
-        {uiState.done ? '🟦 Well done! Your mind is clear.' : current.label}
+        {uiState.done ? '🟦 Focus shield online — ready to go!' : current.label}
       </p>
       <div
         className={`w-40 h-40 rounded-2xl border-4 flex items-center justify-center text-5xl font-bold transition-colors ${current.color}`}
@@ -267,7 +268,7 @@ function BodyCheckIn({ onDone }: { onDone: (score: number) => void }) {
   return (
     <div className="flex flex-col items-center gap-6" aria-label="Body check-in">
       <p className="text-xl font-semibold text-center text-indigo-700">
-        How does your body feel <em>right now</em>?
+        Quick calm-power check — how does your body feel <em>right now</em>?
       </p>
       <div className="flex gap-4">
         {BODY_CHECK_OPTIONS.map((opt, i) => (
@@ -294,7 +295,7 @@ function BodyCheckIn({ onDone }: { onDone: (score: number) => void }) {
 }
 
 /**
- * 14-17: Grounding — child selects their current state (3 options)
+ * 14-18: Grounding — child selects their current state (3 options)
  */
 const GROUNDING_OPTIONS = [
   { emoji: '🌿', label: 'Present', score: 5 },
@@ -313,7 +314,7 @@ function Grounding({ onDone }: { onDone: (score: number) => void }) {
   return (
     <div className="flex flex-col items-center gap-6" aria-label="Grounding check-in">
       <p className="text-xl font-semibold text-center text-gray-700">
-        Where is your attention right now?
+        Lock in your focus — where is your attention right now?
       </p>
       <p className="text-sm text-gray-500 text-center max-w-xs">
         No right answer — just notice what's true for you.
@@ -344,6 +345,11 @@ function Grounding({ onDone }: { onDone: (score: number) => void }) {
 
 // ── RegulationAnchor (root) ───────────────────────────────────────────────────
 
+// Bands that get auto-play TTS (3-5 immediate, 6-7 delayed). Tap-to-hear for 8+.
+const AUTO_TTS_BANDS: AgeBand[] = ['3-5', '6-7'];
+// Bands that use the delayed (3s) TTS start.
+const DELAYED_TTS_BANDS: AgeBand[] = ['6-7'];
+
 export function RegulationAnchor({
   ageBand,
   childName,
@@ -353,15 +359,16 @@ export function RegulationAnchor({
   const completedRef = useRef(false);
   const greeting = getGreeting(childName, ageBand);
 
-  const { speak } = useTTS({ ageGroup: ageBand, language });
+  // Plays the pre-rendered ElevenLabs clip for this band; falls back to TTS.
+  const { playVoice } = useRegulationVoice({ ageBand, language, fallbackText: greeting });
 
-  // TTS auto-play rule: immediate for 3-5, 3-second delay for 5-7, tap-only for 8+
+  // Voice auto-play rule: immediate for 3-5, 3-second delay for 6-7, tap-only for 8+
   useEffect(() => {
-    if (!['3-5', '5-7'].includes(ageBand)) return;
+    if (!AUTO_TTS_BANDS.includes(ageBand)) return;
 
-    const delay = ageBand === '5-7' ? 3000 : 0;
+    const delay = DELAYED_TTS_BANDS.includes(ageBand) ? 3000 : 0;
     const t = setTimeout(() => {
-      void speak(greeting).catch(() => {/* silent fail allowed for TTS */});
+      void playVoice();
     }, delay);
 
     return () => clearTimeout(t);
@@ -381,8 +388,8 @@ export function RegulationAnchor({
 
   // Tap-to-hear button for ages 8+
   const handleManualSpeak = useCallback(() => {
-    void speak(greeting).catch(() => {/* silent fail */});
-  }, [speak, greeting]);
+    void playVoice();
+  }, [playVoice]);
 
   return (
     <div
@@ -395,7 +402,7 @@ export function RegulationAnchor({
         <p className="text-lg text-gray-600 leading-relaxed">{greeting}</p>
 
         {/* Tap-to-hear for ages 8+ (TTS mandate) */}
-        {!['3-5', '5-7'].includes(ageBand) && (
+        {!AUTO_TTS_BANDS.includes(ageBand) && (
           <button
             type="button"
             onClick={handleManualSpeak}
@@ -409,13 +416,13 @@ export function RegulationAnchor({
 
       {/* Age-appropriate exercise — NO skip button anywhere */}
       {ageBand === '3-5'   && <BellyBreathing onDone={handleComplete} />}
-      {ageBand === '5-7'   && <CountingBreath onDone={handleComplete} />}
+      {ageBand === '6-7'   && <CountingBreath onDone={handleComplete} />}
       {ageBand === '8-10'  && <BoxBreathing onDone={handleComplete} />}
       {ageBand === '11-13' && <BodyCheckIn onDone={handleComplete} />}
-      {ageBand === '14-17' && <Grounding onDone={handleComplete} />}
+      {ageBand === '14-18' && <Grounding onDone={handleComplete} />}
 
       {/* Fallback for unknown bands — uses BodyCheckIn */}
-      {!['3-5', '5-7', '8-10', '11-13', '14-17'].includes(ageBand) && (
+      {!AGE_BAND_ORDER.includes(ageBand) && (
         <BodyCheckIn onDone={handleComplete} />
       )}
     </div>
