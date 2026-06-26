@@ -41,8 +41,16 @@ describe('classifyWorld — gating (AC1.3, AC1.5)', () => {
     expect(classifyWorld(world('rewrite-tone'), '8-10', 'A1')).toBe('hidden');
   });
 
-  it('shows Sentence Builder as "coming soon" to a 7-year-old (eligible but unbuilt)', () => {
-    expect(classifyWorld(world('sentence-builder'), '6-7', 'A2')).toBe('coming-soon');
+  it('hides Sentence Builder from a 7-year-old (eligible but unbuilt — no stub tile)', () => {
+    expect(classifyWorld(world('sentence-builder'), '6-7', 'A2')).toBe('hidden');
+  });
+
+  it('hides every unbuilt world (no child-facing "coming soon" stubs)', () => {
+    for (const w of LANGUAGE_WORLDS.filter(x => !x.available)) {
+      for (const band of ALL_BANDS) {
+        expect(classifyWorld(w, band, 'C1')).toBe('hidden');
+      }
+    }
   });
 
   it('marks built, age-eligible, CEFR-reached worlds as playable', () => {
@@ -79,8 +87,16 @@ describe('selectWorlds — caps & ordering (AC1.2)', () => {
 
   it('coming-soon worlds are not subject to the playable cap', () => {
     const { comingSoon } = selectWorlds('14-18', 'A1');
-    // At A1, the higher-CEFR expression worlds are eligible but not yet reached.
+    // At A1, BUILT CEFR-gated worlds (Fill-the-Blank, Word Challenge → A2) are
+    // eligible but not yet reached. Unbuilt worlds are hidden, never coming-soon.
     expect(comingSoon.length).toBeGreaterThan(0);
+    expect(comingSoon.every(w => w.available)).toBe(true);
+  });
+
+  it('excludes unbuilt worlds from both playable and coming-soon buckets', () => {
+    const { playable, comingSoon } = selectWorlds('14-18', 'C1');
+    const shown = [...playable, ...comingSoon];
+    expect(shown.every(w => w.available)).toBe(true);
   });
 });
 
