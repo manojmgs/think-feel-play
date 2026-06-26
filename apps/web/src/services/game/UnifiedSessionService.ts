@@ -569,12 +569,15 @@ export function createLanguageBeeSession(
     newCefrLevel?: string;
     /** Words that should be gently revisited, resolved from qualityRank >= 2. */
     reviewWords?: readonly { readonly wordId: string; readonly word: string; readonly definition: string }[];
+    /** Canonical brain skill trained (e.g. 'grammar', 'recognition'); drives the dashboard practice-area badge. */
+    brainSkill?: string;
   }
 ): SaveSessionInput {
   const skillMap: Record<string, SkillCategory[]> = {
     'flashcard': ['classification', 'vocabulary'],
     'meaning-to-word': ['memory', 'vocabulary'],
     'sentence-to-word': ['reading-comprehension', 'vocabulary'],
+    'sentence-builder': ['reading-comprehension', 'classification'],
     'pronunciation': ['pronunciation', 'vocabulary'],
     'emotion-matching': ['emotion-awareness', 'vocabulary'],
   };
@@ -594,6 +597,7 @@ export function createLanguageBeeSession(
         reviewWords: result.reviewWords ?? [],
         leveledUp: result.leveledUp ?? false,
         leveledDown: result.leveledDown ?? false,
+        brainSkill: result.brainSkill ?? null,
       }
     : undefined;
 

@@ -34,7 +34,11 @@ export const REPAIR_FORMATS_BY_TYPE: Record<MistakeType, readonly LanguageGameTy
   meaning:          ['flashcard', 'meaning-to-word'],
   pronunciation:    ['pronunciation'],
   comprehension:    ['flashcard', 'meaning-to-word'],
-  'word-order':     ['flashcard', 'meaning-to-word'],
+  // Grammar repairs in the grammar engine (Sentence Builder) — a vocab game
+  // can't present a grammar concept id. Only one grammar engine exists, so the
+  // AC3.7 "different format" preference falls back to the same engine with a
+  // *different* practice item, which is still a valid repair.
+  'word-order':     ['sentence-builder'],
   'gender-article': ['flashcard', 'meaning-to-word'],
   'false-friend':   ['flashcard', 'meaning-to-word'],
 };

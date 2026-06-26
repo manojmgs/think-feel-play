@@ -27,6 +27,7 @@ import { EmotionMatchingGame } from './EmotionMatchingGame';
 import { MeaningToWordGame } from './MeaningToWordGame';
 import { WordChallengeGame } from './WordChallengeGame';
 import { BeeCafeGame } from './BeeCafeGame';
+import { GrammarGame } from './GrammarGame';
 import { LanguageBeeResults } from './LanguageBeeResults';
 import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
 import {
@@ -53,10 +54,11 @@ import { shouldOfferPlacement } from './engine/placement';
 import { shouldOfferBrainBreak } from './engine/brainBreak';
 import { RegulationAnchor } from '@/components/game/regulation/RegulationAnchor';
 import { resolvePracticeMode, shouldRecordAdaptiveProgress } from './engine/practiceFocus';
+import { brainSkillForGameType } from './engine/brainSkill';
 import { buildReviewWords, type LanguageBeeReviewWord } from './engine/reviewWords';
 import { recordSessionMistakes, applyRepairAttempt, getOpenMistakes } from './domain/mistakeRepository';
 import { selectGardenPlants, routeToWorld, buildMistakeMap, buildRevisionQueue, gardenPlantCap } from './engine/mistakes';
-import { getWordsByIds } from './data/words';
+import { resolveConceptLabel } from './domain/conceptLabel';
 import { SessionEndGarden, type GardenPlant } from './SessionEndGarden';
 import { offlineKv } from '@/services/storage/offlineDb';
 import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } from '@/services/game/UnifiedSessionService';
@@ -310,6 +312,8 @@ export function LanguageBee({
           reviewWords: wordsToRevisit,
           leveledUp,
           leveledDown,
+          // Canonical brain skill (grammar games surface a "Grammar" badge on the dashboard).
+          brainSkill: brainSkillForGameType(results.gameType),
         });
         return UnifiedSessionService.saveSession(sessionInput);
       },
@@ -406,7 +410,7 @@ export function LanguageBee({
         setGardenPlants(outcome.events.filter(e => !e.repaired));
         setBloomedWord(
           outcome.bloomed
-            ? getWordsByIds([target.conceptId])[0]?.target.word ?? null
+            ? resolveConceptLabel(target.conceptId, activeLanguage)
             : null,
         );
       })
@@ -450,10 +454,10 @@ export function LanguageBee({
   const gardenItems: GardenPlant[] = useMemo(
     () =>
       selectGardenPlants(gardenPlants, ageBand).flatMap(event => {
-        const word = getWordsByIds([event.conceptId])[0];
-        return word ? [{ event, word: word.target.word }] : [];
+        const label = resolveConceptLabel(event.conceptId, activeLanguage);
+        return label ? [{ event, word: label }] : [];
       }),
-    [gardenPlants, ageBand],
+    [gardenPlants, ageBand, activeLanguage],
   );
 
   // ── Mistake Map Lite ("Grow" tab): buckets + a band-capped "practice next"
@@ -466,11 +470,11 @@ export function LanguageBee({
     () =>
       buildRevisionQueue(gardenPlants)
         .flatMap(item => {
-          const word = getWordsByIds([item.event.conceptId])[0];
-          return word ? [{ ...item, word: word.target.word }] : [];
+          const label = resolveConceptLabel(item.event.conceptId, activeLanguage);
+          return label ? [{ ...item, word: label }] : [];
         })
         .slice(0, gardenPlantCap(ageBand)),
-    [gardenPlants, ageBand],
+    [gardenPlants, ageBand, activeLanguage],
   );
 
   /** Switch between the "Today" home and the "Grow" (Mistake Map) tab. */
@@ -558,6 +562,9 @@ export function LanguageBee({
         break;
       case 'bee-cafe':
         mainContent = <BeeCafeGame {...gameProps} />;
+        break;
+      case 'sentence-builder':
+        mainContent = <GrammarGame {...gameProps} {...repairProps} />;
         break;
       default:
         mainContent = (

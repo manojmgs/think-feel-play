@@ -48,6 +48,8 @@ interface LanguageSessionMeta {
   reviewWords: ReviewWordMeta[];
   leveledUp: boolean;
   leveledDown: boolean;
+  /** Canonical brain skill trained this session (e.g. 'grammar'); drives the practice-area badge. */
+  brainSkill: string | null;
 }
 
 interface ReviewWordMeta {
@@ -77,6 +79,7 @@ function readLanguageMeta(session: RecentSessionData): LanguageSessionMeta | nul
     reviewWords: readReviewWords(raw.reviewWords),
     leveledUp: raw.leveledUp ?? false,
     leveledDown: raw.leveledDown ?? false,
+    brainSkill: typeof raw.brainSkill === 'string' ? raw.brainSkill : null,
   };
 }
 
@@ -151,6 +154,7 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
     'spanish-sudoku': { name: 'Language Sudoku', emoji: '🌍' },
     'languagebee': { name: 'Language Bee', emoji: '🐝' },
     'languagebee-flashcard': { name: 'Word Match', emoji: '🃏' },
+    'languagebee-sentence-builder': { name: 'Grammar Quest', emoji: '🏗️' },
     'meanings': { name: 'Word Recall', emoji: '🧠' },
     'think-feel': { name: 'Think & Feel', emoji: '❤️' },
     'logic-detectives': { name: 'Logic Detectives', emoji: '🔍' },
@@ -205,6 +209,11 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
             {languageMeta.newCefrLevel && (
               <Badge variant="secondary" className="text-[10px] h-5 bg-purple-50 text-purple-700 font-bold">
                 {languageMeta.newCefrLevel}
+              </Badge>
+            )}
+            {languageMeta.brainSkill === 'grammar' && (
+              <Badge variant="secondary" className="text-[10px] h-5 bg-emerald-50 text-emerald-700 font-medium">
+                📐 Grammar
               </Badge>
             )}
             {languageMeta.practiceMode === 'focused-practice' && (

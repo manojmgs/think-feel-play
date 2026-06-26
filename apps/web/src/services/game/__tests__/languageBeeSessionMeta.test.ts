@@ -115,4 +115,23 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
       reviewWords: [{ wordId: 'b1-comm-volunteer-es', word: 'voluntario', definition: 'volunteer' }],
     });
   });
+
+  it('tags a grammar session as grammar (skill chips + brainSkill) — not vocabulary', () => {
+    const input = createLanguageBeeSession('child-1', {
+      ...base,
+      gameType: 'sentence-builder',
+      gameName: 'Grammar Quest',
+      language: 'es',
+      cefrLevel: 'A2',
+      newCefrLevel: 'A2',
+      brainSkill: 'grammar',
+    });
+
+    // Grammar must not be mislabeled as a vocabulary session.
+    expect(input.skillsPracticed).not.toContain('vocabulary');
+    expect(input.skillsPracticed).toContain('reading-comprehension');
+    const meta = input.metadata?.language as Record<string, unknown>;
+    expect(meta.brainSkill).toBe('grammar');
+    expect(input.gameId).toBe('languagebee-sentence-builder');
+  });
 });
