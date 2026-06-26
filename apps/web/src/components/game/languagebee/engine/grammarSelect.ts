@@ -36,6 +36,26 @@ function canAccessLevel(ageBand: string, cefr: CEFRLevel): boolean {
   return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(cefr);
 }
 
+/** CEFR ascending — local so the pure engine stays free of domain imports. */
+const CEFR_ASCENDING: readonly CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+
+/**
+ * The grammar level actually served for a requested CEFR: the highest AUTHORED
+ * grammar level at or below `cefr`. Grammar is authored only up to A2 today, so
+ * a B1+ learner reviews A2 grammar (the ceiling) instead of hitting an empty
+ * "coming soon" dead-end. Returns null when nothing is authored at/below the
+ * request (e.g. an unauthored target language).
+ */
+function effectiveGrammarLevel(language: TargetLanguage, cefr: CEFRLevel): CEFRLevel | null {
+  const ceiling = CEFR_ASCENDING.indexOf(cefr);
+  if (ceiling < 0) return null;
+  const authored = new Set(conceptsForLanguage(language).map((c) => c.cefr));
+  for (let i = ceiling; i >= 0; i--) {
+    if (authored.has(CEFR_ASCENDING[i])) return CEFR_ASCENDING[i];
+  }
+  return null;
+}
+
 /**
  * Grammar concepts eligible for this learner at the given CEFR level.
  * Used for the teaching panel (explanation + worked examples).
@@ -46,8 +66,10 @@ export function getGrammarConcepts(
   ageBand: string,
 ): GrammarConcept[] {
   if (!canAccessLevel(ageBand, cefr)) return [];
+  const level = effectiveGrammarLevel(language, cefr);
+  if (!level) return [];
   return conceptsForLanguage(language).filter(
-    (c) => c.cefr === cefr && c.ageBands.includes(ageBand) && c.practice.length > 0,
+    (c) => c.cefr === level && c.ageBands.includes(ageBand) && c.practice.length > 0,
   );
 }
 
