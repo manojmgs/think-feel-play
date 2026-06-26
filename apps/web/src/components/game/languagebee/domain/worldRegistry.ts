@@ -108,10 +108,11 @@ function bandMaxAge(ageBand: AgeBand): number {
 
 /**
  * Classify a world for a band + current CEFR.
- *   - hidden     → above the cognitive (Bloom) ceiling, or above the band's age.
- *                  (AC1.3: a young child NEVER sees Debate.)
- *   - coming-soon → age/Bloom-eligible but engine not built, or CEFR not reached.
- *                  (AC1.3: a 7-year-old sees Sentence Builder as "coming soon".)
+ *   - hidden     → above the cognitive (Bloom) ceiling, above the band's age, or
+ *                  not yet built. (AC1.3: a young child NEVER sees Debate; unbuilt
+ *                  worlds stay out of the child journey — no stub "coming soon".)
+ *   - coming-soon → a BUILT, age/Bloom-eligible world whose CEFR floor is not yet
+ *                  reached (honest "unlocks at A2").
  *   - playable   → built, age-eligible, CEFR reached.
  */
 export function classifyWorld(
@@ -121,7 +122,7 @@ export function classifyWorld(
 ): WorldStatus {
   if (!isLanguageGameAllowedForAge(world.id, ageBand)) return 'hidden';
   if (world.minAge > bandMaxAge(ageBand)) return 'hidden';
-  if (!world.available) return 'coming-soon';
+  if (!world.available) return 'hidden';
   if (world.minCEFR && cefrRank(world.minCEFR) > cefrRank(cefr)) return 'coming-soon';
   return 'playable';
 }
