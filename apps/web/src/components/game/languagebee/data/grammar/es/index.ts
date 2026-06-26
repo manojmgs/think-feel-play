@@ -6,3 +6,21 @@ export * from './b1/index';
 export * from './b2/index';
 export * from './c1/index';
 export * from './c2/index';
+
+import type { GrammarConcept } from '../../../types/languageBeeGrammar';
+import * as a1 from './a1/index';
+import * as a2 from './a2/index';
+
+/** Flatten every named GrammarConcept[] export of a level barrel into one array. */
+function collectConcepts(barrel: Record<string, unknown>): GrammarConcept[] {
+  return Object.values(barrel).filter(Array.isArray).flat() as GrammarConcept[];
+}
+
+/**
+ * All authored Spanish grammar concepts (A1 + A2). The B1–C2 barrels are empty
+ * stubs today, so they are intentionally excluded until that content lands.
+ */
+export const ES_GRAMMAR_CONCEPTS: GrammarConcept[] = [
+  ...collectConcepts(a1 as unknown as Record<string, unknown>),
+  ...collectConcepts(a2 as unknown as Record<string, unknown>),
+];
