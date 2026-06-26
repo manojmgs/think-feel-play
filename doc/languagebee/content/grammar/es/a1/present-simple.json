@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-a1-present-simple",
+  "topic": "present-simple",
+  "cefr": "A1",
+  "targetLanguage": "es",
+  "ageBands": ["8-10", "11-13", "14-18"],
+  "title": { "target": "Presente" },
+  "examples": [
+    { "id": "ex-1", "target": "Yo estudio español." },
+    { "id": "ex-2", "target": "Tú comes pan." },
+    { "id": "ex-3", "target": "Mi hermana vive en Sevilla." },
+    { "id": "ex-4", "target": "Nosotros abrimos la ventana." }
+  ],
+  "practice": [
+    { "id": "present-simple-1", "prompt": { "target": "Yo ____ agua." }, "answer": "bebo", "distractors": ["bebes", "bebe", "beben"], "mistakeType": "recall" },
+    { "id": "present-simple-2", "prompt": { "target": "Tú ____ música." }, "answer": "escuchas", "distractors": ["escucho", "escucha", "escuchan"], "mistakeType": "recall" },
+    { "id": "present-simple-3", "prompt": { "target": "Ella ____ en casa." }, "answer": "lee", "distractors": ["leo", "lees", "leen"], "mistakeType": "recall" },
+    { "id": "present-simple-4", "prompt": { "target": "Nosotros ____ al fútbol." }, "answer": "jugamos", "distractors": ["juego", "juegas", "juega"], "mistakeType": "recall" },
+    { "id": "present-simple-5", "prompt": { "target": "Ellos ____ una película." }, "answer": "ven", "distractors": ["veo", "ves", "ve"], "mistakeType": "recall" }
+  ]
+}

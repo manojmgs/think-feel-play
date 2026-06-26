@@ -1,0 +1,17 @@
+{
+  "conceptId": "grammar-es-a1-pronouns",
+  "supportLanguage": "en",
+  "strings": {
+    "title": "Spanish subject pronouns",
+    "explanation": "Pronouns are small words that can stand in for people. In Spanish, they help show who is doing the action: I, you, he, she, we, or they.",
+    "ex-1": "I am Ana.",
+    "ex-2": "You are my friend.",
+    "ex-3": "She lives in Seville.",
+    "ex-4": "We study Spanish.",
+    "pronouns-1": "Think about the word that means I. You are building this step by step.",
+    "pronouns-2": "Look at eres. It usually walks with the pronoun for you.",
+    "pronouns-3": "Choose the pronoun for one boy or man. Take your time.",
+    "pronouns-4": "Somos points to a group that includes me. You can spot the pattern.",
+    "pronouns-5": "Son can match more than one person. Picture a group of students."
+  }
+}

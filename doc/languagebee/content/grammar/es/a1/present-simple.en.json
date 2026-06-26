@@ -1,0 +1,17 @@
+{
+  "conceptId": "grammar-es-a1-present-simple",
+  "supportLanguage": "en",
+  "strings": {
+    "title": "Things happening now or often",
+    "explanation": "Use this form for things you do now or many days. The action word changes with the person.",
+    "ex-1": "I study Spanish.",
+    "ex-2": "You eat bread.",
+    "ex-3": "My sister lives in Seville.",
+    "ex-4": "We open the window.",
+    "present-simple-1": "For I, many Spanish action words end with o.",
+    "present-simple-2": "For you, look for the friendly s sound at the end.",
+    "present-simple-3": "One person can use the short form that sounds calm and complete.",
+    "present-simple-4": "For we, listen for the group ending mos.",
+    "present-simple-5": "A group often uses a form that ends with n."
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "conceptId": "grammar-es-a1-basic-questions",
+  "supportLanguage": "en",
+  "strings": {
+    "title": "Friendly questions",
+    "explanation": "Question words help you ask for a name, place, thing, or time. In Spanish, question marks hug the sentence at both ends.",
+    "ex-1": "What is your name?",
+    "ex-2": "Where is my pencil?",
+    "ex-3": "What do you want to eat?",
+    "ex-4": "When is the lesson?",
+    "basic-questions-1": "This asks for a name in a friendly way.",
+    "basic-questions-2": "Think about asking for a place.",
+    "basic-questions-3": "This asks about a thing or food.",
+    "basic-questions-4": "This asks about time.",
+    "basic-questions-5": "This asks about a person."
+  }
+}

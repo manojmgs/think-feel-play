@@ -1,0 +1,11 @@
+﻿{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-b1-present-perfect",
+  "topic": "present-perfect",
+  "cefr": "B1",
+  "targetLanguage": "es",
+  "ageBands": ["11-13", "14-18"],
+  "title": { "target": "" },
+  "examples": [],
+  "practice": []
+}

@@ -1,0 +1,11 @@
+﻿{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-a2-future-basic",
+  "topic": "future-basic",
+  "cefr": "A2",
+  "targetLanguage": "es",
+  "ageBands": ["8-10", "11-13", "14-18"],
+  "title": { "target": "" },
+  "examples": [],
+  "practice": []
+}

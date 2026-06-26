@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-a1-articles",
+  "topic": "articles",
+  "cefr": "A1",
+  "targetLanguage": "es",
+  "ageBands": ["8-10", "11-13", "14-18"],
+  "title": { "target": "Artículos" },
+  "examples": [
+    { "id": "ex-1", "target": "El perro corre." },
+    { "id": "ex-2", "target": "La casa es grande." },
+    { "id": "ex-3", "target": "Un gato duerme." },
+    { "id": "ex-4", "target": "Una niña canta." }
+  ],
+  "practice": [
+    { "id": "articles-1", "prompt": { "target": "____ libro está en la mesa." }, "answer": "El", "distractors": ["La", "Los", "Una"], "mistakeType": "gender-article" },
+    { "id": "articles-2", "prompt": { "target": "____ mochila es roja." }, "answer": "La", "distractors": ["El", "Los", "Un"], "mistakeType": "gender-article" },
+    { "id": "articles-3", "prompt": { "target": "Tengo ____ lápiz." }, "answer": "un", "distractors": ["una", "la", "las"], "mistakeType": "gender-article" },
+    { "id": "articles-4", "prompt": { "target": "Veo ____ flor bonita." }, "answer": "una", "distractors": ["un", "el", "los"], "mistakeType": "gender-article" },
+    { "id": "articles-5", "prompt": { "target": "____ amigos juegan juntos." }, "answer": "Los", "distractors": ["El", "La", "Una"], "mistakeType": "gender-article" }
+  ]
+}
