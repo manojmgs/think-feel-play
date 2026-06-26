@@ -1,0 +1,11 @@
+﻿{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-c1-inversion",
+  "topic": "inversion",
+  "cefr": "C1",
+  "targetLanguage": "es",
+  "ageBands": ["14-18"],
+  "title": { "target": "" },
+  "examples": [],
+  "practice": []
+}

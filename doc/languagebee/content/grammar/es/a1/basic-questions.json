@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-a1-basic-questions",
+  "topic": "basic-questions",
+  "cefr": "A1",
+  "targetLanguage": "es",
+  "ageBands": ["8-10", "11-13", "14-18"],
+  "title": { "target": "Preguntas básicas" },
+  "examples": [
+    { "id": "ex-1", "target": "¿Cómo te llamas?" },
+    { "id": "ex-2", "target": "¿Dónde está mi lápiz?" },
+    { "id": "ex-3", "target": "¿Qué quieres comer?" },
+    { "id": "ex-4", "target": "¿Cuándo es la clase?" }
+  ],
+  "practice": [
+    { "id": "basic-questions-1", "prompt": { "target": "¿____ te llamas?" }, "answer": "Cómo", "distractors": ["Dónde", "Qué", "Cuándo"], "mistakeType": "meaning" },
+    { "id": "basic-questions-2", "prompt": { "target": "¿____ está el baño?" }, "answer": "Dónde", "distractors": ["Cómo", "Qué", "Cuándo"], "mistakeType": "meaning" },
+    { "id": "basic-questions-3", "prompt": { "target": "¿____ comes en el recreo?" }, "answer": "Qué", "distractors": ["Dónde", "Cómo", "Quién"], "mistakeType": "meaning" },
+    { "id": "basic-questions-4", "prompt": { "target": "¿____ es tu cumpleaños?" }, "answer": "Cuándo", "distractors": ["Dónde", "Qué", "Cómo"], "mistakeType": "meaning" },
+    { "id": "basic-questions-5", "prompt": { "target": "¿____ es tu profesor?" }, "answer": "Quién", "distractors": ["Qué", "Dónde", "Cuándo"], "mistakeType": "meaning" }
+  ]
+}

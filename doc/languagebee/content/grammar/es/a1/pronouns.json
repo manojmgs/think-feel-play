@@ -1,0 +1,22 @@
+﻿{
+  "schemaVersion": 1,
+  "conceptId": "grammar-es-a1-pronouns",
+  "topic": "pronouns",
+  "cefr": "A1",
+  "targetLanguage": "es",
+  "ageBands": ["8-10", "11-13", "14-18"],
+  "title": { "target": "Los pronombres personales" },
+  "examples": [
+    { "id": "ex-1", "target": "Yo soy Ana." },
+    { "id": "ex-2", "target": "Tú eres mi amigo." },
+    { "id": "ex-3", "target": "Ella vive en Sevilla." },
+    { "id": "ex-4", "target": "Nosotros estudiamos español." }
+  ],
+  "practice": [
+    { "id": "pronouns-1", "prompt": { "target": "____ soy Carlos." }, "answer": "Yo", "distractors": ["Tú", "Él", "Nosotros"], "mistakeType": "recall" },
+    { "id": "pronouns-2", "prompt": { "target": "____ eres mi hermana." }, "answer": "Tú", "distractors": ["Yo", "Ella", "Ellos"], "mistakeType": "recall" },
+    { "id": "pronouns-3", "prompt": { "target": "____ es mi padre." }, "answer": "Él", "distractors": ["Ella", "Yo", "Nosotras"], "mistakeType": "meaning" },
+    { "id": "pronouns-4", "prompt": { "target": "____ somos amigos." }, "answer": "Nosotros", "distractors": ["Yo", "Tú", "Ellos"], "mistakeType": "recall" },
+    { "id": "pronouns-5", "prompt": { "target": "____ son estudiantes." }, "answer": "Ellos", "distractors": ["Él", "Ella", "Nosotros"], "mistakeType": "comprehension" }
+  ]
+}

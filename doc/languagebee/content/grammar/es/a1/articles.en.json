@@ -1,0 +1,17 @@
+{
+  "conceptId": "grammar-es-a1-articles",
+  "supportLanguage": "en",
+  "strings": {
+    "title": "Tiny words before things",
+    "explanation": "Spanish uses tiny words before many naming words. These tiny words match the naming word.",
+    "ex-1": "The dog runs.",
+    "ex-2": "The house is big.",
+    "ex-3": "A cat sleeps.",
+    "ex-4": "A girl sings.",
+    "articles-1": "Libro pairs with el.",
+    "articles-2": "Mochila pairs with la.",
+    "articles-3": "For one pencil, choose the small word that pairs with lápiz.",
+    "articles-4": "Flor pairs well with una when it means one flower.",
+    "articles-5": "Amigos is a group, so choose the group article."
+  }
+}
