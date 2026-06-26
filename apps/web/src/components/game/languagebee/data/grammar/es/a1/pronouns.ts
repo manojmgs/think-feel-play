@@ -1,5 +1,33 @@
 // @languagebee-mode
-// TODO(LanguageBee): author es/a1/pronouns — fill from doc/languagebee/content/grammar.
 import type { GrammarConcept } from '../../../../types/languageBeeGrammar';
 
-export const esA1Pronouns: GrammarConcept[] = [];
+export const esA1Pronouns: GrammarConcept[] = [
+  {
+    schemaVersion: 1,
+    conceptId: 'grammar-es-a1-pronouns',
+    topic: 'pronouns',
+    cefr: 'A1',
+    targetLanguage: 'es',
+    ageBands: ['8-10', '11-13', '14-18'],
+    title: { en: 'Spanish subject pronouns', es: 'Pronombres personales en español', fr: 'Pronoms sujets en espagnol', de: 'Spanische Subjektpronomen', hi: 'स्पैनिश कर्ता सर्वनाम' },
+    explanation: { en: 'Subject pronouns show who does the action. In Spanish, the pronoun and verb match: yo soy, tú eres, él/ella es, nosotros/nosotras somos, vosotros/vosotras sois, ellos/ellas/ustedes son.', es: 'Los pronombres personales muestran quién hace la acción. En español, el pronombre y el verbo van juntos: yo soy, tú eres, él/ella es, nosotros/nosotras somos, vosotros/vosotras sois, ellos/ellas/ustedes son.', fr: 'Les pronoms sujets montrent qui fait l’action. En espagnol, le pronom et le verbe vont ensemble : yo soy, tú eres, él/ella es, nosotros/nosotras somos, vosotros/vosotras sois, ellos/ellas/ustedes son.', de: 'Subjektpronomen zeigen, wer die Handlung macht. Im Spanischen passen Pronomen und Verb zusammen: yo soy, tú eres, él/ella es, nosotros/nosotras somos, vosotros/vosotras sois, ellos/ellas/ustedes son.', hi: 'कर्ता सर्वनाम बताते हैं कि काम कौन करता है। स्पैनिश में सर्वनाम और क्रिया साथ चलते हैं: yo soy, tú eres, él/ella es, nosotros/nosotras somos, vosotros/vosotras sois, ellos/ellas/ustedes son।' },
+    examples: [
+      { id: 'ex-1', target: 'Yo soy Ana.' },
+      { id: 'ex-2', target: 'Tú eres mi amigo.' },
+      { id: 'ex-3', target: 'Nosotras somos hermanas.' },
+      { id: 'ex-4', target: 'Ustedes son mis profesores.' },
+    ],
+    practice: [
+      { id: 'pronouns-1', prompt: { en: 'Choose the pronoun that fits: ____ soy Leo.', es: 'Elige el pronombre que encaja: ____ soy Leo.', fr: 'Choisis le pronom qui convient : ____ soy Leo.', de: 'Wähle das passende Pronomen: ____ soy Leo.', hi: 'मेल खाने वाला सर्वनाम चुनो: ____ soy Leo.' }, answer: 'yo', distractors: ['tú', 'él', 'ellos'], mistakeType: 'recall' },
+      { id: 'pronouns-2', prompt: { en: 'Choose the pronoun that fits: ____ eres mi amiga.', es: 'Elige el pronombre que encaja: ____ eres mi amiga.', fr: 'Choisis le pronom qui convient : ____ eres mi amiga.', de: 'Wähle das passende Pronomen: ____ eres mi amiga.', hi: 'मेल खाने वाला सर्वनाम चुनो: ____ eres mi amiga.' }, answer: 'tú', distractors: ['yo', 'ella', 'nosotros'], mistakeType: 'recall' },
+      { id: 'pronouns-3', prompt: { en: 'Choose the pronoun that fits: María es mi hermana. ____ es alta.', es: 'Elige el pronombre que encaja: María es mi hermana. ____ es alta.', fr: 'Choisis le pronom qui convient : María es mi hermana. ____ es alta.', de: 'Wähle das passende Pronomen: María es mi hermana. ____ es alta.', hi: 'मेल खाने वाला सर्वनाम चुनो: María es mi hermana. ____ es alta.' }, answer: 'ella', distractors: ['él', 'ellos', 'nosotras'], mistakeType: 'meaning' },
+      { id: 'pronouns-4', prompt: { en: 'Choose the pronoun that fits: Pablo es mi amigo. ____ es divertido.', es: 'Elige el pronombre que encaja: Pablo es mi amigo. ____ es divertido.', fr: 'Choisis le pronom qui convient : Pablo es mi amigo. ____ es divertido.', de: 'Wähle das passende Pronomen: Pablo es mi amigo. ____ es divertido.', hi: 'मेल खाने वाला सर्वनाम चुनो: Pablo es mi amigo. ____ es divertido.' }, answer: 'él', distractors: ['ella', 'ellos', 'usted'], mistakeType: 'meaning' },
+      { id: 'pronouns-5', prompt: { en: 'Choose the polite pronoun for one adult: ____ es muy amable, señora.', es: 'Elige el pronombre formal para un adulto: ____ es muy amable, señora.', fr: 'Choisis le pronom poli pour un adulte : ____ es muy amable, señora.', de: 'Wähle das höfliche Pronomen für eine erwachsene Person: ____ es muy amable, señora.', hi: 'एक वयस्क के लिए विनम्र सर्वनाम चुनो: ____ es muy amable, señora.' }, answer: 'usted', distractors: ['tú', 'ella', 'ustedes'], mistakeType: 'meaning' },
+      { id: 'pronouns-6', prompt: { en: 'Choose the pronoun for a mixed group with you: Carlos y yo: ____ somos amigos.', es: 'Elige el pronombre para un grupo mixto contigo: Carlos y yo: ____ somos amigos.', fr: 'Choisis le pronom pour un groupe mixte avec toi : Carlos y yo: ____ somos amigos.', de: 'Wähle das Pronomen für eine gemischte Gruppe mit dir: Carlos y yo: ____ somos amigos.', hi: 'अपने सहित मिश्रित समूह के लिए सर्वनाम चुनो: Carlos y yo: ____ somos amigos.' }, answer: 'nosotros', distractors: ['nosotras', 'ellos', 'vosotros'], mistakeType: 'meaning' },
+      { id: 'pronouns-7', prompt: { en: 'Choose the pronoun for an all-girls group with you: Ana y yo: ____ somos amigas.', es: 'Elige el pronombre para un grupo de chicas contigo: Ana y yo: ____ somos amigas.', fr: 'Choisis le pronom pour un groupe de filles avec toi : Ana y yo: ____ somos amigas.', de: 'Wähle das Pronomen für eine Mädchen-Gruppe mit dir: Ana y yo: ____ somos amigas.', hi: 'अपने सहित लड़कियों के समूह के लिए सर्वनाम चुनो: Ana y yo: ____ somos amigas.' }, answer: 'nosotras', distractors: ['nosotros', 'ellas', 'vosotras'], mistakeType: 'meaning' },
+      { id: 'pronouns-8', prompt: { en: 'Choose the pronoun for an all-girls group (Spain, informal): Marta y Lucía: ____ sois amigas.', es: 'Elige el pronombre para un grupo de chicas (España, informal): Marta y Lucía: ____ sois amigas.', fr: 'Choisis le pronom pour un groupe de filles (Espagne, informel) : Marta y Lucía: ____ sois amigas.', de: 'Wähle das Pronomen für eine Mädchen-Gruppe (Spanien, informell): Marta y Lucía: ____ sois amigas.', hi: 'लड़कियों के समूह के लिए सर्वनाम चुनो (स्पेन, अनौपचारिक): Marta y Lucía: ____ sois amigas.' }, answer: 'vosotras', distractors: ['vosotros', 'nosotras', 'ellas'], mistakeType: 'meaning' },
+      { id: 'pronouns-9', prompt: { en: 'Choose the pronoun for a group of boys: Luis y Pedro: ____ son altos.', es: 'Elige el pronombre para un grupo de chicos: Luis y Pedro: ____ son altos.', fr: 'Choisis le pronom pour un groupe de garçons : Luis y Pedro: ____ son altos.', de: 'Wähle das Pronomen für eine Jungengruppe: Luis y Pedro: ____ son altos.', hi: 'लड़कों के समूह के लिए सर्वनाम चुनो: Luis y Pedro: ____ son altos.' }, answer: 'ellos', distractors: ['ellas', 'nosotros', 'vosotros'], mistakeType: 'meaning' },
+      { id: 'pronouns-10', prompt: { en: 'Choose the polite pronoun for two adults: ____ son muy amables, señores.', es: 'Elige el pronombre formal para dos adultos: ____ son muy amables, señores.', fr: 'Choisis le pronom poli pour deux adultes : ____ son muy amables, señores.', de: 'Wähle das höfliche Pronomen für zwei erwachsene Personen: ____ son muy amables, señores.', hi: 'दो वयस्कों के लिए विनम्र सर्वनाम चुनो: ____ son muy amables, señores.' }, answer: 'ustedes', distractors: ['ellos', 'vosotros', 'usted'], mistakeType: 'meaning' },
+    ],
+  },
+];
