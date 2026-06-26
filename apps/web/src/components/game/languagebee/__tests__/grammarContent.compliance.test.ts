@@ -111,6 +111,17 @@ describe('es grammar content — compliance', () => {
         }
       });
 
+      it('optional gloss (when present) is fully localized and keeps the blank', () => {
+        for (const p of concept.practice) {
+          if (!p.gloss) continue;
+          for (const key of SUPPORT_KEYS) {
+            const text = (p.gloss as Record<string, string>)[key];
+            expect(text?.trim()).toBeTruthy();
+            expect(text).toContain('____');
+          }
+        }
+      });
+
       it('contains no shaming language in EN support text', () => {
         const enText = [
           concept.title.en,

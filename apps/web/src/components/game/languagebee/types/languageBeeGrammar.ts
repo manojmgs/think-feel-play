@@ -51,6 +51,12 @@ export interface GrammarPracticeItem {
   readonly id: string;
   /** Support-localized prompt shown to the child. */
   readonly prompt: LocalizedString;
+  /**
+   * Optional support-localized gloss of the target sentence, with the blank
+   * kept as `____` so the answer is never revealed. Aids comprehension for
+   * `meaning` items and non-English L1 learners. Renderer support is deferred.
+   */
+  readonly gloss?: LocalizedString;
   /** Correct answer in the target language. */
   readonly answer: string;
   /** Up to 3 distractors (≤4 options total) in the target language. */
