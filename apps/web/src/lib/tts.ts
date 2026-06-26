@@ -1,5 +1,34 @@
 // Utilities for robust Text-to-Speech across devices (iOS/Android/Windows)
 
+// iOS/macOS expose many decorative "novelty" voices (and a few legacy low-quality
+// ones) that sound robotic or comical. They must never be used for narration —
+// picking the first available voice on iPhone frequently landed on one of these,
+// which is why iPhone narration sounded broken.
+const NOVELTY_VOICE_NAMES = [
+  'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos',
+  'good news', 'jester', 'organ', 'superstar', 'trinoids', 'whisper',
+  'wobble', 'zarvox', 'junior', 'ralph', 'fred', 'kathy', 'grandma',
+  'grandpa', 'rocko', 'shelley', 'sandy', 'flo', 'eddy', 'deranged',
+  'hysterical',
+];
+
+// Known high-quality, natural-sounding native voices per base language, in
+// rough preference order. Used to deliberately pick a good voice instead of
+// whatever the platform lists first.
+const PREFERRED_VOICE_NAMES: Record<string, string[]> = {
+  en: ['samantha', 'karen', 'aaron', 'siri', 'evan', 'allison', 'ava', 'susan', 'nicky', 'google us', 'google uk'],
+  es: ['mónica', 'monica', 'paulina', 'juan', 'diego', 'marisol', 'google espa'],
+  hi: ['lekha', 'rishi', 'kiran', 'google hindi'],
+  fr: ['thomas', 'amélie', 'amelie', 'audrey', 'aurelie', 'google fran'],
+  de: ['anna', 'petra', 'markus', 'google deutsch'],
+  ar: ['maged', 'tarik', 'laila'],
+};
+
+const isNoveltyVoice = (v: SpeechSynthesisVoice): boolean => {
+  const name = (v.name || '').toLowerCase();
+  return NOVELTY_VOICE_NAMES.some(n => name.includes(n));
+};
+
 export const speakText = (
   text: string,
   languageCode: string,
@@ -132,38 +161,46 @@ export const speakText = (
     }
 
 
-    // iOS-specific high-quality voice selection
+    // iOS-specific high-quality voice selection.
+    // iOS lists novelty voices (Albert, Zarvox, Bubbles, ...) and several compact
+    // robotic voices; picking the first match made narration sound horrible.
+    // Rank deliberately: known-good named voice > enhanced/Siri/neural > exact
+    // locale > any usable local voice. Novelty voices are always excluded.
     if (isiOS) {
-      // iOS has premium voices - prioritize them
-      const iosQualityVoices = voices.filter(v =>
-        v.localService && // Local voices are higher quality
-        (v.lang.startsWith(baseLang) || v.lang === normalizedLocale)
+      const localeVoices = voices.filter(v =>
+        v.localService &&
+        !isNoveltyVoice(v) &&
+        (v.lang === normalizedLocale || v.lang.startsWith(baseLang))
       );
 
-      if (iosQualityVoices.length > 0) {
-        // Prefer compact or enhanced voices on iOS
-        selectedVoice = iosQualityVoices.find(v =>
-          v.name.toLowerCase().includes('enhanced') ||
-          v.name.toLowerCase().includes('premium')
-        ) || iosQualityVoices[0];
+      if (localeVoices.length > 0) {
+        const preferredNames = PREFERRED_VOICE_NAMES[baseLang] ?? [];
+        const byPreferredName = localeVoices.find(v =>
+          preferredNames.some(n => v.name.toLowerCase().includes(n))
+        );
+        const byEnhanced = localeVoices.find(v =>
+          /siri|enhanced|premium|neural/i.test(v.name)
+        );
+        const byExactLocale = localeVoices.find(v => v.lang === normalizedLocale);
+        selectedVoice = byPreferredName || byEnhanced || byExactLocale || localeVoices[0];
       }
     }
 
     // 1) Exact locale match
     if (!selectedVoice) {
-      selectedVoice = voices.find(v => v.lang === normalizedLocale && v.localService);
+      selectedVoice = voices.find(v => v.lang === normalizedLocale && v.localService && !isNoveltyVoice(v));
     }
 
     // 2) Loose match: any LOCAL voice whose lang starts with base language
     if (!selectedVoice) {
       selectedVoice = voices.find(v =>
-        v.lang && v.lang.startsWith(baseLang) && v.localService
+        v.lang && v.lang.startsWith(baseLang) && v.localService && !isNoveltyVoice(v)
       );
     }
 
     // 3) Fallback to any voice with matching language (even remote)
     if (!selectedVoice) {
-      selectedVoice = voices.find(v => v.lang && v.lang.startsWith(baseLang));
+      selectedVoice = voices.find(v => v.lang && v.lang.startsWith(baseLang) && !isNoveltyVoice(v));
     }
 
     // 3.5) If an explicit voice-name preference was provided (env override), try to match by name
