@@ -41,14 +41,16 @@ describe('classifyWorld — gating (AC1.3, AC1.5)', () => {
     expect(classifyWorld(world('rewrite-tone'), '8-10', 'A1')).toBe('hidden');
   });
 
-  it('hides Sentence Builder from the 6-7 band (A2 grammar is gated to ages 8+)', () => {
+  it('hides Sentence Builder from the 6-7 band (grammar is gated to ages 8+)', () => {
     expect(classifyWorld(world('sentence-builder'), '6-7', 'A2')).toBe('hidden');
+    expect(classifyWorld(world('sentence-builder'), '6-7', 'A1')).toBe('hidden');
   });
 
-  it('marks Sentence Builder playable for an 8+ learner who has reached A2', () => {
+  it('marks Sentence Builder playable for an 8+ learner from A1 (A1 grammar is authored)', () => {
+    expect(classifyWorld(world('sentence-builder'), '8-10', 'A1')).toBe('playable');
     expect(classifyWorld(world('sentence-builder'), '8-10', 'A2')).toBe('playable');
-    // ...and holds it as coming-soon until A2 is reached.
-    expect(classifyWorld(world('sentence-builder'), '8-10', 'A1')).toBe('coming-soon');
+    // ...and stays playable above A2 (advanced learners review the A2 ceiling).
+    expect(classifyWorld(world('sentence-builder'), '14-18', 'B1')).toBe('playable');
   });
 
   it('hides every unbuilt world (no child-facing "coming soon" stubs)', () => {

@@ -90,7 +90,7 @@ export const LANGUAGE_WORLDS: readonly LanguageWorld[] = [
   { id: 'emotion-matching', nameKey: 'worldFeelingForest',  emoji: '😊', region: 'vocabulary-valley', minAge: 3,  available: true },
   { id: 'meaning-to-word',  nameKey: 'worldMemoryMatch',    emoji: '🧠', region: 'vocabulary-valley', minAge: 5,  available: true },
   { id: 'sentence-to-word', nameKey: 'worldFillTheBlank',   emoji: '📝', region: 'grammar-grove',     minAge: 6,  minCEFR: 'A2', available: true },
-  { id: 'sentence-builder', nameKey: 'worldSentenceBuilder', emoji: '🏗️', region: 'grammar-grove',    minAge: 8,  minCEFR: 'A2', available: true },
+  { id: 'sentence-builder', nameKey: 'worldSentenceBuilder', emoji: '🏗️', region: 'grammar-grove',    minAge: 8,  minCEFR: 'A1', available: true },
   { id: 'bee-cafe',         nameKey: 'worldBeeCafe',        emoji: '☕', region: 'grammar-grove',     minAge: 5,  available: true },
   { id: 'mixed-practice',   nameKey: 'worldWordChallenge',  emoji: '⚡', region: 'challenge-peak',     minAge: 8,  minCEFR: 'A2', available: true },
   { id: 'timed-practice',   nameKey: 'worldSpeedRound',     emoji: '⏱️', region: 'challenge-peak',     minAge: 8,  minCEFR: 'A2', available: false },

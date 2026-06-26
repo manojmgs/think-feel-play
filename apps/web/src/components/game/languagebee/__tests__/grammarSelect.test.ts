@@ -34,6 +34,17 @@ describe('grammarSelect engine', () => {
     expect(getGrammarByTarget('es', 'A2', '6-7')).toHaveLength(0);
   });
 
+  it('serves the highest authored level (A2) to advanced learners (B1+), never empty', () => {
+    // Grammar is authored only up to A2 — a B1/C1 learner reviews A2 rather than
+    // hitting an empty "coming soon" dead-end.
+    const b1 = getGrammarByTarget('es', 'B1', '14-18');
+    const c1 = getGrammarByTarget('es', 'C1', '14-18');
+    expect(b1.length).toBeGreaterThan(0);
+    expect(c1.length).toBeGreaterThan(0);
+    // Both fall back to the same A2 ceiling content.
+    expect(b1.map((i) => i.item.id)).toEqual(c1.map((i) => i.item.id));
+  });
+
   it('respects the CEFR access ceiling by age band', () => {
     // 3-5 can only access A1, so A2 concepts must be empty.
     expect(getGrammarConcepts('es', 'A2', '3-5')).toHaveLength(0);
