@@ -7,6 +7,7 @@ import { offlineSyncQueue } from "./services/storage/OfflineSyncQueue";
 import { registerAllSyncHandlers } from "./services/storage/syncHandlers";
 import { hydrateRuntimeOfflineWrites } from './runtime/hydration/hydrateRuntimeOfflineWrites';
 import { getCanonicalHostRedirectUrl } from './services/routing/canonicalHost';
+import { installTtsUnlock } from './lib/tts';
 // Side-effect import: registers `beforeinstallprompt` capture before React mounts.
 import './pwa/useInstallPrompt';
 
@@ -113,6 +114,7 @@ function startApp(): void {
   }
 
   bootstrap();
+  installTtsUnlock();
   void cleanupDevServiceWorkerState();
   runMigrations();
   registerAllSyncHandlers();

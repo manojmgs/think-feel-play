@@ -432,6 +432,49 @@ export const stopSpeaking = () => {
   }
 };
 
+let ttsUnlockInstalled = false;
+let ttsUnlocked = false;
+
+/**
+ * Primes the Web Speech API so the first programmatic utterance is audible.
+ *
+ * iOS Safari (and some mobile WebViews) refuse to play `speechSynthesis` audio
+ * unless the first `speak()` happens inside a user gesture. Without this, the
+ * auto-play prompts for young children (ages 3-7, instructions §18) are silent
+ * on first load on iPhone. We attach a one-time gesture listener that speaks a
+ * silent (volume 0) utterance to unlock the audio channel; afterwards normal
+ * `speakText` calls become audible. Best-effort and a no-op on unsupported or
+ * non-browser environments.
+ */
+export const installTtsUnlock = (): void => {
+  if (ttsUnlockInstalled) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  ttsUnlockInstalled = true;
+
+  const events: Array<keyof WindowEventMap> = ['pointerdown', 'touchend', 'keydown'];
+
+  const removeListeners = () => {
+    events.forEach((evt) => window.removeEventListener(evt, unlock, true));
+  };
+
+  const unlock = () => {
+    if (ttsUnlocked) return;
+    ttsUnlocked = true;
+    try {
+      const synth = window.speechSynthesis;
+      const primer = new SpeechSynthesisUtterance('');
+      primer.volume = 0;
+      synth.speak(primer);
+    } catch {
+      // Unlocking is best-effort; ignore any failures.
+    }
+    removeListeners();
+  };
+
+  const options: AddEventListenerOptions = { capture: true, passive: true };
+  events.forEach((evt) => window.addEventListener(evt, unlock, options));
+};
+
 const speakViaCloudFallback = (
   text: string,
   lang: string,
