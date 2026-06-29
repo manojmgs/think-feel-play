@@ -120,8 +120,17 @@ export function ScenarioQuestionScreen({
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-indigo-50 px-3 py-2.5">
-                <p className="text-sm font-black text-indigo-900">{challengeText}</p>
+              <div className="flex items-center gap-2 rounded-2xl bg-indigo-50 px-3 py-2.5">
+                <p className="flex-1 text-sm font-black text-indigo-900">{challengeText}</p>
+                {onSpeak && (
+                  <button
+                    onClick={() => onSpeak(challengeText)}
+                    aria-label={tUI('hearQuestionButton', lang)}
+                    className="shrink-0 rounded-full bg-indigo-100 px-2.5 py-1 text-base text-indigo-700"
+                  >
+                    🔊
+                  </button>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -130,16 +139,29 @@ export function ScenarioQuestionScreen({
         {/* Choices */}
         {!answered && (
           <div className="flex flex-col gap-2">
-            {visibleChoices.map(choice => (
-              <button
-                key={choice.id}
-                onClick={() => handleSelect(choice)}
-                className="min-h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-[0.98]"
-              >
-                <span className="mr-2">{choice.emoji}</span>
-                {tField(choice.action, lang)}
-              </button>
-            ))}
+            {visibleChoices.map(choice => {
+              const choiceText = tField(choice.action, lang);
+              return (
+                <div key={choice.id} className="flex items-stretch gap-2">
+                  <button
+                    onClick={() => handleSelect(choice)}
+                    className="min-h-12 flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-[0.98]"
+                  >
+                    <span className="mr-2">{choice.emoji}</span>
+                    {choiceText}
+                  </button>
+                  {onSpeak && (
+                    <button
+                      onClick={() => onSpeak(choiceText)}
+                      aria-label={tUI('hearChoiceLabel', lang)}
+                      className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-lg text-indigo-700 active:scale-[0.98]"
+                    >
+                      🔊
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 

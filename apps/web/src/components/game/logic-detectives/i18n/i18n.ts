@@ -46,6 +46,8 @@ type LogicDetectivesUiStrings = {
   stepLabel: string;
   /** Reflection prompt fallback when none provided */
   reflectionFallbackPrompt: string;
+  /** Aria label for the per-choice read-aloud button */
+  hearChoiceLabel: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -78,6 +80,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     ageLabelAge: 'Age {age}',
     stepLabel: 'Step',
     reflectionFallbackPrompt: 'What did you notice?',
+    hearChoiceLabel: 'Hear this choice',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -108,6 +111,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     ageLabelAge: 'आयु {age}',
     stepLabel: 'चरण',
     reflectionFallbackPrompt: 'क्या नोटिस किया?',
+    hearChoiceLabel: 'यह विकल्प सुनो',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -138,6 +142,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     ageLabelAge: 'Edad {age}',
     stepLabel: 'Paso',
     reflectionFallbackPrompt: '¿Qué notaste?',
+    hearChoiceLabel: 'Escuchar esta opción',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -168,6 +173,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     ageLabelAge: 'العمر {age}',
     stepLabel: 'خطوة',
     reflectionFallbackPrompt: 'ماذا لاحظت؟',
+    hearChoiceLabel: 'استمع لهذا الخيار',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -198,6 +204,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     ageLabelAge: 'Alter {age}',
     stepLabel: 'Schritt',
     reflectionFallbackPrompt: 'Was ist dir aufgefallen?',
+    hearChoiceLabel: 'Diese Wahl anhören',
   },
 };
 
