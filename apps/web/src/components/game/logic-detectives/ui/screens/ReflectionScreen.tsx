@@ -73,7 +73,7 @@ export function ReflectionScreen({
 
             {/* Main prompt */}
             <p className="text-lg font-black leading-7 text-slate-900">
-              {promptText || (lang === 'es' ? '¿Qué notaste?' : lang === 'hi' ? 'क्या नोटिस किया?' : 'What did you notice?')}
+              {promptText || tUI('reflectionFallbackPrompt', lang)}
             </p>
 
             {/* Skill-specific prompt */}

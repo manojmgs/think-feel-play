@@ -114,7 +114,7 @@ export function ScenarioQuestionScreen({
                       onClick={() => onSpeak(scenarioText)}
                       className="mt-1 rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold text-indigo-700"
                     >
-                      🔊 {lang === 'es' ? 'Escuchar' : lang === 'hi' ? 'सुनो' : 'Hear'}
+                      {tUI('hearScenarioButton', lang)}
                     </button>
                   )}
                 </div>
@@ -170,7 +170,7 @@ export function ScenarioQuestionScreen({
                     )}
                   >
                     <span className="mr-1 text-xs font-black uppercase tracking-widest opacity-60">
-                      {lang === 'es' ? `Paso ${step}` : lang === 'hi' ? `चरण ${step}` : `Step ${step}`}
+                      {tUI('stepLabel', lang)} {step}
                     </span>{' '}
                     {tField(stepData.text, lang)}
                   </motion.div>
