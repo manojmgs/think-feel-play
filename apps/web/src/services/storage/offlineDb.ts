@@ -16,13 +16,15 @@ export const OFFLINE_DB_NAME = 'pequemente_offline';
 /**
  * Schema version. Bump when stores/indexes change.
  * v3 repairs v2 databases that were created with only the `kv` store.
+ * v4 adds the `reflection_text` store for sensitive reflection free-text.
  */
-export const OFFLINE_DB_VERSION = 3;
+export const OFFLINE_DB_VERSION = 4;
 
 export const OFFLINE_STORES = {
   kv: 'kv',
   profiles: 'profiles',
   pendingActions: 'pending_actions',
+  reflectionText: 'reflection_text',
 } as const;
 
 function hasIndexedDb(): boolean {
@@ -39,6 +41,12 @@ function applyOfflineSchema(db: IDBDatabase): void {
   }
   if (!db.objectStoreNames.contains(OFFLINE_STORES.pendingActions)) {
     const store = db.createObjectStore(OFFLINE_STORES.pendingActions, { keyPath: 'id' });
+    store.createIndex('createdAt', 'createdAt', { unique: false });
+  }
+  if (!db.objectStoreNames.contains(OFFLINE_STORES.reflectionText)) {
+    const store = db.createObjectStore(OFFLINE_STORES.reflectionText, { keyPath: 'reflectionId' });
+    store.createIndex('idempotencyKey', 'idempotencyKey', { unique: true });
+    store.createIndex('childProfileId', 'childProfileId', { unique: false });
     store.createIndex('createdAt', 'createdAt', { unique: false });
   }
 }

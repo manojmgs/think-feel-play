@@ -22,4 +22,6 @@ export interface IReflectionStore {
   loadForChild(childProfileId: string): Promise<ReflectionEntry[]>;
   /** GDPR erasure — remove every reflection for a child. */
   eraseForChild(childProfileId: string): Promise<void>;
+  /** Retention purge — remove reflections created before an ISO timestamp. */
+  purgeBefore(isoTimestamp: string): Promise<void>;
 }
