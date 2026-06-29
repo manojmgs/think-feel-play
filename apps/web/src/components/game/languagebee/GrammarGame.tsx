@@ -46,6 +46,8 @@ interface GrammarQuestion {
   readonly topicTitle: string;
   readonly explanation: string;
   readonly prompt: string;
+  /** Optional plain-language translation of the cloze sentence (comprehension scaffold). */
+  readonly gloss?: string;
   readonly choices: string[];
   readonly answer: string;
 }
@@ -117,6 +119,7 @@ export function GrammarGame({
         topicTitle: titleById.get(si.conceptId) ?? si.topic,
         explanation: explanationById.get(si.conceptId) ?? '',
         prompt: tField(si.item.prompt, instructionLang),
+        gloss: si.item.gloss ? tField(si.item.gloss, instructionLang) : undefined,
         choices,
         answer: si.item.answer,
       };
@@ -284,6 +287,11 @@ export function GrammarGame({
                 <p className="text-xl md:text-2xl font-bold text-gray-900 text-center leading-relaxed">
                   {currentQuestion.prompt}
                 </p>
+                {currentQuestion.gloss && (
+                  <p className="mt-2 text-sm md:text-base text-emerald-700/80 text-center italic">
+                    {currentQuestion.gloss}
+                  </p>
+                )}
                 <div className="mt-3 text-center">
                   <Button
                     variant="ghost"
