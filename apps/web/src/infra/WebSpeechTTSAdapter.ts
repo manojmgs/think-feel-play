@@ -1,17 +1,20 @@
 /**
  * Adapter: Web Speech API TTS
  *
- * Implements ITTSPort using the browser's native Web Speech API.
- * Per ARCHITECT.md §20: Primary TTS for ALL tiers. Zero cost.
+ * Implements ITTSPort by delegating to the canonical speech engine in
+ * `@/lib/tts` (speakText/stopSpeaking). That engine is the single source of
+ * truth for voice selection, iOS audio unlock, novelty-voice exclusion and
+ * emoji stripping, so DI consumers get identical behaviour to direct callers.
  *
+ * Per ARCHITECT.md §20: Primary TTS for ALL tiers. Zero cost.
  * Fallback chain: WebSpeech → ElevenLabs → visual-only (ages 8+) / block (ages 3-7)
  */
 
 import type { ITTSPort, TTSVoice, TTSOptions } from '@pequemente/shared/ports/ITTSPort';
+import { speakText, stopSpeaking } from '@/lib/tts';
 
 export class WebSpeechTTSAdapter implements ITTSPort {
   private synth: SpeechSynthesis | null = null;
-  private currentUtterance: SpeechSynthesisUtterance | null = null;
 
   constructor() {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -28,45 +31,27 @@ export class WebSpeechTTSAdapter implements ITTSPort {
       throw new Error('Web Speech API is not available');
     }
 
-    // Cancel any ongoing speech
-    this.stop();
-
     return new Promise<void>((resolve, reject) => {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = opts.language;
-      utterance.rate = opts.rate ?? 1.0;
-
-      // Select voice if specified
-      if (opts.voiceId) {
-        const voice = this.synth!.getVoices().find(
-          (v) => v.name === opts.voiceId || v.voiceURI === opts.voiceId,
-        );
-        if (voice) utterance.voice = voice;
-      }
-
-      utterance.onend = () => {
-        this.currentUtterance = null;
-        opts.onEnd?.();
-        resolve();
-      };
-
-      utterance.onerror = (event) => {
-        this.currentUtterance = null;
-        const error = new Error(`TTS error: ${event.error}`);
-        opts.onError?.(error);
-        reject(error);
-      };
-
-      this.currentUtterance = utterance;
-      this.synth!.speak(utterance);
+      speakText(
+        text,
+        opts.language,
+        undefined,
+        () => {
+          opts.onEnd?.();
+          resolve();
+        },
+        () => {
+          const error = new Error('TTS error');
+          opts.onError?.(error);
+          reject(error);
+        },
+        opts.rate,
+      );
     });
   }
 
   stop(): void {
-    if (this.synth) {
-      this.synth.cancel();
-      this.currentUtterance = null;
-    }
+    stopSpeaking();
   }
 
   isSpeaking(): boolean {
