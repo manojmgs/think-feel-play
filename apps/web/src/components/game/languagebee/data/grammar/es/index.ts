@@ -10,6 +10,7 @@ export * from './c2/index';
 import type { GrammarConcept } from '../../../types/languageBeeGrammar';
 import * as a1 from './a1/index';
 import * as a2 from './a2/index';
+import * as b1 from './b1/index';
 
 /** Flatten every named GrammarConcept[] export of a level barrel into one array. */
 function collectConcepts(barrel: Record<string, unknown>): GrammarConcept[] {
@@ -17,10 +18,11 @@ function collectConcepts(barrel: Record<string, unknown>): GrammarConcept[] {
 }
 
 /**
- * All authored Spanish grammar concepts (A1 + A2). The B1–C2 barrels are empty
- * stubs today, so they are intentionally excluded until that content lands.
+ * All authored Spanish grammar concepts (A1 + A2 + B1). The B2–C2 barrels are
+ * empty stubs today, so they are intentionally excluded until that content lands.
  */
 export const ES_GRAMMAR_CONCEPTS: GrammarConcept[] = [
   ...collectConcepts(a1 as unknown as Record<string, unknown>),
   ...collectConcepts(a2 as unknown as Record<string, unknown>),
+  ...collectConcepts(b1 as unknown as Record<string, unknown>),
 ];
