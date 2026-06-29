@@ -11,20 +11,29 @@
 
 import type { IReflectionStore, StoreSaveOutcome } from './port';
 import type { ReflectionEntry } from './types';
+import type { ReflectionPolicyProvider } from './policy';
 import { sensitivityFor } from './strategy';
-
-/** Resolved at save time so consent changes take effect immediately. */
-export type RetentionPolicy = () => boolean;
 
 export class ConsentGuardedStore implements IReflectionStore {
   constructor(
     private readonly inner: IReflectionStore,
-    private readonly mayRetainFreeText: RetentionPolicy,
+    private readonly policies: ReflectionPolicyProvider,
   ) {}
 
   async save(entry: ReflectionEntry): Promise<StoreSaveOutcome> {
     const carriesPii = sensitivityFor(entry.reflectionKindAtCapture) === 'free-text' && !!entry.text;
-    if (carriesPii && !this.mayRetainFreeText()) {
+    if (!carriesPii) return this.inner.save(entry);
+
+    const policy = await this.policies.getPolicy({
+      childProfileId: entry.childProfileId,
+      moduleId: entry.moduleId,
+      sessionId: entry.sessionId,
+      questionId: entry.questionId,
+      reflectionKindAtCapture: entry.reflectionKindAtCapture,
+      ageBandAtCapture: entry.ageBandAtCapture,
+    });
+    // Text storage is gated by its OWN flag only — analytics/AI/cloud never imply it.
+    if (!policy.reflectionTextStorageAllowed) {
       await this.inner.save({ ...entry, text: null, textVersion: 0 });
       return { textSaved: false };
     }

@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { ReflectionService } from '../service';
 import { MetadataOnlyStore } from '../stores/metadataOnly';
 import { ConsentGuardedStore } from '../consentGuard';
+import { StaticReflectionPolicyProvider, createDefaultPolicy } from '../policy';
+import type { ReflectionPolicy, ReflectionPolicyInput } from '../policy';
 import { reflectionIdempotencyKey } from '../idempotency';
 import { REFLECTION_TEXT_MAX_LEN, REFLECTION_SCHEMA_VERSION } from '../types';
 import type { ReflectionRecordInput, ReflectionEntry } from '../types';
@@ -86,26 +88,65 @@ describe('ReflectionService.record', () => {
 });
 
 describe('ConsentGuardedStore', () => {
+  const deny = new StaticReflectionPolicyProvider(createDefaultPolicy(false));
+
   it('strips free text when retention denied, keeps metadata', async () => {
     const inner = new MetadataOnlyStore();
-    const svc = new ReflectionService(new ConsentGuardedStore(inner, () => false), fixedId);
+    const svc = new ReflectionService(new ConsentGuardedStore(inner, deny), fixedId);
     const r = await svc.record({ ...base, text: 'I felt brave' });
     expect(r.metadataSaved).toBe(true);
     expect(r.textSaved).toBe(false);
     expect(r.reason).toBe('consent-denied');
   });
 
-  it('retains free text when consent granted', async () => {
+  it('retains free text when text storage allowed', async () => {
     const rows: { text: string | null }[] = [];
     const faithful = {
       save: async (e: { text: string | null }) => { rows.push({ text: e.text }); return { textSaved: !!e.text }; },
       loadForChild: async () => [],
       eraseForChild: async () => {},
     };
-    const svc = new ReflectionService(new ConsentGuardedStore(faithful, () => true), fixedId);
+    const allow = new StaticReflectionPolicyProvider(createDefaultPolicy(true));
+    const svc = new ReflectionService(new ConsentGuardedStore(faithful, allow), fixedId);
     const r = await svc.record({ ...base, text: 'kept' });
     expect(r.textSaved).toBe(true);
     expect(rows[0].text).toBe('kept');
+  });
+
+  it('analytics consent does NOT permit text storage', async () => {
+    const inner = new MetadataOnlyStore();
+    const policy: ReflectionPolicy = { reflectionTextStorageAllowed: false, reflectionCloudSyncAllowed: false, reflectionAiUseAllowed: false, analyticsAllowed: true };
+    const svc = new ReflectionService(new ConsentGuardedStore(inner, new StaticReflectionPolicyProvider(policy)), fixedId);
+    const r = await svc.record({ ...base, text: 'private' });
+    expect(r.textSaved).toBe(false);
+  });
+
+  it('AI/cloud consent does NOT imply text storage', async () => {
+    const inner = new MetadataOnlyStore();
+    const policy: ReflectionPolicy = { reflectionTextStorageAllowed: false, reflectionCloudSyncAllowed: true, reflectionAiUseAllowed: true, analyticsAllowed: true };
+    const svc = new ReflectionService(new ConsentGuardedStore(inner, new StaticReflectionPolicyProvider(policy)), fixedId);
+    const r = await svc.record({ ...base, text: 'private' });
+    expect(r.textSaved).toBe(false);
+  });
+
+  it('cloudSyncAllowed=true triggers no cloud behavior; entry stays local', async () => {
+    let pushed = 0;
+    const inner = { save: async () => { pushed++; return { textSaved: true }; }, loadForChild: async () => [], eraseForChild: async () => {} };
+    const policy: ReflectionPolicy = { reflectionTextStorageAllowed: true, reflectionCloudSyncAllowed: true, reflectionAiUseAllowed: true, analyticsAllowed: true };
+    const svc = new ReflectionService(new ConsentGuardedStore(inner, new StaticReflectionPolicyProvider(policy)), fixedId);
+    const r = await svc.record({ ...base, text: 'hi' });
+    expect(r.success).toBe(true);
+    expect(pushed).toBe(1); // only the local store, no sync hop
+  });
+
+  it('provider receives capture context', async () => {
+    let seen: ReflectionPolicyInput | null = null;
+    const provider = { getPolicy: (i: ReflectionPolicyInput) => { seen = i; return createDefaultPolicy(false); } };
+    const svc = new ReflectionService(new ConsentGuardedStore(new MetadataOnlyStore(), provider), fixedId);
+    await svc.record({ ...base, ageBand: '14-18', text: 'x' });
+    expect(seen!.moduleId).toBe('logic-detectives');
+    expect(seen!.reflectionKindAtCapture).toBe('free-text');
+    expect(seen!.ageBandAtCapture).toBe('14-18');
   });
 
   it('erases all reflections for a child', async () => {
