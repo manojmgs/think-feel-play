@@ -10,7 +10,7 @@ export * from './types';
 export * from './port';
 export * from './strategy';
 export * from './idempotency';
+export * from './policy';
 export { ReflectionService } from './service';
 export { ConsentGuardedStore } from './consentGuard';
-export type { RetentionPolicy } from './consentGuard';
 export { MetadataOnlyStore } from './stores/metadataOnly';
