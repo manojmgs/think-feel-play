@@ -52,6 +52,7 @@ const LEVEL_COLORS: Record<CEFRLevel, { bg: string; text: string; border: string
   B1: { bg: 'bg-blue-100',   text: 'text-blue-800',   border: 'border-blue-300'  },
   B2: { bg: 'bg-purple-100', text: 'text-purple-800', border: 'border-purple-300'},
   C1: { bg: 'bg-amber-100',  text: 'text-amber-800',  border: 'border-amber-300' },
+  C2: { bg: 'bg-rose-100',   text: 'text-rose-800',   border: 'border-rose-300'  },
 };
 
 // ── Sub-components ────────────────────────────────────────────────────────────

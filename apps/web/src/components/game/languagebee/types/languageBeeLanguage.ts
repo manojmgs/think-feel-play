@@ -168,6 +168,16 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
     consecutiveSessions: 4,
     colorClass: 'level-c1',
   },
+  C2: {
+    level: 'C2',
+    label: 'Mastery',
+    description: 'Full mastery, subtle nuance, sophisticated expression',
+    typicalAgeBands: ['14-18'],
+    wordsToMaster: 150,
+    accuracyThreshold: 85,
+    consecutiveSessions: 4,
+    colorClass: 'level-c2',
+  },
 };
 
 // ── Age-band × CEFR access gating ───────────────────────────────────────────
@@ -350,6 +360,7 @@ export const WORD_TOPICS_BY_CEFR: Record<CEFRLevel, WordTopic[]> = {
   B1: ['travel', 'technology', 'environment', 'community', 'health', 'culture'],
   B2: ['abstract-ideas', 'identity', 'society', 'media', 'relationships'],
   C1: ['ethics', 'politics', 'literature', 'professional'],
+  C2: ['ethics', 'politics', 'literature', 'professional'],
 };
 
 // ── Learning mode types ───────────────────────────────────────────────────────
