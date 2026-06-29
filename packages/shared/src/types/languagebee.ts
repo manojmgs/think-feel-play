@@ -48,7 +48,7 @@ export type SupportLanguage = TargetLanguage;
  * A child's CEFR level moves independently of their age band.
  * Age band gates the CEILING; CEFR tracks actual progress.
  */
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 
 /**
  * Learning stages for vocabulary mastery
