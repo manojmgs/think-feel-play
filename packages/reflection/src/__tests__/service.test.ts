@@ -78,6 +78,7 @@ describe('ReflectionService.record', () => {
       save: async () => { throw new Error('disk'); },
       loadForChild: async () => [],
       eraseForChild: async () => {},
+      purgeBefore: async () => {},
     };
     const svc = new ReflectionService(failing, fixedId);
     const r = await svc.record({ ...base, text: 'hi' });
@@ -105,6 +106,7 @@ describe('ConsentGuardedStore', () => {
       save: async (e: { text: string | null }) => { rows.push({ text: e.text }); return { textSaved: !!e.text }; },
       loadForChild: async () => [],
       eraseForChild: async () => {},
+      purgeBefore: async () => {},
     };
     const allow = new StaticReflectionPolicyProvider(createDefaultPolicy(true));
     const svc = new ReflectionService(new ConsentGuardedStore(faithful, allow), fixedId);
@@ -131,7 +133,7 @@ describe('ConsentGuardedStore', () => {
 
   it('cloudSyncAllowed=true triggers no cloud behavior; entry stays local', async () => {
     let pushed = 0;
-    const inner = { save: async () => { pushed++; return { textSaved: true }; }, loadForChild: async () => [], eraseForChild: async () => {} };
+    const inner = { save: async () => { pushed++; return { textSaved: true }; }, loadForChild: async () => [], eraseForChild: async () => {}, purgeBefore: async () => {} };
     const policy: ReflectionPolicy = { reflectionTextStorageAllowed: true, reflectionCloudSyncAllowed: true, reflectionAiUseAllowed: true, analyticsAllowed: true };
     const svc = new ReflectionService(new ConsentGuardedStore(inner, new StaticReflectionPolicyProvider(policy)), fixedId);
     const r = await svc.record({ ...base, text: 'hi' });

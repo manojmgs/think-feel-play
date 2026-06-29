@@ -47,4 +47,8 @@ export class ConsentGuardedStore implements IReflectionStore {
   async eraseForChild(childProfileId: string): Promise<void> {
     await this.inner.eraseForChild(childProfileId);
   }
+
+  async purgeBefore(isoTimestamp: string): Promise<void> {
+    await this.inner.purgeBefore(isoTimestamp);
+  }
 }

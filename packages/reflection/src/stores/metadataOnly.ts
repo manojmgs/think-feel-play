@@ -30,4 +30,10 @@ export class MetadataOnlyStore implements IReflectionStore {
   async eraseForChild(childProfileId: string): Promise<void> {
     this.byChild.delete(childProfileId);
   }
+
+  async purgeBefore(isoTimestamp: string): Promise<void> {
+    for (const [child, list] of this.byChild) {
+      this.byChild.set(child, list.filter((e) => e.createdAt >= isoTimestamp));
+    }
+  }
 }
