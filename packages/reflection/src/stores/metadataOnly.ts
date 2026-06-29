@@ -10,16 +10,17 @@
  * @module stores/metadataOnly
  */
 
-import type { IReflectionStore } from '../port';
+import type { IReflectionStore, StoreSaveOutcome } from '../port';
 import type { ReflectionEntry } from '../types';
 
 export class MetadataOnlyStore implements IReflectionStore {
   private readonly byChild = new Map<string, ReflectionEntry[]>();
 
-  async save(entry: ReflectionEntry): Promise<void> {
-    const safe: ReflectionEntry = { ...entry, choiceId: null, text: null };
+  async save(entry: ReflectionEntry): Promise<StoreSaveOutcome> {
+    const safe: ReflectionEntry = { ...entry, choiceId: null, text: null, textVersion: 0 };
     const list = this.byChild.get(entry.childProfileId) ?? [];
     this.byChild.set(entry.childProfileId, [...list, safe]);
+    return { textSaved: false };
   }
 
   async loadForChild(childProfileId: string): Promise<ReflectionEntry[]> {

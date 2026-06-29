@@ -9,7 +9,7 @@
  * @module consentGuard
  */
 
-import type { IReflectionStore } from './port';
+import type { IReflectionStore, StoreSaveOutcome } from './port';
 import type { ReflectionEntry } from './types';
 import { sensitivityFor } from './strategy';
 
@@ -22,13 +22,13 @@ export class ConsentGuardedStore implements IReflectionStore {
     private readonly mayRetainFreeText: RetentionPolicy,
   ) {}
 
-  async save(entry: ReflectionEntry): Promise<void> {
-    const carriesPii = sensitivityFor(entry.kind) === 'free-text' && !!entry.text;
+  async save(entry: ReflectionEntry): Promise<StoreSaveOutcome> {
+    const carriesPii = sensitivityFor(entry.reflectionKindAtCapture) === 'free-text' && !!entry.text;
     if (carriesPii && !this.mayRetainFreeText()) {
-      await this.inner.save({ ...entry, text: null });
-      return;
+      await this.inner.save({ ...entry, text: null, textVersion: 0 });
+      return { textSaved: false };
     }
-    await this.inner.save(entry);
+    return this.inner.save(entry);
   }
 
   async loadForChild(childProfileId: string): Promise<ReflectionEntry[]> {

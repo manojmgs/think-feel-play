@@ -10,9 +10,14 @@
 
 import type { ReflectionEntry } from './types';
 
+/** Adapter report: metadata always lands; text is conditional (consent/quota). */
+export interface StoreSaveOutcome {
+  textSaved: boolean;
+}
+
 export interface IReflectionStore {
-  /** Persist one reflection. Adapters are last-write-wins per question. */
-  save(entry: ReflectionEntry): Promise<void>;
+  /** Persist one reflection (upsert by idempotencyKey). Last-write-wins. */
+  save(entry: ReflectionEntry): Promise<StoreSaveOutcome>;
   /** All reflections for a child (newest-first not guaranteed). */
   loadForChild(childProfileId: string): Promise<ReflectionEntry[]>;
   /** GDPR erasure — remove every reflection for a child. */
