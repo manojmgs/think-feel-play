@@ -21,6 +21,8 @@ import type { ReflectionGateState } from '../../types/core';interface Reflection
   subSkill: string;
   lang: string;
   onAdvance: (next: ReflectionGateState) => void;
+  /** Persist an optional teen free-text note (fire-and-forget, never blocks). */
+  onCaptureNote?: (note: string) => void;
 }
 
 const STATE_EMOJI: Record<ReflectionGateState, string> = {
@@ -38,6 +40,7 @@ export function ReflectionScreen({
   subSkill,
   lang,
   onAdvance,
+  onCaptureNote,
 }: ReflectionScreenProps) {
   const prompt = getReflectionPrompt(state, playerAge);
   const skillPrompt = getSkillReflectionPrompt(subSkill, playerAge);
@@ -114,7 +117,10 @@ export function ReflectionScreen({
             {/* Advance button */}
             <Button
               className="min-h-12 w-full rounded-2xl text-base font-bold shadow-lg"
-              onClick={() => onAdvance(next)}
+              onClick={() => {
+                if (showInput && note.trim()) onCaptureNote?.(note);
+                onAdvance(next);
+              }}
             >
               {state === 'transfer'
                 ? tUI('continueButton', lang)
