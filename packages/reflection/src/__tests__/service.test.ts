@@ -2,77 +2,114 @@ import { describe, it, expect } from 'vitest';
 import { ReflectionService } from '../service';
 import { MetadataOnlyStore } from '../stores/metadataOnly';
 import { ConsentGuardedStore } from '../consentGuard';
-import { REFLECTION_TEXT_MAX_LEN } from '../types';
-import type { ReflectionRecordInput } from '../types';
+import { reflectionIdempotencyKey } from '../idempotency';
+import { REFLECTION_TEXT_MAX_LEN, REFLECTION_SCHEMA_VERSION } from '../types';
+import type { ReflectionRecordInput, ReflectionEntry } from '../types';
 
 const base: ReflectionRecordInput = {
   childProfileId: 'child-1',
+  sessionId: 'sess-1',
+  moduleId: 'logic-detectives',
   questionId: 'q-1',
+  deviceId: 'dev-1',
   kind: 'free-text',
-  ageBandAtTime: '11-13',
+  ageBand: '11-13',
 };
 
+const fixedId = () => 'fixed-id';
+
+describe('reflectionIdempotencyKey', () => {
+  it('is deterministic and free-text free', () => {
+    const key = reflectionIdempotencyKey({
+      childProfileId: 'child-1', moduleId: 'logic-detectives',
+      sessionId: 'sess-1', questionId: 'q-1', kind: 'free-text',
+    });
+    expect(key).toBe('child-1::logic-detectives::sess-1::q-1::free-text');
+  });
+});
+
 describe('ReflectionService.record', () => {
-  it('drops input with missing identity', async () => {
-    const svc = new ReflectionService(new MetadataOnlyStore());
-    expect(await svc.record({ ...base, childProfileId: '' })).toBeNull();
-    expect(await svc.record({ ...base, questionId: '' })).toBeNull();
+  it('returns validation-error when identity is missing', async () => {
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
+    const r = await svc.record({ ...base, sessionId: '' });
+    expect(r.success).toBe(false);
+    expect(r.reason).toBe('validation-error');
   });
 
-  it('never carries free text for non-text tiers', async () => {
-    const svc = new ReflectionService(new MetadataOnlyStore());
-    const entry = await svc.record({ ...base, kind: 'strategy-mc', text: 'secret', choiceId: 'c2' });
-    expect(entry?.text).toBeNull();
-    expect(entry?.fired).toBe(true);
+  it('stamps sync-ready fields + capture semantics', async () => {
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
+    const r = await svc.record({ ...base, kind: 'strategy-mc', choiceId: 'c2', ageBand: '8-10' });
+    const e = r.entry as ReflectionEntry;
+    expect(e.reflectionId).toBe('fixed-id');
+    expect(e.idempotencyKey).toBe('child-1::logic-detectives::sess-1::q-1::strategy-mc');
+    expect(e.ageBandAtCapture).toBe('8-10');
+    expect(e.reflectionKindAtCapture).toBe('strategy-mc');
+    expect(e.schemaVersion).toBe(REFLECTION_SCHEMA_VERSION);
+    expect(e.createdAt).toBe(e.updatedAt);
   });
 
-  it('trims and caps free text; empty becomes null', async () => {
-    const svc = new ReflectionService(new MetadataOnlyStore());
-    const long = await svc.record({ ...base, text: 'a'.repeat(REFLECTION_TEXT_MAX_LEN + 50) });
-    expect(long?.text?.length).toBe(REFLECTION_TEXT_MAX_LEN);
-    const blank = await svc.record({ ...base, text: '   ' });
-    expect(blank?.text).toBeNull();
+  it('saves metadata; never carries free text for non-text tiers', async () => {
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
+    const r = await svc.record({ ...base, kind: 'strategy-mc', text: 'secret', choiceId: 'c2' });
+    expect(r.metadataSaved).toBe(true);
+    expect(r.textSaved).toBe(false);
+    expect(r.entry?.text).toBeNull();
   });
 
-  it('swallows store failures (reflection never blocks gameplay)', async () => {
+  it('drops empty/whitespace text with reason empty-text', async () => {
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
+    const r = await svc.record({ ...base, text: '   ' });
+    expect(r.metadataSaved).toBe(true);
+    expect(r.textSaved).toBe(false);
+    expect(r.reason).toBe('empty-text');
+  });
+
+  it('rejects over-length text with reason max-length', async () => {
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
+    const r = await svc.record({ ...base, text: 'a'.repeat(REFLECTION_TEXT_MAX_LEN + 1) });
+    expect(r.textSaved).toBe(false);
+    expect(r.reason).toBe('max-length');
+  });
+
+  it('returns structured store-error, never silent null', async () => {
     const failing = {
       save: async () => { throw new Error('disk'); },
       loadForChild: async () => [],
       eraseForChild: async () => {},
     };
-    const svc = new ReflectionService(failing);
-    expect(await svc.record({ ...base, text: 'hi' })).toBeNull();
+    const svc = new ReflectionService(failing, fixedId);
+    const r = await svc.record({ ...base, text: 'hi' });
+    expect(r.success).toBe(false);
+    expect(r.metadataSaved).toBe(false);
+    expect(r.reason).toBe('store-error');
   });
 });
 
 describe('ConsentGuardedStore', () => {
   it('strips free text when retention denied, keeps metadata', async () => {
     const inner = new MetadataOnlyStore();
-    const svc = new ReflectionService(new ConsentGuardedStore(inner, () => false));
-    await svc.record({ ...base, text: 'I felt brave' });
-    const stored = await inner.loadForChild('child-1');
-    expect(stored).toHaveLength(1);
-    expect(stored[0].text).toBeNull();
+    const svc = new ReflectionService(new ConsentGuardedStore(inner, () => false), fixedId);
+    const r = await svc.record({ ...base, text: 'I felt brave' });
+    expect(r.metadataSaved).toBe(true);
+    expect(r.textSaved).toBe(false);
+    expect(r.reason).toBe('consent-denied');
   });
 
   it('retains free text when consent granted', async () => {
     const rows: { text: string | null }[] = [];
     const faithful = {
-      save: async (e: { text: string | null }) => { rows.push({ text: e.text }); },
+      save: async (e: { text: string | null }) => { rows.push({ text: e.text }); return { textSaved: !!e.text }; },
       loadForChild: async () => [],
       eraseForChild: async () => {},
     };
-    const guarded = new ConsentGuardedStore(faithful, () => true);
-    await guarded.save({
-      childProfileId: 'child-1', questionId: 'q', kind: 'free-text',
-      choiceId: null, text: 'kept', fired: true, ageBandAtTime: '14-18',
-      createdAt: new Date().toISOString(),
-    });
+    const svc = new ReflectionService(new ConsentGuardedStore(faithful, () => true), fixedId);
+    const r = await svc.record({ ...base, text: 'kept' });
+    expect(r.textSaved).toBe(true);
     expect(rows[0].text).toBe('kept');
   });
 
   it('erases all reflections for a child', async () => {
-    const svc = new ReflectionService(new MetadataOnlyStore());
+    const svc = new ReflectionService(new MetadataOnlyStore(), fixedId);
     await svc.record({ ...base, kind: 'strategy-mc', choiceId: 'c1' });
     await svc.eraseForChild('child-1');
     expect(await svc.loadForChild('child-1')).toHaveLength(0);
