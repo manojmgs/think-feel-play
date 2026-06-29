@@ -104,16 +104,29 @@ App (`apps/web/src/`): `infra/offline/IndexedDbReflectionTextStoreAdapter.ts`
    consent-backed provider in Phase B before any consent gating is claimed.
 4. Confirm last-write-wins semantics for `textVersion` on metadata-only re-save.
 
-## Phase B Backlog
+## Phase B Backlog — PARKED
 
-- Consent-backed `ReflectionPolicyProvider` wired to the per-child cloud consent
-  dual-gate (§6), replacing the static provider.
-- Cloud sync adapter (`IReflectionStore`) + SyncQueue replay; multi-device
-  reconciliation strategy (revisit idempotency key).
-- AI-use pathway gated by `reflectionAiUseAllowed`.
-- Parent/teacher reflection insight surfaces (analytics gated, metadata-only).
-- Retention runner invoking `purgeBefore` (+ facade exposure if needed).
-- Optional metadata-only adapter reusing `session_answers` for non-text tiers.
+Status: **PARKED** — do not start without an explicit go-ahead. Items are
+ordered by dependency; consent wiring (B1) gates the cloud/AI items.
+
+1. **Consent-backed policy provider** — replace `StaticReflectionPolicyProvider`
+   with a consent-backed `ReflectionPolicyProvider` wired to the per-child cloud
+   consent dual-gate (§6). Blocks B3 and B4.
+2. **Cloud idempotency / reconciliation strategy** — decide the cloud key,
+   including whether `deviceId` belongs in it; resolves Minor #1. Decision must
+   precede B3.
+3. **Cloud sync adapter + SyncQueue replay** — add an `IReflectionStore` cloud
+   adapter with replay; only after B1 (consent) and B2 (key decision).
+4. **AI-use pathway** — add only behind `reflectionAiUseAllowed`; never implied
+   by analytics/cloud flags.
+5. **Retention runner** — invoke `purgeBefore`; expose `purgeBefore` on the
+   `ReflectionService` facade if the runner needs it (Minor #2).
+6. **Demo-to-auth migration policy** — define how `demo-local:<deviceId>`
+   reflection text migrates to an authenticated child profile on conversion.
+7. **Parent/teacher insight surfaces** — only with proper analytics/metadata
+   gating; metadata-only, never raw learner free-text.
+8. **Optional metadata-only adapter** — reuse `session_answers` for non-text
+   tiers if metadata volume warrants separating it from `reflection_text`.
 
 ## Recommendation
 
