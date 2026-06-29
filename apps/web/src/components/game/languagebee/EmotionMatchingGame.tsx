@@ -42,6 +42,7 @@ import { usePromptTts } from './hooks/usePromptTts';
 import { getWordsByTarget, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -91,6 +92,7 @@ export function EmotionMatchingGame({
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const advance = useFeedbackAdvance(ageBand);
 
   const SESSION_CONFIG = {
     questionCount: 5,
@@ -214,27 +216,7 @@ export function EmotionMatchingGame({
     const updatedResults = [...results, result];
     setResults(updatedResults);
 
-    // Growth mindset feedback with emotion support
-    if (sessionKey) {
-      const feedback = isCorrect ? tFeedback(0, ageBand, instructionLang) : tFeedback(3, ageBand, instructionLang);
-      toast[isCorrect ? 'success' : 'info'](feedback, {
-        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
-        duration: isCorrect ? 2000 : 2500,
-      });
-    } else if (isCorrect) {
-        toast.success('You understand feelings! 💖', {
-          description: 'Great emotional awareness!',
-          duration: 2000,
-        });
-      } else {
-        const correctEmotion = currentQuestion.correctAnswer.split(' ')[1];
-        toast.info('Good try! 💪', {
-          description: `That situation shows "${correctEmotion}". It's okay to learn about feelings!`,
-          duration: 2500,
-        });
-      }
-
-    setTimeout(() => {
+    const timing = advance.schedule(isCorrect ? 0 : 3, () => {
       if (currentIndex < questions.length - 1) {
         setCurrentIndex(currentIndex + 1);
         setSelectedAnswer(null);
@@ -244,7 +226,27 @@ export function EmotionMatchingGame({
         // Pass updated results to finishGame to avoid async state issue
         finishGame(updatedResults);
       }
-    }, 2500);
+    });
+
+    // Growth mindset feedback with emotion support
+    if (sessionKey) {
+      const feedback = isCorrect ? tFeedback(0, ageBand, instructionLang) : tFeedback(3, ageBand, instructionLang);
+      toast[isCorrect ? 'success' : 'info'](feedback, {
+        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
+        duration: timing.toastMs,
+      });
+    } else if (isCorrect) {
+        toast.success('You understand feelings! 💖', {
+          description: 'Great emotional awareness!',
+          duration: timing.toastMs,
+        });
+      } else {
+        const correctEmotion = currentQuestion.correctAnswer.split(' ')[1];
+        toast.info('Good try! 💪', {
+          description: `That situation shows "${correctEmotion}". It's okay to learn about feelings!`,
+          duration: timing.toastMs,
+        });
+      }
   };
 
   const finishGame = (finalResults: QuestionResult[]) => {
@@ -427,11 +429,17 @@ export function EmotionMatchingGame({
 
               {/* Encouragement */}
               <div className="mt-6 text-center">
-                <p className="text-base md:text-lg text-gray-600 italic font-medium">
-                  {isCefrWordPractice
-                    ? showFeedback ? tUI('encourageAfterFeedback', instructionLang) : tUI('encourageThinking', instructionLang)
-                    : showFeedback ? "Understanding feelings is important! 💖" : "Think about how this would make you feel 🤔"}
-                </p>
+                {advance.needsTap ? (
+                  <Button size="lg" onClick={advance.advanceNow} className="px-10">
+                    {tUI('continueNext', instructionLang)}
+                  </Button>
+                ) : (
+                  <p className="text-base md:text-lg text-gray-600 italic font-medium">
+                    {isCefrWordPractice
+                      ? showFeedback ? tUI('encourageAfterFeedback', instructionLang) : tUI('encourageThinking', instructionLang)
+                      : showFeedback ? "Understanding feelings is important! 💖" : "Think about how this would make you feel 🤔"}
+                  </p>
+                )}
               </div>
             </Card>
           </motion.div>

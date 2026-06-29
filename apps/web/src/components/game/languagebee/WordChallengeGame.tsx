@@ -25,6 +25,7 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/words';
 import { tUI, tFeedback } from './i18n/i18n';
+import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import { usePromptTts } from './hooks/usePromptTts';
 import {
   resolveLanguageBeeInstructionLanguage,
@@ -121,6 +122,7 @@ export function WordChallengeGame({
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const advance = useFeedbackAdvance(ageBand);
 
   const initializeGame = useCallback(() => {
     const cefrLevel = sessionKey?.cefrLevel ?? 'A1';
@@ -211,16 +213,7 @@ export function WordChallengeGame({
     const updatedResults = [...results, res];
     setResults(updatedResults);
 
-    if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), { duration: 1800 });
-    } else {
-      toast.info(tFeedback(3, ageBand, instructionLang), {
-        description: `"${q.correctAnswer}" — ${tField(q.word.definition, instructionLang)}`,
-        duration: 2400,
-      });
-    }
-
-    setTimeout(() => {
+    const timing = advance.schedule(qualityRank, () => {
       if (currentIndex >= questions.length - 1) {
         finishGame(updatedResults);
       } else {
@@ -229,7 +222,16 @@ export function WordChallengeGame({
         setShowFeedback(false);
         setQuestionStartTime(Date.now());
       }
-    }, 2000);
+    });
+
+    if (qualityRank === 0) {
+      toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+    } else {
+      toast.info(tFeedback(3, ageBand, instructionLang), {
+        description: `"${q.correctAnswer}" — ${tField(q.word.definition, instructionLang)}`,
+        duration: timing.toastMs,
+      });
+    }
   };
 
   const currentQuestion = questions[currentIndex];
@@ -347,11 +349,19 @@ export function WordChallengeGame({
               </div>
             </Card>
 
-            <div className="text-center text-sm text-gray-500 font-medium">
-              {showFeedback
-                ? tUI('encourageAfterFeedback', instructionLang)
-                : tUI('encourageThinking', instructionLang)}
-            </div>
+            {advance.needsTap ? (
+              <div className="text-center">
+                <Button size="lg" onClick={advance.advanceNow} className="px-10">
+                  {tUI('continueNext', instructionLang)}
+                </Button>
+              </div>
+            ) : (
+              <div className="text-center text-sm text-gray-500 font-medium">
+                {showFeedback
+                  ? tUI('encourageAfterFeedback', instructionLang)
+                  : tUI('encourageThinking', instructionLang)}
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
