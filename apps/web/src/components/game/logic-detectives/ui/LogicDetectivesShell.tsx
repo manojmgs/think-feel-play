@@ -8,10 +8,13 @@
  *   home → puzzle (3-7) | scenario (8-17) → reflection? → complete → home
  */
 /* eslint-disable complexity */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo, useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speakText } from '@/lib/tts';
+import { getReflectionService } from '@/services/reflection/reflectionService';
+import { captureReflectionNote } from '@/services/reflection/captureReflectionNote';
+import { getDeviceId } from '@/hooks/profile/utils';
 import type { GameModuleProps } from '../../_platform/registry/ModuleManifest';
 import { LogicDetectivesErrorBoundary } from './LogicDetectivesErrorBoundary';
 import { HomeScreen } from './screens/HomeScreen';
@@ -41,6 +44,7 @@ const LD_SUPPORTED_LANGS = new Set(['en', 'hi', 'es', 'ar', 'de']);
 function LogicDetectivesShellInner({
   playerName,
   playerAge = 8,
+  profileId,
   onQuit,
   onComplete,
 }: GameModuleProps) {
@@ -51,6 +55,11 @@ function LogicDetectivesShellInner({
   const [session, setSession] = useState<LogicSessionState>(() =>
     createInitialSessionState(playerAge, lang),
   );
+
+  // Reflection capture: UI talks only to the facade — no IndexedDB/consent here.
+  const reflectionService = useMemo(() => getReflectionService(), []);
+  const sessionIdRef = useRef<string>(`ld_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+  const childProfileId = profileId ?? getDeviceId();
 
   // Single source of truth: lib/tts handles voice quality + iOS quirks.
   const speak = useCallback((text: string) => {
@@ -72,6 +81,20 @@ function LogicDetectivesShellInner({
   const handleReflectionAdvance = (next: ReflectionGateState) => {
     setSession(s => advanceReflection(s, next));
   };
+
+  // Fire-and-forget: never blocks the child; failures are intentionally ignored.
+  const handleCaptureNote = useCallback((note: string) => {
+    const qid = currentQuestion(session)?.id;
+    if (!qid) return;
+    void captureReflectionNote(reflectionService, {
+      childProfileId,
+      sessionId: sessionIdRef.current,
+      questionId: qid,
+      deviceId: getDeviceId(),
+      ageBand: session.ageBand,
+      moduleId: 'logic-detectives',
+    }, note);
+  }, [reflectionService, childProfileId, session]);
 
   const handlePlayAgain = () => setSession(s => {
     const fresh = returnToHome(s);
@@ -146,6 +169,7 @@ function LogicDetectivesShellInner({
             }
             lang={lang}
             onAdvance={handleReflectionAdvance}
+            onCaptureNote={handleCaptureNote}
           />
         )}
 
