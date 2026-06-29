@@ -50,6 +50,8 @@ type LogicDetectivesUiStrings = {
   hearChoiceLabel: string;
   /** Identity celebration when the best path is reached */
   caseCracked: string;
+  /** Narrative progress label, e.g. "Clue" (followed by 2 of 5) */
+  clueOf: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -84,6 +86,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     reflectionFallbackPrompt: 'What did you notice?',
     hearChoiceLabel: 'Hear this choice',
     caseCracked: 'Case cracked, detective! 🔍',
+    clueOf: 'Clue',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -116,6 +119,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     reflectionFallbackPrompt: 'क्या नोटिस किया?',
     hearChoiceLabel: 'यह विकल्प सुनो',
     caseCracked: 'केस सुलझा लिया, जासूस! 🔍',
+    clueOf: 'सुराग',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -148,6 +152,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     reflectionFallbackPrompt: '¿Qué notaste?',
     hearChoiceLabel: 'Escuchar esta opción',
     caseCracked: '¡Caso resuelto, detective! 🔍',
+    clueOf: 'Pista',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -180,6 +185,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     reflectionFallbackPrompt: 'ماذا لاحظت؟',
     hearChoiceLabel: 'استمع لهذا الخيار',
     caseCracked: 'حُلّت القضية أيها المحقق! 🔍',
+    clueOf: 'دليل',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -212,6 +218,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     reflectionFallbackPrompt: 'Was ist dir aufgefallen?',
     hearChoiceLabel: 'Diese Wahl anhören',
     caseCracked: 'Fall gelöst, Detektiv! 🔍',
+    clueOf: 'Hinweis',
   },
 };
 

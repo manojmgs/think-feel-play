@@ -89,8 +89,22 @@ export function ScenarioQuestionScreen({
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <div className="rounded-full bg-white px-4 py-2 text-xs font-black text-slate-700 shadow-sm">
-            {questionIndex + 1} / {totalQuestions}
+          <div className="flex items-center gap-2 rounded-full bg-white px-4 py-2 shadow-sm">
+            <span className="text-base" aria-hidden>🕵️</span>
+            <span className="text-xs font-black text-slate-700">
+              {tUI('clueOf', lang)} {questionIndex + 1} / {totalQuestions}
+            </span>
+            <div className="flex gap-1">
+              {Array.from({ length: totalQuestions }).map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'h-1.5 w-1.5 rounded-full',
+                    i <= questionIndex ? 'bg-indigo-500' : 'bg-slate-200',
+                  )}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -139,13 +153,19 @@ export function ScenarioQuestionScreen({
         {/* Choices */}
         {!answered && (
           <div className="flex flex-col gap-2">
-            {visibleChoices.map(choice => {
+            {visibleChoices.map((choice, i) => {
               const choiceText = tField(choice.action, lang);
               return (
-                <div key={choice.id} className="flex items-stretch gap-2">
+                <motion.div
+                  key={choice.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.06 }}
+                  className="flex items-stretch gap-2"
+                >
                   <button
                     onClick={() => handleSelect(choice)}
-                    className="min-h-12 flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-[0.98]"
+                    className="min-h-12 flex-1 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 transition-all hover:border-indigo-300 hover:bg-indigo-50 active:scale-[0.97]"
                   >
                     <span className="mr-2">{choice.emoji}</span>
                     {choiceText}
@@ -159,7 +179,7 @@ export function ScenarioQuestionScreen({
                       🔊
                     </button>
                   )}
-                </div>
+                </motion.div>
               );
             })}
           </div>
