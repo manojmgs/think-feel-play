@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { captureReflectionNote, type CaptureNoteContext } from '../captureReflectionNote';
+import { captureReflectionNote, resolveLocalProfileId, type CaptureNoteContext } from '../captureReflectionNote';
 import { ReflectionService } from '@pequemente/reflection';
 import { MetadataOnlyStore } from '@pequemente/reflection';
 
@@ -16,8 +16,20 @@ const ctx: CaptureNoteContext = {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe('resolveLocalProfileId', () => {
+  it('uses the learner profileId when present', () => {
+    expect(resolveLocalProfileId('child-uuid', 'dev-1')).toBe('child-uuid');
+  });
+
+  it('falls back to an explicit demo/local id, never the raw deviceId', () => {
+    const id = resolveLocalProfileId(undefined, 'dev-1');
+    expect(id).toBe('demo-local:dev-1');
+    expect(id).not.toBe('dev-1');
+  });
+});
+
 describe('captureReflectionNote', () => {
-  it('passes all required identifiers to the service', async () => {
+  it('passes all required identifiers + strategy-derived kind to the service', async () => {
     const svc = new ReflectionService(new MetadataOnlyStore());
     const spy = vi.spyOn(svc, 'record');
     await captureReflectionNote(svc, ctx, 'I checked the clues twice');

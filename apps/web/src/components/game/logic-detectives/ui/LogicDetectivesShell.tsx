@@ -13,7 +13,7 @@ import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { speakText } from '@/lib/tts';
 import { getReflectionService } from '@/services/reflection/reflectionService';
-import { captureReflectionNote } from '@/services/reflection/captureReflectionNote';
+import { captureReflectionNote, resolveLocalProfileId } from '@/services/reflection/captureReflectionNote';
 import { getDeviceId } from '@/hooks/profile/utils';
 import type { GameModuleProps } from '../../_platform/registry/ModuleManifest';
 import { LogicDetectivesErrorBoundary } from './LogicDetectivesErrorBoundary';
@@ -57,9 +57,11 @@ function LogicDetectivesShellInner({
   );
 
   // Reflection capture: UI talks only to the facade — no IndexedDB/consent here.
+  // profileId = learner identity; when absent we file under an explicitly
+  // local/demo-scoped id (never the raw deviceId, never an authenticated child).
   const reflectionService = useMemo(() => getReflectionService(), []);
   const sessionIdRef = useRef<string>(`ld_${Date.now()}_${Math.random().toString(36).slice(2)}`);
-  const childProfileId = profileId ?? getDeviceId();
+  const childProfileId = resolveLocalProfileId(profileId, getDeviceId());
 
   // Single source of truth: lib/tts handles voice quality + iOS quirks.
   const speak = useCallback((text: string) => {

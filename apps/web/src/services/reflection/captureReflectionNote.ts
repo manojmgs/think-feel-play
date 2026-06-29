@@ -7,6 +7,7 @@
  */
 
 import type { ReflectionService, SaveReflectionResult } from '@pequemente/reflection';
+import { reflectionKindForBand } from '@pequemente/reflection';
 import type { AgeBand } from '@pequemente/config/ageBands';
 
 export interface CaptureNoteContext {
@@ -16,6 +17,18 @@ export interface CaptureNoteContext {
   deviceId: string;
   ageBand: AgeBand;
   moduleId: string;
+}
+
+/**
+ * Resolve the identity a reflection is filed under.
+ * - `profileId` is the LEARNER identity (authenticated/demo child profile).
+ * - `deviceId` is DEVICE identity — never a learner identity on its own.
+ * When no learner profile exists yet, we file under an explicitly local/demo
+ * scoped id so it is never mistaken for an authenticated child profile. This id
+ * stays local (Phase A) and must NOT be synced as a real child profile.
+ */
+export function resolveLocalProfileId(profileId: string | undefined, deviceId: string): string {
+  return profileId ?? `demo-local:${deviceId}`;
 }
 
 export async function captureReflectionNote(
@@ -29,8 +42,10 @@ export async function captureReflectionNote(
     moduleId: ctx.moduleId,
     questionId: ctx.questionId,
     deviceId: ctx.deviceId,
-    kind: 'free-text',
-    // Age band + kind frozen at capture so later age changes never reinterpret.
+    // Kind comes from the shared age strategy (DRY) — frozen at capture so a
+    // later age-band change never reinterprets this record. LD only surfaces
+    // the textarea for 11+, where the strategy resolves to 'free-text'.
+    kind: reflectionKindForBand(ctx.ageBand),
     ageBand: ctx.ageBand,
     text: note,
   });
