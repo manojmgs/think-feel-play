@@ -34,7 +34,8 @@ export const speakText = (
   languageCode: string,
   onStart?: () => void,
   onEnd?: () => void,
-  onError?: () => void
+  onError?: () => void,
+  rateOverride?: number
 ): void => {
   if (!('speechSynthesis' in window)) {
     console.warn('TTS not supported');
@@ -91,7 +92,7 @@ export const speakText = (
 
     // Optimize rate/pitch for mobile devices (especially iOS)
     const isiOS = isIOS();
-    utterance.rate = isiOS ? 0.85 : 0.9; // Slightly slower on iOS for clarity
+    utterance.rate = rateOverride ?? (isiOS ? 0.85 : 0.9); // Slightly slower on iOS for clarity
     utterance.pitch = isiOS ? 1.0 : 1.1; // Natural pitch on iOS
     utterance.volume = 1.0;
 

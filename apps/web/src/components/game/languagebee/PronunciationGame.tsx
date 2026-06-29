@@ -36,6 +36,7 @@ import { toast } from 'sonner';
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
 import { getWordsByTarget, getWordsByIds } from './data/words';
+import { speakText, stopSpeaking } from '@/lib/tts';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { TARGET_LANGUAGES } from './types/languageBeeLanguage';
 import type {
@@ -265,33 +266,22 @@ export function PronunciationGame({
     if (!synthRef.current) return;
 
     // Cancel any ongoing speech and timeouts
-    try {
-      synthRef.current.cancel();
-    } catch { /* no-op */ }
+    stopSpeaking();
     if (utteranceTimeoutRef.current) {
       window.clearTimeout(utteranceTimeoutRef.current);
       utteranceTimeoutRef.current = null;
     }
 
-    const utterance = new SpeechSynthesisUtterance(word);
-    utterance.lang = targetLocale;
-    utterance.rate = 0.8; // Slower for clarity
-    utterance.pitch = 1;
-    utterance.volume = 1;
-
     setRecordingState('listening');
 
-    utterance.onend = () => {
+    // Single source of truth: lib/tts handles voice quality + iOS quirks.
+    speakText(word, targetLocale, undefined, () => {
       // small delay before allowing recording
       utteranceTimeoutRef.current = window.setTimeout(() => {
         setRecordingState('idle');
         utteranceTimeoutRef.current = null;
       }, 500) as unknown as number;
-    };
-
-    try {
-      synthRef.current.speak(utterance);
-    } catch { /* no-op */ }
+    }, undefined, 0.8);
   };
 
   const startRecording = async () => {

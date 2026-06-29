@@ -16,13 +16,7 @@
 
 import { useCallback, useEffect, useRef } from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
-
-const LANG_BCP47: Record<string, string> = {
-  en: 'en-US',
-  es: 'es-ES',
-  hi: 'hi-IN',
-  ar: 'ar-SA',
-};
+import { speakText, stopSpeaking } from '@/lib/tts';
 
 const isSupported = (): boolean =>
   typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -52,7 +46,7 @@ export function useSantaTTS(
 
   const cancel = useCallback(() => {
     if (!isSupported()) return;
-    window.speechSynthesis.cancel();
+    stopSpeaking();
     lastSpokenRef.current = null;
   }, []);
 
@@ -61,14 +55,9 @@ export function useSantaTTS(
       if (!isSupported() || !text || text.length === 0) return;
       // Avoid restarting the same utterance back-to-back.
       if (lastSpokenRef.current === text) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = LANG_BCP47[language] ?? 'en-US';
-      u.rate = 0.95; // slightly slower for younger listeners
-      u.pitch = 1.0;
-      u.volume = 1.0;
       lastSpokenRef.current = text;
-      window.speechSynthesis.speak(u);
+      // Single source of truth: lib/tts handles voice quality + iOS quirks.
+      speakText(text, language, undefined, undefined, undefined, 0.95);
     },
     [language],
   );

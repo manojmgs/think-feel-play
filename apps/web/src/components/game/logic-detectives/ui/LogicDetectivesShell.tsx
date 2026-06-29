@@ -11,6 +11,7 @@
 import React, { useState, useCallback } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { speakText } from '@/lib/tts';
 import type { GameModuleProps } from '../../_platform/registry/ModuleManifest';
 import { LogicDetectivesErrorBoundary } from './LogicDetectivesErrorBoundary';
 import { HomeScreen } from './screens/HomeScreen';
@@ -51,14 +52,9 @@ function LogicDetectivesShellInner({
     createInitialSessionState(playerAge, lang),
   );
 
-  // TTS stub — replace with useService<ITTSPort>(TOKENS.TTS) when DI is wired
+  // Single source of truth: lib/tts handles voice quality + iOS quirks.
   const speak = useCallback((text: string) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utt = new SpeechSynthesisUtterance(text);
-      utt.lang = lang === 'hi' ? 'hi-IN' : lang === 'es' ? 'es-ES' : 'en-US';
-      window.speechSynthesis.speak(utt);
-    }
+    speakText(text, lang);
   }, [lang]);
 
   const q = currentQuestion(session);

@@ -20,6 +20,7 @@ import { useDeviceFeedback } from '@/hooks/useDeviceFeedback';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { SupportedLanguage } from '@/contexts/i18n';
 import { LANGUAGE_REGISTRY } from '@/i18n/languageRegistry';
+import { speakText } from '@/lib/tts';
 import { useTheme } from '@/modules/kid-theme';
 import { isYoungerAgeBand } from '@/config/ageBands';
 import { Button } from '@/components/ui/button';
@@ -165,10 +166,8 @@ export function LanguageSelection({ onComplete, onBack }: LanguageSelectionProps
 
     // Speak the greeting (if TTS available)
     const lang = languages.find(l => l.code === langCode);
-    if (lang && 'speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(lang.greeting);
-      utterance.lang = langCode;
-      speechSynthesis.speak(utterance);
+    if (lang) {
+      speakText(lang.greeting, langCode);
     }
   };
 
