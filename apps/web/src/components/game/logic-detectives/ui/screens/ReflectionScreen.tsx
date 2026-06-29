@@ -15,9 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { tUI, tField } from '../../i18n/i18n';
 import { getReflectionPrompt, getSkillReflectionPrompt, advanceReflection } from '../../engine/reflectionGate';
-import type { ReflectionGateState } from '../../types/core';
-
-interface ReflectionScreenProps {
+import type { ReflectionGateState } from '../../types/core';interface ReflectionScreenProps {
   state: ReflectionGateState;
   playerAge: number;
   subSkill: string;
@@ -45,6 +43,8 @@ export function ReflectionScreen({
   const skillPrompt = getSkillReflectionPrompt(subSkill, playerAge);
   const promptText = tField(prompt, lang);
   const next = advanceReflection(state);
+  const [note, setNote] = React.useState('');
+  const showInput = playerAge >= 11 && (state === 'explain' || state === 'transfer');
 
   // Skill-specific notice / strategy — now LocalizedString; use tField to render
   const skillNotice = state === 'notice' ? tField(skillPrompt.notice, lang) : null;
@@ -86,6 +86,17 @@ export function ReflectionScreen({
               <div className="w-full rounded-2xl bg-indigo-50 px-4 py-3 text-left text-sm font-semibold text-indigo-900">
                 🔧 {skillStrategy}
               </div>
+            )}
+
+            {/* Teen text reflection — visible thinking (§8). Private, optional, ephemeral. */}
+            {showInput && (
+              <textarea
+                value={note}
+                onChange={e => setNote(e.target.value)}
+                placeholder={tUI('reflectionPlaceholder', lang)}
+                rows={3}
+                className="w-full resize-none rounded-2xl border-2 border-indigo-100 bg-white px-4 py-3 text-left text-sm font-semibold text-slate-800 placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-300 focus:outline-none"
+              />
             )}
 
             {/* Progress dots */}

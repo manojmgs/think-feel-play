@@ -52,6 +52,8 @@ type LogicDetectivesUiStrings = {
   caseCracked: string;
   /** Narrative progress label, e.g. "Clue" (followed by 2 of 5) */
   clueOf: string;
+  /** Placeholder for the teen text-reflection box */
+  reflectionPlaceholder: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -87,6 +89,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearChoiceLabel: 'Hear this choice',
     caseCracked: 'Case cracked, detective! 🔍',
     clueOf: 'Clue',
+    reflectionPlaceholder: 'Type your thinking… (optional)',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -120,6 +123,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearChoiceLabel: 'यह विकल्प सुनो',
     caseCracked: 'केस सुलझा लिया, जासूस! 🔍',
     clueOf: 'सुराग',
+    reflectionPlaceholder: 'अपनी सोच लिखो… (वैकल्पिक)',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -153,6 +157,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearChoiceLabel: 'Escuchar esta opción',
     caseCracked: '¡Caso resuelto, detective! 🔍',
     clueOf: 'Pista',
+    reflectionPlaceholder: 'Escribe tu pensamiento… (opcional)',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -186,6 +191,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearChoiceLabel: 'استمع لهذا الخيار',
     caseCracked: 'حُلّت القضية أيها المحقق! 🔍',
     clueOf: 'دليل',
+    reflectionPlaceholder: 'اكتب تفكيرك… (اختياري)',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -219,6 +225,7 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     hearChoiceLabel: 'Diese Wahl anhören',
     caseCracked: 'Fall gelöst, Detektiv! 🔍',
     clueOf: 'Hinweis',
+    reflectionPlaceholder: 'Schreib deinen Gedanken… (optional)',
   },
 };
 
