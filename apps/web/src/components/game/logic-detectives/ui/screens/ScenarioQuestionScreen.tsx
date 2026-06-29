@@ -214,6 +214,22 @@ export function ScenarioQuestionScreen({
                 </Button>
               ) : (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
+                  {qualityRank === 0 && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.7 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ type: 'spring', stiffness: 360, damping: 16 }}
+                      className="mb-3 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-100 to-teal-100 px-4 py-3 text-base font-black text-emerald-800"
+                    >
+                      <motion.span
+                        animate={{ rotate: [0, -12, 12, -8, 0], scale: [1, 1.2, 1] }}
+                        transition={{ duration: 0.7, delay: 0.5 }}
+                      >
+                        <Sparkles className="h-5 w-5" />
+                      </motion.span>
+                      {tUI('caseCracked', lang)}
+                    </motion.div>
+                  )}
                   <Button className="min-h-12 w-full rounded-2xl text-base font-bold shadow-lg" onClick={onNext}>
                     {tUI('nextButton', lang)}
                   </Button>
