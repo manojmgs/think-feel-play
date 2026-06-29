@@ -38,7 +38,8 @@ import { bloomForGameType } from './engine/bloom';
 import { usePromptTts } from './hooks/usePromptTts';
 import { getWordsByTarget, getDistractorsForWord, getWordsByIds } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
-import { tUI } from './i18n/i18n';
+import { tUI, tFeedback } from './i18n/i18n';
+import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -75,6 +76,16 @@ function buildCefrSentencePrompt(
     ? tField(langWord.target.exampleSentence, targetLanguage)
     : '';
   return buildCefrClozePrompt(exampleText, langWord.target.word) ?? `____ — ${definitionText}`;
+}
+
+/** Unbiased Fisher–Yates shuffle so the answer position is uniformly random. */
+function shuffleChoices<T>(arr: readonly T[]): T[] {
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /** Selects the CEFR word pool: repair-focused ids when present, else level words. */
@@ -116,6 +127,7 @@ export function SentenceToWordGame({
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const advance = useFeedbackAdvance(ageBand);
 
   const SESSION_CONFIG = {
     questionCount: 5,
@@ -130,7 +142,7 @@ export function SentenceToWordGame({
       const generatedQuestions = langWords.map((langWord, idx): LanguageGameQuestion => {
         const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
         const wrongChoices = distractors.map((word) => word.target.word);
-        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const allChoices = shuffleChoices([langWord.target.word, ...wrongChoices]);
         const definitionText = tField(langWord.target.definition, instructionLang);
         const clozePrompt = buildCefrSentencePrompt(langWord, sessionKey.language, definitionText);
         return {
@@ -178,8 +190,7 @@ export function SentenceToWordGame({
           const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id])
             .map(w => w.term);
 
-          const allChoices = [word.term, ...wrongChoices]
-            .sort(() => Math.random() - 0.5);
+          const allChoices = shuffleChoices([word.term, ...wrongChoices]);
 
           generatedQuestions.push({
             id: `sentence-${Date.now()}-${generatedQuestions.length}`,
@@ -242,19 +253,7 @@ export function SentenceToWordGame({
     const updatedResults = [...results, result];
     setResults(updatedResults);
 
-    if (isCorrect) {
-      toast.success('Perfect! 🌟', {
-        description: 'You found the right word for the sentence!',
-        duration: 2000,
-      });
-    } else {
-      toast.info('Good try! 💪', {
-        description: `The word "${currentQuestion.correctAnswer}" fits best here.`,
-        duration: 2500,
-      });
-    }
-
-    setTimeout(() => {
+    const timing = advance.schedule(isCorrect ? 0 : 3, () => {
       if (currentIndex < questions.length - 1) {
         setCurrentIndex(currentIndex + 1);
         setSelectedAnswer(null);
@@ -264,7 +263,16 @@ export function SentenceToWordGame({
         // Pass updated results to finishGame to avoid async state issue
         finishGame(updatedResults);
       }
-    }, 2500);
+    });
+
+    if (isCorrect) {
+      toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+    } else {
+      toast.info(tFeedback(3, ageBand, instructionLang), {
+        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
+        duration: timing.toastMs,
+      });
+    }
   };
 
   const finishGame = (finalResults: QuestionResult[]) => {
@@ -301,8 +309,8 @@ export function SentenceToWordGame({
       completedAt: new Date(),
     };
 
-    toast.success('Excellent work! 🎉', {
-      description: `You practiced ${finalResults.length} words in sentences!`,
+    toast.success(tUI('sessionComplete', normalizedUiLang), {
+      description: `${finalResults.length} ${tUI('wordspracticed', normalizedUiLang)}`,
       duration: 3000,
     });
 
@@ -326,7 +334,7 @@ export function SentenceToWordGame({
       <div className="flex items-center justify-center h-screen bg-gradient-to-br from-blue-50 to-purple-50">
         <div className="text-center">
           <BookOpen className="w-16 h-16 text-blue-600 mx-auto mb-4 animate-pulse" />
-          <p className="text-xl font-semibold text-gray-700">Loading sentences...</p>
+          <p className="text-xl font-semibold text-gray-700">{tUI('loading', normalizedUiLang)}</p>
         </div>
       </div>
     );
@@ -339,7 +347,7 @@ export function SentenceToWordGame({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <BookOpen className="w-7 h-7 text-blue-600" />
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">Fill the Blank</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{tUI('fillTheBlank', normalizedUiLang)}</h1>
           </div>
           <Button
             variant="ghost"
@@ -353,8 +361,8 @@ export function SentenceToWordGame({
 
         <div className="space-y-2">
           <div className="flex justify-between text-sm text-gray-600 font-medium">
-            <span>Sentence {currentIndex + 1} of {questions.length}</span>
-            <span>{Math.round(progress)}% Complete</span>
+            <span>{tUI('wordOf', normalizedUiLang)} {currentIndex + 1} / {questions.length}</span>
+            <span>{Math.round(progress)}{tUI('percentComplete', normalizedUiLang)}</span>
           </div>
           <Progress value={progress} className="h-3" />
         </div>
@@ -374,7 +382,7 @@ export function SentenceToWordGame({
               {/* Instructions */}
               <div className="mb-6 text-center">
                 <p className="text-sm md:text-base text-gray-500 font-medium">
-                  Pick the word that fits best:
+                  {tUI('pickWordFits', instructionLang)}
                 </p>
               </div>
 
@@ -418,7 +426,7 @@ export function SentenceToWordGame({
                           showResult
                             ? isCorrect
                               ? 'bg-green-100 border-green-500 text-green-700 shadow-lg'
-                              : 'bg-red-100 border-red-500 text-red-700'
+                              : 'bg-amber-50 border-amber-400 text-amber-700'
                             : isSelected
                             ? 'bg-blue-100 border-blue-500 border-2'
                             : 'hover:bg-blue-50 hover:border-blue-300 border-2'
@@ -437,11 +445,17 @@ export function SentenceToWordGame({
 
               {/* Encouragement */}
               <div className="mt-6 text-center">
-                <p className="text-base md:text-lg text-gray-600 italic font-medium">
-                  {showFeedback
-                    ? "Great job thinking! 🌟"
-                    : "Read the sentence carefully! 📖"}
-                </p>
+                {advance.needsTap ? (
+                  <Button size="lg" onClick={advance.advanceNow} className="px-10">
+                    {tUI('continueNext', instructionLang)}
+                  </Button>
+                ) : (
+                  <p className="text-base md:text-lg text-gray-600 italic font-medium">
+                    {showFeedback
+                      ? tUI('encourageAfterFeedback', instructionLang)
+                      : tUI('readSentenceCarefully', instructionLang)}
+                  </p>
+                )}
               </div>
             </Card>
           </motion.div>

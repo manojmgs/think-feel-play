@@ -87,6 +87,9 @@ export type LanguageBeeUIKey =
   | 'wordCluePrompt'
   | 'whatDoesThisMean'
   | 'howDoYouSay'
+  | 'fillTheBlank'
+  | 'pickWordFits'
+  | 'readSentenceCarefully'
   | 'wordOf'
   | 'percentComplete'
   // Feedback (age-banded — qr = qualityRank)
@@ -351,6 +354,15 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   howDoYouSay: {
     en: 'How do you say', hi: 'आप कैसे कहते हैं', es: '¿Cómo se dice', fr: 'Comment dit-on', ar: 'كيف تقول', de: 'Wie sagt man',
+  },
+  fillTheBlank: {
+    en: 'Fill the Blank', hi: 'खाली जगह भरो', es: 'Completa la frase', fr: 'Complète la phrase', ar: 'املأ الفراغ', de: 'Lücke füllen',
+  },
+  pickWordFits: {
+    en: 'Pick the word that fits best:', hi: 'वह शब्द चुनो जो सबसे अच्छा बैठे:', es: 'Elige la palabra que mejor encaja:', fr: 'Choisis le mot qui convient le mieux :', ar: 'اختر الكلمة الأنسب:', de: 'Wähle das passende Wort:',
+  },
+  readSentenceCarefully: {
+    en: 'Read the sentence carefully! 📖', hi: 'वाक्य ध्यान से पढ़ो! 📖', es: '¡Lee la frase con atención! 📖', fr: 'Lis bien la phrase ! 📖', ar: 'اقرأ الجملة بعناية! 📖', de: 'Lies den Satz aufmerksam! 📖',
   },
   wordOf: {
     en: 'Word', hi: 'शब्द', es: 'Palabra', fr: 'Mot', ar: 'كلمة', de: 'Wort',
