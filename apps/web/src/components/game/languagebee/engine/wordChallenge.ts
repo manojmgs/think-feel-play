@@ -57,6 +57,7 @@ export const WORD_CHALLENGE_FORMATS_BY_CEFR: Record<CEFRLevel, readonly WordChal
   B1: ['flashcard', 'meaning-to-word', 'sentence-to-word'],
   B2: ['flashcard', 'meaning-to-word', 'sentence-to-word'],
   C1: ['flashcard', 'meaning-to-word', 'sentence-to-word'],
+  C2: ['flashcard', 'meaning-to-word', 'sentence-to-word'],
 };
 
 /**

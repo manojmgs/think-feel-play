@@ -59,8 +59,8 @@ export type SupportLanguage = 'en' | 'es' | 'fr' | 'de' | 'hi' | 'ar';
 
 // ── CEFR levels ───────────────────────────────────────────────────────────────
 
-/** CEFR proficiency levels supported up to C1 (PRD §1.1). */
-export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+/** CEFR proficiency levels supported up to C2 (PRD §1.1). */
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 
 /**
  * Recommended minimum age band for CEFR level content.
@@ -75,6 +75,7 @@ export const CEFR_RECOMMENDED_MIN_AGE_BAND: Record<CEFRLevel, AgeBand> = {
   B1: '8-10',
   B2: '11-13',
   C1: '14-18',
+  C2: '14-18',
 };
 
 // ── SR stage — the 5-stage model ──────────────────────────────────────────────
