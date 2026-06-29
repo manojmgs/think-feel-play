@@ -39,6 +39,7 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -84,6 +85,7 @@ export function FlashcardGame({
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const advance = useFeedbackAdvance(ageBand);
 
   // Age 8-10 constraints (from LANGUAGE_AGE_RULES.md)
   const SESSION_CONFIG = {
@@ -205,19 +207,7 @@ export function FlashcardGame({
     setResults(updatedResults);
 
     // Age-banded feedback — never says "Wrong" or "Incorrect"
-    if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), {
-        description: `"${currentQuestion.correctAnswer}"`,
-        duration: 2000,
-      });
-    } else {
-      toast.info(tFeedback(3, ageBand, instructionLang), {
-        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
-        duration: 2500,
-      });
-    }
-
-    setTimeout(() => {
+    const timing = advance.schedule(qualityRank, () => {
       if (currentIndex < questions.length - 1) {
         setCurrentIndex(currentIndex + 1);
         setSelectedAnswer(null);
@@ -226,7 +216,19 @@ export function FlashcardGame({
       } else {
         finishGame(updatedResults);
       }
-    }, 2000);
+    });
+
+    if (qualityRank === 0) {
+      toast.success(tFeedback(0, ageBand, instructionLang), {
+        description: `"${currentQuestion.correctAnswer}"`,
+        duration: timing.toastMs,
+      });
+    } else {
+      toast.info(tFeedback(3, ageBand, instructionLang), {
+        description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
+        duration: timing.toastMs,
+      });
+    }
   };
 
   const finishGame = (finalResults: QuestionResult[]) => {
@@ -394,11 +396,17 @@ export function FlashcardGame({
 
               {/* Encouragement */}
               <div className="mt-6 text-center">
-                <p className="text-base md:text-lg text-gray-600 italic font-medium">
-                  {showFeedback
-                    ? tUI('encourageAfterFeedback', instructionLang)
-                    : tUI('encourageThinking', instructionLang)}
-                </p>
+                {advance.needsTap ? (
+                  <Button size="lg" onClick={advance.advanceNow} className="px-10">
+                    {tUI('continueNext', instructionLang)}
+                  </Button>
+                ) : (
+                  <p className="text-base md:text-lg text-gray-600 italic font-medium">
+                    {showFeedback
+                      ? tUI('encourageAfterFeedback', instructionLang)
+                      : tUI('encourageThinking', instructionLang)}
+                  </p>
+                )}
               </div>
             </Card>
           </motion.div>

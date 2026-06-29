@@ -98,6 +98,7 @@ export type LanguageBeeUIKey =
   | 'feedbackQR3_8plus'
   | 'encourageThinking'
   | 'encourageAfterFeedback'
+  | 'continueNext'
   // Progress display
   | 'correct'
   | 'tried'
@@ -380,6 +381,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   encourageAfterFeedback: {
     en: 'Great job trying! 🌟', hi: 'कोशिश करने के लिए शाबाश! 🌟', es: '¡Excelente esfuerzo! 🌟', fr: "Bravo d'avoir essayé ! 🌟", ar: 'أحسنت على المحاولة! 🌟', de: 'Toll, dass du es versucht hast! 🌟',
+  },
+  continueNext: {
+    en: 'Next →', hi: 'आगे →', es: 'Siguiente →', fr: 'Suivant →', ar: 'التالي →', de: 'Weiter →',
   },
   correct: {
     en: 'Correct', hi: 'सही', es: 'Correcto', fr: 'Correct', ar: 'صحيح', de: 'Richtig',

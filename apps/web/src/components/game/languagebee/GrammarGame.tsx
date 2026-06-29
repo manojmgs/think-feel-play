@@ -26,6 +26,7 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getGrammarByTarget, getGrammarByConceptIds, getGrammarConcepts, getGrammarConceptsByIds } from './engine/grammarSelect';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import { usePromptTts } from './hooks/usePromptTts';
 import {
   resolveLanguageBeeInstructionLanguage,
@@ -85,6 +86,7 @@ export function GrammarGame({
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
+  const advance = useFeedbackAdvance(ageBand);
 
   const initializeGame = useCallback(() => {
     if (!sessionKey) {
@@ -193,17 +195,7 @@ export function GrammarGame({
     const updatedResults = [...results, res];
     setResults((prev) => [...prev, res]);
 
-    if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), { duration: 1800 });
-    } else {
-      // Scaffold the miss with the concept explanation — never "wrong".
-      toast.info(tFeedback(3, ageBand, instructionLang), {
-        description: q.explanation ? `${q.answer} — ${q.explanation}` : q.answer,
-        duration: 2800,
-      });
-    }
-
-    setTimeout(() => {
+    const timing = advance.schedule(qualityRank, () => {
       const last = currentIndex >= questions.length - 1;
       if (last) {
         finishGame(updatedResults);
@@ -213,7 +205,17 @@ export function GrammarGame({
         setShowFeedback(false);
         setQuestionStartTime(Date.now());
       }
-    }, 2000);
+    });
+
+    if (qualityRank === 0) {
+      toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+    } else {
+      // Scaffold the miss with the concept explanation — never "wrong".
+      toast.info(tFeedback(3, ageBand, instructionLang), {
+        description: q.explanation ? `${q.answer} — ${q.explanation}` : q.answer,
+        duration: timing.toastMs,
+      });
+    }
   };
 
   const currentQuestion = questions[currentIndex];
@@ -342,9 +344,17 @@ export function GrammarGame({
               </div>
             </Card>
 
-            <div className="text-center text-sm text-gray-500 font-medium">
-              {tUI('encourageThinking', instructionLang)}
-            </div>
+            {advance.needsTap ? (
+              <div className="text-center">
+                <Button size="lg" onClick={advance.advanceNow} className="px-10">
+                  {tUI('continueNext', instructionLang)}
+                </Button>
+              </div>
+            ) : (
+              <div className="text-center text-sm text-gray-500 font-medium">
+                {tUI('encourageThinking', instructionLang)}
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
