@@ -28,6 +28,8 @@ import { Progress } from '@/components/ui/progress';
 import { toast } from 'sonner';
 
 import { getRandomWords } from '@/data/languagebee/foundationWords';
+import { getWordsByCategory } from '@/data/languagebee/foundationWords';
+import type { FoundationWord } from '@/data/languagebee/foundationWords';
 import {
   getRandomSentenceTemplate,
   createBlankTemplate,
@@ -86,6 +88,20 @@ function shuffleChoices<T>(arr: readonly T[]): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/**
+ * Fallback distractors prefer the target's category so the cloze forces real
+ * reading (e.g. all actions) instead of being solvable by part-of-speech alone.
+ */
+function pickFallbackDistractors(
+  target: { id: string; category?: FoundationWord['category'] },
+  count: number,
+): FoundationWord[] {
+  const sameCat = getWordsByCategory(target.category).filter((w) => w.id !== target.id);
+  const pool = sameCat.length >= count ? sameCat : [...sameCat, ...getRandomWords(count * 3, [target.id])];
+  const unique = pool.filter((w, i) => w.id !== target.id && pool.findIndex((p) => p.id === w.id) === i);
+  return shuffleChoices(unique).slice(0, count);
 }
 
 /** Selects the CEFR word pool: repair-focused ids when present, else level words. */
@@ -187,7 +203,7 @@ export function SentenceToWordGame({
           if (!template) continue;
 
           const blankSentence = createBlankTemplate(template, word.id);
-          const wrongChoices = getRandomWords(SESSION_CONFIG.choiceCount - 1, [word.id])
+          const wrongChoices = pickFallbackDistractors(word, SESSION_CONFIG.choiceCount - 1)
             .map(w => w.term);
 
           const allChoices = shuffleChoices([word.term, ...wrongChoices]);
@@ -389,7 +405,24 @@ export function SentenceToWordGame({
               {/* Sentence with Blank */}
               <div className="mb-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-200">
                 <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
-                  {currentQuestion.prompt}
+                  {showFeedback
+                    ? currentQuestion.prompt.split('____').flatMap((part, i) =>
+                        i === 0
+                          ? [part]
+                          : [
+                              <motion.span
+                                key={`fill-${i}`}
+                                initial={{ opacity: 0, y: -24, scale: 0.8 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
+                                className="text-green-600 underline decoration-green-400 underline-offset-4"
+                              >
+                                {currentQuestion.correctAnswer}
+                              </motion.span>,
+                              part,
+                            ],
+                      )
+                    : currentQuestion.prompt}
                 </p>
                 <div className="mt-3 text-center">
                   <Button
