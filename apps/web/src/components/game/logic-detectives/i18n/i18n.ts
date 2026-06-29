@@ -42,6 +42,10 @@ type LogicDetectivesUiStrings = {
   noQuestionsSubtitle: string;
   /** Age label — use {age} placeholder. MODULE_BIBLE: NEVER inline lang ternaries */
   ageLabelAge: string;
+  /** Consequence step label (followed by the step number) */
+  stepLabel: string;
+  /** Reflection prompt fallback when none provided */
+  reflectionFallbackPrompt: string;
 };
 
 const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
@@ -72,6 +76,8 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     goBackButton: 'Go Back',
     noQuestionsSubtitle: 'Questions for this age group are coming soon.',
     ageLabelAge: 'Age {age}',
+    stepLabel: 'Step',
+    reflectionFallbackPrompt: 'What did you notice?',
   },
   hi: {
     gameTitle: 'लॉजिक डिटेक्टिव्स',
@@ -100,6 +106,8 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     goBackButton: 'वापस जाओ',
     noQuestionsSubtitle: 'इस आयु वर्ग के लिए प्रश्न जल्द आ रहे हैं।',
     ageLabelAge: 'आयु {age}',
+    stepLabel: 'चरण',
+    reflectionFallbackPrompt: 'क्या नोटिस किया?',
   },
   es: {
     gameTitle: 'Detectives Lógicos',
@@ -128,6 +136,8 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     goBackButton: 'Volver',
     noQuestionsSubtitle: 'Las preguntas para este grupo de edad llegarán pronto.',
     ageLabelAge: 'Edad {age}',
+    stepLabel: 'Paso',
+    reflectionFallbackPrompt: '¿Qué notaste?',
   },
   ar: {
     gameTitle: 'المحققون المنطقيون',
@@ -156,6 +166,8 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     goBackButton: 'الرجوع',
     noQuestionsSubtitle: 'أسئلة هذه الفئة العمرية قادمة قريباً.',
     ageLabelAge: 'العمر {age}',
+    stepLabel: 'خطوة',
+    reflectionFallbackPrompt: 'ماذا لاحظت؟',
   },
   de: {
     gameTitle: 'Logik-Detektive',
@@ -184,6 +196,8 @@ const UI_STRINGS: Record<SupportedLang, LogicDetectivesUiStrings> = {
     goBackButton: 'Zurück',
     noQuestionsSubtitle: 'Fragen für diese Altersgruppe kommen bald.',
     ageLabelAge: 'Alter {age}',
+    stepLabel: 'Schritt',
+    reflectionFallbackPrompt: 'Was ist dir aufgefallen?',
   },
 };
 
