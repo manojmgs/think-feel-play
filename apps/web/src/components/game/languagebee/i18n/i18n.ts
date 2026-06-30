@@ -45,6 +45,10 @@ export type LanguageBeeUIKey =
   | 'overallProgress'
   | 'wordsLearned'
   | 'wordsToLevelUp'
+  | 'homeNextLevelTitle'
+  | 'homeNextLevelReady'
+  | 'homeNextLevelChampion'
+  | 'homeNextLevelKeepGoing'
   | 'yourLevels'
   | 'whenReady'
   | 'practiceFocus'
@@ -264,6 +268,18 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   wordsToLevelUp: {
     en: 'words to level up', hi: 'अगले स्तर तक शब्द', es: 'palabras para subir de nivel', fr: 'mots pour passer au niveau', ar: 'كلمات للوصول للمستوى التالي', de: 'Wörter zum Aufsteigen',
+  },
+  homeNextLevelTitle: {
+    en: 'Your level journey 🚀', hi: 'तुम्हारी स्तर यात्रा 🚀', es: 'Tu viaje de niveles 🚀', fr: 'Ton voyage de niveaux 🚀', ar: 'رحلتك بين المستويات 🚀', de: 'Deine Level-Reise 🚀',
+  },
+  homeNextLevelReady: {
+    en: 'You’re ready — take on the next level! 🚀', hi: 'तुम तैयार हो — अगला स्तर अपनाओ! 🚀', es: '¡Estás listo, ve a por el siguiente nivel! 🚀', fr: 'Tu es prêt — passe au niveau suivant ! 🚀', ar: 'أنت جاهز — انطلق إلى المستوى التالي! 🚀', de: 'Du bist bereit — auf zum nächsten Level! 🚀',
+  },
+  homeNextLevelChampion: {
+    en: 'Top level reached — you’re a champion! 🏆', hi: 'सर्वोच्च स्तर पा लिया — तुम चैंपियन हो! 🏆', es: '¡Nivel máximo alcanzado, eres un campeón! 🏆', fr: 'Niveau maximum atteint — tu es un champion ! 🏆', ar: 'وصلت إلى أعلى مستوى — أنت بطل! 🏆', de: 'Höchstes Level erreicht — du bist ein Champion! 🏆',
+  },
+  homeNextLevelKeepGoing: {
+    en: 'Keep growing — your next level is close! 🌱', hi: 'बढ़ते रहो — अगला स्तर पास है! 🌱', es: 'Sigue creciendo, ¡tu próximo nivel está cerca! 🌱', fr: 'Continue de grandir — ton prochain niveau est proche ! 🌱', ar: 'واصل النمو — مستواك التالي قريب! 🌱', de: 'Wachse weiter — dein nächstes Level ist nah! 🌱',
   },
   yourLevels: {
     en: 'Your levels:', hi: 'आपके स्तर:', es: 'Tus niveles:', fr: 'Tes niveaux :', ar: 'مستوياتك:', de: 'Deine Level:',

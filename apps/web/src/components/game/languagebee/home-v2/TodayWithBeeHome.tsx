@@ -29,11 +29,13 @@ import type {
 import { TARGET_LANGUAGES } from '../types/languageBeeLanguage';
 import { LanguageSelector, LanguageBadge } from '../LanguageSelector';
 import { LevelUpCelebration } from '../LevelUpCelebration';
+import { defaultLanguageCEFRProgress } from '../engine/adaptiveLevel';
 import { useLanguageBeeHomeModel } from './useLanguageBeeHomeModel';
 import { MissionHeroCard } from './MissionHeroCard';
 import { RegionRow } from './RegionRow';
 import { WorldTile } from './WorldTile';
 import { LivingGardenStrip } from './LivingGardenStrip';
+import { NextLevelStrip } from './NextLevelStrip';
 import { BeeCafeFeaturedTile } from './BeeCafeFeaturedTile';
 
 export interface TodayWithBeeHomeProps {
@@ -95,6 +97,16 @@ export function TodayWithBeeHome({
   );
   const beeCafePlayable =
     beeCafeWorld !== null && classifyWorld(beeCafeWorld, ageBand, model.cefr) === 'playable';
+
+  // Progress toward the next CEFR level for the active language. Falls back to a
+  // fresh A1 baseline so a just-started language still shows an inviting climb.
+  const activeProgress = useMemo(
+    () =>
+      activeLanguage
+        ? languageProgress[activeLanguage] ?? defaultLanguageCEFRProgress(activeLanguage)
+        : null,
+    [activeLanguage, languageProgress],
+  );
 
   const handleLanguageSelect = useCallback(
     (selected: TargetLanguage) => {
@@ -224,6 +236,10 @@ export function TodayWithBeeHome({
       )}
 
       {model.living && <LivingGardenStrip living={model.living} lang={lang} />}
+
+      {activeProgress && (
+        <NextLevelStrip progress={activeProgress} ageBand={ageBand} lang={lang} />
+      )}
 
       <div className="space-y-1">
         <h2 className="px-1 text-2xl font-extrabold" style={{ color: 'var(--color-heading, #1f2937)' }}>
