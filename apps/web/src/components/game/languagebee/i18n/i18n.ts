@@ -49,6 +49,11 @@ export type LanguageBeeUIKey =
   | 'homeNextLevelReady'
   | 'homeNextLevelChampion'
   | 'homeNextLevelKeepGoing'
+  | 'homeNextLevelAgeGated'
+  | 'homeNextLevelSoClose'
+  | 'homeNextLevelAccuracyGate'
+  | 'homeNextLevelCta'
+  | 'homeNextLevelCtaKeep'
   | 'yourLevels'
   | 'whenReady'
   | 'practiceFocus'
@@ -280,6 +285,21 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   homeNextLevelKeepGoing: {
     en: 'Keep growing — your next level is close! 🌱', hi: 'बढ़ते रहो — अगला स्तर पास है! 🌱', es: 'Sigue creciendo, ¡tu próximo nivel está cerca! 🌱', fr: 'Continue de grandir — ton prochain niveau est proche ! 🌱', ar: 'واصل النمو — مستواك التالي قريب! 🌱', de: 'Wachse weiter — dein nächstes Level ist nah! 🌱',
+  },
+  homeNextLevelAgeGated: {
+    en: 'New levels unlock as you grow — keep playing! 🌟', hi: 'जैसे‑जैसे तुम बड़े होगे, नए स्तर खुलेंगे — खेलते रहो! 🌟', es: 'Se abren nuevos niveles a medida que creces, ¡sigue jugando! 🌟', fr: 'De nouveaux niveaux s’ouvrent en grandissant — continue de jouer ! 🌟', ar: 'تُفتح مستويات جديدة كلما كبرت — واصل اللعب! 🌟', de: 'Neue Level öffnen sich, wenn du wächst — spiel weiter! 🌟',
+  },
+  homeNextLevelSoClose: {
+    en: 'So close — finish strong! 🔥', hi: 'बहुत पास — ज़ोरदार अंत करो! 🔥', es: '¡Casi lo tienes, termina fuerte! 🔥', fr: 'Si proche — termine en force ! 🔥', ar: 'قريب جدًا — أنهِ بقوة! 🔥', de: 'Fast geschafft — stark zu Ende! 🔥',
+  },
+  homeNextLevelAccuracyGate: {
+    en: 'Great words! A few more confident plays unlocks it. 💪', hi: 'बढ़िया शब्द! कुछ और आत्मविश्वासी खेल इसे खोल देंगे। 💪', es: '¡Buenas palabras! Unas jugadas más con confianza lo desbloquean. 💪', fr: 'Super mots ! Encore quelques parties sûres et c’est débloqué. 💪', ar: 'كلمات رائعة! بضع جولات واثقة أخرى تفتحه. 💪', de: 'Tolle Wörter! Ein paar sichere Runden mehr schalten es frei. 💪',
+  },
+  homeNextLevelCta: {
+    en: 'Take the challenge 🚀', hi: 'चुनौती स्वीकारो 🚀', es: 'Acepta el reto 🚀', fr: 'Relève le défi 🚀', ar: 'اقبل التحدي 🚀', de: 'Nimm die Herausforderung an 🚀',
+  },
+  homeNextLevelCtaKeep: {
+    en: 'Keep playing', hi: 'खेलते रहो', es: 'Seguir jugando', fr: 'Continuer à jouer', ar: 'واصل اللعب', de: 'Weiterspielen',
   },
   yourLevels: {
     en: 'Your levels:', hi: 'आपके स्तर:', es: 'Tus niveles:', fr: 'Tes niveaux :', ar: 'مستوياتك:', de: 'Deine Level:',

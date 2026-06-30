@@ -78,16 +78,20 @@ describe('getLevelUpProgress — ceiling', () => {
     );
     expect(view.atCeiling).toBe(true);
     expect(view.nextLevel).toBeNull();
+    expect(view.isMasteryComplete).toBe(true);
+    expect(view.lockedNextLevel).toBeNull();
     expect(view.isReady).toBe(false);
   });
 
-  it('A1 at 3-5 is at the age ceiling (A2 not yet accessible)', () => {
+  it('A1 at 3-5 is at the AGE ceiling (A2 exists but is locked, not mastery)', () => {
     const view = getLevelUpProgress(
       progress({ currentLevel: 'A1', wordsAtLevel: 99, recentAccuracies: [99, 99, 99] }),
       '3-5',
     );
     expect(view.atCeiling).toBe(true);
     expect(view.nextLevel).toBeNull();
+    expect(view.isMasteryComplete).toBe(false);
+    expect(view.lockedNextLevel).toBe('A2');
     expect(view.isReady).toBe(false);
   });
 });

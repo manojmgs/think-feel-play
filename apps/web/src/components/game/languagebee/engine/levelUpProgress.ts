@@ -20,6 +20,10 @@ export interface LevelUpProgress {
   readonly nextLevel: CEFRLevel | null;
   /** True when no further promotion is possible for this age band. */
   readonly atCeiling: boolean;
+  /** True only at the absolute top (C2) — a genuine "champion" state. */
+  readonly isMasteryComplete: boolean;
+  /** Next CEFR level that exists but is age-locked (unlocks as the child grows). */
+  readonly lockedNextLevel: CEFRLevel | null;
   /** Mastered words counted toward this level (clamped to the requirement). */
   readonly wordsDone: number;
   /** Words required to master this level before promotion. */
@@ -56,7 +60,9 @@ export function getLevelUpProgress(
 ): LevelUpProgress {
   const meta = CEFR_LEVEL_META[progress.currentLevel];
   const next = getNextCEFRLevel(progress.currentLevel);
-  const atCeiling = next === null || !canAccessCEFRLevel(ageBand, next);
+  const isMasteryComplete = next === null;
+  const ageLocked = next !== null && !canAccessCEFRLevel(ageBand, next);
+  const atCeiling = isMasteryComplete || ageLocked;
 
   const wordsNeeded = meta.wordsToMaster;
   const wordsDone = Math.min(progress.wordsAtLevel, wordsNeeded);
@@ -72,6 +78,8 @@ export function getLevelUpProgress(
     currentLevel: progress.currentLevel,
     nextLevel: atCeiling ? null : next,
     atCeiling,
+    isMasteryComplete,
+    lockedNextLevel: ageLocked ? next : null,
     wordsDone,
     wordsNeeded,
     wordsRemaining,
