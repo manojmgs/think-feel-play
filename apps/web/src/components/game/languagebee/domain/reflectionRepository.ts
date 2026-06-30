@@ -25,6 +25,19 @@ function keyFor(profileId: string): string {
   return `${REFLECTION_KEY}${profileId}`;
 }
 
+/**
+ * Strip learner-authored free text before localStorage persistence.
+ *
+ * Reflection Phase A: free text is IndexedDB-only (canonical ReflectionService).
+ * This localStorage repository is dashboard metadata ONLY — mode, engagement,
+ * tap-option ids, timing, language/CEFR — and must never carry `responseText`.
+ */
+export function toMetadataOnlyReflectionResult(result: ReflectionResult): ReflectionResult {
+  if (result.responseText === undefined) return result;
+  const { responseText: _freeText, ...metadata } = result;
+  return metadata;
+}
+
 export function loadReflections(
   storage: ReflectionStoragePort,
   profileId: string,
@@ -46,7 +59,8 @@ export function saveReflection(
   result: ReflectionResult,
 ): ReflectionResult[] {
   const existing = loadReflections(storage, profileId);
-  const next = [...existing, result].slice(-MAX_STORED);
+  // Defense-in-depth: free text NEVER reaches localStorage (Reflection Phase A).
+  const next = [...existing, toMetadataOnlyReflectionResult(result)].slice(-MAX_STORED);
   storage.setItem(keyFor(profileId), JSON.stringify(next));
   return next;
 }
