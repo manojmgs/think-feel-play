@@ -99,6 +99,21 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
   },
 };
 
+/**
+ * Canonical list of target language codes.
+ *
+ * SINGLE SOURCE OF TRUTH — derived from `TARGET_LANGUAGES`. Iterate this constant
+ * instead of hardcoding language arrays (`['en', 'es', …]`) so that adding a new
+ * language to `TARGET_LANGUAGES` automatically flows through selectors, content
+ * coverage checks, and compliance tests with no further edits (DRY / OCP).
+ */
+export const TARGET_LANGUAGE_CODES = Object.keys(TARGET_LANGUAGES) as TargetLanguage[];
+
+/** True when the language advertises content for the given CEFR level. */
+export function languageOffersLevel(code: TargetLanguage, level: CEFRLevel): boolean {
+  return TARGET_LANGUAGES[code].availableLevels.includes(level);
+}
+
 // ── Canonical CEFR progression, metadata & access policy ─────────────────────
 //
 // MOVED to keep this module to type contracts only:

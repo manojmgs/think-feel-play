@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card';
 
 import {
   TARGET_LANGUAGES,
+  TARGET_LANGUAGE_CODES,
   CEFR_LEVEL_META,
   AGE_BAND_CEFR_ACCESS,
 } from './types/languageBeeLanguage';
@@ -183,7 +184,7 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   const [selected, setSelected] = useState<TargetLanguage>(selectedLanguage ?? activeLanguage);
 
-  const languages = Object.keys(TARGET_LANGUAGES) as TargetLanguage[];
+  const languages = TARGET_LANGUAGE_CODES;
   const sortedLanguages: TargetLanguage[] = [
     'en',
     ...languages.filter(l => l !== 'en'),
