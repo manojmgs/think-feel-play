@@ -48,7 +48,7 @@ export interface LanguageWorld {
 }
 
 /** Canonical CEFR ordering (low → high). */
-export const CEFR_ORDER: readonly CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
+export const CEFR_ORDER: readonly CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 function cefrRank(level: CEFRLevel): number {
   return CEFR_ORDER.indexOf(level);
