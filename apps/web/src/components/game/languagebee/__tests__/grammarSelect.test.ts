@@ -12,6 +12,7 @@ import {
   getGrammarConcepts,
   getGrammarByConceptIds,
   getGrammarConceptsByIds,
+  effectiveGrammarLevel,
 } from '../engine/grammarSelect';
 
 describe('grammarSelect engine', () => {
@@ -34,15 +35,30 @@ describe('grammarSelect engine', () => {
     expect(getGrammarByTarget('es', 'A2', '6-7')).toHaveLength(0);
   });
 
-  it('serves the highest authored level (A2) to advanced learners (B1+), never empty', () => {
-    // Grammar is authored only up to A2 — a B1/C1 learner reviews A2 rather than
-    // hitting an empty "coming soon" dead-end.
+  it('serves distinct authored content per CEFR level for advanced learners (B1, C1, C2)', () => {
+    // Spanish grammar is authored A1–C2, so each level returns its OWN content
+    // (no more A2-ceiling fallback). A B1 learner gets B1 grammar, a C2 learner
+    // gets C2 grammar — the authored mastery tier is reachable.
     const b1 = getGrammarByTarget('es', 'B1', '14-18');
     const c1 = getGrammarByTarget('es', 'C1', '14-18');
+    const c2 = getGrammarByTarget('es', 'C2', '14-18');
     expect(b1.length).toBeGreaterThan(0);
     expect(c1.length).toBeGreaterThan(0);
-    // Both fall back to the same A2 ceiling content.
-    expect(b1.map((i) => i.item.id)).toEqual(c1.map((i) => i.item.id));
+    expect(c2.length).toBeGreaterThan(0);
+    // Each level is genuinely different content, not a shared fallback.
+    expect(b1.map((i) => i.item.id)).not.toEqual(c1.map((i) => i.item.id));
+    expect(c1.map((i) => i.item.id)).not.toEqual(c2.map((i) => i.item.id));
+  });
+
+  it('returns the authored C2 concepts for getGrammarConcepts(es, C2, 14-18)', () => {
+    const concepts = getGrammarConcepts('es', 'C2', '14-18');
+    expect(concepts.length).toBeGreaterThan(0);
+    for (const c of concepts) expect(c.cefr).toBe('C2');
+  });
+
+  it('effectiveGrammarLevel(es, C2) resolves to C2 (authored), not a lower fallback', () => {
+    expect(effectiveGrammarLevel('es', 'C2')).toBe('C2');
+    expect(effectiveGrammarLevel('es', 'C1')).toBe('C1');
   });
 
   it('respects the CEFR access ceiling by age band', () => {

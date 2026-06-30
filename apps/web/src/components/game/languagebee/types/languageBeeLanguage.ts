@@ -4,7 +4,7 @@
  *
  * Extends the existing LanguageBee type system with:
  * - Target language selection (en, es — Phase 1; fr, de planned)
- * - CEFR proficiency levels (A1 → C1)
+ * - CEFR proficiency levels (A1 → C2)
  * - Age-band × language × level content keying
  * - LocalizedString compliance for all user-facing text (MODULE_BIBLE §13.2)
  *
@@ -71,7 +71,11 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
     hasGender: true,
     hasScript: false,
     ttsLocale: 'es-ES',
-    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1'],
+    // Spanish grammar is authored A1–C2 (only category with full content today).
+    // TODO(LanguageBee): this single list conflates content types. When word
+    // banks lag grammar, a content-type-aware availability registry should
+    // replace this flat list so we never advertise a level with no content.
+    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
   },
   fr: {
     code: 'fr',
@@ -95,9 +99,42 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
   },
 };
 
-// ── CEFR level metadata ───────────────────────────────────────────────────────
+// ── Canonical CEFR progression (SINGLE SOURCE OF TRUTH) ──────────────────────
 
-export const CEFR_LEVELS_ORDER: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+/**
+ * THE canonical CEFR ordering, low → high. Every consumer (adaptive promotion,
+ * placement, grammar selection, world registry) MUST derive ordering from this
+ * array or the helpers below — never re-declare a local CEFR array. Adding a new
+ * level (or reordering) is a one-line change here that propagates everywhere.
+ */
+export const CEFR_LEVELS_ORDER: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+
+/** Preferred alias for the canonical order (same reference — NOT a duplicate). */
+export const CEFR_ORDER: readonly CEFRLevel[] = CEFR_LEVELS_ORDER;
+
+/** Next level up, or null at the C2 ceiling. */
+export function getNextCEFRLevel(level: CEFRLevel): CEFRLevel | null {
+  const idx = CEFR_LEVELS_ORDER.indexOf(level);
+  return idx >= 0 ? CEFR_LEVELS_ORDER[idx + 1] ?? null : null;
+}
+
+/** Next level down, or null at the A1 floor. */
+export function getPreviousCEFRLevel(level: CEFRLevel): CEFRLevel | null {
+  const idx = CEFR_LEVELS_ORDER.indexOf(level);
+  return idx > 0 ? CEFR_LEVELS_ORDER[idx - 1] ?? null : null;
+}
+
+/** -1 if a < b, 0 if equal, 1 if a > b (by canonical CEFR rank). */
+export function compareCEFRLevels(a: CEFRLevel, b: CEFRLevel): number {
+  return Math.sign(CEFR_LEVELS_ORDER.indexOf(a) - CEFR_LEVELS_ORDER.indexOf(b));
+}
+
+/** True when `a` is at or below `b` in the canonical order. */
+export function isCEFRAtOrBelow(a: CEFRLevel, b: CEFRLevel): boolean {
+  return CEFR_LEVELS_ORDER.indexOf(a) <= CEFR_LEVELS_ORDER.indexOf(b);
+}
+
+// ── CEFR level metadata ───────────────────────────────────────────────────────
 
 export interface CEFRLevelMeta {
   readonly level: CEFRLevel;
@@ -183,17 +220,63 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
 // ── Age-band × CEFR access gating ───────────────────────────────────────────
 
 /**
- * For each age band: which CEFR levels are accessible.
+ * For each age band: which CEFR levels are ACCESSIBLE (age/cognitive gate).
  * A child CANNOT access a level above their age band's ceiling.
  * They CAN always access lower levels for review.
+ *
+ * "Accessible" is distinct from "unlocked": accessibility is the age ceiling,
+ * unlocking is what the learner has earned or placement granted within it.
+ *
+ * C2 is accessible ONLY for 14-18 (full mastery is not developmentally
+ * appropriate before then). It is still EARNED, never directly placed
+ * (see AGE_BAND_PLACEMENT_MAX).
  */
 export const AGE_BAND_CEFR_ACCESS: Record<string, CEFRLevel[]> = {
   '3-5':   ['A1'],
   '6-7':   ['A1', 'A2'],
   '8-10':  ['A1', 'A2', 'B1'],
   '11-13': ['A1', 'A2', 'B1', 'B2'],
-  '14-18': ['A1', 'A2', 'B1', 'B2', 'C1'],
+  '14-18': ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
 };
+
+/**
+ * The highest CEFR level a learner may be PLACED at directly (placement check).
+ * Deliberately below the access ceiling for 14-18: C2 is mastery and must be
+ * EARNED through sustained performance from C1 — never assigned by a 30-second
+ * self-report. Younger bands place at their full (lower) access ceiling.
+ */
+export const AGE_BAND_PLACEMENT_MAX: Record<string, CEFRLevel> = {
+  '3-5':   'A1',
+  '6-7':   'A2',
+  '8-10':  'B1',
+  '11-13': 'B2',
+  '14-18': 'C1',
+};
+
+/** All CEFR levels accessible (age gate) for an age band, low → high. */
+export function getAccessibleCEFRLevels(ageBand: string): CEFRLevel[] {
+  return AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
+}
+
+/** True when a CEFR level is age-accessible for the given band. */
+export function canAccessCEFRLevel(ageBand: string, level: CEFRLevel): boolean {
+  return getAccessibleCEFRLevels(ageBand).includes(level);
+}
+
+/** Highest level a learner may be PLACED at directly (C1 for 14-18). */
+export function getPlacementMaxCEFRLevel(ageBand: string): CEFRLevel {
+  return AGE_BAND_PLACEMENT_MAX[ageBand] ?? 'A1';
+}
+
+/**
+ * Highest level a learner may be PROMOTED to through performance — the full age
+ * access ceiling (C2 for 14-18). Promotion can reach one level above placement
+ * because the learner has demonstrably earned it.
+ */
+export function getPromotionMaxCEFRLevel(ageBand: string): CEFRLevel {
+  const accessible = getAccessibleCEFRLevels(ageBand);
+  return accessible[accessible.length - 1] ?? 'A1';
+}
 
 /** Default CEFR level when a child first picks a new language */
 export const DEFAULT_CEFR_BY_AGE_BAND: Record<string, CEFRLevel> = {
@@ -206,7 +289,7 @@ export const DEFAULT_CEFR_BY_AGE_BAND: Record<string, CEFRLevel> = {
 
 /** Check if a CEFR level is accessible for a given age band */
 export function isLevelAllowedForAge(level: CEFRLevel, ageBand: string): boolean {
-  return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(level);
+  return canAccessCEFRLevel(ageBand, level);
 }
 
 // ── Word data types ──────────────────────────────────────────────────────────
@@ -456,17 +539,19 @@ export function defaultLanguageCEFRProgress(language: TargetLanguage): LanguageC
 /**
  * Returns true if the given progress state qualifies for level-up.
  * Called after every session result is recorded.
+ *
+ * Promotion target = the next canonical level, gated by age accessibility. For
+ * 14-18 this reaches C2 (the promotion ceiling); younger bands stop at their
+ * lower access ceiling. C2 is therefore EARNED here, never placed.
  */
 export function shouldLevelUp(
   progress: LanguageCEFRProgress,
   ageBand: string,
 ): boolean {
   const meta = CEFR_LEVEL_META[progress.currentLevel];
-  const accessibleLevels = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
 
-  const currentIdx = CEFR_LEVELS_ORDER.indexOf(progress.currentLevel);
-  const nextLevel = CEFR_LEVELS_ORDER[currentIdx + 1];
-  if (!nextLevel || !accessibleLevels.includes(nextLevel)) return false;
+  const nextLevel = getNextCEFRLevel(progress.currentLevel);
+  if (!nextLevel || !canAccessCEFRLevel(ageBand, nextLevel)) return false;
 
   if (progress.wordsAtLevel < meta.wordsToMaster) return false;
 

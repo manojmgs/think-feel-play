@@ -17,6 +17,7 @@ import {
   LEVEL_DOWN_CONSECUTIVE_SESSIONS,
   defaultLanguageCEFRProgress,
   CEFR_LEVEL_META,
+  CEFR_LEVELS_ORDER,
   type LanguageCEFRProgress,
 } from '../types/languageBeeLanguage';
 import {
@@ -41,10 +42,16 @@ function progressAt(
   level: LanguageCEFRProgress['currentLevel'],
   accuracies: number[],
 ): LanguageCEFRProgress {
+  // Unlock every level up to and including `level`, derived from the canonical
+  // CEFR order (never a hardcoded local array, which drifts when C2 is added).
+  const unlockedLevels = CEFR_LEVELS_ORDER.slice(
+    0,
+    CEFR_LEVELS_ORDER.indexOf(level) + 1,
+  ) as LanguageCEFRProgress['unlockedLevels'];
   return {
     ...defaultLanguageCEFRProgress('es'),
     currentLevel: level,
-    unlockedLevels: ['A1', 'A2', 'B1'].slice(0, ['A1', 'A2', 'B1', 'B2', 'C1'].indexOf(level) + 1) as LanguageCEFRProgress['unlockedLevels'],
+    unlockedLevels,
     recentAccuracies: accuracies,
   };
 }
@@ -180,5 +187,113 @@ describe('recordLangSession — level-up still works and is mutually exclusive',
     const struggling = progressAt('B1', [30, 30, 30]);
     expect(shouldLevelUp(struggling, '11-13')).toBe(false);
     expect(shouldLevelDown(struggling)).toBe(true);
+  });
+});
+
+// ── C2 reachability (earned promotion ceiling) ──────────────────────────────
+
+describe('C1 → C2 promotion (earned mastery ceiling)', () => {
+  function primedAtC1(ageBand: string): LanguageCEFRProgress {
+    const meta = CEFR_LEVEL_META.C1;
+    return {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'C1',
+      unlockedLevels: CEFR_LEVELS_ORDER.slice(0, CEFR_LEVELS_ORDER.indexOf('C1') + 1),
+      wordsAtLevel: meta.wordsToMaster,
+      recentAccuracies: Array(meta.consecutiveSessions).fill(meta.accuracyThreshold + 5),
+      // ageBand unused on the type; kept for readability of the scenario name.
+    } as LanguageCEFRProgress & { _band?: string };
+  }
+
+  it('promotes a 14-18 learner from C1 to C2 when thresholds are met', () => {
+    expect(shouldLevelUp(primedAtC1('14-18'), '14-18')).toBe(true);
+  });
+
+  it('does NOT promote an 11-13 learner past their B2 ceiling toward C2/C1', () => {
+    // 11-13 cannot even reach C1; a C1-primed progress can never level up for them.
+    expect(shouldLevelUp(primedAtC1('11-13'), '11-13')).toBe(false);
+  });
+
+  it('recordLangSession applies the C1 → C2 step for a 14-18 learner', () => {
+    const storage = createMockStorage();
+    const meta = CEFR_LEVEL_META.C1;
+    const primed: LanguageCEFRProgress = {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'C1',
+      unlockedLevels: CEFR_LEVELS_ORDER.slice(0, CEFR_LEVELS_ORDER.indexOf('C1') + 1),
+      wordsAtLevel: meta.wordsToMaster,
+      recentAccuracies: Array(meta.consecutiveSessions - 1).fill(meta.accuracyThreshold + 5),
+    };
+    const state: MultiLangProgressState = {
+      ...defaultMultiLangState('teen-1', 'es'),
+      languageProgress: { es: primed },
+    };
+
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'C1',
+      ageBand: '14-18',
+      wordsCorrect: 5,
+      accuracyPercent: meta.accuracyThreshold + 5,
+    });
+
+    expect(result.leveledUp).toBe(true);
+    expect(result.newLevel).toBe('C2');
+    expect(result.state.languageProgress.es?.unlockedLevels).toContain('C2');
+  });
+});
+
+describe('C2 → C1 gentle demotion (shame-free review)', () => {
+  it('steps a struggling C2 learner safely down to C1 without resetting progress destructively', () => {
+    const storage = createMockStorage();
+    // Two prior poor sessions; this session completes the struggle window.
+    const struggling: LanguageCEFRProgress = {
+      ...progressAt('C2', [30, 35]),
+    };
+    const state: MultiLangProgressState = {
+      ...defaultMultiLangState('teen-2', 'es'),
+      languageProgress: { es: struggling },
+    };
+
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'C2',
+      ageBand: '14-18',
+      wordsCorrect: 1,
+      accuracyPercent: 20,
+    });
+
+    expect(result.leveledDown).toBe(true);
+    expect(result.newLevel).toBe('C1');
+    // Earned unlocks are preserved (non-destructive) — C2 stays unlocked.
+    expect(result.state.languageProgress.es?.unlockedLevels).toContain('C2');
+  });
+});
+
+describe('per-language isolation', () => {
+  it('recording Spanish progress never moves French progress', () => {
+    const storage = createMockStorage();
+    const base = defaultMultiLangState('child-iso', 'es');
+    const state: MultiLangProgressState = {
+      ...base,
+      startedLanguages: ['es', 'fr'],
+      languageProgress: {
+        es: defaultLanguageCEFRProgress('es'),
+        fr: { ...defaultLanguageCEFRProgress('fr'), currentLevel: 'A1' },
+      },
+    };
+    const frBefore = state.languageProgress.fr;
+
+    const result = recordLangSession(storage, state, {
+      language: 'es',
+      cefrLevel: 'A1',
+      ageBand: '14-18',
+      wordsCorrect: 5,
+      accuracyPercent: 90,
+    });
+
+    // French progress is byte-for-byte identical (no global CEFR carryover).
+    expect(result.state.languageProgress.fr).toEqual(frBefore);
+    expect(result.state.languageProgress.fr?.currentLevel).toBe('A1');
   });
 });

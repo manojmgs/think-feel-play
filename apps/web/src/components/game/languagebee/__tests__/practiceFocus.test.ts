@@ -37,4 +37,30 @@ describe('LanguageBee focused CEFR practice', () => {
     expect(resolvePracticeMode('B1', 'B1')).toBe('focused-practice');
     expect(resolvePracticeMode('B1', 'A2')).toBe('review');
   });
+
+  it('exposes C2 focused practice only when it is age-accessible AND unlocked', () => {
+    // 14-18 at C2 with C2 unlocked → C2 is selectable.
+    const unlockedC2 = {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'C2' as const,
+      unlockedLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const,
+    };
+    expect(selectablePracticeLevels(unlockedC2, '14-18')).toContain('C2');
+
+    // 14-18 but C2 not yet earned → C2 is NOT selectable (no arbitrary jump).
+    const lockedC2 = {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'C1' as const,
+      unlockedLevels: ['A1', 'A2', 'B1', 'B2', 'C1'] as const,
+    };
+    expect(selectablePracticeLevels(lockedC2, '14-18')).not.toContain('C2');
+
+    // 11-13 can never access C2 even if a stale record lists it unlocked.
+    const youngerWithStaleC2 = {
+      ...defaultLanguageCEFRProgress('es'),
+      currentLevel: 'B2' as const,
+      unlockedLevels: ['A1', 'A2', 'B1', 'B2', 'C2'] as const,
+    };
+    expect(selectablePracticeLevels(youngerWithStaleC2, '11-13')).not.toContain('C2');
+  });
 });

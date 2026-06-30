@@ -22,6 +22,11 @@ import type {
   LanguageGameType,
 } from '@pequemente/shared/types/languagebee';
 import { isLanguageGameAllowedForAge, compareGameBloomDepth } from '../engine/bloom';
+import { CEFR_ORDER } from '../types/languageBeeLanguage';
+
+// Re-export the canonical CEFR ordering so existing world consumers keep a
+// stable import path while the single source of truth lives in the types module.
+export { CEFR_ORDER };
 
 /** Themed grouping of worlds (PRD §7 "Regions"). */
 export type WorldRegion =
@@ -47,9 +52,7 @@ export interface LanguageWorld {
   readonly available: boolean;
 }
 
-/** Canonical CEFR ordering (low → high). */
-export const CEFR_ORDER: readonly CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
-
+/** Canonical CEFR ordering (low → high) — re-exported above from the types module. */
 function cefrRank(level: CEFRLevel): number {
   return CEFR_ORDER.indexOf(level);
 }

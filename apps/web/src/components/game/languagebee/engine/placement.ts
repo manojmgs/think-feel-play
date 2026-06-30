@@ -20,6 +20,8 @@
 import {
   AGE_BAND_CEFR_ACCESS,
   CEFR_LEVELS_ORDER,
+  getPlacementMaxCEFRLevel,
+  isCEFRAtOrBelow,
 } from '../types/languageBeeLanguage';
 import type {
   CEFRLevel,
@@ -64,17 +66,29 @@ export function shouldOfferPlacement(
 }
 
 /**
- * Builds the ordered probe: one representative word per CEFR level the child's
- * age band can access (A1 → ceiling). Levels with no content for the band are
+ * Levels eligible for direct PLACEMENT for an age band: the accessible levels
+ * capped at the placement ceiling. For 14-18 this stops at C1 — C2 is mastery
+ * and must be EARNED through performance, never assigned by the quick check.
+ */
+function placeableLevels(ageBand: string): CEFRLevel[] {
+  const max = getPlacementMaxCEFRLevel(ageBand);
+  return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).filter((level) =>
+    isCEFRAtOrBelow(level, max),
+  );
+}
+
+/**
+ * Builds the ordered probe: one representative word per PLACEABLE CEFR level for
+ * the child's age band (A1 → placement ceiling). C2 is never probed because it
+ * cannot be placed (only earned). Levels with no content for the band are
  * skipped so the probe never shows an empty card.
  */
 export function buildPlacementProbe(
   language: TargetLanguage,
   ageBand: string,
 ): PlacementProbeItem[] {
-  const accessible = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
   const items: PlacementProbeItem[] = [];
-  for (const level of accessible) {
+  for (const level of placeableLevels(ageBand)) {
     const word = getWordsByTarget(language, level, ageBand, undefined, 1)[0];
     if (!word) continue;
     const text = word.translations[language]?.word ?? word.english.word;
@@ -85,16 +99,15 @@ export function buildPlacementProbe(
 
 /**
  * ZPD start point: the first probed level the child did NOT already know.
- * If they knew everything probed, start at the age ceiling. Always floored at
- * A1 and capped to the age band's accessible levels.
+ * If they knew everything probed, start at the PLACEMENT ceiling (C1 for 14-18,
+ * never C2 — mastery is earned afterward). Always floored at A1.
  */
 export function recommendStartingLevel(
   probedLevels: readonly CEFRLevel[],
   knownLevels: ReadonlySet<CEFRLevel>,
   ageBand: string,
 ): CEFRLevel {
-  const accessible = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
-  const ceiling = accessible[accessible.length - 1] ?? 'A1';
+  const ceiling = getPlacementMaxCEFRLevel(ageBand);
   if (probedLevels.length === 0) return 'A1';
   for (const level of probedLevels) {
     if (!knownLevels.has(level)) return level;

@@ -66,6 +66,7 @@ const CEFR_FIRST_BAND: Record<CEFRLevel, string> = {
   B1: '8-10',
   B2: '11-13',
   C1: '14-18',
+  C2: '14-18',
 };
 
 /** All age bands ordered */
@@ -134,9 +135,9 @@ describe('AGE_BAND_CEFR_ACCESS — cumulative ceilings', () => {
     expect(AGE_BAND_CEFR_ACCESS['11-13']).not.toContain('C1');
   });
 
-  it('14-17 band: ALL levels (A1-C1) accessible', () => {
+  it('14-17 band: ALL levels (A1-C2) accessible — incl. the C2 mastery tier', () => {
     expect(AGE_BAND_CEFR_ACCESS['14-18']).toEqual(
-      expect.arrayContaining(['A1', 'A2', 'B1', 'B2', 'C1']),
+      expect.arrayContaining(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']),
     );
   });
 

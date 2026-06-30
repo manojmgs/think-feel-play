@@ -20,6 +20,8 @@ import {
 import {
   defaultLanguageCEFRProgress,
   AGE_BAND_CEFR_ACCESS,
+  CEFR_LEVELS_ORDER,
+  getPlacementMaxCEFRLevel,
   type CEFRLevel,
   type LanguageCEFRProgress,
 } from '../types/languageBeeLanguage';
@@ -79,8 +81,7 @@ describe('buildPlacementProbe', () => {
 
   it('keeps probed levels in ascending CEFR order', () => {
     const probe = buildPlacementProbe('es', '14-18');
-    const order: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
-    const indices = probe.map(p => order.indexOf(p.level));
+    const indices = probe.map(p => CEFR_LEVELS_ORDER.indexOf(p.level));
     const sorted = [...indices].sort((a, b) => a - b);
     expect(indices).toEqual(sorted);
   });
@@ -88,6 +89,16 @@ describe('buildPlacementProbe', () => {
   it('includes B1 for 14-17 placement instead of skipping to A1 review only', () => {
     const levels = buildPlacementProbe('es', '14-18').map(item => item.level);
     expect(levels).toContain('B1');
+  });
+
+  it('never probes C2 — mastery is earned through performance, not placed', () => {
+    const levels = buildPlacementProbe('es', '14-18').map(item => item.level);
+    expect(levels).not.toContain('C2');
+    // The placement ceiling for 14-18 is C1.
+    for (const level of levels) {
+      expect(CEFR_LEVELS_ORDER.indexOf(level))
+        .toBeLessThanOrEqual(CEFR_LEVELS_ORDER.indexOf('C1'));
+    }
   });
 });
 
@@ -103,9 +114,14 @@ describe('recommendStartingLevel', () => {
     expect(recommendStartingLevel(probed, new Set<CEFRLevel>(['A1', 'A2']), '8-10')).toBe('B1');
   });
 
-  it('caps at the age ceiling when everything probed is known', () => {
+  it('caps at the placement ceiling (C1 for 14-18, never C2) when everything probed is known', () => {
     expect(recommendStartingLevel(probed, new Set<CEFRLevel>(['A1', 'A2', 'B1']), '8-10')).toBe('B1');
-    expect(recommendStartingLevel(['A1', 'A2', 'B1', 'B2', 'C1'], new Set<CEFRLevel>(['A1', 'A2', 'B1', 'B2', 'C1']), '14-18')).toBe('C1');
+    // 14-18 placement ceiling is C1 even if every probed level is known — C2 is earned.
+    const probed1418: CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
+    const knownAll = new Set<CEFRLevel>(probed1418);
+    expect(recommendStartingLevel(probed1418, knownAll, '14-18')).toBe('C1');
+    expect(recommendStartingLevel(probed1418, knownAll, '14-18')).not.toBe('C2');
+    expect(getPlacementMaxCEFRLevel('14-18')).toBe('C1');
   });
 
   it('returns A1 for an empty probe', () => {
