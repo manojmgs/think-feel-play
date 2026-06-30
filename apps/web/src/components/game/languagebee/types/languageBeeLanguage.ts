@@ -270,7 +270,18 @@ export type WordTopic =
   | 'ethics'
   | 'politics'
   | 'literature'
-  | 'professional';
+  | 'professional'
+  // C2 topics (ages 14-17, near-native mastery)
+  | 'rhetoric'
+  | 'nuance-register'
+  | 'advanced-idioms'
+  | 'academic-discourse'
+  | 'literary-style'
+  | 'satire-irony'
+  | 'debate-rebuttal'
+  | 'professional-negotiation'
+  | 'cultural-subtext'
+  | 'precision-synonyms';
 
 export const WORD_TOPICS_BY_CEFR: Record<CEFRLevel, WordTopic[]> = {
   A1: ['colours', 'numbers', 'animals', 'family', 'greetings', 'body', 'classroom', 'food-basics'],
@@ -278,7 +289,10 @@ export const WORD_TOPICS_BY_CEFR: Record<CEFRLevel, WordTopic[]> = {
   B1: ['travel', 'technology', 'environment', 'community', 'health', 'culture'],
   B2: ['abstract-ideas', 'identity', 'society', 'media', 'relationships'],
   C1: ['ethics', 'politics', 'literature', 'professional'],
-  C2: ['ethics', 'politics', 'literature', 'professional'],
+  C2: [
+    'rhetoric', 'nuance-register', 'advanced-idioms', 'academic-discourse', 'literary-style',
+    'satire-irony', 'debate-rebuttal', 'professional-negotiation', 'cultural-subtext', 'precision-synonyms',
+  ],
 };
 
 // ── Learning mode types ───────────────────────────────────────────────────────

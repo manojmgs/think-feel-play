@@ -21,6 +21,7 @@ import { A2_WORDS } from './a2Words';
 import { B1_WORDS } from './b1Words';
 import { B2_WORDS } from './b2Words';
 import { C1_WORDS } from './c1Words';
+import { C2_WORDS } from './c2Words';
 import { AGE_BAND_CEFR_ACCESS } from '../../types/languageBeeLanguage';
 import type { LangWord } from '../../types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
@@ -33,6 +34,7 @@ export { A2_WORDS } from './a2Words';
 export { B1_WORDS, getB1WordsForSession } from './b1Words';
 export { B2_WORDS, getB2WordsForSession } from './b2Words';
 export { C1_WORDS, getC1WordsForSession } from './c1Words';
+export { C2_WORDS, getC2WordsForSession } from './c2Words';
 export { getRandomSessionWords, getDistractors } from './a1Words';
 // Re-export per-topic A1 word collections for granular access
 export { A1_COLOURS_WORDS, A1_NUMBERS_WORDS, A1_ANIMALS_WORDS, A1_FAMILY_WORDS, A1_GREETINGS_WORDS, A1_BODY_WORDS, A1_CLASSROOM_WORDS, A1_FOOD_BASICS_WORDS, concept4, } from './a1/index';
@@ -45,6 +47,7 @@ export const ALL_WORDS: LangWord[] = [
     ...B1_WORDS,
     ...B2_WORDS,
     ...C1_WORDS,
+    ...C2_WORDS,
 ];
 
 function canAccessLevel(ageBand: string, cefrLevel: CEFRLevel): boolean {
