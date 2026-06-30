@@ -1,4 +1,2 @@
-﻿// TODO(LanguageBee): assessments layer barrel (CEFR mastery scaffold).
-export * from './cefr-checkpoints/index';
-export * from './placement/index';
-export * from './progress/index';
+// LanguageBee assessments - multilingual barrel. Target languages namespaced (es, fr, ...).
+export * as es from './es/index';
