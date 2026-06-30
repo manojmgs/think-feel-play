@@ -34,12 +34,14 @@ export interface LanguageBeeLevelProgressWidgetProps {
 }
 
 function statusLine(
+  isMasteryComplete: boolean,
   atCeiling: boolean,
   isReady: boolean,
   wordsRemaining: number,
   nextLevel: string | null,
 ): string {
-  if (atCeiling) return 'Top level reached 🏆';
+  if (isMasteryComplete) return 'Top level reached 🏆';
+  if (atCeiling) return 'New levels unlock as they grow';
   if (isReady) return `Ready to advance to ${nextLevel}`;
   return `${wordsRemaining} more words to reach ${nextLevel}`;
 }
@@ -94,7 +96,7 @@ export function LanguageBeeLevelProgressWidget({
                 </div>
                 <Progress value={view.wordsPercent} className="h-2" />
                 <p className="text-xs text-slate-500">
-                  {statusLine(view.atCeiling, view.isReady, view.wordsRemaining, view.nextLevel)}
+                  {statusLine(view.isMasteryComplete, view.atCeiling, view.isReady, view.wordsRemaining, view.nextLevel)}
                 </p>
               </div>
             );

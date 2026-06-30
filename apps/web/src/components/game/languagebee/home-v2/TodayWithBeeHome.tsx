@@ -138,6 +138,13 @@ export function TodayWithBeeHome({
     [onPlayWorld, playMagic],
   );
 
+  // "Accept the challenge" from the level strip → launch today's first world (or
+  // the first free-play world) so the motivation spike becomes a single tap.
+  const acceptChallenge = useCallback(() => {
+    const world = model.mission?.worlds[0] ?? model.regions[0]?.worlds[0];
+    if (world) startMission(world);
+  }, [model.mission, model.regions, startMission]);
+
   return (
     <div
       className="mx-auto max-w-3xl space-y-6 px-4 py-6"
@@ -238,7 +245,7 @@ export function TodayWithBeeHome({
       {model.living && <LivingGardenStrip living={model.living} lang={lang} />}
 
       {activeProgress && (
-        <NextLevelStrip progress={activeProgress} ageBand={ageBand} lang={lang} />
+        <NextLevelStrip progress={activeProgress} ageBand={ageBand} lang={lang} onAccept={acceptChallenge} />
       )}
 
       <div className="space-y-1">
