@@ -53,6 +53,8 @@ import type {
 import type { LanguageSessionKey, TargetLanguage } from './types/languageBeeLanguage';
 import { bloomForGameType } from './engine/bloom';
 import { usePromptTts } from './hooks/usePromptTts';
+import { useRevealTts } from './hooks/useRevealTts';
+import { singleLangSegments } from './engine/promptSpeech';
 
 interface FlashcardGameProps {
   profileId: string;
@@ -219,15 +221,18 @@ export function FlashcardGame({
     });
 
     if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), {
+      const id = toast.success(tFeedback(0, ageBand, instructionLang), {
         description: `"${currentQuestion.correctAnswer}"`,
         duration: timing.toastMs,
       });
+      advance.trackToast(id);
     } else {
-      toast.info(tFeedback(3, ageBand, instructionLang), {
+      const id = toast.info(tFeedback(3, ageBand, instructionLang), {
         description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
         duration: timing.toastMs,
+        closeButton: true,
       });
+      advance.trackToast(id);
     }
   };
 
@@ -280,8 +285,15 @@ export function FlashcardGame({
   // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
   const { isBlocking, replay: replayPrompt } = usePromptTts(
     ageBand,
-    currentQuestion?.prompt ?? '',
-    instructionLang,
+    singleLangSegments(currentQuestion?.prompt ?? '', instructionLang),
+  );
+
+  // Reveal pronunciation: hear the correct word in its native accent at
+  // feedback (auto for ages 3-7, tap for 8+); never blocks.
+  const { replay: replayAnswer } = useRevealTts(
+    ageBand,
+    singleLangSegments(currentQuestion?.correctAnswer ?? '', sessionKey?.language ?? instructionLang),
+    showFeedback,
   );
 
   if (!currentQuestion) {
@@ -347,7 +359,7 @@ export function FlashcardGame({
                   variant="ghost"
                   size="sm"
                   data-testid="lb-hear-prompt"
-                  onClick={replayPrompt}
+                  onClick={showFeedback ? replayAnswer : replayPrompt}
                   aria-label={tUI('hearAgain', normalizedUiLang)}
                   className="mt-3 inline-flex items-center gap-2 text-purple-600 hover:text-purple-700"
                 >

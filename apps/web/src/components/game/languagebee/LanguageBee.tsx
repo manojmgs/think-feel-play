@@ -552,6 +552,7 @@ export function LanguageBee({
           categories={mistakeMapCategories}
           queue={revisionQueue}
           lang={multiLangState.supportLanguage ?? normalizedUiLang}
+          ageBand={ageBand}
           onPractice={handleTendPlant}
         />
       </>

@@ -39,6 +39,8 @@ import { getRandomEmotionWords } from '@/data/languagebee/emotionScenarios';
 import { EQ_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
 import { usePromptTts } from './hooks/usePromptTts';
+import { useRevealTts } from './hooks/useRevealTts';
+import { singleLangSegments } from './engine/promptSpeech';
 import { getWordsByTarget, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
@@ -231,21 +233,26 @@ export function EmotionMatchingGame({
     // Growth mindset feedback with emotion support
     if (sessionKey) {
       const feedback = isCorrect ? tFeedback(0, ageBand, instructionLang) : tFeedback(3, ageBand, instructionLang);
-      toast[isCorrect ? 'success' : 'info'](feedback, {
+      const id = toast[isCorrect ? 'success' : 'info'](feedback, {
         description: `"${currentQuestion.correctAnswer}" — ${currentQuestion.word.definition}`,
         duration: timing.toastMs,
+        closeButton: !isCorrect,
       });
+      advance.trackToast(id);
     } else if (isCorrect) {
-        toast.success('You understand feelings! 💖', {
+        const id = toast.success('You understand feelings! 💖', {
           description: 'Great emotional awareness!',
           duration: timing.toastMs,
         });
+        advance.trackToast(id);
       } else {
         const correctEmotion = currentQuestion.correctAnswer.split(' ')[1];
-        toast.info('Good try! 💪', {
+        const id = toast.info('Good try! 💪', {
           description: `That situation shows "${correctEmotion}". It's okay to learn about feelings!`,
           duration: timing.toastMs,
+          closeButton: true,
         });
+        advance.trackToast(id);
       }
   };
 
@@ -302,8 +309,15 @@ export function EmotionMatchingGame({
   // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
   const { isBlocking, replay: replayPrompt } = usePromptTts(
     ageBand,
-    currentQuestion?.prompt ?? '',
-    instructionLang,
+    singleLangSegments(currentQuestion?.prompt ?? '', instructionLang),
+  );
+
+  // Reveal pronunciation: hear the correct word in its native accent at
+  // feedback (auto for ages 3-7, tap for 8+); never blocks.
+  const { replay: replayAnswer } = useRevealTts(
+    ageBand,
+    singleLangSegments(currentQuestion?.correctAnswer ?? '', sessionKey?.language ?? instructionLang),
+    showFeedback,
   );
 
   if (!currentQuestion) {
@@ -377,7 +391,7 @@ export function EmotionMatchingGame({
                     variant="ghost"
                     size="sm"
                     data-testid="lb-hear-prompt"
-                    onClick={replayPrompt}
+                    onClick={showFeedback ? replayAnswer : replayPrompt}
                     aria-label={tUI('hearAgain', normalizedUiLang)}
                     className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700"
                   >

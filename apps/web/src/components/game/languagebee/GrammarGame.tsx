@@ -28,6 +28,8 @@ import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
 import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import { usePromptTts } from './hooks/usePromptTts';
+import { useRevealTts } from './hooks/useRevealTts';
+import { instructionThenTargetSegments, singleLangSegments } from './engine/promptSpeech';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -208,13 +210,16 @@ export function GrammarGame({
     });
 
     if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+      const id = toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+      advance.trackToast(id);
     } else {
       // Scaffold the miss with the concept explanation — never "wrong".
-      toast.info(tFeedback(3, ageBand, instructionLang), {
+      const id = toast.info(tFeedback(3, ageBand, instructionLang), {
         description: q.explanation ? `${q.answer} — ${q.explanation}` : q.answer,
         duration: timing.toastMs,
+        closeButton: true,
       });
+      advance.trackToast(id);
     }
   };
 
@@ -222,10 +227,23 @@ export function GrammarGame({
   const progress = questions.length ? ((currentIndex + 1) / questions.length) * 100 : 0;
 
   // Prompt read-aloud: blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  // Bilingual prompt ("instruction: target fragment"): the instruction is
+  // spoken in the UI language, then the target fragment in its native accent.
   const { isBlocking, replay: replayPrompt } = usePromptTts(
     ageBand,
-    currentQuestion?.prompt ?? '',
-    instructionLang,
+    instructionThenTargetSegments(
+      currentQuestion?.prompt ?? '',
+      instructionLang,
+      sessionKey?.language ?? instructionLang,
+    ),
+  );
+
+  // Reveal pronunciation: hear the correct answer in its native accent at
+  // feedback (auto for ages 3-7, tap for 8+); never blocks.
+  const { replay: replayAnswer } = useRevealTts(
+    ageBand,
+    singleLangSegments(currentQuestion?.answer ?? '', sessionKey?.language ?? instructionLang),
+    showFeedback,
   );
 
   if (!currentQuestion) {
@@ -299,7 +317,7 @@ export function GrammarGame({
                     variant="ghost"
                     size="sm"
                     data-testid="lb-hear-prompt"
-                    onClick={replayPrompt}
+                    onClick={showFeedback ? replayAnswer : replayPrompt}
                     aria-label={tUI('hearAgain', normalizedUiLang)}
                     className="inline-flex items-center gap-2 text-emerald-600 hover:text-emerald-700"
                   >

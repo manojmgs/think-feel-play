@@ -30,6 +30,7 @@ import type { LanguageSessionKey } from './types/languageBeeLanguage';
 import { tUI } from './i18n/i18n';
 import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
 import { usePromptTts } from './hooks/usePromptTts';
+import { singleLangSegments } from './engine/promptSpeech';
 import { BeeCharacter } from './BeeCharacter';
 import { CafeScene } from './CafeScene';
 import { SparkleBurst } from './SparkleBurst';
@@ -94,7 +95,10 @@ export function BeeCafeGame({
   const beat = state ? currentBeat(state) : null;
 
   // Prompt TTS in the SUPPORT (comfort) language — narration, not the phrases.
-  const { isBlocking, isSpeaking, replay } = usePromptTts(ageBand, beat?.prompt ?? '', supportLanguage);
+  const { isBlocking, isSpeaking, replay } = usePromptTts(
+    ageBand,
+    singleLangSegments(beat?.prompt ?? '', supportLanguage),
+  );
 
   const finishGame = useCallback(
     (finalResults: QuestionResult[]) => {
