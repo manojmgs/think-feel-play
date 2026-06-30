@@ -1,27 +1,39 @@
 // @languagebee-mode
 /**
- * NextLevelStrip — "how close am I to my next level?" (child home, motivating).
+ * GrowthStrip — one coherent "your growth" card (child home, motivating).
  *
+ * Merges the level climb (hero) with the living-garden signals (footer) into a
+ * single, uncluttered story: where you are → where you're going → your move.
  * Reads the pure `getLevelUpProgress` view-model (single source of truth shared
- * with the parent dashboard) and renders a game-like climb: current → next CEFR
- * badges, a growth bar, and a challenge-positive line. Shame-free: never shows a
- * deficit as failure, only "words to grow" and an encouraging push. No points,
- * badges, XP, or streaks (Commandment 3).
+ * with the parent dashboard) for the climb, plus an optional `LivingProgress`
+ * for the garden footer (flowers grown / plants to tend / warm welcome-back).
+ * Shame-free: never shows a deficit as failure, only "words to grow" and an
+ * encouraging push. No points, badges, XP, or streaks (Commandment 3).
  */
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { tUI } from '../i18n/i18n';
 import type { LanguageBeeUIKey } from '../i18n/i18n';
 import type { LanguageCEFRProgress } from '../types/languageBeeLanguage';
+import type { LivingProgress, AbsenceTone } from '../domain/livingProgress';
 import { getLevelUpProgress, type LevelUpProgress } from '../engine/levelUpProgress';
 
-export interface NextLevelStripProps {
+export interface GrowthStripProps {
   readonly progress: LanguageCEFRProgress;
   readonly ageBand: string;
   readonly lang: string;
+  /** Optional living-garden signals shown as a subtle footer. */
+  readonly living?: LivingProgress;
   /** Launch play to keep climbing. Omitted → no CTA (read-only contexts). */
   readonly onAccept?: () => void;
 }
+
+/** Gentle re-entry tone → welcome copy (never streak/loss framing, AC1.4). */
+const WELCOME_KEY: Record<AbsenceTone, 'homeWelcomeFresh' | 'homeWelcomeReturning' | 'homeWelcomeBack'> = {
+  fresh: 'homeWelcomeFresh',
+  returning: 'homeWelcomeReturning',
+  'welcome-back': 'homeWelcomeBack',
+};
 
 /** Words-left threshold where we switch to goal-gradient "so close" framing. */
 const NEAR_GOAL = 3;
@@ -48,7 +60,7 @@ function selectState(v: LevelUpProgress): StripState {
   return { messageKey: 'homeNextLevelKeepGoing', showWordsLeft: true, ctaKey: 'homeNextLevelCta', celebrate: false };
 }
 
-export function NextLevelStrip({ progress, ageBand, lang, onAccept }: NextLevelStripProps) {
+export function GrowthStrip({ progress, ageBand, lang, living, onAccept }: GrowthStripProps) {
   const view = getLevelUpProgress(progress, ageBand);
   const state = selectState(view);
   const target = view.nextLevel ?? view.lockedNextLevel;
@@ -117,6 +129,8 @@ export function NextLevelStrip({ progress, ageBand, lang, onAccept }: NextLevelS
         )}
       </div>
 
+      {living && <GardenFooter living={living} lang={lang} />}
+
       {state.ctaKey && onAccept && (
         <Button
           onClick={onAccept}
@@ -127,6 +141,29 @@ export function NextLevelStrip({ progress, ageBand, lang, onAccept }: NextLevelS
         </Button>
       )}
     </motion.section>
+  );
+}
+
+/** Subtle living-garden footer: flowers grown, plants to tend, warm welcome. */
+function GardenFooter({ living, lang }: { living: LivingProgress; lang: string }) {
+  const welcome = living.absenceTone !== 'fresh' ? tUI(WELCOME_KEY[living.absenceTone], lang) : null;
+  return (
+    <div
+      className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t pt-3 text-xs"
+      style={{ borderColor: 'var(--color-border-soft, rgba(0,0,0,0.08))', color: 'var(--color-text-secondary, #6b7280)' }}
+    >
+      {living.hasAnyGrowth ? (
+        <>
+          <span className="font-semibold">🌻 {living.wordsGrown} {tUI('homeFlowersGrownLabel', lang)}</span>
+          {living.plantsNeedingCare > 0 && (
+            <span className="font-semibold">🌱 {living.plantsNeedingCare} {tUI('homePlantsToTendLabel', lang)}</span>
+          )}
+        </>
+      ) : (
+        <span>{tUI('homeEmptyGarden', lang)}</span>
+      )}
+      {welcome && <span className="ml-auto italic">{welcome}</span>}
+    </div>
   );
 }
 
