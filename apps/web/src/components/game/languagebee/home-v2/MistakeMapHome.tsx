@@ -18,7 +18,9 @@ import type {
   MistakeCategorySummary,
   RevisionQueueItem,
 } from '../engine/mistakes';
+import { repairThreshold } from '../engine/mistakes';
 import type { MistakeEvent } from '../types/mistakes';
+import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
 type TUIKey = Parameters<typeof tUI>[0];
 
@@ -31,6 +33,7 @@ export interface MistakeMapHomeProps {
   readonly categories: readonly MistakeCategorySummary[];
   readonly queue: readonly MistakeMapQueueItem[];
   readonly lang: string;
+  readonly ageBand: AgeBand;
   readonly onPractice: (event: MistakeEvent) => void;
 }
 
@@ -41,7 +44,7 @@ const CATEGORY_META: Record<MistakeCategory, { emoji: string; key: TUIKey }> = {
   'sentences-i-rebuild': { emoji: '🧱', key: 'mmCatSentences' },
 };
 
-export function MistakeMapHome({ categories, queue, lang, onPractice }: MistakeMapHomeProps) {
+export function MistakeMapHome({ categories, queue, lang, ageBand, onPractice }: MistakeMapHomeProps) {
   const reduce = useReducedMotion();
 
   return (
@@ -79,6 +82,7 @@ export function MistakeMapHome({ categories, queue, lang, onPractice }: MistakeM
                     key={item.event.id}
                     item={item}
                     lang={lang}
+                    ageBand={ageBand}
                     index={index}
                     reduce={!!reduce}
                     onPractice={onPractice}
@@ -117,17 +121,24 @@ function CategoryCard({ summary, lang }: { summary: MistakeCategorySummary; lang
 function QueueRow({
   item,
   lang,
+  ageBand,
   index,
   reduce,
   onPractice,
 }: {
   item: MistakeMapQueueItem;
   lang: string;
+  ageBand: AgeBand;
   index: number;
   reduce: boolean;
   onPractice: (event: MistakeEvent) => void;
 }) {
   const meta = CATEGORY_META[item.category];
+  // When the bloom barrier needs more than one good repair (8+ band), a child who
+  // already landed one should see that just one practice remains — a calm, growth
+  // cue, never a score (Commandments 1, 3).
+  const remaining = repairThreshold(ageBand) - item.event.repairSuccesses;
+  const showOneMore = item.event.repairSuccesses > 0 && remaining === 1;
   return (
     <motion.li
       initial={reduce ? false : { opacity: 0, y: 8 }}
@@ -147,6 +158,17 @@ function QueueRow({
         <div className="text-xs" style={{ color: 'var(--color-text-secondary, #6b7280)' }}>
           {tUI(meta.key, lang)}
         </div>
+        {showOneMore && (
+          <div
+            className="mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold"
+            style={{
+              background: 'var(--color-surface-2, #ecfccb)',
+              color: 'var(--color-heading, #1f2937)',
+            }}
+          >
+            {tUI('mmOneMoreToGo', lang)}
+          </div>
+        )}
       </div>
       <button
         type="button"

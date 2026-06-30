@@ -7,6 +7,7 @@
  * it waits for an explicit tap (requireTap) with a long safety auto-advance.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { resolveFeedbackTiming, type FeedbackQuality, type FeedbackTiming } from '../engine/feedbackTiming';
 
 export interface FeedbackAdvance {
@@ -16,12 +17,18 @@ export interface FeedbackAdvance {
   readonly schedule: (qualityRank: FeedbackQuality, onAdvance: () => void) => FeedbackTiming;
   /** Advance immediately (tap "Next" or skip). */
   readonly advanceNow: () => void;
+  /**
+   * Register the feedback toast for this answer so it is dismissed automatically
+   * when the child advances — the toast never lingers over the "Next" button.
+   */
+  readonly trackToast: (id: string | number) => void;
 }
 
 export function useFeedbackAdvance(ageBand: string): FeedbackAdvance {
   const [needsTap, setNeedsTap] = useState(false);
   const timerRef = useRef<number | null>(null);
   const advanceRef = useRef<(() => void) | null>(null);
+  const toastIdRef = useRef<string | number | null>(null);
 
   const clear = useCallback(() => {
     if (timerRef.current !== null) {
@@ -30,26 +37,39 @@ export function useFeedbackAdvance(ageBand: string): FeedbackAdvance {
     }
   }, []);
 
+  const dismissToast = useCallback(() => {
+    if (toastIdRef.current !== null) {
+      toast.dismiss(toastIdRef.current);
+      toastIdRef.current = null;
+    }
+  }, []);
+
+  const trackToast = useCallback((id: string | number) => {
+    toastIdRef.current = id;
+  }, []);
+
   const advanceNow = useCallback(() => {
     clear();
+    dismissToast();
     setNeedsTap(false);
     advanceRef.current?.();
     advanceRef.current = null;
-  }, [clear]);
+  }, [clear, dismissToast]);
 
   const schedule = useCallback(
     (qualityRank: FeedbackQuality, onAdvance: () => void): FeedbackTiming => {
       clear();
+      dismissToast();
       const timing = resolveFeedbackTiming(ageBand, qualityRank);
       advanceRef.current = onAdvance;
       setNeedsTap(timing.requireTap);
       timerRef.current = window.setTimeout(advanceNow, timing.autoAdvanceMs);
       return timing;
     },
-    [ageBand, clear, advanceNow],
+    [ageBand, clear, dismissToast, advanceNow],
   );
 
   useEffect(() => clear, [clear]);
 
-  return { needsTap, schedule, advanceNow };
+  return { needsTap, schedule, advanceNow, trackToast };
 }

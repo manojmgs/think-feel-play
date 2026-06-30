@@ -27,6 +27,10 @@ import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/w
 import { tUI, tFeedback } from './i18n/i18n';
 import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import { usePromptTts } from './hooks/usePromptTts';
+import { useRevealTts } from './hooks/useRevealTts';
+import { CLOZE_BLANK } from './engine/cloze';
+import { singleLangSegments } from './engine/promptSpeech';
+import { ClozeText } from './ClozeText';
 import {
   resolveLanguageBeeInstructionLanguage,
   resolveLanguageBeeUiLanguage,
@@ -78,7 +82,7 @@ function clozeFor(word: LangWord, lang: string): string | null {
   if (!sentence || !target) return null;
   const matcher = new RegExp(`\\b${escapeRegExp(target)}\\b`, 'i');
   if (!matcher.test(sentence)) return null;
-  return sentence.replace(matcher, '____');
+  return sentence.replace(matcher, CLOZE_BLANK);
 }
 
 /** Build the visible prompt for an interleaved item, per its format. */
@@ -225,12 +229,15 @@ export function WordChallengeGame({
     });
 
     if (qualityRank === 0) {
-      toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+      const id = toast.success(tFeedback(0, ageBand, instructionLang), { duration: timing.toastMs });
+      advance.trackToast(id);
     } else {
-      toast.info(tFeedback(3, ageBand, instructionLang), {
+      const id = toast.info(tFeedback(3, ageBand, instructionLang), {
         description: `"${q.correctAnswer}" — ${tField(q.word.definition, instructionLang)}`,
         duration: timing.toastMs,
+        closeButton: true,
       });
+      advance.trackToast(id);
     }
   };
 
@@ -238,10 +245,24 @@ export function WordChallengeGame({
   const progress = questions.length ? ((currentIndex + 1) / questions.length) * 100 : 0;
 
   // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  // Sentence-to-word items are a target-language cloze (spoken in its accent,
+  // gap → pause); flashcard / meaning items are UI-language instructions.
   const { isBlocking, replay: replayPrompt } = usePromptTts(
     ageBand,
-    currentQuestion?.prompt ?? '',
-    instructionLang,
+    singleLangSegments(
+      currentQuestion?.prompt ?? '',
+      currentQuestion?.format === 'sentence-to-word'
+        ? (sessionKey?.language ?? instructionLang)
+        : instructionLang,
+    ),
+  );
+
+  // Reveal pronunciation: hear the correct word in its native accent at
+  // feedback (auto for ages 3-7, tap for 8+); never blocks.
+  const { replay: replayAnswer } = useRevealTts(
+    ageBand,
+    singleLangSegments(currentQuestion?.correctAnswer ?? '', sessionKey?.language ?? instructionLang),
+    showFeedback,
   );
 
   if (!currentQuestion) {
@@ -298,14 +319,19 @@ export function WordChallengeGame({
 
               <div className="mb-8 p-6 bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl border-2 border-amber-200">
                 <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed break-words">
-                  {currentQuestion.prompt}
+                  <ClozeText
+                    prompt={currentQuestion.prompt}
+                    reveal={showFeedback}
+                    answer={currentQuestion.correctAnswer}
+                    blankColor="bg-amber-300"
+                  />
                 </p>
                 <div className="mt-3 text-center">
                   <Button
                     variant="ghost"
                     size="sm"
                     data-testid="lb-hear-prompt"
-                    onClick={replayPrompt}
+                    onClick={showFeedback ? replayAnswer : replayPrompt}
                     aria-label={tUI('hearAgain', normalizedUiLang)}
                     className="inline-flex items-center gap-2 text-amber-600 hover:text-amber-700"
                   >

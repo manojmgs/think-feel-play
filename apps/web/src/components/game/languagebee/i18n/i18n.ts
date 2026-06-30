@@ -184,6 +184,7 @@ export type LanguageBeeUIKey =
   | 'mmCount'
   | 'mmQueueTitle'
   | 'mmPractice'
+  | 'mmOneMoreToGo'
   | 'learnTitle'
   | 'learnBuilding'
   | 'learnEmpty'
@@ -483,7 +484,7 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
     en: 'Feeling Forest', hi: 'भावना वन', es: 'Bosque de Emociones', fr: 'Forêt des Émotions', ar: 'غابة المشاعر', de: 'Gefühlswald',
   },
   worldMemoryMatch: {
-    en: 'Memory Match', hi: 'याद मिलान', es: 'Juego de Memoria', fr: 'Jeu de Mémoire', ar: 'لعبة الذاكرة', de: 'Gedächtnisspiel',
+    en: 'Word Match', hi: 'शब्द जोड़ो', es: 'Empareja Palabras', fr: 'Associe les Mots', ar: 'طابق الكلمات', de: 'Wörter zuordnen',
   },
   worldFillTheBlank: {
     en: 'Fill the Blank', hi: 'खाली जगह भरो', es: 'Completa el Hueco', fr: 'Complète le Vide', ar: 'املأ الفراغ', de: 'Lückenfüller',
@@ -635,6 +636,9 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   mmPractice: {
     en: 'Practice', hi: 'अभ्यास', es: 'Practicar', fr: 'Pratiquer', ar: 'تدرّب', de: 'Üben',
+  },
+  mmOneMoreToGo: {
+    en: 'One more to go! 🌱', hi: 'बस एक और! 🌱', es: '¡Una más y listo! 🌱', fr: 'Encore une fois ! 🌱', ar: 'مرة أخرى فقط! 🌱', de: 'Nur noch eine! 🌱',
   },
   learnTitle: {
     en: 'Learning with Bee 🐝', hi: 'मधु के साथ सीखना 🐝', es: 'Aprende con Bee 🐝', fr: 'Apprendre avec Bee 🐝', ar: 'تعلّم مع النحلة 🐝', de: 'Lernen mit Bee 🐝',

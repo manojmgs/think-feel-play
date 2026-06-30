@@ -433,6 +433,61 @@ export const stopSpeaking = () => {
   }
 };
 
+/** One language-tagged chunk of speech (text + the voice language to use). */
+export interface SpeechSegment {
+  readonly text: string;
+  readonly lang: string;
+}
+
+/**
+ * Speak a list of language-tagged segments sequentially, each in its own voice/
+ * accent (e.g. an English instruction followed by a Spanish phrase). Reuses
+ * {@link speakText}'s per-language voice selection by chaining one segment's
+ * completion into the next.
+ *
+ * Returns a cancel handle; call it (e.g. on unmount) to stop mid-sequence so no
+ * further segments are spoken. `onEnd` fires once the final segment completes;
+ * `onError` (falling back to `onEnd`) fires if any segment fails.
+ */
+export const speakSequence = (
+  segments: readonly SpeechSegment[],
+  onStart?: () => void,
+  onEnd?: () => void,
+  onError?: () => void,
+  rateOverride?: number,
+): (() => void) => {
+  const queue = segments.filter((s) => s.text && s.text.trim().length > 0);
+  let cancelled = false;
+
+  const speakAt = (index: number): void => {
+    if (cancelled) return;
+    if (index >= queue.length) {
+      onEnd?.();
+      return;
+    }
+    speakText(
+      queue[index].text,
+      queue[index].lang,
+      index === 0 ? onStart : undefined,
+      () => speakAt(index + 1),
+      onError ?? onEnd,
+      rateOverride,
+    );
+  };
+
+  if (queue.length === 0) {
+    onEnd?.();
+  } else {
+    speakAt(0);
+  }
+
+  return () => {
+    cancelled = true;
+    stopSpeaking();
+  };
+};
+
+
 let ttsUnlockInstalled = false;
 let ttsUnlocked = false;
 

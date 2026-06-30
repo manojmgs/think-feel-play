@@ -38,6 +38,10 @@ import {
 import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { bloomForGameType } from './engine/bloom';
 import { usePromptTts } from './hooks/usePromptTts';
+import { useRevealTts } from './hooks/useRevealTts';
+import { CLOZE_BLANK } from './engine/cloze';
+import { clozeSentenceSegments, singleLangSegments } from './engine/promptSpeech';
+import { ClozeText } from './ClozeText';
 import { getWordsByTarget, getDistractorsForWord, getWordsByIds } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
@@ -65,7 +69,7 @@ function buildCefrClozePrompt(sentence: string, targetWord: string): string | nu
   const escaped = targetWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const matcher = new RegExp(escaped, 'i');
   if (!matcher.test(sentence)) return null;
-  return sentence.replace(matcher, '____');
+  return sentence.replace(matcher, CLOZE_BLANK);
 }
 
 /** Builds the CEFR cloze prompt for a word, falling back to a meaning-hint cloze. */
@@ -77,7 +81,7 @@ function buildCefrSentencePrompt(
   const exampleText = langWord.target.exampleSentence
     ? tField(langWord.target.exampleSentence, targetLanguage)
     : '';
-  return buildCefrClozePrompt(exampleText, langWord.target.word) ?? `____ — ${definitionText}`;
+  return buildCefrClozePrompt(exampleText, langWord.target.word) ?? `${CLOZE_BLANK} — ${definitionText}`;
 }
 
 /** Unbiased Fisher–Yates shuffle so the answer position is uniformly random. */
@@ -339,10 +343,23 @@ export function SentenceToWordGame({
   const progress = ((currentIndex + 1) / questions.length) * 100;
 
   // Prompt read-aloud: mandatory blocking for ages 3-7, tap-to-hear for 8+ (§18).
+  // The cloze sentence is the target language (gap → brief spoken pause); only
+  // the meaning-hint fallback is read in the UI language.
   const { isBlocking, replay: replayPrompt } = usePromptTts(
     ageBand,
-    currentQuestion?.prompt ?? '',
-    instructionLang,
+    clozeSentenceSegments(
+      currentQuestion?.prompt ?? '',
+      sessionKey?.language ?? instructionLang,
+      instructionLang,
+    ),
+  );
+
+  // Reveal pronunciation: hear the correct word in its native accent at
+  // feedback (auto for ages 3-7, tap for 8+); never blocks.
+  const { replay: replayAnswer } = useRevealTts(
+    ageBand,
+    singleLangSegments(currentQuestion?.correctAnswer ?? '', sessionKey?.language ?? instructionLang),
+    showFeedback,
   );
 
   if (!currentQuestion) {
@@ -405,31 +422,19 @@ export function SentenceToWordGame({
               {/* Sentence with Blank */}
               <div className="mb-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border-2 border-blue-200">
                 <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
-                  {showFeedback
-                    ? currentQuestion.prompt.split('____').flatMap((part, i) =>
-                        i === 0
-                          ? [part]
-                          : [
-                              <motion.span
-                                key={`fill-${i}`}
-                                initial={{ opacity: 0, y: -24, scale: 0.8 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                transition={{ type: 'spring', stiffness: 400, damping: 18 }}
-                                className="text-green-600 underline decoration-green-400 underline-offset-4"
-                              >
-                                {currentQuestion.correctAnswer}
-                              </motion.span>,
-                              part,
-                            ],
-                      )
-                    : currentQuestion.prompt}
+                  <ClozeText
+                    prompt={currentQuestion.prompt}
+                    reveal={showFeedback}
+                    answer={currentQuestion.correctAnswer}
+                    blankColor="bg-blue-300"
+                  />
                 </p>
                 <div className="mt-3 text-center">
                   <Button
                     variant="ghost"
                     size="sm"
                     data-testid="lb-hear-prompt"
-                    onClick={replayPrompt}
+                    onClick={showFeedback ? replayAnswer : replayPrompt}
                     aria-label={tUI('hearAgain', normalizedUiLang)}
                     className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700"
                   >
