@@ -68,8 +68,14 @@ describe('grammarSelect engine', () => {
 
   it('returns no grammar for unauthored target languages', () => {
     expect(getGrammarByTarget('en', 'A2', '8-10')).toHaveLength(0);
-    expect(getGrammarByTarget('fr', 'A2', '8-10')).toHaveLength(0);
     expect(getGrammarByTarget('hi', 'A2', '8-10')).toHaveLength(0);
+  });
+
+  it('serves authored French grammar (A1) via fallback for ages 8+', () => {
+    // French A1 is authored; an A2 request falls back to the highest authored
+    // level at/below A2 (A1), so 8-10 learners get a playable French slice.
+    expect(getGrammarByTarget('fr', 'A2', '8-10').length).toBeGreaterThan(0);
+    expect(effectiveGrammarLevel('fr', 'A2')).toBe('A1');
   });
 
   it('caps the session to the requested count', () => {

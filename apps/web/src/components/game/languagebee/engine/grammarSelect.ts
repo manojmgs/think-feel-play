@@ -17,6 +17,7 @@
  */
 import type { GrammarConcept, GrammarPracticeItem } from '../types/languageBeeGrammar';
 import { ES_GRAMMAR_CONCEPTS } from '../data/grammar/es/index';
+import { FR_GRAMMAR_CONCEPTS } from '../data/grammar/fr/index';
 import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../domain/cefr';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 
@@ -27,9 +28,11 @@ export interface GrammarSessionItem {
   readonly item: GrammarPracticeItem;
 }
 
-/** Only Spanish grammar is authored today; other targets fall back to vocab games. */
+/** Spanish + French grammar are authored; other targets fall back to vocab games. */
 function conceptsForLanguage(language: TargetLanguage): readonly GrammarConcept[] {
-  return language === 'es' ? ES_GRAMMAR_CONCEPTS : [];
+  if (language === 'es') return ES_GRAMMAR_CONCEPTS;
+  if (language === 'fr') return FR_GRAMMAR_CONCEPTS;
+  return [];
 }
 
 function canAccessLevel(ageBand: string, cefr: CEFRLevel): boolean {
