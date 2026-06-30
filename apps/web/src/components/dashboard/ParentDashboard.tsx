@@ -41,6 +41,7 @@ import {
 } from './widgets/ParentDashboardWidgets';
 import { ChildStoryBubbles } from './widgets/ChildStoryBubbles';
 import { PillarRingGrid } from './widgets/PillarRingGrid';
+import { LanguageBeeLevelProgressWidget } from './widgets/LanguageBeeLevelProgressWidget';
 import { RecentActivityCard } from './widgets/RecentActivityCard';
 import { BottomNav } from './widgets/BottomNav';
 import type { ParentDashboardProps } from '@/components/dashboard/parent/parentDashboardTypes';
@@ -501,6 +502,14 @@ export function ParentDashboard({
                 onPillarClick={(id) => toast({ title: "Thinking Pillar", description: `${id} details coming soon` })}
               />
             </section>
+
+            {/* LanguageBee CEFR level progress (per started language) */}
+            {selectedChildId && (
+              <LanguageBeeLevelProgressWidget
+                profileId={String(selectedChildId)}
+                ageBand={childAgeBand}
+              />
+            )}
 
             {/* Highlights */}
             <HighlightsWidget
