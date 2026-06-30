@@ -17,7 +17,7 @@
  */
 import type { GrammarConcept, GrammarPracticeItem } from '../types/languageBeeGrammar';
 import { ES_GRAMMAR_CONCEPTS } from '../data/grammar/es/index';
-import { AGE_BAND_CEFR_ACCESS } from '../types/languageBeeLanguage';
+import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 
 /** One practice item paired with its parent concept context. */
@@ -36,22 +36,20 @@ function canAccessLevel(ageBand: string, cefr: CEFRLevel): boolean {
   return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(cefr);
 }
 
-/** CEFR ascending — local so the pure engine stays free of domain imports. */
-const CEFR_ASCENDING: readonly CEFRLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1'];
-
 /**
  * The grammar level actually served for a requested CEFR: the highest AUTHORED
- * grammar level at or below `cefr`. Grammar is authored only up to A2 today, so
- * a B1+ learner reviews A2 grammar (the ceiling) instead of hitting an empty
- * "coming soon" dead-end. Returns null when nothing is authored at/below the
- * request (e.g. an unauthored target language).
+ * grammar level at or below `cefr`, walking down the canonical CEFR order.
+ * Spanish grammar is authored A1–C2, so a requested C2 returns C2; a language
+ * with sparser content falls back to its highest authored level at/below the
+ * request instead of hitting an empty "coming soon" dead-end. Returns null when
+ * nothing is authored at/below the request (e.g. an unauthored target language).
  */
-function effectiveGrammarLevel(language: TargetLanguage, cefr: CEFRLevel): CEFRLevel | null {
-  const ceiling = CEFR_ASCENDING.indexOf(cefr);
+export function effectiveGrammarLevel(language: TargetLanguage, cefr: CEFRLevel): CEFRLevel | null {
+  const ceiling = CEFR_LEVELS_ORDER.indexOf(cefr);
   if (ceiling < 0) return null;
   const authored = new Set(conceptsForLanguage(language).map((c) => c.cefr));
   for (let i = ceiling; i >= 0; i--) {
-    if (authored.has(CEFR_ASCENDING[i])) return CEFR_ASCENDING[i];
+    if (authored.has(CEFR_LEVELS_ORDER[i])) return CEFR_LEVELS_ORDER[i];
   }
   return null;
 }
