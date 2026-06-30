@@ -34,8 +34,7 @@ import { useLanguageBeeHomeModel } from './useLanguageBeeHomeModel';
 import { MissionHeroCard } from './MissionHeroCard';
 import { RegionRow } from './RegionRow';
 import { WorldTile } from './WorldTile';
-import { LivingGardenStrip } from './LivingGardenStrip';
-import { NextLevelStrip } from './NextLevelStrip';
+import { GrowthStrip } from './GrowthStrip';
 import { BeeCafeFeaturedTile } from './BeeCafeFeaturedTile';
 
 export interface TodayWithBeeHomeProps {
@@ -242,10 +241,14 @@ export function TodayWithBeeHome({
         />
       )}
 
-      {model.living && <LivingGardenStrip living={model.living} lang={lang} />}
-
       {activeProgress && (
-        <NextLevelStrip progress={activeProgress} ageBand={ageBand} lang={lang} onAccept={acceptChallenge} />
+        <GrowthStrip
+          progress={activeProgress}
+          ageBand={ageBand}
+          lang={lang}
+          living={model.living ?? undefined}
+          onAccept={acceptChallenge}
+        />
       )}
 
       <div className="space-y-1">
