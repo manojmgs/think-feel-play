@@ -15,13 +15,8 @@
  * Old file: sessions + streaks | New file: language + CEFR
  */
 
-import {
-  defaultLanguageCEFRProgress,
-  shouldLevelUp,
-  shouldLevelDown,
-  CEFR_LEVELS_ORDER,
-} from '../types/languageBeeLanguage';
-import { CEFR_LEVEL_META } from '../types/languageBeeLanguage';
+import { defaultLanguageCEFRProgress, shouldLevelUp, shouldLevelDown } from '../engine/adaptiveLevel';
+import { CEFR_LEVELS_ORDER, CEFR_LEVEL_META } from '../domain/cefr';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress, SupportLanguage } from '../types/languageBeeLanguage';
 
 // ── Storage contract ──────────────────────────────────────────────────────────

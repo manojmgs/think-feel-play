@@ -22,7 +22,7 @@ import {
   CEFR_LEVELS_ORDER,
   getPlacementMaxCEFRLevel,
   isCEFRAtOrBelow,
-} from '../types/languageBeeLanguage';
+} from '../domain/cefr';
 import type {
   CEFRLevel,
   TargetLanguage,

@@ -22,7 +22,7 @@ import type {
   LanguageGameType,
 } from '@pequemente/shared/types/languagebee';
 import { isLanguageGameAllowedForAge, compareGameBloomDepth } from '../engine/bloom';
-import { CEFR_ORDER } from '../types/languageBeeLanguage';
+import { CEFR_ORDER } from '../domain/cefr';
 
 // Re-export the canonical CEFR ordering so existing world consumers keep a
 // stable import path while the single source of truth lives in the types module.

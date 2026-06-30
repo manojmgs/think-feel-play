@@ -17,7 +17,7 @@
  */
 import type { GrammarConcept, GrammarPracticeItem } from '../types/languageBeeGrammar';
 import { ES_GRAMMAR_CONCEPTS } from '../data/grammar/es/index';
-import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../types/languageBeeLanguage';
+import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../domain/cefr';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 
 /** One practice item paired with its parent concept context. */
