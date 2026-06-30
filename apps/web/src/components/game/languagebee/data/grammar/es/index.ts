@@ -13,21 +13,19 @@ import * as a2 from './a2/index';
 import * as b1 from './b1/index';
 import * as b2 from './b2/index';
 import * as c1 from './c1/index';
+import * as c2 from './c2/index';
 
 /** Flatten every named GrammarConcept[] export of a level barrel into one array. */
 function collectConcepts(barrel: Record<string, unknown>): GrammarConcept[] {
   return Object.values(barrel).filter(Array.isArray).flat() as GrammarConcept[];
 }
 
-/**
- * All authored Spanish grammar concepts (A1 + A2 + B1 + B2 + C1). The C2 barrel
- * is an empty stub today, so it is intentionally excluded until that content
- * lands.
- */
+/** All authored Spanish grammar concepts (A1 + A2 + B1 + B2 + C1 + C2). */
 export const ES_GRAMMAR_CONCEPTS: GrammarConcept[] = [
   ...collectConcepts(a1 as unknown as Record<string, unknown>),
   ...collectConcepts(a2 as unknown as Record<string, unknown>),
   ...collectConcepts(b1 as unknown as Record<string, unknown>),
   ...collectConcepts(b2 as unknown as Record<string, unknown>),
   ...collectConcepts(c1 as unknown as Record<string, unknown>),
+  ...collectConcepts(c2 as unknown as Record<string, unknown>),
 ];
