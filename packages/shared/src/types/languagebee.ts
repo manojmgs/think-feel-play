@@ -38,10 +38,11 @@ export type TargetLanguage = 'en' | 'es' | 'fr' | 'hi';
 /**
  * Support language — the language used for help text, definitions, and UI comfort.
  * Chosen by the child/parent via the language switcher.
- * Deliberately the same union as TargetLanguage so any learned language
- * can also be used as the help language.
+ * Aliases the UI-supported set (SupportedLanguage) so help text is only offered
+ * in languages the shell is actually translated into — distinct from the
+ * learnable TargetLanguage set.
  */
-export type SupportLanguage = TargetLanguage;
+export type SupportLanguage = SupportedLanguage;
 
 /**
  * CEFR proficiency level.
