@@ -48,7 +48,7 @@ export interface LanguageMeta {
   /** BCP-47 locale tag for TTS */
   readonly ttsLocale: string;
   /** CEFR levels with content available (grows as word banks are authored) */
-  readonly availableLevels: CEFRLevel[];
+  readonly availableLevels: readonly CEFRLevel[];
 }
 
 /** Supported target languages with metadata — Phase 2: EN + ES + FR + HI */
