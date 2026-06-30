@@ -1,11 +1,7 @@
 // @languagebee-mode
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
-import {
-  AGE_BAND_CEFR_ACCESS,
-  CEFR_LEVELS_ORDER,
-  type CEFRLevel,
-  type LanguageCEFRProgress,
-} from '../types/languageBeeLanguage';
+import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../domain/cefr';
+import type { CEFRLevel, LanguageCEFRProgress } from '../types/languageBeeLanguage';
 
 export type LanguageBeePracticeMode = 'adaptive' | 'focused-practice' | 'review';
 
