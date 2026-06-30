@@ -3,8 +3,8 @@
  * LevelUpCelebration — shared CEFR level-up overlay.
  *
  * A "wow moment" (Commandment 9) shown when a child reaches a new CEFR level.
- * Identity/growth framing only — no points, no score. Reused by both the classic
- * home and the Today-with-Bee mission home so the moment stays consistent (DRY).
+ * Identity/growth framing only — no points, no score. Rendered by the Today-with-Bee
+ * home (the production LanguageBee home) when a session promotes the child's level.
  */
 import { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
