@@ -4,6 +4,7 @@ import {
   saveReflection,
   loadReflections,
   getReflectionCount,
+  toMetadataOnlyReflectionResult,
   type ReflectionStoragePort,
 } from '../domain/reflectionRepository';
 import type { ReflectionResult } from '../engine/reflection';
@@ -68,5 +69,43 @@ describe('reflectionRepository', () => {
   it('tolerates corrupt stored JSON', () => {
     storage.setItem('languagebee_reflections_v1:child-1', '{not json');
     expect(loadReflections(storage, PROFILE)).toEqual([]);
+  });
+});
+
+describe('reflectionRepository — free-text never reaches localStorage', () => {
+  let storage: ReflectionStoragePort;
+  beforeEach(() => {
+    storage = makeStorage();
+  });
+
+  it('toMetadataOnlyReflectionResult strips responseText', () => {
+    const safe = toMetadataOnlyReflectionResult(
+      result({ mode: 'text', responseText: 'a private thought', engaged: true }),
+    );
+    expect('responseText' in safe).toBe(false);
+    expect(safe.mode).toBe('text');
+    expect(safe.engaged).toBe(true);
+  });
+
+  it('toMetadataOnlyReflectionResult is a no-op when there is no text', () => {
+    const original = result({ responseId: 'reread' });
+    expect(toMetadataOnlyReflectionResult(original)).toBe(original);
+  });
+
+  it('saveReflection persists metadata but never the free text', () => {
+    saveReflection(storage, PROFILE, result({ mode: 'text', responseText: 'secret', engaged: true }));
+    const stored = storage.getItem('languagebee_reflections_v1:child-1') ?? '';
+    expect(stored).not.toContain('secret');
+    expect(stored).not.toContain('responseText');
+    const [persisted] = loadReflections(storage, PROFILE);
+    expect(persisted.responseText).toBeUndefined();
+    expect(persisted.engaged).toBe(true);
+  });
+
+  it('non-text reflections still persist their tap-option metadata', () => {
+    saveReflection(storage, PROFILE, result({ mode: 'strategy', responseId: 'reread' }));
+    const [persisted] = loadReflections(storage, PROFILE);
+    expect(persisted.responseId).toBe('reread');
+    expect(persisted.responseText).toBeUndefined();
   });
 });

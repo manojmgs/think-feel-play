@@ -65,6 +65,9 @@ import { UnifiedSessionService, createLanguageBeeSession, getCurrentProfileId } 
 import { ReflectionStep } from './ReflectionStep';
 import { shouldReflect, type ReflectionResult } from './engine/reflection';
 import { saveReflection } from './domain/reflectionRepository';
+import { captureLanguageBeeReflection } from './domain/captureLanguageBeeReflection';
+import { getReflectionService } from '@/services/reflection/reflectionService';
+import { getDeviceId } from '@/hooks/profile/utils';
 import { persistThenReflect } from '@/components/game/reflection/reflectAfterPersist';
 
 import type { AgeBand, LanguageGameType, LanguageGameResults } from '@pequemente/shared/types/languagebee';
@@ -117,6 +120,10 @@ export function LanguageBee({
   const [bloomedWord, setBloomedWord] = useState<string | null>(null);
 
   const storage = useMemo(() => new BrowserLocalStorageAdapter(), []);
+
+  // Canonical reflection facade: UI talks ONLY to the service — never IndexedDB,
+  // consent, or purge mechanics. Free-text reflection is filed here (Phase A).
+  const reflectionService = useMemo(() => getReflectionService(), []);
 
   // ── Original progress state (unchanged) ────────────────────────────────────
   const [progressData, setProgressData] = useState<LanguageBeeProgressState>(() =>
@@ -206,7 +213,16 @@ export function LanguageBee({
   }, []);
 
   const handleReflectionComplete = useCallback((result: ReflectionResult) => {
-    // Persist the reflection moment (parent-dashboard truth, time-period ready).
+    // Free-text reflection (11+) → canonical ReflectionService → consent guard →
+    // IndexedDB. Fire-and-forget: never blocks the child, failures are ignored,
+    // learner text is NEVER logged. No-ops for tap-only modes / skips / empty.
+    void captureLanguageBeeReflection(
+      reflectionService,
+      { profileId: getCurrentProfileId(profileId), deviceId: getDeviceId(), ageBand },
+      result,
+    );
+    // Metadata-only dashboard truth (free text is stripped on write). Tap-option
+    // ids / engagement / timing remain local for parent "reflection moments".
     saveReflection(storage, getCurrentProfileId(profileId), result);
     // Mark the originating session so the dashboard can show a "🧠 Reflected" badge.
     if (result.sessionId) {
@@ -214,7 +230,7 @@ export function LanguageBee({
     }
     setShowReflectionGate(false);
     setReflectionContext(null);
-  }, [storage, profileId]);
+  }, [storage, profileId, ageBand, reflectionService]);
 
   const handleGameComplete = useCallback((results: LanguageGameResults) => {
     setGameResults(results);
