@@ -61,7 +61,7 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
     hasGender: false,
     hasScript: false,
     ttsLocale: 'en-GB',
-    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1'],
+    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
   },
   es: {
     code: 'es',
@@ -85,7 +85,7 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
     hasGender: true,
     hasScript: false,
     ttsLocale: 'fr-FR',
-    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1'],
+    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
   },
   hi: {
     code: 'hi',
@@ -95,7 +95,7 @@ export const TARGET_LANGUAGES: Record<TargetLanguage, LanguageMeta> = {
     hasGender: true,
     hasScript: true,
     ttsLocale: 'hi-IN',
-    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1'],
+    availableLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
   },
 };
 
