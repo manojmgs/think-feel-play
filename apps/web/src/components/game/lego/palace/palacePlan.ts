@@ -33,8 +33,7 @@ export interface Loc {
 
 /** Resolve a localized string with deterministic English fallback. */
 export function loc(value: Loc, lang: string): string {
-  const table = value as Record<string, string | undefined>;
-  return table[lang] ?? value.en;
+  return value[lang as keyof Loc] ?? value.en;
 }
 
 export interface PalacePart {
