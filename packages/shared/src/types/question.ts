@@ -1,9 +1,5 @@
-// import type { AgeBand } from '@/config/appConfig';
-// import type { MainSkillId } from '@/config/skillRegistry';
-// Note: These should be imported from appropriate shared modules, not web app config
-
-import type { AgeBand } from './languagebee';
-export type { AgeBand } from './languagebee';
+import type { AgeBand } from '@pequemente/config/ageBands';
+export type { AgeBand };
 export type MainSkillId = string; // TODO: move to shared config
 
 export interface ChoiceConsequence {
