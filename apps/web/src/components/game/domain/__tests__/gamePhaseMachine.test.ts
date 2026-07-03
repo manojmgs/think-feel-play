@@ -12,7 +12,7 @@ describe('gamePhaseMachine', () => {
 
   it('routes mode selection correctly', () => {
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'think-feel' })).toBe('welcome');
-    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'lego' })).toBe('lego-coming-soon');
+    expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'lego' })).toBe('lego-playing');
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'tower-hanoi' })).toBe('hanoi');
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'santa-delivery' })).toBe('santa-delivery');
     expect(reduceGamePhase('mode-select', { type: 'MODE_SELECTED', mode: 'yoga-kids' })).toBe('yoga-playing');

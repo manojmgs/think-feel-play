@@ -41,6 +41,12 @@ export interface ThemeContextValue {
   getThemeValue: <T>(islandValue: T, cyberValue: T, academicValue?: T) => T;
   availableThemes: { name: ThemeName; label: string; description: string }[];
   ageExperience: import('./ageExperience').AgeExperienceConfig;
+  /** True when the floating theme switcher should be hidden (e.g. during gameplay). */
+  isFloatingSwitcherSuppressed: boolean;
+  /** Ref-counted: register a request to hide the floating theme switcher. */
+  incrementSwitcherSuppression: () => void;
+  /** Ref-counted: release a previous request to hide the floating theme switcher. */
+  decrementSwitcherSuppression: () => void;
 }
 
 interface ThemeProviderProps {
@@ -210,6 +216,15 @@ export function ThemeProvider({ children, initialAgeGroup = AGE_BANDS.EARLY_EXPL
   const [themeId, setThemeIdState] = useState<KidThemeId>(initialThemeState.themeId);
   const [themeFamilyOverride, setThemeFamilyOverride] = useState<ThemeFamily | null>(initialThemeState.themeFamilyOverride);
   const [isManuallySelected, setIsManuallySelected] = useState<boolean>(initialThemeState.isManuallySelected);
+  const [switcherSuppressors, setSwitcherSuppressors] = useState<number>(0);
+
+  const incrementSwitcherSuppression = useCallback(() => {
+    setSwitcherSuppressors((count) => count + 1);
+  }, []);
+
+  const decrementSwitcherSuppression = useCallback(() => {
+    setSwitcherSuppressors((count) => Math.max(0, count - 1));
+  }, []);
 
   const ageDefaultTheme = useMemo(() => getThemeForAgeBand(ageGroup), [ageGroup]);
   const activeTheme = useMemo(() => THEMES[themeId] ?? ageDefaultTheme, [ageDefaultTheme, themeId]);
@@ -294,7 +309,10 @@ export function ThemeProvider({ children, initialAgeGroup = AGE_BANDS.EARLY_EXPL
     getThemeValue,
     availableThemes: AVAILABLE_THEMES,
     ageExperience: getAgeExperience(ageGroup),
-  }), [ageGroup, theme, themeClass, themeId, activeTheme, themeFamily, setAgeGroup, overrideTheme, setThemeId, resetThemeToAgeDefault, isOverridden, getThemeValue]);
+    isFloatingSwitcherSuppressed: switcherSuppressors > 0,
+    incrementSwitcherSuppression,
+    decrementSwitcherSuppression,
+  }), [ageGroup, theme, themeClass, themeId, activeTheme, themeFamily, setAgeGroup, overrideTheme, setThemeId, resetThemeToAgeDefault, isOverridden, getThemeValue, switcherSuppressors, incrementSwitcherSuppression, decrementSwitcherSuppression]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
@@ -303,6 +321,21 @@ export function useTheme(): ThemeContextValue {
   const context = useContext(ThemeContext);
   if (!context) throw new Error('useTheme must be used within a ThemeProvider');
   return context;
+}
+
+/**
+ * Hides the global floating theme switcher while `active` is true (e.g. during
+ * gameplay/sessions) so it never overlaps game controls. Ref-counted, so
+ * multiple concurrent callers are handled safely.
+ */
+export function useHideFloatingThemeSwitcher(active: boolean = true): void {
+  const { incrementSwitcherSuppression, decrementSwitcherSuppression } = useTheme();
+
+  useEffect(() => {
+    if (!active) return;
+    incrementSwitcherSuppression();
+    return () => decrementSwitcherSuppression();
+  }, [active, incrementSwitcherSuppression, decrementSwitcherSuppression]);
 }
 
 

@@ -21,6 +21,7 @@ export type GamePhase =
   | 'sudoku-playing'
   | 'sudoku-results'
   | 'lego-coming-soon'
+  | 'lego-playing'
   | 'yoga-playing'
   | 'clock-playing'
   | 'hanoi'

@@ -4,6 +4,7 @@ import ClockMaster from '../clock-master';
 import YogaGame from '../YogaGame';
 import TowerHanoiRoute from '../tower-hanoi/TowerHanoiRoute';
 import { SantaDeliveryRoute } from '../santa-delivery';
+import LegoRoute from '../lego/LegoRoute';
 
 export interface MiniGameRoutesProps {
   playerName: string;
@@ -20,6 +21,7 @@ export function MiniGameRoutes(props: MiniGameRoutesProps): {
   clockPlaying: ReactNode;
   hanoi: ReactNode;
   santaDelivery: ReactNode;
+  lego: ReactNode;
 } {
   const { playerName, playerAge, profileId, onGoHome, onBackToModes, onYogaComplete, onClockComplete } = props;
 
@@ -28,5 +30,6 @@ export function MiniGameRoutes(props: MiniGameRoutesProps): {
     clockPlaying: <ClockMaster playerName={playerName} playerAge={playerAge} profileId={profileId} onQuit={onGoHome} onComplete={onClockComplete} />,
     hanoi: <TowerHanoiRoute onBackToModes={onBackToModes} />,
     santaDelivery: <SantaDeliveryRoute onBackToModes={onBackToModes} />,
+    lego: <LegoRoute onBackToModes={onBackToModes} />,
   };
 }
