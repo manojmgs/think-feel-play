@@ -1,11 +1,14 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { LegoGame, LegoBlock, canPlaceBlock, saveGameProgress, loadGameProgress, GameProgress } from '@/data/legoContent';
 import { Volume2, VolumeX, RotateCcw, Check, Sparkles, Home, LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
+import { useHideFloatingThemeSwitcher } from '@/modules/kid-theme';
 import Confetti from '../Confetti';
 import UnderwaterBubbles from './UnderwaterBubbles';
+import ClamshellFrame from './ClamshellFrame';
+import LegoPiece from './LegoPiece';
 import FeedbackOverlay from '../FeedbackOverlay';
 import { useSuccessFeedback } from '@/hooks/useSuccessFeedback';
 import SuccessAnimation from '../SuccessAnimation';
@@ -78,7 +81,11 @@ const ExitButton = ({ onConfirm }: { onConfirm: () => void }) => {
 
 const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoBuilderProps) => {
   const { feedback, triggerFeedback } = useSuccessFeedback();
-  const { playCorrect, playVictory, playPop, playMagic } = useSoundEffects();
+  // Offline-first: Web Audio synth tones (no remote assets, shame-free, no error/punishment sound).
+  const { playCorrect, playVictory, playPop, playMagic } = useSoundEffects({ preferSynth: true });
+  const shouldReduceMotion = useReducedMotion();
+  // Hide the global floating theme switcher while building so it never overlaps the tray.
+  useHideFloatingThemeSwitcher();
   const [currentLevel, setCurrentLevel] = useState(1);
   const [placedBlocks, setPlacedBlocks] = useState<PlacedBlock[]>([]);
   const [availableBlocks, setAvailableBlocks] = useState<LegoBlock[]>([]);
@@ -130,7 +137,31 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
   };
 
   const level = game.levels.find(l => l.level === currentLevel);
-  const cellSize = Math.min(40, (window.innerWidth - 32) / game.gridWidth);
+
+  // Track viewport so the grid fits both width AND height on mobile.
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const [windowHeight, setWindowHeight] = useState(typeof window !== 'undefined' ? window.innerHeight : 768);
+
+  useEffect(() => {
+    const onResize = () => {
+      setWindowWidth(window.innerWidth);
+      setWindowHeight(window.innerHeight);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Reserve space for header, level dots, hint row and the block tray so the
+  // full grid stays visible without scrolling on small screens.
+  const VERTICAL_CHROME = 300;
+  const cellSize = Math.max(
+    24,
+    Math.min(
+      44,
+      (windowWidth - 32) / game.gridWidth,
+      (windowHeight - VERTICAL_CHROME) / game.gridHeight,
+    ),
+  );
 
   // We use tap-to-select controls only: tap a tray block to select, then tap a grid cell to place.
 
@@ -332,14 +363,16 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
       // showFeedback('✨ Perfect!'); // Replaced by new system
       return true;
     } else {
-      // Wrong placement - gentle shake, no sound, spring back
+      // Wrong placement - gentle shake, no sound, spring back.
       setShakeBlockId(block.id);
       setTimeout(() => setShakeBlockId(null), 500);
 
-      // Optional: Gentle hint text, but no negative sound
+      // Shame-free cause-and-effect: the mistake teaches the rule, never punishes.
       if (validation.reason === 'missing_required') {
-        // showFeedback('🧱 Build lower parts first!');
+        showFeedback('🧱 This piece needs a part under it first!');
         triggerFeedback('incorrect');
+      } else {
+        showFeedback('✨ Try another spot for this piece!');
       }
       return false;
     }
@@ -583,15 +616,6 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
 
   const debugMode = useMemo(() => new URLSearchParams(window.location.search).get('debug') === 'true', []);
 
-  // Responsive cap: track window width so the tray updates on resize
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
-
-  useEffect(() => {
-    const onResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
   const isWide = windowWidth >= 768;
   const initialTrayCap = isWide ? 12 : 8;
 
@@ -616,7 +640,7 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
       {/* Underwater effects */}
       {isUnderwater && <UnderwaterBubbles />}
 
-      {showCelebration && <Confetti />}
+      {showCelebration && !shouldReduceMotion && <Confetti active />}
 
       {/* Feedback Toast replaced by Overlay for specific states, or kept for minor hints?
           Actually, let's see. If the prompt implies "Success Feedback", I should focus on "Level Complete" or "Major Success".
@@ -766,10 +790,15 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
             )}
         </AnimatePresence>
 
+        {/* Clamshell backdrop — the palace rises out of Ariel's Royal Clamshell */}
+        {isUnderwater && (
+          <ClamshellFrame width={game.gridWidth * cellSize} height={game.gridHeight * cellSize} />
+        )}
+
         <div
           ref={gridRef}
           data-testid="lego-grid"
-          className="relative bg-white/95 rounded-2xl shadow-xl border-4 border-purple-300 transition-all duration-300"
+          className="relative z-10 bg-white/80 rounded-2xl shadow-xl border-4 border-purple-300/80 transition-all duration-300"
           style={{
             width: game.gridWidth * cellSize,
             height: game.gridHeight * cellSize,
@@ -831,12 +860,16 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
               <motion.div
                 key={`hint-${block.id}`}
                 initial={{ opacity: 0 }}
-                animate={{
-                    opacity: [0.4, 0.8, 0.4],
-                    scale: [1, 1.05, 1],
-                    borderColor: ['#fbbf24', '#f59e0b', '#fbbf24']
-                }}
-                transition={{ duration: 2, repeat: Infinity }}
+                animate={
+                  shouldReduceMotion
+                    ? { opacity: 0.6 }
+                    : {
+                        opacity: [0.4, 0.8, 0.4],
+                        scale: [1, 1.05, 1],
+                        borderColor: ['#fbbf24', '#f59e0b', '#fbbf24'],
+                      }
+                }
+                transition={shouldReduceMotion ? { duration: 0.3 } : { duration: 2, repeat: Infinity }}
                 className={`absolute rounded-lg border-4 border-dashed border-yellow-400 bg-yellow-400/20 ${block.color}`}
                 style={{
                   left: hintPos.x * cellSize + 2,
@@ -852,10 +885,15 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
           {placedBlocks.map((placed) => (
             <motion.div
               key={placed.block.id}
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
+              initial={shouldReduceMotion ? { scale: 1 } : { scale: 0, rotate: -8 }}
+              animate={shouldReduceMotion
+                ? { scale: 1 }
+                : { scale: [0, 1.15, 1], rotate: [-8, 3, 0] }}
+              transition={shouldReduceMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 520, damping: 16, mass: 0.6 }}
               whileTap={{ scale: 0.95 }}
-              className={`absolute rounded-lg ${placed.block.color} flex items-center justify-center shadow-md cursor-pointer active:opacity-80`}
+              className={`absolute flex items-center justify-center cursor-pointer active:opacity-80`}
               style={{
                 left: placed.x * cellSize + 2,
                 top: placed.y * cellSize + 2,
@@ -864,7 +902,14 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
               }}
               onClick={() => handleRemoveBlock(placed.block.id)}
             >
-              <span className="text-lg sm:text-2xl drop-shadow select-none">{placed.block.emoji}</span>
+              <LegoPiece
+                type={placed.block.type}
+                widthUnits={placed.block.width}
+                heightUnits={placed.block.height}
+                pxWidth={placed.block.width * cellSize - 4}
+                pxHeight={placed.block.height * cellSize - 4}
+                emoji={placed.block.emoji}
+              />
             </motion.div>
           ))}
         </div>
@@ -953,11 +998,11 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
                          : { scale: 0.7, opacity: isLocked ? 0.3 : 1 }
                       }
                       className={`
-                       flex-shrink-0 rounded-xl ${block.color} 
-                       flex items-center justify-center shadow-lg cursor-pointer
+                       flex-shrink-0 rounded-xl
+                       flex items-center justify-center cursor-pointer
                        touch-none select-none
-                       border-2 ${selectedBlock?.id === block.id ? 'border-purple-500 ring-2 ring-purple-300 scale-110 z-10' : 'border-white/50'}
-                       ${isLocked ? 'pointer-events-none grayscale' : ''}
+                       border-2 ${selectedBlock?.id === block.id ? 'border-purple-500 ring-2 ring-purple-300 scale-110 z-10' : 'border-transparent'}
+                       ${isLocked ? 'pointer-events-none grayscale opacity-40' : ''}
                       `}
                       style={{
                         width: Math.max(block.width * 36, 60),
@@ -967,7 +1012,15 @@ const LegoBuilder = ({ game, initialLevel, viewOnly, onComplete, onQuit }: LegoB
                       }}
                       data-testid={`tray-block-${block.id}`}
                     >
-                      <span className="text-2xl sm:text-3xl drop-shadow pointer-events-none">{block.emoji}</span>
+                      <LegoPiece
+                        type={block.type}
+                        widthUnits={block.width}
+                        heightUnits={block.height}
+                        pxWidth={Math.max(block.width * 36, 60) - 8}
+                        pxHeight={Math.max(block.height * 36, 60) - 8}
+                        emoji={block.emoji}
+                        className="pointer-events-none"
+                      />
                     </motion.div>
                    );
                  })

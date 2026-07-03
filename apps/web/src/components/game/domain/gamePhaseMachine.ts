@@ -59,7 +59,7 @@ export function reduceGamePhase(state: GamePhase, event: GamePhaseEvent): GamePh
         case 'logic-detectives':
           return 'welcome';
         case 'lego':
-          return 'lego-coming-soon';
+          return 'lego-playing';
         case 'tower-hanoi':
           return 'hanoi';
         case 'santa-delivery':

@@ -93,7 +93,7 @@ function getRecommendedBadgeLabel(ageExperience: AgeExperienceConfig): string {
 }
 
 export function ThemeSwitcherFloat({ position = 'bottom-left', show = true }: ThemeSwitcherFloatProps) {
-  const { ageGroup, ageExperience, activeTheme, setThemeId, resetThemeToAgeDefault } = useTheme();
+  const { ageGroup, ageExperience, activeTheme, setThemeId, resetThemeToAgeDefault, isFloatingSwitcherSuppressed } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
 
@@ -109,8 +109,7 @@ export function ThemeSwitcherFloat({ position = 'bottom-left', show = true }: Th
   const cardSize = getCardSizeClasses(ageExperience);
   const currentThemeLabel = `${activeTheme.emoji} ${activeTheme.name}`;
 
-  if (!show) return null;
-
+  if (!show || isFloatingSwitcherSuppressed) return null;
   const appropriateThemes = getAppropriateThemesForAge(ageGroup).slice(0, ageExperience.maxRecommendedThemesVisible);
   const allThemes = getAllThemes();
 

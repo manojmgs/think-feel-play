@@ -129,10 +129,10 @@ describe('getLevelBlocks', () => {
 
 describe('canPlaceBlock', () => {
   const game = getGameById('ariel-palace')!;
-  const baseBlock = game.levels[0].blocks[0]; // base-1 at (2,7)
+  const baseBlock = game.levels[0].blocks[0]; // shell-base-left at (0,9)
 
   it('allows placement at a valid position', () => {
-    const result = canPlaceBlock(baseBlock, 2, 7, []);
+    const result = canPlaceBlock(baseBlock, 0, 9, []);
     expect(result.valid).toBe(true);
   });
 
@@ -145,15 +145,15 @@ describe('canPlaceBlock', () => {
   it('rejects when required blocks are missing', () => {
     // coral-column-left requires shell-base-left
     const coralCol = game.levels[1].blocks.find(b => b.id === 'coral-column-left')!;
-    const result = canPlaceBlock(coralCol, 1, 7, []);
+    const result = canPlaceBlock(coralCol, 0, 7, []);
     expect(result.valid).toBe(false);
     expect(result.reason).toBe('missing_required');
   });
 
   it('allows when required blocks are already placed', () => {
     const coralCol = game.levels[1].blocks.find(b => b.id === 'coral-column-left')!;
-    const placed = [{ id: 'shell-base-left', x: 1, y: 9 }];
-    const result = canPlaceBlock(coralCol, 1, 7, placed);
+    const placed = [{ id: 'shell-base-left', x: 0, y: 9 }];
+    const result = canPlaceBlock(coralCol, 0, 7, placed);
     expect(result.valid).toBe(true);
   });
 });

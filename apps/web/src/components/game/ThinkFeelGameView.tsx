@@ -15,7 +15,6 @@ import { LanguageSwitcherFloat } from './LanguageSwitcherFloat';
 import Leaderboard from './Leaderboard';
 import SkillAnalysis from './SkillAnalysis';
 import LanguageSelector from './LanguageSelector';
-import ComingSoonCard from './ComingSoonCard';
 import type { PlayerStats, SkillTotals } from './domain/thinkFeelTypes';
 import {
   ACTIVE_PLAYING_PHASES,
@@ -27,7 +26,7 @@ import { useThinkFeelModeHandlers } from './hooks/useThinkFeelModeHandlers';
 import { useThinkFeelNavigation } from './hooks/useThinkFeelNavigation';
 import { renderThinkFeelGuardView } from './renderThinkFeelGuardView';
 import { buildThinkFeelShellProps } from './buildThinkFeelShellProps';
-
+import { useHideFloatingThemeSwitcher } from '@/modules/kid-theme';
 /**
  * ThinkFeelGameView — extracted orchestration surface for the root game shell.
  */
@@ -105,6 +104,10 @@ export function ThinkFeelGameView() {
   const isInPlayingPhase = ACTIVE_PLAYING_PHASES.has(gamePhase);
   const childAge = currentProfile?.age ?? 8;
   const childName = currentProfile?.name || player1Name;
+
+  // Hide the global floating theme switcher during active play so it never
+  // overlaps game controls (e.g. the LEGO tray). Ref-counted in ThemeContext.
+  useHideFloatingThemeSwitcher(isInPlayingPhase);
 
   const sessionSaver = useGameSessionSaver(
     currentProfile?.id,
@@ -258,10 +261,6 @@ export function ThinkFeelGameView() {
         onPlayToImprove={questionHandlers.handleChangeDifficulty}
       />
     );
-  }
-
-  if (gamePhase === 'lego-coming-soon') {
-    return <ComingSoonCard title="LEGO Builder" onBack={navigation.handleBackToModes} />;
   }
 
   const guardView = gamePhase === 'profile'

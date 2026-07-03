@@ -135,6 +135,7 @@ export function buildThinkFeelShellProps({
     clockPlaying: miniGameRoutes.clockPlaying,
     hanoi: miniGameRoutes.hanoi,
     santaDelivery: miniGameRoutes.santaDelivery,
+    legoPlaying: miniGameRoutes.lego,
     languageGames: (
       <LanguageBeeRoute
         profileId={profileId || 'local'}

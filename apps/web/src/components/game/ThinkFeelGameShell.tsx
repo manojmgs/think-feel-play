@@ -23,6 +23,7 @@ export type GamePhaseShell =
   | 'sudoku-reflection'
   | 'sudoku-results'
   | 'lego-coming-soon'
+  | 'lego-playing'
   | 'yoga-playing'
   | 'clock-playing'
   | 'hanoi'
@@ -62,6 +63,7 @@ export interface ThinkFeelGameShellProps {
   leaderboard?: ReactNode;
   skills?: ReactNode;
   legoComingSoon?: ReactNode;
+  legoPlaying?: ReactNode;
   yogaPlaying?: ReactNode;
   clockPlaying?: ReactNode;
   hanoi?: ReactNode;
@@ -93,6 +95,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
     leaderboard,
     skills,
     legoComingSoon,
+    legoPlaying,
     yogaPlaying,
     clockPlaying,
     hanoi,
@@ -127,6 +130,7 @@ export default function ThinkFeelGameShell(props: ThinkFeelGameShellProps) {
         {gamePhase === 'leaderboard' && leaderboard}
         {gamePhase === 'skills' && skills}
         {gamePhase === 'lego-coming-soon' && legoComingSoon}
+        {gamePhase === 'lego-playing' && legoPlaying}
         {gamePhase === 'yoga-playing' && yogaPlaying}
         {gamePhase === 'clock-playing' && clockPlaying}
         {gamePhase === 'hanoi' && hanoi}
