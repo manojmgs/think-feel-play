@@ -10,6 +10,39 @@ import { PalacePartId } from './palacePlan';
 
 export const PALACE_VIEWBOX = '0 0 1000 820';
 
+/** Tight bounding box of a part in palace SVG coordinates. */
+export interface PartBounds {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * Minimal bounds map for the L1 hero parts only, derived directly from the
+ * SVG coordinates below. Used for tray-thumbnail cropping and socket
+ * centres/hit-zones. Intentionally not expanded beyond L1 in this slice.
+ */
+export const PALACE_PART_BOUNDS: Partial<Record<PalacePartId, PartBounds>> = {
+  // clamshell path spans x 278→722, y ~620→714.
+  clamshell: { x: 278, y: 618, w: 444, h: 100 },
+  // body rect x360 y398 w280 h316 + gold cap x350 y392 w300 h20 → union.
+  body: { x: 350, y: 392, w: 300, h: 322 },
+};
+
+/** Socket centre (in SVG coords) for a part, or null when no bounds are defined. */
+export function partSocketCenter(id: PalacePartId): { cx: number; cy: number } | null {
+  const b = PALACE_PART_BOUNDS[id];
+  return b ? { cx: b.x + b.w / 2, cy: b.y + b.h / 2 } : null;
+}
+
+/** `viewBox` string cropped to a part's bounds (with a little padding) for thumbnails. */
+export function partCropViewBox(id: PalacePartId, pad = 12): string | null {
+  const b = PALACE_PART_BOUNDS[id];
+  if (!b) return null;
+  return `${b.x - pad} ${b.y - pad} ${b.w + pad * 2} ${b.h + pad * 2}`;
+}
+
 /** Gradients and filters shared by the scene and every part. */
 export function PalaceDefs() {
   return (

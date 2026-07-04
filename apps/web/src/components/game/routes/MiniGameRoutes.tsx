@@ -30,6 +30,6 @@ export function MiniGameRoutes(props: MiniGameRoutesProps): {
     clockPlaying: <ClockMaster playerName={playerName} playerAge={playerAge} profileId={profileId} onQuit={onGoHome} onComplete={onClockComplete} />,
     hanoi: <TowerHanoiRoute onBackToModes={onBackToModes} />,
     santaDelivery: <SantaDeliveryRoute onBackToModes={onBackToModes} />,
-    lego: <LegoRoute onBackToModes={onBackToModes} />,
+    lego: <LegoRoute onBackToModes={onBackToModes} playerAge={playerAge} />,
   };
 }

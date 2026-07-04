@@ -9,13 +9,17 @@ import { describe, expect, it } from 'vitest';
 import { PALACE_LEVELS, PALACE_PARTS, PalacePartId, loc } from '../palacePlan';
 import {
   arePrerequisitesMet,
+  ageToPalaceBand,
   evaluatePlacement,
+  getBlueprintMode,
+  getDefaultInteractionMode,
   getHelpSpeed,
   getHelpTier,
   getLevelNumbers,
   getNextPart,
   getPartsForLevel,
   getPlaceableParts,
+  getPlacementStyle,
   isLevelComplete,
 } from '../palaceEngine';
 
@@ -171,5 +175,53 @@ describe('chapter part grouping', () => {
   it('assigns every part to exactly one chapter', () => {
     const counted = getLevelNumbers().reduce((sum, lvl) => sum + getPartsForLevel(lvl).length, 0);
     expect(counted).toBe(PALACE_PARTS.length);
+  });
+});
+
+describe('interaction mode default', () => {
+  it('defaults young children to accessible tap placement', () => {
+    expect(getDefaultInteractionMode('3-5')).toBe('tap');
+    expect(getDefaultInteractionMode('6-7')).toBe('tap');
+  });
+
+  it('offers drag from age eight and up', () => {
+    expect(getDefaultInteractionMode('8-10')).toBe('drag');
+    expect(getDefaultInteractionMode('11-13')).toBe('drag');
+    expect(getDefaultInteractionMode('14-18')).toBe('drag');
+  });
+});
+
+describe('age → canonical band mapping', () => {
+  it('maps real ages to canonical bands (age 5 is protected as 3-5)', () => {
+    expect(ageToPalaceBand(4)).toBe('3-5');
+    expect(ageToPalaceBand(5)).toBe('3-5');
+    expect(ageToPalaceBand(7)).toBe('6-7');
+    expect(ageToPalaceBand(9)).toBe('8-10');
+    expect(ageToPalaceBand(12)).toBe('11-13');
+    expect(ageToPalaceBand(16)).toBe('14-18');
+  });
+
+  it('defaults to the protective young band when age is missing', () => {
+    expect(ageToPalaceBand(undefined)).toBe('6-7');
+    expect(ageToPalaceBand(Number.NaN)).toBe('6-7');
+  });
+});
+
+describe('blueprint reveal by age', () => {
+  it('shows more guidance to younger children and none to teens', () => {
+    expect(getBlueprintMode('3-5')).toBe('full');
+    expect(getBlueprintMode('6-7')).toBe('region');
+    expect(getBlueprintMode('8-10')).toBe('next-socket');
+    expect(getBlueprintMode('11-13')).toBe('minimal');
+    expect(getBlueprintMode('14-18')).toBe('none');
+  });
+});
+
+describe('placement style by age', () => {
+  it('floats loose drops back for the youngest and allows trials from 8+', () => {
+    expect(getPlacementStyle('3-5')).toBe('float-back');
+    expect(getPlacementStyle('6-7')).toBe('float-back');
+    expect(getPlacementStyle('8-10')).toBe('trial');
+    expect(getPlacementStyle('14-18')).toBe('trial');
   });
 });
