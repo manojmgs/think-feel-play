@@ -9,10 +9,24 @@
  * No React, no browser APIs.
  */
 
+import { getAgeBandFromAge, type AgeBand } from '@pequemente/config/ageBands';
 import { PALACE_PARTS, PalacePart, PalacePartId, PalaceStrictness } from './palacePlan';
 
-/** Age bands relevant to the scaffolding-speed dial (Dial 2). */
-export type PalaceAgeBand = '3-5' | '6-7' | '8-10' | '11-13' | '14-17';
+/**
+ * Age bands relevant to the scaffolding-speed dial (Dial 2).
+ * Aliased to the canonical platform `AgeBand` so the palace never diverges
+ * from the single source of truth (`@pequemente/config/ageBands`).
+ */
+export type PalaceAgeBand = AgeBand;
+
+/**
+ * Map a real player age to a canonical band before it enters the palace.
+ * Never invents a band; delegates to the canonical resolver. When age is
+ * missing/unknown, defaults to the palace's protective young target band.
+ */
+export function ageToPalaceBand(age?: number): PalaceAgeBand {
+  return typeof age === 'number' && !Number.isNaN(age) ? getAgeBandFromAge(age) : '6-7';
+}
 
 /** All parts belonging to a chapter, in build order. */
 export function getPartsForLevel(level: number): PalacePart[] {
@@ -126,4 +140,70 @@ export function getHelpTier(params: {
 /** Ordered list of chapter numbers present in the plan. */
 export function getLevelNumbers(): number[] {
   return [...new Set(PALACE_PARTS.map((p) => p.level))].sort((a, b) => a - b);
+}
+
+// ---------------------------------------------------------------------------
+// Interaction mode — tap (accessible default) vs drag-and-drop.
+// ---------------------------------------------------------------------------
+
+/**
+ * How the child places a part.
+ * - tap:  tap a tray token (or the glowing ghost) — the accessible default.
+ * - drag: drag a tray token onto the palace; a loose or wrong drop wobbles
+ *         back with the same shame-free cause-effect line. Tap always still works.
+ */
+export type InteractionMode = 'tap' | 'drag';
+
+/**
+ * Default interaction mode by age. Tap is safest for developing fine-motor
+ * control (3–7); drag is offered from 8+. Tap remains available in every mode
+ * for accessibility, so no child is ever blocked by an imprecise drop.
+ */
+export function getDefaultInteractionMode(age: PalaceAgeBand): InteractionMode {
+  return age === '3-5' || age === '6-7' ? 'tap' : 'drag';
+}
+
+// ---------------------------------------------------------------------------
+// Blueprint reveal — how much of the plan is hinted, by age.
+// ---------------------------------------------------------------------------
+
+/**
+ * How much guiding silhouette the child sees.
+ * - full:        faint silhouette of the whole palace from the start (3–5).
+ * - region:      only the current chapter's parts as faint ghosts (6–7).
+ * - next-socket: only the next active socket is hinted (8–10).
+ * - minimal:     a very light next-part outline (11–13).
+ * - none:        no blueprint at all (14–18).
+ */
+export type BlueprintMode = 'full' | 'region' | 'next-socket' | 'minimal' | 'none';
+
+export function getBlueprintMode(age: PalaceAgeBand): BlueprintMode {
+  switch (age) {
+    case '3-5':
+      return 'full';
+    case '6-7':
+      return 'region';
+    case '8-10':
+      return 'next-socket';
+    case '11-13':
+      return 'minimal';
+    default:
+      return 'none';
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Placement style — what a loose/early drop does, by age.
+// ---------------------------------------------------------------------------
+
+/**
+ * - float-back: a loose drop gently returns to the tray with no board residue;
+ *   the correct socket glows as a clue (3–5, 6–7). Shame-free and tidy.
+ * - trial:      a loose drop may rest briefly as a trial with a soft
+ *   "not fitting yet" shimmer, and stays re-pickable (8–18).
+ */
+export type PlacementStyle = 'float-back' | 'trial';
+
+export function getPlacementStyle(age: PalaceAgeBand): PlacementStyle {
+  return age === '3-5' || age === '6-7' ? 'float-back' : 'trial';
 }

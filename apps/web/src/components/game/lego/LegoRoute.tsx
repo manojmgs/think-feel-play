@@ -12,10 +12,13 @@ import LegoCategorySelect from './LegoCategorySelect';
 import LegoGameList from './LegoGameList';
 import LegoBuilder from './LegoBuilder';
 import ArielPalaceBuilder from './palace/ArielPalaceBuilder';
+import { ageToPalaceBand } from './palace/palaceEngine';
 
 interface LegoRouteProps {
   /** Return to the game mode picker. */
   onBackToModes: () => void;
+  /** Real player age (years). Mapped to a canonical band before it reaches the palace. */
+  playerAge?: number;
 }
 
 type LegoPhase = 'category' | 'game-list' | 'builder';
@@ -30,7 +33,7 @@ interface BuilderSelection {
  * Self-contained router for LEGO Builder.
  * Manages flow: category select → game list → builder.
  */
-export function LegoRoute({ onBackToModes }: LegoRouteProps) {
+export function LegoRoute({ onBackToModes, playerAge }: LegoRouteProps) {
   const [phase, setPhase] = useState<LegoPhase>('category');
   const [category, setCategory] = useState<LegoCategory | null>(null);
   const [selection, setSelection] = useState<BuilderSelection | null>(null);
@@ -60,6 +63,7 @@ export function LegoRoute({ onBackToModes }: LegoRouteProps) {
         <ArielPalaceBuilder
           initialLevel={selection.level}
           viewOnly={selection.viewOnly}
+          playerAge={ageToPalaceBand(playerAge)}
           onComplete={handleBuilderExit}
           onQuit={handleBuilderExit}
         />
