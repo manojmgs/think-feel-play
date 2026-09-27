@@ -107,3 +107,13 @@ export { LANGUAGE_SKILLS, SKILL_MODE, isLanguageSkill } from './skillEvidence';
 
 // ── Authored scoring rubric (D6-R) ─────────────────────────────────────────
 export type { TaskRubric, RubricTargetForm } from './taskRubric';
+
+// ── Versioned task packs (D14) ─────────────────────────────────────────────
+export type {
+  TaskChoice,
+  TaskPrompt,
+  TaskApprovalStatus,
+  TaskApproval,
+  TaskDefinition,
+  TaskPack,
+} from './taskPack';
