@@ -104,3 +104,6 @@ export type {
 } from './skillEvidence';
 
 export { LANGUAGE_SKILLS, SKILL_MODE, isLanguageSkill } from './skillEvidence';
+
+// ── Authored scoring rubric (D6-R) ─────────────────────────────────────────
+export type { TaskRubric, RubricTargetForm } from './taskRubric';
