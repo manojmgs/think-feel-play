@@ -13,9 +13,31 @@
  */
 import type { IMeaningCheckPort } from '@pequemente/shared/ports/IMeaningCheckPort';
 import type { EvidenceQualityRank } from '../types/skillEvidence';
-import type { RubricTargetForm, TaskRubric } from '../types/taskRubric';
+import {
+  isSupportLanguageRubric,
+  type AuthoredRubric,
+  type RubricTargetForm,
+  type TaskRubric,
+} from '../types/taskRubric';
 import { createLexicalMeaningChecker } from './meaningCheck';
 import { normalizeForMeaning } from './textNormalize';
+
+export interface ResolvedRubric {
+  readonly rubric: TaskRubric;
+  /** Language the answer is written/spoken in. */
+  readonly answerLanguage: string;
+}
+
+/** Picks the scoring rubric for this child's languages; null when the support language is not covered. */
+export function resolveRubric(
+  rubric: AuthoredRubric,
+  targetLanguage: string,
+  supportLanguage: string,
+): ResolvedRubric | null {
+  if (!isSupportLanguageRubric(rubric)) return { rubric, answerLanguage: targetLanguage };
+  const keyIdeas = rubric.keyIdeasByLanguage[supportLanguage];
+  return keyIdeas?.length ? { rubric: { keyIdeas }, answerLanguage: supportLanguage } : null;
+}
 
 export interface RubricScore {
   readonly qualityRank: EvidenceQualityRank;

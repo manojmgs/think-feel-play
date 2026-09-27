@@ -1,7 +1,35 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { IMeaningCheckPort } from '@pequemente/shared/ports/IMeaningCheckPort';
 import type { TaskRubric } from '../types/taskRubric';
-import { scoreResponse } from '../engine/rubricScorer';
+import { resolveRubric, scoreResponse } from '../engine/rubricScorer';
+
+describe('resolveRubric (C3 cross-language mediation)', () => {
+  const support = {
+    responseLanguage: 'support' as const,
+    keyIdeasByLanguage: { en: [{ accepted: ['closed'] }], hi: [{ accepted: ['बंद'] }] },
+  };
+
+  it('scores target-language rubrics in the target language', () => {
+    const rubric: TaskRubric = { keyIdeas: [{ accepted: ['pan'] }] };
+    expect(resolveRubric(rubric, 'es', 'en')).toEqual({ rubric, answerLanguage: 'es' });
+  });
+
+  it('picks the support-language key ideas for this child', () => {
+    expect(resolveRubric(support, 'es', 'hi')).toEqual({ rubric: { keyIdeas: [{ accepted: ['बंद'] }] }, answerLanguage: 'hi' });
+  });
+
+  it('returns null when the child\'s support language is not covered', () => {
+    expect(resolveRubric(support, 'es', 'fr')).toBeNull();
+  });
+
+  it('scores a cross-language mediation answer end to end', async () => {
+    const resolved = resolveRubric(support, 'es', 'en');
+    expect(resolved).not.toBeNull();
+    if (!resolved) return;
+    const s = await scoreResponse('It says the shop is closed', resolved.rubric, resolved.answerLanguage);
+    expect(s.qualityRank).toBe(0);
+  });
+});
 
 /** A1 café task: ask politely for bread and water. */
 const cafe: TaskRubric = {
