@@ -33,7 +33,12 @@ import {
   defaultLanguageCEFRProgress,
 } from '../types/languageBeeLanguage';
 import type { CEFRLevel } from '../types/languageBeeLanguage';
-import { allowedGameTypesForAge, bloomForGameType } from '../engine/bloom';
+import {
+  allowedGameTypesForAge,
+  bloomForGameType,
+  isLanguageBloomAllowedForAge,
+  isLanguageBloomEvidenceEligible,
+} from '../engine/bloom';
 import { REQUIRED_LOCALES, isLocalizationComplete } from '../../../../../../../packages/shared/src/types/localizedString';
 
 // ── Test utilities ────────────────────────────────────────────────────────────
@@ -293,9 +298,11 @@ describe('Commandment #7: Age-appropriate content gates', () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
-  it('never offers ANALYZE+ depth before age 8', () => {
+  // Language-module exception (D2, copilot-instructions §15): open CREATE is
+  // allowed at every age, so CREATE is deliberately absent from the banned lists.
+  it('never offers ANALYZE/EVALUATE depth before age 8', () => {
     const banned: ReadonlyArray<ReturnType<typeof bloomForGameType>> = [
-      'ANALYZE', 'EVALUATE', 'CREATE',
+      'ANALYZE', 'EVALUATE',
     ];
     (['3-5', '6-7'] as const).forEach(band => {
       allowedGameTypesForAge(band).forEach(game => {
@@ -307,23 +314,24 @@ describe('Commandment #7: Bloom age-gates (no depth above band cap)', () => {
     });
   });
 
-  it('never offers EVALUATE+ depth before age 11', () => {
+  it('never offers EVALUATE depth before age 11', () => {
     (['3-5', '6-7', '8-10'] as const).forEach(band => {
       allowedGameTypesForAge(band).forEach(game => {
         expect(
-          ['EVALUATE', 'CREATE'],
+          ['EVALUATE'],
           `Band "${band}" must not allow ${bloomForGameType(game)} game "${game}"`,
         ).not.toContain(bloomForGameType(game));
       });
     });
   });
 
-  it('never offers CREATE depth before age 14', () => {
-    (['3-5', '6-7', '8-10', '11-13'] as const).forEach(band => {
-      allowedGameTypesForAge(band).forEach(game => {
-        expect(bloomForGameType(game)).not.toBe('CREATE');
-      });
+  it('allows language CREATE at every age but counts it as evidence only from 8', () => {
+    (['3-5', '6-7', '8-10', '11-13', '14-18'] as const).forEach(band => {
+      expect(isLanguageBloomAllowedForAge('CREATE', band)).toBe(true);
     });
+    expect(isLanguageBloomEvidenceEligible('CREATE', '3-5')).toBe(false);
+    expect(isLanguageBloomEvidenceEligible('CREATE', '6-7')).toBe(false);
+    expect(isLanguageBloomEvidenceEligible('CREATE', '8-10')).toBe(true);
   });
 
   it('3-5 band is limited to REMEMBER/UNDERSTAND formats only', () => {

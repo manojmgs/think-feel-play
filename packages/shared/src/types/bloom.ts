@@ -59,9 +59,23 @@ export const BLOOM_GATING_BY_AGE: Record<AgeBand, readonly BloomLevel[]> = {
   '14-18': ['REMEMBER', 'UNDERSTAND', 'APPLY', 'ANALYZE', 'EVALUATE', 'CREATE'],
 };
 
-/** True if the given Bloom level is age-appropriate for the band. */
-export function isBloomAllowedForAge(level: BloomLevel, ageBand: AgeBand): boolean {
-  return BLOOM_GATING_BY_AGE[ageBand].includes(level);
+/**
+ * Gate domain. `language` applies the documented language-module exception
+ * (copilot-instructions §15): open CREATE is allowed at every age. All other
+ * Bloom levels keep the standard cumulative age gate.
+ */
+export type BloomGateDomain = 'general' | 'language';
+
+/** True if the given Bloom level is age-appropriate for the band in the domain. */
+export function isBloomAllowedForAge(
+  level: BloomLevel,
+  ageBand: AgeBand,
+  domain: BloomGateDomain = 'general',
+): boolean {
+  const allowed = BLOOM_GATING_BY_AGE[ageBand];
+  if (!allowed) return false;
+  if (domain === 'language' && level === 'CREATE') return true;
+  return allowed.includes(level);
 }
 
 /** Lowest Bloom level allowed for an age band (always REMEMBER, exposed for symmetry). */

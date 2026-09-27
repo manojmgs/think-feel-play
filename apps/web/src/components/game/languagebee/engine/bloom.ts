@@ -25,6 +25,7 @@
  * never conflict with their younger age availability.
  */
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
+import { isYoungerAgeBand } from '@pequemente/config/ageBands';
 import {
   type BloomLevel,
   isBloomAllowedForAge,
@@ -52,7 +53,7 @@ export function bloomForGameType(gameType: LanguageGameType): BloomLevel {
 }
 
 /**
- * Age-Bloom gate (HARD RULE, spec §4): a game format may only be served to a
+ * Age-Bloom gate (HARD RULE, spec §4), language domain (D2): a game format may only be served to a
  * child whose age band permits that format's Bloom level. e.g. APPLY games
  * (sentence-to-word) are never served to a 3-5 child.
  */
@@ -60,7 +61,24 @@ export function isLanguageGameAllowedForAge(
   gameType: LanguageGameType,
   ageBand: AgeBand,
 ): boolean {
-  return isBloomAllowedForAge(bloomForGameType(gameType), ageBand);
+  return isLanguageBloomAllowedForAge(bloomForGameType(gameType), ageBand);
+}
+
+/**
+ * Language-domain Bloom gate (D2): the standard age gate, except open CREATE is
+ * allowed at every age in language modules.
+ */
+export function isLanguageBloomAllowedForAge(level: BloomLevel, ageBand: AgeBand): boolean {
+  return isBloomAllowedForAge(level, ageBand, 'language');
+}
+
+/**
+ * Whether an unassisted attempt at this Bloom level may count as level evidence
+ * (D2). CREATE is formative practice only for 3–7; it counts from age 8.
+ */
+export function isLanguageBloomEvidenceEligible(level: BloomLevel, ageBand: AgeBand): boolean {
+  if (!isLanguageBloomAllowedForAge(level, ageBand)) return false;
+  return level !== 'CREATE' || !isYoungerAgeBand(ageBand);
 }
 
 /** All game formats whose Bloom level is age-eligible for the band (any order). */
