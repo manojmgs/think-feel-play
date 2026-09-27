@@ -25,22 +25,10 @@ export {
 // Marker for i18n scanner: canonical English entry present
 export const __i18n = { en: 'LanguageBee module index' };
 
-// ── CEFR mastery data layers (scaffold) ───────────────────────────────────────
-// TODO(LanguageBee): These are placeholder scaffolds for the A1–C2 language
-// mastery foundation. Namespaced exports avoid cross-layer name collisions
-// (e.g. phrases.greetings vs dialogs.greetings). Populate incrementally.
-export * as phrases from './phrases';
+// ── CEFR task content ─────────────────────────────────────────────────────────
+// Skill tasks (listening, reading, speaking, writing, mediation, dialogues) are
+// authored as versioned task packs: see ../content/taskPacks.ts (D14).
 export * as grammar from './grammar';
-export * as functions from './functions';
-export * as pronunciation from './pronunciation';
-export * as dialogs from './dialogs';
-export * as assessments from './assessments';
-export * as collocations from './collocations';
-export * as idioms from './idioms';
-export * as reading from './reading';
-export * as listening from './listening';
-export * as speaking from './speaking';
-export * as writing from './writing';
 
 // ── Level types + gating ──────────────────────────────────────────────────────
 export {
