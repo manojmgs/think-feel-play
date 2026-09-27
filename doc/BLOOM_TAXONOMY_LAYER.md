@@ -101,6 +101,7 @@ This table is encoded in code as `BLOOM_GATING_BY_AGE` (see `packages/shared/src
 - **Why no `CREATE` before age 14?** *Graded* CREATE-level evaluation requires a child to construct an original answer that can be assessed against criteria — a metacognitive load only Formal-Operational thinkers can sustain. Young children absolutely create things in *Creative Lab* — those tasks are tagged `APPLY` (using divergent thinking) or `ANALYZE` (combining ideas), not `CREATE`. The label is reserved for the *evaluative depth*, not the *act of making*.
 - **Why no `EVALUATE` before age 11?** Judging "best of several options with a reasoned justification" requires comparing multiple criteria simultaneously — beyond Concrete-Operational working memory.
 - **Why no `ANALYZE` before age 8?** Decomposition and contrast require holding 2+ models in mind at once. Pre-Concrete children can't.
+- **Language-module exception (decided 2026-09-27, `copilot-instructions.md` §15):** in language modules (e.g. LanguageBee), open `CREATE` language use is allowed at every age — call `isBloomAllowedForAge(level, ageBand, 'language')`. `CREATE` is formative practice only for ages 3–7 and may count as level evidence from age 8 (`isLanguageBloomEvidenceEligible`). All other levels keep the table above; the default `'general'` domain is unchanged.
 
 These cutoffs align exactly with `AGE_COGNITIVE_PROFILES.md §7` (cross-age comparison table).
 
@@ -214,7 +215,7 @@ The legacy `coreCompetencies: string[]` field stays through Phase 3 as a depreca
 
 ### `pedagogyRules.compliance.test.ts` — add
 
-1. **No `CREATE` for ages 3-5, 5-7, 8-10, 11-13.**
+1. **No `CREATE` for ages 3-5, 5-7, 8-10, 11-13** (general domain; language modules follow the §4 language-module exception).
 2. **No `EVALUATE` for ages 3-5, 5-7, 8-10.**
 3. **No `ANALYZE` for ages 3-5, 5-7.**
 4. **No `APPLY` for ages 3-5.**
@@ -275,7 +276,7 @@ This layer touches the following binding docs. Each contains a **short pointer b
 | ❌ Anti-pattern | ✅ Correct |
 |----------------|-----------|
 | Tag the same scenario with multiple Bloom levels to "save authoring time" | One question = one Bloom level; rewrite the prompt for the next level |
-| Use `CREATE` for any child under 14 | Use `APPLY` or `ANALYZE`; reserve `CREATE` for graded teen-level synthesis |
+| Use `CREATE` for any child under 14 (outside language modules) | Use `APPLY` or `ANALYZE`; reserve `CREATE` for graded teen-level synthesis — language modules use the §4 exception |
 | Skip Bloom levels in adaptive selection (e.g., go REMEMBER → EVALUATE) | Engine must walk levels in order within a sub-skill |
 | Invent a competency outside `skill-taxonomy.master.json` | Add the competency to the taxonomy first; PR-review it; then author questions |
 | Hard-code `bloomLevel === 'CREATE'` in age-3 module code | Always check via `isBloomAllowedForAge(level, age)` |
