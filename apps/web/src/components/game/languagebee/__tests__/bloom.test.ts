@@ -13,6 +13,8 @@ import {
   GAME_TYPE_TO_BLOOM,
   bloomForGameType,
   isLanguageGameAllowedForAge,
+  isLanguageBloomAllowedForAge,
+  isLanguageBloomEvidenceEligible,
   allowedGameTypesForAge,
   compareGameBloomDepth,
 } from '../engine/bloom';
@@ -78,14 +80,58 @@ describe('isLanguageGameAllowedForAge (HARD age-Bloom gate)', () => {
     expect(isLanguageGameAllowedForAge('argument-debate', '14-18')).toBe(true);
   });
 
-  it('mirrors the shared gate exactly for every (game, band) pair', () => {
+  it('mirrors the shared language-domain gate exactly for every (game, band) pair', () => {
     for (const band of ALL_BANDS) {
       for (const gameType of ALL_GAME_TYPES) {
         expect(isLanguageGameAllowedForAge(gameType, band)).toBe(
-          isBloomAllowedForAge(GAME_TYPE_TO_BLOOM[gameType], band),
+          isBloomAllowedForAge(GAME_TYPE_TO_BLOOM[gameType], band, 'language'),
         );
       }
     }
+  });
+});
+
+describe('language-domain Bloom exception (D2)', () => {
+  it('allows open CREATE at every age in language modules', () => {
+    for (const band of ALL_BANDS) {
+      expect(isLanguageBloomAllowedForAge('CREATE', band)).toBe(true);
+    }
+  });
+
+  it('keeps the standard general-domain CREATE gate unchanged', () => {
+    expect(isBloomAllowedForAge('CREATE', '11-13')).toBe(false);
+    expect(isBloomAllowedForAge('CREATE', '11-13', 'general')).toBe(false);
+    expect(isBloomAllowedForAge('CREATE', '14-18')).toBe(true);
+  });
+
+  it('does not relax any non-CREATE level', () => {
+    expect(isLanguageBloomAllowedForAge('APPLY', '3-5')).toBe(false);
+    expect(isLanguageBloomAllowedForAge('ANALYZE', '6-7')).toBe(false);
+    expect(isLanguageBloomAllowedForAge('EVALUATE', '8-10')).toBe(false);
+    expect(isLanguageBloomAllowedForAge('EVALUATE', '11-13')).toBe(true);
+  });
+
+  it('rejects an unknown age band even for language CREATE', () => {
+    expect(isLanguageBloomAllowedForAge('CREATE', 'unknown' as AgeBand)).toBe(false);
+  });
+});
+
+describe('isLanguageBloomEvidenceEligible (D2)', () => {
+  it('treats CREATE as formative-only for 3–7', () => {
+    expect(isLanguageBloomEvidenceEligible('CREATE', '3-5')).toBe(false);
+    expect(isLanguageBloomEvidenceEligible('CREATE', '6-7')).toBe(false);
+  });
+
+  it('counts CREATE as evidence from age 8', () => {
+    for (const band of ['8-10', '11-13', '14-18'] as AgeBand[]) {
+      expect(isLanguageBloomEvidenceEligible('CREATE', band)).toBe(true);
+    }
+  });
+
+  it('counts age-allowed non-CREATE levels and rejects gated ones', () => {
+    expect(isLanguageBloomEvidenceEligible('UNDERSTAND', '3-5')).toBe(true);
+    expect(isLanguageBloomEvidenceEligible('APPLY', '6-7')).toBe(true);
+    expect(isLanguageBloomEvidenceEligible('APPLY', '3-5')).toBe(false);
   });
 });
 
