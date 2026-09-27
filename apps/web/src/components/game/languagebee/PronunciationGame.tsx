@@ -18,7 +18,7 @@
  *
  * Features:
  * - Text-to-Speech: Child hears word
- * - Speech Recognition: Child records pronunciation
+ * - Speech Recognition: Child records pronunciation (on-device only — ISpeechToTextPort)
  * - Accuracy Analysis: Compare against target
  * - Phonetic Feedback: Encouraging correction
  *
@@ -39,6 +39,14 @@ import { getWordsByTarget, getWordsByIds } from './data/words';
 import { speakText, stopSpeaking } from '@/lib/tts';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { TARGET_LANGUAGES } from './types/languageBeeLanguage';
+import { useSpeechToText } from '@/hooks/useSpeechToText';
+import { decideSpeechAttempt } from './engine/speechAttempt';
+import { tUI } from './i18n/i18n';
+import { SpeechStartControl } from './SpeechStartControl';
+import type {
+  SpeechToTextAvailability,
+  SpeechToTextFailureCode,
+} from '@pequemente/shared/ports/ISpeechToTextPort';
 import type {
   LanguageGameQuestion,
   QuestionResult,
@@ -83,25 +91,16 @@ export function PronunciationGame({
   const [sessionStartTime] = useState(Date.now());
   const [questionStartTime, setQuestionStartTime] = useState(Date.now());
 
-  // Minimal SpeechRecognition-like interface to avoid `any`
-  type WebSpeechRecognition = {
-    start: () => void;
-    stop: () => void;
-    continuous?: boolean;
-    interimResults?: boolean;
-    lang?: string;
-    onresult?: (e: unknown) => void;
-    onerror?: (e: unknown) => void;
-    onend?: () => void;
-    onnomatch?: () => void;
-  };
+  // On-device speech-to-text only (copilot-instructions §18) — never cloud recognition.
+  const stt = useSpeechToText();
+  const [sttAvailability, setSttAvailability] = useState<SpeechToTextAvailability | 'checking'>('checking');
+  const [sttPreparing, setSttPreparing] = useState(false);
 
-  const recognitionRef = useRef<WebSpeechRecognition | null>(null);
   const synthRef = useRef<SpeechSynthesis | null>(null);
   const utteranceTimeoutRef = useRef<number | null>(null);
   const autoAdvanceTimeoutRef = useRef<number | null>(null);
 
-  // Refs to avoid stale closures inside recognition handlers
+  // Refs to avoid stale closures in async recognition callbacks
   const questionsRef = useRef<LanguageGameQuestion[]>([]);
   const currentIndexRef = useRef<number>(0);
 
@@ -119,87 +118,8 @@ export function PronunciationGame({
 
     synthRef.current = window.speechSynthesis;
 
-    // Initialize Speech Recognition (if available)
-    const win = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
-    const SpeechRecognitionCtor = (win.SpeechRecognition ?? win.webkitSpeechRecognition) as unknown as { new(): WebSpeechRecognition } | undefined;
-
-    if (!SpeechRecognitionCtor) {
-      toast.error('Speech recognition not supported', {
-        description: 'Please try Chrome or Edge browser',
-      });
-      return;
-    }
-
-    try {
-      recognitionRef.current = new SpeechRecognitionCtor();
-      recognitionRef.current.continuous = false;
-      recognitionRef.current.interimResults = false;
-      recognitionRef.current.lang = targetLocale;
-
-      recognitionRef.current.onresult = (event: unknown) => {
-        try {
-          const ev = event as { results?: { [k: number]: { [k2: number]: { transcript?: string } } } };
-          const transcript = ev?.results?.[0]?.[0]?.transcript;
-          if (!transcript) {
-            console.warn('onresult received but no transcript available', event);
-            setRecordingState('idle');
-            toast.error('Could not hear you clearly. Try again.', { description: 'Speak clearly into the microphone.' });
-            return;
-          }
-          setTranscription(transcript);
-          setRecordingState('analyzing');
-          // use ref-based caller set later to avoid effect deps
-          if (analyzeRef.current) analyzeRef.current(transcript);
-        } catch (err) {
-          console.error('Error handling onresult:', err);
-          setRecordingState('idle');
-        }
-      };
-
-      recognitionRef.current.onnomatch = () => {
-        setRecordingState('idle');
-        toast.error('Could not recognize speech', { description: 'Try again and speak clearly.' });
-      };
-
-      recognitionRef.current.onerror = (event: unknown) => {
-        const ev = event as { error?: string } | undefined;
-        const err = ev?.error ?? 'unknown';
-        console.error('Speech recognition error:', err, event);
-        setRecordingState('idle');
-
-        if (err === 'no-speech') {
-          toast.error('No speech detected', {
-            description: 'Try speaking louder and closer to the microphone',
-          });
-        } else if (err === 'not-allowed' || err === 'permission-denied') {
-          toast.error('Microphone access denied', {
-            description: 'Please allow microphone access to play this game',
-          });
-        } else if (err === 'audio-capture') {
-          toast.error('Audio capture failed', { description: 'Check your microphone and try again.' });
-        } else {
-          toast.error('Speech recognition failed', { description: String(err) });
-        }
-      };
-
-      recognitionRef.current.onend = () => {
-        // Always ensure we reset state safely
-        setRecordingState(prev => (prev === 'recording' ? 'idle' : prev));
-      };
-    } catch (e) {
-      console.error('Failed to initialize SpeechRecognition', e);
-      toast.error('Unable to initialize speech recognition');
-    }
-
     return () => {
-      // Cleanup recognition and synthesis
-      try {
-        if (recognitionRef.current && typeof recognitionRef.current.stop === 'function') {
-          recognitionRef.current.stop();
-        }
-      } catch {
-        console.warn('Error stopping recognition on unmount');
-      }
+      stt.stop();
 
       try {
         if (synthRef.current) synthRef.current.cancel();
@@ -217,10 +137,16 @@ export function PronunciationGame({
         autoAdvanceTimeoutRef.current = null;
       }
     };
-  }, [targetLocale]);
+  }, [stt]);
 
-  // Reference to latest analyze function to avoid re-binding recognition handlers
-  const analyzeRef = useRef<(t: string) => void | null>(null);
+  // On-device availability for the target language (voice skills: "not yet" when unavailable).
+  useEffect(() => {
+    let cancelled = false;
+    void stt.checkAvailability(targetLocale).then(status => {
+      if (!cancelled) setSttAvailability(status);
+    });
+    return () => { cancelled = true; };
+  }, [stt, targetLocale]);
 
   const initializeGame = useCallback(() => {
     const langWords = focusWordIds?.length
@@ -284,64 +210,54 @@ export function PronunciationGame({
     }, undefined, 0.8);
   };
 
-  const startRecording = async () => {
-    // Ensure we are ready: recognition initialized, questions loaded, and not already recording
-    if (!recognitionRef.current || questions.length === 0) {
-      toast.error('Not ready to record', { description: 'Please wait while words load or check your browser support.' });
-      return;
-    }
-    if (recordingState !== 'idle') {
-      console.warn('startRecording called while not idle', recordingState);
-      return;
-    }
+  const ensureSttReady = async (): Promise<boolean> => {
+    if (sttAvailability === 'available') return true;
+    if (sttAvailability !== 'downloadable' && sttAvailability !== 'downloading') return false;
+    setSttPreparing(true);
+    await stt.prepare(targetLocale);
+    const status = await stt.checkAvailability(targetLocale);
+    setSttPreparing(false);
+    setSttAvailability(status);
+    return status === 'available';
+  };
 
-    // Try a soft permission probe (best-effort) before starting recognition
-    try {
-      if (navigator?.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        // Immediately stop tracks - we only used this to ensure permission
-        stream.getTracks().forEach(t => t.stop());
-      }
-    } catch {
-      console.warn('Microphone permission request failed');
-      toast.error('Microphone access required', { description: 'Please allow microphone access and try again.' });
-      return;
+  const handleSttFailure = (code: SpeechToTextFailureCode) => {
+    setRecordingState('idle');
+    if (code === 'not-allowed') {
+      toast.error('Microphone access denied', {
+        description: 'Please allow microphone access to play this game',
+      });
+    } else if (code === 'audio-capture') {
+      toast.error('Audio capture failed', { description: 'Check your microphone and try again.' });
+    } else if (code === 'unavailable') {
+      setSttAvailability('unavailable');
+    } else if (code !== 'aborted') {
+      toast.info(tUI('speechRetryUnclear', uiLang), { duration: 2500 });
     }
+  };
+
+  const startRecording = async () => {
+    if (questions.length === 0 || recordingState !== 'idle') return;
+    if (!(await ensureSttReady())) return;
 
     setTranscription('');
     setRecordingState('recording');
-
-    try {
-      if (recognitionRef.current && typeof recognitionRef.current.start === 'function') {
-        recognitionRef.current.start();
-        toast.info('Listening...', {
-          description: 'Say the word clearly!',
-          duration: 2000,
-        });
-      } else {
-        console.error('recognition.start not available');
-        setRecordingState('idle');
-        toast.error('Failed to start microphone');
-      }
-    } catch (error) {
-      console.error('Error starting recognition:', error);
-      setRecordingState('idle');
-      toast.error('Failed to start microphone');
+    const result = await stt.recognizeOnce(targetLocale);
+    if ('code' in result) {
+      handleSttFailure(result.code);
+      return;
     }
+    setTranscription(result.transcript);
+    setRecordingState('analyzing');
+    analyzePronunciation(result.transcript, result.confidence);
   };
 
   const stopRecording = () => {
-    try {
-      if (recognitionRef.current && typeof recognitionRef.current.stop === 'function') {
-        recognitionRef.current.stop();
-      }
-    } catch (e) {
-      console.warn('Error stopping recognition', e);
-    }
+    stt.stop();
     setRecordingState('idle');
   };
 
-  const analyzePronunciation = (transcript: string) => {
+  const analyzePronunciation = (transcript: string, confidence: number | null) => {
     // Read latest values from refs (recognition handlers may run with stale closures)
     const qList = questionsRef.current;
     const idx = currentIndexRef.current;
@@ -369,19 +285,15 @@ export function PronunciationGame({
     // Use the stronger signal (text or phonetic) to decide accuracy
     const accuracy = Math.max(textAccuracy, phoneticScore);
     const timeSpent = Math.floor((Date.now() - (questionStartTime || Date.now())) / 1000);
+    const isCorrect = accuracy >= 70;
 
-    // If there's no usable speech, don't record an attempt — let the child retry.
-    if (!spokenWord || spokenWord.length < 2) {
-      const msg = 'No speech detected — please try again.';
-      setFeedbackMessage(msg);
-      setShowFeedback(true);
+    // D12: an unclear recognition is never scored down — the child just tries again.
+    const decision = decideSpeechAttempt({ transcript: spokenWord, confidence, matchesTarget: isCorrect });
+    if (decision.outcome === 'retry') {
       setRecordingState('idle');
-      toast.error('No speech detected', { description: 'Try speaking louder and closer to the microphone' });
-      // Do not record a result or auto-advance; user should re-record.
+      toast.info(tUI('speechRetryUnclear', uiLang), { duration: 2500 });
       return;
     }
-
-    const isCorrect = accuracy >= 70;
 
     const result: QuestionResult = {
       questionId: currentQuestion.id,
@@ -401,8 +313,7 @@ export function PronunciationGame({
       setRecordingState('idle');
       setShowFeedback(false);
       setFeedbackMessage('Already processed. Moving on.');
-      // stop any recognition just in case
-      try { if (recognitionRef.current && typeof recognitionRef.current.stop === 'function') recognitionRef.current.stop(); } catch { /* ignore */ }
+      stt.stop();
       return;
     }
 
@@ -427,9 +338,6 @@ export function PronunciationGame({
       toast.info('Try again', { description: `Listen carefully: ${targetWord.toUpperCase()}`, duration: 2500 });
     }
     setFeedbackMessage(msg);
-
-    // Ensure recognition is stopped before scheduling next round
-    try { if (recognitionRef.current && typeof recognitionRef.current.stop === 'function') recognitionRef.current.stop(); } catch { /* ignore */ }
 
     // Auto-advance after feedback (track timeout so we can clear it)
     if (autoAdvanceTimeoutRef.current) {
@@ -456,10 +364,6 @@ export function PronunciationGame({
       autoAdvanceTimeoutRef.current = null;
     }, 3000) as unknown as number;
   };
-
-  // keep analyzeRef up to date to avoid re-binding recognition handlers
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { analyzeRef.current = analyzePronunciation; }, []);
 
   const calculateSimilarity = (str1: string, str2: string): number => {
     // Levenshtein distance for similarity
@@ -693,14 +597,12 @@ export function PronunciationGame({
               {/* Recording Controls */}
               <div className="space-y-4">
                 {recordingState === 'idle' && !showFeedback && (
-                  <Button
-                    size="lg"
-                    onClick={startRecording}
-                    className="w-full bg-green-500 hover:bg-green-600 text-white py-8 text-xl"
-                  >
-                    <Mic className="w-6 h-6 mr-2" />
-                    Start Recording
-                  </Button>
+                  <SpeechStartControl
+                    availability={sttAvailability}
+                    preparing={sttPreparing}
+                    uiLang={uiLang}
+                    onStart={() => { void startRecording(); }}
+                  />
                 )}
 
                 {recordingState === 'recording' && (

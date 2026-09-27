@@ -10,6 +10,7 @@ export const TOKENS = {
   Auth: Symbol.for('IAuthPort'),
   Storage: Symbol.for('IStoragePort'),
   TTS: Symbol.for('ITTSPort'),
+  SpeechToText: Symbol.for('ISpeechToTextPort'),
   EventBus: Symbol.for('IEventBusPort'),
   Analytics: Symbol.for('IAnalyticsPort'),
   AI: Symbol.for('IAIPort'),
