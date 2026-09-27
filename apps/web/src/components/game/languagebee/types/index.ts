@@ -87,3 +87,20 @@ export type {
 } from './mistakes';
 
 export { openMistakeIdentity } from './mistakes';
+
+// ── Per-skill CEFR evidence (D3/D4) ─────────────────────────────────────────
+export type {
+  LanguageSkill,
+  SkillMode,
+  SkillLevelStatus,
+  SkillAvailability,
+  TaskResponseMode,
+  TaskLength,
+  TaskMeta,
+  EvidenceQualityRank,
+  EvidenceScorer,
+  EvidencePurpose,
+  EvidenceRecord,
+} from './skillEvidence';
+
+export { LANGUAGE_SKILLS, SKILL_MODE, isLanguageSkill } from './skillEvidence';
