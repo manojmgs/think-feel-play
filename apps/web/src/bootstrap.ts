@@ -18,6 +18,7 @@ import { TOKENS } from './tokens';
 // Adapters
 import { SupabaseAuthAdapter } from './infra/SupabaseAuthAdapter';
 import { WebSpeechTTSAdapter } from './infra/WebSpeechTTSAdapter';
+import { OnDeviceWebSpeechSTTAdapter } from './infra/OnDeviceWebSpeechSTTAdapter';
 import { TTSFallbackChainAdapter } from './infra/TTSFallbackChainAdapter';
 import {
   BrowserLocalStorageAdapter,
@@ -27,6 +28,7 @@ import {
 import type { IAuthPort } from '@pequemente/shared/ports/IAuthPort';
 import type { IStoragePort } from '@pequemente/shared/ports/IStoragePort';
 import type { ITTSPort } from '@pequemente/shared/ports/ITTSPort';
+import type { ISpeechToTextPort } from '@pequemente/shared/ports/ISpeechToTextPort';
 import type { IEventBusPort } from '@pequemente/shared/ports/IEventBusPort';
 
 // Pedagogy + Content + Analytics (Phase 0)
@@ -95,6 +97,12 @@ export function bootstrap(): void {
     // ElevenLabs adapter will be added here when implemented
     return new TTSFallbackChainAdapter([webSpeech]);
   });
+
+  // ── Speech-to-text (on-device only; §18 forbids cloud recognition) ──
+  ServiceContainer.singleton(
+    TOKENS.SpeechToText,
+    (): ISpeechToTextPort => new OnDeviceWebSpeechSTTAdapter(),
+  );
 
   // ── Event Bus ──
   ServiceContainer.singleton(TOKENS.EventBus, (): IEventBusPort => new InMemoryEventBus());

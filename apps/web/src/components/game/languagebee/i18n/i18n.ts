@@ -196,6 +196,10 @@ export type LanguageBeeUIKey =
   | 'learnDoneTitle'
   | 'learnDoneBody'
   | 'learnAgainCta'
+  // On-device speech-to-text (D12)
+  | 'speechNotOnDevice'
+  | 'speechPreparing'
+  | 'speechRetryUnclear'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -672,6 +676,20 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   },
   learnAgainCta: {
     en: 'Learn again', hi: 'फिर से सीखें', es: 'Aprender otra vez', fr: 'Apprendre encore', ar: 'تعلّم مرة أخرى', de: 'Nochmal lernen',
+  },
+  speechNotOnDevice: {
+    en: "Speaking practice isn't available on this device yet. You can still listen and repeat out loud!",
+    hi: 'इस डिवाइस पर बोलने का अभ्यास अभी उपलब्ध नहीं है। आप फिर भी सुनकर ज़ोर से दोहरा सकते हैं!',
+    es: 'La práctica de hablar aún no está disponible en este dispositivo. ¡Puedes escuchar y repetir en voz alta!',
+    fr: "L'entraînement à l'oral n'est pas encore disponible sur cet appareil. Tu peux quand même écouter et répéter à voix haute !",
+    ar: 'تمرين التحدث غير متاح على هذا الجهاز بعد. لا يزال بإمكانك الاستماع والتكرار بصوت عالٍ!',
+    de: 'Sprechübungen sind auf diesem Gerät noch nicht verfügbar. Du kannst trotzdem zuhören und laut nachsprechen!',
+  },
+  speechPreparing: {
+    en: "Getting Bee's ears ready… 🐝", hi: 'मधु अपने कान तैयार कर रही है… 🐝', es: 'Preparando los oídos de Bee… 🐝', fr: 'Bee prépare ses oreilles… 🐝', ar: 'النحلة تجهّز أذنيها… 🐝', de: 'Bee macht die Ohren bereit … 🐝',
+  },
+  speechRetryUnclear: {
+    en: "Bee didn't quite catch that. Let's say it again! 🐝", hi: 'मधु ठीक से सुन नहीं पाई। चलो फिर से बोलते हैं! 🐝', es: 'Bee no lo oyó bien. ¡Dilo otra vez! 🐝', fr: "Bee n'a pas bien entendu. Redis-le ! 🐝", ar: 'لم تسمع النحلة ذلك جيدًا. لنقلها مرة أخرى! 🐝', de: 'Bee hat das nicht ganz verstanden. Sag es noch einmal! 🐝',
   },
 };
 
