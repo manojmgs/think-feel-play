@@ -95,6 +95,15 @@ Supabase service_role key in browser
 process.env in browser code
 raw localStorage access in app code
 TypeScript any
+cloud AI calls at runtime
+```
+
+### Runtime AI boundary
+
+```text
+Runtime (in app):  no cloud AI calls. On-device models only (e.g. speech-to-text, sentence embeddings).
+Build time:        AI drafting and ElevenLabs TTS allowed; outputs ship as static assets/content packs.
+Child data:        never sent to any AI provider.
 ```
 
 ---
@@ -238,6 +247,14 @@ Rules:
 - Consent changes use the same dual-gate save rule.
 - Non-EU users may see the same consent screen, but essential is non-blocking.
 - V1 excludes consent history viewer, data export, and account deletion from Settings unless explicitly implemented.
+
+Voice recordings consent (separate category, default OFF, same dual-gate):
+
+- Record audio only for tasks that require human rating (open C1/C2 and CREATE speaking).
+- Store only in a private Supabase Storage bucket in EU Frankfurt; RLS limits access to the parent and linked teacher; short-lived signed URLs.
+- Auto-delete after rating or after 30 days; withdrawing consent deletes all recordings.
+- Never used for training, never shared with third parties, never used for voice identification.
+- A DPIA must be completed before voice-recording sync is enabled.
 
 ---
 
@@ -548,7 +565,26 @@ Hard rules:
 14–17: + CREATE only
 ```
 
-Never serve CREATE under age 14.
+Never serve CREATE under age 14, except in language modules (see below).
+
+Language-module exception (e.g. LanguageBee):
+
+```text
+CREATE allowed at all ages (open creative language use).
+3–7: CREATE is formative practice only — never counted as level evidence.
+8+:  unassisted CREATE may count as level evidence.
+Working memory, attention, and TTS limits still apply.
+Implement via the canonical Bloom gate helper with a domain parameter — never a per-game bypass.
+```
+
+Language CEFR ceiling:
+
+```text
+Age does not fix the maximum CEFR level.
+A learner may exceed the typical level for their age band only when
+per-skill evidence supports it AND age-appropriate authored content exists at that level.
+Age still governs topics, presentation, scaffolding, and session limits.
+```
 
 Call canonical age/Bloom gate helpers before serving questions.
 
@@ -640,6 +676,17 @@ silent fail allowed
 ```
 
 TTS must be accessible and never shame the child.
+
+Speech-to-text (child voice input):
+
+```text
+1) Web Speech API only with processLocally = true (on-device).
+2) Fallback: bundled on-device model cached by the PWA.
+3) Neither available → spoken skills are practice only / "not yet assessed".
+Never use cloud speech recognition (including Web Speech with processLocally false).
+Low recognition confidence → attempt is not counted as evidence; never scored down.
+Accept all major regional Spanish varieties as correct.
+```
 
 ---
 
@@ -843,6 +890,10 @@ Instant PR rejection:
 - hidden schema/API contract changes
 - committing secrets
 - committing generated junk unless approved
+- cloud AI calls at runtime (including cloud speech recognition)
+- AI-generated text shown to children at runtime
+- CEFR level codes or level badges on child-facing screens
+- storing child voice audio without voice-recordings consent
 
 ---
 
