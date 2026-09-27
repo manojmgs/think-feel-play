@@ -12,6 +12,7 @@ import type { FtueRoleValue } from '@/components/ftue/ftue.constants';
 import type { FTUEStep } from '@/components/ftue/ftueFlow.types';
 import { buildServerlessUrl, getServerlessBaseUrlCandidates } from './serverlessBaseUrl';
 import { ageFromDob, getAgeBandFromAge, midpointAgeForBand } from '@/config/ageBands';
+import type { EvidenceRecord } from '@/components/game/languagebee/types/skillEvidence';
 
 const SUPABASE_FUNCTIONS_BASE_URL = import.meta.env.VITE_SUPABASE_URL || '';
 const SCHOOL_INVITE_CODE_LENGTH = 6;
@@ -1008,6 +1009,15 @@ export const ApiClient = {
       serverlessRequest<LanguageBeeProgressDto>(`/api/languagebee-sessions?route=progress&profileId=${encodeURIComponent(String(profileId))}`, { method: 'GET' }),
     getMasteredWords: (profileId: number | string) =>
       serverlessRequest<string[]>(`/api/languagebee-sessions?route=mastered-words&profileId=${encodeURIComponent(String(profileId))}`, { method: 'GET' }),
+
+    // Per-skill CEFR evidence (D4/D13) — append-only, idempotent by record id
+    recordSkillEvidence: (records: readonly EvidenceRecord[]) =>
+      serverlessRequest<{ saved: number }>('/api/languagebee-evidence?route=record', { method: 'POST', body: { records } }),
+    listSkillEvidence: (profileId: string, language: string) =>
+      serverlessRequest<{ records: EvidenceRecord[] }>(
+        `/api/languagebee-evidence?route=list&profileId=${encodeURIComponent(profileId)}&language=${encodeURIComponent(language)}`,
+        { method: 'GET' }
+      ),
 
     // Parent custom words
     getParentCustomWords: (parentUserId: number | string, profileId?: number | string) => {
