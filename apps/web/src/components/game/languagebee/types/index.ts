@@ -106,10 +106,12 @@ export type {
 export { LANGUAGE_SKILLS, SKILL_MODE, isLanguageSkill } from './skillEvidence';
 
 // ── Authored scoring rubric (D6-R) ─────────────────────────────────────────
-export type { TaskRubric, RubricTargetForm } from './taskRubric';
+export type { TaskRubric, RubricTargetForm, SupportLanguageRubric, AuthoredRubric } from './taskRubric';
+export { isSupportLanguageRubric } from './taskRubric';
 
-// ── Versioned task packs (D14) ─────────────────────────────────────────────
+// ── Versioned task packs (D14, C3) ─────────────────────────────────────────
 export type {
+  AudioLine,
   TaskChoice,
   TaskPrompt,
   TaskApprovalStatus,
@@ -117,3 +119,7 @@ export type {
   TaskDefinition,
   TaskPack,
 } from './taskPack';
+
+// ── Cast + can-do catalogue (C2, C4) ───────────────────────────────────────
+export type { VoiceAge, CastMember, Cast, CanDoStatement, CanDoCatalogue } from './contentCatalogue';
+export { GUIDE_CHARACTER_ID } from './contentCatalogue';

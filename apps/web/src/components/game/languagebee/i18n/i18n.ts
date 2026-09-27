@@ -200,6 +200,15 @@ export type LanguageBeeUIKey =
   | 'speechNotOnDevice'
   | 'speechPreparing'
   | 'speechRetryUnclear'
+  // Task instruction templates (C3) — translated once for every support language
+  | 'instr_listenAndChoose'
+  | 'instr_readAndChoose'
+  | 'instr_sayIt'
+  | 'instr_answerOutLoud'
+  | 'instr_writeIt'
+  | 'instr_chatReply'
+  | 'instr_explainInYourLanguage'
+  | 'instr_sayItSimply'
   ;
 
 // ── Translations ──────────────────────────────────────────────────────────────
@@ -691,7 +700,34 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   speechRetryUnclear: {
     en: "Bee didn't quite catch that. Let's say it again! 🐝", hi: 'मधु ठीक से सुन नहीं पाई। चलो फिर से बोलते हैं! 🐝', es: 'Bee no lo oyó bien. ¡Dilo otra vez! 🐝', fr: "Bee n'a pas bien entendu. Redis-le ! 🐝", ar: 'لم تسمع النحلة ذلك جيدًا. لنقلها مرة أخرى! 🐝', de: 'Bee hat das nicht ganz verstanden. Sag es noch einmal! 🐝',
   },
+  instr_listenAndChoose: {
+    en: 'Listen and choose.', hi: 'सुनो और चुनो।', es: 'Escucha y elige.', fr: 'Écoute et choisis.', ar: 'استمع واختر.', de: 'Hör zu und wähle.',
+  },
+  instr_readAndChoose: {
+    en: 'Read and choose.', hi: 'पढ़ो और चुनो।', es: 'Lee y elige.', fr: 'Lis et choisis.', ar: 'اقرأ واختر.', de: 'Lies und wähle.',
+  },
+  instr_sayIt: {
+    en: 'Say it out loud.', hi: 'इसे ज़ोर से बोलो।', es: 'Dilo en voz alta.', fr: 'Dis-le à voix haute.', ar: 'قلها بصوت عالٍ.', de: 'Sag es laut.',
+  },
+  instr_answerOutLoud: {
+    en: 'Answer out loud.', hi: 'ज़ोर से जवाब दो।', es: 'Responde en voz alta.', fr: 'Réponds à voix haute.', ar: 'أجب بصوت عالٍ.', de: 'Antworte laut.',
+  },
+  instr_writeIt: {
+    en: 'Write your answer.', hi: 'अपना जवाब लिखो।', es: 'Escribe tu respuesta.', fr: 'Écris ta réponse.', ar: 'اكتب إجابتك.', de: 'Schreib deine Antwort.',
+  },
+  instr_chatReply: {
+    en: 'Write a reply in the chat.', hi: 'चैट में जवाब लिखो।', es: 'Escribe una respuesta en el chat.', fr: 'Écris une réponse dans le chat.', ar: 'اكتب ردًا في الدردشة.', de: 'Schreib eine Antwort im Chat.',
+  },
+  instr_explainInYourLanguage: {
+    en: 'Explain it in your own language.', hi: 'इसे अपनी भाषा में समझाओ।', es: 'Explícalo en tu idioma.', fr: 'Explique-le dans ta langue.', ar: 'اشرحها بلغتك.', de: 'Erkläre es in deiner Sprache.',
+  },
+  instr_sayItSimply: {
+    en: 'Say it in a simpler way.', hi: 'इसे आसान तरीके से कहो।', es: 'Dilo de una forma más sencilla.', fr: 'Dis-le plus simplement.', ar: 'قلها بطريقة أبسط.', de: 'Sag es einfacher.',
+  },
 };
+
+/** Every LanguageBee support/UI locale (owned by i18n; content compliance derives coverage from this). */
+export const LANGUAGE_BEE_UI_LOCALES: readonly string[] = Object.keys(LANGUAGE_BEE_UI_STRINGS.appTitle);
 
 // ── Public API ────────────────────────────────────────────────────────────────
 
