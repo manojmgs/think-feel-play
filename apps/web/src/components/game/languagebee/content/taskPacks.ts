@@ -9,9 +9,11 @@
 import type { CanDoCatalogue, Cast } from '../types/contentCatalogue';
 import type { TaskDefinition, TaskPack } from '../types/taskPack';
 import { servableTasks } from '../engine/taskPackCompliance';
+import { ES_CAN_DO_CATALOGUE } from './es/canDoCatalogue.es';
+import { ES_CAST } from './es/cast.es';
 
-export const CAN_DO_CATALOGUES: readonly CanDoCatalogue[] = [];
-export const CASTS: readonly Cast[] = [];
+export const CAN_DO_CATALOGUES: readonly CanDoCatalogue[] = [ES_CAN_DO_CATALOGUE];
+export const CASTS: readonly Cast[] = [ES_CAST];
 export const TASK_PACKS: readonly TaskPack[] = [];
 
 export function taskPacksFor(targetLanguage: string, packs: readonly TaskPack[] = TASK_PACKS): TaskPack[] {
