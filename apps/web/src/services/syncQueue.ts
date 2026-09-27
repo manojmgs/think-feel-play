@@ -15,6 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { offlineKv as kv } from '@/services/storage/offlineDb';
 import { sessionAnswerStore } from '@/services/stores/sessionAnswerStore';
 import { saveUserProfileFields } from '@/contexts/auth/SupabaseProfileService';
+import type { EvidenceRecord } from '@/components/game/languagebee/types/skillEvidence';
 
 export interface SyncOperation {
   id: string;
@@ -24,7 +25,8 @@ export interface SyncOperation {
     | 'FTUE_COMPLETE'
     | 'DEMO_MIGRATE'
     | 'CONSENT_SAVE'
-    | 'PROFILE_UPDATE';
+    | 'PROFILE_UPDATE'
+    | 'LANGUAGEBEE_EVIDENCE';
   payload: Record<string, unknown>;
   priority: 'critical' | 'high' | 'normal';
   retryCount: number;
@@ -117,7 +119,21 @@ function isLocalProfileId(id: unknown): boolean {
   return typeof id === 'string' && id.startsWith('local_');
 }
 
+/** Replays per-skill evidence (idempotent server upsert by record id). */
+async function syncLanguageBeeEvidence(payload: Record<string, unknown>): Promise<boolean> {
+  const records = Array.isArray(payload.records) ? (payload.records as EvidenceRecord[]) : [];
+  if (records.length === 0) return true;
+  if (records.some((record) => isLocalProfileId(record.profileId))) return false; // retry after profile sync
+  const response = await ApiClient.languagebee.recordSkillEvidence(records);
+  return !response.error;
+}
+
 async function performOperation(operation: SyncOperation): Promise<boolean> {
+  if (operation.type === 'LANGUAGEBEE_EVIDENCE') return syncLanguageBeeEvidence(operation.payload);
+  return performCoreOperation(operation);
+}
+
+async function performCoreOperation(operation: SyncOperation): Promise<boolean> {
   switch (operation.type) {
     case 'SESSION_ANSWER': {
       // Guard: skip sync if child_profile_id is still a temporary local ID.
