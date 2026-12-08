@@ -79,7 +79,9 @@ const UI_KEYS: LanguageBeeUIKey[] = [
   'chooseGame', 'playNow', 'comingSoon', 'locked',
   'learnAnotherLanguage', 'addLanguageHint',
   'yourProgress', 'words', 'sessions', 'dayStreak',
-  'overallProgress', 'wordsLearned', 'wordsToLevelUp', 'yourLevels', 'whenReady',
+  'overallProgress', 'wordsLearned', 'wordsToLevelUp', 'learningProgressTitle',
+  'currentLearningLevel', 'nextLearningStep', 'availableLearningLevels',
+  'highestLearningLevel', 'continueLearning', 'yourLevels', 'whenReady',
   'practiceFocus', 'adaptivePractice', 'wordsToRevisit', 'revisitWordsHint',
   'placementTitle', 'placementBody', 'placementPrompt',
   'placementKnowIt', 'placementShowMe', 'placementSkip',
@@ -390,28 +392,23 @@ describe('Age-band content availability (all 5 bands + all 4 languages)', () => 
     });
   });
 
-  it('A2 words available for 5-7 band (earliest A2 band)', () => {
-    const words = getWordsByTarget('en', 'A2', '6-7');
+  it.todo('selects age-suitable Spanish vocabulary variants while preserving each A1-C2 outcome');
+
+  it('A1 vocabulary remains available for review at every age band', () => {
+    for (const band of ALL_AGE_BANDS) {
+      expect(getWordsByTarget('en', 'A1', band).length).toBeGreaterThan(0);
+    }
+  });
+
+  it.todo('selects age-suitable A2 variants without treating age as CEFR ineligibility');
+
+  it('higher-level words retain their requested CEFR and target language', () => {
+    const words = getWordsByTarget('es', 'B1', '8-10', undefined, 5);
     expect(words.length).toBeGreaterThan(0);
-  });
-
-  it('A1 words NOT gated — still available for older bands (review access)', () => {
-    // A1 review must always be possible regardless of age
-    const words14 = getWordsByTarget('en', 'A1', '14-18');
-    expect(words14.length).toBeGreaterThan(0);
-  });
-
-  it('B1 words remain available when older learners are placed at B1', () => {
-    const words14 = getWordsByTarget('es', 'B1', '14-18', undefined, 5);
-    expect(words14.length).toBeGreaterThan(0);
-    words14.forEach(word => {
+    words.forEach(word => {
       expect(word.cefrLevel).toBe('B1');
       expect(word.language).toBe('es');
     });
-  });
-
-  it('words above the age-band CEFR ceiling stay unavailable', () => {
-    expect(getWordsByTarget('en', 'C1', '11-13')).toHaveLength(0);
   });
 
   it('concept4() entries have the shared translations map for all 4 languages', () => {

@@ -149,7 +149,7 @@ export function setSupportLanguage(
 /**
  * Records the outcome of the quick placement check for a language and marks it
  * done so it is never re-offered. `startLevel` is the ZPD starting level the
- * placement engine recommended (already capped to the age ceiling); skipping
+ * placement engine recommended (already capped to the global C1 ceiling); skipping
  * the check passes 'A1'. Sets currentLevel + unlockedLevels accordingly.
  */
 export function applyPlacement(

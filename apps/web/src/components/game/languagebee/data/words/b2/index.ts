@@ -29,10 +29,9 @@ export const B2_WORDS: LangWord[] = [
     ...B2_MEDIA_WORDS,
     ...B2_RELATIONSHIPS_WORDS,
 ];
-/** Get B2 words for a session. Age gate: requires 11-13 or higher. */
-export function getB2WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
+/** Get B2 words for a session; the age argument is retained for compatibility. */
+export function getB2WordsForSession(language: TargetLanguage, _ageBand: string, topic?: WordTopic): LangWord[] {
     return B2_WORDS.filter(w => w.language === language &&
         w.cefrLevel === 'B2' &&
-        w.ageBands.includes(ageBand) &&
         (topic ? w.topic === topic : true));
 }

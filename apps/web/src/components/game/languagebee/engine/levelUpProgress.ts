@@ -12,21 +12,23 @@
  */
 import type { CEFRLevel } from '@pequemente/shared/types/languagebee';
 import type { LanguageCEFRProgress } from '../types/languageBeeLanguage';
-import { CEFR_LEVEL_META, canAccessCEFRLevel, getNextCEFRLevel } from '../domain/cefr';
+import { CEFR_LEVEL_META, getNextCEFRLevel } from '../domain/cefr';
 
 export interface LevelUpProgress {
   readonly currentLevel: CEFRLevel;
-  /** The level the learner is climbing toward, or null at the age/CEFR ceiling. */
+  /** The next CEFR learning level, or null when already at C2. */
   readonly nextLevel: CEFRLevel | null;
-  /** True when no further promotion is possible for this age band. */
+  /** True only when already at C2. */
   readonly atCeiling: boolean;
-  /** True only at the absolute top (C2) — a genuine "champion" state. */
+  /** True only when the current learning level is C2; not a proficiency claim. */
+  readonly isAtHighestLevel: boolean;
+  /** @deprecated This view model does not establish demonstrated CEFR mastery. */
   readonly isMasteryComplete: boolean;
-  /** Next CEFR level that exists but is age-locked (unlocks as the child grows). */
+  /** @deprecated CEFR access is independent of age and this is always null. */
   readonly lockedNextLevel: CEFRLevel | null;
-  /** Mastered words counted toward this level (clamped to the requirement). */
+  /** Practice words counted toward this level (clamped to the requirement). */
   readonly wordsDone: number;
-  /** Words required to master this level before promotion. */
+  /** Practice words required by the existing level-up threshold. */
   readonly wordsNeeded: number;
   /** Words still to master (0 when the word gate is met). */
   readonly wordsRemaining: number;
@@ -51,18 +53,17 @@ function percentOf(done: number, needed: number): number {
 
 /**
  * Compute the level-up view-model for a learner's progress in one language.
- * `atCeiling` covers both the top level (C2) and an age band whose next level is
- * not yet accessible — in both cases there is nothing left to climb today.
+ * `atCeiling` is true only at C2. Promotion readiness is based on the existing
+ * practice evidence thresholds, independently of age.
  */
 export function getLevelUpProgress(
   progress: LanguageCEFRProgress,
-  ageBand: string,
+  _ageBand: string,
 ): LevelUpProgress {
   const meta = CEFR_LEVEL_META[progress.currentLevel];
   const next = getNextCEFRLevel(progress.currentLevel);
-  const isMasteryComplete = next === null;
-  const ageLocked = next !== null && !canAccessCEFRLevel(ageBand, next);
-  const atCeiling = isMasteryComplete || ageLocked;
+  const isAtHighestLevel = next === null;
+  const atCeiling = isAtHighestLevel;
 
   const wordsNeeded = meta.wordsToMaster;
   const wordsDone = Math.min(progress.wordsAtLevel, wordsNeeded);
@@ -78,8 +79,9 @@ export function getLevelUpProgress(
     currentLevel: progress.currentLevel,
     nextLevel: atCeiling ? null : next,
     atCeiling,
-    isMasteryComplete,
-    lockedNextLevel: ageLocked ? next : null,
+    isAtHighestLevel,
+    isMasteryComplete: false,
+    lockedNextLevel: null,
     wordsDone,
     wordsNeeded,
     wordsRemaining,

@@ -6,8 +6,8 @@
  * `types/languageBeeLanguage.ts`:
  *   - canonical order includes C2 (the authored mastery tier)
  *   - ordering helpers (next / previous / compare / at-or-below)
- *   - age-access helpers (C2 reachable only for 14-18)
- *   - placement vs promotion ceilings (C2 earned, never placed)
+ *   - compatibility access helpers remain age-independent
+ *   - direct placement stays capped below C2; progression can reach C2
  *   - no duplicate stale CEFR arrays leak back into consumers
  */
 import { describe, it, expect } from 'vitest';
@@ -65,38 +65,29 @@ describe('CEFR ordering helpers', () => {
   });
 });
 
-describe('age-band CEFR access', () => {
-  it('14-18 can access C2', () => {
-    expect(canAccessCEFRLevel('14-18', 'C2')).toBe(true);
-    expect(getAccessibleCEFRLevels('14-18')).toContain('C2');
+describe('age-independent CEFR access', () => {
+  const bands = ['3-5', '6-7', '8-10', '11-13', '14-18'];
+
+  it('all age bands can access all six CEFR levels', () => {
+    for (const band of bands) {
+      expect(getAccessibleCEFRLevels(band)).toEqual(CEFR_LEVELS_ORDER);
+      for (const level of CEFR_LEVELS_ORDER) {
+        expect(canAccessCEFRLevel(band, level)).toBe(true);
+      }
+    }
   });
 
-  it('11-13 cannot access C2 (or C1)', () => {
-    expect(canAccessCEFRLevel('11-13', 'C2')).toBe(false);
-    expect(canAccessCEFRLevel('11-13', 'C1')).toBe(false);
-    expect(getAccessibleCEFRLevels('11-13')).not.toContain('C2');
-  });
-
-  it('younger bands stay within their developmental ceiling', () => {
-    expect(getAccessibleCEFRLevels('3-5')).toEqual(['A1']);
-    expect(getAccessibleCEFRLevels('6-7')).toEqual(['A1', 'A2']);
-    expect(getAccessibleCEFRLevels('8-10')).toEqual(['A1', 'A2', 'B1']);
+  it('unknown presentation bands do not impose an access ceiling', () => {
+    expect(getAccessibleCEFRLevels('unknown')).toEqual(CEFR_LEVELS_ORDER);
+    expect(canAccessCEFRLevel('unknown', 'C2')).toBe(true);
   });
 });
 
-describe('placement vs promotion ceilings', () => {
-  it('14-18 places at most at C1 — C2 is never directly placed', () => {
-    expect(getPlacementMaxCEFRLevel('14-18')).toBe('C1');
-  });
-
-  it('14-18 may be PROMOTED up to C2 (earned through performance)', () => {
-    expect(getPromotionMaxCEFRLevel('14-18')).toBe('C2');
-  });
-
-  it('younger bands cannot place or promote to C2', () => {
-    for (const band of ['3-5', '6-7', '8-10', '11-13']) {
-      expect(getPlacementMaxCEFRLevel(band)).not.toBe('C2');
-      expect(getPromotionMaxCEFRLevel(band)).not.toBe('C2');
+describe('age-independent placement and promotion bounds', () => {
+  it('keeps C2 out of the brief placement check for every band', () => {
+    for (const band of ['3-5', '6-7', '8-10', '11-13', '14-18']) {
+      expect(getPlacementMaxCEFRLevel(band)).toBe('C1');
+      expect(getPromotionMaxCEFRLevel(band)).toBe('C2');
     }
   });
 });

@@ -83,14 +83,14 @@
 **Goal:** shared vocabulary the later phases depend on; no user-visible change.
 
 **Scope**
-- Extend `CEFRLevel` to add **C2**; add `C2` to `AGE_BAND_CEFR_ACCESS['14-17']`.
+- Extend `CEFRLevel` to add **C2**. Keep the compatibility access map consistent across all five age bands; it must not gate authored CEFR access.
 - Add `MistakeType` enum + `BrainSkill` enum to `packages/shared/src/types/languagebee.ts`.
   - `MistakeType` is **full** (`recall`, `meaning`, `pronunciation`, `word-order`, `gender-article`, `false-friend`, `comprehension`) but tag each with a `detectableFrom` engine so V1 only emits `recall` / `meaning` / `pronunciation` (PRD D-M2). No migration when later engines light up the rest.
 - Add the `MistakeEvent` record shape (`conceptId`, `targetLanguage`, `mistakeType`, `gameFormat`, `qualityRank`, `failCount`, `lastFailedAt`, `repaired`, `repairedAtIso`, `sessionId`, `createdAtIso`) — durable, append-only, data-minimized (no child free text/audio).
 - Tag each game type with `brainSkill` (mirror existing `bloomLevel` tagging).
 
 **Acceptance Criteria**
-- [ ] AC0.1 `isLevelAllowedForAge('C2','14-17')` is `true`; `('C2','11-13')` is `false`.
+- [ ] AC0.1 `isLevelAllowedForAge('C2', ageBand)` is `true` for every existing age band; age still gates tasks through Bloom and world eligibility.
 - [ ] AC0.2 Every `LanguageGameType` resolves to exactly one `BrainSkill` and one `BloomLevel`.
 - [ ] AC0.3 No existing test regresses (full languagebee suite green).
 - [ ] AC0.4 Every `MistakeType` declares a `detectableFrom` engine; the V1-detectable subset is exactly `recall` / `meaning` / `pronunciation`.
@@ -231,14 +231,14 @@ Rationale: V1 ships on the foundation already built and proven via `/play-v2`; V
 **Scope**
 - Confirm meso CEFR up/down (exists) + soft micro-adaptation first.
 - **Macro world-unlock** thresholds (age + CEFR + readiness); celebrate unlock; **never re-lock**.
-- "Beginner" picker = A1 + full scaffolding (not a new level); options age-filtered; entry placement only.
+- "Beginner" picker = A1 + full scaffolding (not a new level); authored CEFR options are age-independent; entry placement is capped at C1 for every age band and is not evidence of mastery.
 
 **Acceptance Criteria**
 - [ ] AC7.1 Sustained strong performance unlocks the next eligible world (gated by age/Bloom — a brilliant 5-year-old still can't unlock Debate).
 - [ ] AC7.2 Sustained struggle triggers scaffold + difficulty ease **before** any CEFR step-down.
 - [ ] AC7.3 A CEFR step-down is **silent** ("easier words for confidence"), floor A1, and **does not re-lock** any unlocked world.
 - [ ] AC7.4 Picking "Beginner" starts A1 with full scaffolding; adaptive engine then takes over.
-- [ ] AC7.5 The level picker only offers levels within `AGE_BAND_CEFR_ACCESS` for the child's band.
+- [ ] AC7.5 Placement options are age-independent and capped at C1 for every age band; C2 remains evidence-earned.
 
 ---
 

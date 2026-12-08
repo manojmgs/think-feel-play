@@ -113,16 +113,16 @@ Reuses shared `@pequemente/shared/types/bloom` and module mapping `engine/bloom.
 
 ## 6. CEFR Coverage & Three-Loop Adaptivity
 
-CEFR enum extends to include **C2** (gated to 14-17 only). `AGE_BAND_CEFR_ACCESS` adds C2 at `14-17`.
+CEFR access to authored outcomes is independent of age. Direct placement is capped at C1 for every age band; C2 is reached only through learning evidence. Age continues to govern task eligibility and presentation, including Bloom gates.
 
 | Loop | Speed | Adapts | Direction | Visibility |
 |------|-------|--------|-----------|------------|
 | **Micro** (per item) | fast | SRS stage + difficulty knobs (choices, distractors, audio speed) | bidirectional | silent |
-| **Meso** (session window) | medium | CEFR level up/down, capped at age ceiling, floor A1 | bidirectional | silent (down reframed "easier words for confidence") |
+| **Meso** (session window) | medium | evidence-based CEFR level up/down, floor A1, independent of age | bidirectional | silent (down reframed "easier words for confidence") |
 | **Macro** (capability) | slow | world/game unlocks | **one-way** | celebrated |
 
 Rules:
-- "Doing great" accelerates CEFR, which unlocks worlds — but **never bypasses age/Bloom gates**.
+- Learning evidence can advance CEFR at any age; world access still **never bypasses age/Bloom gates**.
 - Struggle triggers **soft adaptation first** (scaffold + lower in-game difficulty) before any CEFR step-down.
 - **Unlocks are never revoked.** On level-down, content + difficulty step down and selection nudges toward confidence worlds; an already-unlocked world is never re-locked (re-locking = shame).
 
@@ -136,7 +136,6 @@ A world is shown-and-playable when **all** hold:
 age >= game.minAge
 AND Bloom-allowed for band
 AND (game.minCEFR ? unlockedCEFR >= game.minCEFR : true)
-AND unlockedCEFR within AGE_BAND_CEFR_ACCESS[band]
 AND game.available
 ```
 
@@ -153,8 +152,8 @@ Then curated for scale:
 A parallel lane to the adaptive daily path (`engine/practiceFocus.ts`):
 - **Review-down** (below current level) — always allowed; does **not** move adaptive level.
 - **At current level** — counts toward progression.
-- **Reach-up** — only to the age ceiling.
-- Entry picker: **"Beginner" = A1 + full scaffolding (not a new CEFR level)**; options age-filtered from `AGE_BAND_CEFR_ACCESS`; sets entry placement only — adaptive engine takes over.
+- **Reach-up** — to any level already available through placement or evidence, independent of age.
+- Entry picker: **"Beginner" = A1 + full scaffolding (not a new CEFR level)**; authored CEFR options are age-independent. Placement is an entry estimate, capped at C1 for every age band, not proof of mastery; the adaptive engine takes over.
 
 ---
 

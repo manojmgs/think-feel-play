@@ -22,7 +22,6 @@ import { B1_WORDS } from './b1Words';
 import { B2_WORDS } from './b2Words';
 import { C1_WORDS } from './c1Words';
 import { C2_WORDS } from './c2Words';
-import { AGE_BAND_CEFR_ACCESS } from '../../types/languageBeeLanguage';
 import type { LangWord } from '../../types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 import type { WordTopic } from '../../types/languageBeeLanguage';
@@ -49,10 +48,6 @@ export const ALL_WORDS: LangWord[] = [
     ...C1_WORDS,
     ...C2_WORDS,
 ];
-
-function canAccessLevel(ageBand: string, cefrLevel: CEFRLevel): boolean {
-    return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(cefrLevel);
-}
 
 // ── Lazy Map index ─────────────────────────────────────────────────────────────
 //
@@ -87,20 +82,19 @@ function ensureIndex(): void {
 }
 // ── Public query API ──────────────────────────────────────────────────────────
 /**
- * Get words by target language + CEFR level + age band.
+ * Get words by target language + CEFR level. `ageBand` is compatibility-only;
+ * this selector does not filter returned content for age suitability.
  * PRIMARY function used by game engines.
  *
  * @param language - Target language: en, es, fr, or hi
- * @param cefrLevel - The child's current CEFR level
- * @param ageBand - The child's age band (gates accessible levels)
+ * @param cefrLevel - The learner's requested CEFR level
+ * @param ageBand - Compatibility input; it does not select an age-suitable variant
  * @param topic - Optional: filter by topic cluster
  * @param count - Optional: return exactly N random words (shuffled)
  * @param setId - Optional: filter by set ID (e.g. 'a2-set1')
  */
-export function getWordsByTarget(language: TargetLanguage, cefrLevel: CEFRLevel, ageBand: string, topic?: WordTopic, count?: number, setId?: string): LangWord[] {
+export function getWordsByTarget(language: TargetLanguage, cefrLevel: CEFRLevel, _ageBand: string, topic?: WordTopic, count?: number, setId?: string): LangWord[] {
     ensureIndex();
-    if (!canAccessLevel(ageBand, cefrLevel))
-        return [];
     const bucket = topic
         ? (_idx.byTopic.get(`${language}:${cefrLevel}:${topic}`) ?? [])
         : (_idx.byLevel.get(`${language}:${cefrLevel}`) ?? []);

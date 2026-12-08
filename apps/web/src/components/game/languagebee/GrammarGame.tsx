@@ -8,10 +8,10 @@
  * choices are tappable cards, success settles green, a miss gently scaffolds
  * with the concept explanation (constructivist ZPD support, never shaming).
  *
- * Bloom: APPLY (sentence-builder). Age-gated to 8+ via the world registry and
- * the grammar engine (A2 grammar is authored for ages 8+).
+ * Bloom: APPLY (sentence-builder). The world registry gates this activity to
+ * ages 8+; its CEFR content selector does not adapt examples by age.
  *
- * @see engine/grammarSelect.ts — pure selection/age-gating
+ * @see engine/grammarSelect.ts — pure CEFR/content selection
  * @see MeaningToWordGame.tsx — the choice-card pattern this mirrors
  */
 import { useCallback, useEffect, useState } from 'react';

@@ -106,7 +106,6 @@ export function LanguageBee({
     language: TargetLanguage;
     cefrLevel: CEFRLevel;
   } | null>(null);
-  const [leveledUpTo, setLeveledUpTo] = useState<CEFRLevel | null>(null);
 
   // ── Mistake Garden (Phase 3) ───────────────────────────────────────────────
   // Open plants for the active language, the plant currently being repaired, and
@@ -182,8 +181,7 @@ export function LanguageBee({
     setMultiLangState(next);
   }, [storage, multiLangState]);
 
-  // Quick placement check (ages 8+, fresh per-language progress). Sets an
-  // honest ZPD starting level so older beginners aren't stuck at A1 basics.
+  // Placement uses the same global C1 ceiling across all age bands.
   const handlePlacementComplete = useCallback((startLevel: CEFRLevel) => {
     setFocusedCefrLevel(null);
     setMultiLangState(applyPlacement(storage, multiLangState, activeLanguage, startLevel));
@@ -287,8 +285,6 @@ export function LanguageBee({
         };
 
     setMultiLangState(nextMultiLang);
-    if (leveledUp) setLeveledUpTo(newLevel);
-
     // ── Mistake Garden: plant this session's weak attempts (offline-first) ───
     // Persisted to the same IndexedDB the home reads, so "plants to tend" and the
     // session-end garden reflect real misses. Never blocks gameplay (§4) — a
@@ -533,8 +529,6 @@ export function LanguageBee({
           onLanguageChange={handleLanguageChange}
           onSupportLanguageChange={handleSupportLanguageChange}
           showLanguageOnboarding={isFirstLaunch}
-          justLeveledUpTo={leveledUpTo}
-          onDismissLevelUp={() => setLeveledUpTo(null)}
           onExit={onExit}
         />
       </>

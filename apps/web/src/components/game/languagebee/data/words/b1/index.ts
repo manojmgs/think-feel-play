@@ -34,12 +34,11 @@ export const B1_WORDS: LangWord[] = [
     ...B1_CULTURE_WORDS,
 ];
 /**
- * Get B1 words for a session by language + age band.
- * Age gate: B1 requires ageBand 8-10 or higher.
+ * Get B1 words for a session by language. The age argument is retained for
+ * compatibility and does not gate CEFR content.
  */
-export function getB1WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
+export function getB1WordsForSession(language: TargetLanguage, _ageBand: string, topic?: WordTopic): LangWord[] {
     return B1_WORDS.filter(w => w.language === language &&
         w.cefrLevel === 'B1' &&
-        w.ageBands.includes(ageBand) &&
         (topic ? w.topic === topic : true));
 }

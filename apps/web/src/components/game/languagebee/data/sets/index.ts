@@ -67,15 +67,15 @@ export const LANG_SUB_SKILLS = {
 } as const;
 
 /**
- * Minimum age for each LanguageBee sub-skill (CEFR level).
- * Aligned with CEFR age recommendations and AGE_COGNITIVE_PROFILES.
+ * @deprecated Compatibility map only. CEFR eligibility is age-independent;
+ * presentation and task safety must use their own age policies.
  */
 export const LANG_SUBSKILL_MIN_AGE: Record<string, number> = {
   LANG_VOCAB_A1: 3,   // Basic vocabulary — all ages
-  LANG_VOCAB_A2: 5,   // Extended vocabulary — age 5+
-  LANG_VOCAB_B1: 8,   // Intermediate — age 8+
-  LANG_VOCAB_B2: 11,  // Upper intermediate — age 11+
-  LANG_VOCAB_C1: 14,  // Advanced — age 14+
+  LANG_VOCAB_A2: 3,
+  LANG_VOCAB_B1: 3,
+  LANG_VOCAB_B2: 3,
+  LANG_VOCAB_C1: 3,
 };
 
 // ── A1 Sets — Ages 3+ ────────────────────────────────────────────────────────

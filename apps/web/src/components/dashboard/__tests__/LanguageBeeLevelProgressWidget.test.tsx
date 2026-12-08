@@ -25,14 +25,23 @@ describe('LanguageBeeLevelProgressWidget — parent CEFR readout', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('shows current level, next level and words-to-go for a started language', () => {
+  it('shows learning level, next available level, and evidence without claiming proficiency', () => {
     const state = defaultMultiLangState('child-1', 'es');
     state.languageProgress.es!.wordsAtLevel = 18; // 30 needed at A1 → 12 to go
-    render(
-      <LanguageBeeLevelProgressWidget profileId="child-1" ageBand="8-10" storage={memoryStorage(state)} />,
-    );
-    expect(screen.getByText('🇪🇸 Spanish')).toBeTruthy();
-    expect(screen.getByText('A1 → A2')).toBeTruthy();
-    expect(screen.getByText(/12 more words to reach A2/)).toBeTruthy();
+    const storedState = JSON.stringify(state);
+
+    for (const ageBand of ['3-5', '6-7', '8-10', '11-13', '14-18']) {
+      const storage = memoryStorage(state);
+      const { unmount } = render(
+        <LanguageBeeLevelProgressWidget profileId="child-1" ageBand={ageBand} storage={storage} />,
+      );
+      expect(screen.getByText('🇪🇸 Spanish')).toBeTruthy();
+      expect(screen.getByText('Current learning level: A1')).toBeTruthy();
+      expect(screen.getByText('Next available level: A2')).toBeTruthy();
+      expect(screen.getByText(/12 more practice words toward A2/)).toBeTruthy();
+      expect(screen.getByText(/not proof of demonstrated CEFR proficiency/)).toBeTruthy();
+      expect(storage.getItem('languagebee_lang_progress_v1:child-1')).toBe(storedState);
+      unmount();
+    }
   });
 });

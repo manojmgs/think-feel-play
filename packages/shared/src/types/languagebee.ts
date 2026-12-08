@@ -47,7 +47,7 @@ export type SupportLanguage = SupportedLanguage;
 /**
  * CEFR proficiency level.
  * A child's CEFR level moves independently of their age band.
- * Age band gates the CEILING; CEFR tracks actual progress.
+ * Age may shape presentation and scaffolding, never CEFR eligibility.
  */
 export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 

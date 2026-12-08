@@ -1,9 +1,9 @@
 // @languagebee-mode
 /**
- * LanguageBeeLevelProgressWidget — parent-facing CEFR climb.
+ * LanguageBeeLevelProgressWidget — parent-facing learning progress.
  *
- * Shows, per language the child has started, their current CEFR level and how
- * close they are to the next one. Reuses the SAME pure engine as the child home
+ * Shows, per language the child has started, their current learning level and
+ * progress toward the next one. Reuses the SAME pure engine as the child home
  * (`getLevelUpProgress`) so parent and learner never disagree (single source of
  * truth). Tone is factual and encouraging — growth/skill language only, never
  * deficit or scoring. Local-first like its sibling widgets.
@@ -34,16 +34,14 @@ export interface LanguageBeeLevelProgressWidgetProps {
 }
 
 function statusLine(
-  isMasteryComplete: boolean,
   atCeiling: boolean,
   isReady: boolean,
   wordsRemaining: number,
   nextLevel: string | null,
 ): string {
-  if (isMasteryComplete) return 'Top level reached 🏆';
-  if (atCeiling) return 'New levels unlock as they grow';
-  if (isReady) return `Ready to advance to ${nextLevel}`;
-  return `${wordsRemaining} more words to reach ${nextLevel}`;
+  if (atCeiling) return 'Currently learning at the highest CEFR level (C2).';
+  if (isReady) return `Practice evidence meets the criteria to explore ${nextLevel}.`;
+  return `${wordsRemaining} more practice words toward ${nextLevel}.`;
 }
 
 export function LanguageBeeLevelProgressWidget({
@@ -77,7 +75,7 @@ export function LanguageBeeLevelProgressWidget({
       <Card className="border border-purple-200 bg-gradient-to-br from-purple-50 to-white">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <span>🐝 Language Level Progress</span>
+            <span>🐝 Language Learning Progress</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -90,17 +88,22 @@ export function LanguageBeeLevelProgressWidget({
                     {label.flag} {label.name}
                   </span>
                   <Badge variant="secondary" className="text-xs font-bold">
-                    {view.currentLevel}
-                    {!view.atCeiling && ` → ${view.nextLevel}`}
+                    Current learning level: {view.currentLevel}
                   </Badge>
                 </div>
+                {!view.atCeiling && (
+                  <p className="text-xs text-slate-500">Next available level: {view.nextLevel}</p>
+                )}
                 <Progress value={view.wordsPercent} className="h-2" />
                 <p className="text-xs text-slate-500">
-                  {statusLine(view.isMasteryComplete, view.atCeiling, view.isReady, view.wordsRemaining, view.nextLevel)}
+                  {statusLine(view.atCeiling, view.isReady, view.wordsRemaining, view.nextLevel)}
                 </p>
               </div>
             );
           })}
+          <p className="text-xs text-slate-500">
+            Practice activity is progress evidence, not proof of demonstrated CEFR proficiency.
+          </p>
         </CardContent>
       </Card>
     </motion.section>

@@ -58,12 +58,12 @@ export const A2_WORDS: LangWord[] = [
 ];
 // ── Query helpers ─────────────────────────────────────────────────────────────
 /**
- * Get A2 words for a session by language + age band.
+ * Get A2 words for a session by language. The age argument is retained for
+ * compatibility and does not gate CEFR content.
  * @deprecated Prefer getWordsByTarget() from data/words/index.ts
  */
-export function getA2WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
+export function getA2WordsForSession(language: TargetLanguage, _ageBand: string, topic?: WordTopic): LangWord[] {
     return A2_WORDS.filter(w => w.language === language &&
         w.cefrLevel === 'A2' &&
-        w.ageBands.includes(ageBand) &&
         (topic ? w.topic === topic : true));
 }

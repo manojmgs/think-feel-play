@@ -45,8 +45,15 @@ export type LanguageBeeUIKey =
   | 'overallProgress'
   | 'wordsLearned'
   | 'wordsToLevelUp'
+  | 'learningProgressTitle'
+  | 'currentLearningLevel'
+  | 'nextLearningStep'
+  | 'availableLearningLevels'
+  | 'highestLearningLevel'
+  | 'continueLearning'
   | 'homeNextLevelTitle'
   | 'homeNextLevelReady'
+  | 'homeNextLevelHighestLevel'
   | 'homeNextLevelChampion'
   | 'homeNextLevelKeepGoing'
   | 'homeNextLevelAgeGated'
@@ -285,6 +292,24 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   wordsLearned: {
     en: 'Words learned', hi: 'सीखे गए शब्द', es: 'Palabras aprendidas', fr: 'Mots appris', ar: 'الكلمات المتعلمة', de: 'Gelernte Wörter',
   },
+  learningProgressTitle: {
+    en: 'Learning levels', hi: 'सीखने के स्तर', es: 'Niveles de aprendizaje', fr: 'Niveaux d’apprentissage', ar: 'مستويات التعلم', de: 'Lernstufen',
+  },
+  currentLearningLevel: {
+    en: 'Current learning level', hi: 'वर्तमान सीखने का स्तर', es: 'Nivel de aprendizaje actual', fr: 'Niveau d’apprentissage actuel', ar: 'مستوى التعلم الحالي', de: 'Aktuelle Lernstufe',
+  },
+  nextLearningStep: {
+    en: 'Next learning step', hi: 'अगला सीखने का कदम', es: 'Siguiente paso de aprendizaje', fr: 'Prochaine étape d’apprentissage', ar: 'خطوة التعلم التالية', de: 'Nächster Lernschritt',
+  },
+  availableLearningLevels: {
+    en: 'Available learning levels', hi: 'उपलब्ध सीखने के स्तर', es: 'Niveles de aprendizaje disponibles', fr: 'Niveaux d’apprentissage disponibles', ar: 'مستويات التعلم المتاحة', de: 'Verfügbare Lernstufen',
+  },
+  highestLearningLevel: {
+    en: 'This is the highest learning level available for this language.', hi: 'यह इस भाषा के लिए उपलब्ध सबसे ऊँचा सीखने का स्तर है।', es: 'Este es el nivel de aprendizaje más alto disponible para este idioma.', fr: 'C’est le niveau d’apprentissage le plus élevé disponible pour cette langue.', ar: 'هذا هو أعلى مستوى تعلم متاح لهذه اللغة.', de: 'Dies ist die höchste verfügbare Lernstufe für diese Sprache.',
+  },
+  continueLearning: {
+    en: 'Continue learning', hi: 'सीखना जारी रखें', es: 'Seguir aprendiendo', fr: 'Continuer à apprendre', ar: 'واصل التعلم', de: 'Weiterlernen',
+  },
   wordsToLevelUp: {
     en: 'words to level up', hi: 'अगले स्तर तक शब्द', es: 'palabras para subir de nivel', fr: 'mots pour passer au niveau', ar: 'كلمات للوصول للمستوى التالي', de: 'Wörter zum Aufsteigen',
   },
@@ -294,14 +319,17 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
   homeNextLevelReady: {
     en: 'You’re ready — take on the next level! 🚀', hi: 'तुम तैयार हो — अगला स्तर अपनाओ! 🚀', es: '¡Estás listo, ve a por el siguiente nivel! 🚀', fr: 'Tu es prêt — passe au niveau suivant ! 🚀', ar: 'أنت جاهز — انطلق إلى المستوى التالي! 🚀', de: 'Du bist bereit — auf zum nächsten Level! 🚀',
   },
+  homeNextLevelHighestLevel: {
+    en: 'You’re learning at the highest CEFR level.', hi: 'तुम CEFR के सबसे ऊँचे स्तर पर सीख रहे हो।', es: 'Estás aprendiendo en el nivel más alto del MCER.', fr: 'Tu apprends au niveau CECR le plus élevé.', ar: 'أنت تتعلم في أعلى مستوى من الإطار الأوروبي.', de: 'Du lernst auf der höchsten GER-Stufe.',
+  },
   homeNextLevelChampion: {
-    en: 'Top level reached — you’re a champion! 🏆', hi: 'सर्वोच्च स्तर पा लिया — तुम चैंपियन हो! 🏆', es: '¡Nivel máximo alcanzado, eres un campeón! 🏆', fr: 'Niveau maximum atteint — tu es un champion ! 🏆', ar: 'وصلت إلى أعلى مستوى — أنت بطل! 🏆', de: 'Höchstes Level erreicht — du bist ein Champion! 🏆',
+    en: 'You’re learning at the highest CEFR level.', hi: 'तुम CEFR के सबसे ऊँचे स्तर पर सीख रहे हो।', es: 'Estás aprendiendo en el nivel más alto del MCER.', fr: 'Tu apprends au niveau CECR le plus élevé.', ar: 'أنت تتعلم في أعلى مستوى من الإطار الأوروبي.', de: 'Du lernst auf der höchsten GER-Stufe.',
   },
   homeNextLevelKeepGoing: {
     en: 'Keep growing — your next level is close! 🌱', hi: 'बढ़ते रहो — अगला स्तर पास है! 🌱', es: 'Sigue creciendo, ¡tu próximo nivel está cerca! 🌱', fr: 'Continue de grandir — ton prochain niveau est proche ! 🌱', ar: 'واصل النمو — مستواك التالي قريب! 🌱', de: 'Wachse weiter — dein nächstes Level ist nah! 🌱',
   },
   homeNextLevelAgeGated: {
-    en: 'New levels unlock as you grow — keep playing! 🌟', hi: 'जैसे‑जैसे तुम बड़े होगे, नए स्तर खुलेंगे — खेलते रहो! 🌟', es: 'Se abren nuevos niveles a medida que creces, ¡sigue jugando! 🌟', fr: 'De nouveaux niveaux s’ouvrent en grandissant — continue de jouer ! 🌟', ar: 'تُفتح مستويات جديدة كلما كبرت — واصل اللعب! 🌟', de: 'Neue Level öffnen sich, wenn du wächst — spiel weiter! 🌟',
+    en: 'Your next learning level depends on your progress.', hi: 'तुम्हारा अगला सीखने का स्तर तुम्हारी प्रगति पर निर्भर करता है।', es: 'Tu próximo nivel de aprendizaje depende de tu progreso.', fr: 'Ton prochain niveau d’apprentissage dépend de ta progression.', ar: 'يعتمد مستوى التعلم التالي على تقدمك.', de: 'Deine nächste Lernstufe hängt von deinem Lernfortschritt ab.',
   },
   homeNextLevelSoClose: {
     en: 'So close — finish strong! 🔥', hi: 'बहुत पास — ज़ोरदार अंत करो! 🔥', es: '¡Casi lo tienes, termina fuerte! 🔥', fr: 'Si proche — termine en force ! 🔥', ar: 'قريب جدًا — أنهِ بقوة! 🔥', de: 'Fast geschafft — stark zu Ende! 🔥',
@@ -367,7 +395,7 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
     en: 'Start learning from A1 ✨', hi: 'A1 से सीखना शुरू करें ✨', es: 'Empieza a aprender desde A1 ✨', fr: 'Commence à apprendre depuis A1 ✨', ar: 'ابدأ التعلم من A1 ✨', de: 'Mit A1 anfangen zu lernen ✨',
   },
   upToForYourAge: {
-    en: 'Up to', hi: 'आपकी उम्र के लिए', es: 'Hasta', fr: "Jusqu'à", ar: 'حتى', de: 'Bis zu',
+    en: 'Up to', hi: 'तक', es: 'Hasta', fr: "Jusqu'à", ar: 'حتى', de: 'Bis zu',
   },
   switchSupportLanguage: {
     en: 'Change help language', hi: 'मदद की भाषा बदलें', es: 'Cambiar idioma de ayuda', fr: "Changer la langue d'aide", ar: 'تغيير لغة المساعدة', de: 'Hilfssprache wechseln',
