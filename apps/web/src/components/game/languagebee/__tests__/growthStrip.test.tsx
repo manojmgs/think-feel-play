@@ -4,22 +4,27 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { GrowthStrip } from '../home-v2/GrowthStrip';
 import { defaultLanguageCEFRProgress } from '../engine/adaptiveLevel';
 import type { LanguageCEFRProgress } from '../types/languageBeeLanguage';
-import type { LivingProgress } from '../domain/livingProgress';
 
 function progress(overrides: Partial<LanguageCEFRProgress>): LanguageCEFRProgress {
   return { ...defaultLanguageCEFRProgress('es'), ...overrides };
 }
 
-describe('GrowthStrip — child home level climb', () => {
-  it('shows words remaining and the climb to the next level', () => {
-    render(<GrowthStrip progress={progress({ wordsAtLevel: 18 })} ageBand="8-10" lang="en" />);
-    expect(screen.getByText('12')).toBeTruthy(); // 30 - 18
-    expect(screen.getByText('words to level up')).toBeTruthy();
+describe('GrowthStrip — neutral learning-level information', () => {
+  it('labels current and next levels without reward counters or progress tokens', () => {
+    const { container } = render(
+      <GrowthStrip progress={progress({ wordsAtLevel: 18 })} ageBand="8-10" lang="en" />,
+    );
+
+    expect(screen.getByText('Current learning level:')).toBeTruthy();
     expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.getByText('Next learning step:')).toBeTruthy();
     expect(screen.getByText('A2')).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(screen.queryByText(/words to level up|flowers grown|plants to tend/i)).toBeNull();
+    expect(container.querySelector('.lucide-star')).toBeNull();
   });
 
-  it('shows a motivating challenge line when ready to promote', () => {
+  it('keeps the next step informational when progression criteria are met', () => {
     render(
       <GrowthStrip
         progress={progress({ wordsAtLevel: 30, recentAccuracies: [80, 80, 80] })}
@@ -27,66 +32,36 @@ describe('GrowthStrip — child home level climb', () => {
         lang="en"
       />,
     );
-    expect(screen.getByText(/take on the next level/i)).toBeTruthy();
+
+    expect(screen.getByText('A1')).toBeTruthy();
+    expect(screen.getByText('A2')).toBeTruthy();
+    expect(screen.queryByText(/take on the next level|unlock|champion/i)).toBeNull();
   });
 
-  it('renders a working call-to-action that launches play', () => {
-    const onAccept = vi.fn();
-    render(
-      <GrowthStrip progress={progress({ wordsAtLevel: 18 })} ageBand="8-10" lang="en" onAccept={onAccept} />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: /take the challenge/i }));
-    expect(onAccept).toHaveBeenCalledTimes(1);
-  });
-
-  it('intensifies copy in the final stretch (goal-gradient)', () => {
-    render(<GrowthStrip progress={progress({ wordsAtLevel: 28 })} ageBand="8-10" lang="en" />); // 2 left
-    expect(screen.getByText(/finish strong/i)).toBeTruthy();
-  });
-
-  it('shows the accuracy gate when words are done but confidence is pending', () => {
+  it('provides a neutral continue-learning action', () => {
+    const onContinueLearning = vi.fn();
     render(
       <GrowthStrip
-        progress={progress({ wordsAtLevel: 30, recentAccuracies: [60, 60, 60] })}
+        progress={progress({ wordsAtLevel: 18 })}
         ageBand="8-10"
         lang="en"
+        onContinueLearning={onContinueLearning}
       />,
     );
-    expect(screen.getByText(/confident plays/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /continue learning/i }));
+    expect(onContinueLearning).toHaveBeenCalledTimes(1);
   });
 
-  it('encourages growth (not false champion) at an AGE-gated ceiling', () => {
+  it('identifies the current level without claiming overall proficiency at C2', () => {
     render(
-      <GrowthStrip progress={progress({ currentLevel: 'A1', wordsAtLevel: 99 })} ageBand="3-5" lang="en" />,
+      <GrowthStrip progress={progress({ currentLevel: 'C2' })} ageBand="3-5" lang="en" />,
     );
-    expect(screen.getByText(/unlock as you grow/i)).toBeTruthy();
-    expect(screen.queryByText(/champion/i)).toBeNull();
-  });
 
-  it('celebrates the champion state only at true mastery (C2)', () => {
-    render(
-      <GrowthStrip
-        progress={progress({ currentLevel: 'C2', wordsAtLevel: 150 })}
-        ageBand="14-18"
-        lang="en"
-      />,
-    );
-    expect(screen.getByText(/champion/i)).toBeTruthy();
-    expect(screen.queryByText('words to level up')).toBeNull();
-  });
-
-  it('folds the living garden in as a footer (flowers grown + plants to tend)', () => {
-    const living: LivingProgress = {
-      wordsGrown: 24,
-      currentLevel: 'A1',
-      plantsNeedingCare: 3,
-      daysSinceLastVisit: 0,
-      absenceTone: 'fresh',
-      hasAnyGrowth: true,
-    };
-    render(<GrowthStrip progress={progress({ wordsAtLevel: 18 })} ageBand="8-10" lang="en" living={living} />);
-    expect(screen.getByText(/24/)).toBeTruthy();
-    expect(screen.getByText(/flowers grown/i)).toBeTruthy();
-    expect(screen.getByText(/plants to tend/i)).toBeTruthy();
+    expect(screen.getByText('Current learning level:')).toBeTruthy();
+    expect(screen.getByText('C2')).toBeTruthy();
+    expect(screen.getByText('This is the highest learning level available for this language.')).toBeTruthy();
+    expect(screen.queryByText('Next learning step:')).toBeNull();
+    expect(screen.queryByText(/mastery|proficien/i)).toBeNull();
   });
 });

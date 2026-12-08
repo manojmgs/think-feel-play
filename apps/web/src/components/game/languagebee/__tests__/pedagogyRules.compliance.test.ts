@@ -61,7 +61,9 @@ const ALL_UI_KEYS: LanguageBeeUIKey[] = [
   'chooseGame', 'playNow', 'comingSoon', 'locked',
   'learnAnotherLanguage', 'addLanguageHint',
   'yourProgress', 'words', 'sessions', 'dayStreak',
-  'overallProgress', 'wordsLearned', 'wordsToLevelUp', 'yourLevels',
+  'overallProgress', 'wordsLearned', 'wordsToLevelUp', 'learningProgressTitle',
+  'currentLearningLevel', 'nextLearningStep', 'availableLearningLevels',
+  'highestLearningLevel', 'continueLearning', 'yourLevels',
   'practiceFocus', 'adaptivePractice', 'wordsToRevisit', 'revisitWordsHint',
   'pickLanguage', 'switchLanguage', 'pickSupportLanguage',
   'pickLanguageSubtitle', 'switchLanguageSubtitle', 'pickSupportLanguageSubtitle',
@@ -272,16 +274,14 @@ describe('Commandment #6: No peer comparison', () => {
 // COMMANDMENT #7 — Age-appropriate content
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('Commandment #7: Age-appropriate content gates', () => {
-  it('B2 content locked for ages 3-5 and 5-7 (concrete bands)', () => {
-    expect(isLevelAllowedForAge('B2', '3-5')).toBe(false);
-    expect(isLevelAllowedForAge('B2', '6-7')).toBe(false);
-    expect(isLevelAllowedForAge('B2', '8-10')).toBe(false);
-  });
-
-  it('C1 content locked for all bands below 14-17', () => {
-    ['3-5', '6-7', '8-10', '11-13'].forEach(band => {
-      expect(isLevelAllowedForAge('C1', band), `C1 should be locked for band "${band}"`).toBe(false);
+describe('Commandment #7: CEFR access independent of age', () => {
+  it('keeps CEFR access independent of age band', () => {
+    const ageBands = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
+    const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
+    ageBands.forEach(ageBand => {
+      levels.forEach(level => {
+        expect(isLevelAllowedForAge(level, ageBand)).toBe(true);
+      });
     });
   });
 
@@ -423,12 +423,11 @@ describe('CEFR level-up logic — shouldLevelUp()', () => {
     expect(shouldLevelUp(progress, '6-7')).toBe(true);
   });
 
-  it('does NOT level up from A1 for 3-5 band (ceiling is A1 — nowhere to go)', () => {
+  it('allows evidence-based promotion from A1 for the youngest band', () => {
     const progress = defaultLanguageCEFRProgress('es');
     progress.wordsAtLevel = 30;
     progress.recentAccuracies = [80, 80, 80];
-    // 3-5 band only has A1 — no level above A1 is accessible
-    expect(shouldLevelUp(progress, '3-5')).toBe(false);
+    expect(shouldLevelUp(progress, '3-5')).toBe(true);
   });
 
   it('DOES allow level up from A1 to A2 for 5-7+ bands', () => {

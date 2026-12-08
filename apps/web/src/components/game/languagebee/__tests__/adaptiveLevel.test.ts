@@ -193,7 +193,7 @@ describe('recordLangSession — level-up still works and is mutually exclusive',
 // ── C2 reachability (earned promotion ceiling) ──────────────────────────────
 
 describe('C1 → C2 promotion (earned mastery ceiling)', () => {
-  function primedAtC1(ageBand: string): LanguageCEFRProgress {
+  function primedAtC1(): LanguageCEFRProgress {
     const meta = CEFR_LEVEL_META.C1;
     return {
       ...defaultLanguageCEFRProgress('es'),
@@ -201,17 +201,13 @@ describe('C1 → C2 promotion (earned mastery ceiling)', () => {
       unlockedLevels: CEFR_LEVELS_ORDER.slice(0, CEFR_LEVELS_ORDER.indexOf('C1') + 1),
       wordsAtLevel: meta.wordsToMaster,
       recentAccuracies: Array(meta.consecutiveSessions).fill(meta.accuracyThreshold + 5),
-      // ageBand unused on the type; kept for readability of the scenario name.
-    } as LanguageCEFRProgress & { _band?: string };
+    };
   }
 
-  it('promotes a 14-18 learner from C1 to C2 when thresholds are met', () => {
-    expect(shouldLevelUp(primedAtC1('14-18'), '14-18')).toBe(true);
-  });
-
-  it('does NOT promote an 11-13 learner past their B2 ceiling toward C2/C1', () => {
-    // 11-13 cannot even reach C1; a C1-primed progress can never level up for them.
-    expect(shouldLevelUp(primedAtC1('11-13'), '11-13')).toBe(false);
+  it('makes the same C1 → C2 decision at every age when evidence is identical', () => {
+    for (const ageBand of ['3-5', '6-7', '8-10', '11-13', '14-18']) {
+      expect(shouldLevelUp(primedAtC1(), ageBand)).toBe(true);
+    }
   });
 
   it('recordLangSession applies the C1 → C2 step for a 14-18 learner', () => {

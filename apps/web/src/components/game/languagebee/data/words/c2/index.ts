@@ -45,10 +45,8 @@ export const C2_WORDS: LangWord[] = [
     ...C2_CULTURAL_SUBTEXT_WORDS,
     ...C2_PRECISION_SYNONYMS_WORDS,
 ];
-/** Get C2 words. ONLY 14-17 age band permitted. */
-export function getC2WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
-    if (ageBand !== '14-18')
-        return [];
+/** Get C2 words; the age argument is retained for compatibility. */
+export function getC2WordsForSession(language: TargetLanguage, _ageBand: string, topic?: WordTopic): LangWord[] {
     return C2_WORDS.filter(w => w.language === language &&
         w.cefrLevel === 'C2' &&
         (topic ? w.topic === topic : true));

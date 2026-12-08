@@ -2,15 +2,13 @@
 /**
  * LanguageBee — Grammar selection engine (PURE).
  *
- * Picks grammar concepts + practice items for a session by target language,
- * CEFR level, and age band. NO React / DOM / IO / Date / Math.random — selection
+ * Picks grammar concepts + practice items for a session by target language and
+ * CEFR level. NO React / DOM / IO / Date / Math.random — selection
  * is deterministic so it is unit-testable and replay-safe. Choice shuffling is a
  * UI concern (mirrors the vocab games).
  *
- * Age gating is DATA-DRIVEN: a concept is eligible only when the age band can
- * access its CEFR level AND the band is listed in the concept's `ageBands`. A2
- * grammar is authored for ages 8+, so 3–7 learners never receive it (Bloom
- * ANALYZE gate + working-memory limits).
+ * Concept `ageBands` are presentation metadata, not CEFR eligibility gates.
+ * Age-specific task and Bloom restrictions remain enforced separately.
  *
  * @see types/languageBeeGrammar.ts — GrammarConcept contract
  * @see data/grammar/es/index.ts — ES_GRAMMAR_CONCEPTS aggregator
@@ -18,7 +16,7 @@
 import type { GrammarConcept, GrammarPracticeItem } from '../types/languageBeeGrammar';
 import { ES_GRAMMAR_CONCEPTS } from '../data/grammar/es/index';
 import { FR_GRAMMAR_CONCEPTS } from '../data/grammar/fr/index';
-import { AGE_BAND_CEFR_ACCESS, CEFR_LEVELS_ORDER } from '../domain/cefr';
+import { CEFR_LEVELS_ORDER } from '../domain/cefr';
 import type { TargetLanguage, CEFRLevel } from '@pequemente/shared/types/languagebee';
 
 /** One practice item paired with its parent concept context. */
@@ -33,10 +31,6 @@ function conceptsForLanguage(language: TargetLanguage): readonly GrammarConcept[
   if (language === 'es') return ES_GRAMMAR_CONCEPTS;
   if (language === 'fr') return FR_GRAMMAR_CONCEPTS;
   return [];
-}
-
-function canAccessLevel(ageBand: string, cefr: CEFRLevel): boolean {
-  return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).includes(cefr);
 }
 
 /**
@@ -58,19 +52,18 @@ export function effectiveGrammarLevel(language: TargetLanguage, cefr: CEFRLevel)
 }
 
 /**
- * Grammar concepts eligible for this learner at the given CEFR level.
- * Used for the teaching panel (explanation + worked examples).
+ * Authored grammar concepts at the requested CEFR level. `ageBand` is retained
+ * for caller compatibility; this selector does not resolve presentation suitability.
  */
 export function getGrammarConcepts(
   language: TargetLanguage,
   cefr: CEFRLevel,
-  ageBand: string,
+  _ageBand: string,
 ): GrammarConcept[] {
-  if (!canAccessLevel(ageBand, cefr)) return [];
   const level = effectiveGrammarLevel(language, cefr);
   if (!level) return [];
   return conceptsForLanguage(language).filter(
-    (c) => c.cefr === level && c.ageBands.includes(ageBand) && c.practice.length > 0,
+    (c) => c.cefr === level && c.practice.length > 0,
   );
 }
 

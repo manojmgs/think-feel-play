@@ -9,14 +9,19 @@ import {
 import { defaultLanguageCEFRProgress } from '../types/languageBeeLanguage';
 
 describe('LanguageBee focused CEFR practice', () => {
-  it('offers only unlocked levels within the age-band ceiling', () => {
+  const ageBands = ['3-5', '6-7', '8-10', '11-13', '14-18'] as const;
+
+  it('offers unlocked levels at every age band without unlocking new levels', () => {
     const progress = {
       ...defaultLanguageCEFRProgress('es'),
       currentLevel: 'B1' as const,
       unlockedLevels: ['A1', 'A2', 'B1', 'B2'] as const,
     };
 
-    expect(selectablePracticeLevels(progress, '8-10')).toEqual(['A1', 'A2', 'B1']);
+    for (const ageBand of ageBands) {
+      expect(selectablePracticeLevels(progress, ageBand)).toEqual(['A1', 'A2', 'B1', 'B2']);
+    }
+    expect(selectablePracticeLevels(defaultLanguageCEFRProgress('es'), '3-5')).toEqual(['A1']);
   });
 
   it('allows active games that consume sessionKey.cefrLevel in focused practice', () => {
@@ -38,14 +43,16 @@ describe('LanguageBee focused CEFR practice', () => {
     expect(resolvePracticeMode('B1', 'A2')).toBe('review');
   });
 
-  it('exposes C2 focused practice only when it is age-accessible AND unlocked', () => {
-    // 14-18 at C2 with C2 unlocked → C2 is selectable.
+  it('exposes C2 focused practice only when unlocked, independent of age', () => {
+    // C2 is selectable at any age when already unlocked by prior evidence.
     const unlockedC2 = {
       ...defaultLanguageCEFRProgress('es'),
       currentLevel: 'C2' as const,
       unlockedLevels: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const,
     };
-    expect(selectablePracticeLevels(unlockedC2, '14-18')).toContain('C2');
+    for (const ageBand of ageBands) {
+      expect(selectablePracticeLevels(unlockedC2, ageBand)).toContain('C2');
+    }
 
     // 14-18 but C2 not yet earned → C2 is NOT selectable (no arbitrary jump).
     const lockedC2 = {
@@ -55,12 +62,12 @@ describe('LanguageBee focused CEFR practice', () => {
     };
     expect(selectablePracticeLevels(lockedC2, '14-18')).not.toContain('C2');
 
-    // 11-13 can never access C2 even if a stale record lists it unlocked.
+    // A prior C2 unlock is honored independently of the current age band.
     const youngerWithStaleC2 = {
       ...defaultLanguageCEFRProgress('es'),
       currentLevel: 'B2' as const,
       unlockedLevels: ['A1', 'A2', 'B1', 'B2', 'C2'] as const,
     };
-    expect(selectablePracticeLevels(youngerWithStaleC2, '11-13')).not.toContain('C2');
+    expect(selectablePracticeLevels(youngerWithStaleC2, '11-13')).toContain('C2');
   });
 });

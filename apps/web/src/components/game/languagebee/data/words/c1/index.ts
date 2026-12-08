@@ -22,10 +22,8 @@ export const C1_WORDS: LangWord[] = [
     ...C1_LITERATURE_WORDS,
     ...C1_PROFESSIONAL_WORDS,
 ];
-/** Get C1 words. ONLY 14-17 age band permitted. */
-export function getC1WordsForSession(language: TargetLanguage, ageBand: string, topic?: WordTopic): LangWord[] {
-    if (ageBand !== '14-18')
-        return [];
+/** Get C1 words; the age argument is retained for compatibility. */
+export function getC1WordsForSession(language: TargetLanguage, _ageBand: string, topic?: WordTopic): LangWord[] {
     return C1_WORDS.filter(w => w.language === language &&
         w.cefrLevel === 'C1' &&
         (topic ? w.topic === topic : true));

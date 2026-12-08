@@ -70,29 +70,31 @@ describe('getLevelUpProgress — accuracy gate & readiness', () => {
   });
 });
 
-describe('getLevelUpProgress — ceiling', () => {
-  it('C2 at 14-18 is at the ceiling (no next level, never ready)', () => {
+describe('getLevelUpProgress — highest level', () => {
+  it('C2 is the highest learning level but does not establish mastery', () => {
     const view = getLevelUpProgress(
       progress({ currentLevel: 'C2', wordsAtLevel: 200, recentAccuracies: [99, 99, 99, 99] }),
       '14-18',
     );
     expect(view.atCeiling).toBe(true);
+    expect(view.isAtHighestLevel).toBe(true);
     expect(view.nextLevel).toBeNull();
-    expect(view.isMasteryComplete).toBe(true);
+    expect(view.isMasteryComplete).toBe(false);
     expect(view.lockedNextLevel).toBeNull();
     expect(view.isReady).toBe(false);
   });
 
-  it('A1 at 3-5 is at the AGE ceiling (A2 exists but is locked, not mastery)', () => {
+  it('A1 at 3-5 can continue to A2 when the unchanged evidence thresholds are met', () => {
     const view = getLevelUpProgress(
       progress({ currentLevel: 'A1', wordsAtLevel: 99, recentAccuracies: [99, 99, 99] }),
       '3-5',
     );
-    expect(view.atCeiling).toBe(true);
-    expect(view.nextLevel).toBeNull();
+    expect(view.atCeiling).toBe(false);
+    expect(view.isAtHighestLevel).toBe(false);
+    expect(view.nextLevel).toBe('A2');
     expect(view.isMasteryComplete).toBe(false);
-    expect(view.lockedNextLevel).toBe('A2');
-    expect(view.isReady).toBe(false);
+    expect(view.lockedNextLevel).toBeNull();
+    expect(view.isReady).toBe(true);
   });
 });
 
@@ -109,5 +111,12 @@ describe('getLevelUpProgress — parity with shouldLevelUp (single policy)', () 
     for (const { p, band } of cases) {
       expect(getLevelUpProgress(p, band).isReady).toBe(shouldLevelUp(p, band));
     }
+  });
+
+  it('returns identical progress decisions for identical evidence across age bands', () => {
+    const evidence = progress({ wordsAtLevel: 30, recentAccuracies: [80, 80, 80] });
+    const views = ['3-5', '6-7', '8-10', '11-13', '14-18']
+      .map((band) => getLevelUpProgress(evidence, band));
+    for (const view of views) expect(view).toEqual(views[0]);
   });
 });

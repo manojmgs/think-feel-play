@@ -9,13 +9,13 @@
  * MODULE_BIBLE compliance:
  * - All static labels via tUI() — never hardcoded English
  * - No scores, points, or leaderboards shown
- * - Progress shown as "words learned" only (identity, not performance)
+ * - Progress labels remain informational; unlocked levels are listed as text
  * - CEFR badge shows level but never says "good" or "bad"
  */
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, ChevronRight, Star } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
@@ -23,7 +23,6 @@ import {
   TARGET_LANGUAGES,
   TARGET_LANGUAGE_CODES,
   CEFR_LEVEL_META,
-  AGE_BAND_CEFR_ACCESS,
 } from './types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress } from './types/languageBeeLanguage';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
@@ -32,6 +31,7 @@ import { tUI } from './i18n/i18n';
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface LanguageSelectorProps {
+  /** @deprecated Retained for compatibility; CEFR availability ignores age. */
   ageBand: AgeBand;
   activeLanguage: TargetLanguage;
   selectedLanguage?: TargetLanguage;
@@ -74,7 +74,6 @@ function LanguageCard({
   isActive,
   isStarted,
   cefrProgress,
-  ageBand,
   onSelect,
   uiLang,
   selectionMode,
@@ -84,14 +83,12 @@ function LanguageCard({
   isActive: boolean;
   isStarted: boolean;
   cefrProgress?: LanguageCEFRProgress;
-  ageBand: AgeBand;
   onSelect: () => void;
   uiLang: string;
   selectionMode: 'target' | 'support';
   isDisabled: boolean;
 }) {
   const meta = TARGET_LANGUAGES[language];
-  const accessibleLevels = AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
   const currentLevel = cefrProgress?.currentLevel ?? 'A1';
   const wordsLearned = cefrProgress?.wordsAtLevel ?? 0;
   const levelMeta = CEFR_LEVEL_META[currentLevel];
@@ -138,26 +135,19 @@ function LanguageCard({
               </div>
             )}
 
+            {showLearningProgress && isStarted && cefrProgress?.unlockedLevels.length > 0 && (
+              <p className="mt-1.5 text-xs text-gray-500">
+                {tUI('availableLearningLevels', uiLang)}: {cefrProgress.unlockedLevels.join(', ')}
+              </p>
+            )}
+
             {showLearningProgress && !isStarted && (
               <p className="text-xs text-purple-600 font-medium mt-1">
                 {tUI('startFromA1', uiLang)}
               </p>
             )}
 
-            {showLearningProgress && accessibleLevels[accessibleLevels.length - 1] !== 'C1' && (
-              <p className="text-xs text-gray-400 mt-0.5">
-                {tUI('upToForYourAge', uiLang)} {accessibleLevels[accessibleLevels.length - 1]}
-              </p>
-            )}
           </div>
-
-          {showLearningProgress && isStarted && (
-            <div className="flex flex-col items-center gap-0.5 flex-shrink-0">
-              {cefrProgress?.unlockedLevels.map(lvl => (
-                <Star key={lvl} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-              ))}
-            </div>
-          )}
 
           {showLearningProgress && !isStarted && (
             <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
@@ -171,7 +161,7 @@ function LanguageCard({
 // ── Main component ────────────────────────────────────────────────────────────
 
 export function LanguageSelector({
-  ageBand,
+  ageBand: _ageBand,
   activeLanguage,
   selectedLanguage,
   selectionMode = 'target',
@@ -239,7 +229,6 @@ export function LanguageSelector({
                 isDisabled={selectionMode === 'target' ? lang === 'en' : lang === disabledLanguage}
                 isStarted={lang in languageProgress}
                 cefrProgress={languageProgress[lang]}
-                ageBand={ageBand}
                 uiLang={uiLang}
                 selectionMode={selectionMode}
                 onSelect={() => {

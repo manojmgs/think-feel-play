@@ -16,7 +16,6 @@ import type { LanguageCEFRProgress } from '../types/languageBeeLanguage';
 import {
   CEFR_LEVEL_META,
   CEFR_LEVELS_ORDER,
-  canAccessCEFRLevel,
   getNextCEFRLevel,
 } from '../domain/cefr';
 
@@ -39,18 +38,17 @@ export function defaultLanguageCEFRProgress(language: TargetLanguage): LanguageC
  * Returns true if the given progress state qualifies for level-up.
  * Called after every session result is recorded.
  *
- * Promotion target = the next canonical level, gated by age accessibility. For
- * 14-18 this reaches C2 (the promotion ceiling); younger bands stop at their
- * lower access ceiling. C2 is therefore EARNED here, never placed.
+ * Promotion target is the next canonical level. Age does not change the
+ * existing word and consecutive-accuracy evidence thresholds.
  */
 export function shouldLevelUp(
   progress: LanguageCEFRProgress,
-  ageBand: string,
+  _ageBand: string,
 ): boolean {
   const meta = CEFR_LEVEL_META[progress.currentLevel];
 
   const nextLevel = getNextCEFRLevel(progress.currentLevel);
-  if (!nextLevel || !canAccessCEFRLevel(ageBand, nextLevel)) return false;
+  if (!nextLevel) return false;
 
   if (progress.wordsAtLevel < meta.wordsToMaster) return false;
 

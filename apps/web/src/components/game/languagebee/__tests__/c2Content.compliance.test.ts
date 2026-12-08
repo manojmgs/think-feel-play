@@ -11,17 +11,16 @@
  *   language, a band, or a C2 topic is picked up here automatically:
  *     • languages → TARGET_LANGUAGE_CODES + availableLevels  (which langs offer C2)
  *     • topics    → WORD_TOPICS_BY_CEFR.C2
- *     • gating    → AGE_BAND_CEFR_ACCESS                      (which bands reach C2)
+ *     • availability → every existing age band can select authored C2 words
  */
 
 import { describe, it, expect } from 'vitest';
 import { isLocalizationComplete } from '../../../../../../../packages/shared/src/types/localizedString';
-import { C2_WORDS, getC2WordsForSession, getWordsByTarget } from '../data/words/index';
+import { C2_WORDS, getC2WordsForSession } from '../data/words/index';
 import {
   TARGET_LANGUAGE_CODES,
   languageOffersLevel,
   WORD_TOPICS_BY_CEFR,
-  AGE_BAND_CEFR_ACCESS,
 } from '../types/languageBeeLanguage';
 import type { TargetLanguage } from '@pequemente/shared/types/languagebee';
 
@@ -38,11 +37,6 @@ const C2_LANGUAGES: TargetLanguage[] = TARGET_LANGUAGE_CODES.filter(code =>
 
 /** Canonical C2 topic taxonomy. */
 const C2_TOPICS = WORD_TOPICS_BY_CEFR[LEVEL];
-
-/** Age bands, partitioned by whether they can reach C2 (per access policy). */
-const ALL_BANDS = Object.keys(AGE_BAND_CEFR_ACCESS);
-const C2_BANDS = ALL_BANDS.filter(band => AGE_BAND_CEFR_ACCESS[band].includes(LEVEL));
-const NON_C2_BANDS = ALL_BANDS.filter(band => !AGE_BAND_CEFR_ACCESS[band].includes(LEVEL));
 
 /** `${baseId}-${lang}` → `${baseId}`. Language-agnostic concept grouping. */
 function conceptIdOf(id: string): string {
@@ -125,7 +119,7 @@ describe('C2 tagging & set partitioning', () => {
     }
   });
 
-  it('every C2 word is gated to the 14-18 band only', () => {
+  it('retains authored age suitability metadata without using it as a CEFR gate', () => {
     for (const word of C2_WORDS) {
       expect(word.ageBands, `Word "${word.id}" wrong ageBands`).toEqual(['14-18']);
     }
@@ -152,36 +146,15 @@ describe('C2 localization compliance', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 5. Age gating (runtime — Formal Operations stage only)
+// 5. Age-independent access (age tags remain presentation metadata)
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('C2 age gating', () => {
-  it('getC2WordsForSession returns words for every advertised C2 language at a C2 band', () => {
-    for (const band of C2_BANDS) {
-      for (const language of C2_LANGUAGES) {
-        expect(getC2WordsForSession(language, band).length, `No C2 ${language} words for band "${band}"`)
-          .toBeGreaterThan(0);
-      }
-    }
-  });
-
-  it('getC2WordsForSession returns nothing for bands below C2 access', () => {
-    for (const band of NON_C2_BANDS) {
-      for (const language of C2_LANGUAGES) {
-        expect(getC2WordsForSession(language, band), `C2 leaked to band "${band}"`).toHaveLength(0);
-      }
-    }
-  });
-
-  it('getWordsByTarget surfaces C2 only for bands at the C2 ceiling', () => {
+describe('C2 content selection', () => {
+  it('returns authored C2 words for every supported language in the tagged 14-18 band', () => {
     for (const language of C2_LANGUAGES) {
-      for (const band of C2_BANDS) {
-        expect(getWordsByTarget(language, LEVEL, band).length, `C2 ${language} missing for "${band}"`)
-          .toBeGreaterThan(0);
-      }
-      for (const band of NON_C2_BANDS) {
-        expect(getWordsByTarget(language, LEVEL, band), `C2 ${language} leaked to "${band}"`).toHaveLength(0);
-      }
+      expect(getC2WordsForSession(language, '14-18').length).toBeGreaterThan(0);
     }
   });
+
+  it.todo('selects age-suitable C2 variants for every age band without making age a CEFR gate');
 });

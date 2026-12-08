@@ -29,7 +29,7 @@ interface LanguageBeeLearnProps {
   readonly uiLang: string;
 }
 
-/** Gather every age-accessible concept for the language across CEFR levels. */
+/** Gather authored concepts for the language across all CEFR levels. */
 function collectConcepts(language: TargetLanguage, ageBand: AgeBand) {
   const words = CEFR_LEVELS_ORDER.flatMap(level => getWordsByTarget(language, level, ageBand));
   return langWordsToConcepts(words);

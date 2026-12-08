@@ -12,7 +12,7 @@
  * a preview route.
  */
 import { useCallback, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { getAgeExperience } from '@/modules/kid-theme';
 import { useSoundEffects } from '@/hooks/useSoundEffects';
@@ -28,7 +28,6 @@ import type {
 } from '../types/languageBeeLanguage';
 import { TARGET_LANGUAGES } from '../types/languageBeeLanguage';
 import { LanguageSelector, LanguageBadge } from '../LanguageSelector';
-import { LevelUpCelebration } from '../LevelUpCelebration';
 import { defaultLanguageCEFRProgress } from '../engine/adaptiveLevel';
 import { useLanguageBeeHomeModel } from './useLanguageBeeHomeModel';
 import { MissionHeroCard } from './MissionHeroCard';
@@ -52,8 +51,6 @@ export interface TodayWithBeeHomeProps {
   readonly onSupportLanguageChange?: (language: SupportLanguage) => void;
   readonly showLanguageOnboarding?: boolean;
   readonly onLanguageOnboardingComplete?: () => void;
-  readonly justLeveledUpTo?: CEFRLevel | null;
-  readonly onDismissLevelUp?: () => void;
   readonly onExit?: () => void;
 }
 
@@ -71,8 +68,6 @@ export function TodayWithBeeHome({
   onSupportLanguageChange,
   showLanguageOnboarding = false,
   onLanguageOnboardingComplete,
-  justLeveledUpTo = null,
-  onDismissLevelUp,
   onExit,
 }: TodayWithBeeHomeProps) {
   const model = useLanguageBeeHomeModel(profileId, ageBand, {
@@ -97,8 +92,7 @@ export function TodayWithBeeHome({
   const beeCafePlayable =
     beeCafeWorld !== null && classifyWorld(beeCafeWorld, ageBand, model.cefr) === 'playable';
 
-  // Progress toward the next CEFR level for the active language. Falls back to a
-  // fresh A1 baseline so a just-started language still shows an inviting climb.
+  // Current learning-level information for the active language.
   const activeProgress = useMemo(
     () =>
       activeLanguage
@@ -137,9 +131,8 @@ export function TodayWithBeeHome({
     [onPlayWorld, playMagic],
   );
 
-  // "Accept the challenge" from the level strip → launch today's first world (or
-  // the first free-play world) so the motivation spike becomes a single tap.
-  const acceptChallenge = useCallback(() => {
+  // Continue learning with today's first world, or the first free-play world.
+  const continueLearning = useCallback(() => {
     const world = model.mission?.worlds[0] ?? model.regions[0]?.worlds[0];
     if (world) startMission(world);
   }, [model.mission, model.regions, startMission]);
@@ -163,17 +156,6 @@ export function TodayWithBeeHome({
           uiLang={lang}
         />
       )}
-
-      <AnimatePresence>
-        {justLeveledUpTo && activeLanguage && (
-          <LevelUpCelebration
-            level={justLeveledUpTo}
-            language={activeLanguage}
-            onDismiss={() => onDismissLevelUp?.()}
-            uiLang={lang}
-          />
-        )}
-      </AnimatePresence>
 
       {(onExit || activeLanguage) && (
         <div className="flex items-center justify-between gap-2">
@@ -246,8 +228,7 @@ export function TodayWithBeeHome({
           progress={activeProgress}
           ageBand={ageBand}
           lang={lang}
-          living={model.living ?? undefined}
-          onAccept={acceptChallenge}
+          onContinueLearning={continueLearning}
         />
       )}
 

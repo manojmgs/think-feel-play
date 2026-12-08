@@ -2,8 +2,8 @@
 /**
  * LanguageBee — CEFR progression domain (SINGLE SOURCE OF TRUTH).
  *
- * Owns the canonical CEFR ordering, the per-level metadata, and the age-band
- * access / placement / promotion POLICY. Pure data + pure functions — no React,
+ * Owns the canonical CEFR ordering, per-level metadata, and age-independent
+ * access / placement / promotion policy. Pure data + pure functions — no React,
  * DOM, IO, Date, or Math.random — so it is deterministic and unit-testable.
  *
  * This used to live inside `types/languageBeeLanguage.ts`. It was extracted so
@@ -62,7 +62,7 @@ export interface CEFRLevelMeta {
   readonly label: string;
   /** Topic cluster description shown in UI */
   readonly description: string;
-  /** Age bands where this level is a realistic starting point */
+  /** Advisory age bands where this level may be a realistic starting point */
   readonly typicalAgeBands: string[];
   /** Words to master before level-up is unlocked */
   readonly wordsToMaster: number;
@@ -137,65 +137,52 @@ export const CEFR_LEVEL_META: Record<CEFRLevel, CEFRLevelMeta> = {
   },
 };
 
-// ── Age-band × CEFR access / placement / promotion policy ────────────────────
+// ── CEFR access / placement / promotion compatibility policy ────────────────
 
 /**
- * For each age band: which CEFR levels are ACCESSIBLE (age/cognitive gate).
- * A child CANNOT access a level above their age band's ceiling.
- * They CAN always access lower levels for review.
- *
- * "Accessible" is distinct from "unlocked": accessibility is the age ceiling,
- * unlocking is what the learner has earned or placement granted within it.
- *
- * C2 is accessible ONLY for 14-18 (full mastery is not developmentally
- * appropriate before then). It is still EARNED, never directly placed
- * (see AGE_BAND_PLACEMENT_MAX).
+ * @deprecated Compatibility map only. Every age band can access every CEFR
+ * level; this map must not be used as an age eligibility gate.
  */
 export const AGE_BAND_CEFR_ACCESS: Record<string, CEFRLevel[]> = {
-  '3-5':   ['A1'],
-  '6-7':   ['A1', 'A2'],
-  '8-10':  ['A1', 'A2', 'B1'],
-  '11-13': ['A1', 'A2', 'B1', 'B2'],
-  '14-18': ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+  '3-5': [...CEFR_LEVELS_ORDER],
+  '6-7': [...CEFR_LEVELS_ORDER],
+  '8-10': [...CEFR_LEVELS_ORDER],
+  '11-13': [...CEFR_LEVELS_ORDER],
+  '14-18': [...CEFR_LEVELS_ORDER],
 };
 
 /**
- * The highest CEFR level a learner may be PLACED at directly (placement check).
- * Deliberately below the access ceiling for 14-18: C2 is mastery and must be
- * EARNED through sustained performance from C1 — never assigned by a 30-second
- * self-report. Younger bands place at their full (lower) access ceiling.
+ * @deprecated Compatibility map only. Direct placement remains capped at C1
+ * for every age band so C2 is reached through the existing promotion evidence.
  */
 export const AGE_BAND_PLACEMENT_MAX: Record<string, CEFRLevel> = {
-  '3-5':   'A1',
-  '6-7':   'A2',
-  '8-10':  'B1',
-  '11-13': 'B2',
+  '3-5':   'C1',
+  '6-7':   'C1',
+  '8-10':  'C1',
+  '11-13': 'C1',
   '14-18': 'C1',
 };
 
-/** All CEFR levels accessible (age gate) for an age band, low → high. */
-export function getAccessibleCEFRLevels(ageBand: string): CEFRLevel[] {
-  return AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1'];
+/** All CEFR levels, independent of age band, low → high. */
+export function getAccessibleCEFRLevels(_ageBand: string): CEFRLevel[] {
+  return [...CEFR_LEVELS_ORDER];
 }
 
-/** True when a CEFR level is age-accessible for the given band. */
-export function canAccessCEFRLevel(ageBand: string, level: CEFRLevel): boolean {
-  return getAccessibleCEFRLevels(ageBand).includes(level);
+/** Compatibility helper: CEFR access is independent of age. */
+export function canAccessCEFRLevel(_ageBand: string, _level: CEFRLevel): boolean {
+  return true;
 }
 
-/** Highest level a learner may be PLACED at directly (C1 for 14-18). */
-export function getPlacementMaxCEFRLevel(ageBand: string): CEFRLevel {
-  return AGE_BAND_PLACEMENT_MAX[ageBand] ?? 'A1';
+/** Highest level allowed by the existing evidence-light placement check. */
+export function getPlacementMaxCEFRLevel(_ageBand: string): CEFRLevel {
+  return 'C1';
 }
 
 /**
- * Highest level a learner may be PROMOTED to through performance — the full age
- * access ceiling (C2 for 14-18). Promotion can reach one level above placement
- * because the learner has demonstrably earned it.
+ * Highest level reachable through the existing evidence-based progression.
  */
-export function getPromotionMaxCEFRLevel(ageBand: string): CEFRLevel {
-  const accessible = getAccessibleCEFRLevels(ageBand);
-  return accessible[accessible.length - 1] ?? 'A1';
+export function getPromotionMaxCEFRLevel(_ageBand: string): CEFRLevel {
+  return 'C2';
 }
 
 /** Default CEFR level when a child first picks a new language */
@@ -207,7 +194,7 @@ export const DEFAULT_CEFR_BY_AGE_BAND: Record<string, CEFRLevel> = {
   '14-18': 'A1',
 };
 
-/** Check if a CEFR level is accessible for a given age band */
-export function isLevelAllowedForAge(level: CEFRLevel, ageBand: string): boolean {
-  return canAccessCEFRLevel(ageBand, level);
+/** @deprecated Compatibility helper: CEFR levels are not age-gated. */
+export function isLevelAllowedForAge(_level: CEFRLevel, _ageBand: string): boolean {
+  return true;
 }

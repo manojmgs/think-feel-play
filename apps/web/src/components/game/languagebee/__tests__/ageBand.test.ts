@@ -59,42 +59,42 @@ const MAX_CHOICES_PER_BAND: Record<string, number> = {
   '14-18': 6,
 };
 
-/** CEFR level → first age band that can access it */
+/** Compatibility expectation: all CEFR levels are available from the first band. */
 const CEFR_FIRST_BAND: Record<CEFRLevel, string> = {
   A1: '3-5',
-  A2: '6-7',
-  B1: '8-10',
-  B2: '11-13',
-  C1: '14-18',
-  C2: '14-18',
+  A2: '3-5',
+  B1: '3-5',
+  B2: '3-5',
+  C1: '3-5',
+  C2: '3-5',
 };
 
 /** All age bands ordered */
 const BANDS_ORDERED = ['3-5', '6-7', '8-10', '11-13', '14-18'];
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 1. CEFR LEVEL ACCESS GATES — TEST_BIBLE Rule 1 (boundary testing)
+// 1. CEFR ACCESS — independent of developmental age
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('CEFR level access gates — all 5 levels (TEST_BIBLE Rule 1)', () => {
+describe('CEFR level access — all 6 levels at every age band', () => {
   CEFR_LEVELS_ORDER.forEach(level => {
     const firstBand = CEFR_FIRST_BAND[level];
     const firstBandIdx = BANDS_ORDERED.indexOf(firstBand);
     const bandBefore = firstBandIdx > 0 ? BANDS_ORDERED[firstBandIdx - 1] : null;
     const bandAfter = BANDS_ORDERED[firstBandIdx + 1] ?? firstBand;
 
-    describe(`CEFR level "${level}" (first accessible at band "${firstBand}")`, () => {
+    describe(`CEFR level "${level}" (available from band "${firstBand}")`, () => {
       if (bandBefore) {
-        it(`band "${bandBefore}" (below minimum) → NOT accessible`, () => {
-          expect(isLevelAllowedForAge(level, bandBefore)).toBe(false);
+        it(`band "${bandBefore}" remains eligible`, () => {
+          expect(isLevelAllowedForAge(level, bandBefore)).toBe(true);
         });
       }
 
-      it(`band "${firstBand}" (boundary — MOST CRITICAL) → accessible`, () => {
+      it(`band "${firstBand}" → accessible`, () => {
         expect(isLevelAllowedForAge(level, firstBand)).toBe(true);
       });
 
-      it(`band "${bandAfter}" (above minimum) → accessible`, () => {
+      it(`band "${bandAfter}" → accessible`, () => {
         expect(isLevelAllowedForAge(level, bandAfter)).toBe(true);
       });
 
@@ -112,42 +112,14 @@ describe('CEFR level access gates — all 5 levels (TEST_BIBLE Rule 1)', () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 2. AGE_BAND_CEFR_ACCESS — cumulative ceiling
+// 2. Legacy access map — compatibility only
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('AGE_BAND_CEFR_ACCESS — cumulative ceilings', () => {
-  it('3-5 band: ONLY A1 accessible (Preoperational ceiling)', () => {
-    expect(AGE_BAND_CEFR_ACCESS['3-5']).toEqual(['A1']);
-  });
-
-  it('5-7 band: A1 + A2 accessible', () => {
-    expect(AGE_BAND_CEFR_ACCESS['6-7']).toEqual(expect.arrayContaining(['A1', 'A2']));
-    expect(AGE_BAND_CEFR_ACCESS['6-7']).not.toContain('B1');
-  });
-
-  it('8-10 band: A1 + A2 + B1 accessible', () => {
-    expect(AGE_BAND_CEFR_ACCESS['8-10']).toEqual(expect.arrayContaining(['A1', 'A2', 'B1']));
-    expect(AGE_BAND_CEFR_ACCESS['8-10']).not.toContain('B2');
-  });
-
-  it('11-13 band: A1 + A2 + B1 + B2 accessible', () => {
-    expect(AGE_BAND_CEFR_ACCESS['11-13']).toEqual(expect.arrayContaining(['A1', 'A2', 'B1', 'B2']));
-    expect(AGE_BAND_CEFR_ACCESS['11-13']).not.toContain('C1');
-  });
-
-  it('14-17 band: ALL levels (A1-C2) accessible — incl. the C2 mastery tier', () => {
-    expect(AGE_BAND_CEFR_ACCESS['14-18']).toEqual(
-      expect.arrayContaining(['A1', 'A2', 'B1', 'B2', 'C1', 'C2']),
-    );
-  });
-
-  it('each band has at least as many levels as the previous band', () => {
-    let prev = 0;
-    BANDS_ORDERED.forEach(band => {
-      const count = (AGE_BAND_CEFR_ACCESS[band] ?? []).length;
-      expect(count, `Band "${band}" has fewer levels than previous band`).toBeGreaterThanOrEqual(prev);
-      prev = count;
-    });
+describe('AGE_BAND_CEFR_ACCESS compatibility map', () => {
+  it('contains every CEFR level for every existing age band', () => {
+    for (const band of BANDS_ORDERED) {
+      expect(AGE_BAND_CEFR_ACCESS[band]).toEqual(CEFR_LEVELS_ORDER);
+    }
   });
 });
 
@@ -254,13 +226,12 @@ describe('Word bank availability per age — TEST_BIBLE Rule 2 (all 5 Piaget ban
         });
       });
 
-      it('inaccessible levels are correctly locked', () => {
-        const inaccessible = CEFR_LEVELS_ORDER.filter(l => !accessibleLevels.includes(l));
-        inaccessible.forEach(level => {
+      it('all CEFR levels remain eligible regardless of age band', () => {
+        CEFR_LEVELS_ORDER.forEach(level => {
           expect(
             isLevelAllowedForAge(level, band),
-            `Level "${level}" should be locked for age ${age} (band "${band}")`,
-          ).toBe(false);
+            `Level "${level}" should be available for age ${age} (band "${band}")`,
+          ).toBe(true);
         });
       });
     });
@@ -268,33 +239,15 @@ describe('Word bank availability per age — TEST_BIBLE Rule 2 (all 5 Piaget ban
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// 6. BAND MIN-AGE BOUNDARIES — exactly which band a child enters each level
+// 6. CEFR availability — no age-defined minimum bands
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('CEFR level first-access boundary (TEST_BIBLE Rule 1 pattern)', () => {
-  it('A2: first accessible at "6-7" (age 5), NOT accessible at "3-5" (age 4)', () => {
-    expect(isLevelAllowedForAge('A2', '3-5')).toBe(false); // age 4: below boundary
-    expect(isLevelAllowedForAge('A2', '6-7')).toBe(true);  // age 5/6: on/above boundary
-  });
-
-  it('B1: first accessible at "8-10" (age 8), NOT at "6-7" (age 6)', () => {
-    expect(isLevelAllowedForAge('B1', '6-7')).toBe(false);  // age 6: below boundary
-    expect(isLevelAllowedForAge('B1', '8-10')).toBe(true);  // age 8/9: on/above boundary
-  });
-
-  it('B2: first accessible at "11-13" (age 11), NOT at "8-10" (age 9)', () => {
-    expect(isLevelAllowedForAge('B2', '8-10')).toBe(false);  // age 9: below boundary
-    expect(isLevelAllowedForAge('B2', '11-13')).toBe(true);  // age 11/12: on/above boundary
-  });
-
-  it('C1: first accessible at "14-18" (age 14), NOT at "11-13" (age 12)', () => {
-    expect(isLevelAllowedForAge('C1', '11-13')).toBe(false); // age 12: below boundary
-    expect(isLevelAllowedForAge('C1', '14-18')).toBe(true);  // age 14/16: on/above boundary
-  });
-
-  it('A1: accessible at ALL bands (no minimum — everyone starts here)', () => {
+describe('CEFR levels are available at all age-band boundaries', () => {
+  it('all levels are available at every existing age band', () => {
     BANDS_ORDERED.forEach(band => {
-      expect(isLevelAllowedForAge('A1', band), `A1 should be accessible at "${band}"`).toBe(true);
+      CEFR_LEVELS_ORDER.forEach(level => {
+        expect(isLevelAllowedForAge(level, band), `${level} should be available at "${band}"`).toBe(true);
+      });
     });
   });
 });

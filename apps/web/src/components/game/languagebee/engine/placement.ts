@@ -2,26 +2,23 @@
 /**
  * LanguageBee — Quick Placement Check (pure engine)
  *
- * Purpose: an older beginner should NOT be forced to start at A1 colours and
- * numbers (quietly shaming), and a child who already knows some words should
- * not be bored. A ~30-second, shame-free self-report places the child at a
- * developmentally honest ZPD starting level.
+ * Purpose: a learner should NOT be forced to start at A1 colours and numbers
+ * (quietly shaming), and someone who already knows some words should
+ * not be bored. A ~30-second, shame-free self-report helps select an
+ * evidence-informed ZPD starting level.
  *
  * Pedagogy guardrails:
  * - No test / no "correct vs incorrect" framing (Commandment #1). The child
  *   simply self-reports "I know it" vs "new to me".
- * - Only offered where it is meaningful AND age-appropriate: ages 8+ (bands
- *   that can reach B1). Younger children always begin at A1 by design.
- * - Result is always capped to the child's age ceiling and floored at A1.
+ * - Available at every age; age-specific presentation remains outside this
+ *   eligibility decision.
+ * - C2 is not directly placed: the quick self-report cannot establish mastery.
  * - The placement only sets a STARTING point; real performance (level up/down)
  *   continues to adjust it afterwards.
  */
 
 import {
-  AGE_BAND_CEFR_ACCESS,
   CEFR_LEVELS_ORDER,
-  getPlacementMaxCEFRLevel,
-  isCEFRAtOrBelow,
 } from '../domain/cefr';
 import type {
   CEFRLevel,
@@ -37,24 +34,23 @@ export interface PlacementProbeItem {
   readonly emoji: string;
 }
 
+const PLACEMENT_LEVELS = CEFR_LEVELS_ORDER.slice(0, -1);
+
 /**
- * Placement is only worthwhile (and developmentally appropriate) for age bands
- * that can reach B1 — i.e. ages 8 and up. Younger children always start at A1.
+ * Compatibility helper: placement is available at every age band.
  */
-export function isPlacementAgeEligible(ageBand: string): boolean {
-  const accessible = AGE_BAND_CEFR_ACCESS[ageBand] ?? [];
-  return accessible.includes('B1');
+export function isPlacementAgeEligible(_ageBand: string): boolean {
+  return true;
 }
 
 /**
- * Returns true when the quick placement check should be offered for this
- * language: the child is old enough AND has truly fresh, un-placed progress.
+ * Returns true when the quick placement check should be offered for fresh,
+ * un-placed progress.
  */
 export function shouldOfferPlacement(
-  ageBand: string,
+  _ageBand: string,
   progress?: LanguageCEFRProgress | null,
 ): boolean {
-  if (!isPlacementAgeEligible(ageBand)) return false;
   if (!progress) return false;
   if (progress.placementDone) return false;
   return (
@@ -66,29 +62,23 @@ export function shouldOfferPlacement(
 }
 
 /**
- * Levels eligible for direct PLACEMENT for an age band: the accessible levels
- * capped at the placement ceiling. For 14-18 this stops at C1 — C2 is mastery
- * and must be EARNED through performance, never assigned by the quick check.
+ * Levels eligible for direct placement. C2 is reserved for evidence-based
+ * promotion, not this brief self-report.
  */
-function placeableLevels(ageBand: string): CEFRLevel[] {
-  const max = getPlacementMaxCEFRLevel(ageBand);
-  return (AGE_BAND_CEFR_ACCESS[ageBand] ?? ['A1']).filter((level) =>
-    isCEFRAtOrBelow(level, max),
-  );
+function placeableLevels(): CEFRLevel[] {
+  return [...PLACEMENT_LEVELS];
 }
 
 /**
- * Builds the ordered probe: one representative word per PLACEABLE CEFR level for
- * the child's age band (A1 → placement ceiling). C2 is never probed because it
- * cannot be placed (only earned). Levels with no content for the band are
- * skipped so the probe never shows an empty card.
+ * Builds one representative word per authored placement level. C2 is not
+ * probed because this brief self-report cannot establish mastery.
  */
 export function buildPlacementProbe(
   language: TargetLanguage,
   ageBand: string,
 ): PlacementProbeItem[] {
   const items: PlacementProbeItem[] = [];
-  for (const level of placeableLevels(ageBand)) {
+  for (const level of placeableLevels()) {
     const word = getWordsByTarget(language, level, ageBand, undefined, 1)[0];
     if (!word) continue;
     const text = word.translations[language]?.word ?? word.english.word;
@@ -99,27 +89,27 @@ export function buildPlacementProbe(
 
 /**
  * ZPD start point: the first probed level the child did NOT already know.
- * If they knew everything probed, start at the PLACEMENT ceiling (C1 for 14-18,
- * never C2 — mastery is earned afterward). Always floored at A1.
+ * If they knew everything probed, start at the highest probed level. C2 is
+ * excluded even when supplied by a legacy caller.
  */
 export function recommendStartingLevel(
   probedLevels: readonly CEFRLevel[],
   knownLevels: ReadonlySet<CEFRLevel>,
-  ageBand: string,
+  _ageBand: string,
 ): CEFRLevel {
-  const ceiling = getPlacementMaxCEFRLevel(ageBand);
-  if (probedLevels.length === 0) return 'A1';
-  for (const level of probedLevels) {
+  const placeable = probedLevels.filter((level) => level !== 'C2');
+  if (placeable.length === 0) return 'A1';
+  for (const level of placeable) {
     if (!knownLevels.has(level)) return level;
   }
-  return ceiling;
+  return placeable[placeable.length - 1] ?? 'A1';
 }
 
 /**
- * Levels unlocked when starting at `startLevel` — every level up to and
- * including it (the child has demonstrably met those earlier rungs).
+ * Levels unlocked when starting at `startLevel`, capped below C2 because this
+ * brief self-report cannot establish mastery.
  */
 export function unlockedLevelsForStart(startLevel: CEFRLevel): CEFRLevel[] {
   const idx = CEFR_LEVELS_ORDER.indexOf(startLevel);
-  return CEFR_LEVELS_ORDER.slice(0, idx + 1);
+  return CEFR_LEVELS_ORDER.slice(0, Math.min(idx, PLACEMENT_LEVELS.length - 1) + 1);
 }
