@@ -34,6 +34,8 @@ import SharedGamePage from '@/pages/SharedGamePage';
 import ClockTestHarness from '@/pages/ClockTestHarness';
 // Dev/test-only — LanguageBee cross-language harness at /languagebee-test
 import LanguageBeeTestHarness from '@/pages/LanguageBeeTestHarness';
+// Dev/architect — local Ollama /api/tags tester & Java/React Architect Q&A
+import OllamaArchitectPage from '@/pages/OllamaArchitectPage';
 import LanguageBeeHomeV2Preview from '@/pages/LanguageBeeHomeV2Preview';
 import LanguageBeeLearnPreview from '@/pages/LanguageBeeLearnPreview';
 // Beta — registry-driven Home Hub preview at /play-v2
@@ -165,6 +167,8 @@ function AppRoutes() {
       <Route path="/play/:slug" element={<SharedGamePage />} />
       <Route path="/hora-clock-test" element={<ClockTestHarness />} />
       <Route path="/languagebee-test" element={<LanguageBeeTestHarness />} />
+      <Route path="/architect-qa" element={<OllamaArchitectPage />} />
+      <Route path="/ollama-test" element={<OllamaArchitectPage />} />
       <Route path="/languagebee-v2" element={<LanguageBeeHomeV2Preview />} />
       <Route path="/languagebee-learn" element={<LanguageBeeLearnPreview />} />
       <Route path="/play-v2" element={<ThinkFeelGameViewV2 />} />

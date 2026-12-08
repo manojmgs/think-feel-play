@@ -1,6 +1,24 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+import { searchProjectContext } from "../../scripts/dev-architect-context.mjs";
+
+function createArchitectContextPlugin(repoRoot: string, mode: string): Plugin | null {
+  if (mode !== 'development') return null;
+  return {
+    name: 'dev-architect-context',
+    configureServer(server) {
+      server.middlewares.use('/__architect/context', (req, res) => {
+        const reqUrl = new URL(req.url || '/', 'http://localhost');
+        const query = reqUrl.searchParams.get('q') || '';
+        const payload = searchProjectContext(repoRoot, query);
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify(payload));
+      });
+    },
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -58,6 +76,12 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/ollama': {
+          target: env.VITE_OLLAMA_TARGET || 'http://localhost:11434',
+          changeOrigin: true,
+          secure: false,
+          rewrite: (reqPath) => reqPath.replace(/^\/ollama/, ''),
+        },
       },
       hmr: {
         host: hmrHost,
@@ -72,7 +96,11 @@ export default defineConfig(({ mode }) => {
           }
         : undefined,
     },
-    plugins: [react(), componentTaggerPlugin].filter(Boolean),
+    plugins: [
+      react(),
+      createArchitectContextPlugin(envDir, mode),
+      componentTaggerPlugin,
+    ].filter(Boolean),
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
