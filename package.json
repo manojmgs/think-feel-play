@@ -31,7 +31,8 @@
     "audio:regulation": "node --use-system-ca --import tsx scripts/generate-regulation-audio.ts",
     "db:verify": "node scripts/verify-supabase-setup.mjs",
     "db:push": "npx supabase db push",
-    "db:status": "npx supabase migration list --linked"
+    "db:status": "npx supabase migration list --linked",
+    "ollama:test": "node scripts/test-ollama-tags.mjs"
   },
   "dependencies": {
     "@elevenlabs/elevenlabs-js": "^2.54.0",
