@@ -1,6 +1,5 @@
 // @languagebee-mode
-import type { ComponentType } from 'react';
-import type { ModuleManifest, GameModuleProps } from '../_platform/registry/ModuleManifest';
+import type { ModuleManifest } from '../_platform/registry/ModuleManifest';
 import { ModuleRegistry } from '../_platform/registry/ModuleRegistry';
 
 /**
@@ -10,7 +9,7 @@ import { ModuleRegistry } from '../_platform/registry/ModuleRegistry';
  *
  * Entry point is LanguageBee which drives the
  * home → game → results flow internally.
- * The cast is safe — the GameShell adapter will bridge props in Phase 9.
+ * The host adapter maps the platform props into LanguageBee's domain props.
  */
 export const languageBeeManifest: ModuleManifest = {
   id: 'languagebee',
@@ -29,8 +28,8 @@ export const languageBeeManifest: ModuleManifest = {
     persona: 'A warm, encouraging guide who needs the child\'s help',
   },
   component: () =>
-    import('./LanguageBee').then((m) => ({
-      default: m.LanguageBee as unknown as ComponentType<GameModuleProps>,
+    import('./LanguageBeeHostAdapter').then((m) => ({
+      default: m.LanguageBeeHostAdapter,
     })),
 };
 

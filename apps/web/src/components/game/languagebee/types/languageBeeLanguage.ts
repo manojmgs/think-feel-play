@@ -227,6 +227,7 @@ export interface LangWord {
   readonly translations: Partial<Record<TargetLanguage, {
     readonly word: string;
     readonly audioKey: string;
+    readonly article?: string;
   }>>;
 
   /**
