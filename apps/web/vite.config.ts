@@ -29,7 +29,9 @@ export default defineConfig(({ mode }) => {
   // port via PORT (Windows shells do not expand `$PORT`). Honour it cross-platform;
   // fall back to 8080 for the standalone Vite workflow.
   const devPort = Number(process.env.PORT) || 8080;
-  const hmrHost = env.VITE_HMR_HOST || 'localhost';
+  const isLanBinding = devHost === '0.0.0.0' || devHost === '::';
+  const configuredOrigin = env.VITE_DEV_ORIGIN?.trim();
+  const hmrHost = env.VITE_HMR_HOST || (isLanBinding ? undefined : 'localhost');
   const hmrProtocol = env.VITE_HMR_PROTOCOL || 'ws';
   const hmrClientPort = Number(env.VITE_HMR_CLIENT_PORT || devPort);
   const hmrPort = Number(env.VITE_HMR_PORT || devPort);
@@ -61,7 +63,7 @@ export default defineConfig(({ mode }) => {
       // not expand `$PORT`); fall back to 8080 for the standalone Vite workflow.
       port: devPort,
       strictPort: true,
-      origin: `http://localhost:${devPort}`,
+      origin: configuredOrigin || (isLanBinding ? undefined : `http://localhost:${devPort}`),
       headers: {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         Pragma: 'no-cache',
