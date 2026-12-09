@@ -14,6 +14,11 @@
   "scripts": {
     "dev": "npm --prefix apps/web run dev",
     "dev:fresh": "node scripts/clean-web-build-cache.mjs && npm run dev",
+    "local:db:start": "npx supabase start",
+    "local:db:reset": "npx supabase db reset",
+    "local:db:stop": "npx supabase stop",
+    "local:qa": "node scripts/local-qa.mjs",
+    "local:qa:lan": "node scripts/local-qa.mjs --lan",
     "build": "node scripts/generate-skill-taxonomy-runtime.mjs && npm --prefix apps/web run build",
     "build:web": "npm --prefix apps/web run build",
     "serve:e2e": "npm --prefix apps/web run build && node scripts/serve-e2e-spa.mjs",
