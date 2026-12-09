@@ -9,6 +9,7 @@ import {
   worldUnlockLevel,
   type LanguageWorld,
 } from '../domain/worldRegistry';
+import { PILOT_CONFIG } from '../domain/pilotConfig';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
 const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
@@ -74,6 +75,12 @@ describe('classifyWorld — gating (AC1.3, AC1.5)', () => {
 });
 
 describe('selectWorlds — caps & ordering (AC1.2)', () => {
+  it('limits the pilot selection to the approved worlds', () => {
+    const { playable } = selectWorlds('8-10', 'A2', PILOT_CONFIG.worlds);
+    expect(playable.length).toBeGreaterThan(0);
+    expect(playable.every(w => PILOT_CONFIG.worlds.some(id => id === w.id))).toBe(true);
+  });
+
   it('never exceeds the working-memory tile cap for any band', () => {
     for (const band of ALL_BANDS) {
       const { playable } = selectWorlds(band, 'A2');

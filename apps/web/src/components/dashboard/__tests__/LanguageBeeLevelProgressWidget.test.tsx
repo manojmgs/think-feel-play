@@ -7,6 +7,7 @@ import {
   type LanguageProgressStoragePort,
   type MultiLangProgressState,
 } from '@/components/game/languagebee/domain/multiLangProgressRepository';
+import { defaultLanguageCEFRProgress } from '@/components/game/languagebee/engine/adaptiveLevel';
 
 function memoryStorage(state: MultiLangProgressState | null): LanguageProgressStoragePort {
   const store = new Map<string, string>();
@@ -43,5 +44,22 @@ describe('LanguageBeeLevelProgressWidget — parent CEFR readout', () => {
       expect(storage.getItem('languagebee_lang_progress_v1:child-1')).toBe(storedState);
       unmount();
     }
+  });
+
+  it('labels both pilot directions distinctly for parents', () => {
+    const state = defaultMultiLangState('child-1', 'es');
+    state.startedLanguages.push('en');
+    state.languageProgress.en = defaultLanguageCEFRProgress('en');
+
+    render(
+      <LanguageBeeLevelProgressWidget
+        profileId="child-1"
+        ageBand="8-10"
+        storage={memoryStorage(state)}
+      />,
+    );
+
+    expect(screen.getByText('Spanish practice with English help')).toBeTruthy();
+    expect(screen.getByText('English practice with Spanish help')).toBeTruthy();
   });
 });
