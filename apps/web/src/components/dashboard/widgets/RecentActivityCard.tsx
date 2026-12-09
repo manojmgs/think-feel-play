@@ -7,6 +7,10 @@ import { ConversationPill } from './ConversationPill';
 import { EQSessionReportModal } from './EQSessionReportModal';
 import { SessionReportService } from '@/services/dashboard/SessionReportService';
 import type { UnifiedGameSession } from '@/services/game/UnifiedSessionService';
+import {
+  getPilotSupportLanguage,
+  isPilotLanguage,
+} from '@/components/game/languagebee/domain/pilotConfig';
 
 export interface RecentSessionData {
   id: string;
@@ -40,6 +44,7 @@ function timeAgo(dateStr: string) {
 /** Language-session metadata persisted by createLanguageBeeSession. */
 interface LanguageSessionMeta {
   language: string;
+  supportLanguage: string | null;
   cefrLevel: string | null;
   newCefrLevel: string | null;
   practiceMode: 'adaptive' | 'focused-practice' | 'review';
@@ -71,6 +76,7 @@ function readLanguageMeta(session: RecentSessionData): LanguageSessionMeta | nul
   if (!raw || typeof raw.language !== 'string') return null;
   return {
     language: raw.language,
+    supportLanguage: typeof raw.supportLanguage === 'string' ? raw.supportLanguage : null,
     cefrLevel: raw.cefrLevel ?? null,
     newCefrLevel: raw.newCefrLevel ?? raw.cefrLevel ?? null,
     practiceMode: raw.practiceMode ?? 'adaptive',
@@ -81,6 +87,16 @@ function readLanguageMeta(session: RecentSessionData): LanguageSessionMeta | nul
     leveledDown: raw.leveledDown ?? false,
     brainSkill: typeof raw.brainSkill === 'string' ? raw.brainSkill : null,
   };
+}
+
+function practiceDirectionLabel(meta: LanguageSessionMeta): string | null {
+  const targetName = LANGUAGE_LABELS[meta.language]?.name;
+  const supportCode = meta.supportLanguage
+    ?? (isPilotLanguage(meta.language) ? getPilotSupportLanguage(meta.language) : null);
+  const supportName = supportCode ? LANGUAGE_LABELS[supportCode]?.name : null;
+  return targetName && supportName
+    ? `${targetName} practice with ${supportName} help`
+    : null;
 }
 
 function readReviewWords(value: unknown): ReviewWordMeta[] {
@@ -136,6 +152,7 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
   const [showReport, setShowReport] = useState(false);
   const prompt = generatePrompt(session);
   const languageMeta = readLanguageMeta(session);
+  const directionLabel = languageMeta ? practiceDirectionLabel(languageMeta) : null;
   const reviewWordsLabel = languageMeta ? formatReviewWords(languageMeta.reviewWords) : null;
   const reflected = readReflected(session);
 
@@ -202,6 +219,9 @@ export function RecentActivityCard({ session }: { session: RecentSessionData }) 
         {/* Language-session detail: which language + CEFR level the child practised */}
         {languageMeta && (
           <div className="flex flex-wrap items-center gap-1 mb-3 ml-9">
+            {directionLabel && (
+              <p className="w-full text-xs text-slate-600">{directionLabel}</p>
+            )}
             <Badge variant="secondary" className="text-[10px] h-5 bg-indigo-50 text-indigo-700 font-medium">
               {(LANGUAGE_LABELS[languageMeta.language]?.flag ?? '🌍')}{' '}
               {LANGUAGE_LABELS[languageMeta.language]?.name ?? languageMeta.language.toUpperCase()}
