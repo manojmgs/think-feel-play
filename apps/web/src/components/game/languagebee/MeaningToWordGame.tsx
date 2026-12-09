@@ -27,6 +27,9 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { formatWordForLanguage } from './domain/wordFormatting';
+import { PILOT_CONFIG, isPilotLanguagePair } from './domain/pilotConfig';
+import { selectPilotDistractors, selectPilotSessionWords, rotatePilotChoices } from './domain/pilotWordSelector';
 import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import { bloomForGameType } from './engine/bloom';
 import { usePromptTts } from './hooks/usePromptTts';
@@ -40,7 +43,7 @@ import type { AgeBand, LanguageGameQuestion, LanguageGameResults, QuestionResult
 import type { LanguageSessionKey } from './types/languageBeeLanguage';
 
 const SESSION_CONFIG = {
-  questionCount: 5,
+  questionCount: PILOT_CONFIG.sessionWordCount,
   choiceCount: 3,
   sessionMaxMinutes: 7,
 } as const;
@@ -54,6 +57,8 @@ interface MeaningToWordGameProps {
   sessionKey?: LanguageSessionKey;
   /** Mistake Garden repair: when set, the session targets exactly these concepts. */
   focusWordIds?: readonly string[];
+  gardenWordIds?: readonly string[];
+  completedSessions?: number;
   /** UI language for labels */
   uiLang?: string;
 }
@@ -65,6 +70,8 @@ export function MeaningToWordGame({
   onExit,
   sessionKey,
   focusWordIds,
+  gardenWordIds,
+  completedSessions,
   uiLang = 'en',
 }: MeaningToWordGameProps) {
   const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
@@ -82,8 +89,15 @@ export function MeaningToWordGame({
     let generated: LanguageGameQuestion[];
 
     if (sessionKey) {
+      const pilotLanguage = isPilotLanguagePair(
+        sessionKey.language,
+        sessionKey.supportLanguage,
+      ) ? sessionKey.language : undefined;
+      const sessionCount = completedSessions ?? 0;
       const langWords = focusWordIds?.length
         ? getWordsByIds(focusWordIds)
+        : pilotLanguage
+          ? selectPilotSessionWords(pilotLanguage, gardenWordIds ?? [], sessionCount)
         : getWordsByTarget(
             sessionKey.language,
             sessionKey.cefrLevel,
@@ -93,9 +107,26 @@ export function MeaningToWordGame({
           );
 
       generated = langWords.map((langWord, idx) => {
-        const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
-        const wrongChoices = distractors.map(w => w.target.word);
-        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const distractors = pilotLanguage
+          ? selectPilotDistractors(
+              pilotLanguage,
+              langWord.id,
+              SESSION_CONFIG.choiceCount - 1,
+              sessionCount + idx,
+            )
+          : getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map((word) =>
+          pilotLanguage
+            ? formatWordForLanguage(word, pilotLanguage) ?? word.target.word
+            : word.target.word,
+        );
+        const targetWord = pilotLanguage
+          ? formatWordForLanguage(langWord, pilotLanguage) ?? langWord.target.word
+          : langWord.target.word;
+        const choices = [targetWord, ...wrongChoices];
+        const allChoices = pilotLanguage
+          ? rotatePilotChoices(choices, sessionCount + idx)
+          : choices.sort(() => Math.random() - 0.5);
         const definitionText = tField(langWord.target.definition, instructionLang);
 
         return {
@@ -103,13 +134,13 @@ export function MeaningToWordGame({
           type: 'meaning-to-word' as const,
           word: {
             id: langWord.id,
-            term: langWord.target.word,
+            term: targetWord,
             definition: definitionText,
             primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           },
           prompt: `${tUI('pickTheWord', instructionLang)} "${definitionText}"`,
           choices: allChoices,
-          correctAnswer: langWord.target.word,
+          correctAnswer: targetWord,
           primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           ageBand,
           difficulty: 'easy' as const,
@@ -145,7 +176,7 @@ export function MeaningToWordGame({
 
     setQuestions(generated);
     setQuestionStartTime(Date.now());
-  }, [ageBand, instructionLang, sessionKey, focusWordIds]);
+  }, [ageBand, instructionLang, sessionKey, focusWordIds, gardenWordIds, completedSessions]);
 
   useEffect(() => {
     initializeGame();
@@ -303,7 +334,10 @@ export function MeaningToWordGame({
               </div>
 
               <div className="mb-8 p-6 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border-2 border-purple-200">
-                <p className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed">
+                <p
+                  data-testid="lb-prompt"
+                  className="text-xl md:text-3xl font-bold text-gray-900 text-center leading-relaxed"
+                >
                   {currentQuestion.prompt}
                 </p>
                 <div className="mt-3 text-center">
@@ -335,6 +369,7 @@ export function MeaningToWordGame({
                     >
                       <Button
                         variant="outline"
+                        data-testid="lb-choice"
                         onClick={() => handleAnswerSelect(choice)}
                         disabled={showFeedback || isBlocking}
                         className={`w-full h-auto min-h-[3.5rem] whitespace-normal break-words text-base sm:text-lg md:text-xl px-4 md:px-6 py-4 md:py-6 rounded-xl border-2 font-bold leading-snug transition-all ${

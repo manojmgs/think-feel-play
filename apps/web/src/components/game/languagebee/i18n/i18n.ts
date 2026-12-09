@@ -128,6 +128,9 @@ export type LanguageBeeUIKey =
   // Session complete
   | 'sessionComplete'
   | 'wordspracticed'
+  | 'sessionEncouragement'
+  | 'playAgain'
+  | 'timeSpent'
   // Phase 1 — Today-with-Bee home: regions
   | 'regionVocabularyValley'
   | 'regionGrammarGrove'
@@ -356,7 +359,7 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
     en: 'Words to revisit', hi: 'फिर से अभ्यास वाले शब्द', es: 'Palabras para repasar', fr: 'Mots à revoir', ar: 'كلمات للمراجعة', de: 'Wörter zum Wiederholen',
   },
   revisitWordsHint: {
-    en: 'Try these again next time to make them feel easier.', hi: 'अगली बार इन्हें फिर से आज़माएँ ताकि ये आसान लगें।', es: 'Inténtalas otra vez la próxima vez para que se sientan más fáciles.', fr: 'Réessaie-les la prochaine fois pour les rendre plus faciles.', ar: 'جرّبها مرة أخرى في المرة القادمة لتصبح أسهل.', de: 'Probiere sie beim nächsten Mal wieder, damit sie leichter werden.',
+    en: 'Try these again next time to make them feel easier.', hi: 'अगली बार इन्हें फिर से आज़माएँ ताकि ये आसान लगें।', es: 'Practícalas de nuevo en tu próxima sesión; cada vez te resultarán más fáciles.', fr: 'Réessaie-les la prochaine fois pour les rendre plus faciles.', ar: 'جرّبها مرة أخرى في المرة القادمة لتصبح أسهل.', de: 'Probiere sie beim nächsten Mal wieder, damit sie leichter werden.',
   },
   pickLanguage: {
     en: '🌍 Pick a language to learn', hi: '🌍 सीखने के लिए एक भाषा चुनें', es: '🌍 Elige un idioma para aprender', fr: '🌍 Choisir une langue à apprendre', ar: '🌍 اختر لغة للتعلم', de: '🌍 Wähle eine Sprache zum Lernen',
@@ -494,10 +497,34 @@ const LANGUAGE_BEE_UI_STRINGS: UIStringMap = {
     en: '🎯 To unlock the next level, get 80% in:', hi: '🎯 अगला स्तर खोलने के लिए, इनमें 80% पाएं:', es: '🎯 Para desbloquear el siguiente nivel, obtén 80% en:', fr: '🎯 Pour débloquer le niveau suivant, obtiens 80% en :', ar: '🎯 لفتح المستوى التالي، احصل على 80% في:', de: '🎯 Um das nächste Level freizuschalten, erreiche 80% in:',
   },
   sessionComplete: {
-    en: 'Amazing work! 🎉', hi: 'शानदार काम! 🎉', es: '¡Trabajo increíble! 🎉', fr: 'Excellent travail ! 🎉', ar: 'عمل رائع! 🎉', de: 'Tolle Arbeit! 🎉',
+    en: 'Session complete', hi: 'सत्र पूरा हुआ', es: 'Sesión terminada', fr: 'Séance terminée', ar: 'اكتملت الجلسة', de: 'Einheit abgeschlossen',
   },
   wordspracticed: {
     en: 'words practiced', hi: 'शब्दों का अभ्यास किया', es: 'palabras practicadas', fr: 'mots pratiqués', ar: 'كلمات تدرّبت عليها', de: 'Wörter geübt',
+  },
+  sessionEncouragement: {
+    en: 'You explored new words and gave them a try. What did you notice?',
+    hi: 'तुमने नए शब्दों को खोजा और उन्हें आज़माया। तुमने क्या देखा?',
+    es: 'Exploraste palabras nuevas y te animaste a probarlas. ¿Qué notaste?',
+    fr: 'Tu as exploré de nouveaux mots et tu as essayé. Qu’as-tu remarqué ?',
+    ar: 'استكشفت كلمات جديدة وجربتها. ماذا لاحظت؟',
+    de: 'Du hast neue Wörter entdeckt und ausprobiert. Was ist dir aufgefallen?',
+  },
+  playAgain: {
+    en: 'Play again',
+    hi: 'फिर से अभ्यास करें',
+    es: 'Volver a practicar',
+    fr: 'Recommencer',
+    ar: 'تدرّب مرة أخرى',
+    de: 'Noch einmal üben',
+  },
+  timeSpent: {
+    en: 'Time spent',
+    hi: 'बिताया गया समय',
+    es: 'Tiempo empleado',
+    fr: 'Temps consacré',
+    ar: 'الوقت المستغرق',
+    de: 'Verwendete Zeit',
   },
 
   // ── Phase 1: Today-with-Bee home ──────────────────────────────────────────

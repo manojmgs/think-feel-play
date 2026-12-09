@@ -553,6 +553,8 @@ export function createLanguageBeeSession(
     totalTimeSpent: number;
     /** Target language being LEARNED this session (e.g. 'es'). */
     language?: string;
+    /** Support language used for prompts and help during this session. */
+    supportLanguage?: string;
     /** CEFR level played this session (e.g. 'A1'). */
     cefrLevel?: string;
     /** Practice route: adaptive current level, focused same-level isolation, or review below current level. */
@@ -589,6 +591,7 @@ export function createLanguageBeeSession(
   const languageMeta = result.language
     ? {
         language: result.language,
+      supportLanguage: result.supportLanguage ?? null,
         cefrLevel: result.cefrLevel ?? null,
         practiceMode: result.practiceMode ?? 'adaptive',
         practicedCefrLevel: result.practicedCefrLevel ?? result.cefrLevel ?? null,

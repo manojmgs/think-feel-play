@@ -12,6 +12,7 @@
  *   ?support=en          → SUPPORT language for prompts/hints (default: en)
  *   ?age=8-10            → age band (default: 8-10)
  *   ?cefr=A1             → CEFR level (default: A1)
+ *   ?sessions=4          → completed-session offset for deterministic pilot coverage
  *
  * Used by e2e/languagebee/en-to-es.spec.ts to assert that an EN-support → ES-learn
  * session shows the English support word with "How do you say" framing and never
@@ -25,6 +26,7 @@ import { SentenceToWordGame } from '@/components/game/languagebee/SentenceToWord
 import { EmotionMatchingGame } from '@/components/game/languagebee/EmotionMatchingGame';
 import { PronunciationGame } from '@/components/game/languagebee/PronunciationGame';
 import { BeeCafeGame } from '@/components/game/languagebee/BeeCafeGame';
+import { getPilotStoryId } from '@/components/game/languagebee/domain/pilotConfig';
 import type { LanguageSessionKey, TargetLanguage, CEFRLevel, SupportLanguage } from '@/components/game/languagebee/types/languageBeeLanguage';
 import type { AgeBand, LanguageGameType } from '@pequemente/shared/types/languagebee';
 
@@ -45,6 +47,9 @@ export default function LanguageBeeTestHarness() {
   const ageBand = paramOr(params.get('age'), AGE_BANDS, '8-10');
   const cefrLevel = paramOr(params.get('cefr'), CEFRS, 'A1');
   const game = paramOr(params.get('game'), GAMES, 'flashcard');
+  const parsedSessions = Number(params.get('sessions') ?? 0);
+  const completedSessions =
+    Number.isSafeInteger(parsedSessions) && parsedSessions >= 0 ? parsedSessions : 0;
 
   const sessionKey: LanguageSessionKey = {
     ageBand,
@@ -58,6 +63,7 @@ export default function LanguageBeeTestHarness() {
     ageBand,
     sessionKey,
     uiLang: support,
+    completedSessions,
     onComplete: () => undefined,
     onExit: () => undefined,
   };
@@ -69,7 +75,9 @@ export default function LanguageBeeTestHarness() {
       {game === 'sentence-to-word' && <SentenceToWordGame {...gameProps} />}
       {game === 'emotion-matching' && <EmotionMatchingGame {...gameProps} />}
       {game === 'pronunciation' && <PronunciationGame {...gameProps} />}
-      {game === 'bee-cafe' && <BeeCafeGame {...gameProps} />}
+      {game === 'bee-cafe' && (
+        <BeeCafeGame {...gameProps} pilotStoryId={getPilotStoryId(completedSessions)} />
+      )}
     </div>
   );
 }

@@ -14,10 +14,9 @@
  */
 
 import { motion } from 'framer-motion';
-import { Star, Sparkles, Trophy, ArrowRight, Home, RotateCcw, Sprout } from 'lucide-react';
+import { ArrowRight, BookOpen, Clock, Home, RotateCcw, Sprout } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
 
 import type { LanguageGameResults } from '@pequemente/shared/types/languagebee';
 import { tUI } from './i18n/i18n';
@@ -50,29 +49,12 @@ export function LanguageBeeResults({
 }: LanguageBeeResultsProps) {
   const {
     totalQuestions,
-    correctAnswers,
-    accuracyPercent,
-    wordsLearned: _wordsLearned, // Not used in display but kept for future
     totalTimeSpent,
   } = results;
 
   const minutes = Math.floor(totalTimeSpent / 60);
   const seconds = totalTimeSpent % 60;
-
-  // Positive message based on performance (all encouraging)
-  const getMessage = () => {
-    if (accuracyPercent >= 90) return "🌟 Amazing! You're a word master!";
-    if (accuracyPercent >= 70) return "🎉 Great work! You're learning so much!";
-    if (accuracyPercent >= 50) return "💪 Good effort! You're getting better!";
-    return "🌱 Great start! Every try helps you learn!";
-  };
-
-  const getEncouragement = () => {
-    if (accuracyPercent >= 90) return "You really know these words well!";
-    if (accuracyPercent >= 70) return "Keep practicing and you'll be a pro!";
-    if (accuracyPercent >= 50) return "You're making great progress!";
-    return "Remember, learning takes practice. You're doing great!";
-  };
+  const duration = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 p-4 pb-8 flex items-center justify-center">
@@ -92,90 +74,41 @@ export function LanguageBeeResults({
                 transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
                 className="mb-4"
               >
-                <Trophy className="w-24 h-24 text-yellow-500 mx-auto fill-current drop-shadow-lg" />
+                <BookOpen className="w-24 h-24 text-blue-600 mx-auto drop-shadow-lg" />
               </motion.div>
 
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-                {getMessage()}
+                {tUI('sessionComplete', uiLang)}
               </h1>
               <p className="text-lg text-gray-600">
-                {getEncouragement()}
+                {tUI('sessionEncouragement', uiLang)}
               </p>
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-              {/* Correct Answers */}
+            <div className="grid grid-cols-2 gap-4 mb-8">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border-2 border-green-200"
+                className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200"
               >
-                <Star className="w-10 h-10 text-green-600 mx-auto mb-2 fill-current" />
-                <div className="text-4xl font-bold text-green-700">{correctAnswers}</div>
-                <div className="text-sm text-green-600 font-medium">Correct!</div>
+                <BookOpen className="w-10 h-10 text-blue-600 mx-auto mb-2" />
+                <div className="text-4xl font-bold text-blue-700">{totalQuestions}</div>
+                <div className="text-sm text-blue-600 font-medium">{tUI('wordspracticed', uiLang)}</div>
               </motion.div>
 
-              {/* Total Questions */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border-2 border-blue-200"
+                className="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border-2 border-purple-200"
               >
-                <Sparkles className="w-10 h-10 text-blue-600 mx-auto mb-2" />
-                <div className="text-4xl font-bold text-blue-700">{totalQuestions}</div>
-                <div className="text-sm text-blue-600 font-medium">Tried</div>
-              </motion.div>
-
-              {/* Words Learned */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border-2 border-purple-200 col-span-2 md:col-span-1"
-              >
-                <Trophy className="w-10 h-10 text-purple-600 mx-auto mb-2" />
-                <div className="text-4xl font-bold text-purple-700">{totalQuestions}</div>
-                <div className="text-sm text-purple-600 font-medium">Words Practiced</div>
+                <Clock className="w-10 h-10 text-purple-600 mx-auto mb-2" />
+                <div className="text-4xl font-bold text-purple-700">{duration}</div>
+                <div className="text-sm text-purple-600 font-medium">{tUI('timeSpent', uiLang)}</div>
               </motion.div>
             </div>
-
-            {/* Progress Bar */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="mb-8"
-            >
-              <div className="flex justify-between text-sm text-gray-600 font-medium mb-2">
-                <span>Your Score</span>
-                <span>{accuracyPercent}%</span>
-              </div>
-              <Progress
-                value={accuracyPercent}
-                className="h-4"
-              />
-              <p className="text-xs text-gray-500 mt-2 text-center italic">
-                Time spent learning: {minutes > 0 && `${minutes}m `}{seconds}s
-              </p>
-            </motion.div>
-
-            {/* Celebration Message */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
-              className="bg-gradient-to-r from-purple-100 to-pink-100 p-6 rounded-xl border-2 border-purple-200 mb-8"
-            >
-              <p className="text-center text-lg font-semibold text-gray-800">
-                Every word you practice makes you smarter! 🧠✨
-              </p>
-              <p className="text-center text-sm text-gray-600 mt-2">
-                Keep playing to become a word master!
-              </p>
-            </motion.div>
 
             {reviewWords.length > 0 && (
               <motion.div
@@ -225,9 +158,10 @@ export function LanguageBeeResults({
                 onClick={onPlayAgain}
                 size="lg"
                 className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-lg py-6"
+                aria-label={`${tUI('playAgain', uiLang)}: ${gameName}`}
               >
                 <RotateCcw className="w-5 h-5 mr-2" />
-                Play {gameName} Again!
+                {tUI('playAgain', uiLang)}
               </Button>
 
               <Button
@@ -237,7 +171,7 @@ export function LanguageBeeResults({
                 className="w-full border-2 border-purple-300 hover:bg-purple-50 text-lg py-6"
               >
                 <ArrowRight className="w-5 h-5 mr-2" />
-                Try Another Game
+                {tUI('chooseGame', uiLang)}
               </Button>
 
               <Button
@@ -247,7 +181,7 @@ export function LanguageBeeResults({
                 className="w-full hover:bg-gray-100 text-lg py-6"
               >
                 <Home className="w-5 h-5 mr-2" />
-                Back to Main Menu
+                {tUI('backToMenu', uiLang)}
               </Button>
             </motion.div>
           </CardContent>

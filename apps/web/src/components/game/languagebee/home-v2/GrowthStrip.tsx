@@ -3,6 +3,7 @@
  * Neutral learning-level information for the child home.
  */
 import { Button } from '@/components/ui/button';
+import { PILOT_CONFIG } from '../domain/pilotConfig';
 import { tUI } from '../i18n/i18n';
 import type { LanguageCEFRProgress } from '../types/languageBeeLanguage';
 import { getLevelUpProgress } from '../engine/levelUpProgress';
@@ -25,19 +26,23 @@ export function GrowthStrip({ progress, ageBand, lang, onContinueLearning }: Gro
   return (
     <section className="rounded-3xl p-5" style={PANEL_STYLE}>
       <h3 className="text-lg font-bold">{tUI('learningProgressTitle', lang)}</h3>
-      <dl className="mt-3 space-y-2 text-sm">
-        <div className="flex gap-2">
-          <dt className="font-semibold">{tUI('currentLearningLevel', lang)}:</dt>
-          <dd>{view.currentLevel}</dd>
-        </div>
-        {view.nextLevel && (
+      {PILOT_CONFIG.showCefrBadges && (
+        <dl className="mt-3 space-y-2 text-sm">
           <div className="flex gap-2">
-            <dt className="font-semibold">{tUI('nextLearningStep', lang)}:</dt>
-            <dd>{view.nextLevel}</dd>
+            <dt className="font-semibold">{tUI('currentLearningLevel', lang)}:</dt>
+            <dd>{view.currentLevel}</dd>
           </div>
-        )}
-      </dl>
-      {!view.nextLevel && <p className="mt-2 text-sm">{tUI('highestLearningLevel', lang)}</p>}
+          {view.nextLevel && (
+            <div className="flex gap-2">
+              <dt className="font-semibold">{tUI('nextLearningStep', lang)}:</dt>
+              <dd>{view.nextLevel}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {PILOT_CONFIG.showCefrBadges && !view.nextLevel && (
+        <p className="mt-2 text-sm">{tUI('highestLearningLevel', lang)}</p>
+      )}
       {onContinueLearning && (
         <Button
           onClick={onContinueLearning}

@@ -75,8 +75,15 @@ import type { TargetLanguage, CEFRLevel, LanguageSessionKey, SupportLanguage } f
 import type { MistakeEvent } from './types/mistakes';
 import { tUI } from './i18n/i18n';
 import { resolveLanguageBeeUiLanguage } from './i18n/sessionLanguage';
+import { getPilotStoryId, PILOT_CONFIG } from './domain/pilotConfig';
 
 type Screen = 'home' | 'game' | 'brain-break' | 'results' | 'garden' | 'mistake-map';
+
+function getCompletedPilotCafeSessionCount(profileId: string): number {
+  return UnifiedSessionService
+    .getSessionsForProfile(getCurrentProfileId(profileId))
+    .filter((session) => session.gameId === 'languagebee-bee-cafe').length;
+}
 
 interface LanguageBeeProps {
   profileId: string;
@@ -316,6 +323,7 @@ export function LanguageBee({
           totalTimeSpent: results.totalTimeSpent,
           // Parent-dashboard visibility: what language + level the child practised.
           language: activeLanguage,
+          supportLanguage: multiLangState.supportLanguage,
           cefrLevel: practicedCEFRLevel,
           practicedCefrLevel: practicedCEFRLevel,
           adaptiveCefrLevel: currentCEFRLevel,
@@ -453,6 +461,14 @@ export function LanguageBee({
     onComplete: handleGameComplete,
     onExit: handleExitToHome,
   };
+  const pilotWordIds = useMemo(
+    () => gardenPlants.map(event => event.conceptId),
+    [gardenPlants],
+  );
+  const pilotWordProps = {
+    gardenWordIds: pilotWordIds,
+    completedSessions: progressData.totalSessions,
+  };
 
   // Repair override: when tending a plant, the routed game targets exactly that
   // concept and reports back through the repair handler (spread onto the 3
@@ -499,7 +515,9 @@ export function LanguageBee({
 
   if (currentScreen === 'home') {
     const offerPlacement =
-      !isFirstLaunch && shouldOfferPlacement(ageBand, activeLangProgress);
+        PILOT_CONFIG.placementEnabled &&
+        !isFirstLaunch &&
+        shouldOfferPlacement(ageBand, activeLangProgress);
     mainContent = offerPlacement ? (
       <PlacementCheck
         language={activeLanguage}
@@ -554,10 +572,10 @@ export function LanguageBee({
   } else if (currentScreen === 'game' && selectedGame) {
     switch (selectedGame) {
       case 'flashcard':
-        mainContent = <FlashcardGame {...gameProps} {...repairProps} />;
+        mainContent = <FlashcardGame {...gameProps} {...pilotWordProps} {...repairProps} />;
         break;
       case 'meaning-to-word':
-        mainContent = <MeaningToWordGame {...gameProps} {...repairProps} />;
+        mainContent = <MeaningToWordGame {...gameProps} {...pilotWordProps} {...repairProps} />;
         break;
       case 'sentence-to-word':
         mainContent = <SentenceToWordGame {...gameProps} />;
@@ -572,7 +590,12 @@ export function LanguageBee({
         mainContent = <WordChallengeGame {...gameProps} />;
         break;
       case 'bee-cafe':
-        mainContent = <BeeCafeGame {...gameProps} />;
+        mainContent = (
+          <BeeCafeGame
+            {...gameProps}
+            pilotStoryId={getPilotStoryId(getCompletedPilotCafeSessionCount(profileId))}
+          />
+        );
         break;
       case 'sentence-builder':
         mainContent = <GrammarGame {...gameProps} {...repairProps} />;

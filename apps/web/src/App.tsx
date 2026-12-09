@@ -165,12 +165,16 @@ function AppRoutes() {
       <Route path="/ftue" element={<FTUEPage />} />
       <Route path="/play" element={<SharedGamesHub />} />
       <Route path="/play/:slug" element={<SharedGamePage />} />
-      <Route path="/hora-clock-test" element={<ClockTestHarness />} />
-      <Route path="/languagebee-test" element={<LanguageBeeTestHarness />} />
-      <Route path="/architect-qa" element={<OllamaArchitectPage />} />
-      <Route path="/ollama-test" element={<OllamaArchitectPage />} />
-      <Route path="/languagebee-v2" element={<LanguageBeeHomeV2Preview />} />
-      <Route path="/languagebee-learn" element={<LanguageBeeLearnPreview />} />
+      {import.meta.env.DEV && (
+        <>
+          <Route path="/hora-clock-test" element={<ClockTestHarness />} />
+          <Route path="/languagebee-test" element={<LanguageBeeTestHarness />} />
+          <Route path="/architect-qa" element={<OllamaArchitectPage />} />
+          <Route path="/ollama-test" element={<OllamaArchitectPage />} />
+          <Route path="/languagebee-v2" element={<LanguageBeeHomeV2Preview />} />
+          <Route path="/languagebee-learn" element={<LanguageBeeLearnPreview />} />
+        </>
+      )}
       <Route path="/play-v2" element={<ThinkFeelGameViewV2 />} />
       <Route
         path="/parent/eq-upload"
