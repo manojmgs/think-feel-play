@@ -12,10 +12,15 @@ import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
 import {
   loadMultiLangState,
   type LanguageProgressStoragePort,
 } from '@/components/game/languagebee/domain/multiLangProgressRepository';
+import {
+  getPilotSupportLanguage,
+  isPilotLanguage,
+} from '@/components/game/languagebee/domain/pilotConfig';
 import { getLevelUpProgress } from '@/components/game/languagebee/engine/levelUpProgress';
 import type { TargetLanguage } from '@/components/game/languagebee/types/languageBeeLanguage';
 
@@ -29,7 +34,7 @@ const LANGUAGE_LABELS: Record<string, { flag: string; name: string }> = {
 export interface LanguageBeeLevelProgressWidgetProps {
   profileId: string;
   ageBand: string;
-  storage?: LanguageProgressStoragePort; // defaults to window.localStorage
+  storage?: LanguageProgressStoragePort;
   animationDelay?: number;
 }
 
@@ -44,15 +49,19 @@ function statusLine(
   return `${wordsRemaining} more practice words toward ${nextLevel}.`;
 }
 
+function pilotDirectionLabel(language: TargetLanguage): string | null {
+  if (!isPilotLanguage(language)) return null;
+  const supportLanguage = getPilotSupportLanguage(language);
+  return `${LANGUAGE_LABELS[language].name} practice with ${LANGUAGE_LABELS[supportLanguage].name} help`;
+}
+
 export function LanguageBeeLevelProgressWidget({
   profileId,
   ageBand,
   storage,
   animationDelay = 0.34,
 }: LanguageBeeLevelProgressWidgetProps) {
-  const safeStorage: LanguageProgressStoragePort | undefined =
-    storage ?? (typeof window !== 'undefined' ? window.localStorage : undefined);
-  if (!safeStorage) return null;
+  const safeStorage: LanguageProgressStoragePort = storage ?? new BrowserLocalStorageAdapter();
 
   const state = loadMultiLangState(safeStorage, profileId);
   if (!state || state.startedLanguages.length === 0) return null;
@@ -81,12 +90,14 @@ export function LanguageBeeLevelProgressWidget({
         <CardContent className="space-y-4">
           {rows.map(({ language, view }) => {
             const label = LANGUAGE_LABELS[language] ?? { flag: '🌍', name: language.toUpperCase() };
+            const direction = pilotDirectionLabel(language);
             return (
               <div key={language} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-slate-700">
                     {label.flag} {label.name}
                   </span>
+                  {direction && <span className="text-xs text-slate-500">{direction}</span>}
                   <Badge variant="secondary" className="text-xs font-bold">
                     Current learning level: {view.currentLevel}
                   </Badge>
