@@ -31,7 +31,7 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
     }, {
         en: 'what you say when you leave someone',
         hi: 'जाते समय कहा जाने वाला शब्द',
-        es: 'lo que dices cuando te vas de alguien',
+        es: 'lo que dices cuando te despides de alguien',
         fr: 'ce que tu dis quand tu quittes quelqu\'un',
         ar: 'what you say when you leave someone',
         de: 'what you say when you leave someone'
@@ -94,9 +94,9 @@ export const A1_GREETINGS_WORDS: LangWord[] = [
         fr: { word: 'non' },
         hi: { word: 'नहीं', audioSuffix: 'nahin' }
     }, {
-        en: 'a word that means you do not agree or it is not true',
+        en: 'a short reply used to disagree or say something is not true',
         hi: 'असहमति जताने वाला शब्द',
-        es: 'una palabra que significa que no estás de acuerdo o no es verdad',
+        es: 'una respuesta breve para expresar desacuerdo o decir que algo es falso',
         fr: 'un mot qui signifie que tu n\'es pas d\'accord ou que ce n\'est pas vrai',
         ar: 'a word that means you do not agree or it is not true',
         de: 'a word that means you do not agree or it is not true'

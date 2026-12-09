@@ -104,9 +104,14 @@ export function concept4(baseId: string, topic: WordTopic, ageBands: string[], e
     const translations: Partial<Record<TargetLanguage, {
         word: string;
         audioKey: string;
+        article?: string;
     }>> = {
         en: { word: langs.en.word, audioKey: enAudio },
-        es: { word: langs.es.word, audioKey: esAudio },
+        es: {
+            word: langs.es.word,
+            audioKey: esAudio,
+            ...(langs.es.article ? { article: langs.es.article } : {}),
+        },
         fr: { word: langs.fr.word, audioKey: frAudio },
         hi: { word: langs.hi.word, audioKey: hiAudio }
     };

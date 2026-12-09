@@ -27,9 +27,9 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         fr: { word: 'banane', gender: 'F', article: 'la' },
         hi: { word: 'केला', audioSuffix: 'kela' }
     }, {
-        en: 'a long yellow curved fruit that monkeys love',
+        en: 'a long yellow curved fruit that you peel before eating',
         hi: 'पीला लंबा मुड़ा हुआ फल जो बंदरों को पसंद है',
-        es: 'una fruta amarilla, larga y curva que les encanta a los monos',
+        es: 'una fruta amarilla, larga y curva que se pela antes de comer',
         fr: 'un fruit jaune, long et courbé que les singes adorent',
         ar: 'a long yellow curved fruit that monkeys love',
         de: 'a long yellow curved fruit that monkeys love'
@@ -68,7 +68,7 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
     }, {
         en: 'a food made from flour that is baked in an oven',
         hi: 'आटे से बना खाना जो ओवन में पकाया जाता है',
-        es: 'un alimento hecho de harina que se hornea en el horno',
+        es: 'un alimento hecho con harina que se cuece en el horno',
         fr: 'un aliment fait de farine cuit dans un four',
         ar: 'a food made from flour that is baked in an oven',
         de: 'a food made from flour that is baked in an oven'
@@ -105,9 +105,9 @@ export const A1_FOOD_BASICS_WORDS: LangWord[] = [
         fr: { word: 'orange', gender: 'F', article: "l'" },
         hi: { word: 'संतरा', audioSuffix: 'santra' }
     }, {
-        en: 'a round orange fruit full of juice',
+        en: 'a round citrus fruit that is sweet and juicy',
         hi: 'नारंगी रंग का गोल, रसीला फल',
-        es: 'una fruta redonda de color naranja llena de jugo',
+        es: 'una fruta cítrica, redonda, dulce y con mucho zumo',
         fr: 'un fruit rond de couleur orange plein de jus',
         ar: 'a round orange fruit full of juice',
         de: 'a round orange fruit full of juice'

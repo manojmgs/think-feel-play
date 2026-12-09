@@ -154,7 +154,7 @@ const CAFE_ORDER_A1: ScenarioPack = {
         },
       },
       choices: [
-        { id: 'order-warm', conceptId: 'cafe-order', warmth: 'warm', phrase: { en: "I'd like a cocoa, please!", es: 'Quiero un cacao, ¡por favor!' } },
+        { id: 'order-warm', conceptId: 'cafe-order', warmth: 'warm', phrase: { en: "I'd like a cocoa, please!", es: '¡Me gustaría un cacao, por favor!' } },
         { id: 'order-neutral', conceptId: 'cafe-order', warmth: 'neutral', phrase: { en: 'A cocoa.', es: 'Un cacao.' } },
         { id: 'order-shy', conceptId: 'cafe-order', warmth: 'shy', phrase: { en: 'Maybe… a cocoa?', es: '¿Quizás… un cacao?' } },
         {

@@ -18,6 +18,7 @@
 import { defaultLanguageCEFRProgress, shouldLevelUp, shouldLevelDown } from '../engine/adaptiveLevel';
 import { CEFR_LEVELS_ORDER, CEFR_LEVEL_META } from '../domain/cefr';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress, SupportLanguage } from '../types/languageBeeLanguage';
+import { getPilotSupportLanguage, isPilotLanguage } from './pilotConfig';
 
 // ── Storage contract ──────────────────────────────────────────────────────────
 
@@ -52,11 +53,14 @@ export function defaultMultiLangState(
   profileId: string,
   firstLanguage: TargetLanguage = 'es',
 ): MultiLangProgressState {
+  const supportLanguage = isPilotLanguage(firstLanguage)
+    ? getPilotSupportLanguage(firstLanguage)
+    : 'en';
   return {
     version: 1,
     profileId,
     activeLanguage: firstLanguage,
-    supportLanguage: 'en', // default support is always English
+    supportLanguage,
     startedLanguages: [firstLanguage],
     languageProgress: {
       [firstLanguage]: defaultLanguageCEFRProgress(firstLanguage),
@@ -74,7 +78,12 @@ export function loadMultiLangState(
   const raw = storage.getItem(`${LANG_PROGRESS_KEY}${profileId}`);
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as MultiLangProgressState;
+    const state = JSON.parse(raw) as MultiLangProgressState;
+    if (!isPilotLanguage(state.activeLanguage)) return state;
+    return {
+      ...state,
+      supportLanguage: getPilotSupportLanguage(state.activeLanguage),
+    };
   } catch {
     return null;
   }
@@ -109,6 +118,7 @@ export function startLanguage(
   }
 
   next.activeLanguage = language;
+  next.supportLanguage = supportLanguageForTarget(next.supportLanguage, language);
   saveMultiLangState(storage, next);
   return next;
 }
@@ -122,9 +132,21 @@ export function switchActiveLanguage(
   if (!state.startedLanguages.includes(language)) {
     return startLanguage(storage, state, language);
   }
-  const next = { ...state, activeLanguage: language };
+  const next = {
+    ...state,
+    activeLanguage: language,
+    supportLanguage: supportLanguageForTarget(state.supportLanguage, language),
+  };
   saveMultiLangState(storage, next);
   return next;
+}
+
+function supportLanguageForTarget(
+  currentSupport: SupportLanguage,
+  target: TargetLanguage,
+): SupportLanguage {
+  if (isPilotLanguage(target)) return getPilotSupportLanguage(target);
+  return currentSupport === target ? 'en' : currentSupport;
 }
 
 /**
@@ -140,7 +162,9 @@ export function setSupportLanguage(
   language: SupportLanguage,
 ): MultiLangProgressState {
   // Prevent support language from equalling target language
-  const safe = language === state.activeLanguage ? 'en' : language;
+  const safe = isPilotLanguage(state.activeLanguage)
+    ? getPilotSupportLanguage(state.activeLanguage)
+    : language === state.activeLanguage ? 'en' : language;
   const next = { ...state, supportLanguage: safe };
   saveMultiLangState(storage, next);
   return next;

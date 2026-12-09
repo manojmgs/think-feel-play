@@ -29,7 +29,7 @@ export const A1_CLASSROOM_WORDS: LangWord[] = [
     }, {
         en: 'a thin stick you use to write and draw',
         hi: 'लिखने और चित्र बनाने के लिए पतली छड़ी',
-        es: 'un palo delgado que usas para escribir y dibujar',
+        es: 'un útil de madera con mina que usas para escribir y dibujar',
         fr: 'un bâton fin que tu utilises pour écrire et dessiner',
         ar: 'a thin stick you use to write and draw',
         de: 'a thin stick you use to write and draw'

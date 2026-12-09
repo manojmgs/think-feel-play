@@ -19,7 +19,7 @@ import type { ReflectionTriggerInput } from './types';
 
 /**
  * How often reflection fires, by age band.
- * 1 = every session; 2 = every 2nd; 3 = every 3rd.
+ * 1 = every session; 2 = every other session; 3 = every 3rd session.
  */
 export const REFLECTION_CADENCE: Record<AgeBand, number> = {
   '3-5': 1,
@@ -38,5 +38,6 @@ export const REFLECTION_CADENCE: Record<AgeBand, number> = {
 export function shouldReflect(input: ReflectionTriggerInput): boolean {
   const cadence = REFLECTION_CADENCE[input.ageBand] ?? 1;
   if (input.completedSessionCount <= 0) return false;
-  return input.completedSessionCount % cadence === 0;
+  const firstSessionOffset = input.ageBand === '8-10' ? 1 : 0;
+  return (input.completedSessionCount - firstSessionOffset) % cadence === 0;
 }

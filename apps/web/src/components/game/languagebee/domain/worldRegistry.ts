@@ -163,11 +163,16 @@ function orderForPlay(a: LanguageWorld, b: LanguageWorld): number {
  * Playable worlds are ordered (region, then cognitive depth) and capped; the
  * cap never applies to "coming soon" worlds.
  */
-export function selectWorlds(ageBand: AgeBand, cefr: CEFRLevel): WorldSelection {
+export function selectWorlds(
+  ageBand: AgeBand,
+  cefr: CEFRLevel,
+  allowedWorldIds?: readonly LanguageWorld['id'][],
+): WorldSelection {
   const playable: LanguageWorld[] = [];
   const comingSoon: LanguageWorld[] = [];
 
   for (const world of LANGUAGE_WORLDS) {
+    if (allowedWorldIds && !allowedWorldIds.includes(world.id)) continue;
     const status = classifyWorld(world, ageBand, cefr);
     if (status === 'playable') playable.push(world);
     else if (status === 'coming-soon') comingSoon.push(world);

@@ -56,8 +56,9 @@ export function composeDailyMission(
   ageBand: AgeBand,
   cefr: CEFRLevel,
   daySeed = 0,
+  allowedWorldIds?: readonly LanguageWorld['id'][],
 ): DailyMission | null {
-  const { playable } = selectWorlds(ageBand, cefr);
+  const { playable } = selectWorlds(ageBand, cefr, allowedWorldIds);
   if (playable.length === 0) return null;
 
   const length = Math.min(MISSION_LENGTH_BY_BAND[ageBand], playable.length);
