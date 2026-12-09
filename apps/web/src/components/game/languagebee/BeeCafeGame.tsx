@@ -42,7 +42,8 @@ import {
   currentBeat,
   chooseOption,
 } from './engine/beeCafe';
-import { buildBeeCafeScenario } from './content/beeCafeContent';
+import { buildBeeCafeScenario, SCENARIO_CONTEXT } from './content/beeCafeContent';
+import type { PilotStoryId } from './domain/pilotConfig';
 
 interface BeeCafeGameProps {
   profileId: string;
@@ -51,6 +52,7 @@ interface BeeCafeGameProps {
   onExit: () => void;
   sessionKey?: LanguageSessionKey;
   uiLang?: string;
+  pilotStoryId?: PilotStoryId;
 }
 
 /** Sub-skill key for session/skill tracking (speaking / interaction). */
@@ -65,18 +67,23 @@ export function BeeCafeGame({
   onExit,
   sessionKey,
   uiLang = 'en',
+  pilotStoryId = 'SCHOOL_PENCIL_A1',
 }: BeeCafeGameProps) {
   const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
   const targetLanguage = sessionKey?.language ?? 'en';
   const supportLanguage = sessionKey?.supportLanguage ?? normalizedUiLang;
+  const storyContext = pilotStoryId === 'SCHOOL_PENCIL_A1'
+    ? SCENARIO_CONTEXT.school
+    : SCENARIO_CONTEXT.cafe;
 
   const scenario = useMemo(
     () =>
       buildBeeCafeScenario(targetLanguage, supportLanguage, {
-        cefrLevel: sessionKey?.cefrLevel,
+        cefrLevel: 'A1',
         ageBand,
+        context: storyContext,
       }),
-    [targetLanguage, supportLanguage, sessionKey?.cefrLevel, ageBand],
+    [targetLanguage, supportLanguage, ageBand, storyContext],
   );
 
   const [state, setState] = useState<BeeCafeState | null>(() =>

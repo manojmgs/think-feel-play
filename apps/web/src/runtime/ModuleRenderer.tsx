@@ -107,7 +107,7 @@ export function ModuleRenderer({
 
   return (
     <Suspense fallback={<ModuleLoadingState />}>
-      <LazyModule {...moduleProps} />
+      <LazyModule key={profileId} {...moduleProps} />
     </Suspense>
   );
 }

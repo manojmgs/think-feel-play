@@ -21,12 +21,12 @@ import { Card } from '@/components/ui/card';
 
 import {
   TARGET_LANGUAGES,
-  TARGET_LANGUAGE_CODES,
   CEFR_LEVEL_META,
 } from './types/languageBeeLanguage';
 import type { TargetLanguage, CEFRLevel, LanguageCEFRProgress } from './types/languageBeeLanguage';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 import { tUI } from './i18n/i18n';
+import { PILOT_CONFIG } from './domain/pilotConfig';
 
 // ── Props ─────────────────────────────────────────────────────────────────────
 
@@ -93,12 +93,20 @@ function LanguageCard({
   const wordsLearned = cefrProgress?.wordsAtLevel ?? 0;
   const levelMeta = CEFR_LEVEL_META[currentLevel];
   const isEnglish = language === 'en';
-  const showLearningProgress = selectionMode === 'target' && !isEnglish;
+  const showLearningProgress =
+    PILOT_CONFIG.showCefrBadges && selectionMode === 'target' && !isEnglish;
 
   return (
-    <motion.div whileHover={isDisabled ? undefined : { scale: 1.02 }} whileTap={isDisabled ? undefined : { scale: 0.97 }}>
+    <motion.button
+      type="button"
+      whileHover={isDisabled ? undefined : { scale: 1.02 }}
+      whileTap={isDisabled ? undefined : { scale: 0.97 }}
+      disabled={isDisabled}
+      aria-pressed={isActive}
+      onClick={onSelect}
+      className="w-full text-left disabled:cursor-not-allowed"
+    >
       <Card
-        onClick={isDisabled ? undefined : onSelect}
         className={`
           p-4 transition-all border-2
           ${isDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}
@@ -114,7 +122,7 @@ function LanguageCard({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-0.5">
               <span className="font-bold text-gray-900 text-base">{meta.name}</span>
-              {selectionMode === 'target' && isEnglish && (
+              {selectionMode === 'target' && isDisabled && (
                 <span className="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-medium">
                   {tUI('yourLanguage', uiLang)}
                 </span>
@@ -154,11 +162,18 @@ function LanguageCard({
           )}
         </div>
       </Card>
-    </motion.div>
+    </motion.button>
   );
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
+
+function getTargetLanguageName(language: TargetLanguage, uiLang: string): string {
+  if (uiLang === 'es') {
+    return language === 'en' ? 'inglés' : language === 'es' ? 'español' : TARGET_LANGUAGES[language].name;
+  }
+  return TARGET_LANGUAGES[language].name;
+}
 
 export function LanguageSelector({
   ageBand: _ageBand,
@@ -174,11 +189,7 @@ export function LanguageSelector({
 }: LanguageSelectorProps) {
   const [selected, setSelected] = useState<TargetLanguage>(selectedLanguage ?? activeLanguage);
 
-  const languages = TARGET_LANGUAGE_CODES;
-  const sortedLanguages: TargetLanguage[] = [
-    'en',
-    ...languages.filter(l => l !== 'en'),
-  ];
+  const sortedLanguages: readonly TargetLanguage[] = PILOT_CONFIG.supportedLanguages;
 
   const handleConfirm = () => {
     onSelectLanguage(selected);
@@ -226,7 +237,7 @@ export function LanguageSelector({
                 key={lang}
                 language={lang}
                 isActive={selected === lang}
-                isDisabled={selectionMode === 'target' ? lang === 'en' : lang === disabledLanguage}
+                isDisabled={lang === disabledLanguage}
                 isStarted={lang in languageProgress}
                 cefrProgress={languageProgress[lang]}
                 uiLang={uiLang}
@@ -248,10 +259,10 @@ export function LanguageSelector({
             <Button
               className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 font-bold text-lg py-6"
               onClick={handleConfirm}
-              disabled={selectionMode === 'target' && selected === 'en'}
+              disabled={selected === disabledLanguage}
             >
               {isOnboarding
-                ? `${tUI('startLearning', uiLang)} ${TARGET_LANGUAGES[selected]?.name}! 🚀`
+                ? `${tUI('startLearning', uiLang)} ${getTargetLanguageName(selected, uiLang)}! 🚀`
                 : selectionMode === 'support' ? tUI('saveLanguageDefault', uiLang) : tUI('switchAction', uiLang)
               }
             </Button>
@@ -282,12 +293,14 @@ export function LanguageBadge({ language, cefrLevel, onClick, label }: LanguageB
       className={`
         flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 font-medium text-sm
         transition-all hover:scale-105 active:scale-95
-        ${c.bg} ${c.text} ${c.border}
+        ${PILOT_CONFIG.showCefrBadges
+          ? `${c.bg} ${c.text} ${c.border}`
+          : 'border-gray-200 bg-white text-gray-800'}
       `}
     >
       <span className="text-base leading-none">{meta.flag}</span>
       {label && <span className="font-semibold">{label}</span>}
-      <span>{cefrLevel}</span>
+      {PILOT_CONFIG.showCefrBadges && <span>{cefrLevel}</span>}
     </button>
   );
 }

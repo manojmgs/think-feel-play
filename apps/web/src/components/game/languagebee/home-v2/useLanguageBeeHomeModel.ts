@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { BrowserLocalStorageAdapter } from '@/components/game/infra/storage/browserLocalStorageAdapter';
 import { offlineKv } from '@/services/storage/offlineDb';
 import { loadMultiLangState } from '../domain/multiLangProgressRepository';
+import { PILOT_CONFIG } from '../domain/pilotConfig';
 import {
   selectWorlds,
   REGION_ORDER,
@@ -68,11 +69,16 @@ export function useLanguageBeeHomeModel(
   }, [storage, profileId, override?.language, override?.cefr]);
 
   const { mission, regions, comingSoon } = useMemo(() => {
-    const selection = selectWorlds(ageBand, cefr);
+    const selection = selectWorlds(ageBand, cefr, PILOT_CONFIG.worlds);
     return {
-      mission: composeDailyMission(ageBand, cefr, daySeedFromDate(new Date())),
+      mission: composeDailyMission(
+        ageBand,
+        cefr,
+        daySeedFromDate(new Date()),
+        PILOT_CONFIG.worlds,
+      ),
       regions: groupByRegion(selection.playable),
-      comingSoon: selection.comingSoon,
+      comingSoon: PILOT_CONFIG.showComingSoonWorlds ? selection.comingSoon : [],
     };
   }, [ageBand, cefr]);
 

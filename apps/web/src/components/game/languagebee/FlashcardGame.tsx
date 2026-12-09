@@ -39,6 +39,9 @@ import { LOGIC_SUB_SKILLS } from '@/config/skillsConfig';
 import { getWordsByTarget, getWordsByIds, getDistractorsForWord } from './data/words';
 import { tField } from '@pequemente/shared/types/localizedString';
 import { tUI, tFeedback } from './i18n/i18n';
+import { formatWordForLanguage } from './domain/wordFormatting';
+import { PILOT_CONFIG, isPilotLanguagePair } from './domain/pilotConfig';
+import { selectPilotDistractors, selectPilotSessionWords, rotatePilotChoices } from './domain/pilotWordSelector';
 import { useFeedbackAdvance } from './hooks/useFeedbackAdvance';
 import {
   resolveLanguageBeeInstructionLanguage,
@@ -65,6 +68,8 @@ interface FlashcardGameProps {
   sessionKey?: LanguageSessionKey;
   /** Mistake Garden repair: when set, the session targets exactly these concepts. */
   focusWordIds?: readonly string[];
+  gardenWordIds?: readonly string[];
+  completedSessions?: number;
   /** UI language for labels */
   uiLang?: string;
 }
@@ -76,6 +81,8 @@ export function FlashcardGame({
   onExit,
   sessionKey,
   focusWordIds,
+  gardenWordIds,
+  completedSessions,
   uiLang = 'en',
 }: FlashcardGameProps) {
   const normalizedUiLang = resolveLanguageBeeUiLanguage(uiLang);
@@ -91,7 +98,7 @@ export function FlashcardGame({
 
   // Age 8-10 constraints (from LANGUAGE_AGE_RULES.md)
   const SESSION_CONFIG = {
-    questionCount: 5,
+    questionCount: PILOT_CONFIG.sessionWordCount,
     choiceCount: 3, // Working memory ≤4
     sessionMaxMinutes: 8,
   };
@@ -101,8 +108,15 @@ export function FlashcardGame({
     let generatedQuestions: LanguageGameQuestion[];
 
     if (sessionKey) {
+      const pilotLanguage = isPilotLanguagePair(
+        sessionKey.language,
+        sessionKey.supportLanguage,
+      ) ? sessionKey.language : undefined;
+      const sessionCount = completedSessions ?? 0;
       const langWords = focusWordIds?.length
         ? getWordsByIds(focusWordIds)
+        : pilotLanguage
+          ? selectPilotSessionWords(pilotLanguage, gardenWordIds ?? [], sessionCount)
         : getWordsByTarget(
             sessionKey.language,
             sessionKey.cefrLevel,
@@ -112,18 +126,38 @@ export function FlashcardGame({
           );
 
       generatedQuestions = langWords.map((langWord, idx) => {
-        const distractors = getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
-        const wrongChoices = distractors.map(w => w.target.word);
-        const allChoices = [langWord.target.word, ...wrongChoices].sort(() => Math.random() - 0.5);
+        const distractors = pilotLanguage
+          ? selectPilotDistractors(
+              pilotLanguage,
+              langWord.id,
+              SESSION_CONFIG.choiceCount - 1,
+              sessionCount + idx,
+            )
+          : getDistractorsForWord(langWord, SESSION_CONFIG.choiceCount - 1);
+        const wrongChoices = distractors.map((word) =>
+          pilotLanguage
+            ? formatWordForLanguage(word, pilotLanguage) ?? word.target.word
+            : word.target.word,
+        );
+        const targetWord = pilotLanguage
+          ? formatWordForLanguage(langWord, pilotLanguage) ?? langWord.target.word
+          : langWord.target.word;
+        const choices = [targetWord, ...wrongChoices];
+        const allChoices = pilotLanguage
+          ? rotatePilotChoices(choices, sessionCount + idx)
+          : choices.sort(() => Math.random() - 0.5);
 
         // Production task: show the word in the learner's KNOWN (support) language and
         // ask them to pick the TARGET-language word. The prompt word must NEVER be in
         // the target language, otherwise the answer appears inside the question.
         const isEnglish = sessionKey.language === 'en';
         const supportWord =
-          langWord.translations[instructionLang as TargetLanguage]?.word
+          formatWordForLanguage(langWord, instructionLang)
+          ?? langWord.translations[instructionLang as TargetLanguage]?.word
           ?? tField(langWord.definition, instructionLang);
-        const prompt = isEnglish
+        const prompt = pilotLanguage
+          ? `${tUI('howDoYouSay', instructionLang)} "${supportWord}"`
+          : isEnglish
           ? `${tUI('whatWordMeans', instructionLang)} "${tField(langWord.english.definition, instructionLang)}"`
           : `${tUI('howDoYouSay', instructionLang)} "${supportWord}"`;
 
@@ -132,13 +166,13 @@ export function FlashcardGame({
           type: 'flashcard' as const,
           word: {
             id: langWord.id,
-            term: langWord.target.word,
+            term: targetWord,
             definition: tField(langWord.target.definition, instructionLang),
             primarySkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           },
           prompt,
           choices: allChoices,
-          correctAnswer: langWord.target.word,
+          correctAnswer: targetWord,
           primarySubSkill: LOGIC_SUB_SKILLS.CLASSIFICATION,
           ageBand,
           difficulty: 'easy' as const,
@@ -175,7 +209,7 @@ export function FlashcardGame({
 
     setQuestions(generatedQuestions);
     setQuestionStartTime(Date.now());
-  }, [ageBand, instructionLang, sessionKey, focusWordIds]);
+  }, [ageBand, instructionLang, sessionKey, focusWordIds, gardenWordIds, completedSessions]);
 
   useEffect(() => {
     initializeGame();
