@@ -20,6 +20,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const HARNESS_PATH = '/languagebee-test?game=flashcard&learn=es&support=en&age=8-10&cefr=A1';
+const RICE_SESSION = '/languagebee-test?game=flashcard&learn=es&support=en&age=8-10&cefr=A1&sessions=4';
 
 const HOW_DO_YOU_SAY_EN = 'How do you say';
 
@@ -37,6 +38,14 @@ async function readChoices(page: Page): Promise<string[]> {
   await expect(choices.first()).toBeVisible();
   const texts = await choices.allTextContents();
   return texts.map(t => t.trim()).filter(Boolean);
+}
+
+async function advanceQuestion(page: Page): Promise<void> {
+  const prompt = page.getByTestId('lb-prompt');
+  const currentPrompt = (await prompt.textContent())?.trim() ?? '';
+  await page.getByTestId('lb-choice').first().click();
+  await page.getByRole('button', { name: /^(Next|Siguiente)/ }).click();
+  await expect(prompt).not.toHaveText(currentPrompt);
 }
 
 test.describe('LanguageBee — EN support → ES learn (production flow)', () => {
@@ -64,6 +73,35 @@ test.describe('LanguageBee — EN support → ES learn (production flow)', () =>
         `Spanish choice "${choice}" leaked into prompt "${prompt}"`,
       ).toBe(false);
     }
+  });
+
+  test('choices remain stable for the same language pair and session offset', async ({ page }) => {
+    await page.goto(HARNESS_PATH);
+    const firstChoices = await readChoices(page);
+    await page.reload();
+    expect(await readChoices(page)).toEqual(firstChoices);
+  });
+
+  test('Spanish article is shown with the target word in both vocabulary games', async ({ page }) => {
+    await page.goto(RICE_SESSION);
+    await advanceQuestion(page);
+    expect(await readChoices(page)).toContain('el arroz');
+
+    await page.goto(RICE_SESSION.replace('game=flashcard', 'game=meaning-to-word'));
+    await expect(page.getByTestId('lb-prompt')).toContainText('Pick the word');
+    await advanceQuestion(page);
+    expect(await readChoices(page)).toContain('el arroz');
+  });
+
+  test('Bee Café alternates between the approved school and café stories', async ({ page }) => {
+    const storyUrl = '/languagebee-test?game=bee-cafe&learn=es&support=en&age=8-10&cefr=A1';
+    await page.goto(`${storyUrl}&sessions=0`);
+    const schoolStory = await readPrompt(page);
+    await page.goto(`${storyUrl}&sessions=1`);
+    const cafeStory = await readPrompt(page);
+
+    expect(schoolStory).not.toBe(cafeStory);
+    expect(`${schoolStory} ${cafeStory}`.toLowerCase()).not.toContain('birthday');
   });
 
   test('answering is shame-free and advances the session', async ({ page }) => {

@@ -46,9 +46,11 @@ describe('shouldReflect (Option A trigger cadence)', () => {
     }
   });
 
-  it('reflects every 2nd session for 8-10', () => {
+  it('reflects after the first session and then every other session for 8-10', () => {
     const r = (n: number) => shouldReflect({ ageBand: '8-10', completedSessionCount: n });
-    expect([r(1), r(2), r(3), r(4)]).toEqual([false, true, false, true]);
+    expect([r(1), r(2), r(3), r(4), r(5), r(6), r(7)]).toEqual([
+      true, false, true, false, true, false, true,
+    ]);
   });
 
   it('reflects every 3rd session for 11-17', () => {

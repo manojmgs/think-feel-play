@@ -21,6 +21,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   defaultMultiLangState,
+  loadMultiLangState,
   switchActiveLanguage,
   setSupportLanguage,
   type MultiLangProgressState,
@@ -61,58 +62,69 @@ describe('Target vs Support language separation', () => {
     expect(state.supportLanguage).toBe('en');
   });
 
-  it('setSupportLanguage changes supportLanguage but NOT activeLanguage', () => {
+  it('pilot support language stays opposite the selected target', () => {
     const langs: TargetLanguage[] = ['en', 'fr', 'hi'];
     for (const lang of langs) {
-      // Reset state each time
       const s = defaultMultiLangState(TEST_PROFILE, 'es');
       const next = setSupportLanguage(storage, s, lang);
-      expect(next.supportLanguage).toBe(lang);
-      expect(next.activeLanguage).toBe('es'); // must not change
+      expect(next.supportLanguage).toBe('en');
+      expect(next.activeLanguage).toBe('es');
     }
+    expect(setSupportLanguage(storage, defaultMultiLangState(TEST_PROFILE, 'en'), 'en').supportLanguage).toBe('es');
   });
 
-  it('switchActiveLanguage changes activeLanguage but NOT supportLanguage', () => {
-    state = setSupportLanguage(storage, state, 'hi'); // set support first
-    const next = switchActiveLanguage(storage, state, 'fr');
-    expect(next.activeLanguage).toBe('fr');
-    expect(next.supportLanguage).toBe('hi'); // must not change
+  it('switching pilot targets selects the opposite support language and persists it', () => {
+    const english = switchActiveLanguage(storage, state, 'en');
+    expect(english.activeLanguage).toBe('en');
+    expect(english.supportLanguage).toBe('es');
+    expect(loadMultiLangState(storage, TEST_PROFILE)?.supportLanguage).toBe('es');
+
+    const spanish = switchActiveLanguage(storage, english, 'es');
+    expect(spanish.activeLanguage).toBe('es');
+    expect(spanish.supportLanguage).toBe('en');
   });
 
   it('setSupportLanguage NEVER allows supportLanguage === activeLanguage', () => {
-    // Try setting support to the same as active (es)
-    const next = setSupportLanguage(storage, state, 'es');
-    expect(next.supportLanguage).not.toBe('es');
-    // Should fall back to 'en'
+    const next = setSupportLanguage(storage, defaultMultiLangState(TEST_PROFILE, 'fr'), 'fr');
+    expect(next.supportLanguage).not.toBe('fr');
     expect(next.supportLanguage).toBe('en');
   });
 
-  it('setSupportLanguage falls back to en when target and requested support are both es', () => {
+  it('load normalizes an inconsistent pilot pair without rewriting legacy records', () => {
     const esState = defaultMultiLangState(TEST_PROFILE, 'es');
-    const result = setSupportLanguage(storage, esState, 'es');
-    expect(result.supportLanguage).toBe('en');
+    storage.setItem('languagebee_lang_progress_v1:test-profile-001', JSON.stringify({
+      ...esState,
+      supportLanguage: 'es',
+    }));
+    expect(loadMultiLangState(storage, TEST_PROFILE)?.supportLanguage).toBe('en');
+    expect(JSON.parse(storage.getItem('languagebee_lang_progress_v1:test-profile-001')!).supportLanguage).toBe('es');
+
+    const legacy = defaultMultiLangState(TEST_PROFILE, 'fr');
+    storage.setItem('languagebee_lang_progress_v1:test-profile-001', JSON.stringify(legacy));
+    expect(loadMultiLangState(storage, TEST_PROFILE)).toEqual(legacy);
   });
 
-  it('targetLanguage is stable across multiple support language changes', () => {
-    let s = state;
-    s = setSupportLanguage(storage, s, 'fr');
-    s = setSupportLanguage(storage, s, 'hi');
-    s = setSupportLanguage(storage, s, 'en');
-    expect(s.activeLanguage).toBe('es');
+  it('legacy French and Hindi records retain independently selected support languages', () => {
+    const french = defaultMultiLangState(TEST_PROFILE, 'fr');
+    const hindiSupport = setSupportLanguage(storage, french, 'hi');
+    expect(hindiSupport.activeLanguage).toBe('fr');
+    expect(hindiSupport.supportLanguage).toBe('hi');
+    expect(loadMultiLangState(storage, TEST_PROFILE)).toEqual(hindiSupport);
   });
 
-  it('starting a new target language does not reset supportLanguage', () => {
-    state = setSupportLanguage(storage, state, 'hi');
-    const next = switchActiveLanguage(storage, state, 'fr');
-    expect(next.supportLanguage).toBe('hi');
+  it('switching legacy target preserves compatible stored support language', () => {
+    const french = setSupportLanguage(storage, defaultMultiLangState(TEST_PROFILE, 'fr'), 'en');
+    const next = switchActiveLanguage(storage, french, 'hi');
+    expect(next.activeLanguage).toBe('hi');
+    expect(next.supportLanguage).toBe('en');
   });
 
   it('state round-trips through JSON without losing supportLanguage', () => {
-    state = setSupportLanguage(storage, state, 'fr');
+    state = setSupportLanguage(storage, defaultMultiLangState(TEST_PROFILE, 'fr'), 'hi');
     const serialized = JSON.stringify(state);
     const restored = JSON.parse(serialized) as MultiLangProgressState;
-    expect(restored.supportLanguage).toBe('fr');
-    expect(restored.activeLanguage).toBe('es');
+    expect(restored.supportLanguage).toBe('hi');
+    expect(restored.activeLanguage).toBe('fr');
   });
 });
 

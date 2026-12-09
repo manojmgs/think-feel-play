@@ -24,6 +24,7 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
     const input = createLanguageBeeSession('child-1', {
       ...base,
       language: 'es',
+      supportLanguage: 'en',
       cefrLevel: 'A1',
       practiceMode: 'adaptive',
       practicedCefrLevel: 'A1',
@@ -38,6 +39,7 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
     const meta = input.metadata?.language as Record<string, unknown>;
     expect(meta).toMatchObject({
       language: 'es',
+      supportLanguage: 'en',
       cefrLevel: 'A1',
       newCefrLevel: 'A1',
       leveledUp: false,
@@ -97,6 +99,7 @@ describe('createLanguageBeeSession — parent dashboard metadata', () => {
     const input = createLanguageBeeSession('child-1', {
       ...base,
       language: 'es',
+      supportLanguage: 'en',
       cefrLevel: 'A2',
       practicedCefrLevel: 'A2',
       adaptiveCefrLevel: 'B1',

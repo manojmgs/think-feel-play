@@ -7,6 +7,7 @@ import {
   MISSION_THEME_KEYS,
 } from '../engine/dailyMission';
 import { selectWorlds } from '../domain/worldRegistry';
+import { PILOT_CONFIG } from '../domain/pilotConfig';
 import type { AgeBand } from '@pequemente/shared/types/languagebee';
 
 const ALL_BANDS: AgeBand[] = ['3-5', '6-7', '8-10', '11-13', '14-18'];
@@ -59,6 +60,13 @@ describe('composeDailyMission — shape & bounds (AC1.1)', () => {
 });
 
 describe('composeDailyMission — daily variety (deterministic)', () => {
+  it('keeps pilot missions inside the approved world set', () => {
+    const mission = composeDailyMission('8-10', 'A2', 4, PILOT_CONFIG.worlds);
+
+    expect(mission).not.toBeNull();
+    expect(mission!.worlds.every(w => PILOT_CONFIG.worlds.some(id => id === w.id))).toBe(true);
+  });
+
   it('rotates the chosen world(s) across days when more are playable than fit', () => {
     // 3-5 has 3 playable, mission length 1 → each seed surfaces a different lead.
     const lead = (seed: number) => composeDailyMission('3-5', 'A1', seed)!.worlds[0].id;
